@@ -1181,6 +1181,24 @@ Route::prefix('v1')->group(function () {
         });
         Route::middleware(['module:alumni', 'role:admin'])->match(['get', 'put'], '/alumni/settings', [\App\Http\Controllers\Alumni\AlumniController::class, 'settings']);
 
+        // ── D244 CPD.1: teacher training (advanced-features.md section 10); staff with exact duty keys; a teacher sees and adds their own ──
+        Route::middleware(['module:cpd', 'role:admin,institution_staff'])->group(function () {
+            Route::get('/training-programs', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'index']);
+            Route::post('/training-programs', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'store']);
+            Route::get('/training-programs/{id}', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'show'])->whereNumber('id');
+            Route::put('/training-programs/{id}', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'update'])->whereNumber('id');
+            Route::post('/training-programs/{id}/enroll', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'enroll'])->whereNumber('id');
+            Route::patch('/training-programs/{id}/complete', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'complete'])->whereNumber('id');
+            Route::get('/hr/cpd-report', [\App\Http\Controllers\Cpd\TrainingProgramController::class, 'report']);
+            Route::get('/teachers/{id}/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'forTeacher'])->whereNumber('id');
+            Route::put('/teacher-trainings/{id}', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'update'])->whereNumber('id');
+            Route::patch('/teacher-trainings/{id}/cancel', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'cancel'])->whereNumber('id');
+        });
+        Route::middleware(['module:cpd', 'role:teacher'])->group(function () {
+            Route::get('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'mine']);
+            Route::post('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'selfReport'])->middleware('throttle:30,1');
+        });
+
         // ── D242 EVT.1: event competitions (on top of the D213 events): attendance, results, points; staff with exact duty keys ──
         Route::middleware(['module:academic_calendar', 'module:events'])->group(function () {
             Route::middleware('role:admin,institution_staff')->group(function () {

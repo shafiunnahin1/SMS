@@ -389,6 +389,13 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/event-results/{id}' => fn (array $other) => $this->seedEventResult($other),
             'DELETE api/v1/event-results/{id}' => fn (array $other) => $this->seedEventResult($other),
             'GET api/v1/parent/children/{id}/awards' => null,   // parent only: CrossTenantRouteTest plan
+            'GET api/v1/training-programs/{id}' => fn (array $other) => $this->seedTrainingProgram($other),   // D244 CPD.1
+            'PUT api/v1/training-programs/{id}' => fn (array $other) => $this->seedTrainingProgram($other),
+            'POST api/v1/training-programs/{id}/enroll' => fn (array $other) => $this->seedTrainingProgram($other),
+            'PATCH api/v1/training-programs/{id}/complete' => fn (array $other) => $this->seedTrainingProgram($other),
+            'GET api/v1/teachers/{id}/trainings' => fn (array $other) => $this->seedTeacher($other),
+            'PUT api/v1/teacher-trainings/{id}' => fn (array $other) => $this->seedTeacherTraining($other),
+            'PATCH api/v1/teacher-trainings/{id}/cancel' => fn (array $other) => $this->seedTeacherTraining($other),
             'GET api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),   // D243 ALM.1
             'PUT api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),
             'PATCH api/v1/alumni/{id}/verify' => fn (array $other) => $this->seedAlumnus($other),
@@ -510,6 +517,18 @@ class TenantIsolationTest extends TestCase
         $student = $this->seedStudent($t);
         return Tenancy::as($t['institution'], fn () => \App\Models\BookIssue::firstOrCreate(['book_id' => $book, 'student_id' => $student],
             ['issued_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'issue_date' => '2026-10-01', 'due_date' => '2026-10-15', 'status' => 'returned', 'fine_amount' => '10.00', 'fine_paid' => false])->id);
+    }
+
+    private function seedTrainingProgram(array $t): int
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\TrainingProgram::firstOrCreate(['title' => 'CPD-B'], ['start_date' => '2026-10-01', 'end_date' => '2026-10-02', 'duration_hours' => 6])->id);
+    }
+
+    private function seedTeacherTraining(array $t): int
+    {
+        $program = $this->seedTrainingProgram($t);
+        $teacher = $this->seedTeacher($t);
+        return Tenancy::as($t['institution'], fn () => \App\Models\TeacherTraining::firstOrCreate(['program_id' => $program, 'teacher_id' => $teacher], ['title' => 'CPD-B', 'status' => 'planned'])->id);
     }
 
     private function seedAlumnus(array $t): int
