@@ -37,7 +37,7 @@ test('5.3 sms recharge: the return from bKash is announced', async ({ page }, te
   const noErrors = watchConsole(page)
   await login(page, ...tenantOf(testInfo).admin)
   await page.goto('/admin/sms?recharge=success')
-  await expect(page.getByText('SMS ওয়ালেট রিচার্জ হয়েছে')).toBeVisible()
+  await expect(page.getByText('পেমেন্ট পাওয়া গেছে — ওয়ালেট রিচার্জ হয়েছে।')).toBeVisible()   // D218 WAL.1: the screens call it the wallet
   await expect(page).toHaveURL(/\/admin\/sms$/)
   await page.locator('[data-action="recharge"]').click()
   await expect(page.locator('[data-testid="recharge"]')).toBeVisible()
