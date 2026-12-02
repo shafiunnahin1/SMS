@@ -120,7 +120,8 @@
    "scholarships",
    "visitors",
    "events",
-   "alumni"
+   "alumni",
+   "cpd"
   ],
   "roles": [
  "super_admin",
