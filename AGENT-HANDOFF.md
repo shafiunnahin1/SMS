@@ -21,6 +21,22 @@ This is the resumable work log for any agent. Keep the current snapshot concise 
 
 ## Event Log
 
+## 2026-12-02 (later) — owner's Windows run: results and local-vs-cloud differences
+
+Run by the owner on `E:\Projects\School Management` at 902d79e. App DB `edu_saas_my8` and test DB `edu_saas_test`, user `edu`@`localhost`. Its grants now include `ALL PRIVILEGES ON edu_saas_test.*`, so the old 1044 blocker is gone on the PC too.
+- `php vendor/bin/phpunit --filter QbAllQuestionsFilterTest` -> OK (2 tests, 36 assertions), 01:14
+- `php vendor/bin/phpunit --filter "test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key"` -> OK (2 tests, 15 assertions), 01:37
+- `php vendor/bin/phpunit` -> 1309 tests, 49982 assertions, **2 errors, 6 failures** (23:17). Causes:
+  - ReceiptHijriTest x2 `Class "IntlDateFormatter" not found` -> the PC's PHP lacks the **intl** extension (enable `extension=intl` in php.ini). Environment, not code.
+  - TenantExportTest x4 `Undefined constant SODIUM_CRYPTO_PWHASH_SALTBYTES` -> the PC's PHP lacks the **sodium** extension (enable `extension=sodium`). Environment, not code.
+  - MistakesTest x1 `this item has no price yet` -> **a real test bug** (clock-dependent price date, MST.1). Fixed in the next commit; reproduced and fixed in the cloud. The cloud full suite is 1309 passed at today's date.
+  - QbPdfImportTest x1 expected `কোনটি?`, got `কোনটি ?` -> the PDF text extractor (`pdftotext`) on Windows differs from the cloud's Poppler 24.02 and puts a space before `?` after Bangla text. Environment difference. Code not changed (that would alter product behaviour); revisit if PDF import on Windows servers matters.
+- Not run on the PC yet: `verify.py . --deep`, `npx vitest run`, `npm run lint:theme`, `npm run build`.
+- The earlier "hang" was not a hang: the first test run rebuilds the test DB and takes about 1-1.5 minutes on this PC, and the wrapper script printed nothing until a step ended.
+
+**Next safe action (PC):** enable `intl` and `sodium` in the PHP used by the CLI (`php --ini` shows which php.ini), pull, and re-run `php vendor/bin/phpunit`. Expected: only the QbPdfImportTest spacing difference remains, unless the PC's Poppler is updated.
+
+
 ## 2026-12-02 — reproducible verification (cloud) of the P0 list; Windows run handed to the owner
 
 **Where it ran:** the cloud container, branch `claude/r216-omr-d127`. The owner's PC folder `E:\Projects\School Management` is not offered to cloud sessions (Remote Control lists only other folders of DESKTOP-NAHIN), so **no Windows command was run by the agent**. The owner has a script (`verify-windows.ps1`, given in chat; not committed) that runs every command below on the PC and writes `verify-windows.log` with the DB name / user / host (never the password) and the exit codes.
