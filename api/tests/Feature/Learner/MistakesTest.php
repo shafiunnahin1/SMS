@@ -23,6 +23,7 @@ class MistakesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo('2026-11-21 10:00:00');   // the prices below and the test share one clock (a price must be effective on the test day)
         $this->super = $this->makeUser(null, 'super_admin');
         $this->math = QbSubject::create(['name_bn' => 'গণিত', 'name_en' => 'Maths']);
         $this->ch1 = QbChapter::create(['qb_subject_id' => $this->math->id, 'name_bn' => '১', 'name_en' => 'Ch 1']);
