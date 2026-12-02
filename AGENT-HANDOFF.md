@@ -21,6 +21,40 @@ This is the resumable work log for any agent. Keep the current snapshot concise 
 
 ## Event Log
 
+## 2026-12-02 — reproducible verification (cloud) of the P0 list; Windows run handed to the owner
+
+**Where it ran:** the cloud container, branch `claude/r216-omr-d127`. The owner's PC folder `E:\Projects\School Management` is not offered to cloud sessions (Remote Control lists only other folders of DESKTOP-NAHIN), so **no Windows command was run by the agent**. The owner has a script (`verify-windows.ps1`, given in chat; not committed) that runs every command below on the PC and writes `verify-windows.log` with the DB name / user / host (never the password) and the exit codes.
+
+**MySQL (cloud):** database `edu_saas_test` (api/phpunit.xml), user `root`@`localhost` (api/.env), MySQL running locally.
+- `php artisan test --filter='test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key'` -> exit 0, 2 passed (15 assertions)
+- `php artisan test --filter=QbAllQuestionsFilterTest` -> exit 0, 2 passed (36 assertions)
+- `php artisan test` -> exit 0, 1309 passed (latest full run, at ALM.2; code unchanged since except the frontend menu and e2e)
+- `python3 infra/spec-verify/verify.py . --deep` -> exit 0, ALL CHECKS PASSED (2 warnings)
+- `npx vitest run` -> exit 0, 506 passed; `npm run lint` -> 0; `npm run lint:theme` -> 295 files, 0 violations; `npm run build` -> ok
+
+**Playwright (R2.1.9 gate, cloud):** a disposable `e2e_db`, APP_ENV=testing, `php artisan e2e:reset` before each full run, `artisan serve` + `queue:work` + vite, Chromium from /opt/pw-browsers.
+- Named gates: qb-editor (QB.3, QB.12, QB.13), qb-omr (R2.1.6 OMR form), qb-structured (QB.4, QB.13) and math-pdf-entry -> 7 passed / 0 failed on a fresh DB.
+- Full suite on a fresh DB -> 62 passed / 20 failed. Causes found and fixed:
+  - duplicate admin menu keys -> 14 specs (68a8acf);
+  - the D237 quiz confirm step not clicked in e2e -> 1 (08dc849);
+  - the pre-D218 wallet text in the e2e -> 3 (79faf0f).
+  - Re-run of the failed specs: all pass except **one remaining: the parent's syllabus menu item -> API 403 by design (D224)** - owner choice written in docs/BLOCKED.md (2026-12-02).
+- Environment pitfalls, not app bugs: a >512 MB `storage/logs/laravel.log` makes the OTP helper read nothing; the e2e needs a freshly reset DB per full run; `/etc/hosts` needs the lvh.me hosts.
+
+**Resolved blockers:** docs/BLOCKED.md rows QBO.1 (2026-10-28) and QBF.1 (2026-10-28) are marked RESOLVED, with their acceptance lines and the cloud evidence above.
+
+**Remaining blockers:**
+- the parent syllabus 403 (owner choice a / b / c);
+- the PC's MySQL grant for the `api/.env` user on `edu_saas_test`, if the Windows run still shows SQLSTATE 1044 / 1045;
+- external items (Bangla QR, Nagad, bank / PSP, SMS gateway, VAT, disbursement formats) - unchanged, nothing assumed.
+
+**Ledger:** QBO.1, QBO.2, QBO.3, QBF.1, QBG.1, STIM.1, STIM.3 and R2.1.9 remain `[x]`. Nothing was re-marked: the new results agree with them. The single E2E failure is a newer D224 page, outside the R2.1.9 acceptance set of 74 specs.
+
+**Local vs cloud:** cloud green as above. Windows not run by the agent - the owner's `verify-windows.log` decides.
+
+**Next safe action:** the owner pastes `verify-windows.log` and chooses (a), (b) or (c) for the syllabus item. Then D244 (cpd) awaits the owner's approval.
+
+
 ## 2026-11-21 — cloud session re-check of the "deep remediation" P0 list (all already resolved here)
 
 Checked on the cloud checkout of `claude/r216-omr-d127` at 3548449 (after ALM.2). Its MySQL test DB is `edu_saas_test` with root, as in phpunit.xml.
