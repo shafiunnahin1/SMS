@@ -58,6 +58,10 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await expect(student.locator('[data-testid="quiz-timer"]')).toBeVisible()
   await student.locator('[data-testid="quiz-question"]').getByLabel('৪').check()
   await student.locator('[data-action="submit-quiz"]').click()
+  // D237 QZ.1: submit first shows the answered / left counts and asks to confirm
+  const confirm = student.getByRole('alertdialog')
+  await expect(confirm).toContainText('1')
+  await confirm.locator('button').last().click()
   await expect(student.locator('[data-testid="quiz-score"]')).toContainText('1.00 / 1.00')
   await expect(student.locator('[data-testid="quiz-right"]')).toContainText('ক')
 })
