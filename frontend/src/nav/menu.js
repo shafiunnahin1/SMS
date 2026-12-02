@@ -44,7 +44,6 @@ export const MENU = {
       it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment' }),   // D211 INST.2
       it('categories',  '/admin/fees/categories',  'ফি-র খাত'),
       it('waivers',     '/admin/fees/waivers',     'মওকুফ', { since: 'R2' }),
-      it('installments','/admin/fees/installments','কিস্তি', { module: 'fee_installment' }),
       it('online',      '/admin/payments',         'অনলাইন পেমেন্ট', { module: 'online_payment' }),
       it('cashbook',   '/admin/fees/cashbook',   'ক্যাশবুক',  { module: 'cashbook' }),
       it('refunds',    '/admin/fees/refunds',    'রিফান্ড', { since: 'R3' }),
@@ -119,7 +118,6 @@ export const MENU = {
     it('reports', '/admin/reports', 'রিপোর্ট', { icon: 'BarChart3', module: 'reports' }),
     it('analytics','/admin/analytics','বিশ্লেষণ', { icon: 'LineChart', module: 'analytics' }),
     it('risk','/admin/risk','সহায়তা প্রয়োজন (ছাত্র-সতর্কতা)', { icon: 'LifeBuoy', module: 'risk_alerts' }),
-    it('ai','/admin/ai','AI সহকারী', { icon: 'Sparkles', module: 'ai_assistant' }),
     it('ai-help','/admin/ai-help','AI নির্দেশনা', { icon: 'LifeBuoy', module: 'ai_assistant' }),   // D166 AI-Q4 part 2
     { key: 'settings', label: 'সেটিংস', icon: 'Settings', children: [
       it('general',   '/admin/settings/general',   'সাধারণ'),
