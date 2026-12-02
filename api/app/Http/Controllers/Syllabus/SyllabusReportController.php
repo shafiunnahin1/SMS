@@ -49,6 +49,7 @@ class SyllabusReportController extends Controller
         $settings['syllabus'] = array_replace($settings['syllabus'] ?? [], ['show_parents' => (bool) $d['show_parents']]);
         $i->forceFill(['settings' => $settings])->save();
         AuditLog::record('syllabus.settings', $i, ['show_parents' => (bool) $d['show_parents']]);
+        app(\App\Services\ThemeService::class)->flush($i);   // D246: the bootstrap (menu) shows the change at once
         return $this->settings();
     }
 

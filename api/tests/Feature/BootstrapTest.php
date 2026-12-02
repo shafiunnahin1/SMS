@@ -77,8 +77,9 @@ class BootstrapTest extends TestCase
 
         $settings = $this->api('GET', $this->hostOf($i), 'bootstrap')->assertOk()->json('data.settings');
 
-        $this->assertSame(['fee_proration', 'use_programs', 'student_portal', 'use_gpa', 'public_site'], array_keys($settings));
+        $this->assertSame(['fee_proration', 'use_programs', 'student_portal', 'use_gpa', 'public_site', 'syllabus'], array_keys($settings));
         $this->assertSame(['enabled' => true], $settings['public_site']);
+        $this->assertSame(['show_parents' => false], $settings['syllabus']);   // D246
         $this->assertStringNotContainsString('s3cr3t', json_encode($settings));
     }
 
@@ -87,7 +88,7 @@ class BootstrapTest extends TestCase
         $tutor = $this->makeInstitution('tutor', 'private_batch');
         $school = $this->makeInstitution('school');
 
-        $this->assertSame(['fee_proration' => 'none', 'use_programs' => false, 'student_portal' => false, 'use_gpa' => false, 'public_site' => ['enabled' => false]],
+        $this->assertSame(['fee_proration' => 'none', 'use_programs' => false, 'student_portal' => false, 'use_gpa' => false, 'public_site' => ['enabled' => false], 'syllabus' => ['show_parents' => false]],   // D246
             $this->api('GET', $this->hostOf($tutor), 'bootstrap')->json('data.settings'));
         $this->assertTrue($this->api('GET', $this->hostOf($school), 'bootstrap')->json('data.settings.use_gpa'));
     }

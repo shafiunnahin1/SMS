@@ -95,7 +95,8 @@ class InstitutionSettings
     /** The ONLY settings /bootstrap may expose (docs/modules/public-website.md "Bootstrap Whitelist") */
     public function publicSettings(Institution $i): array
     {
-        return $this->general($i) + ['public_site' => ['enabled' => (bool) (($i->settings ?? [])['public_site']['enabled'] ?? false)]];
+        return $this->general($i) + ['public_site' => ['enabled' => (bool) (($i->settings ?? [])['public_site']['enabled'] ?? false)],
+            'syllabus' => ['show_parents' => (bool) (($i->settings ?? [])['syllabus']['show_parents'] ?? false)]];   // D246: the menu hides the parent / student syllabus while off
     }
 
     public function merge(Institution $i, array $values): void
