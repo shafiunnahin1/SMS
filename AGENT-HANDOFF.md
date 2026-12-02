@@ -21,6 +21,16 @@ This is the resumable work log for any agent. Keep the current snapshot concise 
 
 ## Event Log
 
+## 2026-12-02 (re-run) — owner's Windows full suite after enabling intl / sodium and pulling a65cd25
+
+`php vendor/bin/phpunit` on the PC (PHP 8.4.21 XAMPP, `C:\xampp\php\php.ini` now loads `intl` and `sodium`; DB `edu_saas_test`, user `edu`@`localhost`) -> Tests: 1309, Assertions: 50631, Failures: 1 (22:33).
+- Fixed by the PC setup: ReceiptHijriTest x2 and TenantExportTest x4.
+- Fixed by 22391e3: MistakesTest.
+- **Only remaining local failure:** QbPdfImportTest `test_qbank_rules_split_the_pages_into_questions_with_their_page` expected `বাংলাদেশের রাজধানী কোনটি?` and got `… কোনটি ?`. The PC's `pdftotext` adds a space before `?` after Bangla text, and the cloud's Poppler 24.02 does not. Code unchanged; owner choice recorded in docs/BLOCKED.md (2026-12-02, PDF import spacing).
+- Cloud at the same commit: `php artisan test` 1309 passed, exit 0.
+- Still not run on the PC: `verify.py . --deep`, `npx vitest run`, `npm run lint:theme`, `npm run build`.
+
+
 ## 2026-12-02 (later) — owner's Windows run: results and local-vs-cloud differences
 
 Run by the owner on `E:\Projects\School Management` at 902d79e. App DB `edu_saas_my8` and test DB `edu_saas_test`, user `edu`@`localhost`. Its grants now include `ALL PRIVILEGES ON edu_saas_test.*`, so the old 1044 blocker is gone on the PC too.
