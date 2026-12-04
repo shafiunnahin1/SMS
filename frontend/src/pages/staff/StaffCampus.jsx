@@ -1,6 +1,7 @@
 import { RequireDepartment } from '../../features/staff/StaffDepartment'
 import Scholarships from '../scholarship/Scholarships'
 import Visitors from '../visitor/Visitors'
+import Training from '../cpd/Training'
 import Competitions from '../event/Competitions'
 import Alumni from '../alumni/Alumni'
 import OnlineClasses from '../online-class/OnlineClasses'
@@ -24,3 +25,4 @@ export const StaffScholarships = () => <RequireDepartment permission="staff.scho
 export const StaffVisitors = () => <RequireDepartment permission="staff.visitor.read"><Visitors /></RequireDepartment>   // D240 VIS.2
 export const StaffCompetitions = () => <RequireDepartment permission="staff.event.read"><Competitions /></RequireDepartment>   // D242 EVT.2
 export const StaffAlumni = () => <RequireDepartment permission="staff.alumni.read"><Alumni /></RequireDepartment>   // D243 ALM.2
+export const StaffTraining = () => <RequireDepartment permission="staff.cpd.read"><Training /></RequireDepartment>   // D244 CPD.2
