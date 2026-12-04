@@ -121,7 +121,8 @@
    "visitors",
    "events",
    "alumni",
-   "cpd"
+   "cpd",
+   "online_quiz"
   ],
   "roles": [
  "super_admin",
