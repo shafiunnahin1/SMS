@@ -148,6 +148,7 @@ export const MENU = {
     it('leads','/staff/leads','ভর্তি-আবেদন',{icon:'UserPlus',module:'leads',staffKey:'staff.lead.read',staff_access:true}),   // D204 GAP.3
     it('lesson-plans','/staff/lesson-plans','পাঠ-পরিকল্পনা',{icon:'ListTree',module:'syllabus',staffKey:'staff.lesson_plan.read',staff_access:true}),   // D225
     it('cpd','/staff/training','শিক্ষক-প্রশিক্ষণ (CPD)',{icon:'GraduationCap',module:'cpd',staffKey:'staff.cpd.read',staff_access:true}),   // D244 CPD.2
+    it('quiz','/staff/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz',staffKey:'staff.online_quiz.read',staff_access:true}),   // D247 OQZ.2
     it('alumni','/staff/alumni','প্রাক্তন শিক্ষার্থী',{icon:'GraduationCap',module:'alumni',staffKey:'staff.alumni.read',staff_access:true}),   // D243 ALM.2
     it('events','/staff/events','ইভেন্ট',{icon:'Trophy',module:'events',staffKey:'staff.event.read',staff_access:true}),   // D242 EVT.2
     it('visitors','/staff/visitors','দর্শনার্থী-খাতা',{icon:'UserRound',module:'visitors',staffKey:'staff.visitor.read',staff_access:true}),   // D240 VIS.2
@@ -191,6 +192,7 @@ export const MENU = {
     it('hifz','/teacher/hifz','হিফজ',{icon:'BookOpen',module:'hifz'}),
     it('risk','/teacher/risk','সহায়তা প্রয়োজন',{icon:'LifeBuoy',module:'risk_alerts'}),
     it('training','/teacher/training','আমার প্রশিক্ষণ',{icon:'GraduationCap',module:'cpd'}),   // D244 CPD.2
+    it('quiz','/teacher/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz'}),   // D247 OQZ.2
     it('payouts','/teacher/payouts','আমার পারিশ্রমিক',{icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2
     it('library','/accountant/library','লাইব্রেরি জরিমানা',{icon:'Library',module:'library'}),   // D227 LIB.2
     it('student-leave','/teacher/leave/students','ছাত্রের ছুটি',{icon:'CalendarOff',module:'student_leave',teacherFeature:'student_leave'}),
@@ -315,6 +317,7 @@ export const MENU = {
     it('ai-platform','/super-admin/ai','AI সহকারী: সেটিং ও রিপোর্ট',{icon:'Sparkles'}),   // D164 AI-P1.5
     it('subscriptions','/super-admin/subscriptions','সাবস্ক্রিপশন',{icon:'CreditCard'}),   // D187 SUB.3
     it('module-prices','/super-admin/module-prices','মডিউলের মূল্য',{icon:'Tags'}),
+    it('online-quiz-fees','/super-admin/online-quiz-fees','অনলাইন পরীক্ষার ক্যামেরা-ফি',{icon:'Video'}),   // D247 OQZ.2
     it('coupons','/super-admin/coupons','কুপন',{icon:'Ticket'}),
     it('settings','/super-admin/settings','সেটিংস',{icon:'Settings'}),
   ],
