@@ -396,6 +396,26 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/teachers/{id}/trainings' => fn (array $other) => $this->seedTeacher($other),
             'PUT api/v1/teacher-trainings/{id}' => fn (array $other) => $this->seedTeacherTraining($other),
             'PATCH api/v1/teacher-trainings/{id}/cancel' => fn (array $other) => $this->seedTeacherTraining($other),
+            'GET api/v1/online-exams/{id}' => fn (array $other) => $this->seedOnlineExam($other),   // D247 OQZ.1
+            'PUT api/v1/online-exams/{id}' => fn (array $other) => $this->seedOnlineExam($other),
+            'DELETE api/v1/online-exams/{id}' => fn (array $other) => $this->seedOnlineExam($other),
+            'POST api/v1/online-exams/{id}/publish' => fn (array $other) => $this->seedOnlineExam($other),
+            'GET api/v1/online-exams/{id}/questions' => fn (array $other) => $this->seedOnlineExam($other),
+            'POST api/v1/online-exams/{id}/questions' => fn (array $other) => $this->seedOnlineExam($other),
+            'POST api/v1/online-exams/{id}/questions/bulk' => fn (array $other) => $this->seedOnlineExam($other),
+            'GET api/v1/online-exams/{id}/results' => fn (array $other) => $this->seedOnlineExam($other),
+            'GET api/v1/online-exams/{id}/leaderboard' => fn (array $other) => $this->seedOnlineExam($other),
+            'POST api/v1/online-exams/{id}/start' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'POST api/v1/online-exams/{id}/page' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'POST api/v1/online-exams/{id}/answers' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'POST api/v1/online-exams/{id}/events' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'POST api/v1/online-exams/{id}/submit' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'GET api/v1/online-exams/{id}/my-result' => null,   // D247: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamTest: another institution's exam 404)
+            'GET api/v1/parent/children/{id}/online-exams' => null,   // parent only: CrossTenantRouteTest plan
+            'PUT api/v1/online-exam-questions/{id}' => fn (array $other) => $this->seedExamQuestion($other),
+            'DELETE api/v1/online-exam-questions/{id}' => fn (array $other) => $this->seedExamQuestion($other),
+            'GET api/v1/exam-attempts/{id}' => fn (array $other) => $this->seedExamAttempt($other),
+            'PATCH api/v1/exam-attempts/{id}/grade' => fn (array $other) => $this->seedExamAttempt($other),
             'GET api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),   // D243 ALM.1
             'PUT api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),
             'PATCH api/v1/alumni/{id}/verify' => fn (array $other) => $this->seedAlumnus($other),
@@ -517,6 +537,32 @@ class TenantIsolationTest extends TestCase
         $student = $this->seedStudent($t);
         return Tenancy::as($t['institution'], fn () => \App\Models\BookIssue::firstOrCreate(['book_id' => $book, 'student_id' => $student],
             ['issued_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'issue_date' => '2026-10-01', 'due_date' => '2026-10-15', 'status' => 'returned', 'fine_amount' => '10.00', 'fine_paid' => false])->id);
+    }
+
+    private function seedOnlineExam(array $t): int
+    {
+        $student = $this->seedStudent($t);
+        return Tenancy::as($t['institution'], function () use ($t, $student) {
+            $program = \App\Models\Enrollment::where('student_id', $student)->value('program_id') ?? \App\Models\Program::create(['name' => 'OQZ-P'])->id;
+            $subject = \App\Models\Subject::value('id') ?? \App\Models\Subject::create(['name' => 'OQZ-S', 'program_id' => $program])->id;
+            return \App\Models\OnlineExam::firstOrCreate(['title' => 'OQZ-E'], ['program_id' => $program, 'subject_id' => $subject, 'start_time' => '2030-01-01 10:00:00',
+                'end_time' => '2030-01-01 11:00:00', 'created_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id')])->id;
+        });
+    }
+
+    private function seedExamQuestion(array $t): int
+    {
+        $exam = $this->seedOnlineExam($t);
+        return Tenancy::as($t['institution'], fn () => \App\Models\ExamQuestion::firstOrCreate(['online_exam_id' => $exam, 'question' => 'OQZ-Q'],
+            ['type' => 'true_false', 'correct_answer' => 'true', 'marks' => 1])->id);
+    }
+
+    private function seedExamAttempt(array $t): int
+    {
+        $exam = $this->seedOnlineExam($t);
+        $student = $this->seedStudent($t);
+        return Tenancy::as($t['institution'], fn () => \App\Models\ExamAttempt::firstOrCreate(['online_exam_id' => $exam, 'student_id' => $student],
+            ['started_at' => now(), 'status' => 'submitted', 'answers' => []])->id);
     }
 
     private function seedTrainingProgram(array $t): int

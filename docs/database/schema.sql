@@ -1084,6 +1084,18 @@ ALTER TABLE institutions ADD COLUMN is_head_office TINYINT(1) DEFAULT 0;
 CREATE INDEX idx_behavior_student ON behavior_logs(student_id, date);
 CREATE INDEX idx_online_exam_program ON online_exams(program_id, status);
 CREATE INDEX idx_exam_attempts ON exam_attempts(online_exam_id, student_id);
+
+-- D247 OQZ.1 (owner, 2026-12-04): timed scoring, paging, full screen, camera mode and its one-off wallet fee
+ALTER TABLE online_exams ADD COLUMN timed_scoring TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN questions_per_page INT NULL;              -- NULL = every question on one page
+ALTER TABLE online_exams ADD COLUMN auto_advance TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN no_back TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN require_fullscreen TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN proctor_mode ENUM('none','photo','video') NOT NULL DEFAULT 'none';
+ALTER TABLE online_exams ADD COLUMN charged_amount DECIMAL(10,2) NULL;        -- the wallet fee taken on publishing (D247 (17))
+ALTER TABLE exam_questions ADD COLUMN min_marks INT NULL;                     -- timed scoring: marks = highest, min_marks = lowest
+ALTER TABLE exam_questions ADD COLUMN time_limit_seconds INT NULL;
+ALTER TABLE exam_attempts ADD COLUMN proctor_events JSON NULL;                -- full-screen / page exits with their times
 CREATE INDEX idx_visitor_date ON visitor_logs(institution_id, check_in);
 CREATE INDEX idx_meetings_teacher ON parent_meetings(teacher_id, proposed_date);
 
@@ -1439,7 +1451,7 @@ ALTER TABLE fee_installments ADD COLUMN reminded_overdue_at TIMESTAMP NULL;   --
 CREATE TABLE sms_credit_transactions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
-    type ENUM('purchase','usage','adjustment','refund','qb_purchase','subscription') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet; subscription: D218 (4), a module bill paid from the wallet
+    type ENUM('purchase','usage','adjustment','refund','qb_purchase','subscription','online_quiz') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet; subscription: D218 (4), a module bill paid from the wallet; online_quiz: D247 (17), the camera fee of an online exam
     quantity INT NOT NULL DEFAULT 0,             -- D56: SMS parts of a `usage` row (negative); 0 for money moves
     balance_after DECIMAL(10,2) NOT NULL,        -- D56: wallet balance in taka after this row
     reference VARCHAR(100) NULL,                 -- payment trx id / sms_logs id

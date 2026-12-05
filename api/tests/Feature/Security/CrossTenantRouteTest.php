@@ -39,6 +39,7 @@ class CrossTenantRouteTest extends TestCase
             'GET api/v1/parent/children/{id}/behavior'     => ['parent', "parent/children/{$theirs['student']}/behavior"],   // D235 BHV.1
             'GET api/v1/parent/children/{id}/scholarships' => ['parent', "parent/children/{$theirs['student']}/scholarships"],   // D236 SCH.1
             'GET api/v1/parent/children/{id}/awards'       => ['parent', "parent/children/{$theirs['student']}/awards"],   // D242 EVT.1
+            'GET api/v1/parent/children/{id}/online-exams' => ['parent', "parent/children/{$theirs['student']}/online-exams"],   // D247 OQZ.1
             'PATCH api/v1/parent/meetings/{id}/confirm'    => ['parent', "parent/meetings/{$theirs['meeting']}/confirm"],
             'PATCH api/v1/parent/meetings/{id}/reschedule' => ['parent', "parent/meetings/{$theirs['meeting']}/reschedule"],
             'PATCH api/v1/parent/meetings/{id}/cancel'     => ['parent', "parent/meetings/{$theirs['meeting']}/cancel"],
@@ -92,6 +93,7 @@ class CrossTenantRouteTest extends TestCase
         'DELETE api/v1/events/{id}/register',
         'POST api/v1/homework/{id}/submit',   // D212 HW.2: student only; HomeworkSubmissionTest: another institution's homework 404
         'PUT api/v1/teacher-payouts/{id}', 'POST api/v1/teacher-payouts/{id}/approve', 'POST api/v1/teacher-payouts/{id}/pay',   // D223 TPO.1: coaching / private-batch only (these tenants are schools); TeacherPayoutTest: another institution's payout 404
+        'POST api/v1/online-exams/{id}/start', 'POST api/v1/online-exams/{id}/page', 'POST api/v1/online-exams/{id}/answers', 'POST api/v1/online-exams/{id}/events', 'POST api/v1/online-exams/{id}/submit', 'GET api/v1/online-exams/{id}/my-result',   // D247 OQZ.1: student only; OnlineExamTest: another institution's exam 404
         'GET api/v1/student/exams/{id}/admit-card',   // D193 ADM.1: own card only (AdmitCardTest: another institution's exam 404)
         'GET api/v1/student/qb/attempts/{id}', 'PUT api/v1/student/qb/attempts/{id}', 'POST api/v1/student/qb/attempts/{id}/submit',   // QB.10: own attempt (QbQuizTest: another student 404)   // QB.9: catalogue rows / own order by ref (QbStudentTest)   // QB.5: platform catalogue rows; QbLibraryTest: another institution's unlock opens nothing
     ];

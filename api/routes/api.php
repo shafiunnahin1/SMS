@@ -100,6 +100,8 @@ Route::prefix('v1')->group(function () {
         // D187 SUB.1: each paid module's one price (monthly / yearly); a change is a new row
         Route::get('/module-prices',                  [\App\Http\Controllers\SuperAdmin\ModulePriceController::class, 'index']);
         Route::post('/module-prices',                 [\App\Http\Controllers\SuperAdmin\ModulePriceController::class, 'store']);
+        Route::get('/online-quiz-fees', [\App\Http\Controllers\OnlineQuiz\SuperOnlineQuizFeeController::class, 'show']);   // D247
+        Route::put('/online-quiz-fees', [\App\Http\Controllers\OnlineQuiz\SuperOnlineQuizFeeController::class, 'update']);
         // D187 SUB.2: coupons (percent; pausing stops new redemptions)
         // D193 EXP.1 (D38): back an institution up; restore an export / backup as a NEW institution
         Route::post('/institutions/{id}/backup',    [\App\Http\Controllers\Export\SuperExportController::class, 'backup'])->whereNumber('id');
@@ -1198,6 +1200,36 @@ Route::prefix('v1')->group(function () {
             Route::get('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'mine']);
             Route::post('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'selfReport'])->middleware('throttle:30,1');
         });
+
+        // ── D247 OQZ.1: online quiz / exam (extended-features.md section 4); the teacher own exams, staff with exact duty keys ──
+        Route::middleware(['module:online_quiz', 'role:admin,teacher,institution_staff'])->group(function () {
+            Route::get('/online-exams/options', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'options']);
+            Route::get('/online-exams', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'index']);
+            Route::post('/online-exams', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'store']);
+            Route::get('/online-exams/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'show'])->whereNumber('id');
+            Route::put('/online-exams/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'update'])->whereNumber('id');
+            Route::delete('/online-exams/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'destroy'])->whereNumber('id');
+            Route::post('/online-exams/{id}/publish', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'publish'])->whereNumber('id');
+            Route::get('/online-exams/{id}/questions', [\App\Http\Controllers\OnlineQuiz\OnlineExamQuestionController::class, 'index'])->whereNumber('id');
+            Route::post('/online-exams/{id}/questions', [\App\Http\Controllers\OnlineQuiz\OnlineExamQuestionController::class, 'store'])->whereNumber('id');
+            Route::post('/online-exams/{id}/questions/bulk', [\App\Http\Controllers\OnlineQuiz\OnlineExamQuestionController::class, 'bulk'])->whereNumber('id');
+            Route::put('/online-exam-questions/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamQuestionController::class, 'update'])->whereNumber('id');
+            Route::delete('/online-exam-questions/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamQuestionController::class, 'destroy'])->whereNumber('id');
+            Route::get('/online-exams/{id}/results', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'results'])->whereNumber('id');
+            Route::get('/online-exams/{id}/leaderboard', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'leaderboard'])->whereNumber('id');
+            Route::get('/exam-attempts/{id}', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'attempt'])->whereNumber('id');
+            Route::patch('/exam-attempts/{id}/grade', [\App\Http\Controllers\OnlineQuiz\OnlineExamController::class, 'grade'])->whereNumber('id');
+        });
+        Route::middleware(['module:online_quiz', 'role:student'])->group(function () {
+            Route::get('/student/online-exams', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'mine']);
+            Route::post('/online-exams/{id}/start', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'start'])->whereNumber('id');
+            Route::post('/online-exams/{id}/page', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'page'])->whereNumber('id')->middleware('throttle:120,1');
+            Route::post('/online-exams/{id}/answers', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'save'])->whereNumber('id')->middleware('throttle:120,1');
+            Route::post('/online-exams/{id}/events', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'event'])->whereNumber('id')->middleware('throttle:120,1');
+            Route::post('/online-exams/{id}/submit', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'submit'])->whereNumber('id');
+            Route::get('/online-exams/{id}/my-result', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'myResult'])->whereNumber('id');
+        });
+        Route::get('/parent/children/{id}/online-exams', [\App\Http\Controllers\OnlineQuiz\OnlineExamAttemptController::class, 'child'])->whereNumber('id')->middleware(['module:online_quiz', 'role:parent']);
 
         // ── D242 EVT.1: event competitions (on top of the D213 events): attendance, results, points; staff with exact duty keys ──
         Route::middleware(['module:academic_calendar', 'module:events'])->group(function () {
