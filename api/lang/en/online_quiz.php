@@ -18,4 +18,8 @@ return [
     'timed_no_short' => 'A timed-scoring exam cannot have short-answer questions.',
     'timed_needs' => 'With timed scoring every question needs lowest marks and a time limit.',
     'time_needed' => 'With auto page change every question needs a time limit.',
+    'cancelled_title' => 'Online exam cancelled',
+    'cancelled_body' => 'The attempt at ":title" was cancelled. Reason: :reason',
+    'attempt_cancelled' => 'This student\'s attempt was cancelled.',
+    'attempt_restored' => 'The attempt was restored and marked again.',
 ];

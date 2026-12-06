@@ -822,6 +822,11 @@ return [
     'POST api/v1/online-exams/{id}/submit' => ['student'],
     'GET api/v1/online-exams/{id}/my-result' => ['student'],
     'GET api/v1/parent/children/{id}/online-exams' => ['parent'],
+    // D247 OQZ.4
+    'GET api/v1/exam-attempts/{id}/recordings' => ['admin', 'teacher', 'institution_staff'],
+    'PATCH api/v1/exam-attempts/{id}/cancel' => ['admin', 'teacher', 'institution_staff'],
+    'PATCH api/v1/exam-attempts/{id}/restore' => ['admin'],
+    'POST api/v1/online-exams/{id}/recordings' => ['student'],
     'GET api/v1/super/online-quiz-fees' => ['super_admin'],
     'PUT api/v1/super/online-quiz-fees' => ['super_admin'],
     'GET api/v1/student/qb/orders/{ref}' => ['student'],

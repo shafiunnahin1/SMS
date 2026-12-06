@@ -12,6 +12,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import { useAuthStore } from '../../store/authStore'
 import Tabs from '../../ui/variants/Tabs'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
@@ -223,6 +224,15 @@ function Results({ exam, canManage }) {
   const [attempt, setAttempt] = useState(null)
   const one = useQuery({ queryKey: ['oqz', 'attempt', attempt], enabled: !!attempt, queryFn: () => api.get(`/exam-attempts/${attempt}`).then(r => r.data.data) })
   const [marks, setMarks] = useState({})
+  const [reason, setReason] = useState('')
+  const [showRec, setShowRec] = useState(false)
+  const isAdmin = useAuthStore((s) => s.user?.role) === 'admin'
+  const mine = useAuthStore((s) => s.user?.id) === exam.created_by_id
+  const examiner = isAdmin || mine
+  const rec = useQuery({ queryKey: ['oqz', 'recordings', attempt], enabled: !!attempt && showRec, queryFn: () => api.get(`/exam-attempts/${attempt}/recordings`).then(r => r.data.data) })
+  const after = (m) => { qc.invalidateQueries({ queryKey: ['oqz'] }); useUiStore.getState().addToast(m, 'success') }
+  const cancel = async () => { try { const r = await api.patch(`/exam-attempts/${attempt}/cancel`, { reason }); setReason(''); after(r.data.message) } catch { /* interceptor */ } }
+  const restore = async () => { try { const r = await api.patch(`/exam-attempts/${attempt}/restore`); after(r.data.message) } catch { /* interceptor */ } }
   const grade = async () => {
     const body = Object.fromEntries(Object.entries(marks).filter(([, v]) => v !== ''))
     if (!Object.keys(body).length) return
@@ -252,7 +262,21 @@ function Results({ exam, canManage }) {
       {attempt && <Card className="flex flex-col gap-2 print:hidden" data-testid="attempt">
         {one.isPending ? <Loader type="skeleton" rows={3} /> : one.isError ? <ErrorState onRetry={one.refetch} /> : <>
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold" dir="auto">{one.data.name}</h3><span className="text-sm"><Ltr>{one.data.score ?? '–'}</Ltr></span>
-            <Button variant="ghost" onClick={() => setAttempt(null)}>{t('oqz.close')}</Button></div>
+            <Button variant="ghost" onClick={() => { setAttempt(null); setShowRec(false) }}>{t('oqz.close')}</Button></div>
+          {one.data.status === 'cancelled' && <p className="text-sm" data-testid="cancelled-note">{t('oqz.cancelled_note', { reason: one.data.cancel_reason ?? '' })}
+            {isAdmin && <> <Button variant="secondary" onClick={restore} data-action="restore">{t('oqz.restore')}</Button></>}</p>}
+          {canManage && examiner && one.data.status !== 'cancelled' && one.data.status !== 'in_progress' && <div className="flex flex-wrap items-end gap-2" data-testid="cancel-box">
+            <Input name="reason" label={t('oqz.cancel_reason')} value={reason} onChange={(e) => setReason(e.target.value)} className="flex-1" />
+            <Button variant="danger" onClick={cancel} disabled={reason.trim().length < 3} data-action="cancel-attempt">{t('oqz.cancel_attempt')}</Button>
+          </div>}
+          {examiner && one.data.proctor_mode !== 'none' && <div className="flex flex-col gap-2" data-testid="recordings">
+            {!showRec ? <Button variant="ghost" onClick={() => setShowRec(true)} data-action="recordings">{t('oqz.recordings_n', { n: one.data.recordings_count })}</Button>
+              : rec.isPending ? <Loader type="skeleton" rows={1} /> : rec.isError ? <ErrorState onRetry={rec.refetch} /> : !rec.data.length ? <p className="text-sm text-content-muted">{t('oqz.no_recordings')}</p> : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{rec.data.map(x => x.kind === 'photo'
+                  ? <img key={x.id} src={x.url} alt={t('oqz.photo_n', { n: x.sequence })} className="w-full rounded" loading="lazy" />
+                  : <video key={x.id} src={x.url} controls muted className="w-full rounded" aria-label={t('oqz.video_n', { n: x.sequence })} />)}</div>)}
+            <p className="text-xs text-content-muted">{t('oqz.recordings_hint')}</p>
+          </div>}
           {one.data.proctor_events.length > 0 && <p className="text-xs text-content-muted">{t('oqz.events_n', { n: one.data.proctor_events.length })}: <Ltr>{one.data.proctor_events.map(e => when(e.at).slice(11)).join(', ')}</Ltr></p>}
           <ol className="flex flex-col divide-y divide-line">{one.data.answers.map((a, k) => (
             <li key={a.id} className="py-2 text-sm flex flex-col gap-1">

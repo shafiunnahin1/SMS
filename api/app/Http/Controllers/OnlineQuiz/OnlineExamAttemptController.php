@@ -51,6 +51,7 @@ class OnlineExamAttemptController extends Controller
         return response()->json(['success' => true, 'data' => ['attempt_id' => $a->id, 'pages' => count($pages), 'questions' => count($questions),
             'deadline' => $this->svc->deadline($a, $e)->toIso8601String(), 'server_time' => now()->toIso8601String(),
             'settings' => array_intersect_key(OnlineExamController::row($e), array_flip(['title', 'timed_scoring', 'questions_per_page', 'auto_advance', 'no_back', 'require_fullscreen', 'proctor_mode', 'duration_minutes'])),
+            'recordings_next' => (int) $a->recordings()->max('sequence') + 1,   // D247 OQZ.4: a resumed attempt goes on numbering its camera parts
             'page' => $this->serve($e, $a, $page, $questions, $pages)]]);
     }
 

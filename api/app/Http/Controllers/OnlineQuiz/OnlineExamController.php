@@ -125,7 +125,8 @@ class OnlineExamController extends Controller
         $this->svc->closeExpired($e);
         $a->refresh();
         return response()->json(['success' => true, 'data' => ['id' => $a->id, 'name' => $a->student?->user?->name, 'status' => $a->status, 'score' => $a->score,
-            'percentage' => $a->percentage, 'proctor_events' => $a->proctor_events ?? [], 'answers' => OnlineExamQuestionController::review($e, $a, $this->svc)]]);
+            'percentage' => $a->percentage, 'proctor_events' => $a->proctor_events ?? [], 'cancel_reason' => $a->cancel_reason, 'cancelled_at' => $a->cancelled_at?->toIso8601String(),
+            'proctor_mode' => $e->proctor_mode, 'recordings_count' => $a->recordings()->count(), 'answers' => OnlineExamQuestionController::review($e, $a, $this->svc)]]);
     }
 
     /** PATCH /exam-attempts/{id}/grade {marks: {question id: whole marks}} - short answers only */
@@ -203,6 +204,6 @@ class OnlineExamController extends Controller
             'shuffle_questions' => (bool) $e->shuffle_questions, 'show_result_instantly' => (bool) $e->show_result_instantly, 'timed_scoring' => (bool) $e->timed_scoring,
             'questions_per_page' => $e->questions_per_page, 'auto_advance' => (bool) $e->auto_advance, 'no_back' => (bool) $e->no_back,
             'require_fullscreen' => (bool) $e->require_fullscreen, 'proctor_mode' => $e->proctor_mode ?? 'none', 'charged_amount' => $e->charged_amount !== null ? (string) $e->charged_amount : null,
-            'created_by' => $e->creator?->name];
+            'created_by' => $e->creator?->name, 'created_by_id' => $e->created_by];
     }
 }

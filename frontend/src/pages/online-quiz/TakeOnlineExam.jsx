@@ -12,6 +12,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { ErrorState } from '../../components/StateViews'
 import { Input } from '../../components/FormField'
 import DirIcon from '../../components/DirIcon'
+import { openCamera, startRecording } from '../../features/online-quiz/proctorCamera'
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 const RETRY_MS = 5000
@@ -41,29 +42,34 @@ export default function TakeOnlineExam() {
   const [away, setAway] = useState(false)
   const pending = useRef({})
   const timer = useRef(null)
+  const stopCamera = useRef(null)   // D247 OQZ.4
   const info = (exam.data ?? []).find(x => String(x.id) === String(id))
   const running = Boolean(run)
 
   const event = useCallback((type) => { api.post(`/online-exams/${id}/events`, { type }).catch(() => {}) }, [id])
   const finish = useCallback((data) => {
-    setRun(null); exitFullscreen()
+    setRun(null); exitFullscreen(); stopCamera.current?.()
     qc.setQueryData(['oqz', 'my-result', id], data); qc.invalidateQueries({ queryKey: ['oqz', 'mine'] })
   }, [id])
-  const timeOver = useCallback(() => { setRun(null); exitFullscreen(); result.refetch(); qc.invalidateQueries({ queryKey: ['oqz', 'mine'] }) }, [id])
+  const timeOver = useCallback(() => { setRun(null); exitFullscreen(); stopCamera.current?.(); result.refetch(); qc.invalidateQueries({ queryKey: ['oqz', 'mine'] }) }, [id])
 
   const start = async () => {
     setBusy(true)
     if (info?.require_fullscreen && canFullscreen()) await enterFullscreen()
+    // D247 (16): a camera exam does not start without the camera
+    const stream = info?.camera ? await openCamera() : null
+    if (info?.camera && !stream) { exitFullscreen(); setBusy(false); useUiStore.getState().addToast(t('oqz.take.camera_needed'), 'error'); return }
     try {
       const d = (await api.post(`/online-exams/${id}/start`)).data.data
+      if (stream) stopCamera.current = startRecording(stream, id, d.settings.proctor_mode, d.recordings_next ?? 1)
       const offset = new Date(d.server_time).getTime() - Date.now()
       setGiven(Object.fromEntries(d.page.questions.filter(q => q.answer != null).map(q => [q.id, q.answer])))
       setRun({ ...d, offset }); setLocked(d.page.locked ? d.page.questions.map(q => q.id) : [])
-    } catch (e) { exitFullscreen(); useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error'); result.refetch() } finally { setBusy(false) }
+    } catch (e) { exitFullscreen(); stream?.getTracks().forEach(x => x.stop()); useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error'); result.refetch() } finally { setBusy(false) }
   }
 
   useEffect(() => { if (!running) return undefined; const h = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(h) }, [running])
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => () => { clearTimeout(timer.current); stopCamera.current?.() }, [])
 
   // D237 (3): a failed save keeps the answers and retries; a 422 means the time is over
   const save = useCallback(function retry() {
@@ -172,6 +178,7 @@ export default function TakeOnlineExam() {
         <span className="text-sm">{t('oqz.take.time_left')}: <Ltr><strong data-testid="exam-timer">{clock(left)}</strong></Ltr></span>
         {pageLeft !== null && <span className="text-sm">{t('oqz.take.page_left')}: <Ltr><strong data-testid="page-timer">{clock(pageLeft)}</strong></Ltr></span>}
         <span className="text-sm"><Ltr>{page.number} / {page.of}</Ltr></span>
+        {info?.camera && <span className="text-xs text-content-muted" data-testid="camera-on">{t('oqz.take.recording')}</span>}
         <span className={`text-xs ${saveState === 'failed' ? 'text-danger font-medium' : 'text-content-muted'}`} role="status" aria-live="polite" data-testid="exam-save" data-state={saveState}>{t(`oqz.take.save_${saveState}`)}</span>
         <Button onClick={askSubmit} loading={busy} data-action="submit">{t('oqz.take.submit')}</Button>
       </Card>

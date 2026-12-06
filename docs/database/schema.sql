@@ -950,7 +950,7 @@ CREATE TABLE exam_attempts (
     started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     submitted_at TIMESTAMP NULL,
     time_taken_seconds INT,
-    status ENUM('in_progress','submitted','graded') DEFAULT 'in_progress',
+    status ENUM('in_progress','submitted','graded','cancelled') DEFAULT 'in_progress',   -- cancelled: D247 (18), the examiner cancelled the attempt
     UNIQUE KEY unique_attempt (online_exam_id, student_id),
     FOREIGN KEY (online_exam_id) REFERENCES online_exams(id)
 );
@@ -1096,6 +1096,22 @@ ALTER TABLE online_exams ADD COLUMN charged_amount DECIMAL(10,2) NULL;        --
 ALTER TABLE exam_questions ADD COLUMN min_marks INT NULL;                     -- timed scoring: marks = highest, min_marks = lowest
 ALTER TABLE exam_questions ADD COLUMN time_limit_seconds INT NULL;
 ALTER TABLE exam_attempts ADD COLUMN proctor_events JSON NULL;                -- full-screen / page exits with their times
+-- D247 OQZ.4: cancelling one attempt (answers and recordings kept) and the camera recordings (private disk, deleted 30 days after the exam ends)
+ALTER TABLE exam_attempts ADD COLUMN cancel_reason VARCHAR(500) NULL;
+ALTER TABLE exam_attempts ADD COLUMN cancelled_by BIGINT UNSIGNED NULL;
+ALTER TABLE exam_attempts ADD COLUMN cancelled_at TIMESTAMP NULL;
+CREATE TABLE exam_attempt_recordings (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_attempt_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('photo','video') NOT NULL,
+    path VARCHAR(500) NOT NULL,
+    sequence INT NOT NULL,
+    size_bytes INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_recording_part (exam_attempt_id, sequence),
+    FOREIGN KEY (exam_attempt_id) REFERENCES exam_attempts(id)
+);
 CREATE INDEX idx_visitor_date ON visitor_logs(institution_id, check_in);
 CREATE INDEX idx_meetings_teacher ON parent_meetings(teacher_id, proposed_date);
 

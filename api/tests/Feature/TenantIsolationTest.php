@@ -416,6 +416,10 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/online-exam-questions/{id}' => fn (array $other) => $this->seedExamQuestion($other),
             'GET api/v1/exam-attempts/{id}' => fn (array $other) => $this->seedExamAttempt($other),
             'PATCH api/v1/exam-attempts/{id}/grade' => fn (array $other) => $this->seedExamAttempt($other),
+            'GET api/v1/exam-attempts/{id}/recordings' => fn (array $other) => $this->seedExamAttempt($other),   // D247 OQZ.4
+            'PATCH api/v1/exam-attempts/{id}/cancel' => fn (array $other) => $this->seedExamAttempt($other),
+            'PATCH api/v1/exam-attempts/{id}/restore' => fn (array $other) => $this->seedExamAttempt($other),
+            'POST api/v1/online-exams/{id}/recordings' => null,   // D247 OQZ.4: student only; CrossTenantRouteTest NOT_ROW_IDS (OnlineExamProctorTest)
             'GET api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),   // D243 ALM.1
             'PUT api/v1/alumni/{id}' => fn (array $other) => $this->seedAlumnus($other),
             'PATCH api/v1/alumni/{id}/verify' => fn (array $other) => $this->seedAlumnus($other),

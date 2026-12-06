@@ -143,6 +143,7 @@ php artisan make:migration create_homework_submissions_table
 php artisan make:migration create_online_exams_table
 php artisan make:migration create_exam_questions_table
 php artisan make:migration create_exam_attempts_table
+php artisan make:migration create_exam_attempt_recordings_table   # D247 OQZ.4
 
 # Student Extras
 php artisan make:migration create_behavior_logs_table

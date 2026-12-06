@@ -107,6 +107,7 @@
   "online_exams",
   "exam_questions",
   "exam_attempts",
+  "exam_attempt_recordings",
   "exams",
   "exam_subjects",
   "exam_mark_submissions",
@@ -601,8 +602,15 @@
   },
   "exam_attempts": {
    "refs": {
+    "cancelled_by": "users",
     "online_exam_id": "online_exams",
     "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "exam_attempt_recordings": {
+   "refs": {
+    "exam_attempt_id": "exam_attempts"
    },
    "polymorphic": []
   },
