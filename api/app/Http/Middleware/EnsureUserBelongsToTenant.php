@@ -13,6 +13,24 @@ class EnsureUserBelongsToTenant
     {
         $user   = $request->user();
         $tenant = app('currentInstitution');          // `tenant` middleware ran first, so this is bound
+        // D250 MB.2: a branch token works only on its own branch's host, and only while the head office may still enter it
+        $branchId = $user ? \App\Services\Branches\BranchSessionService::branchOf($user->currentAccessToken()) : null;
+        if ($branchId !== null) {
+            $svc = app(\App\Services\Branches\BranchSessionService::class);
+            if ($branchId !== (int) $tenant->id || !$svc->allowed($user, $tenant)) {
+                return response()->json(['success' => false, 'error' => 'institution_mismatch', 'message' => __('errors.institution_mismatch')], 403);
+            }
+            $svc->actAs($user, $tenant);
+            try {
+                $response = $next($request);
+                if (!$request->isMethodSafe() && !$request->is('api/v1/branch-session/leave')) {
+                    $svc->recordWrite($user, $request->method(), (string) $request->route()?->uri(), $response->getStatusCode());
+                }
+                return $response;
+            } finally {
+                app()->forgetInstance('branch.actor');
+            }
+        }
         if (!$user || in_array($user->role, \App\Models\User::PLATFORM_ROLES, true) || (int) $user->institution_id !== (int) $tenant->id) {
             return response()->json(['success' => false, 'error' => 'institution_mismatch',
                                      'message' => __('errors.institution_mismatch')], 403);

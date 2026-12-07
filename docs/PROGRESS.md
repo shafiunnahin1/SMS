@@ -1355,3 +1355,22 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test`: 1324 passed (53279 assertions).
     - `npx vitest run`: 165 files / 535 passed.
     - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] MB.2 — D250 — comparative report and entering a branch:
+  - `GET /branches/report`: the head office and its active branches. Active students, today's attendance (present + late over marked), this month's collection, and dues (FeeService::dueLines, paisa). Each institution is read inside Tenancy::as.
+  - Entering a branch:
+    - `POST /branches/{id}/enter` (head office host) gives a one-time 60 s code.
+    - `POST /branch-session/start` (branch host, no login, throttled) turns it into a 120-minute `branch` token with the single ability `branch:{id}`. On the web it goes into the HttpOnly session (D51).
+    - `GET /branch-session` gives the banner state. `POST /branch-session/leave` deletes the token.
+  - `tenant.user` checks:
+    - A branch token works only on its branch's host, and only while the branch is active and the head office still has `multi_branch`.
+    - The person acts as the branch's admin in memory only (User::$headOfficeId). Their own user row is never written from a branch (403).
+  - Audit:
+    - Entry, every non-GET request and exit go to the branch's audit log.
+    - Every audit row written during the session carries `by_head_office` (head office and person).
+  - Wiring: catalog (with the public start row), role matrix, route-middleware branch, tenant isolation, bn/en.
+  - Tests: new `tests/Feature/Branches/BranchSessionTest.php` (2 tests).
+  - Done-When:
+    - `verify.py . --deep`: ALL CHECKS PASSED (2 warnings).
+    - `php artisan test`: 1326 passed (53478 assertions). A first full run failed `DepartmentRouteInventoryTest` because the catalog row for `branch-session/start` was missing. I added the row and did not change the test; the rerun was green.
+    - `npx vitest run`: 165 files / 535 passed.
+    - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.

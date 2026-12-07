@@ -813,6 +813,10 @@ return [
     'POST api/v1/device-punches/{id}/assign' => ['admin'],
     'GET api/v1/branches' => ['admin'],                                           // D250 MB.1
     'POST api/v1/branches' => ['admin'],
+    'GET api/v1/branches/report' => ['admin'],                                    // D250 MB.2
+    'POST api/v1/branches/{id}/enter' => ['admin'],
+    'GET api/v1/branch-session' => ['admin'],
+    'POST api/v1/branch-session/leave' => ['admin'],
     'GET api/v1/super/branches' => ['super_admin'],
     'POST api/v1/super/branches/link' => ['super_admin'],
     'POST api/v1/super/branches/{id}/unlink' => ['super_admin'],

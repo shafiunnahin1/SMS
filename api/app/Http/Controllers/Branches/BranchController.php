@@ -26,6 +26,14 @@ class BranchController extends Controller
         ]]);
     }
 
+    /** GET /branches/report (D250 MB.2) */
+    public function report()
+    {
+        $me = Tenancy::current();
+        if ($me->parent_institution_id !== null) throw new \App\Exceptions\BusinessException(__('errors.branch_not_head_office'), 'branch_not_head_office', 409);
+        return response()->json(['success' => true, 'data' => ['date' => now()->toDateString(), 'month' => now()->format('Y-m'), 'rows' => $this->branches->report($me)]]);
+    }
+
     /** POST /branches: a request for a new branch and its first admin */
     public function store(Request $request, PrincipalProvisioningService $provisioning)
     {

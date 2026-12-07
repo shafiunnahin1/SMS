@@ -29,6 +29,15 @@ class AuditLog extends Model
 
     public function user() { return $this->belongsTo(User::class); }
 
+    protected static function booted(): void
+    {
+        // D250 MB.2: whatever is logged while a head office admin works in a branch is marked with the head office and the person
+        static::creating(function (AuditLog $log) {
+            if (!app()->bound('branch.actor')) return;
+            $log->new_data = (is_array($log->new_data) ? $log->new_data : []) + ['by_head_office' => app('branch.actor')];
+        });
+    }
+
     /** Actor = the logged-in user, or the subject itself for system actions (lockout); the row belongs to the subject's institution */
     public static function record(string $action, Model $subject, array $data = []): self
     {

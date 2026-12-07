@@ -262,6 +262,8 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'])->post('/device/punches', [\App\Http\Controllers\Devices\DevicePunchIngestController::class, 'store']);
 
     // D90: recipient staff activation is tenant-bound but does not require an existing login.
+    // D250 MB.2: the branch host exchanges a one-time head office entry code for the branch session - tenant-bound, no login
+    Route::middleware(['tenant', 'locale', 'throttle:10,1'])->post('/branch-session/start', [\App\Http\Controllers\Branches\BranchSessionController::class, 'start']);
     Route::middleware(['tenant', 'locale', 'throttle:activation-verify'])->post('/auth/activate', [\App\Http\Controllers\Auth\AccountActivationController::class, 'store']);
 
     // ─── 3. Tenant host only ───────────────────────────────────
@@ -1247,6 +1249,12 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['module:multi_branch', 'role:admin'])->group(function () {
             Route::get('/branches', [\App\Http\Controllers\Branches\BranchController::class, 'index']);
             Route::post('/branches', [\App\Http\Controllers\Branches\BranchController::class, 'store'])->middleware('throttle:10,1');
+            Route::get('/branches/report', [\App\Http\Controllers\Branches\BranchController::class, 'report']);   // D250 MB.2
+            Route::post('/branches/{id}/enter', [\App\Http\Controllers\Branches\BranchSessionController::class, 'enter'])->whereNumber('id')->middleware('throttle:10,1');
+        });
+        Route::middleware(['role:admin'])->group(function () {   // D250 MB.2: the head office admin's branch session (no module: the branch may not have it)
+            Route::get('/branch-session', [\App\Http\Controllers\Branches\BranchSessionController::class, 'show']);
+            Route::post('/branch-session/leave', [\App\Http\Controllers\Branches\BranchSessionController::class, 'leave']);
         });
 
         // ── D247 OQZ.1: online quiz / exam (extended-features.md section 4); the teacher own exams, staff with exact duty keys ──

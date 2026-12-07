@@ -29,6 +29,31 @@ class BranchService
         return Institution::where('parent_institution_id', $head->id)->orderByDesc('id')->get();
     }
 
+    /**
+     * D250 MB.2 (3): the head office and its active branches side by side - active students, today's attendance rate
+     * (present + late over marked), this month's collection and the open dues (FeeService::dueLines, the counter's numbers).
+     * Money is summed in paisa and formatted (never float). Each institution is read inside its own Tenancy::as.
+     */
+    public function report(Institution $head): array
+    {
+        $rows = collect([$head])->merge(Institution::where('parent_institution_id', $head->id)->where('status', 'active')->orderBy('id')->get());
+        return $rows->map(fn (Institution $i) => Tenancy::as($i, function () use ($i, $head) {
+            $today = now()->toDateString();
+            $att = \App\Models\Attendance::where('date', $today)->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status');
+            $marked = (int) $att->sum();
+            $present = (int) ($att['present'] ?? 0) + (int) ($att['late'] ?? 0);
+            $collected = \App\Models\FeePayment::where('paid_at', '>=', now()->startOfMonth())->sum('paid_amount') ?: '0';
+            $fees = app(\App\Services\FeeService::class);
+            $dues = \App\Models\Student::where('status', 'active')->get()
+                ->sum(fn ($s) => $fees->dueLines($s)->sum(fn ($l) => \App\Support\Money::toPaisa($l['amount'])));
+            return ['id' => $i->id, 'name' => $i->name, 'branch_name' => $i->branch_name, 'is_head_office' => $i->id === $head->id,
+                'students' => \App\Models\Student::where('status', 'active')->count(),
+                'attendance_today' => ['present' => $present, 'marked' => $marked, 'rate' => $marked ? round($present * 100 / $marked, 1) : null],
+                'collected_this_month' => \App\Support\Money::format(\App\Support\Money::toPaisa((string) $collected)),
+                'dues' => \App\Support\Money::format((int) $dues)];
+        }))->values()->all();
+    }
+
     /** the Super Admin links an existing institution as a branch of a head office */
     public function link(int $headId, int $branchId, ?string $branchName): Institution
     {

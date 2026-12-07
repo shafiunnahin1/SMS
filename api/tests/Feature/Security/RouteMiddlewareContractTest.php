@@ -99,6 +99,12 @@ class RouteMiddlewareContractTest extends TestCase
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid activation boundary";
                 continue;
             }
+            // D250 MB.2: the branch host takes a one-time head office entry code - tenant-bound, no login, throttled
+            if ($key === 'POST api/v1/branch-session/start') {
+                foreach (['tenant', 'locale', 'throttle:10,1'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid branch-entry boundary";
+                continue;
+            }
             // D249 ADV.1: device punches - tenant-bound, no login; the device signs each batch (device.auth), behind its module and a per-device throttle
             if ($key === 'POST api/v1/device/punches') {
                 foreach (['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
