@@ -151,6 +151,7 @@ export const MENU = {
     it('quiz','/staff/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz',staffKey:'staff.online_quiz.read',staff_access:true}),   // D247 OQZ.2
     it('alumni','/staff/alumni','প্রাক্তন শিক্ষার্থী',{icon:'GraduationCap',module:'alumni',staffKey:'staff.alumni.read',staff_access:true}),   // D243 ALM.2
     it('events','/staff/events','ইভেন্ট',{icon:'Trophy',module:'events',staffKey:'staff.event.read',staff_access:true}),   // D242 EVT.2
+    it('device-cards','/staff/device-cards','কার্ড ও যন্ত্রের ID',{icon:'CreditCard',module:'attendance_devices',staffKey:'staff.student.store',staff_access:true}),   // D249 ADV.3
     it('visitors','/staff/visitors','দর্শনার্থী-খাতা',{icon:'UserRound',module:'visitors',staffKey:'staff.visitor.read',staff_access:true}),   // D240 VIS.2
     it('scholarships','/staff/scholarships','বৃত্তি',{icon:'Medal',module:'scholarships',staffKey:'staff.scholarship.read',staff_access:true}),   // D236 SCH.3
     it('behavior','/staff/behavior','আচরণ-লগ',{icon:'Smile',module:'behavior',staffKey:'staff.behavior.read',staff_access:true}),   // D235 BHV.2
@@ -192,6 +193,7 @@ export const MENU = {
     it('hifz','/teacher/hifz','হিফজ',{icon:'BookOpen',module:'hifz'}),
     it('risk','/teacher/risk','সহায়তা প্রয়োজন',{icon:'LifeBuoy',module:'risk_alerts'}),
     it('analytics','/teacher/analytics','বিশ্লেষণ',{icon:'LineChart',module:'analytics'}),   // D248 ANL.2
+    it('device-cards','/teacher/device-cards','কার্ড ও যন্ত্রের ID',{icon:'CreditCard',module:'attendance_devices'}),   // D249 ADV.3
     it('training','/teacher/training','আমার প্রশিক্ষণ',{icon:'GraduationCap',module:'cpd'}),   // D244 CPD.2
     it('quiz','/teacher/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz'}),   // D247 OQZ.2
     it('payouts','/teacher/payouts','আমার পারিশ্রমিক',{icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2

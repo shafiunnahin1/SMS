@@ -1327,3 +1327,17 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test`: 1321 passed (52985 assertions).
     - `npx vitest run`: 164 files / 531 passed.
     - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] ADV.3 — D249 — attendance device pages and menu:
+  - Admin page `/admin/devices` has three tabs:
+    - Devices: add, rotate (the secret is shown once), disable.
+    - Cards: bind a card by student ID / employee ID; CSV import with row errors.
+    - Punches: status/date filter, silent-device banner, "who is this?" assign, reprocess.
+  - Teachers (`/teacher/device-cards`) and staff with `staff.student.store` (`/staff/device-cards`) see the cards tab only.
+  - Backend: card store and punch assign accept `person_code` (`PersonCredentialController::idFromCode`).
+  - Menu items and bn/en `adv` texts.
+  - Tests: new `tests/Feature/Devices/PersonCodeTest.php`, new `frontend/src/test/AttendanceDevices.test.jsx` (4).
+  - Done-When:
+    - `verify.py . --deep`: ALL CHECKS PASSED (2 warnings).
+    - `php artisan test`: 1322 passed (53134 assertions).
+    - `npx vitest run`: 165 files / 535 passed.
+    - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.

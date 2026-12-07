@@ -43,7 +43,8 @@ class DevicePunchReviewController extends Controller
     public function assign(Request $request, int $id)
     {
         $p = DevicePunch::findOrFail($id);
-        $f = $request->validate(['person_type' => ['required', Rule::in(PersonCredential::TYPES)], 'person_id' => 'required|integer', 'kind' => ['nullable', Rule::in(PersonCredential::KINDS)]]);
+        $f = $request->validate(['person_type' => ['required', Rule::in(PersonCredential::TYPES)], 'person_id' => 'required_without:person_code|nullable|integer', 'person_code' => 'required_without:person_id|nullable|string|max:50', 'kind' => ['nullable', Rule::in(PersonCredential::KINDS)]]);
+        $f['person_id'] = $f['person_id'] ?? PersonCredentialController::idFromCode($f['person_type'], $f['person_code']);
         if ($p->status !== 'unmatched') throw new BusinessException('only an unmatched punch is assigned', 'punch_not_unmatched', 422);
         $model = ['student' => Student::class, 'teacher' => Teacher::class, 'staff' => StaffMember::class][$f['person_type']];
         if (!$model::whereKey($f['person_id'])->exists()) throw ValidationException::withMessages(['person_id' => [__('attendance_devices.person_not_allowed')]]);

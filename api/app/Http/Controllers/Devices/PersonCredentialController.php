@@ -40,11 +40,14 @@ class PersonCredentialController extends Controller
     {
         $f = $request->validate([
             'person_type' => ['required', Rule::in(PersonCredential::TYPES)],
-            'person_id' => 'required|integer',
+            'person_id' => 'required_without:person_code|nullable|integer',
+            'person_code' => 'required_without:person_id|nullable|string|max:50',   // ADV.3: the student ID / employee ID people know
             'kind' => ['required', Rule::in(PersonCredential::KINDS)],
             'value' => 'required|string|max:64',
         ]);
         $f['value'] = trim($f['value']);
+        $f['person_id'] = $f['person_id'] ?? self::idFromCode($f['person_type'], $f['person_code']);
+        unset($f['person_code']);
         $this->checkPerson($request, $f['person_type'], (int) $f['person_id'], 'person_id');
         $c = DB::transaction(fn () => $this->bind($f));
         AuditLog::record('person_credential.created', $c, ['person_type' => $c->person_type, 'person_id' => $c->person_id, 'kind' => $c->kind]);
@@ -95,6 +98,17 @@ class PersonCredentialController extends Controller
         }
         if ($old) { $old->forceFill(['is_active' => true])->save(); return $old; }
         return PersonCredential::create($f + ['is_active' => true]);
+    }
+
+    /** ADV.3: a student ID (students.student_id) or an employee ID -> the row id; 0 when there is none (then refused as not found) */
+    public static function idFromCode(string $type, string $code): int
+    {
+        $code = trim($code);
+        return (int) match ($type) {
+            'student' => Student::where('student_id', $code)->value('id'),
+            'teacher' => Teacher::where('employee_id', $code)->value('id'),
+            default => StaffMember::where('employee_id', $code)->value('id'),
+        };
     }
 
     private function checkPerson(Request $request, string $type, int $id, string $field): void

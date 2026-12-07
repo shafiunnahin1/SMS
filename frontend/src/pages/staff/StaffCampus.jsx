@@ -10,6 +10,7 @@ import Library from '../library/Library'
 import Transport from '../transport/Transport'
 import Hostel from '../hostel/Hostel'
 import Meetings from '../meeting/Meetings'
+import AttendanceDevices from '../devices/AttendanceDevices'
 import Health from '../health/Health'
 import Behavior from '../behavior/Behavior'
 
@@ -28,3 +29,4 @@ export const StaffCompetitions = () => <RequireDepartment permission="staff.even
 export const StaffAlumni = () => <RequireDepartment permission="staff.alumni.read"><Alumni /></RequireDepartment>   // D243 ALM.2
 export const StaffTraining = () => <RequireDepartment permission="staff.cpd.read"><Training /></RequireDepartment>   // D244 CPD.2
 export const StaffOnlineExams = () => <RequireDepartment permission="staff.online_quiz.read"><OnlineExams /></RequireDepartment>   // D247 OQZ.2
+export const StaffDeviceCards = () => <RequireDepartment permission="staff.student.store"><AttendanceDevices mode="staff" /></RequireDepartment>   // D249 ADV.3: students' cards with the admission key
