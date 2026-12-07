@@ -331,6 +331,11 @@ return [
     'POST api/v1/risk/evaluate' => ['admin'],
     'GET api/v1/settings/calendar' => ['admin', 'teacher', 'accountant', 'student', 'parent'],   // D214 MAD.2
     'PUT api/v1/admin/settings/calendar' => ['admin'],
+    'GET api/v1/analytics/institution' => ['admin', 'accountant'],   // D248 ANL.1
+    'GET api/v1/analytics/batches/{id}' => ['admin', 'teacher'],
+    'GET api/v1/analytics/students/{id}' => ['admin', 'teacher'],
+    'GET api/v1/parent/children/{id}/analytics' => ['parent'],
+    'GET api/v1/student/analytics' => ['student'],
     'GET api/v1/hifz/records' => ['admin', 'teacher'],   // D214 MAD.1
     'POST api/v1/hifz/records' => ['admin', 'teacher'],
     'PUT api/v1/hifz/records/{id}' => ['admin', 'teacher'],

@@ -1112,6 +1112,17 @@ Route::prefix('v1')->group(function () {
         // ── D224 SYL.2: the parent's view of a child's syllabus (only when turned on) ──
         Route::get('/parent/children/{id}/syllabus',      [\App\Http\Controllers\Syllabus\SyllabusReportController::class, 'child'])->whereNumber('id')->middleware(['role:parent', 'module:syllabus']);   // D224 SYL.2
 
+        // ── D248 ANL.1: analytics, monthly and yearly ──
+        Route::middleware('module:analytics')->group(function () {
+            Route::get('/analytics/institution',              [\App\Http\Controllers\Analytics\AnalyticsController::class, 'institution'])->middleware('role:admin,accountant');
+            Route::middleware('role:admin,teacher')->group(function () {
+                Route::get('/analytics/batches/{id}',         [\App\Http\Controllers\Analytics\AnalyticsController::class, 'batch'])->whereNumber('id');
+                Route::get('/analytics/students/{id}',        [\App\Http\Controllers\Analytics\AnalyticsController::class, 'student'])->whereNumber('id');
+            });
+            Route::get('/parent/children/{id}/analytics',     [\App\Http\Controllers\Analytics\AnalyticsController::class, 'child'])->whereNumber('id')->middleware('role:parent');
+            Route::get('/student/analytics',                  [\App\Http\Controllers\Analytics\AnalyticsController::class, 'mine'])->middleware('role:student');
+        });
+
         // ── D214 MAD.1: hifz ──
         Route::middleware('module:hifz')->group(function () {
             Route::middleware('role:admin,teacher')->group(function () {
