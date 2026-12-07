@@ -59,7 +59,7 @@ class RouteMiddlewareContractTest extends TestCase
 
     /** URI prefix (after api/v1/) => the module that must gate it (ModuleGate, config/release.php) */
     private const MODULES = [
-        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'attendance-devices' => 'attendance_devices', 'fees/' => 'fees', 'parent/fees' => 'fees',
+        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'attendance-devices' => 'attendance_devices', 'branches' => 'multi_branch', 'fees/' => 'fees', 'parent/fees' => 'fees',
         'exams' => 'exams', 'results' => 'exams', 'parent/children/{id}/results' => 'exams', 'parent/children/{id}/attendance' => 'attendance',
         'sms-logs' => 'sms', 'subscription/sms-credits' => 'sms', 'admin/settings/sms-sender' => 'sms', 'admin/reports' => 'reports',
         'accountant/reports' => 'reports', 'imports' => 'data_migration', 'parent/consents' => 'students', 'students/{id}/enrollments' => 'enrollments',

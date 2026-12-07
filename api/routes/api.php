@@ -82,6 +82,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/institutions/{id}/direct-activation', [InstitutionController::class, 'activateDirectly'])->whereNumber('id')->middleware('throttle:10,1');   // D170 (3)
         Route::post('/institutions/{id}/sms-credits', [SmsCreditController::class, 'adjust'])->whereNumber('id');
         Route::get('/sms-settings',                   [UniversalSmsController::class, 'show']);
+        // D250 MB.1: head offices and branches
+        Route::get('/branches',                       [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'index']);
+        Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);
+        Route::post('/branches/{id}/unlink',          [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'unlink'])->whereNumber('id');
+        Route::post('/branches/{id}/activate',        [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'activate'])->whereNumber('id');
         // D165 ST.2: SSC / HSC exam batches (moving the exam end date moves every purchase made under the batch)
         Route::get('/qb/exam-batches',                [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'index']);
         Route::post('/qb/exam-batches',               [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'store']);
@@ -1236,6 +1241,12 @@ Route::prefix('v1')->group(function () {
             Route::get('/person-credentials', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'index']);
             Route::post('/person-credentials', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'store']);
             Route::post('/person-credentials/import', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'import'])->middleware('throttle:10,1');
+        });
+
+        // ── D250 MB.1: multi-branch - the head office admin's branches; a branch waits until the Super Admin activates it ──
+        Route::middleware(['module:multi_branch', 'role:admin'])->group(function () {
+            Route::get('/branches', [\App\Http\Controllers\Branches\BranchController::class, 'index']);
+            Route::post('/branches', [\App\Http\Controllers\Branches\BranchController::class, 'store'])->middleware('throttle:10,1');
         });
 
         // ── D247 OQZ.1: online quiz / exam (extended-features.md section 4); the teacher own exams, staff with exact duty keys ──

@@ -811,6 +811,12 @@ return [
     'GET api/v1/device-punches' => ['admin'],
     'POST api/v1/device-punches/reprocess' => ['admin'],
     'POST api/v1/device-punches/{id}/assign' => ['admin'],
+    'GET api/v1/branches' => ['admin'],                                           // D250 MB.1
+    'POST api/v1/branches' => ['admin'],
+    'GET api/v1/super/branches' => ['super_admin'],
+    'POST api/v1/super/branches/link' => ['super_admin'],
+    'POST api/v1/super/branches/{id}/unlink' => ['super_admin'],
+    'POST api/v1/super/branches/{id}/activate' => ['super_admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],

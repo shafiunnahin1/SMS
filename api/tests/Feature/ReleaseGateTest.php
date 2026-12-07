@@ -25,10 +25,9 @@ class ReleaseGateTest extends TestCase
     {
         $gate = app(ModuleGate::class);
         $school = Institution::create(['name' => 'S', 'slug' => 'school', 'institution_type' => 'school', 'status' => 'active',
-            'enabled_modules' => ['gps' => true, 'multi_branch' => true]]);   // D244: cpd ships, multi_branch does not; D243: alumni ships, gps does not; D242: events ships, cpd does not; D236: scholarships ships; D228: library ships with D227; D229: transport ships; D231: online_class ships, scholarships does not; D233: hostel ships, alumni does not
+            'enabled_modules' => ['gps' => true]]);   // D250: multi_branch ships, gps does not; D244: cpd ships, multi_branch does not; D243: alumni ships, gps does not; D242: events ships, cpd does not; D236: scholarships ships; D228: library ships with D227; D229: transport ships; D231: online_class ships, scholarships does not; D233: hostel ships, alumni does not
 
         $this->assertFalse($gate->allows($school, 'gps'));
-        $this->assertFalse($gate->allows($school, 'multi_branch'));
         $this->assertTrue($gate->allows($school, 'students'));
     }
 

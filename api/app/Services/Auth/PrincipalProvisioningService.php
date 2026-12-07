@@ -218,6 +218,45 @@ class PrincipalProvisioningService
     }
 
     /** Called under the institution lock; legacy institutions have no D90 registration. */
+    /**
+     * D250 MB.1: a head office admin opens a branch - a new institution (status inactive, every module off) pointing to the head
+     * office, with an inactive first admin and a pending registration of source `branch`. Only the Super Admin activates it
+     * (activateBranch). The requester never chooses the branch admin's password.
+     */
+    public function provisionBranch(Institution $head, array $institution, array $principal, User $requester): int
+    {
+        [$channel, $contact] = $this->contact($principal['contact']);
+        return DB::transaction(function () use ($head, $institution, $principal, $requester, $channel, $contact) {
+            $head = Institution::whereKey($head->id)->lockForUpdate()->firstOrFail();
+            if ($head->parent_institution_id !== null) throw new BusinessException(__('errors.branch_not_head_office'), 'branch_not_head_office', 409);
+            $off = collect(config('release.modules'))->mapWithKeys(fn ($m) => [$m => false])->all();
+            $i = Institution::create($institution + ['status' => 'inactive', 'parent_institution_id' => $head->id, 'is_head_office' => false, 'enabled_modules' => $off]);
+            $this->onboarding->applyDefaults($i);
+            if (!$head->is_head_office) $head->forceFill(['is_head_office' => true])->save();
+            return Tenancy::as($i, function () use ($i, $head, $principal, $requester, $channel, $contact) {
+                $user = User::create(['institution_id' => $i->id, 'name' => $principal['name'], $channel => $contact,
+                    'password' => Str::random(64), 'role' => 'admin', 'is_active' => false, 'must_change_password' => true]);
+                InstitutionRegistration::create(['first_admin_id' => $user->id, 'source' => 'branch', 'review_status' => 'pending']);
+                $this->audit('institution.created', $i, $requester->id, ['type' => $i->institution_type, 'state' => 'inactive', 'head_office_id' => $head->id]);
+                return $i->id;
+            });
+        });
+    }
+
+    /** D250 MB.1: the Super Admin activates a pending branch once; the branch admin's one-time temporary password is returned once */
+    public function activateBranch(int $institutionId, User $actor): string
+    {
+        $result = $this->locked($institutionId, function ($i, $registration, $user) use ($actor) {
+            $this->reviewer($actor->id);
+            if ($registration->source !== 'branch' || $registration->review_status !== 'pending' || $i->parent_institution_id === null
+                || $i->status !== 'inactive' || $user->is_active || $user->role !== 'admin') throw $this->conflict();
+            $registration->forceFill(['review_status' => 'approved', 'reviewed_by' => $actor->id, 'reviewed_at' => now()])->save();
+            return $this->activateDirectly($i, $registration, $user, $actor->id);
+        }, $this->conflict());
+        if ($result instanceof BusinessException) throw $result;
+        return $result;
+    }
+
     public function assertToggleAllowed(int $institutionId): void
     {
         Tenancy::as(Institution::findOrFail($institutionId), function () use ($institutionId) {

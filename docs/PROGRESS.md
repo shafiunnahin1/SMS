@@ -1341,3 +1341,17 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test`: 1322 passed (53134 assertions).
     - `npx vitest run`: 165 files / 535 passed.
     - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] MB.1 — D250 — branches: open, link, activate:
+  - Head office admin: `GET /branches`, `POST /branches` (module `multi_branch`, admin). A new branch is its own institution with status inactive, every module off, an inactive first admin and a pending registration of source `branch`. The head office becomes `is_head_office`. A branch cannot open branches.
+  - Super admin: `GET /super/branches`, `POST /super/branches/link`, `POST /super/branches/{id}/unlink`, `POST /super/branches/{id}/activate`.
+    - Activate (once) gives exactly the chosen modules, activates the branch and its admin, and returns the one-time temporary password.
+    - Link and unlink are audited on both institutions.
+  - Wiring: catalog, role matrix, route-middleware module prefix, bn/en.
+  - Tests:
+    - New `tests/Feature/Branches/BranchTest.php` (2 tests, 44 assertions).
+    - `ReleaseGateTest` keeps `gps` as the unshipped example (D250 (5)).
+  - Done-When:
+    - `verify.py . --deep`: ALL CHECKS PASSED (2 warnings).
+    - `php artisan test`: 1324 passed (53279 assertions).
+    - `npx vitest run`: 165 files / 535 passed.
+    - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
