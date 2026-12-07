@@ -807,7 +807,10 @@ return [
     'PATCH api/v1/teacher-trainings/{id}/cancel' => ['admin', 'institution_staff'],
     'GET api/v1/teacher/trainings' => ['teacher'],
     'POST api/v1/teacher/trainings' => ['teacher'],
-    // D249 ADV.1
+    // D249 ADV.1 / ADV.2
+    'GET api/v1/device-punches' => ['admin'],
+    'POST api/v1/device-punches/reprocess' => ['admin'],
+    'POST api/v1/device-punches/{id}/assign' => ['admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],

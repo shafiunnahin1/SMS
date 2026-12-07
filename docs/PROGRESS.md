@@ -1312,3 +1312,18 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test` 1320 passed (52852 assertions). The first full run failed 1 test (TenancyArchitectureTest: a cross-tenant key lookup); the lookup was removed in the code, and the test is unchanged.
     - `npx vitest run` 164 files / 531 passed.
     - `npm run lint` 0. `npm run lint:theme` 0 violations. `npm run build` ok.
+- [x] ADV.2 — D249 — device punch processing:
+  - Processing: `ProcessDevicePunches` (TenantAwareJob) is queued by the ingest and drives `DevicePunchProcessor`:
+    - A repeat within 60 s is a duplicate; an unknown card stays `unmatched`.
+    - A student's first "in" of the Dhaka day is compared with the start of the batch's period: present within the grace (10 min), late within 60 min, otherwise `matched` for review (also when there is no period or more than one).
+    - Manual attendance always wins; an approved leave writes `leave`.
+    - Teachers and staff: check_in = first punch, check_out = last punch; late after staff_start + grace; this feeds `AttendanceSummary`.
+  - Admin endpoints: `GET /device-punches` (status / date filter, Dhaka time, silent devices, unmatched count), `POST /device-punches/{id}/assign`, `POST /device-punches/reprocess`.
+  - Commands: `devices:health` (every 5 min) alerts the admins in the app once per silence of 15 minutes or more; `devices:prune` (daily) removes the raw JSON after 90 days.
+  - Wiring: catalog, role matrix, tenant isolation, bn/en.
+  - Tests: new `tests/Feature/Devices/DevicePunchProcessTest.php` (1 test, 47 assertions).
+  - Done-When:
+    - `verify.py . --deep`: ALL CHECKS PASSED (2 warnings).
+    - `php artisan test`: 1321 passed (52985 assertions).
+    - `npx vitest run`: 164 files / 531 passed.
+    - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.

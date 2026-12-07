@@ -14,4 +14,8 @@ return [
     'import_repeated' => 'This value appears twice in the file.',
     'import_failed' => 'Nothing was saved: fix the rows listed and upload again.',
     'imported' => ':n cards / IDs saved.',
+    'assigned' => 'Card bound; :n punch(es) processed again.',
+    'reprocessed' => ':n punch(es) now matched.',
+    'silent_title' => 'Attendance device silent',
+    'silent_body' => 'The device ":name" has sent nothing for 15 minutes in school hours.',
 ];

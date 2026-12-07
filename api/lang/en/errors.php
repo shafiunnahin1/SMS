@@ -296,5 +296,6 @@ return [
     'lead_converted' => 'This application was already turned into a student.',
     // D249 ADV.1
     'credential_taken' => 'This card or ID already belongs to someone else.',
+    'punch_not_unmatched' => 'Only the punch of an unknown card can be assigned.',
     'payload_too_large' => 'The request is too large.',
 ];

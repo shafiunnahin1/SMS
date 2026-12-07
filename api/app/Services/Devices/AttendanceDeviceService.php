@@ -68,6 +68,7 @@ class AttendanceDeviceService
             }
         }
         $d->forceFill(['last_seen_at' => now()])->save();
+        if (in_array('accepted', array_column($out, 'status'), true)) \App\Jobs\ProcessDevicePunches::dispatch($d->institution_id);   // ADV.2: processed off the request
         return $out;
     }
 

@@ -44,6 +44,8 @@ Artisan::command('ops:alert-test', function () {
 \Illuminate\Support\Facades\Schedule::command('library:overdue')->dailyAt('07:30')->timezone('Asia/Dhaka')->withoutOverlapping();   // D227 (8)
 \Illuminate\Support\Facades\Schedule::command('hostel:mess-close')->dailyAt('00:30')->timezone('Asia/Dhaka')->withoutOverlapping();   // D233 HST.3: last month on the 1st (idempotent daily)
 \Illuminate\Support\Facades\Schedule::command('meetings:remind')->dailyAt('18:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D235 MTG.1: the evening before
+\Illuminate\Support\Facades\Schedule::command('devices:health')->everyFiveMinutes()->withoutOverlapping();   // D249 ADV.2
+\Illuminate\Support\Facades\Schedule::command('devices:prune')->dailyAt('03:50')->timezone('Asia/Dhaka')->withoutOverlapping();   // D249 ADV.2: raw JSON 90 days
 \Illuminate\Support\Facades\Schedule::command('visitors:purge-photos')->dailyAt('03:40')->timezone('Asia/Dhaka')->withoutOverlapping();   // D240 (6): photos 90 days
 \Illuminate\Support\Facades\Schedule::command('online-exams:purge-recordings')->dailyAt('03:50')->timezone('Asia/Dhaka')->withoutOverlapping();   // D247 (16): camera recordings 30 days after the exam
 \Illuminate\Support\Facades\Schedule::command('syllabus:digest')->weeklyOn(6, '08:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D224 (3): Saturday morning

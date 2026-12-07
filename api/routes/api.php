@@ -1227,6 +1227,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/attendance-devices', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'store']);
             Route::put('/attendance-devices/{id}', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'update'])->whereNumber('id');
             Route::post('/attendance-devices/{id}/rotate-secret', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'rotate'])->whereNumber('id');
+            Route::get('/device-punches', [\App\Http\Controllers\Devices\DevicePunchReviewController::class, 'index']);   // D249 ADV.2
+            Route::post('/device-punches/reprocess', [\App\Http\Controllers\Devices\DevicePunchReviewController::class, 'reprocess']);
+            Route::post('/device-punches/{id}/assign', [\App\Http\Controllers\Devices\DevicePunchReviewController::class, 'assign'])->whereNumber('id');
             Route::post('/attendance-devices/{id}/disable', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'disable'])->whereNumber('id');
         });
         Route::middleware(['module:attendance_devices', 'role:admin,teacher,institution_staff'])->group(function () {
