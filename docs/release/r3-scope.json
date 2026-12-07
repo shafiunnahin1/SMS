@@ -122,7 +122,8 @@
    "events",
    "alumni",
    "cpd",
-   "online_quiz"
+   "online_quiz",
+   "analytics"
   ],
   "roles": [
  "super_admin",
