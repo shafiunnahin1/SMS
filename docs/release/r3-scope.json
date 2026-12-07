@@ -123,7 +123,8 @@
    "alumni",
    "cpd",
    "online_quiz",
-   "analytics"
+   "analytics",
+   "attendance_devices"
   ],
   "roles": [
  "super_admin",
