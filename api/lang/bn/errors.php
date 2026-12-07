@@ -294,4 +294,7 @@ return [
     'substitution_period_started' => 'পিরিয়ডটি শুরু হয়ে গেছে।',
     'substitution_unavailable' => 'এই শিক্ষক ওই পিরিয়ডে ফাঁকা নন।',
     'lead_converted' => 'এই আবেদনকারীকে আগেই ভর্তি করা হয়েছে।',
+    // D249 ADV.1
+    'credential_taken' => 'এই কার্ড বা ID আগে থেকেই অন্য কারো নামে আছে।',
+    'payload_too_large' => 'অনুরোধটি খুব বড়।',
 ];

@@ -59,7 +59,7 @@ class RouteMiddlewareContractTest extends TestCase
 
     /** URI prefix (after api/v1/) => the module that must gate it (ModuleGate, config/release.php) */
     private const MODULES = [
-        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'fees/' => 'fees', 'parent/fees' => 'fees',
+        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'attendance-devices' => 'attendance_devices', 'fees/' => 'fees', 'parent/fees' => 'fees',
         'exams' => 'exams', 'results' => 'exams', 'parent/children/{id}/results' => 'exams', 'parent/children/{id}/attendance' => 'attendance',
         'sms-logs' => 'sms', 'subscription/sms-credits' => 'sms', 'admin/settings/sms-sender' => 'sms', 'admin/reports' => 'reports',
         'accountant/reports' => 'reports', 'imports' => 'data_migration', 'parent/consents' => 'students', 'students/{id}/enrollments' => 'enrollments',
@@ -97,6 +97,12 @@ class RouteMiddlewareContractTest extends TestCase
             if ($key === 'POST api/v1/auth/activate') {
                 foreach (['tenant', 'locale', 'throttle:activation-verify'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid activation boundary";
+                continue;
+            }
+            // D249 ADV.1: device punches - tenant-bound, no login; the device signs each batch (device.auth), behind its module and a per-device throttle
+            if ($key === 'POST api/v1/device/punches') {
+                foreach (['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid device boundary";
                 continue;
             }
             // D202 PUB.2: the institution's public website - tenant-bound, no login, behind its module and a throttle (never tenant:optional)

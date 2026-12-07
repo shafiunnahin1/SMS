@@ -294,4 +294,7 @@ return [
     'substitution_period_started' => 'This period has already started.',
     'substitution_unavailable' => 'This teacher is not available for that period.',
     'lead_converted' => 'This application was already turned into a student.',
+    // D249 ADV.1
+    'credential_taken' => 'This card or ID already belongs to someone else.',
+    'payload_too_large' => 'The request is too large.',
 ];

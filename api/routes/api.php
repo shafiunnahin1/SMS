@@ -253,6 +253,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/admission/cycle/{id}/transparency', [\App\Http\Controllers\Admission\AdmissionListController::class, 'transparency'])->whereNumber('id')->middleware('module:admission_cycle');   // D209 ACY.3
     });
 
+    // D249 ADV.1: signed punches from an attendance device on its institution's host - no login; the HMAC is the credential (attendance-devices.md section 3)
+    Route::middleware(['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'])->post('/device/punches', [\App\Http\Controllers\Devices\DevicePunchIngestController::class, 'store']);
+
     // D90: recipient staff activation is tenant-bound but does not require an existing login.
     Route::middleware(['tenant', 'locale', 'throttle:activation-verify'])->post('/auth/activate', [\App\Http\Controllers\Auth\AccountActivationController::class, 'store']);
 
@@ -1215,6 +1218,21 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['module:cpd', 'role:teacher'])->group(function () {
             Route::get('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'mine']);
             Route::post('/teacher/trainings', [\App\Http\Controllers\Cpd\TeacherTrainingController::class, 'selfReport'])->middleware('throttle:30,1');
+        });
+
+        // ── D249 ADV.1: attendance devices (the device keeps the fingerprint, D35); the admin registers devices; card / device user-ID
+        //    mapping by the admin, staff with staff.student.store (students) and a teacher (own batches' students) ──
+        Route::middleware(['module:attendance_devices', 'role:admin'])->group(function () {
+            Route::get('/attendance-devices', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'index']);
+            Route::post('/attendance-devices', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'store']);
+            Route::put('/attendance-devices/{id}', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'update'])->whereNumber('id');
+            Route::post('/attendance-devices/{id}/rotate-secret', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'rotate'])->whereNumber('id');
+            Route::post('/attendance-devices/{id}/disable', [\App\Http\Controllers\Devices\AttendanceDeviceController::class, 'disable'])->whereNumber('id');
+        });
+        Route::middleware(['module:attendance_devices', 'role:admin,teacher,institution_staff'])->group(function () {
+            Route::get('/person-credentials', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'index']);
+            Route::post('/person-credentials', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'store']);
+            Route::post('/person-credentials/import', [\App\Http\Controllers\Devices\PersonCredentialController::class, 'import'])->middleware('throttle:10,1');
         });
 
         // ── D247 OQZ.1: online quiz / exam (extended-features.md section 4); the teacher own exams, staff with exact duty keys ──

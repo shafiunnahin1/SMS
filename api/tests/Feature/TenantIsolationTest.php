@@ -193,6 +193,9 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/analytics/batches/{id}/report.pdf' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'AR'])->id),   // D248 ANL.3
             'GET api/v1/analytics/students/{id}/report.pdf' => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/parent/children/{id}/analytics.pdf' => null,   // parent only: CrossTenantRouteTest plans it
+            'PUT api/v1/attendance-devices/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AttendanceDevice::create(['name' => 'Gate', 'key_id' => 'dev_' . \Illuminate\Support\Str::random(12), 'secret' => 'x']))->id,   // D249 ADV.1
+            'POST api/v1/attendance-devices/{id}/rotate-secret' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AttendanceDevice::create(['name' => 'Gate', 'key_id' => 'dev_' . \Illuminate\Support\Str::random(12), 'secret' => 'x']))->id,
+            'POST api/v1/attendance-devices/{id}/disable' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AttendanceDevice::create(['name' => 'Gate', 'key_id' => 'dev_' . \Illuminate\Support\Str::random(12), 'secret' => 'x']))->id,
             'PUT api/v1/hifz/records/{id}' => fn (array $other) => $this->seedHifz($other),   // D214 MAD.1
             'DELETE api/v1/hifz/records/{id}' => fn (array $other) => $this->seedHifz($other),
             'GET api/v1/hifz/students/{id}/progress' => fn (array $other) => $this->seedStudent($other),

@@ -807,6 +807,15 @@ return [
     'PATCH api/v1/teacher-trainings/{id}/cancel' => ['admin', 'institution_staff'],
     'GET api/v1/teacher/trainings' => ['teacher'],
     'POST api/v1/teacher/trainings' => ['teacher'],
+    // D249 ADV.1
+    'GET api/v1/attendance-devices' => ['admin'],
+    'POST api/v1/attendance-devices' => ['admin'],
+    'PUT api/v1/attendance-devices/{id}' => ['admin'],
+    'POST api/v1/attendance-devices/{id}/rotate-secret' => ['admin'],
+    'POST api/v1/attendance-devices/{id}/disable' => ['admin'],
+    'GET api/v1/person-credentials' => ['admin', 'teacher', 'institution_staff'],
+    'POST api/v1/person-credentials' => ['admin', 'teacher', 'institution_staff'],
+    'POST api/v1/person-credentials/import' => ['admin', 'teacher', 'institution_staff'],
     // D247 OQZ.1
     'GET api/v1/online-exams/options' => ['admin', 'teacher', 'institution_staff'],
     'GET api/v1/online-exams' => ['admin', 'teacher', 'institution_staff'],
