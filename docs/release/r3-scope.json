@@ -124,7 +124,8 @@
    "cpd",
    "online_quiz",
    "analytics",
-   "attendance_devices"
+   "attendance_devices",
+   "multi_branch"
   ],
   "roles": [
  "super_admin",
