@@ -84,6 +84,7 @@ class AnalyticsTest extends TestCase
         // batch A, yearly: average over both students, pass rate over exam sheets (Mine fails e1, passes e2; Other absent in e1)
         $b = $this->api('GET', $h, "analytics/batches/{$s['a']->id}?period=year", $karim)->assertOk()->json('data');
         $this->assertSame([2, 46.67, 33.33], [$b['students'], $b['results']['avg_percentage'], $b['results']['pass_rate']]);
+        $this->assertSame([[$mine->id, 1], [$other->id, 2]], array_map(fn ($x) => [$x['id'], $x['roll_no']], $b['student_list']));   // ANL.2 drill-down
         $this->assertSame([['Half yearly', 42.5, 0, 2], ['Annual', 55, 100, 1]], array_map(fn ($e) => [$e['name'], $e['avg_percentage'], $e['pass_rate'], $e['students']], $b['results']['exams']));
         $this->assertSame([80, 50, 100], [$b['attendance']['rate'], $b['previous']['avg_percentage'], $b['previous']['pass_rate']]);
 

@@ -86,7 +86,9 @@ class AnalyticsService
         $studentIds = Enrollment::where('batch_id', $b->id)->where('status', 'active')->pluck('student_id');
         $exams = $this->batchExams($b, $studentIds, $p['from'], $p['to']);
         $att = Attendance::where('batch_id', $b->id);
-        $out = ['batch' => ['id' => $b->id, 'name' => $b->name, 'program' => $b->program?->name], 'students' => $studentIds->count(),
+        $list = Enrollment::with('student.user:id,name')->where('batch_id', $b->id)->where('status', 'active')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->get()
+            ->map(fn ($e) => ['id' => $e->student_id, 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no])->values();   // ANL.2: the drill-down list
+        $out = ['batch' => ['id' => $b->id, 'name' => $b->name, 'program' => $b->program?->name], 'students' => $studentIds->count(), 'student_list' => $list,
             'period' => $this->periodOut($p),
             'results' => ['exams' => $exams['exams'], 'avg_percentage' => $exams['avg_percentage'], 'pass_rate' => $exams['pass_rate']],
             'attendance' => $this->attendance(clone $att, $p)];
