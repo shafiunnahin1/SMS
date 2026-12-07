@@ -1115,12 +1115,17 @@ Route::prefix('v1')->group(function () {
         // ── D248 ANL.1: analytics, monthly and yearly ──
         Route::middleware('module:analytics')->group(function () {
             Route::get('/analytics/institution',              [\App\Http\Controllers\Analytics\AnalyticsController::class, 'institution'])->middleware('role:admin,accountant');
+            Route::get('/analytics/institution.pdf',          [\App\Http\Controllers\Analytics\AnalyticsController::class, 'institutionPdf'])->middleware('role:admin,accountant');   // D248 ANL.3
             Route::middleware('role:admin,teacher')->group(function () {
                 Route::get('/analytics/batches/{id}',         [\App\Http\Controllers\Analytics\AnalyticsController::class, 'batch'])->whereNumber('id');
                 Route::get('/analytics/students/{id}',        [\App\Http\Controllers\Analytics\AnalyticsController::class, 'student'])->whereNumber('id');
+                Route::get('/analytics/batches/{id}/report.pdf',  [\App\Http\Controllers\Analytics\AnalyticsController::class, 'batchPdf'])->whereNumber('id');   // D248 ANL.3
+                Route::get('/analytics/students/{id}/report.pdf', [\App\Http\Controllers\Analytics\AnalyticsController::class, 'studentPdf'])->whereNumber('id');
             });
             Route::get('/parent/children/{id}/analytics',     [\App\Http\Controllers\Analytics\AnalyticsController::class, 'child'])->whereNumber('id')->middleware('role:parent');
             Route::get('/student/analytics',                  [\App\Http\Controllers\Analytics\AnalyticsController::class, 'mine'])->middleware('role:student');
+            Route::get('/parent/children/{id}/analytics.pdf', [\App\Http\Controllers\Analytics\AnalyticsController::class, 'childPdf'])->whereNumber('id')->middleware('role:parent');   // D248 ANL.3
+            Route::get('/student/analytics.pdf',              [\App\Http\Controllers\Analytics\AnalyticsController::class, 'minePdf'])->middleware('role:student');
         });
 
         // ── D214 MAD.1: hifz ──

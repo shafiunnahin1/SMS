@@ -190,6 +190,9 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/analytics/batches/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'AN'])->id),   // D248 ANL.1
             'GET api/v1/analytics/students/{id}' => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/parent/children/{id}/analytics' => null,   // parent only: CrossTenantRouteTest plans it
+            'GET api/v1/analytics/batches/{id}/report.pdf' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'AR'])->id),   // D248 ANL.3
+            'GET api/v1/analytics/students/{id}/report.pdf' => fn (array $other) => $this->seedStudent($other),
+            'GET api/v1/parent/children/{id}/analytics.pdf' => null,   // parent only: CrossTenantRouteTest plans it
             'PUT api/v1/hifz/records/{id}' => fn (array $other) => $this->seedHifz($other),   // D214 MAD.1
             'DELETE api/v1/hifz/records/{id}' => fn (array $other) => $this->seedHifz($other),
             'GET api/v1/hifz/students/{id}/progress' => fn (array $other) => $this->seedStudent($other),

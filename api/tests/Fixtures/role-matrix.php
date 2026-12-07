@@ -336,6 +336,11 @@ return [
     'GET api/v1/analytics/students/{id}' => ['admin', 'teacher'],
     'GET api/v1/parent/children/{id}/analytics' => ['parent'],
     'GET api/v1/student/analytics' => ['student'],
+    'GET api/v1/analytics/institution.pdf' => ['admin', 'accountant'],   // D248 ANL.3
+    'GET api/v1/analytics/batches/{id}/report.pdf' => ['admin', 'teacher'],
+    'GET api/v1/analytics/students/{id}/report.pdf' => ['admin', 'teacher'],
+    'GET api/v1/parent/children/{id}/analytics.pdf' => ['parent'],
+    'GET api/v1/student/analytics.pdf' => ['student'],
     'GET api/v1/hifz/records' => ['admin', 'teacher'],   // D214 MAD.1
     'POST api/v1/hifz/records' => ['admin', 'teacher'],
     'PUT api/v1/hifz/records/{id}' => ['admin', 'teacher'],

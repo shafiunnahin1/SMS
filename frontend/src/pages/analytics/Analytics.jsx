@@ -12,6 +12,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import LineChart from '../../components/charts/LineChart'
 import BarChart from '../../components/charts/BarChart'
+import PrintButton from '../../components/PrintButton'
 
 // D248 ANL.2: analytics pages, monthly or yearly (the API decides who sees what; D248 access, ANL.1).
 // mode: admin (institution, a batch, a student) | accountant (fee figures) | teacher (own batches and their students) | parent (a child) | student (self)
@@ -137,10 +138,11 @@ export function InstitutionView({ data }) {
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             <StatCard label={t('anl.active_students')} value={data.students.active} />
             <StatCard label={t('anl.avg_marks')} value={fmt(data.results.avg_percentage)} delta={delta(data.results.avg_percentage, prev.avg_percentage)} hint={t('anl.vs_previous')} />
-            <StatCard label={t('anl.admissions')} value={data.students.admissions} hint={prev.admissions !== undefined ? t('anl.previous_n', { n: prev.admissions }) : undefined} />
+            <StatCard label={t('anl.admissions')} value={data.students.admissions} />
             <StatCard label={t('anl.attendance_rate')} value={fmt(data.attendance.rate)} delta={delta(data.attendance.rate, prev.attendance_rate)} hint={t('anl.vs_previous')} />
             <StatCard label={t('anl.pass_rate')} value={fmt(data.results.pass_rate)} delta={delta(data.results.pass_rate, prev.pass_rate)} hint={t('anl.vs_previous')} />
           </div>
+          {prev.admissions !== undefined && <p className="text-sm text-content-muted" data-testid="anl-prev-admissions">{t('anl.admissions')} · {t('anl.previous_n', { n: prev.admissions })}</p>}
           <Card><BarChart data={data.students.admission_series} xKey="bucket" yKey="value" title={t('anl.admission_trend')} /></Card>
           <Card><LineChart data={data.attendance.series.filter(x => x.rate !== null)} xKey="bucket" yKey="rate" title={t('anl.attendance_trend')} /></Card>
           <Card>
@@ -157,10 +159,11 @@ export function InstitutionView({ data }) {
       {data.fees && (
         <>
           <div className="grid gap-3 sm:grid-cols-3" data-testid="anl-fees">
-            <StatCard label={t('anl.collected')} value={data.fees.collected} hint={prev.collected !== undefined ? t('anl.previous_n', { n: prev.collected }) : undefined} />
+            <StatCard label={t('anl.collected')} value={data.fees.collected} />
             <StatCard label={t('anl.due')} value={data.fees.due} />
             <StatCard label={t('anl.students_with_due')} value={data.fees.students_with_due} />
           </div>
+          {prev.collected !== undefined && <p className="text-sm text-content-muted" data-testid="anl-prev-collected">{t('anl.collected')} · {t('anl.previous_n', { n: prev.collected })}</p>}
           <Card><BarChart data={data.fees.series.map(x => ({ ...x, amount: Number(x.collected) }))} xKey="bucket" yKey="amount" title={t('anl.collection_trend')} /></Card>
         </>
       )}
@@ -168,16 +171,24 @@ export function InstitutionView({ data }) {
   )
 }
 
-function StudentPanel({ id, p, url }) {
+// D248 ANL.3: the same figures as a PDF report for the chosen period
+function Report({ url, p, name }) {
+  const { t } = useTranslation()
+  return <div className="self-start" data-testid="anl-pdf"><PrintButton url={url} params={params(p)} filename={`analytics-${name}.pdf`} label={t('anl.pdf')} /></div>
+}
+
+function StudentPanel({ id, p, url, pdf }) {
   const q = useAnalytics(['student', id, url], url ?? (id ? `/analytics/students/${id}` : null), p)
-  return <Block q={q}>{d => <StudentView data={d} />}</Block>
+  return <><Report url={pdf ?? `/analytics/students/${id}/report.pdf`} p={p} name={`student-${id ?? 'me'}`} /><Block q={q}>{d => <StudentView data={d} />}</Block></>
 }
 
 function BatchPanel({ id, p, onStudent }) {
   const q = useAnalytics(['batch', id], id ? `/analytics/batches/${id}` : null, p)
   if (!id) return null
-  return <Block q={q}>{d => <BatchView data={d} onStudent={onStudent} />}</Block>
+  return <><Report url={`/analytics/batches/${id}/report.pdf`} p={p} name={`batch-${id}`} /><Block q={q}>{d => <BatchView data={d} onStudent={onStudent} />}</Block></>
 }
+
+const InstitutionPanel = ({ q, p }) => <><Report url="/analytics/institution.pdf" p={p} name="institution" /><Block q={q}>{d => <InstitutionView data={d} />}</Block></>
 
 export default function Analytics({ mode = 'admin' }) {
   const { t } = useTranslation()
@@ -201,8 +212,8 @@ export default function Analytics({ mode = 'admin' }) {
   )
 
   let body
-  if (mode === 'accountant') body = <Block q={inst}>{d => <InstitutionView data={d} />}</Block>
-  else if (mode === 'student') body = <StudentPanel url="/student/analytics" p={p} />
+  if (mode === 'accountant') body = <InstitutionPanel q={inst} p={p} />
+  else if (mode === 'student') body = <StudentPanel url="/student/analytics" pdf="/student/analytics.pdf" p={p} />
   else if (mode === 'parent') {
     if (children.isPending) body = <Loader type="skeleton" rows={3} />
     else if (children.isError) body = <ErrorState onRetry={children.refetch} />
@@ -213,7 +224,7 @@ export default function Analytics({ mode = 'admin' }) {
         <>
           {children.data.length > 1 && <Select name="child" label={t('anl.child')} value={String(id)} className="sm:w-64"
             onChange={e => setChild(Number(e.target.value))} options={children.data.map(c => ({ value: String(c.id), label: c.name }))} />}
-          <StudentPanel url={`/parent/children/${id}/analytics`} p={p} />
+          <StudentPanel id={id} url={`/parent/children/${id}/analytics`} pdf={`/parent/children/${id}/analytics.pdf`} p={p} />
         </>
       )
     }
@@ -231,7 +242,7 @@ export default function Analytics({ mode = 'admin' }) {
         <div className="flex gap-2" role="tablist">
           {['institution', 'batch'].map(k => <Button key={k} role="tab" aria-selected={tab === k} data-tab={k} variant={tab === k ? 'primary' : 'secondary'} onClick={() => setTab(k)}>{k === 'batch' ? term('batch') : t('anl.institution')}</Button>)}
         </div>
-        {tab === 'institution' ? <Block q={inst}>{d => <InstitutionView data={d} />}</Block> : drill}
+        {tab === 'institution' ? <InstitutionPanel q={inst} p={p} /> : drill}
       </>
     )
   }
