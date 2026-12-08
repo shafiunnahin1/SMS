@@ -112,6 +112,17 @@ class QbPdfImportTest extends TestCase
         $this->assertStringContainsString('after the last page', $made['error']);
     }
 
+    public function test_a_question_number_on_its_own_line_starts_the_question(): void   // a PDF may put "১." apart from its text (CI's Chrome does)
+    {
+        $page = ['page_number' => 1, 'readable' => true, 'converted_lines' => ['বাংলাদেশের রাজধানী কোনটি?'],
+            'text' => "১.\nবাংলাদেশের রাজধানী কোনটি?\nক. ঢাকা খ. খুলনা\nউত্তর: ক\nQuestion 2:\nWhat is the capital of France?\nAnswer: Paris"];
+        $q = (new PdfQuestionSplitter)->split([$page]);
+        $this->assertSame([['mcq', 'বাংলাদেশের রাজধানী কোনটি?'], ['short', 'What is the capital of France?']],
+            array_map(fn ($r) => [$r['question_type'], $r['question_text']], $q));
+        $this->assertSame(1, $q[0]['bijoy_converted']);
+        $this->assertArrayNotHasKey('bijoy_converted', $q[1]);
+    }
+
     public function test_a_page_mixing_bijoy_and_unicode_converts_only_the_bijoy_lines(): void   // D125
     {
         $bytes = $this->pdf(['<p>১. evsjv‡`‡ki ivRavbx †KvbwU? Avgv‡`i †`k</p><p>ক. ঢাকা খ. খুলনা</p><p>উত্তর: ক</p><p>2. What is the capital of France?</p><p>Answer: Paris</p>']);

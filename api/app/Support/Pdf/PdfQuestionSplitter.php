@@ -35,8 +35,11 @@ class PdfQuestionSplitter
         $blocks = [];
         $current = [];
         $numbered = false;
+        $number = null;                                              // a question number the PDF put on its own line ("১.")
         foreach (preg_split('/\R/u', $text) ?: [] as $line) {
             $line = trim($line);
+            if (preg_match('/^(?:(?:প্রশ্ন|Question|Q)\s*[:\-–—]?\s*)?[০-৯0-9]{1,4}\s*[\.\)\]:\-–—]$/iu', $line) === 1) { $number = $line; continue; }
+            if ($number !== null) { if ($line === '') continue; $line = $number . ' ' . $line; $number = null; }
             if ($this->isSectionHeading($line)) {
                 if ($numbered && $current) { $blocks[] = trim(implode("\n", $current)); $current = []; }
                 continue;
