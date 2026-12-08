@@ -55,7 +55,7 @@ describe('writer question editor initial curriculum version', () => {
   it('allows a writer to create the first version from a question draft', async () => {
     renderEditor()
     await screen.findByRole('combobox', { name: 'বিষয়' })
-    expect(screen.getByText('এই বিষয়ের প্রথম সিলেবাস সংস্করণ তৈরি করুন।')).toBeInTheDocument()
+    expect(await screen.findByText('এই বিষয়ের প্রথম সিলেবাস সংস্করণ তৈরি করুন।')).toBeInTheDocument()   // the version list answers after the subjects: wait for it (CI is slower)
     fireEvent.click(screen.getByRole('button', { name: 'সংস্করণ তৈরি' }))
     fireEvent.change(screen.getByRole('textbox', { name: 'সংস্করণ পরিচিতি' }), { target: { value: '2026' } })
     fireEvent.change(screen.getByRole('textbox', { name: 'নাম (বাংলা)' }), { target: { value: '২০২৬ পাঠ্যক্রম' } })
