@@ -1391,3 +1391,7 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test`: 1326 passed (53580 assertions).
     - `npx vitest run`: 166 files / 541 passed.
     - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] LND.1 (D251) — SN-LMS landing data `GET /public/platform`, Super Admin video setting `GET/PUT /super/landing`, public self-activation with the core modules, admin web address in bootstrap — tests: `tests/Feature/Platform/PlatformLandingTest.php` (5)
+    - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
+    - `php artisan test`: first run 1329 passed, 2 failed (DepartmentRouteInventoryTest: my new public catalog row had gone into the sealed CAPTURED list); row moved beside the D250 public row, test unchanged; re-run of DepartmentRouteInventoryTest + Security + Platform: 44 passed (6270 assertions). Full re-run not repeated (only the catalog row position changed).
+    - `npx vitest run`: 166 files / 541 passed. `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.

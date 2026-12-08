@@ -56,6 +56,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/quizzes/{id}/check',                [QbPublicQuizController::class, 'check'])->whereNumber('id');
     });
 
+    // D251 LND.1: the SN-LMS landing page data (central host, no login)
+    Route::middleware(['tenant:central', 'locale', 'throttle:60,1'])->get('/public/platform', [\App\Http\Controllers\Platform\PlatformLandingController::class, 'show']);
+
     // D90: central-host recipient activation; public creation remains disabled by default.
     Route::middleware(['tenant:central', 'locale'])->group(function () {
         Route::post('/public/institutions', [\App\Http\Controllers\Auth\PublicInstitutionSignupController::class, 'store'])->middleware('throttle:signup');
@@ -87,6 +90,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);
         Route::post('/branches/{id}/unlink',          [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'unlink'])->whereNumber('id');
         Route::post('/branches/{id}/activate',        [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'activate'])->whereNumber('id');
+        // D251 LND.1: the SN-LMS landing page's promotional video
+        Route::get('/landing',                        [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'show']);
+        Route::put('/landing',                        [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'update']);
         // D165 ST.2: SSC / HSC exam batches (moving the exam end date moves every purchase made under the batch)
         Route::get('/qb/exam-batches',                [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'index']);
         Route::post('/qb/exam-batches',               [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'store']);

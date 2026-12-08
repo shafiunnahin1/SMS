@@ -6,6 +6,7 @@ use App\Exceptions\BusinessException;
 use App\Models\{AccountActivationRequest, AuditLog, Institution, InstitutionRegistration, OtpToken, User};
 use App\Rules\PolicyPassword;
 use App\Services\OnboardingService;
+use App\Services\Platform\PlatformLanding;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\{DB, Validator};
 use Illuminate\Support\Str;
@@ -36,15 +37,18 @@ class PrincipalProvisioningService
 
         return DB::transaction(function () use ($institution, $principal, $provisioner, $channel, $contact) {
             if ($provisioner) $this->reviewer($provisioner->id);
-            $i = Institution::create($institution + ['status' => 'inactive']);
+            // D251 (3): a public signup gets the core modules only; the Super Admin switches on the rest
+            $i = Institution::create($institution + ['status' => 'inactive'] + ($provisioner ? [] : ['enabled_modules' => PlatformLanding::coreModules()]));
             $this->onboarding->applyDefaults($i);
             return Tenancy::as($i, function () use ($i, $principal, $provisioner, $channel, $contact) {
                 $user = User::create(['institution_id' => $i->id, 'name' => $principal['name'], $channel => $contact,
                     'password' => $provisioner ? Str::random(64) : $principal['password'], 'role' => 'admin',
                     'is_active' => false, 'must_change_password' => (bool) $provisioner]);
+                // D251 (2): with self-activation on, a public signup needs no review - the verified code activates it
+                $self = !$provisioner && config('auth_policy.activation.public_self_activation');
                 InstitutionRegistration::create(['first_admin_id' => $user->id, 'source' => $provisioner ? 'super_admin' : 'public',
-                    'review_status' => $provisioner ? 'approved' : 'pending', 'reviewed_by' => $provisioner?->id,
-                    'reviewed_at' => $provisioner ? now() : null]);
+                    'review_status' => ($provisioner || $self) ? 'approved' : 'pending', 'reviewed_by' => $provisioner?->id,
+                    'reviewed_at' => ($provisioner || $self) ? now() : null]);
                 $this->audit('institution.created', $i, $provisioner?->id ?? $user->id, ['type' => $i->institution_type, 'state' => 'inactive']);
                 if (!$provisioner) return $this->issue($i, $user, $channel, $contact, null);
                 // D170 (2): a Super Admin-created first admin is active at once - no OTP, a one-time temporary password, change at first login

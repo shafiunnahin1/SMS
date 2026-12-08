@@ -224,6 +224,7 @@ return [
     'branch_has_branches' => 'This institution has branches of its own.',
     'branch_not_linked' => 'This institution is not a branch.',
     'branch_link_invalid' => 'An institution cannot be its own branch.',
+    'landing_video_invalid' => 'Give a YouTube video link (youtube.com or youtu.be).',
     'activation_conflict' => 'The registration cannot make this transition.',
     'activation_unavailable' => 'Account activation is not available yet.',
     'institution_inactive' => 'This institution is awaiting activation.',

@@ -821,6 +821,8 @@ return [
     'POST api/v1/super/branches/link' => ['super_admin'],
     'POST api/v1/super/branches/{id}/unlink' => ['super_admin'],
     'POST api/v1/super/branches/{id}/activate' => ['super_admin'],
+    'GET api/v1/super/landing' => ['super_admin'],
+    'PUT api/v1/super/landing' => ['super_admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],

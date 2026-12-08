@@ -224,6 +224,7 @@ return [
     'branch_has_branches' => 'এই প্রতিষ্ঠানের নিজের শাখা আছে।',
     'branch_not_linked' => 'এই প্রতিষ্ঠান কোনো শাখা নয়।',
     'branch_link_invalid' => 'প্রতিষ্ঠান নিজের শাখা হতে পারে না।',
+    'landing_video_invalid' => 'একটি YouTube ভিডিওর লিংক দিন (youtube.com বা youtu.be)।',
     'activation_conflict' => 'নিবন্ধনের বর্তমান অবস্থায় এই পরিবর্তন করা যাবে না।',
     'activation_unavailable' => 'অ্যাকাউন্ট সক্রিয়করণ এখনো চালু হয়নি।',
     'institution_inactive' => 'এই প্রতিষ্ঠানটি সক্রিয়করণের অপেক্ষায় আছে।',
