@@ -1395,3 +1395,7 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
     - `php artisan test`: first run 1329 passed, 2 failed (DepartmentRouteInventoryTest: my new public catalog row had gone into the sealed CAPTURED list); row moved beside the D250 public row, test unchanged; re-run of DepartmentRouteInventoryTest + Security + Platform: 44 passed (6270 assertions). Full re-run not repeated (only the catalog row position changed).
     - `npx vitest run`: 166 files / 541 passed. `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] LND.2 (D251) — SN-LMS landing page (types, modules with free/priced labels, YouTube video, login and registration), institution registration with the mobile code and the new address, Super Admin video card on the platform settings page, admin web-address card on the general settings page; i18n `lnd` (bn/en) — tests: `src/test/Landing.test.jsx` (6)
+    - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
+    - `php artisan test`: 1331 passed (53768 assertions).
+    - `npx vitest run`: 167 files / 547 passed. `npm run lint`: 0 (existing warnings only). `npm run lint:theme`: 312 files, 0 violations. `npm run build`: ok.

@@ -10,6 +10,7 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
+import WebAddressCard from '../../../features/landing/WebAddressCard'
 
 // /admin/settings/general (GET|PUT /admin/settings/general): fee proration, GPA, student portal, programs; D197 AAD.1 the dues block
 export default function GeneralSettings() {
@@ -36,6 +37,7 @@ export default function GeneralSettings() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       <PageHeader title={t('general_settings.title')} />
+      <WebAddressCard />
       <Card className="grid gap-3 sm:grid-cols-2">
         <Select label={t('general_settings.fee_proration')} options={['none', 'half_after_15'].map(x => ({ value: x, label: t(`general_settings.proration.${x}`) }))} {...register('fee_proration')} />
         <div className="grid gap-2">{box('use_gpa', t('general_settings.use_gpa'))}{box('student_portal', t('general_settings.student_portal'))}{box('use_programs', t('general_settings.use_programs'))}</div>

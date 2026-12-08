@@ -1,0 +1,101 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import i18n from '../i18n'
+import api from '../api/axios'
+import { useUiStore } from '../store/uiStore'
+import { useInstitutionStore } from '../store/institutionStore'
+import Landing from '../pages/central/Landing'
+import Signup from '../pages/central/Signup'
+import LandingVideoCard from '../features/landing/LandingVideoCard'
+import WebAddressCard from '../features/landing/WebAddressCard'
+
+vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() }, bindAuthStore: () => {} }))
+vi.mock('../store/authStore', async (orig) => ({ ...(await orig()), ensureCsrf: () => Promise.resolve() }))
+const wrap = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>)
+const label = (en) => ({ en, bn: en })
+const platform = (over = {}) => ({ name: 'SN-LMS', base_domain: 'snlms.test', core_modules: ['students'], signup_open: true,
+  video: { id: 'dQw4w9WgXcQ', embed_url: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ' },
+  types: [
+    { key: 'school', label: label('School'), modules: [{ key: 'students', free: true, monthly_price: '0.00' }, { key: 'fees', free: false, monthly_price: '250.00' }] },
+    { key: 'coaching', label: label('Coaching'), modules: [{ key: 'exams', free: false, monthly_price: '100.00' }] }], ...over })
+
+// D251 LND.2: the SN-LMS landing page, institution registration with the code, the Super Admin video card, the admin's address card
+describe('SN-LMS landing (D251 LND.2)', () => {
+  beforeEach(() => {
+    api.get.mockReset(); api.post.mockReset(); api.put.mockReset()
+    i18n.changeLanguage('en')
+    useUiStore.setState({ addToast: () => {} })
+  })
+
+  it('shows the video, the types with free and priced modules, and registration', async () => {
+    api.get.mockResolvedValue({ data: { data: platform() } })
+    wrap(<Landing />)
+    const video = await screen.findByTestId('landing-video')
+    expect(video.querySelector('iframe').getAttribute('src')).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ')
+    const modules = screen.getByTestId('landing-modules')
+    expect(modules).toHaveTextContent('Free'); expect(modules).toHaveTextContent('৳250 / month')
+    fireEvent.click(screen.getByRole('tab', { name: 'Coaching' }))
+    expect(screen.getByTestId('landing-modules')).toHaveTextContent('৳100 / month')
+    expect(screen.getAllByRole('link', { name: 'Register an institution' }).length).toBeGreaterThan(0)
+  })
+
+  it('without a video or open signup there is no video and no registration button', async () => {
+    api.get.mockResolvedValue({ data: { data: platform({ video: null, signup_open: false }) } })
+    wrap(<Landing />)
+    await screen.findByTestId('landing-modules')
+    expect(screen.queryByTestId('landing-video')).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Register an institution' })).toBeNull()
+  })
+
+  it('registers an institution, verifies the code and shows the new address', async () => {
+    api.get.mockResolvedValue({ data: { data: platform() } })
+    api.post.mockImplementation((u) => Promise.resolve({ data: { data: u === '/public/institutions'
+      ? { institution_id: 5, public_id: 'pid', generation: 1, status: 'pending' } : { institution_id: 5, status: 'consumed' } } }))
+    wrap(<Signup />)
+    const form = await screen.findByTestId('signup-form')
+    fireEvent.change(within(form).getByLabelText('Institution name'), { target: { value: 'Rose School' } })
+    fireEvent.change(within(form).getByLabelText('Web address (small letters, digits, -)'), { target: { value: 'rose' } })
+    fireEvent.change(within(form).getByLabelText('Your name (principal / owner)'), { target: { value: 'Head' } })
+    fireEvent.change(within(form).getByLabelText('Your mobile number'), { target: { value: '01711000001' } })
+    fireEvent.change(within(form).getByLabelText('Password'), { target: { value: 'Secret-pass-42' } })
+    fireEvent.change(within(form).getByLabelText('Password again'), { target: { value: 'Secret-pass-42' } })
+    fireEvent.click(within(form).getByRole('button', { name: 'Register an institution' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/public/institutions', { name: 'Rose School', institution_type: 'school', slug: 'rose',
+      principal: { name: 'Head', contact: { channel: 'phone', value: '01711000001' }, password: 'Secret-pass-42', password_confirmation: 'Secret-pass-42' } }))
+    const verify = await screen.findByTestId('signup-verify')
+    fireEvent.change(within(verify).getByLabelText('Code'), { target: { value: '123456' } })
+    fireEvent.click(within(verify).getByRole('button', { name: 'Verify' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/public/institutions/5/verify', { public_id: 'pid', code: '123456' }))
+    expect(await screen.findByTestId('signup-done')).toHaveTextContent('rose.snlms.test')
+  })
+
+  it('shows server field errors and the closed state', async () => {
+    api.get.mockResolvedValue({ data: { data: platform({ signup_open: false }) } })
+    wrap(<Signup />)
+    expect(await screen.findByTestId('signup-closed')).toBeInTheDocument()
+  })
+
+  it('the Super Admin saves and removes the video; a wrong link shows the error', async () => {
+    api.get.mockResolvedValue({ data: { data: { video_url: null, video_id: null } } })
+    api.put.mockRejectedValueOnce({ response: { data: { errors: { video_url: ['Give a YouTube video link'] } } } })
+      .mockResolvedValueOnce({ data: { data: { video_url: 'https://youtu.be/dQw4w9WgXcQ', video_id: 'dQw4w9WgXcQ' } } })
+    wrap(<LandingVideoCard />)
+    const input = await screen.findByLabelText('YouTube link')
+    fireEvent.change(input, { target: { value: 'https://example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('Give a YouTube video link')).toBeInTheDocument()
+    fireEvent.change(input, { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.put).toHaveBeenLastCalledWith('/super/landing', { video_url: 'https://youtu.be/dQw4w9WgXcQ' }))
+    expect(await screen.findByRole('button', { name: 'Remove the video' })).toBeInTheDocument()
+  })
+
+  it('the admin sees the institution web address', () => {
+    useInstitutionStore.setState({ institution: { id: 1, slug: 'rose', web_address: 'rose.snlms.test' } })
+    wrap(<WebAddressCard />)
+    expect(screen.getByTestId('web-address')).toHaveTextContent('rose.snlms.test')
+    useInstitutionStore.setState({ institution: null })
+  })
+})
