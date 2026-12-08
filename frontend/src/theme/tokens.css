@@ -1,7 +1,9 @@
 /* docs/THEMING.md "theme/tokens.css - Full Code" + docs/I18N.md section 4.4 (Arabic font stack) */
 /* D252: one font pair for the whole project, self-hosted (public/fonts, licences beside the files): SolaimanLipi v2 for Bangla, Tinos
    (metric-compatible with Times New Roman) for English and digits. The theme's font_family token no longer changes the body font. */
-@font-face { font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi.ttf') format('truetype'); font-weight: 100 900; font-display: swap;
+@font-face { font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi.ttf') format('truetype'); font-weight: 100 500; font-display: swap;
+             unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi-Bold.ttf') format('truetype'); font-weight: 600 900; font-display: swap;
              unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }

@@ -9,6 +9,7 @@ beforeEach(() => document.head.querySelectorAll('link[data-font]').forEach(l => 
 
 it('declares SolaimanLipi and Tinos from /fonts and makes them the body font, Arabic first for ar', () => {
   expect(tokens).toContain("font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi.ttf')")
+  expect(tokens).toContain("font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi-Bold.ttf') format('truetype'); font-weight: 600 900;")
   expect(tokens.match(/font-family: 'Tinos'; src: url\('\/fonts\/tinos-latin-/g)).toHaveLength(4)
   expect(tokens).toContain("--font-main: 'SolaimanLipi', 'Tinos'")
   expect(tokens).toContain("[data-locale='ar']              { --font-body: var(--font-ar), var(--font-main); }")

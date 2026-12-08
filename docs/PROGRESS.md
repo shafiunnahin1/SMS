@@ -1403,3 +1403,5 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
     - `php artisan test`: first run aborted by MySQL stopping mid-run (Connection refused, 1070 errors, not the code); MySQL restarted, re-run: 1333 passed (53778 assertions).
     - `npx vitest run`: 168 files / 549 passed. `npm run lint`: 0. `npm run lint:theme`: 312 files, 0 violations. `npm run build`: ok.
+- [x] FNT.1 (follow-up, 2026-12-08) — D252: SolaimanLipi Bold (Ekushey, v2.000; the font file states SIL OFL 1.0) added for weights 600-900 on screens (`tokens.css`) and in PDFs (`PdfFonts`); the regular file now covers 100-500; licence note beside the file — tests: PdfFontsTest and ProjectFonts.test.js extended
+    - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged). `php artisan test`: 1333 passed (53780 assertions). `npx vitest run`: 168 files / 549 passed. `npm run lint`: 0. `npm run lint:theme`: 312 files, 0 violations. `npm run build`: ok.
