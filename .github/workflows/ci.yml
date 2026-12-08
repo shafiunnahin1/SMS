@@ -95,6 +95,7 @@ jobs:
       REDIS_HOST: 127.0.0.1
       APP_BASE_DOMAIN: lvh.me
       CENTRAL_DOMAINS: lvh.me,admin.lvh.me
+      API_RATE_LIMIT: 5000   # D256: every browser test runs from one machine; production keeps 300/min
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
