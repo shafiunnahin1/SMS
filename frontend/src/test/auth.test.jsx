@@ -35,6 +35,26 @@ it('a dead session leaves the user logged out but checked', async () => {
   expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, checked: true })
 })
 
+it('a busy server (429) or a lost connection is asked again, never a logout', async () => {
+  const waits = []
+  api.get.mockReset()
+  api.get.mockRejectedValueOnce({ response: { status: 429, headers: { 'retry-after': '2' } } })
+    .mockRejectedValueOnce({})
+    .mockResolvedValueOnce({ data: { data: { user: { id: 1, role: 'admin', name: 'A' } } } })
+  await act(() => useAuthStore.getState().restore(async (ms) => { waits.push(ms) }))
+  expect(waits).toEqual([2000, 2000])
+  expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: true, checked: true, role: 'admin' })
+})
+
+it('a server that stays busy leaves the user checked but logged out after a few tries', async () => {
+  api.get.mockReset()
+  api.get.mockRejectedValue({ response: { status: 503 } })
+  await act(() => useAuthStore.getState().restore(async () => {}))
+  expect(api.get).toHaveBeenCalledTimes(4)
+  expect(useAuthStore.getState()).toMatchObject({ isAuthenticated: false, checked: true })
+  api.get.mockReset()
+})
+
 it('protected pages wait for the check (skeleton), then route by the answer', () => {
   page('/admin/dashboard')
   expect(screen.getByTestId('loader-page')).toBeInTheDocument()
