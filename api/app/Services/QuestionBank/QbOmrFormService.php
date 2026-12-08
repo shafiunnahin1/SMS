@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 class QbOmrFormService
 {
     /** qbank's web-font list: key => CSS family stack (the server's Chromium falls back when a family is not installed) */
-    public const FONTS = ['default' => 'Arial, "Noto Sans Bengali", sans-serif', 'solaiman' => '"SolaimanLipi", "Noto Sans Bengali", sans-serif',
+    public const FONTS = ['default' => "'SolaimanLipi', 'Tinos', serif",   // D252: the project pair by default 'solaiman' => '"SolaimanLipi", "Noto Sans Bengali", sans-serif',
         'kalpurush' => '"Kalpurush", "Noto Sans Bengali", sans-serif', 'noto' => '"Noto Sans Bengali", Arial, sans-serif', 'hind' => '"Hind Siliguri", "Noto Sans Bengali", sans-serif'];
     /** qbank's theme colours (line and heading colour of the sheet; the scan markers and code bits stay black) */
     public const COLORS = ['blue' => '#2563eb', 'red' => '#e11d48', 'slate' => '#4b5563', 'sky' => '#3b82f6', 'green' => '#16a34a', 'purple' => '#9333ea',

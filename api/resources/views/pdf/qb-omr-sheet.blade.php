@@ -46,6 +46,7 @@
     <style>
         @page { size: {{ $settings['page_size'] }} {{ $settings['page_orientation'] }}; margin: 0; }
         html, body { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }   /* an oversize sheet runs over the page edge, never onto a second page */
+        {!! \App\Support\PdfFonts::css() !!}
         * { box-sizing: border-box; }
         body { color: #111111; background: #ffffff; font-family: {!! $font !!}; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .omr-page { position: relative; width: {{ $pageMm ? $pageMm[0] . 'mm' : '100vw' }}; height: {{ $pageMm ? $pageMm[1] . 'mm' : '100vh' }}; overflow: hidden; background: #ffffff; }

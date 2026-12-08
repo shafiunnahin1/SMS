@@ -1,5 +1,3 @@
-import { loadFont } from './fonts'
-
 // Writes the effective theme (docs/THEMING.md "Effective Theme Object") onto <html>. Used by ThemeProvider and, before the first
 // render, by main.jsx with the cached theme of this host - so a reload never flashes the default blue (Step 3.2 Done When).
 export function applyTheme(theme) {
@@ -17,8 +15,7 @@ export function applyTheme(theme) {
   root.dataset.card    = t.card_style
   root.dataset.sidebar = t.sidebar_style
   root.dataset.table   = t.table_style
-  root.dataset.font    = t.font_family
-  loadFont(t.font_family)
+  root.dataset.font    = t.font_family   // D252: kept for reference only; the body font is always SolaimanLipi + Tinos (tokens.css)
 
   let userMode = null
   try { userMode = localStorage.getItem('color-mode') } catch { /* storage blocked: institution default */ }

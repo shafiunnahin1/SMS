@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { font-family: 'Noto Sans Bengali', 'Noto Sans Arabic', 'Noto Sans', sans-serif; font-size: 12px; margin: 0; }
+  {!! \App\Support\PdfFonts::css() !!}
+  body { font-family: {!! \App\Support\PdfFonts::STACK !!}; font-size: 12px; margin: 0; }
   .pdf-header { border-bottom: 3px solid {{ $theme['primary_color'] }}; padding-bottom: 6px; margin-bottom: 12px; }
   .pdf-header h1 { font-size: 16px; margin: 0; }
   .pdf-header .alt-name { font-size: 13px; margin: 2px 0 0; }   /* D214 MAD.3 */

@@ -1399,3 +1399,7 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
     - `php artisan test`: 1331 passed (53768 assertions).
     - `npx vitest run`: 167 files / 547 passed. `npm run lint`: 0 (existing warnings only). `npm run lint:theme`: 312 files, 0 violations. `npm run build`: ok.
+- [x] FNT.1 (D252) — one font pair for the whole project: SolaimanLipi v2 (Bangla) + Tinos (English) self-hosted in `frontend/public/fonts` (licences beside them) via `@font-face` in `tokens.css`; the theme's font_family no longer loads a Google font; server PDFs embed the same files (`App\Support\PdfFonts`, layout + OMR sheet; OMR `default` = the pair) — tests: `tests/Feature/PdfFontsTest.php` (2), `src/test/ProjectFonts.test.js` (2)
+    - `python3 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (2 warnings, unchanged).
+    - `php artisan test`: first run aborted by MySQL stopping mid-run (Connection refused, 1070 errors, not the code); MySQL restarted, re-run: 1333 passed (53778 assertions).
+    - `npx vitest run`: 168 files / 549 passed. `npm run lint`: 0. `npm run lint:theme`: 312 files, 0 violations. `npm run build`: ok.
