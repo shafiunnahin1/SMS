@@ -39,6 +39,7 @@ jobs:
           php-version: '8.2'
           extensions: mbstring, xml, pdo_mysql, redis, gd, zip
           coverage: none
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-core   # D257: the Bengali font production has (api/Dockerfile.prod)
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
       - run: php artisan test
