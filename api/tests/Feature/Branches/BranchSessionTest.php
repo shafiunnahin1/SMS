@@ -71,6 +71,10 @@ class BranchSessionTest extends TestCase
         $this->assertSame(2, count($this->as($bh, $token, 'GET', 'students')->assertOk()->json('data')));
         $state = $this->as($bh, $token, 'GET', 'branch-session')->assertOk()->json('data');
         $this->assertSame([true, $head->id, $branch->id], [$state['active'], $state['head_office']['id'], $state['branch']['id']]);
+        $this->assertSame($this->hostOf($head), $state['head_office']['host']);
+        // D250 MB.3: "who am I" works in the branch (the screens need it); the same token on the head office host does not
+        $this->assertSame($branch->id, $this->as($bh, $token, 'GET', 'auth/me')->assertOk()->json('data.institution.id'));
+        $this->as($this->hostOf($head), $token, 'GET', 'auth/me')->assertStatus(403);
         $this->as($bh, $token, 'POST', 'students', ['name' => 'B3', 'guardian_phone' => '01711000012'])->assertSuccessful();
         $this->assertSame(3, Tenancy::as($branch, fn () => Student::count()));
         $this->assertSame(1, Tenancy::as($head, fn () => Student::count()));

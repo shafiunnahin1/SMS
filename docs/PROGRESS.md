@@ -1374,3 +1374,20 @@ Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged
     - `php artisan test`: 1326 passed (53478 assertions). A first full run failed `DepartmentRouteInventoryTest` because the catalog row for `branch-session/start` was missing. I added the row and did not change the test; the rerun was green.
     - `npx vitest run`: 165 files / 535 passed.
     - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.
+- [x] MB.3 — D250 — branch screens, banner and menu:
+  - `/admin/settings/branches` (the existing menu item, module `multi_branch`):
+    - Branch list (waiting / active), the open form, "enter" for an active branch (one-time code in the address fragment to `/branch-entry` on the branch host) and the comparison tab.
+    - A branch sees only a note.
+  - `/branch-entry` (tenant, no login): exchanges the code once, clears the fragment, then opens the admin dashboard; a bad or expired code says so.
+  - `BranchSessionBanner` in the shell for admins: the "you are in branch X from head office Y; audited" banner and "leave the branch" (back to the head office host).
+  - `/super-admin/branches` (new menu item): activate a waiting branch with chosen modules (the type's modules pre-ticked; the password is shown once), unlink, link.
+  - Backend: `host.user` (`/auth/me`, `/auth/logout`) follows the branch-token rule; the head office host is in the session state.
+  - bn/en `mb` and nav texts.
+  - Tests:
+    - New `frontend/src/test/Branches.test.jsx` (6 tests).
+    - `BranchSessionTest` adds `/auth/me` in the branch and refused on the head office.
+  - Done-When:
+    - `verify.py . --deep`: ALL CHECKS PASSED (2 warnings).
+    - `php artisan test`: 1326 passed (53580 assertions).
+    - `npx vitest run`: 166 files / 541 passed.
+    - `npm run lint`: 0. `npm run lint:theme`: 0 violations. `npm run build`: ok.

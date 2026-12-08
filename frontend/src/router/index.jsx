@@ -46,6 +46,9 @@ const CalendarView = lazy(() => import('../pages/calendar/CalendarView'))   // D
 const Hifz = lazy(() => import('../pages/hifz/Hifz'))   // D214 MAD.1
 const Analytics = lazy(() => import('../pages/analytics/Analytics'))   // D248 ANL.2
 const AttendanceDevices = lazy(() => import('../pages/devices/AttendanceDevices'))   // D249 ADV.3
+const Branches = lazy(() => import('../pages/branches/Branches'))   // D250 MB.3
+const BranchEntry = lazy(() => import('../pages/branches/BranchEntry'))
+const SuperBranches = lazy(() => import('../pages/super/Branches'))
 const StaffDeviceCards = lazy(() => import('../pages/staff/StaffCampus').then(m => ({ default: m.StaffDeviceCards })))
 const Risk = lazy(() => import('../pages/risk/Risk'))   // D216 RISK.2
 const TeacherPayouts = lazy(() => import('../pages/payouts/TeacherPayouts'))   // D223 TPO.2
@@ -234,6 +237,7 @@ const area = (path, role, children) => {
 
 export const tenantRoutes = [
   ...authRoutes,
+  { path: '/branch-entry', element: S(BranchEntry) },   // D250 MB.3: the head office admin's one-time entry (no login yet)
   area('/admin', 'admin', [
     { path: 'question-bank', element: S(QbAllQuestions) },   // D133/D134: Question Bank opens on All Questions
     { path: 'ai', element: S(AiChat) },   // D164 AI-P1.3
@@ -281,6 +285,7 @@ export const tenantRoutes = [
     { path: 'hifz', element: S(Hifz) },
     { path: 'analytics', element: S(Analytics, { mode: 'admin' }) },   // D248 ANL.2
     { path: 'devices', element: S(AttendanceDevices, { mode: 'admin' }) },   // D249 ADV.3
+    { path: 'settings/branches', element: S(Branches) },   // D250 MB.3
     { path: 'risk', element: S(Risk) },   // D216 RISK.2
     { path: 'teacher-payouts', element: S(TeacherPayouts) },   // D223 TPO.2
     { path: 'library', element: S(Library) },   // D227 LIB.2: the library fines
@@ -399,6 +404,7 @@ export const centralRoutes = [
     { path: 'ai', element: S(AiPlatform) },   // D164 AI-P1.5
     { path: 'module-prices', element: S(ModulePrices) },   // D187 SUB.3
     { path: 'online-quiz-fees', element: S(OnlineQuizFees) },   // D247 OQZ.2
+    { path: 'branches', element: S(SuperBranches) },   // D250 MB.3
     { path: 'coupons', element: S(Coupons) },
     { path: 'subscriptions', element: S(SubscriptionStatus) },
     { path: 'ai-help', element: S(HelpArticles, { mode: 'super' }) },   // D166 AI-Q4 part 2

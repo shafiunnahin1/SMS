@@ -15,6 +15,7 @@ import { PLATFORM_ROLES } from '../router/roleHome'
 import { useStaffDepartmentStore } from '../store/staffDepartmentStore'
 import { StaffDepartmentBar } from '../features/staff/StaffDepartment'
 import { useRestoreStaffDepartment } from '../hooks/useRestoreStaffDepartment'
+import BranchSessionBanner from '../features/branches/BranchSessionBanner'
 
 // docs/THEMING.md "layouts/AppShell.jsx": ONE shell for every role; the layout comes from theme.layout_key; pages never know it
 export default function AppShell() {
@@ -49,6 +50,7 @@ export default function AppShell() {
   return (
     <Suspense fallback={<Loader type="page" fullScreen />}>
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
+        {user.role === 'admin' && <BranchSessionBanner />}
         {(user.role === 'institution_staff' || (teacherInDepartments && location.pathname.startsWith('/staff/'))) && <StaffDepartmentBar />}
         <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>
       </Layout>

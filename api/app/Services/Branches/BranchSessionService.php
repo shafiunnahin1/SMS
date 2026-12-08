@@ -78,7 +78,8 @@ class BranchSessionService
         if ($u->headOfficeId === null || self::branchOf($token) === null) return ['active' => false];
         $branch = Institution::find($u->institution_id);
         return ['active' => true, 'expires_at' => $token->expires_at?->toIso8601String(),
-            'head_office' => ['id' => $u->headOfficeId, 'name' => app('branch.actor')['head_office']],
+            'head_office' => ['id' => $u->headOfficeId, 'name' => app('branch.actor')['head_office'],
+                'host' => Institution::whereKey($u->headOfficeId)->value('slug') . '.' . config('tenancy.base_domain')],
             'branch' => ['id' => $branch->id, 'name' => $branch->name, 'branch_name' => $branch->branch_name]];
     }
 

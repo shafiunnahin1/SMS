@@ -295,6 +295,7 @@ export const MENU = {
   super_admin: [
     it('dashboard','/super-admin/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard'}),
     it('institutions','/super-admin/institutions','প্রতিষ্ঠান',{icon:'Building2'}),
+    it('branches','/super-admin/branches','প্রধান অফিস ও শাখা',{icon:'Building2'}),   // D250 MB.3
     it('plans','/super-admin/plans','প্ল্যান',{icon:'Tags'}),
     it('billing','/super-admin/billing','সাবস্ক্রিপশন বিল',{icon:'Receipt'}),
     it('wallet-recharges','/super-admin/wallet-recharges','ওয়ালেট রিচার্জ',{icon:'Wallet'}),   // D218 WAL.1

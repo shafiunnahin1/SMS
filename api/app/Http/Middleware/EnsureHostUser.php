@@ -14,6 +14,10 @@ class EnsureHostUser
     {
         $user = $request->user();
         $tenant = app()->bound('currentInstitution') ? app('currentInstitution') : null;
+        // D250 MB.3: a head office admin's branch token follows the `tenant.user` branch rule (its own branch's host only)
+        if ($tenant && $user && \App\Services\Branches\BranchSessionService::branchOf($user->currentAccessToken()) !== null) {
+            return app(EnsureUserBelongsToTenant::class)->handle($request, $next);
+        }
         $ok = $tenant
             ? ($user && !in_array($user->role, \App\Models\User::PLATFORM_ROLES, true) && (int) $user->institution_id === (int) $tenant->id)
             : ($user && in_array($user->role, \App\Models\User::PLATFORM_ROLES, true) && $user->institution_id === null);
