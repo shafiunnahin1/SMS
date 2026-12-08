@@ -214,6 +214,7 @@
    "teachers": "Teachers",
    "sms_balance": "SMS credit",
    "attendance_today": "Attendance today",
+   "sections_hint": "By {{program}}", "group": "Group: {{name}}", "groups": {"science": "Science", "humanities": "Humanities", "business": "Business"}, "group_hint": "Active students", "branches": "Institution branches", "branches_hint": "Branches / campuses",
    "batches_taken": "Attendance taken ({{unit}})",
    "exams_open": "Open exams (unpublished)",
    "collection": "Fee collection",

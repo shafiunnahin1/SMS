@@ -40,6 +40,8 @@ export default function Dashboard() {
   )
 }
 
+const GROUPS = ['science', 'humanities', 'business']   // D253: programs.group_name
+
 const Grid = ({ children }) => <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">{children}</div>
 
 function AdminView({ d }) {
@@ -53,7 +55,10 @@ function AdminView({ d }) {
       <Grid>
         <StatCard label={t('dashboard.students')} value={n(d.students)} />
         <StatCard label={t('dashboard.teachers')} value={n(d.teachers)} />
-        <StatCard label={term('batches')} value={n(d.batches)} />
+        <StatCard label={term('programs')} value={n(d.programs)} />
+        <StatCard label={term('batches')} value={n(d.batches)} hint={t('dashboard.sections_hint', { program: term('program') })} />
+        {d.groups && GROUPS.map(g => <StatCard key={g} label={t('dashboard.group', { name: t(`dashboard.groups.${g}`) })} value={n(d.groups[g])} hint={t('dashboard.group_hint')} />)}
+        {d.branches !== null && d.branches !== undefined && <StatCard label={t('dashboard.branches')} value={n(d.branches)} hint={t('dashboard.branches_hint')} />}
         <StatCard label={t('dashboard.sms_balance')} value={fmtMoney(d.sms_balance, locale)} />
       </Grid>
       <div className="grid gap-4 md:grid-cols-2">

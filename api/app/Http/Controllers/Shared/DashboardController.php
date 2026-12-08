@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Shared;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Attendance, Batch, Exam, ExamSubject, FeePayment, Institution, Result, Student, Teacher};
-use App\Services\{AcademicStructureService, ExamService, FeeService, InstitutionSettings, SmsService};
+use App\Models\{Attendance, Batch, Enrollment, Exam, ExamSubject, FeePayment, Institution, Program, Result, Student, Teacher};
+use App\Services\{AcademicStructureService, ExamService, FeeService, InstitutionSettings, ModuleGate, SmsService};
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 
@@ -45,7 +45,29 @@ class DashboardController extends Controller
             'collection' => $this->collection(),
             'exams_open' => Exam::where('status', '!=', 'published')->count(),
             'sms_balance' => $sms->usage(Tenancy::current())['balance'],
+            'programs' => Program::where('is_active', true)->count(),
+            'groups' => $this->groups(),
+            'branches' => $this->branches(),
         ] + $this->leads()]);
+    }
+
+    /** D253: active students per group (science/humanities/business) by their active primary enrollment; null when no active class has a group */
+    private function groups(): ?array
+    {
+        $groups = ['science', 'humanities', 'business'];
+        if (!Program::where('is_active', true)->whereIn('group_name', $groups)->exists()) return null;
+        return collect($groups)->mapWithKeys(fn ($g) => [$g => Enrollment::where('status', 'active')->where('is_primary', true)
+            ->whereHas('student', fn ($q) => $q->where('status', 'active'))
+            ->whereHas('program', fn ($q) => $q->where('is_active', true)->where('group_name', $g))
+            ->distinct()->count('student_id')])->all();
+    }
+
+    /** D253 + D250: the number of institution branches, only for a head office with multi_branch on; null otherwise */
+    private function branches(): ?int
+    {
+        $i = Tenancy::current();
+        if (!$i || !$i->is_head_office || $i->parent_institution_id !== null || !app(ModuleGate::class)->allows($i, 'multi_branch')) return null;
+        return Institution::where('parent_institution_id', $i->id)->count();
     }
 
     /** D204 GAP.2: the admission card - counts only (no names, no phones), only with the `leads` module */
