@@ -130,7 +130,8 @@ class QbPdfImportTest extends TestCase
         $this->assertStringContainsString('বাংলাদেশের রাজধানী কোনটি? আমাদের দেশ', $read['pages'][0]['text']);
         $this->assertStringContainsString("ক. ঢাকা খ. খুলনা\nউত্তর: ক\n2. What is the capital of France?\nAnswer: Paris", $read['pages'][0]['text'], 'Unicode and English lines unchanged');
         $q = (new PdfQuestionSplitter)->split($read['pages']);
-        $this->assertArrayHasKey('bijoy_converted', $q[0] ?? [], 'what the PDF gave: ' . json_encode(['text' => $read['pages'][0]['text'], 'converted' => $read['pages'][0]['converted_lines'], 'first' => $q[0]['raw_text'] ?? null], JSON_UNESCAPED_UNICODE));
+        $this->assertArrayHasKey('bijoy_converted', $q[0] ?? [], 'what the PDF gave: ' . json_encode(['text' => $read['pages'][0]['text'], 'converted' => $read['pages'][0]['converted_lines'], 'first' => $q[0]['raw_text'] ?? null,
+            'raw_hex' => bin2hex(substr((string) (new \Smalot\PdfParser\Parser)->parseContent($bytes)->getPages()[0]->getText(), 0, 48)), 'fonts' => preg_match_all('/\/BaseFont\s*\/([A-Za-z0-9+_-]+)/', $bytes, $m) ? array_values(array_unique($m[1])) : []], JSON_UNESCAPED_UNICODE));
         $this->assertSame(['mcq', 1], [$q[0]['question_type'], $q[0]['bijoy_converted']]);
         $this->assertArrayNotHasKey('bijoy_converted', $q[1]);
 
