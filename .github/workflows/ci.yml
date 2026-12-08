@@ -114,6 +114,7 @@ jobs:
           cp .env.example .env && php artisan key:generate
           php artisan migrate:fresh --seed --force
           PHP_CLI_SERVER_WORKERS=4 nohup php artisan serve --host=127.0.0.1 --port=8000 --no-reload > /tmp/api.log 2>&1 &   # D68 (3): several workers - one slow request (the fee Excel) no longer stalls the rest; artisan serve honours the workers only with --no-reload
+          nohup php artisan queue:work --sleep=1 --tries=3 > /tmp/queue.log 2>&1 &   # D255: queued work (question-bank import) must run
       - name: Frontend dev server and Chromium
         working-directory: frontend
         run: |
@@ -125,4 +126,4 @@ jobs:
         working-directory: frontend
         run: npm run e2e
       - if: failure()
-        run: tail -n 100 /tmp/api.log /tmp/vite.log
+        run: tail -n 100 /tmp/api.log /tmp/vite.log /tmp/queue.log
