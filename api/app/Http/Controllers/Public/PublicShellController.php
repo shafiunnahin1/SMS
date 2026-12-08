@@ -96,6 +96,7 @@ class PublicShellController extends Controller
     private function shell(): string
     {
         $path = (string) config('app.public_shell_path');
+        if ($path !== '' && !preg_match('#^(/|[A-Za-z]:[\\\\/])#', $path)) $path = base_path($path);   // a relative .env path counts from the app, not the worker's cwd
         $mtime = is_file($path) ? @filemtime($path) : false;
         if ($mtime === false) return self::FALLBACK;
         if (self::$shell['path'] !== $path || self::$shell['mtime'] !== $mtime) {

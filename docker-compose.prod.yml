@@ -42,6 +42,7 @@ services:
     volumes:
       - api_storage:/var/www/api/storage/app
       - ./frontend/public/vendor/qbank:/opt/qbank-tools:ro   # the manifest-pinned copy (D119), read-only
+      - frontend_build:/var/www/frontend/dist:ro    # PUB.4: the SEO shell reads the built index.html (../frontend/dist from /var/www/api)
     depends_on: [mysql, redis]
     restart: unless-stopped
     deploy: { replicas: 2 }

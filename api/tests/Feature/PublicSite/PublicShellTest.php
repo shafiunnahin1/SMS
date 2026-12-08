@@ -108,4 +108,18 @@ class PublicShellTest extends TestCase
         config(['app.public_shell_path' => $this->file . '.missing']);
         $this->assertStringContainsString('<div id="root"></div>', $this->at($central, '/')->assertOk()->getContent());
     }
+
+    public function test_a_relative_shell_path_counts_from_the_app_folder(): void   // .env.example ships "../frontend/dist/index.html"
+    {
+        $dir = base_path('storage/framework/testing-shell');
+        @mkdir($dir, 0777, true);
+        file_put_contents($dir . '/index.html', self::SHELL);
+        try {
+            config(['app.public_shell_path' => 'storage/framework/testing-shell/index.html']);
+            $this->assertSame(self::SHELL, $this->at(config('tenancy.central_domains')[0] ?? config('tenancy.base_domain'), '/')->assertOk()->getContent());
+        } finally {
+            @unlink($dir . '/index.html');
+            @rmdir($dir);
+        }
+    }
 }
