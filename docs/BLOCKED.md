@@ -375,3 +375,16 @@ Needed from the owner: a follow-up decision (proposed D189) that authorizes (3)-
 - **Also missing (external input):** server-side matching needs a vendor's template format and SDK (a new package, G7) and its protocol document; guessing a vendor format is forbidden (`attendance-devices.md` §6, `TODO(OD-device-vendor)`).
 - **Tried:** nothing built. Proposed the vendor-neutral part (signed punches, cards / QR / device-user-ID, processing, unmatched queue) as separate tasks that do not depend on this.
 - **Owner action needed:** a new decision that replaces the D35 clause, naming: (1) the device vendor / SDK and its document; (2) encryption at rest and who can read or export the data; (3) retention and erasure (student leaves, consent withdrawn, institution closes); (4) whether a guardian's written biometric consent is mandatory for every student, and the staff consent; (5) which roles enroll fingerprints and where (device or web). Legal review of the privacy notice is advised.
+
+## 2026-12-08 · Review of every entry above (owner asked to tidy this file) — nothing deleted, status only
+Checked each entry against `docs/LOCKED-DECISIONS.md`, `docs/PROGRESS.md` `[x]` lines and the code on `claude/r216-omr-d127`. Entries are kept as history (G11); this list says which ones still need something.
+
+**Resolved (no action needed)** — table rows and sections up to 2026-12-06, apart from the four below: their decision rows exist and the task carries a later `[x]` line. Examples checked: D105 (R3.8 role-matrix rows), D103 (R3.6b deep verifier), D219/D220/D221 (WAL.1/2/4), D222 (QBO.1 answers hidden), D226 (SYL.2), D228 (LIB.1), D230/D234/D241, D69/D70 era QB.11 (`[x] QB.11`), QB.13/QB.14 (`[x]`), 8.1/8.2/8.5/5.3 (`[x]`), R3.0-R3.9 and R3.6a/b (`[x]`, M4.A signed 2026-11-08), R2.1.2 scope gates (R2.1.2 and its sub-tasks `[x]`), SVR.1 (`verify.py . --deep` ALL CHECKS PASSED on 2026-12-08). The older `[ ]` checkpoint lines in PROGRESS for QBO.1, QBG.1, SVR.1, R2.1.9, STIM.1/3, SETC.1, QBF.1, AI-Q4S and R2.1.2-* each have a later `[x]` line for the same task.
+
+**Still open (owner input needed):**
+1. **R3.7 · `payroll_runs.kind` VARCHAR(12) cannot hold `supplementary`.** Still true in schema.sql; `PayrollRunService` accepts only regular/bonus/final. Needs a decision: widen the column to VARCHAR(16) by a new migration + schema.sql, or keep supplementary runs off (corrections stay as next-month adjustments).
+2. **attendance_devices · platform-stored fingerprints vs D35 (2026-12-07).** Not built; needs a decision replacing the D35 clause plus the device vendor's SDK and document.
+3. **Frontend npm package upgrade (2026-11-14).** G7 still freezes dependencies; needs a decision and task naming the packages.
+4. **SolaimanLipi project-wide font (2026-10-13).** D52 uses Google Fonts; the font name appears only in the question-bank paper/OMR font lists. A project-wide switch needs the licensed font files and a decision.
+
+**Also outside this file:** Step 5.2 (automatic subscription billing) waits on the owner's pricing rules (D47); Step 5.1's self-registration part is now covered by D251 (LND.1/LND.2). Milestone acceptances M3.A, M5.A, M6.A, M7.A, M8.A are owner sign-offs; M7 (Bangla QR, Nagad, bank API) and GPS need external documents.
