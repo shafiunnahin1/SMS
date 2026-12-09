@@ -64,7 +64,8 @@ export default function WalletRecharge() {
   }
   return (
     <div className="flex flex-col gap-4" data-testid="wallet-recharge">
-      <PageHeader title={t('wallet.title')} actions={<Button onClick={() => setRecharging(true)} data-action="recharge">{t('wallet.bkash_title')}</Button>} />
+      {/* D265: the bKash button follows the platform's on/off switch (an older answer without the flag keeps it) */}
+      <PageHeader title={t('wallet.title')} actions={d.bkash_enabled === false ? null : <Button onClick={() => setRecharging(true)} data-action="recharge">{t('wallet.bkash_title')}</Button>} />
       <BkashRecharge open={recharging} onClose={() => setRecharging(false)} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
         <p className="text-sm text-content-muted mt-1">{t('wallet.pays_for_all')}</p></Card>
