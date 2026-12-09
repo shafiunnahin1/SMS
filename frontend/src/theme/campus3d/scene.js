@@ -21,7 +21,7 @@ const FONT = '"Tinos", "SolaimanLipi", serif'
 
 export function createCampus(lib, opts) {
  const {T, Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, CSS3DRenderer, CSS3DObject} = lib
- const {host, joyEl, knobEl, onObjective, onNear, onSlow} = opts
+ const {host, joyEl, knobEl, onObjective, onNear, onScreen, onSlow} = opts
  let TX = opts.text, MODS = opts.modules
  // every billboard faces the field; the visitor stands on the field side, facing the board
  const ROOMS = LAYOUT.map((l, i) => Object.assign({}, l, opts.rooms[i]))
@@ -238,7 +238,7 @@ export function createCampus(lib, opts) {
  const screen = new T.Mesh(new T.PlaneGeometry(9.4, 5.2), new T.MeshBasicMaterial({map: texOf(scr), toneMapped: false})); screen.position.set(34, 6.8, -24.9); scene.add(screen)
  // the promo video plays ON the screen (owner, 2026-12-09): a real YouTube iframe placed in 3D over the screen plane by CSS3DRenderer
  const css = CSS3DRenderer ? new CSS3DRenderer() : null, cssScene = new T.Scene()
- let tv = null
+ let tv = null, inScreen = false
  if (css) { css.domElement.style.position = 'absolute'; css.domElement.style.inset = '0'; css.domElement.style.pointerEvents = 'none'; host.appendChild(css.domElement) }
  const showVideo = (url, title) => {
   if (tv) { cssScene.remove(tv); tv.element.remove(); tv = null }
@@ -468,6 +468,9 @@ export function createCampus(lib, opts) {
   let near = -1
   ROOMS.forEach((r, i) => { if (Math.hypot(r.at[0] - P.x, r.at[1] - P.z) < 3.2) near = i })
   if (near !== cur) { cur = near; onNear?.(near); if (near >= 0 && target === near) setObjective((near + 1) % ROOMS.length) }
+  // owner, 2026-12-09: the video plays anywhere in the open ground in front of the screen, not only on the room spot
+  const sz = Math.abs(P.x - 34) < 12 && P.z > -24 && P.z < 8
+  if (sz !== inScreen) { inScreen = sz; onScreen?.(sz) }
   if (useBloom) composer.render(); else renderer.render(scene, cam)
   if (tv) css.render(cssScene, cam)
   frames++

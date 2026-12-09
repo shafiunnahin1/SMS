@@ -73,6 +73,7 @@ export default function Campus3D({ data, onPlain }) {
   const [progress, setProgress] = useState(3)
   const [objective, setObjective] = useState(0)
   const [near, setNear] = useState(-1)
+  const [atScreen, setAtScreen] = useState(false)
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
   const content = useMemo(() => {
@@ -101,7 +102,7 @@ export default function Campus3D({ data, onPlain }) {
       if (!alive || !host.current) return
       campus.current = createCampus(lib, {
         host: host.current, joyEl: joy.current, knobEl: knob.current, ...content,
-        onObjective: setObjective, onNear: setNear, onSlow: () => onPlain('slow'),
+        onObjective: setObjective, onNear: setNear, onScreen: setAtScreen, onSlow: () => onPlain('slow'),
       })
       setProgress(95)
       // the first frame is drawn on the next animation frames; only then does the start screen go
@@ -115,7 +116,7 @@ export default function Campus3D({ data, onPlain }) {
   useEffect(() => { campus.current?.setText(content.rooms, content.text, content.modules) }, [content])
   // the promo video plays on the 3D screen while the visitor stands there (place 4)
   const videoUrl = data.video?.embed_url
-  useEffect(() => { if (ready) campus.current?.showVideo(near === 4 ? videoUrl : null, t('lnd.video')) }, [ready, near, videoUrl, t])
+  useEffect(() => { if (ready) campus.current?.showVideo(near === 4 || atScreen ? videoUrl : null, t('lnd.video')) }, [ready, near, atScreen, videoUrl, t])
 
   const places = content.rooms
   const btn = 'inline-flex items-center justify-center h-10 px-4 rounded-token text-sm font-medium'
