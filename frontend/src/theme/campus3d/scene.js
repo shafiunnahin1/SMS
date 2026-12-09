@@ -16,8 +16,11 @@ export const PLACE_COLOURS = LAYOUT.map(l => l.acc)
 
 // lib: {T, Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass}
 // opts: {host, joyEl, knobEl, rooms: [{name, title, sub, items: [[text, free]]}], text, modules: {free: [], paid: []}, onObjective, onNear, onSlow}
+// D252: the project's font pair - Tinos (Times New Roman metrics) for Latin and digits, SolaimanLipi for Bangla
+const FONT = '"Tinos", "SolaimanLipi", serif'
+
 export function createCampus(lib, opts) {
- const {T, Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass} = lib
+ const {T, Sky, EffectComposer, RenderPass, UnrealBloomPass, OutputPass, CSS3DRenderer, CSS3DObject} = lib
  const {host, joyEl, knobEl, onObjective, onNear, onSlow} = opts
  let TX = opts.text, MODS = opts.modules
  // every billboard faces the field; the visitor stands on the field side, facing the board
@@ -116,7 +119,7 @@ export function createCampus(lib, opts) {
  B(.5, 2.2, 74, BR, -70, 0, -13, true); B(.5, 2.2, 74, BR, 70, 0, -13, true); B(140, 2.2, .5, BR, 0, 0, -50, true)
  for (const sx of [-1, 1]) { B(1.4, 4.6, 1.4, BR, sx * 5.4, 0, 24, true); B(1.8, .4, 1.8, '#efe6d6', sx * 5.4, 4.6, 24) }
  {
-  const gc = cvT(1024, 140, (g, w, h) => { g.fillStyle = '#1d5fa8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(0, h - 10, w, 10); g.fillStyle = '#fff'; g.font = '700 96px "Hind Siliguri", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TX.brand, w / 2, h / 2 - 2) })
+  const gc = cvT(1024, 140, (g, w, h) => { g.fillStyle = '#1d5fa8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(0, h - 10, w, 10); g.fillStyle = '#fff'; g.font = '700 96px ' + FONT + ''; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TX.brand, w / 2, h / 2 - 2) })
   const gm = std({map: texOf(gc), emissive: '#ffffff', emissiveMap: texOf(gc), emissiveIntensity: .45}), gb = M('#1d5fa8')
   const sg = new T.Mesh(unit, [gb, gb, gb, gb, gm, gm]); sg.scale.set(12.2, 1.6, .8); sg.position.set(0, 5.2, 24); sg.castShadow = true; scene.add(sg)
  }
@@ -179,7 +182,7 @@ export function createCampus(lib, opts) {
   for (const sx of [-1, 1]) B(.5, 3.2, .5, RED, px + sx * 2.2, 0, -32.2, true)
   B(5.2, .35, 3, WHITE, px, 3.2, -33.2); B(5.4, .15, 3.2, RED, px, 3.55, -33.2)
   const gab = new T.Mesh(new T.CylinderGeometry(1.1, 1.1, 3.2, 3), std({color: TILE, roughness: .7})); gab.rotation.x = Math.PI / 2; gab.rotation.z = Math.PI / 2; gab.scale.set(1, 1, .55); gab.position.set(px, 4.1, -33.2); scene.add(gab)
-  const nb = cvT(512, 96, (g, w, h) => { g.fillStyle = '#fff8ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#b02a1e'; g.font = '700 46px "Hind Siliguri", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TX.schoolName, w / 2, h / 2) })
+  const nb = cvT(512, 96, (g, w, h) => { g.fillStyle = '#fff8ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#b02a1e'; g.font = '700 46px ' + FONT + ''; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TX.schoolName, w / 2, h / 2) })
   const sign = new T.Mesh(new T.PlaneGeometry(4.4, .8), std({map: texOf(nb)})); sign.position.set(px, 2.75, -31.9); scene.add(sign)
   B(1.8, 2.6, .1, '#4a5a66', px, 0, -34.5)
   B(6, .25, 2, '#cfc6b6', px, 0, -32.4)
@@ -203,7 +206,7 @@ export function createCampus(lib, opts) {
   B(3.6, H + 1.6, 8, '#f2ece0', tx, 0, ZF - 4)
   for (const cx of [-1.8, 1.8]) B(.45, H + 1.6, .45, RED, tx + cx, 0, ZF)
   B(3.8, 1.4, .3, std({map: redT}), tx, H + .4, ZF)
-  const pl = cvT(256, 96, (g, w, h) => { g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#333'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#222'; g.font = 'bold 26px "Hind Siliguri", sans-serif'; g.textAlign = 'center'; g.fillText(TX.primaryName, w / 2, 44); g.font = '18px "Hind Siliguri", sans-serif'; g.fillText(TX.primaryEst, w / 2, 76) })
+  const pl = cvT(256, 96, (g, w, h) => { g.fillStyle = '#fbf6ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#333'; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, h - 8); g.fillStyle = '#222'; g.font = 'bold 26px ' + FONT + ''; g.textAlign = 'center'; g.fillText(TX.primaryName, w / 2, 44); g.font = '18px ' + FONT + ''; g.fillText(TX.primaryEst, w / 2, 76) })
   const plq = new T.Mesh(new T.PlaneGeometry(2.6, 1), std({map: texOf(pl)})); plq.position.set(tx, H + 1.1, ZF + .17); scene.add(plq)
   B(2.4, 2.4, .05, '#3e4a52', tx, 0, ZF + .01)
   for (let i = 0; i < 3; i++) B(3, .18, .5, '#bdb7ab', tx, i * .18, ZF + .3 + (2 - i) * .45)
@@ -220,7 +223,7 @@ export function createCampus(lib, opts) {
  for (const sx of [-1, 1]) B(.22, 3.6, .22, '#5b3d26', -16 + sx * 3, 0, 19.6, true)
  B(6.4, 3, .25, '#7a4f2a', -16, .6, 19.6); B(7, .2, 1.4, '#9a3b2c', -16, 3.7, 19.4)
  const nbDraw = (g, w, h) => {
-  const F = '"Hind Siliguri", sans-serif'
+  const F = FONT
   g.fillStyle = '#c8a676'; g.fillRect(0, 0, w, h); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(90,60,30,${(i % 7) * .035})`; g.fillRect((i * 97) % w, (i * 53) % h, 2, 2) }
   g.fillStyle = '#1d5fa8'; g.fillRect(0, 0, w, 60); g.fillStyle = '#fff'; g.font = `700 38px ${F}`; g.textAlign = 'left'; g.fillText(TX.notice, 24, 44)
   const notes = TX.notes
@@ -233,11 +236,22 @@ export function createCampus(lib, opts) {
  B(10, 5.6, .5, '#1b1f25', 34, 4, -25.2)
  const scr = cv(512, 288, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1d5fa8'); gr.addColorStop(1, '#7a3fb0'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(w / 2 - 34, h / 2 - 44); g.lineTo(w / 2 - 34, h / 2 + 44); g.lineTo(w / 2 + 48, h / 2); g.fill() })
  const screen = new T.Mesh(new T.PlaneGeometry(9.4, 5.2), new T.MeshBasicMaterial({map: texOf(scr), toneMapped: false})); screen.position.set(34, 6.8, -24.9); scene.add(screen)
+ // the promo video plays ON the screen (owner, 2026-12-09): a real YouTube iframe placed in 3D over the screen plane by CSS3DRenderer
+ const css = CSS3DRenderer ? new CSS3DRenderer() : null, cssScene = new T.Scene()
+ let tv = null
+ if (css) { css.domElement.style.position = 'absolute'; css.domElement.style.inset = '0'; css.domElement.style.pointerEvents = 'none'; host.appendChild(css.domElement) }
+ const showVideo = (url, title) => {
+  if (tv) { cssScene.remove(tv); tv.element.remove(); tv = null }
+  if (!url || !css) return
+  const f = document.createElement('iframe'); f.src = url; f.title = title || ''; f.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'
+  Object.assign(f.style, {width: '940px', height: '520px', border: '0', pointerEvents: 'auto', background: '#000'})
+  tv = new CSS3DObject(f); tv.position.copy(screen.position); tv.position.z += .02; tv.scale.setScalar(.01); cssScene.add(tv)
+ }
 
  // feature billboards: each place's text printed on a roadside billboard on two posts, facing the visitor
  const BB = []
  const bbDraw = (g, w, h, r) => {
-  const F = '"Hind Siliguri", "Hind Siliguri", sans-serif'
+  const F = FONT
   g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h)
   g.fillStyle = r.acc; g.fillRect(0, 0, w, 22); g.fillStyle = '#1d5fa8'; g.fillRect(0, h - 56, w, 56)
   g.fillStyle = '#5b6470'; g.font = `600 30px ${F}`; g.fillText(TX.brand + ' · ' + r.name, 48, 78)
@@ -380,7 +394,7 @@ export function createCampus(lib, opts) {
  const R = .4
  const carHit = (x, z) => cars.some(c => Math.abs(x - c.o.position.x) < c.half + R && Math.abs(z - c.o.position.z) < c.w + R)
  const hit = (x, z) => x < -72 || x > 72 || z < -49 || z > 39 || carHit(x, z) || solids.some(s => x > s[0] - R && x < s[1] + R && z > s[2] - R && z < s[3] + R)
- const resize = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.fov = w < 700 ? 70 : 58; cam.updateProjectionMatrix() }
+ const resize = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); css?.setSize(w, h); cam.aspect = w / h; cam.fov = w < 700 ? 70 : 58; cam.updateProjectionMatrix() }
  on(window, 'resize', resize); resize()
 
  const camPos = new T.Vector3(0, 6, 40), look = new T.Vector3(), want3 = new T.Vector3()
@@ -455,6 +469,7 @@ export function createCampus(lib, opts) {
   ROOMS.forEach((r, i) => { if (Math.hypot(r.at[0] - P.x, r.at[1] - P.z) < 3.2) near = i })
   if (near !== cur) { cur = near; onNear?.(near); if (near >= 0 && target === near) setObjective((near + 1) % ROOMS.length) }
   if (useBloom) composer.render(); else renderer.render(scene, cam)
+  if (tv) css.render(cssScene, cam)
   frames++
   if (now - t0 > 3000 && stage < 2) {
    const fps = frames / ((now - t0) / 1000); frames = 0; t0 = now
@@ -466,15 +481,17 @@ export function createCampus(lib, opts) {
 
  setObjective(0)
  raf = requestAnimationFrame(loop)
- if (document.fonts) document.fonts.ready.then(() => { if (!disposed) redrawWords() })
+ // a canvas never asks for a web font by itself: load both families, then redraw the words
+ if (document.fonts) Promise.all(['400 20px Tinos', '700 20px Tinos', '400 20px SolaimanLipi', '700 20px SolaimanLipi'].map(f => document.fonts.load(f, 'অa').catch(() => null))).then(() => document.fonts.ready).then(() => { if (!disposed) redrawWords() })
  return {
   goTo, next, prev,
   setPaused: v => { paused = !!v },
+  showVideo,
   setText: (rooms, text, modules) => { rooms.forEach((r, i) => Object.assign(ROOMS[i], r)); TX = text; MODS = modules; redrawWords() },
   dispose: () => {
    disposed = true; cancelAnimationFrame(raf); offs.forEach(f => f())
    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); [].concat(o.material || []).forEach(m => { for (const k in m) if (m[k] && m[k].isTexture) m[k].dispose(); m.dispose() }) })
-   composer.dispose?.(); renderer.dispose(); renderer.domElement.remove()
+   composer.dispose?.(); renderer.dispose(); renderer.domElement.remove(); showVideo(null); css?.domElement.remove()
   },
  }
 }

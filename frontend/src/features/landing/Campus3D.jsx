@@ -18,9 +18,10 @@ const loadLib = () => Promise.all([
   import('three/addons/postprocessing/RenderPass.js'),
   import('three/addons/postprocessing/UnrealBloomPass.js'),
   import('three/addons/postprocessing/OutputPass.js'),
+  import('three/addons/renderers/CSS3DRenderer.js'),
   import('../../theme/campus3d/scene.js'),
-]).then(([T, s, ec, rp, ub, op, scene]) => ({
-  lib: { T, Sky: s.Sky, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass },
+]).then(([T, s, ec, rp, ub, op, c3, scene]) => ({
+  lib: { T, Sky: s.Sky, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass, CSS3DRenderer: c3.CSS3DRenderer, CSS3DObject: c3.CSS3DObject },
   createCampus: scene.createCampus,
 }))
 
@@ -31,7 +32,6 @@ export default function Campus3D({ data, onPlain }) {
   const [ready, setReady] = useState(false)
   const [objective, setObjective] = useState(0)
   const [near, setNear] = useState(-1)
-  const [video, setVideo] = useState(false)
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
   const content = useMemo(() => {
@@ -70,7 +70,9 @@ export default function Campus3D({ data, onPlain }) {
   }, [])
 
   useEffect(() => { campus.current?.setText(content.rooms, content.text, content.modules) }, [content])
-  useEffect(() => { campus.current?.setPaused(video) }, [video])
+  // the promo video plays on the 3D screen while the visitor stands there (place 4)
+  const videoUrl = data.video?.embed_url
+  useEffect(() => { if (ready) campus.current?.showVideo(near === 4 ? videoUrl : null, t('lnd.video')) }, [ready, near, videoUrl, t])
 
   const places = content.rooms
   const btn = 'inline-flex items-center justify-center h-10 px-4 rounded-token text-sm font-medium'
@@ -94,21 +96,6 @@ export default function Campus3D({ data, onPlain }) {
           <span className="w-2.5 h-2.5 rounded-full" style={{ background: PLACE_COLOURS[objective] }} aria-hidden="true" />
           {t('lnd3d.objective', { name: places[objective].name })}
         </p>
-      )}
-
-      {ready && near === 4 && data.video && (
-        <button type="button" className={`${btn} absolute inset-x-0 mx-auto top-1/3 w-max bg-primary text-on-primary`} onClick={() => setVideo(true)}>{t('lnd.video')}</button>
-      )}
-      {video && (
-        <div className="absolute inset-0 flex items-center justify-center p-4 bg-surface-muted" role="dialog" aria-label={t('lnd.video')}>
-          <div className="w-full max-w-3xl flex flex-col gap-2">
-            <button type="button" className={`${btn} self-end bg-surface text-content`} onClick={() => setVideo(false)}>{t('lnd3d.view_3d')}</button>
-            <div className="aspect-video rounded-token overflow-hidden bg-surface">
-              <iframe className="w-full h-full" src={data.video.embed_url} title={t('lnd.video')} loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-            </div>
-          </div>
-        </div>
       )}
 
       <div ref={joy} className={`${coarse ? 'block' : 'hidden'} absolute inset-x-0 mx-auto bottom-24 w-[104px] h-[104px] rounded-full border-2 border-border bg-surface-muted opacity-70 touch-none`} aria-label={t('lnd3d.joystick')}>
