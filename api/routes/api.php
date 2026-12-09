@@ -58,6 +58,7 @@ Route::prefix('v1')->group(function () {
 
     // D251 LND.1: the SN-LMS landing page data (central host, no login)
     Route::middleware(['tenant:central', 'locale', 'throttle:60,1'])->get('/public/platform', [\App\Http\Controllers\Platform\PlatformLandingController::class, 'show']);
+    Route::middleware(['tenant:central', 'throttle:120,1'])->get('/public/platform/logo', [\App\Http\Controllers\Platform\PlatformLandingController::class, 'logo']);   // D262 LOGO.1
 
     // D90: central-host recipient activation; public creation remains disabled by default.
     Route::middleware(['tenant:central', 'locale'])->group(function () {

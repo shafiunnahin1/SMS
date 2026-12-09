@@ -42,7 +42,8 @@ class PlatformLanding
     public static function logoUrl(): ?string
     {
         $path = PlatformSetting::read(self::LOGO_KEY);
-        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+        // served through the app (nginx has no view of the storage volume); the file name in ?v= changes the URL on every upload
+        return $path ? '/api/v1/public/platform/logo?v=' . substr(md5($path), 0, 12) : null;
     }
 
     public function summary(): array

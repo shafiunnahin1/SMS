@@ -1122,6 +1122,7 @@ final class DepartmentRouteCatalog
         // D262 LOGO.1: the platform logo
         ['method' => 'POST', 'uri' => 'api/v1/super/settings/logo', 'action' => 'App\\Http\\Controllers\\SuperAdmin\\SuperLandingController@uploadLogo', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'existing host/auth/ownership contract; no staff permission', 'approval' => 'D262', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
         ['method' => 'DELETE', 'uri' => 'api/v1/super/settings/logo', 'action' => 'App\\Http\\Controllers\\SuperAdmin\\SuperLandingController@deleteLogo', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'existing host/auth/ownership contract; no staff permission', 'approval' => 'D262', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/public/platform/logo', 'action' => 'App\\Http\\Controllers\\Platform\\PlatformLandingController@logo', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'existing host/auth/ownership contract; no staff permission', 'approval' => 'D262', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
     // D187 SUB.1: Super Admin module prices

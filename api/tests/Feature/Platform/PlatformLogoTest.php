@@ -33,7 +33,9 @@ class PlatformLogoTest extends TestCase
         Storage::disk('public')->assertExists($path);
         $this->assertSame("\x89PNG", substr(Storage::disk('public')->get($path), 0, 4));
         $url = $this->api('GET', $this->central(), 'public/platform')->assertOk()->json('data.logo_url');
-        $this->assertStringContainsString($path, $url);
+        $this->assertStringStartsWith('/api/v1/public/platform/logo?v=', $url);
+        $served = $this->get('http://'.$this->central().$url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->assertSame(Storage::disk('public')->get($path), $served->getContent());
         $this->api('GET', $this->central(), 'super/landing', $super)->assertOk()->assertJsonPath('data.logo_url', $url);
         $this->assertDatabaseHas('audit_logs', ['action' => 'platform.logo_set', 'institution_id' => null]);
     }
@@ -50,6 +52,7 @@ class PlatformLogoTest extends TestCase
         $this->api('DELETE', $this->central(), 'super/settings/logo', $super)->assertOk()->assertJsonPath('data.logo_url', null);
         Storage::disk('public')->assertMissing($second);
         $this->assertNull($this->api('GET', $this->central(), 'public/platform')->json('data.logo_url'));
+        $this->get('http://'.$this->central().'/api/v1/public/platform/logo')->assertNotFound();
     }
 
     public function test_svg_too_big_too_large_dimensions_and_non_images_are_rejected(): void
