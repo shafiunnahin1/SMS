@@ -36,15 +36,17 @@ export function createCampus(lib, opts) {
  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap
  host.appendChild(renderer.domElement)
  const scene = new T.Scene()
- scene.fog = new T.FogExp2('#e9a777', .0085)
+ // owner, 2026-12-09: by day (06:00-17:59 on the visitor's clock) no lamp or window is lit; at night they glow softly
+ const hr = new Date().getHours(), night = hr < 6 || hr >= 18, glow = night ? .45 : 0
+ scene.fog = new T.FogExp2(night ? '#2a2f45' : '#cfe0ee', night ? .008 : .0045)
  const cam = new T.PerspectiveCamera(60, 1, .1, 2000)
 
  // golden-hour sky and sun
  const sky = new Sky(); sky.scale.setScalar(1000); scene.add(sky)
  const su = sky.material.uniforms; su.turbidity.value = 9; su.rayleigh.value = 2.6; su.mieCoefficient.value = .006; su.mieDirectionalG.value = .86
- const sunDir = new T.Vector3().setFromSphericalCoords(1, T.MathUtils.degToRad(84), T.MathUtils.degToRad(215)); su.sunPosition.value.copy(sunDir)
- scene.add(new T.HemisphereLight('#ffd6ad', '#3b3a2a', .55 * Math.PI))
- const sun = new T.DirectionalLight('#ffbf86', 2.6 * Math.PI); sun.castShadow = true
+ const sunDir = new T.Vector3().setFromSphericalCoords(1, T.MathUtils.degToRad(night ? 93 : 55), T.MathUtils.degToRad(215)); su.sunPosition.value.copy(sunDir)
+ scene.add(new T.HemisphereLight(night ? '#8090c0' : '#e8f1ff', '#3b3a2a', (night ? .3 : .6) * Math.PI))
+ const sun = new T.DirectionalLight(night ? '#9fb2ff' : '#fff1dc', (night ? .5 : 2.4) * Math.PI); sun.castShadow = true
  const sh = sun.shadow; sh.mapSize.set(phone ? 1024 : 2048, phone ? 1024 : 2048); sh.camera.left = sh.camera.bottom = -55; sh.camera.right = sh.camera.top = 55; sh.camera.near = 1; sh.camera.far = 260; sh.bias = -.0004; sh.normalBias = .03
  scene.add(sun, sun.target)
 
@@ -92,7 +94,7 @@ export function createCampus(lib, opts) {
  const building = (x1, x2, z1, z2, floors, kind, roof = '#8c8478') => {
   const w = x2 - x1, d = z2 - z1, h = floors * 3.4
   const [fa, fe] = facade(floors, Math.round(w / 4), kind), [sa, se] = facade(floors, Math.round(d / 4), kind)
-  const look = {emissive: '#ffffff', emissiveIntensity: 1.6, roughness: kind === 'glass' ? .25 : .9, metalness: kind === 'glass' ? .3 : 0}
+  const look = {emissive: '#ffffff', emissiveIntensity: 1.6 * glow, roughness: kind === 'glass' ? .25 : .9, metalness: kind === 'glass' ? .3 : 0}
   const fm = std(Object.assign({map: fa, emissiveMap: fe}, look)), sm = std(Object.assign({map: sa, emissiveMap: se}, look)), top = M(roof)
   const o = new T.Mesh(unit, [sm, sm, top, top, fm, fm]); o.scale.set(w, h, d); o.position.set((x1 + x2) / 2, h / 2, (z1 + z2) / 2); o.castShadow = o.receiveShadow = true; scene.add(o)
   solids.push([x1, x2, z1, z2])
@@ -120,7 +122,7 @@ export function createCampus(lib, opts) {
  for (const sx of [-1, 1]) { B(1.4, 4.6, 1.4, BR, sx * 5.4, 0, 24, true); B(1.8, .4, 1.8, '#efe6d6', sx * 5.4, 4.6, 24) }
  {
   const gc = cvT(1024, 140, (g, w, h) => { g.fillStyle = '#1d5fa8'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffd23f'; g.fillRect(0, h - 10, w, 10); g.fillStyle = '#fff'; g.font = '700 96px ' + FONT + ''; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(TX.brand, w / 2, h / 2 - 2) })
-  const gm = std({map: texOf(gc), emissive: '#ffffff', emissiveMap: texOf(gc), emissiveIntensity: .45}), gb = M('#1d5fa8')
+  const gm = std({map: texOf(gc), emissive: '#ffffff', emissiveMap: texOf(gc), emissiveIntensity: .45 * glow}), gb = M('#1d5fa8')
   const sg = new T.Mesh(unit, [gb, gb, gb, gb, gm, gm]); sg.scale.set(12.2, 1.6, .8); sg.position.set(0, 5.2, 24); sg.castShadow = true; scene.add(sg)
  }
 
@@ -142,7 +144,7 @@ export function createCampus(lib, opts) {
     if (!emi) { g.fillStyle = '#5b3a24'; g.fillRect(x + 22, y + 34, 20, 28) }
    }
   }))
-  const wm = std({map: wallTex(0), emissiveMap: wallTex(1), emissive: '#ffffff', emissiveIntensity: 1.4})
+  const wm = std({map: wallTex(0), emissiveMap: wallTex(1), emissive: '#ffffff', emissiveIntensity: 1.4 * glow})
   const core = new T.Mesh(unit, [M(WHITE), M(WHITE), M(WHITE), M(WHITE), wm, M(WHITE)])
   core.scale.set(X2 - X1, H, ZW - ZB); core.position.set(0, H / 2, (ZB + ZW) / 2); core.castShadow = core.receiveShadow = true; scene.add(core)
   solids.push([X1, X2, ZB, ZF])
@@ -217,7 +219,7 @@ export function createCampus(lib, opts) {
  }
  building(-66, -51, -32, 12, 4, 'plaster', '#9a9284')
  building(50, 66, -22, 10, 6, 'glass', '#5d6670')
- B(14, 2.2, .3, std({color: '#ffd23f', emissive: '#ffb200', emissiveIntensity: .8}), 58, 15, -22.2)
+ B(14, 2.2, .3, std({color: '#ffd23f', emissive: '#ffb200', emissiveIntensity: .8 * glow}), 58, 15, -22.2)
  B(.12, 9, .12, '#d8d8d8', -8, 0, -30, true)
  // notice board: on two posts with a small tin roof, a header and printed notices
  for (const sx of [-1, 1]) B(.22, 3.6, .22, '#5b3d26', -16 + sx * 3, 0, 19.6, true)
@@ -317,7 +319,7 @@ export function createCampus(lib, opts) {
  const rickshaw = c => { const g = new T.Group(); B(1.8, .5, .9, c, 0, .45, 0, false, g); B(.9, .8, .9, '#2b2f36', -.4, .95, 0, false, g); const hood = new T.Mesh(new T.CylinderGeometry(.6, .6, 1, 10, 1, true, 0, Math.PI), std({color: c, side: T.DoubleSide})); hood.rotation.set(Math.PI / 2, 0, Math.PI / 2); hood.position.set(-.4, 1.75, 0); hood.castShadow = true; g.add(hood); for (const [x, z] of [[-.6, .5], [-.6, -.5], [.9, 0]]) { const w = new T.Mesh(wheelG, M('#151515')); w.position.set(x, .35, z); g.add(w) } B(.35, .7, .35, '#e9e2d2', .8, .8, 0, false, g); return g }
  const cars = []
  for (let i = 0; i < 5; i++) { const r = rickshaw(['#d6336c', '#1d5fa8', '#2f9e44', '#f08c00', '#7048e8'][i]); r.position.set(-60 + i * 30, 0, 30.2); scene.add(r); cars.push({o: r, v: 3 + rnd() * 1.5, half: 1, w: .55, cur: 0}) }
- const bus = new T.Group(); B(10, 2.6, 2.4, '#c92a2a', 0, .5, 0, false, bus); B(9.6, .8, 2.45, '#f1e6c9', 0, 1.9, 0, false, bus); B(.1, .8, 2.2, std({color: '#ffe6a8', emissive: '#ffcf70', emissiveIntensity: 1.5}), -5.05, 1.9, 0, false, bus)
+ const bus = new T.Group(); B(10, 2.6, 2.4, '#c92a2a', 0, .5, 0, false, bus); B(9.6, .8, 2.45, '#f1e6c9', 0, 1.9, 0, false, bus); B(.1, .8, 2.2, std({color: '#ffe6a8', emissive: '#ffcf70', emissiveIntensity: 1.5 * glow}), -5.05, 1.9, 0, false, bus)
  for (const x of [-3.4, 3.4]) for (const z of [-1.2, 1.2]) { const w = new T.Mesh(new T.CylinderGeometry(.5, .5, .3, 14), M('#151515')); w.rotation.x = Math.PI / 2; w.position.set(x, .5, z); bus.add(w) }
  bus.position.set(40, 0, 34); scene.add(bus); cars.push({o: bus, v: -6, half: 5.1, w: 1.25, cur: 0})
 
@@ -363,7 +365,7 @@ export function createCampus(lib, opts) {
  // bloom
  const composer = new EffectComposer(renderer)
  composer.addPass(new RenderPass(scene, cam))
- composer.addPass(new UnrealBloomPass(new T.Vector2(256, 256), .55, .5, .82)); composer.addPass(new OutputPass())
+ composer.addPass(new UnrealBloomPass(new T.Vector2(256, 256), night ? .35 : .12, .4, .9)); composer.addPass(new OutputPass())
  let useBloom = true
 
  // input
@@ -396,6 +398,8 @@ export function createCampus(lib, opts) {
  const hit = (x, z) => x < -72 || x > 72 || z < -49 || z > 39 || carHit(x, z) || solids.some(s => x > s[0] - R && x < s[1] + R && z > s[2] - R && z < s[3] + R)
  const resize = () => { const w = host.clientWidth || innerWidth, h = host.clientHeight || innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); css?.setSize(w, h); cam.aspect = w / h; cam.fov = w < 700 ? 70 : 58; cam.updateProjectionMatrix() }
  on(window, 'resize', resize); resize()
+ // the video layer must match the 3D area's real size; the area can change size after start (loading screen, phone bars)
+ if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(resize); ro.observe(host); offs.push(() => ro.disconnect()) }
 
  const camPos = new T.Vector3(0, 6, 40), look = new T.Vector3(), want3 = new T.Vector3()
  let last = performance.now(), frames = 0, t0 = last, stage = 0, tStart = last, intro = {z: 37.2, go: 0}
