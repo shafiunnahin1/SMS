@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../ui/I18nProvider'
-import { fmtMoney } from '../../i18n/format'
+import { fmtMoney, fmtNumber } from '../../i18n/format'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import { PLACE_COLOURS } from '../../theme/campus3d/scene'
 
@@ -11,25 +11,64 @@ import { PLACE_COLOURS } from '../../theme/campus3d/scene'
 // The page keeps the plain D251 content in the DOM for screen readers and search engines; `onPlain` switches to it.
 const FREE_ITEMS = [[0, 0, 0], [1, 1, 1], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], []]
 
-const loadLib = () => Promise.all([
-  import('three'),
-  import('three/addons/objects/Sky.js'),
-  import('three/addons/postprocessing/EffectComposer.js'),
-  import('three/addons/postprocessing/RenderPass.js'),
-  import('three/addons/postprocessing/UnrealBloomPass.js'),
-  import('three/addons/postprocessing/OutputPass.js'),
-  import('three/addons/renderers/CSS3DRenderer.js'),
-  import('../../theme/campus3d/scene.js'),
-]).then(([T, s, ec, rp, ub, op, c3, scene]) => ({
-  lib: { T, Sky: s.Sky, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass, CSS3DRenderer: c3.CSS3DRenderer, CSS3DObject: c3.CSS3DObject },
-  createCampus: scene.createCampus,
-}))
+// every part of the campus counts toward the loading bar, like a game starting: the libraries (three is the heavy one), then the
+// scene build and its first frame
+const MODULES = [
+  [() => import('three'), 50],
+  [() => import('three/addons/objects/Sky.js'), 4],
+  [() => import('three/addons/postprocessing/EffectComposer.js'), 4],
+  [() => import('three/addons/postprocessing/RenderPass.js'), 2],
+  [() => import('three/addons/postprocessing/UnrealBloomPass.js'), 4],
+  [() => import('three/addons/postprocessing/OutputPass.js'), 2],
+  [() => import('three/addons/renderers/CSS3DRenderer.js'), 4],
+  [() => import('../../theme/campus3d/scene.js'), 10],
+]
+const loadLib = (progress) => {
+  let done = 0
+  return Promise.all(MODULES.map(([load, w]) => load().then(m => { done += w; progress(done); return m })))
+    .then(([T, s, ec, rp, ub, op, c3, scene]) => ({
+      lib: { T, Sky: s.Sky, EffectComposer: ec.EffectComposer, RenderPass: rp.RenderPass, UnrealBloomPass: ub.UnrealBloomPass, OutputPass: op.OutputPass, CSS3DRenderer: c3.CSS3DRenderer, CSS3DObject: c3.CSS3DObject },
+      createCampus: scene.createCampus,
+    }))
+}
+
+// the game-style start screen: a big counting percentage, a bar and a rotating tip; it fades away once the first frame is drawn
+export function LoadingScreen({ target, done }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const [shown, setShown] = useState(0)
+  const [tip, setTip] = useState(0)
+  const tips = t('lnd3d.tips', { returnObjects: true })
+  useEffect(() => {
+    if (shown >= target) return undefined
+    const id = setTimeout(() => setShown(v => Math.min(target, v + Math.max(1, Math.round((target - v) / 6)))), 30)
+    return () => clearTimeout(id)
+  }, [shown, target])
+  useEffect(() => { const id = setInterval(() => setTip(v => v + 1), 2600); return () => clearInterval(id) }, [])
+  const pct = done ? 100 : shown
+  return (
+    <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 px-6 bg-primary text-on-primary transition-opacity duration-700 ${done ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+      role="status" aria-live="polite" aria-label={t('lnd3d.loading_pct', { pct: fmtNumber(pct, locale) })} data-testid="campus-loading">
+      <p className="text-4xl sm:text-6xl font-bold tracking-wide">SN-LMS</p>
+      <p className="text-base sm:text-lg">{t('lnd3d.loading')}</p>
+      <div className="w-full max-w-md flex flex-col gap-2">
+        <div className="h-4 w-full rounded-full border-2 border-surface p-0.5 overflow-hidden">
+          <div className="h-full rounded-full bg-surface transition-all duration-200" style={{ width: `${pct}%` }} />
+        </div>
+        <p className="text-end text-3xl font-bold tabular-nums">{fmtNumber(pct, locale)}%</p>
+      </div>
+      {Array.isArray(tips) && tips.length > 0 && <p className="max-w-md text-center text-sm">{tips[tip % tips.length]}</p>}
+    </div>
+  )
+}
+
 
 export default function Campus3D({ data, onPlain }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const host = useRef(null), joy = useRef(null), knob = useRef(null), campus = useRef(null)
   const [ready, setReady] = useState(false)
+  const [progress, setProgress] = useState(3)
   const [objective, setObjective] = useState(0)
   const [near, setNear] = useState(-1)
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
@@ -56,13 +95,15 @@ export default function Campus3D({ data, onPlain }) {
 
   useEffect(() => {
     let alive = true
-    loadLib().then(({ lib, createCampus }) => {
+    loadLib(p => alive && setProgress(Math.min(88, p))).then(({ lib, createCampus }) => {
       if (!alive || !host.current) return
       campus.current = createCampus(lib, {
         host: host.current, joyEl: joy.current, knobEl: knob.current, ...content,
         onObjective: setObjective, onNear: setNear, onSlow: () => onPlain('slow'),
       })
-      setReady(true)
+      setProgress(95)
+      // the first frame is drawn on the next animation frames; only then does the start screen go
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (alive) { setProgress(100); setReady(true) } }))
     }).catch(() => alive && onPlain('error'))
     return () => { alive = false; campus.current?.dispose(); campus.current = null }
     // the scene is built once; later language or data changes go through setText below
@@ -79,12 +120,12 @@ export default function Campus3D({ data, onPlain }) {
   return (
     <div className="fixed inset-0 bg-surface-muted text-content" data-testid="campus-3d">
       <div ref={host} className="absolute inset-0 touch-none" role="img" aria-label={t('lnd3d.scene')} />
-      {!ready && <p className="absolute inset-0 flex items-center justify-center text-content-muted" role="status">{t('lnd3d.loading')}</p>}
+      <LoadingScreen target={progress} done={ready} />
 
       <header className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
         <span className="px-3 py-1 rounded-token bg-surface text-lg font-bold text-primary-fg">SN-LMS</span>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher />
+          <LanguageSwitcher className="bg-surface text-content px-2 h-10 rounded-token" />
           <button type="button" className={`${btn} bg-surface text-content`} onClick={() => onPlain('user')} data-action="plain">{t('lnd3d.normal_view')}</button>
           <Link to="/login" className={`${btn} bg-surface text-primary-fg`}>{t('central.login')}</Link>
           {data.signup_open && <Link to="/signup" className={`${btn} bg-primary text-on-primary`}>{t('lnd.register')}</Link>}
