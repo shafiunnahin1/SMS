@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\SuperAdmin;
 
 use App\Http\Controllers\Controller;
-use App\Models\{AuditLog, PlatformSetting, SmsLog};
+use App\Models\{AuditLog, Institution, PlatformSetting, SmsLog};
 use App\Services\Billing\BkashService;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
@@ -24,6 +24,26 @@ class UniversalSmsController extends Controller
     public function show()
     {
         return response()->json(['success' => true, 'data' => $this->state()]);
+    }
+
+    /**
+     * D261 SAP.1: GET /super/sms-senders - read-only overview of each institution's own SMS route (D59: no approval).
+     * Whether an own key is stored is a yes/no; the key, or any part of it, never leaves the server.
+     */
+    public function senders(Request $request)
+    {
+        $f = $request->validate(['own' => ['sometimes', 'boolean'], 'per_page' => ['sometimes', 'integer', 'min:1', 'max:100']]);
+        $q = Institution::query()->select(['id', 'name', 'sms_sender_id', 'sms_own_enabled', 'sms_universal_enabled', 'sms_api_key']);
+        if ($request->boolean('own')) $q->where('sms_own_enabled', true);
+        $page = $q->orderBy('id')->cursorPaginate($f['per_page'] ?? 50);
+        // institutions has no updated_at: the last change is the newest own-route audit row (SmsSenderController writes one each time)
+        $changed = AuditLog::query()->whereIn('institution_id', collect($page->items())->pluck('id'))->whereIn('action', ['sms_sender.updated', 'sms_sender.removed'])
+            ->groupBy('institution_id')->selectRaw('institution_id, MAX(created_at) AS at')->pluck('at', 'institution_id');
+        return response()->json(['success' => true, 'data' => collect($page->items())->map(fn (Institution $i) => [
+            'id' => $i->id, 'name' => $i->name, 'sender_id' => $i->sms_sender_id,
+            'own_enabled' => (bool) $i->sms_own_enabled, 'universal_enabled' => (bool) $i->sms_universal_enabled,
+            'has_api_key' => filled($i->getRawOriginal('sms_api_key')), 'changed_at' => isset($changed[$i->id]) ? \Illuminate\Support\Carbon::parse($changed[$i->id])->toIso8601String() : null,
+        ])->values(), 'meta' => ['next_cursor' => $page->nextCursor()?->encode(), 'per_page' => $page->perPage()]]);
     }
 
     /** PUT /super/sms-settings {rate?, sender_id?, api_key?, clear_api_key?} */

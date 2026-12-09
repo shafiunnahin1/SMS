@@ -85,6 +85,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/institutions/{id}/direct-activation', [InstitutionController::class, 'activateDirectly'])->whereNumber('id')->middleware('throttle:10,1');   // D170 (3)
         Route::post('/institutions/{id}/sms-credits', [SmsCreditController::class, 'adjust'])->whereNumber('id');
         Route::get('/sms-settings',                   [UniversalSmsController::class, 'show']);
+        Route::get('/sms-senders',                    [UniversalSmsController::class, 'senders']);   // D261 SAP.1 (read-only)
         // D250 MB.1: head offices and branches
         Route::get('/branches',                       [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'index']);
         Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);
