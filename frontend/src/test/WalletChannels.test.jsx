@@ -40,7 +40,7 @@ describe('wallet payment channels (D264 WQR.3)', () => {
     fireEvent.change(screen.getByTestId('recharge-form').querySelector('[name=method]'), { target: { value: 'nagad' } })
     expect(screen.getByTestId('channel-nagad')).toHaveAttribute('data-active', 'true')
     expect(screen.getByTestId('channel-bkash')).not.toHaveAttribute('data-active')
-    expect(screen.queryByRole('button', { name: 'Top up with bKash' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Top up with bKash' })).toBeInTheDocument()   // D58: always offered, as on the SMS page before D263
   })
 
   it('the Super Admin saves a number and uploads a QR for a method', async () => {
