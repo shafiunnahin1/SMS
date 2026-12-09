@@ -72,8 +72,7 @@ export default function Campus3D({ data, onPlain }) {
   const [ready, setReady] = useState(false)
   const [progress, setProgress] = useState(3)
   const [objective, setObjective] = useState(0)
-  const [near, setNear] = useState(-1)
-  const [atScreen, setAtScreen] = useState(false)
+  const [, setNear] = useState(-1)
   const coarse = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
 
   const content = useMemo(() => {
@@ -102,7 +101,7 @@ export default function Campus3D({ data, onPlain }) {
       if (!alive || !host.current) return
       campus.current = createCampus(lib, {
         host: host.current, joyEl: joy.current, knobEl: knob.current, ...content,
-        onObjective: setObjective, onNear: setNear, onScreen: setAtScreen, onSlow: () => onPlain('slow'),
+        onObjective: setObjective, onNear: setNear, onSlow: () => onPlain('slow'),
       })
       setProgress(95)
       // the first frame is drawn on the next animation frames; only then does the start screen go
@@ -116,7 +115,10 @@ export default function Campus3D({ data, onPlain }) {
   useEffect(() => { campus.current?.setText(content.rooms, content.text, content.modules) }, [content])
   // the promo video plays on the 3D screen while the visitor stands there (place 4)
   const videoUrl = data.video?.embed_url
-  useEffect(() => { if (ready) campus.current?.showVideo(near === 4 || atScreen ? videoUrl : null, t('lnd.video')) }, [ready, near, atScreen, videoUrl, t])
+  // owner, 2026-12-09: the video loads from the start and plays (muted, looping) on the screen; it is seen only where the screen is in view
+  const vid = data.video?.id
+  const screenUrl = videoUrl && vid ? `${videoUrl}?autoplay=1&mute=1&loop=1&playlist=${vid}&playsinline=1&rel=0` : null
+  useEffect(() => { if (ready) campus.current?.showVideo(screenUrl, t('lnd.video')) }, [ready, screenUrl, t])
 
   const places = content.rooms
   const btn = 'inline-flex items-center justify-center h-10 px-4 rounded-token text-sm font-medium'
