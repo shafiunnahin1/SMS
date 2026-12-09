@@ -49,6 +49,28 @@ describe('SN-LMS landing (D251 LND.2)', () => {
     expect(screen.queryByRole('link', { name: 'Register an institution' })).toBeNull()
   })
 
+  it('owner brief 2026-12-09: one price format, first 8 modules then all, product preview without a video, closed registration said plainly', async () => {
+    const many = ['students', 'enrollments', 'attendance', 'fees', 'exams', 'notices', 'library', 'transport', 'hostel', 'payroll']
+      .map((k, i) => ({ key: k, free: i < 3, monthly_price: i < 3 ? '0.00' : (k === 'notices' ? '0.00' : '150.00') }))
+    api.get.mockResolvedValue({ data: { data: platform({ video: null, signup_open: false, types: [{ key: 'school', label: label('School'), modules: many }] }) } })
+    wrap(<Landing />)
+    const grid = await screen.findByTestId('landing-modules')
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(8)
+    expect(grid).not.toHaveTextContent('৳0')
+    expect(grid).toHaveTextContent('Price not set yet'); expect(grid).toHaveTextContent('৳150 / month'); expect(grid).toHaveTextContent('Free')
+    const more = screen.getByRole('button', { name: 'See all features (10)' })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(more)
+    expect(within(screen.getByTestId('landing-modules')).getAllByRole('listitem')).toHaveLength(10)
+    expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByTestId('landing-preview')).toBeInTheDocument()
+    expect(screen.getByText('Registration for new institutions opens soon. Contact us for updates.')).toBeInTheDocument()
+    expect(screen.queryByText('Register your institution')).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Register as a student' })[0]).toHaveAttribute('href', '/learner-signup')
+    expect(screen.getAllByRole('link', { name: 'Log in' }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Put your institution's work in order")
+  })
+
   it('registers an institution, verifies the code and shows the new address', async () => {
     api.get.mockResolvedValue({ data: { data: platform() } })
     api.post.mockImplementation((u) => Promise.resolve({ data: { data: u === '/public/institutions'
