@@ -5,13 +5,21 @@ import { useTranslation } from 'react-i18next'
 // One labelled input/select with its validation message. `ltr` for phone, ID, numbers (docs/I18N.md section 3.3).
 const base = 'w-full h-10 rounded-token bg-surface text-content px-3 [border:1px_solid_var(--line)] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg'
 
-export const Input = forwardRef(function Input({ label, error, hint, ltr = false, className = '', onHelp, ...props }, ref) {
+// `suffix`: fixed text joined to the end of the field (e.g. ".snlms.com" after a subdomain), like an e-mail address form
+export const Input = forwardRef(function Input({ label, error, hint, ltr = false, className = '', onHelp, suffix, ...props }, ref) {
   const id = useId()
+  const aria = { 'aria-invalid': Boolean(error), 'aria-describedby': error ? `${id}-e` : undefined }
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
       {label && <FieldLabel id={id} label={label} onHelp={onHelp} />}
-      <input id={id} ref={ref} dir={ltr ? 'ltr' : undefined} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-e` : undefined}
-        className={`${base} ${ltr ? 'text-start' : ''}`} {...props} />
+      {suffix ? (
+        <div dir={ltr ? 'ltr' : undefined} className="flex items-stretch overflow-hidden rounded-token bg-surface [border:1px_solid_var(--line)] focus-within:ring-2 focus-within:ring-primary-fg">
+          <input id={id} ref={ref} {...aria} className="h-10 min-w-0 flex-1 bg-surface px-3 text-start text-content focus:outline-none" {...props} />
+          <span className="flex shrink-0 items-center bg-surface-muted px-3 text-sm text-content-muted" data-testid="field-suffix">{suffix}</span>
+        </div>
+      ) : (
+        <input id={id} ref={ref} dir={ltr ? 'ltr' : undefined} {...aria} className={`${base} ${ltr ? 'text-start' : ''}`} {...props} />
+      )}
       {hint && !error && <p className="text-xs text-content-muted">{hint}</p>}
       {error && <p id={`${id}-e`} className="text-xs text-red-600">{error}</p>}
     </div>

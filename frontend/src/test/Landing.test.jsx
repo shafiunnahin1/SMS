@@ -112,6 +112,18 @@ describe('SN-LMS landing (D251 LND.2)', () => {
     expect(await screen.findByTestId('signup-done')).toHaveTextContent('rose.snlms.test')
   })
 
+  it('the web address is typed like an e-mail address: the name part, the domain after it, the full address below', async () => {
+    api.get.mockResolvedValue({ data: { data: platform() } })
+    wrap(<Signup />)
+    const form = await screen.findByTestId('signup-form')
+    const slug = within(form).getByLabelText('Web address (small letters, digits, -)')
+    expect(within(form).getByTestId('field-suffix')).toHaveTextContent('.snlms.test')
+    expect(within(form).queryByTestId('signup-address')).toBeNull()
+    fireEvent.change(slug, { target: { value: 'Rose School' } })
+    expect(slug).toHaveValue('rose-school')
+    expect(within(form).getByTestId('signup-address')).toHaveTextContent('rose-school.snlms.test')
+  })
+
   it('shows server field errors and the closed state', async () => {
     api.get.mockResolvedValue({ data: { data: platform({ signup_open: false }) } })
     wrap(<Signup />)

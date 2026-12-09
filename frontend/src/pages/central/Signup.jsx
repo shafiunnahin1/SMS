@@ -37,6 +37,8 @@ export default function Signup() {
   const domain = platform.data.base_domain
   const label = (x) => x.label[locale] ?? x.label.en
 
+  // owner (2026-12-10): typed like an e-mail address - only the name part, the domain fixed after it, the full address below
+  const slugField = register('slug', { required: t('auth.required'), pattern: { value: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: t('lnd.f.slug_rule') } })
   const submit = async (v) => {
     try {
       await ensureCsrf()
@@ -93,8 +95,9 @@ export default function Signup() {
           <Input label={t('lnd.f.name')} error={err('name')} {...register('name', { required: t('auth.required') })} />
           <Select label={t('lnd.f.type')} error={err('institution_type')} options={platform.data.types.map(x => ({ value: x.key, label: label(x) }))}
             {...register('institution_type', { required: t('auth.required') })} />
-          <Input label={t('lnd.f.slug')} ltr autoCapitalize="none" error={err('slug')} hint={<Ltr>{(watch('slug') || 'name')}.{domain}</Ltr>}
-            {...register('slug', { required: t('auth.required'), pattern: { value: /^[a-z0-9]+(-[a-z0-9]+)*$/, message: t('lnd.f.slug_rule') } })} />
+          <Input label={t('lnd.f.slug')} ltr autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder={t('lnd.f.slug_placeholder')} suffix={`.${domain}`} error={err('slug')}
+            hint={watch('slug') ? <span data-testid="signup-address">{t('lnd.your_address')} <Ltr className="font-semibold text-content">{watch('slug')}.{domain}</Ltr></span> : t('lnd.f.slug_hint')}
+            {...slugField} onChange={(e) => { e.target.value = e.target.value.toLowerCase().replace(/\s+/g, '-'); return slugField.onChange(e) }} />
           <Input label={t('lnd.f.principal')} autoComplete="name" error={err('principal.name')} {...register('principal.name', { required: t('auth.required') })} />
           <Input label={t('learner.phone')} ltr inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" error={err('principal.contact.value')}
             {...register('principal.contact.value', { required: t('auth.required') })} />
