@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney, fmtNumber } from '../../i18n/format'
+import PlatformMark, { DEFAULT_MARK, usePlatformLogo } from '../brand/PlatformMark'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import { PLACE_COLOURS } from '../../theme/campus3d/scene'
 
@@ -33,7 +34,7 @@ const loadLib = (progress) => {
 }
 
 // the game-style start screen: a big counting percentage, a bar and a rotating tip; it fades away once the first frame is drawn
-export function LoadingScreen({ target, done }) {
+export function LoadingScreen({ target, done, logo = DEFAULT_MARK }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const [shown, setShown] = useState(0)
@@ -49,7 +50,7 @@ export function LoadingScreen({ target, done }) {
   return (
     <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 px-6 bg-primary text-on-primary transition-opacity duration-700 ${done ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       role="status" aria-live="polite" aria-label={t('lnd3d.loading_pct', { pct: fmtNumber(pct, locale) })} data-testid="campus-loading">
-      <p className="text-4xl sm:text-6xl font-bold tracking-wide">SN-LMS</p>
+      <span className="inline-flex items-center gap-2"><img src={logo} alt="" className="h-20 w-20 sm:h-24 sm:w-24 shrink-0 rounded-token object-contain" /><span className="text-4xl sm:text-6xl font-bold tracking-wide">SN-LMS</span></span>
       <p className="text-base sm:text-lg">{t('lnd3d.loading')}</p>
       <div className="w-full max-w-md flex flex-col gap-2">
         <div className="h-4 w-full rounded-full border-2 border-surface p-0.5 overflow-hidden">
@@ -67,6 +68,7 @@ export default function Campus3D({ data, onPlain }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const host = useRef(null), joy = useRef(null), knob = useRef(null), campus = useRef(null)
+  const logo = usePlatformLogo()
   const [ready, setReady] = useState(false)
   const [progress, setProgress] = useState(3)
   const [objective, setObjective] = useState(0)
@@ -120,10 +122,10 @@ export default function Campus3D({ data, onPlain }) {
   return (
     <div className="fixed inset-0 bg-surface-muted text-content" data-testid="campus-3d">
       <div ref={host} className="absolute inset-0 touch-none" role="img" aria-label={t('lnd3d.scene')} />
-      <LoadingScreen target={progress} done={ready} />
+      <LoadingScreen target={progress} done={ready} logo={logo} />
 
       <header className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <span className="px-3 py-1 rounded-token bg-surface text-lg font-bold text-primary-fg">SN-LMS</span>
+        <PlatformMark className="px-2 py-1 rounded-token bg-surface" size="h-8 w-8" />
         <div className="flex items-center gap-2">
           <LanguageSwitcher className="bg-surface text-content px-2 h-10 rounded-token" />
           <button type="button" className={`${btn} bg-surface text-content`} onClick={() => onPlain('user')} data-action="plain">{t('lnd3d.normal_view')}</button>

@@ -824,6 +824,8 @@ return [
     'POST api/v1/super/branches/{id}/activate' => ['super_admin'],
     'GET api/v1/super/landing' => ['super_admin'],
     'PUT api/v1/super/landing' => ['super_admin'],
+    'POST api/v1/super/settings/logo' => ['super_admin'],                          // D262 LOGO.1
+    'DELETE api/v1/super/settings/logo' => ['super_admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],

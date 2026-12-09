@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import PlatformMark from '../../features/brand/PlatformMark'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -42,7 +43,7 @@ export default function Landing() {
     {/* the plain page stays in the DOM under the 3D campus, for screen readers and search engines (D259) */}
     <div className={show3d ? 'sr-only' : 'min-h-screen bg-surface-muted text-content'} data-testid="landing">
       <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-surface border-b border-border">
-        <span className="text-lg font-bold text-primary-fg">SN-LMS</span>
+        <PlatformMark />
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           {!three && device3d && <button type="button" className={`${btn} text-primary-fg hover:bg-primary-soft`} onClick={to3d} data-action="campus">{t('lnd3d.view_3d')}</button>}

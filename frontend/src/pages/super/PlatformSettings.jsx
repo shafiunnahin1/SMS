@@ -16,6 +16,7 @@ import Ltr from '../../components/bidi/Ltr'
 import StatCard from '../../ui/variants/StatCard'
 import StatusBadge from '../../components/StatusBadge'
 import LandingVideoCard from '../../features/landing/LandingVideoCard'
+import PlatformLogoCard from '../../features/brand/PlatformLogoCard'
 
 // Step 5.3 /super-admin/settings (D56/D57): the universal BulkSMSBD API - key (write-only, encrypted), sender ID and the price
 // of one SMS part; this month's universal sending. Empty fields fall back to the server's own settings.
@@ -43,6 +44,7 @@ export default function PlatformSettings() {
   return (
     <div className="flex flex-col gap-4" data-testid="platform-settings">
       <PageHeader title={t('super.settings')} />
+      <PlatformLogoCard />
       <LandingVideoCard />
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <StatCard label={t('sms.rate')} value={fmtMoney(d.rate, locale)} />

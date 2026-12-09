@@ -94,6 +94,9 @@ Route::prefix('v1')->group(function () {
         // D251 LND.1: the SN-LMS landing page's promotional video
         Route::get('/landing',                        [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'show']);
         Route::put('/landing',                        [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'update']);
+        // D262 LOGO.1: the platform's own logo (default: the SN-LMS mark)
+        Route::post('/settings/logo',                 [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'uploadLogo'])->middleware('throttle:20,1');
+        Route::delete('/settings/logo',               [\App\Http\Controllers\SuperAdmin\SuperLandingController::class, 'deleteLogo']);
         // D165 ST.2: SSC / HSC exam batches (moving the exam end date moves every purchase made under the batch)
         Route::get('/qb/exam-batches',                [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'index']);
         Route::post('/qb/exam-batches',               [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'store']);

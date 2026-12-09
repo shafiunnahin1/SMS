@@ -36,6 +36,15 @@ class PlatformLanding
         return collect(config('release.modules', []))->mapWithKeys(fn ($m) => [$m => in_array($m, self::CORE_MODULES, true)])->all();
     }
 
+    /** D262 LOGO.1: platform setting holding the uploaded platform logo's path on the public disk (null = the default SN-LMS mark) */
+    public const LOGO_KEY = 'platform_logo_path';
+
+    public static function logoUrl(): ?string
+    {
+        $path = PlatformSetting::read(self::LOGO_KEY);
+        return $path ? \Illuminate\Support\Facades\Storage::disk('public')->url($path) : null;
+    }
+
     public function summary(): array
     {
         $prices = ModulePrice::current();
@@ -59,6 +68,7 @@ class PlatformLanding
             'core_modules' => self::CORE_MODULES,
             'video' => $id ? ['id' => $id, 'embed_url' => "https://www.youtube-nocookie.com/embed/$id"] : null,
             'signup_open' => (bool) config('auth_policy.activation.public_signup_enabled'),
+            'logo_url' => self::logoUrl(),   // D262 LOGO.1
         ];
     }
 }
