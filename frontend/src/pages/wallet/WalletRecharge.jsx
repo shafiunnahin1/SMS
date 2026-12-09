@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
@@ -12,11 +13,15 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import Modal from '../../ui/variants/Modal'
+import BanglaQrImage from './BanglaQrImage'
 
-const blank = { amount: '', method: 'bkash', trx_reference: '', note: '' }
+const blank = { amount: '', method: 'bkash', trx_reference: '', payer_account: '', note: '' }
+const QR = 'bangla_qr'
 
-// D218 WAL.1 /admin/wallet: the central wallet's balance, where to send money (written by the Super Admin), a manual top-up with
-// the transaction's receipt (JPG / PNG / PDF) and the requests with their state. The bKash top-up stays on the SMS page.
+// D218 WAL.1 + D263 WQR.2 /admin/wallet: the central wallet - its balance, the bKash top-up (moved here from the SMS page; bKash
+// brings the browser back here with ?recharge=success|failed|cancelled), where to send money with the Super Admin's Bangla QR, a
+// manual top-up (Bangla QR: account number + amount + transaction ID, or the receipt alone), the requests and the ledger.
 export default function WalletRecharge() {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -26,15 +31,26 @@ export default function WalletRecharge() {
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
+  const [recharging, setRecharging] = useState(false)
+  const [params, setParams] = useSearchParams()
+  const back = params.get('recharge')
+  const announced = useRef(null)                                  // StrictMode runs effects twice; announce once
+  useEffect(() => {
+    if (!back || announced.current === back) return
+    announced.current = back
+    useUiStore.getState().addToast(t(`sms.recharge.${back}`, { defaultValue: t('sms.recharge.failed') }), back === 'success' ? 'success' : 'error')
+    setParams({}, { replace: true })
+  }, [back, setParams, t])
   if (q.isPending) return <Loader type="page" />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const d = q.data
+  const qr = f.method === QR
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const send = async (e) => {
     e.preventDefault()
     setBusy(true); setErrors({})
     const fd = new FormData()
-    Object.entries(f).forEach(([k, v]) => { if (v !== '') fd.append(k, v) })
+    Object.entries(f).forEach(([k, v]) => { if (v !== '' && (k !== 'payer_account' || qr)) fd.append(k, v) })
     if (file) fd.append('receipt', file)
     try {
       await api.post('/wallet/recharge-requests', fd)
@@ -46,23 +62,31 @@ export default function WalletRecharge() {
   }
   return (
     <div className="flex flex-col gap-4" data-testid="wallet-recharge">
-      <PageHeader title={t('wallet.title')} />
+      <PageHeader title={t('wallet.title')} actions={d.bkash ? <Button onClick={() => setRecharging(true)} data-action="recharge">{t('wallet.bkash_title')}</Button> : null} />
+      <BkashRecharge open={recharging} onClose={() => setRecharging(false)} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
-        <p className="text-sm text-content-muted mt-1">{t('wallet.pays_for')}</p></Card>
+        <p className="text-sm text-content-muted mt-1">{t('wallet.pays_for_all')}</p></Card>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <h2 className="font-semibold">{t('wallet.where_to_send')}</h2>
           {d.instructions ? <p className="text-sm whitespace-pre-line" dir="auto" data-testid="instructions">{d.instructions}</p> : <p className="text-sm text-content-muted">{t('wallet.no_instructions')}</p>}
+          {d.bangla_qr && (
+            <div className="flex flex-col items-start gap-1" data-testid="qr-block">
+              <h3 className="font-semibold">{t('wallet.qr_title')}</h3>
+              <BanglaQrImage url="/wallet/bangla-qr" />
+              <span className="text-xs text-content-muted">{t('wallet.qr_hint')}</span>
+            </div>
+          )}
           <form className="flex flex-col gap-3" onSubmit={send} data-testid="recharge-form">
             <h3 className="font-semibold">{t('wallet.manual_title')}</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Input name="amount" label={t('wallet.amount')} hint={t('wallet.min', { min: d.min })} inputMode="decimal" ltr value={f.amount} onChange={set('amount')} error={errors.amount} required />
-              <Select name="method" label={t('wallet.method')} value={f.method} onChange={set('method')} error={errors.method} options={d.methods.map(m => ({ value: m, label: t(`wallet.methods.${m}`) }))} />
-            </div>
-            <Input name="trx_reference" label={t('wallet.trx_reference')} hint={t('wallet.trx_hint')} ltr value={f.trx_reference} onChange={set('trx_reference')} error={errors.trx_reference} required maxLength={100} />
+            <Select name="method" label={t('wallet.method')} value={f.method} onChange={set('method')} error={errors.method} options={d.methods.map(m => ({ value: m, label: t(`wallet.methods.${m}`) }))} />
+            {qr && <p className="text-sm rounded-token bg-primary-soft p-2" data-testid="qr-either">{t('wallet.qr_either')}</p>}
+            {qr && <Input name="payer_account" label={t('wallet.payer_account')} inputMode="tel" ltr value={f.payer_account} onChange={set('payer_account')} error={errors.payer_account} maxLength={30} />}
+            <Input name="amount" label={t('wallet.amount')} hint={t('wallet.min', { min: d.min })} inputMode="decimal" ltr value={f.amount} onChange={set('amount')} error={errors.amount} required={!qr} />
+            <Input name="trx_reference" label={t('wallet.trx_reference')} hint={t('wallet.trx_hint')} ltr value={f.trx_reference} onChange={set('trx_reference')} error={errors.trx_reference} required={!qr} maxLength={100} />
             <div className="flex flex-col gap-1 text-sm">
-              <label htmlFor="wallet-receipt">{t('wallet.receipt')}</label>
-              <input id="wallet-receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <label htmlFor="wallet-receipt">{t(qr ? 'wallet.receipt_or' : 'wallet.receipt')}</label>
+              <input id="wallet-receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required={!qr} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
               <span className="text-xs text-content-muted">{t('wallet.receipt_hint')}</span>
               {errors.receipt && <span className="text-xs text-red-600">{errors.receipt}</span>}
             </div>
@@ -76,9 +100,9 @@ export default function WalletRecharge() {
             <ul className="flex flex-col divide-y divide-line text-sm" data-testid="requests">
               {d.requests.map(r => (
                 <li key={r.id} className="py-2 flex flex-col gap-1" data-status={r.status}>
-                  <span className="flex flex-wrap items-center gap-2"><span className="font-medium"><Ltr>{fmtMoney(r.amount, locale)}</Ltr></span>
+                  <span className="flex flex-wrap items-center gap-2"><span className="font-medium">{r.amount === null ? t('wallet.amount_pending') : <Ltr>{fmtMoney(r.amount, locale)}</Ltr>}</span>
                     <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`wallet.statuses.${r.status}`)}</span></span>
-                  <span className="text-content-muted">{r.created_at && fmtDate(r.created_at, locale)} · {t(`wallet.methods.${r.method}`)} · <Ltr>{r.trx_reference}</Ltr></span>
+                  <span className="text-content-muted">{r.created_at && fmtDate(r.created_at, locale)} · {t(`wallet.methods.${r.method}`)}{r.trx_reference ? <> · <Ltr>{r.trx_reference}</Ltr></> : null}{r.payer_account ? <> · <Ltr>{r.payer_account}</Ltr></> : null}</span>
                   {r.status === 'rejected' && r.decision_note && <span>{t('wallet.reason')}: {r.decision_note}</span>}
                 </li>
               ))}
@@ -86,6 +110,64 @@ export default function WalletRecharge() {
           )}
         </Card>
       </div>
+      <Ledger />
     </div>
+  )
+}
+
+// D263 (2): every recharge and every charge of the central wallet, newest first, 50 at a time
+function Ledger() {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const q = useInfiniteQuery({ queryKey: ['wallet', 'ledger'], initialPageParam: null,
+    queryFn: ({ pageParam }) => api.get('/subscription/sms-credits', { params: pageParam ? { cursor: pageParam } : {} }).then(r => r.data),
+    getNextPageParam: (last) => last?.meta?.next_cursor ?? undefined })
+  const rows = q.data?.pages.flatMap(p => p?.data?.transactions ?? []) ?? []
+  return (
+    <Card className="flex flex-col gap-2">
+      <h2 className="font-semibold">{t('wallet.ledger')}</h2>
+      {q.isPending ? <Loader type="skeleton" rows={4} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !rows.length ? <EmptyState title={t('wallet.no_ledger')} /> : (
+        <ul className="flex flex-col divide-y divide-line text-sm" data-testid="wallet-ledger">
+          {rows.map(r => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span>{t(`wallet.ledger_types.${r.type}`, { defaultValue: r.type })} <span className="text-xs text-content-muted">{r.created_at && fmtDate(r.created_at, locale)}</span></span>
+              <span><Ltr>{Number(r.amount) > 0 ? '+' : ''}{fmtMoney(r.amount, locale)}</Ltr> <span className="text-xs text-content-muted">→ <Ltr>{fmtMoney(r.balance_after, locale)}</Ltr></span></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {q.hasNextPage && <div><Button variant="secondary" onClick={() => q.fetchNextPage()} loading={q.isFetchingNextPage}>{t('common.more')}</Button></div>}
+    </Card>
+  )
+}
+
+// D58 bKash top-up (moved from the SMS page by D263): bKash's own page brings the browser back to /admin/wallet
+function BkashRecharge({ open, onClose }) {
+  const { t } = useTranslation()
+  const [amount, setAmount] = useState('')
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const go = async () => {
+    setBusy(true); setError(null)
+    try {
+      const { data } = await api.post('/subscription/sms-credits', { amount })
+      window.location.assign(data.data.bkash_url)
+    } catch (e) {
+      const r = e.response?.data
+      setError(r?.errors?.amount?.[0] ?? r?.message ?? t('sms.recharge.failed'))
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal open={open} onClose={onClose} title={t('wallet.bkash_title')}>
+      <div className="flex flex-col gap-3" data-testid="recharge">
+        <p className="text-sm text-content-muted">{t('sms.recharge.hint')}</p>
+        <Input label={t('sms.recharge.amount')} ltr inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} error={error} name="amount" />
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
+          <Button onClick={go} loading={busy} disabled={!amount} data-action="pay">{t('sms.recharge.pay')}</Button>
+        </div>
+      </div>
+    </Modal>
   )
 }
