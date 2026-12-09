@@ -388,3 +388,8 @@ Checked each entry against `docs/LOCKED-DECISIONS.md`, `docs/PROGRESS.md` `[x]` 
 4. **SolaimanLipi project-wide font (2026-10-13).** D52 uses Google Fonts; the font name appears only in the question-bank paper/OMR font lists. A project-wide switch needs the licensed font files and a decision.
 
 **Also outside this file:** Step 5.2 (automatic subscription billing) waits on the owner's pricing rules (D47); Step 5.1's self-registration part is now covered by D251 (LND.1/LND.2). Milestone acceptances M3.A, M5.A, M6.A, M7.A, M8.A are owner sign-offs; M7 (Bangla QR, Nagad, bank API) and GPS need external documents.
+
+## 2026-12-09 — SAP.1 (D260) SMS sender approval page conflicts with D59
+- **What blocks:** D260 SAP.1 asks for the approval queue of docs/modules/notifications.md "Revision 6.2" (`GET /super/sms-senders`, approve, reject; status none → pending → approved). D59 (locked, later) replaced that flow: an institution sends through its OWN BulkSMSBD account with its own key and its own sender ID, switched on by two toggles; the code (`SmsService::ownRoute`, `SmsSenderController`) never sets or reads `sms_sender_status`. A Super Admin "approve" would change nothing that is sent, and adding the status check would reverse D59 (G4).
+- **Attempts:** read D57/D59, notifications.md 6.2, the routes and controllers; no reading makes both true.
+- **Owner choice needed:** (a) drop SAP.1 and remove the "SMS Sender ID" menu item (D59 needs no approval); (b) SAP.1 becomes a read-only Super Admin overview of which institutions use their own sender (no approval); (c) a new decision that restores approval on top of D59 (own sender used only after the Super Admin approves). SAP.2 can start meanwhile.
