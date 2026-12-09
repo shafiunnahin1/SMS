@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\{Cache, Crypt, Http, Log};
 // Only the calls the spec gives (token/grant, checkout/create, checkout/execute); create also sends mode '0011' and payerReference
 // as in the owner's tokenized-checkout sample (bkash_2, 2026-10-10); response fields read: paymentID, bkashURL, transactionStatus
 // ('Completed'), amount, trxID, merchantInvoiceNumber - as in the owner's samples.
+// D265: two complete sets (live, sandbox) side by side, the toggle picks the one in use, `bkash_enabled` switches bKash off; a
+// started payment is executed with the set it began with (kept for two days under bkash_mode:{paymentID}).
 class BkashService
 {
     public const SECRET_FIELDS = ['app_key', 'app_secret', 'username', 'password'];
@@ -21,26 +23,58 @@ class BkashService
     public const SANDBOX_URL = 'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized';
     public const LIVE_URL = 'https://tokenized.pay.bka.sh/v1.2.0-beta/tokenized';
 
-    /** The merchant settings in use: the Super Admin's panel values (secrets stored encrypted) win over the server's .env */
-    public function credentials(): array
+    public const MODES = ['live', 'sandbox'];
+
+    /** D265 (3): the set a started payment is executed with, whatever the toggle says by the time the payer returns */
+    private ?string $pinned = null;
+
+    /** D265 (1): the platform's bKash can be switched off entirely (missing setting = on); both sets stay saved */
+    public function enabled(): bool
     {
+        return (bool) (PlatformSetting::read('bkash_enabled') ?? true);
+    }
+
+    /** D265 (1): the toggle `bkash_sandbox` (or the server's .env) chooses the set in use */
+    public function activeMode(): string
+    {
+        $sandbox = PlatformSetting::read('bkash_sandbox');
+        return ($sandbox === null ? (bool) config('services.bkash.sandbox') : (bool) $sandbox) ? 'sandbox' : 'live';
+    }
+
+    /**
+     * One merchant set - live or sandbox (D265; default: the pinned set, else the one in use). The Super Admin's panel values
+     * (`bkash_{mode}_*`, secrets stored encrypted) win; the server's settings (services.bkash.*) fills only the mode its own
+     * `sandbox` flag names (D265 (2)).
+     */
+    public function credentials(?string $mode = null): array
+    {
+        $mode ??= $this->pinned ?? $this->activeMode();
+        $envMode = config('services.bkash.sandbox') ? 'sandbox' : 'live';
+        $fromServer = fn (string $k) => $mode === $envMode ? (string) config("services.bkash.{$k}") : '';
         $c = [];
         foreach (self::SECRET_FIELDS as $f) {
-            $stored = PlatformSetting::read("bkash_{$f}");
-            $c[$f] = $stored ? Crypt::decryptString($stored) : (string) config("services.bkash.{$f}");
+            $stored = PlatformSetting::read("bkash_{$mode}_{$f}");
+            $c[$f] = $stored ? Crypt::decryptString($stored) : $fromServer($f);
         }
-        $sandbox = PlatformSetting::read('bkash_sandbox');
-        $c['sandbox'] = $sandbox === null ? (bool) config('services.bkash.sandbox') : (bool) $sandbox;
+        $c['mode'] = $mode;
+        $c['sandbox'] = $mode === 'sandbox';
         // default addresses from the owner's bKash sample (bKash-HSL/Checkout-URL-PHP, 2026-10-10): sandbox and live never mix
-        $c['base_url'] = (string) (PlatformSetting::read('bkash_base_url') ?: config('services.bkash.base_url')
+        $c['base_url'] = (string) (PlatformSetting::read("bkash_{$mode}_base_url") ?: $fromServer('base_url')
             ?: ($c['sandbox'] ? self::SANDBOX_URL : self::LIVE_URL));
         return $c;
     }
 
+    /** Is this set complete, with an address that fits its mode? (switched on or not) */
+    public function ready(?string $mode = null): bool
+    {
+        $c = $this->credentials($mode);
+        return collect(self::SECRET_FIELDS)->every(fn ($f) => filled($c[$f])) && filled($c['base_url']) && self::modeMatches($c['base_url'], $c['sandbox']);
+    }
+
+    /** May a new bKash payment start? On, and the set in use is ready */
     public function configured(): bool
     {
-        $c = $this->credentials();
-        return collect(self::SECRET_FIELDS)->every(fn ($f) => filled($c[$f])) && filled($c['base_url']) && self::modeMatches($c['base_url'], $c['sandbox']);
+        return $this->enabled() && $this->ready();
     }
 
     /** Sandbox never talks to the live merchant and live never to the sandbox (owner, 2026-10-10: pay.bka.sh is production only) */
@@ -52,12 +86,22 @@ class BkashService
         return $sandbox ? !$isLiveHost : !$isSandboxHost;
     }
 
-    /** Super Admin "Test connection": can we get a token with these settings? */
-    public function test(): bool
+    /** Super Admin "Test connection": can we get a token with this set (default: the one in use)? Works while switched off too */
+    public function test(?string $mode = null): bool
     {
-        if (!$this->configured()) return false;
-        Cache::forget($this->tokenKey());
-        return (bool) $this->token();
+        $mode ??= $this->activeMode();
+        if (!$this->ready($mode)) return false;
+        return $this->withMode($mode, function () {
+            Cache::forget($this->tokenKey());
+            return (bool) $this->token();
+        });
+    }
+
+    private function withMode(string $mode, callable $fn): mixed
+    {
+        $before = $this->pinned;
+        $this->pinned = $mode;
+        try { return $fn(); } finally { $this->pinned = $before; }
     }
 
     /** POST /tokenized/checkout/create -> ['paymentID' => ..., 'bkashURL' => ...] or null */
@@ -66,16 +110,22 @@ class BkashService
         $r = $this->call('create', '/tokenized/checkout/create', ['mode' => '0011', 'payerReference' => $invoiceNo, 'amount' => $amount, 'currency' => 'BDT',
             'intent' => 'sale', 'merchantInvoiceNumber' => $invoiceNo, 'callbackURL' => $callbackUrl]);
         $r = self::normalise($r);
-        if (($r['paymentID'] ?? null) && ($r['bkashURL'] ?? null)) return $r;
+        if (($r['paymentID'] ?? null) && ($r['bkashURL'] ?? null)) {
+            Cache::put('bkash_mode:' . $r['paymentID'], $this->credentials()['mode'], now()->addDays(2));   // D265 (3): executed with this set
+            return $r;
+        }
         // name the fields bKash did send (names only, never values) so the next fix needs no guessing
         if (!$this->lastError) $this->fail('create', 'no paymentID / bkashURL in the answer; fields: ' . (implode(', ', array_keys($r)) ?: 'none (not JSON?)')
             . (isset($r['statusCode']) ? "; statusCode {$r['statusCode']}" : '') . (isset($r['statusMessage']) ? " - {$r['statusMessage']}" : ''));
         return null;
     }
 
+    /** Executed with the set the payment was started with (D265 (3)), even if the toggle moved or bKash was switched off since */
     public function executePayment(string $paymentId): array
     {
-        return self::normalise($this->call('execute', '/tokenized/checkout/execute', ['paymentID' => $paymentId]));
+        $mode = Cache::get("bkash_mode:{$paymentId}");
+        $mode = in_array($mode, self::MODES, true) ? $mode : $this->activeMode();
+        return $this->withMode($mode, fn () => self::normalise($this->call('execute', '/tokenized/checkout/execute', ['paymentID' => $paymentId])));
     }
 
     /** bKash's samples spell some fields two ways (paymentID / paymentId, bkashURL / bkashUrl, trxID / trxId): one spelling here */
