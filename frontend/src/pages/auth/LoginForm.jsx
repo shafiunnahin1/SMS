@@ -6,7 +6,7 @@ import api from '../../api/axios'
 import { ensureCsrf, useAuthStore } from '../../store/authStore'
 import { ROLE_HOME } from '../../router/roleHome'
 import Button from '../../components/Button'
-import { Input } from '../../components/FormField'
+import { Input, PasswordInput } from '../../components/FormField'
 import GoogleButton from './GoogleButton'
 
 // The one login form inside every login template (THEMING.md "Login Templates"). Identifier = email, phone or ID (AUTHORIZATION.md).
@@ -62,7 +62,7 @@ export default function LoginForm() {
       {!challenge ? (
         <>
           <Input label={t('auth.login')} autoComplete="username" ltr error={errors.login && t('auth.required')} {...register('login', { required: true })} />
-          <Input label={t('auth.password')} type="password" autoComplete="current-password" ltr error={errors.password && t('auth.required')} {...register('password', { required: true })} />
+          <PasswordInput label={t('auth.password')} autoComplete="current-password" error={errors.password && t('auth.required')} {...register('password', { required: true })} />
         </>
       ) : (
         <Input label={t('auth.otp_label')} hint={t('auth.otp_hint')} inputMode="numeric" autoComplete="one-time-code" ltr autoFocus

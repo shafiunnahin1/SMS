@@ -7,7 +7,7 @@ import api from '../../api/axios'
 import { ensureCsrf } from '../../store/authStore'
 import { useUiStore } from '../../store/uiStore'
 import Button from '../../components/Button'
-import { Input, Select } from '../../components/FormField'
+import { Input, PasswordInput, Select } from '../../components/FormField'
 import AuthFrame from '../auth/AuthFrame'
 
 // D165 (1) ST.1 /learner-signup (central host): a student registers with a name, their own mobile and a password (no guardian, no
@@ -63,8 +63,8 @@ export default function LearnerSignup() {
           <Input label={t('learner.phone')} ltr inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" error={errors.phone?.message} {...register('phone', { required: t('auth.required') })} />
           <Select label={t('learner.class')} placeholder={t('learner.class_pick')} error={errors.qb_class_level_id?.message}
             options={(classes.data ?? []).map(c => ({ value: c.id, label: name(c) }))} {...register('qb_class_level_id')} />
-          <Input label={t('learner.password')} type="password" autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
-          <Input label={t('learner.password_again')} type="password" autoComplete="new-password" error={errors.password_confirmation?.message}
+          <PasswordInput label={t('learner.password')} autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
+          <PasswordInput label={t('learner.password_again')} autoComplete="new-password" error={errors.password_confirmation?.message}
             {...register('password_confirmation', { required: t('auth.required'), validate: v => v === watch('password') || t('learner.password_mismatch') })} />
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" {...register('accept_terms', { required: t('learner.accept_required') })} />

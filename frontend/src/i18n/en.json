@@ -194,6 +194,8 @@
    "otp_hint": "The code sent to your phone/email",
    "verify": "Verify",
    "forgot": "Forgot password?",
+   "show_password": "Show password",
+   "hide_password": "Hide password",
    "forgot_title": "Recover password",
    "forgot_sent": "If the account exists, a link was emailed or a code was sent to the phone.",
    "have_code": "I have a code — set a new password",

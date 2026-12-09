@@ -8,7 +8,7 @@ import { ensureCsrf } from '../../store/authStore'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import Button from '../../components/Button'
-import { Input, Select } from '../../components/FormField'
+import { Input, PasswordInput, Select } from '../../components/FormField'
 import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
 import Ltr from '../../components/bidi/Ltr'
@@ -98,8 +98,8 @@ export default function Signup() {
           <Input label={t('lnd.f.principal')} autoComplete="name" error={err('principal.name')} {...register('principal.name', { required: t('auth.required') })} />
           <Input label={t('learner.phone')} ltr inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" error={err('principal.contact.value')}
             {...register('principal.contact.value', { required: t('auth.required') })} />
-          <Input label={t('learner.password')} type="password" autoComplete="new-password" error={err('principal.password')} {...register('principal.password', { required: t('auth.required') })} />
-          <Input label={t('learner.password_again')} type="password" autoComplete="new-password" error={err('principal.password_confirmation')}
+          <PasswordInput label={t('learner.password')} autoComplete="new-password" error={err('principal.password')} {...register('principal.password', { required: t('auth.required') })} />
+          <PasswordInput label={t('learner.password_again')} autoComplete="new-password" error={err('principal.password_confirmation')}
             {...register('principal.password_confirmation', { required: t('auth.required'), validate: v => v === watch('principal.password') || t('learner.password_mismatch') })} />
           <p className="text-xs text-content-muted">{t('lnd.core_hint')}</p>
           <Button type="submit" loading={isSubmitting} className="w-full">{t('lnd.register')}</Button>
