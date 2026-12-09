@@ -47,6 +47,7 @@ class RouteMiddlewareContractTest extends TestCase
         'GET api/v1/public/qb/quizzes/{id}' => 'QB.10: central host; questions without answers, throttle 30/min',
         'POST api/v1/public/qb/quizzes/{id}/check' => 'QB.10: central host; marks only (never the answers), nothing saved, throttle 30/min',
         'GET api/v1/public/platform' => 'D251 LND.1: central host; landing page types, module prices and video only, throttle 60/min',
+        'GET api/v1/public/platform/logo' => 'D262 LOGO.1: central host; the platform logo image the Super Admin uploaded, nothing private, throttle 120/min',
     ];
 
     /** D202 PUB.4: the SEO shell, robots and sitemap - the paths infra/nginx.conf sends to Laravel; no auth, no tenant binding, no web group */
