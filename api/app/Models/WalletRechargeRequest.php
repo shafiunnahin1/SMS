@@ -13,8 +13,11 @@ class WalletRechargeRequest extends Model
 
     const UPDATED_AT = null;
     public const METHODS = ['bkash', 'nagad', 'rocket', 'upay', 'bank', 'other'];
+    /** D263: Bangla QR is offered for the institution's wallet only (the student wallet keeps METHODS) */
+    public const BANGLA_QR = 'bangla_qr';
+    public const INSTITUTION_METHODS = [...self::METHODS, self::BANGLA_QR];
 
-    protected $fillable = ['institution_id', 'user_id', 'amount', 'method', 'trx_reference', 'receipt_path', 'note', 'status', 'requested_by', 'decided_by', 'decided_at', 'decision_note'];
+    protected $fillable = ['institution_id', 'user_id', 'amount', 'method', 'trx_reference', 'payer_account', 'receipt_path', 'note', 'status', 'requested_by', 'decided_by', 'decided_at', 'decision_note'];
 
     protected $casts = ['amount' => 'decimal:2', 'decided_at' => 'datetime', 'created_at' => 'datetime'];
 

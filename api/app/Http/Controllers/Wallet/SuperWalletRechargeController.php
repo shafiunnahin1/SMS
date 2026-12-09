@@ -31,11 +31,12 @@ class SuperWalletRechargeController extends Controller
         return Tenancy::as($r->institution()->firstOrFail(), fn () => $this->wallet->receipt($r));
     }
 
-    /** POST /super/wallet/recharge-requests/{id}/approve {note?} */
+    /** POST /super/wallet/recharge-requests/{id}/approve {note?, amount?} - D263: amount only for a request filed without one */
     public function approve(Request $request, int $id)
     {
-        $d = $request->validate(['note' => 'nullable|string|max:255']);
-        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => WalletRechargeController::row($this->wallet->decide($id, $request->user(), true, $d['note'] ?? null))]);
+        $d = $request->validate(['note' => 'nullable|string|max:255', 'amount' => ['nullable', 'regex:/^\d{1,6}(\.\d{1,2})?$/']]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'),
+            'data' => WalletRechargeController::row($this->wallet->decide($id, $request->user(), true, $d['note'] ?? null, isset($d['amount']) ? (string) $d['amount'] : null))]);
     }
 
     /** POST /super/wallet/recharge-requests/{id}/reject {reason} */
@@ -45,10 +46,31 @@ class SuperWalletRechargeController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => WalletRechargeController::row($this->wallet->decide($id, $request->user(), false, $d['reason']))]);
     }
 
+    /** GET /super/wallet/bangla-qr - D263 WQR.1: the uploaded QR (404 when none) */
+    public function banglaQr()
+    {
+        return $this->wallet->qr();
+    }
+
+    /** POST /super/wallet/bangla-qr (multipart qr) - PNG / JPEG / WebP, at most 1 MB and 2000x2000 px */
+    public function uploadBanglaQr(Request $request)
+    {
+        $request->validate(['qr' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=2000,max_height=2000']]);
+        $this->wallet->storeQr($request->file('qr'), $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['bangla_qr' => true]]);
+    }
+
+    /** DELETE /super/wallet/bangla-qr */
+    public function deleteBanglaQr(Request $request)
+    {
+        $this->wallet->deleteQr($request->user());
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['bangla_qr' => false]]);
+    }
+
     /** GET /super/wallet/instructions */
     public function instructions()
     {
-        return response()->json(['success' => true, 'data' => ['instructions' => (string) PlatformSetting::read('wallet_recharge_instructions', '')]]);
+        return response()->json(['success' => true, 'data' => ['instructions' => (string) PlatformSetting::read('wallet_recharge_instructions', ''), 'bangla_qr' => $this->wallet->hasQr()]]);
     }
 
     /** PUT /super/wallet/instructions {instructions} */

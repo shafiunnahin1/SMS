@@ -37,6 +37,8 @@ return [
     'use_wallet' => 'Bills are now paid from the wallet.',
     'wallet_amount_range' => 'A top-up must be between ৳:min and ৳:max.',   // D218 WAL.1
     'wallet_reference_used' => 'This transaction reference was already filed.',
+    'wallet_amount_required' => 'Enter the amount shown on the receipt to approve.',   // D263 WQR.1
+    'wallet_amount_set' => 'This request already has an amount.',
     'wallet_request_decided' => 'This request was already decided.',
     'payment_password_wrong' => 'The password is not correct.',   // D217 OPAY.3
     'payment_gateway_unavailable' => 'Online payment by this method is not available now.',   // D217 OPAY.1

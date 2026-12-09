@@ -3,12 +3,13 @@
 namespace App\Services\Wallet;
 
 use App\Exceptions\BusinessException;
-use App\Models\{AuditLog, Institution, SmsCreditTransaction, User, WalletRechargeRequest};
+use App\Models\{AuditLog, Institution, PlatformSetting, SmsCreditTransaction, User, WalletRechargeRequest};
 use App\Notifications\GeneralNotification;
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{DB, Storage};
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 // D218 WAL.1 (the central wallet, manual top-up): the wallet's owner files what they sent and where, with the receipt; a Super
 // Admin approves - the wallet is credited ONCE (ledger row `purchase`, reference `manual:{id}`) - or rejects with a reason.
@@ -18,23 +19,32 @@ class WalletRechargeService
     public const MIN = '1.00';
     public const MAX = '500000.00';
 
-    /** $forUser: null = the institution's wallet; a user id = that student's wallet (D218 (5), WAL.3) */
-    public function file(User $by, array $d, UploadedFile $receipt, ?int $forUser = null): WalletRechargeRequest
+    /** $forUser: null = the institution's wallet; a user id = that student's wallet (D218 (5), WAL.3).
+     *  D263: a Bangla QR request may leave out the amount and the reference when the receipt is attached (the controller checks
+     *  which of the two forms was given); every other request carries amount, reference and receipt as before. */
+    public function file(User $by, array $d, ?UploadedFile $receipt, ?int $forUser = null): WalletRechargeRequest
     {
-        $amount = Money::toPaisa((string) $d['amount']);
-        if ($amount < Money::toPaisa(self::MIN) || $amount > Money::toPaisa(self::MAX)) throw new BusinessException('amount out of range', 'wallet_amount_range', 422, ['min' => self::MIN, 'max' => self::MAX]);
-        $ref = $this->normalRef($d['trx_reference']);
+        $amount = ($d['amount'] ?? null) === null || $d['amount'] === '' ? null : Money::toPaisa((string) $d['amount']);
+        if ($amount !== null) $this->checkRange($amount);
+        $ref = ($d['trx_reference'] ?? null) === null || $d['trx_reference'] === '' ? null : $this->normalRef($d['trx_reference']);
         return DB::transaction(function () use ($by, $d, $amount, $ref, $receipt, $forUser) {
             Institution::whereKey(Tenancy::current()->id)->lockForUpdate()->first();
-            if ($this->claimed($d['method'], $ref)) throw new BusinessException('this reference is already filed', 'wallet_reference_used', 422);
-            $r = WalletRechargeRequest::create(['user_id' => $forUser, 'amount' => Money::format($amount), 'method' => $d['method'], 'trx_reference' => $ref,
-                'note' => $d['note'] ?? null, 'status' => 'pending', 'requested_by' => $by->id]);
-            $path = $receipt->storeAs('institutions/' . Tenancy::current()->id . '/wallet-receipts', $r->id . '-' . Str::uuid() . '.' . $receipt->extension(), 'private');
-            if (!$path) throw new BusinessException('the file could not be saved', 'upload_failed', 422);
-            $r->update(['receipt_path' => $path]);
+            if ($ref !== null && $this->claimed($d['method'], $ref)) throw new BusinessException('this reference is already filed', 'wallet_reference_used', 422);
+            $r = WalletRechargeRequest::create(['user_id' => $forUser, 'amount' => $amount === null ? null : Money::format($amount), 'method' => $d['method'], 'trx_reference' => $ref,
+                'payer_account' => ($d['payer_account'] ?? null) ?: null, 'note' => $d['note'] ?? null, 'status' => 'pending', 'requested_by' => $by->id]);
+            if ($receipt) {
+                $path = $receipt->storeAs('institutions/' . Tenancy::current()->id . '/wallet-receipts', $r->id . '-' . Str::uuid() . '.' . $receipt->extension(), 'private');
+                if (!$path) throw new BusinessException('the file could not be saved', 'upload_failed', 422);
+                $r->update(['receipt_path' => $path]);
+            }
             AuditLog::record('wallet.recharge_requested', $r, ['method' => $r->method]);
             return $r;
         });
+    }
+
+    private function checkRange(int $paisa): void
+    {
+        if ($paisa < Money::toPaisa(self::MIN) || $paisa > Money::toPaisa(self::MAX)) throw new BusinessException('amount out of range', 'wallet_amount_range', 422, ['min' => self::MIN, 'max' => self::MAX]);
     }
 
     /** an uppercase reference without spaces, so "abc 123" and "ABC123" are the same claim */
@@ -50,13 +60,20 @@ class WalletRechargeService
     }
 
     /** Super Admin (central host): inside the request's own institution */
-    public function decide(int $id, User $superAdmin, bool $approve, ?string $note): WalletRechargeRequest
+    /** D263: $amount is the Super Admin's amount for a request filed without one (required then, refused otherwise) */
+    public function decide(int $id, User $superAdmin, bool $approve, ?string $note, ?string $amount = null): WalletRechargeRequest
     {
         $institutionId = Tenancy::withoutTenancy(fn () => WalletRechargeRequest::whereKey($id)->value('institution_id')) ?? abort(404);   // which institution the request belongs to
-        return Tenancy::as(Institution::findOrFail($institutionId), fn (Institution $i) => DB::transaction(function () use ($id, $superAdmin, $approve, $note, $i) {
+        return Tenancy::as(Institution::findOrFail($institutionId), fn (Institution $i) => DB::transaction(function () use ($id, $superAdmin, $approve, $note, $i, $amount) {
             $locked = Institution::whereKey($i->id)->lockForUpdate()->first();
             $r = WalletRechargeRequest::whereKey($id)->lockForUpdate()->firstOrFail();
             if ($r->status !== 'pending') throw new BusinessException('already decided', 'wallet_request_decided', 422);
+            if ($approve && $amount !== null && $r->amount !== null) throw new BusinessException('the request already has an amount', 'wallet_amount_set', 422);
+            if ($approve && $amount === null && $r->amount === null) throw new BusinessException('enter the amount from the receipt', 'wallet_amount_required', 422);
+            if ($approve && $amount !== null) {
+                $this->checkRange(Money::toPaisa($amount));
+                $r->update(['amount' => Money::format(Money::toPaisa($amount))]);
+            }
             $r->update(['status' => $approve ? 'approved' : 'rejected', 'decided_by' => $superAdmin->id, 'decided_at' => now(), 'decision_note' => $note]);
             if ($approve && $r->user_id !== null) {   // D218 WAL.3: a student's wallet
                 app(StudentWalletService::class)->move(User::findOrFail($r->user_id), 'recharge', Money::toPaisa($r->amount), 'manual:' . $r->id, $superAdmin->id);
@@ -69,9 +86,49 @@ class WalletRechargeService
                 'model' => 'WalletRechargeRequest', 'model_id' => $r->id, 'new_data' => ['method' => $r->method], 'ip_address' => request()->ip()]);
             $to = User::whereKey($r->requested_by)->first();
             $to?->notify(new GeneralNotification(__($approve ? 'wallet.approved_title' : 'wallet.rejected_title'),
-                __($approve ? 'wallet.approved_body' : 'wallet.rejected_body', ['amount' => $r->amount, 'reason' => $note ?? '-']), 'wallet_recharge', ['request_id' => $r->id]));
+                __($approve ? 'wallet.approved_body' : 'wallet.rejected_body', ['amount' => $r->amount ?? '-', 'reason' => $note ?? '-']), 'wallet_recharge', ['request_id' => $r->id]));
             return $r->refresh();
         }));
+    }
+
+    /** D263 WQR.1: platform setting holding the Super Admin's Bangla QR image (private disk; null = none) */
+    public const QR_KEY = 'wallet_bangla_qr_path';
+
+    /** D263 WQR.1: PNG / JPEG / WebP only, decoded and re-encoded as PNG so no metadata or appended payload is kept; the old file is removed */
+    public function storeQr(UploadedFile $file, User $by): void
+    {
+        $image = @imagecreatefromstring($file->get());
+        if (!$image) throw ValidationException::withMessages(['qr' => __('validation.image', ['attribute' => 'qr'])]);
+        imagealphablending($image, false); imagesavealpha($image, true);
+        ob_start();
+        try { $ok = imagepng($image, null, 6); $bytes = ob_get_contents(); } finally { ob_end_clean(); imagedestroy($image); }
+        if (!$ok || !is_string($bytes)) throw ValidationException::withMessages(['qr' => __('validation.image', ['attribute' => 'qr'])]);
+        $path = 'platform/wallet/bangla-qr-' . Str::uuid() . '.png';
+        if (!Storage::disk('private')->put($path, $bytes)) throw new \RuntimeException('QR storage unavailable');
+        $old = PlatformSetting::read(self::QR_KEY);
+        PlatformSetting::write(self::QR_KEY, $path, $by->id);
+        if ($old) Storage::disk('private')->delete($old);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.bangla_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['set' => true], 'ip_address' => request()->ip()]);
+    }
+
+    public function deleteQr(User $by): void
+    {
+        $old = PlatformSetting::read(self::QR_KEY);
+        PlatformSetting::write(self::QR_KEY, null, $by->id);
+        if ($old) Storage::disk('private')->delete($old);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.bangla_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['set' => false], 'ip_address' => request()->ip()]);
+    }
+
+    public function hasQr(): bool
+    {
+        $path = PlatformSetting::read(self::QR_KEY);
+        return $path && Storage::disk('private')->exists($path);
+    }
+
+    public function qr()
+    {
+        abort_unless($this->hasQr(), 404);
+        return Storage::disk('private')->response(PlatformSetting::read(self::QR_KEY), 'bangla-qr.png', ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=300', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function receipt(WalletRechargeRequest $r)

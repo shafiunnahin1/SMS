@@ -20,7 +20,7 @@ class SmsRechargeCallbackController extends Controller
         $ref = (string) $request->query('ref');
         $pending = preg_match('/^[A-Z0-9]{1,20}$/', $ref) ? Cache::get("sms_recharge:{$ref}") : null;
         if (!$pending) return response()->json(['success' => false, 'error' => 'not_found', 'message' => __('errors.not_found')], 404);
-        $back = fn (string $result) => redirect()->away($pending['return'] . '/admin/sms?recharge=' . $result);
+        $back = fn (string $result) => redirect()->away($pending['return'] . '/admin/wallet?recharge=' . $result);   // D263: back to the wallet page
 
         if (($request->query('paymentID') ?? $request->query('paymentId')) !== $pending['payment_id']) return $back('failed');   // bKash spells it both ways
         $institution = Institution::findOrFail($pending['institution_id']);

@@ -2627,9 +2627,10 @@ CREATE TABLE wallet_recharge_requests (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NULL,
-    amount DECIMAL(10,2) NOT NULL,
-    method VARCHAR(30) NOT NULL,                  -- bkash | nagad | rocket | upay | bank | other
-    trx_reference VARCHAR(100) NOT NULL,          -- upper case, no spaces; one claim per method + reference platform-wide (pending / approved)
+    amount DECIMAL(10,2) NULL,                    -- D263: NULL only for a Bangla QR request filed with the receipt alone; the Super Admin enters it on approval
+    method VARCHAR(30) NOT NULL,                  -- bkash | nagad | rocket | upay | bank | other | bangla_qr (D263, institution wallet only)
+    trx_reference VARCHAR(100) NULL,              -- upper case, no spaces; one claim per method + reference platform-wide (pending / approved); D263: NULL only for a Bangla QR receipt-only request
+    payer_account VARCHAR(30) NULL,               -- D263: the account the Bangla QR payment was made from
     receipt_path VARCHAR(500) NULL,               -- private disk; JPG / PNG / PDF up to 5 MB
     note VARCHAR(255) NULL,
     status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',

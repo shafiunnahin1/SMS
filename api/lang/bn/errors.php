@@ -37,6 +37,8 @@ return [
     'use_wallet' => 'এখন বিল ওয়ালেট থেকে পরিশোধ করতে হয়।',
     'wallet_amount_range' => 'রিচার্জ ৳:min থেকে ৳:max এর মধ্যে হতে হবে।',   // D218 WAL.1
     'wallet_reference_used' => 'এই লেনদেন নম্বর আগেই জমা দেওয়া হয়েছে।',
+    'wallet_amount_required' => 'অনুমোদনের জন্য রসিদে লেখা টাকার অঙ্ক দিন।',   // D263 WQR.1
+    'wallet_amount_set' => 'এই অনুরোধে টাকার অঙ্ক আগেই আছে।',
     'wallet_request_decided' => 'এই অনুরোধের সিদ্ধান্ত আগেই হয়ে গেছে।',
     'payment_password_wrong' => 'পাসওয়ার্ড ঠিক নয়।',   // D217 OPAY.3
     'payment_gateway_unavailable' => 'এই পদ্ধতিতে অনলাইন পেমেন্ট এখন চালু নেই।',   // D217 OPAY.1

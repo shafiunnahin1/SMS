@@ -826,6 +826,10 @@ return [
     'PUT api/v1/super/landing' => ['super_admin'],
     'POST api/v1/super/settings/logo' => ['super_admin'],                          // D262 LOGO.1
     'DELETE api/v1/super/settings/logo' => ['super_admin'],
+    'GET api/v1/wallet/bangla-qr' => ['admin'],                                    // D263 WQR.1
+    'GET api/v1/super/wallet/bangla-qr' => ['super_admin'],
+    'POST api/v1/super/wallet/bangla-qr' => ['super_admin'],
+    'DELETE api/v1/super/wallet/bangla-qr' => ['super_admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],
