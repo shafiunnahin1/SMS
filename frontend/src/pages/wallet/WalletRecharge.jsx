@@ -45,6 +45,8 @@ export default function WalletRecharge() {
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const d = q.data
   const qr = f.method === QR
+  // D264: each method's number and QR; an older answer without `channels` still shows the D263 Bangla QR
+  const channels = d.channels ?? (d.bangla_qr ? [{ method: QR, account: null, label: null, has_qr: true }] : [])
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const send = async (e) => {
     e.preventDefault()
@@ -70,12 +72,13 @@ export default function WalletRecharge() {
         <Card className="flex flex-col gap-3">
           <h2 className="font-semibold">{t('wallet.where_to_send')}</h2>
           {d.instructions ? <p className="text-sm whitespace-pre-line" dir="auto" data-testid="instructions">{d.instructions}</p> : <p className="text-sm text-content-muted">{t('wallet.no_instructions')}</p>}
-          {d.bangla_qr && (
-            <div className="flex flex-col items-start gap-1" data-testid="qr-block">
-              <h3 className="font-semibold">{t('wallet.qr_title')}</h3>
-              <BanglaQrImage url="/wallet/bangla-qr" />
-              <span className="text-xs text-content-muted">{t('wallet.qr_hint')}</span>
-            </div>
+          {channels.length > 0 && (
+            <>
+              <ul className="grid gap-3 sm:grid-cols-2" data-testid="channels">
+                {channels.map(c => <Channel key={c.method} c={c} active={c.method === f.method} />)}
+              </ul>
+              <span className="text-xs text-content-muted">{t('wallet.channels_hint')}</span>
+            </>
           )}
           <form className="flex flex-col gap-3" onSubmit={send} data-testid="recharge-form">
             <h3 className="font-semibold">{t('wallet.manual_title')}</h3>
@@ -112,6 +115,25 @@ export default function WalletRecharge() {
       </div>
       <Ledger />
     </div>
+  )
+}
+
+// D264 WQR.3: one payment method - its name, the Super Admin's label, the number (copy button) and the QR; the method chosen in the form is outlined
+function Channel({ c, active }) {
+  const { t } = useTranslation()
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(c.account); useUiStore.getState().addToast(t('wallet.copied')) } catch { /* the number stays on screen to copy by hand */ }
+  }
+  return (
+    <li className={`flex flex-col gap-1 rounded-token border p-3 ${active ? 'border-primary ring-2 ring-primary' : 'border-line'}`} data-testid={`channel-${c.method}`} data-active={active ? 'true' : undefined}>
+      <span className="font-semibold">{t(`wallet.methods.${c.method}`)}</span>
+      {c.label && <span className="text-xs text-content-muted">{c.label}</span>}
+      {c.account && (
+        <span className="flex flex-wrap items-center gap-2"><span className="font-medium" dir="auto"><Ltr>{c.account}</Ltr></span>
+          <Button variant="ghost" onClick={copy} data-action="copy">{t('wallet.copy')}</Button></span>
+      )}
+      {c.has_qr && <BanglaQrImage url={c.method === QR ? '/wallet/bangla-qr' : `/wallet/channels/${c.method}/qr`} />}
+    </li>
   )
 }
 

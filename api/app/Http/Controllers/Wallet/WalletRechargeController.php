@@ -21,7 +21,7 @@ class WalletRechargeController extends Controller
     {
         $rows = WalletRechargeRequest::whereNull('user_id')->orderByDesc('id')->limit(100)->get();
         return response()->json(['success' => true, 'data' => ['instructions' => (string) PlatformSetting::read('wallet_recharge_instructions', ''), 'methods' => WalletRechargeRequest::INSTITUTION_METHODS,
-            'bangla_qr' => $this->wallet->hasQr(), 'bkash' => app(BkashService::class)->configured(),
+            'bangla_qr' => $this->wallet->hasQr(), 'bkash' => app(BkashService::class)->configured(), 'channels' => $this->wallet->channels(true),
             'min' => WalletRechargeService::MIN, 'balance' => (string) Tenancy::current()->refresh()->sms_balance, 'requests' => $rows->map(fn ($r) => self::row($r))->values()]]);
     }
 
@@ -44,6 +44,12 @@ class WalletRechargeController extends Controller
     public function banglaQr()
     {
         return $this->wallet->qr();
+    }
+
+    /** GET /wallet/channels/{method}/qr - D264: the QR the Super Admin set for that method */
+    public function channelQr(string $method)
+    {
+        return $this->wallet->channelQr($method);
     }
 
     /** GET /wallet/recharge-requests/{id}/receipt */

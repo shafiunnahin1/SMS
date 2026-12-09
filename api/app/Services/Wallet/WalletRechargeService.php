@@ -97,18 +97,104 @@ class WalletRechargeService
     /** D263 WQR.1: PNG / JPEG / WebP only, decoded and re-encoded as PNG so no metadata or appended payload is kept; the old file is removed */
     public function storeQr(UploadedFile $file, User $by): void
     {
+        $path = $this->savePng($file, 'platform/wallet/bangla-qr-');
+        $old = PlatformSetting::read(self::QR_KEY);
+        PlatformSetting::write(self::QR_KEY, $path, $by->id);
+        if ($old) Storage::disk('private')->delete($old);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.bangla_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['set' => true], 'ip_address' => request()->ip()]);
+    }
+
+    /** the pixels decoded and re-encoded as PNG (no metadata, no appended payload), saved under a server UUID name on the private disk */
+    private function savePng(UploadedFile $file, string $prefix): string
+    {
         $image = @imagecreatefromstring($file->get());
         if (!$image) throw ValidationException::withMessages(['qr' => __('validation.image', ['attribute' => 'qr'])]);
         imagealphablending($image, false); imagesavealpha($image, true);
         ob_start();
         try { $ok = imagepng($image, null, 6); $bytes = ob_get_contents(); } finally { ob_end_clean(); imagedestroy($image); }
         if (!$ok || !is_string($bytes)) throw ValidationException::withMessages(['qr' => __('validation.image', ['attribute' => 'qr'])]);
-        $path = 'platform/wallet/bangla-qr-' . Str::uuid() . '.png';
+        $path = $prefix . Str::uuid() . '.png';
         if (!Storage::disk('private')->put($path, $bytes)) throw new \RuntimeException('QR storage unavailable');
-        $old = PlatformSetting::read(self::QR_KEY);
-        PlatformSetting::write(self::QR_KEY, $path, $by->id);
+        return $path;
+    }
+
+    /** D264 WQR.3: platform setting with each method's account, label and QR path (JSON keyed by method); bangla_qr's QR stays under QR_KEY */
+    public const CHANNELS_KEY = 'wallet_payment_channels';
+
+    /** an unknown method is not a resource (404), checked after the route's role check */
+    private function knownMethod(string $method): void
+    {
+        abort_unless(in_array($method, WalletRechargeRequest::INSTITUTION_METHODS, true), 404);
+    }
+
+    private function channelData(): array
+    {
+        $c = PlatformSetting::read(self::CHANNELS_KEY, []);
+        return is_array($c) ? $c : [];
+    }
+
+    private function channelQrPath(string $method): ?string
+    {
+        return $method === WalletRechargeRequest::BANGLA_QR ? PlatformSetting::read(self::QR_KEY) : ($this->channelData()[$method]['qr_path'] ?? null);
+    }
+
+    public function hasChannelQr(string $method): bool
+    {
+        $this->knownMethod($method);
+        $path = $this->channelQrPath($method);
+        return $path && Storage::disk('private')->exists($path);
+    }
+
+    /** every institution method (Super Admin), or only those with a number or a QR (the institution's wallet page) */
+    public function channels(bool $configuredOnly): array
+    {
+        $data = $this->channelData();
+        $out = [];
+        foreach (WalletRechargeRequest::INSTITUTION_METHODS as $m) {
+            $row = ['method' => $m, 'account' => $data[$m]['account'] ?? null, 'label' => $data[$m]['label'] ?? null, 'has_qr' => $this->hasChannelQr($m)];
+            if (!$configuredOnly || $row['account'] || $row['has_qr']) $out[] = $row;
+        }
+        return $out;
+    }
+
+    public function setChannel(string $method, ?string $account, ?string $label, User $by): void
+    {
+        $this->knownMethod($method);
+        $data = $this->channelData();
+        $data[$method] = ['account' => $account ?: null, 'label' => $label ?: null, 'qr_path' => $data[$method]['qr_path'] ?? null];
+        PlatformSetting::write(self::CHANNELS_KEY, $data, $by->id);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.channel_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['method' => $method], 'ip_address' => request()->ip()]);
+    }
+
+    public function storeChannelQr(string $method, UploadedFile $file, User $by): void
+    {
+        $this->knownMethod($method);
+        if ($method === WalletRechargeRequest::BANGLA_QR) { $this->storeQr($file, $by); return; }
+        $path = $this->savePng($file, 'platform/wallet/' . $method . '-qr-');
+        $data = $this->channelData();
+        $old = $data[$method]['qr_path'] ?? null;
+        $data[$method] = ['account' => $data[$method]['account'] ?? null, 'label' => $data[$method]['label'] ?? null, 'qr_path' => $path];
+        PlatformSetting::write(self::CHANNELS_KEY, $data, $by->id);
         if ($old) Storage::disk('private')->delete($old);
-        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.bangla_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['set' => true], 'ip_address' => request()->ip()]);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.channel_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['method' => $method, 'set' => true], 'ip_address' => request()->ip()]);
+    }
+
+    public function deleteChannelQr(string $method, User $by): void
+    {
+        $this->knownMethod($method);
+        if ($method === WalletRechargeRequest::BANGLA_QR) { $this->deleteQr($by); return; }
+        $data = $this->channelData();
+        $old = $data[$method]['qr_path'] ?? null;
+        if (isset($data[$method])) $data[$method]['qr_path'] = null;
+        PlatformSetting::write(self::CHANNELS_KEY, $data, $by->id);
+        if ($old) Storage::disk('private')->delete($old);
+        AuditLog::create(['institution_id' => null, 'user_id' => $by->id, 'action' => 'wallet.channel_qr_set', 'model' => 'PlatformSetting', 'model_id' => null, 'new_data' => ['method' => $method, 'set' => false], 'ip_address' => request()->ip()]);
+    }
+
+    public function channelQr(string $method)
+    {
+        abort_unless($this->hasChannelQr($method), 404);
+        return Storage::disk('private')->response($this->channelQrPath($method), $method . '-qr.png', ['Content-Type' => 'image/png', 'Cache-Control' => 'private, max-age=300', 'X-Content-Type-Options' => 'nosniff']);
     }
 
     public function deleteQr(User $by): void

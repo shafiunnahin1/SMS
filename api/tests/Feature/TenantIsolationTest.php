@@ -182,6 +182,7 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/admin/settings/payments/gateways/{gateway}' => null,   // {gateway} is a registry key - CrossTenantRouteTest::NOT_ROW_IDS, PaymentAdminTest
             'POST api/v1/admin/settings/payments/gateways/{gateway}/test' => null,
             'DELETE api/v1/admin/settings/payments/gateways/{gateway}' => null,
+            'GET api/v1/wallet/channels/{method}/qr' => null,   // D264 WQR.3: {method} is a payment-method key, the platform's QR - CrossTenantRouteTest::NOT_ROW_IDS, WalletPaymentChannelsTest
             'POST api/v1/fees/payment/{gateway}/create' => null,   // D217 OPAY.2: not row ids - CrossTenantRouteTest::NOT_ROW_IDS, ParentPaymentApiTest
             'GET api/v1/parent/online-payments/{ref}' => null,
             'GET api/v1/risk/students/{id}' => fn (array $other) => $this->seedStudent($other),   // D216 RISK.2

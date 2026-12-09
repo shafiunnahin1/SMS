@@ -89,6 +89,7 @@ class CrossTenantRouteTest extends TestCase
         'PUT api/v1/admin/settings/payments/gateways/{gateway}',   // D217 OPAY.3: a registry key, not a row id
         'POST api/v1/admin/settings/payments/gateways/{gateway}/test',
         'DELETE api/v1/admin/settings/payments/gateways/{gateway}',
+        'GET api/v1/wallet/channels/{method}/qr',   // D264 WQR.3: a payment-method key; the platform's own QR, no institution rows
         'POST api/v1/fees/payment/{gateway}/create',   // D217 OPAY.2: {gateway} is a registry key, {ref} a payment reference - ParentPaymentApiTest (another institution's ref 404)
         'GET api/v1/parent/online-payments/{ref}',
         'POST api/v1/events/{id}/register',   // D213 CAL.2: student only; EventTest: another institution's event 404

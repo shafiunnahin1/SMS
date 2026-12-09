@@ -830,6 +830,12 @@ return [
     'GET api/v1/super/wallet/bangla-qr' => ['super_admin'],
     'POST api/v1/super/wallet/bangla-qr' => ['super_admin'],
     'DELETE api/v1/super/wallet/bangla-qr' => ['super_admin'],
+    'GET api/v1/wallet/channels/{method}/qr' => ['admin'],                         // D264 WQR.3
+    'GET api/v1/super/wallet/channels' => ['super_admin'],
+    'PUT api/v1/super/wallet/channels/{method}' => ['super_admin'],
+    'GET api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
+    'POST api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
+    'DELETE api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
     'GET api/v1/attendance-devices' => ['admin'],
     'POST api/v1/attendance-devices' => ['admin'],
     'PUT api/v1/attendance-devices/{id}' => ['admin'],

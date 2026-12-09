@@ -67,6 +67,41 @@ class SuperWalletRechargeController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['bangla_qr' => false]]);
     }
 
+    /** GET /super/wallet/channels - D264 WQR.3: every method's account number, label and whether it has a QR */
+    public function channels()
+    {
+        return response()->json(['success' => true, 'data' => $this->wallet->channels(false)]);
+    }
+
+    /** PUT /super/wallet/channels/{method} {account?, label?} */
+    public function updateChannel(Request $request, string $method)
+    {
+        $d = $request->validate(['account' => 'present|nullable|string|max:100', 'label' => 'present|nullable|string|max:60']);
+        $this->wallet->setChannel($method, $d['account'] ?? null, $d['label'] ?? null, $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->wallet->channels(false)]);
+    }
+
+    /** GET /super/wallet/channels/{method}/qr - the Super Admin's own check of the uploaded QR (DECISIONS 2026-12-09) */
+    public function channelQr(string $method)
+    {
+        return $this->wallet->channelQr($method);
+    }
+
+    /** POST /super/wallet/channels/{method}/qr (multipart qr) - PNG / JPEG / WebP, at most 1 MB and 2000x2000 px */
+    public function uploadChannelQr(Request $request, string $method)
+    {
+        $request->validate(['qr' => ['required', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=2000,max_height=2000']]);
+        $this->wallet->storeChannelQr($method, $request->file('qr'), $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->wallet->channels(false)]);
+    }
+
+    /** DELETE /super/wallet/channels/{method}/qr */
+    public function deleteChannelQr(Request $request, string $method)
+    {
+        $this->wallet->deleteChannelQr($method, $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->wallet->channels(false)]);
+    }
+
     /** GET /super/wallet/instructions */
     public function instructions()
     {

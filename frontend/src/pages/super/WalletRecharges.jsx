@@ -25,6 +25,7 @@ export default function WalletRecharges() {
       <PageHeader title={t('wallet.super_title')} />
       <Instructions />
       <BanglaQr />
+      <Channels />
       <Queue />
     </div>
   )
@@ -85,6 +86,66 @@ function BanglaQr() {
         {q.data.bangla_qr && <Button variant="ghost" onClick={remove} disabled={busy} data-action="remove-qr">{t('wallet.qr_remove')}</Button>}
       </div>
     </Card>
+  )
+}
+
+// D264 WQR.3: each manual method's account number, label and QR (the Bangla QR image is the card above)
+function Channels() {
+  const { t } = useTranslation()
+  const q = useQuery({ queryKey: ['super', 'wallet', 'channels'], queryFn: () => api.get('/super/wallet/channels').then(r => r.data.data) })
+  if (q.isPending) return <Loader />
+  if (q.isError) return <ErrorState onRetry={q.refetch} />
+  return (
+    <Card className="flex flex-col gap-3" data-testid="channels-card">
+      <h2 className="font-semibold">{t('wallet.channels_title')}</h2>
+      <span className="text-xs text-content-muted">{t('wallet.channels_super_hint')}</span>
+      <ul className="flex flex-col divide-y divide-line">
+        {q.data.map(c => <ChannelRow key={c.method} c={c} />)}
+      </ul>
+    </Card>
+  )
+}
+
+function ChannelRow({ c }) {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const [account, setAccount] = useState(c.account ?? '')
+  const [label, setLabel] = useState(c.label ?? '')
+  const [busy, setBusy] = useState(false)
+  const [version, setVersion] = useState(0)
+  const bangla = c.method === 'bangla_qr'
+  const refresh = (msg) => { useUiStore.getState().addToast(msg); setVersion(v => v + 1); qc.invalidateQueries({ queryKey: ['super', 'wallet'] }) }
+  const run = async (fn, msg) => { setBusy(true); try { await fn(); refresh(msg) } catch { /* the interceptor shows the error */ } finally { setBusy(false) } }
+  const save = () => run(() => api.put(`/super/wallet/channels/${c.method}`, { account: account.trim() || null, label: label.trim() || null }), t('wallet.saved'))
+  const upload = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    const fd = new FormData()
+    fd.append('qr', file)
+    run(() => api.post(`/super/wallet/channels/${c.method}/qr`, fd), t('wallet.qr_saved'))
+  }
+  return (
+    <li className="flex flex-col gap-2 py-3" data-testid={`channel-row-${c.method}`}>
+      <span className="font-semibold">{t(`wallet.methods.${c.method}`)}</span>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Input name={`account-${c.method}`} label={t('wallet.channel_account')} ltr value={account} onChange={(e) => setAccount(e.target.value)} maxLength={100} />
+        <Input name={`label-${c.method}`} label={t('wallet.channel_label')} placeholder={t('wallet.channel_label_hint')} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={save} disabled={busy} data-action="save-channel">{t('wallet.save')}</Button>
+        {bangla ? <span className="text-xs text-content-muted">{t('wallet.channel_qr_above')}</span> : (
+          <>
+            <label className={`inline-flex cursor-pointer items-center rounded-token border border-line px-3 py-2 text-sm font-medium ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
+              {t('wallet.qr_upload')}
+              <input type="file" name={`qr-${c.method}`} accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={upload} disabled={busy} />
+            </label>
+            {c.has_qr && <Button variant="ghost" onClick={() => run(() => api.delete(`/super/wallet/channels/${c.method}/qr`), t('wallet.qr_removed'))} disabled={busy} data-action="remove-channel-qr">{t('wallet.qr_remove')}</Button>}
+          </>
+        )}
+      </div>
+      {!bangla && c.has_qr && <BanglaQrImage key={version} url={`/super/wallet/channels/${c.method}/qr`} version={version} />}
+    </li>
   )
 }
 

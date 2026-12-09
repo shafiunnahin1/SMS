@@ -133,6 +133,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/wallet/bangla-qr',                       [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'banglaQr']);
         Route::post('/wallet/bangla-qr',                      [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'uploadBanglaQr'])->middleware('throttle:20,1');
         Route::delete('/wallet/bangla-qr',                    [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'deleteBanglaQr']);
+        // D264 WQR.3: each method's account number, label and QR
+        Route::get('/wallet/channels',                        [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'channels']);
+        Route::put('/wallet/channels/{method}',               [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'updateChannel']);
+        Route::get('/wallet/channels/{method}/qr',            [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'channelQr']);
+        Route::post('/wallet/channels/{method}/qr',           [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'uploadChannelQr'])->middleware('throttle:20,1');
+        Route::delete('/wallet/channels/{method}/qr',         [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'deleteChannelQr']);
         // D217 OPAY.3: online fee payments of every institution - the review queue
         Route::get('/online-payments',                [\App\Http\Controllers\Payments\SuperOnlinePaymentController::class, 'index']);
         Route::post('/online-payments/{id}/resolve',  [\App\Http\Controllers\Payments\SuperOnlinePaymentController::class, 'resolve'])->whereNumber('id');
@@ -751,6 +757,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/wallet/recharge-requests',      [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'store'])->middleware(['role:admin', 'throttle:10,1']);
             Route::get('/wallet/recharge-requests/{id}/receipt', [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'receipt'])->whereNumber('id')->middleware('role:admin');
             Route::get('/wallet/bangla-qr',               [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'banglaQr'])->middleware('role:admin');   // D263 WQR.1
+            Route::get('/wallet/channels/{method}/qr',    [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'channelQr'])->middleware('role:admin');   // D264 WQR.3
             Route::post('/subscription/sms-credits',      [SmsCreditController::class, 'purchase'])->middleware(['role:admin', 'throttle:10,1']);   // D58: bKash recharge
             // D59: the universal / own API switches and the institution's own BulkSMSBD key + masking sender
             Route::middleware('role:admin')->group(function () {
