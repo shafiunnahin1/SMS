@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -10,6 +10,15 @@ import Card from '../../components/Card'
 import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
 
+// D258/D259: the walkable 3D campus is the landing page where it can run; Three.js loads only inside this lazy chunk
+const Campus3D = lazy(() => import('../../features/landing/Campus3D'))
+const PLAIN_KEY = 'snlms.landing.plain'
+// the campus runs only with WebGL and when the visitor has not asked for less motion (D258)
+const can3dDevice = () => {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
+}
+
 // D251 LND.2: the SN-LMS landing page on the central host - what it does, the institution types and their modules with each
 // module's one price (D47), the promotional video, login and institution registration
 export default function Landing() {
@@ -17,17 +26,26 @@ export default function Landing() {
   const { locale } = useLocale()
   const q = useQuery({ queryKey: ['public', 'platform'], queryFn: () => api.get('/public/platform').then(r => r.data.data) })
   const [type, setType] = useState('school')
+  const [device3d] = useState(can3dDevice)
+  const [three, setThree] = useState(() => device3d && !window.sessionStorage?.getItem(PLAIN_KEY))
+  const toPlain = (why) => { if (why === 'user') window.sessionStorage?.setItem(PLAIN_KEY, '1'); setThree(false) }
+  const to3d = () => { window.sessionStorage?.removeItem(PLAIN_KEY); setThree(true) }
   const d = q.data
   const current = d?.types.find(x => x.key === type) ?? d?.types[0]
   const label = (x) => x.label[locale] ?? x.label.en
   const btn = 'inline-flex items-center h-10 px-4 rounded-token text-sm font-medium'
 
+  const show3d = three && !!d
   return (
-    <div className="min-h-screen bg-surface-muted text-content" data-testid="landing">
+    <>
+    {show3d && <Suspense fallback={null}><Campus3D data={d} onPlain={toPlain} /></Suspense>}
+    {/* the plain page stays in the DOM under the 3D campus, for screen readers and search engines (D259) */}
+    <div className={show3d ? 'sr-only' : 'min-h-screen bg-surface-muted text-content'} data-testid="landing">
       <header className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-surface border-b border-border">
         <span className="text-lg font-bold text-primary-fg">SN-LMS</span>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
+          {!three && device3d && <button type="button" className={`${btn} text-primary-fg hover:bg-primary-soft`} onClick={to3d} data-action="campus">{t('lnd3d.view_3d')}</button>}
           <Link to="/login" className={`${btn} text-primary-fg hover:bg-primary-soft`}>{t('central.login')}</Link>
           {d?.signup_open && <Link to="/signup" className={`${btn} bg-primary text-on-primary hover:opacity-90`} data-action="signup">{t('lnd.register')}</Link>}
         </div>
@@ -88,5 +106,6 @@ export default function Landing() {
         )}
       </main>
     </div>
+    </>
   )
 }
