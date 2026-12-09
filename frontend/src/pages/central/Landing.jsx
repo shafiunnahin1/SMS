@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { Users, CalendarCheck, Wallet, FileCheck2, MoreVertical } from 'lucide-react'
+import { Users, CalendarCheck, Wallet, FileCheck2, MoreVertical, GraduationCap, MessageSquare, LifeBuoy } from 'lucide-react'
 import PlatformMark from '../../features/brand/PlatformMark'
 import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
@@ -20,10 +20,21 @@ const can3dDevice = () => {
   try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false }
 }
 
-// the first cards of the module grid; the rest open with "see all" (owner's landing brief, 2026-12-09)
-const FIRST_MODULES = 8
+// owner's landing brief (2026-12-10): the existing modules in four groups, three cards each until "see all"; a module not
+// listed falls into the last group. Nothing is added to the list: only modules the API sends are shown.
+const FIRST_PER_GROUP = 3
+const GROUPS = [
+  ['academic', GraduationCap, ['students', 'enrollments', 'exams', 'result_sheets', 'routine', 'syllabus', 'homework', 'academic_calendar', 'promotion_tc',
+    'admit_card', 'id_cards', 'certificates', 'question_bank', 'quiz', 'online_quiz', 'online_class', 'admission_cycle', 'leads', 'hifz', 'library', 'scholarships', 'alumni']],
+  ['attend', MessageSquare, ['attendance', 'sms', 'notices', 'period_attendance', 'teacher_attendance', 'attendance_devices', 'student_leave', 'parent_meeting',
+    'events', 'public_site', 'behavior', 'health', 'risk_alerts']],
+  ['money', Wallet, ['fees', 'online_payment', 'expenses', 'fee_installment', 'cashbook', 'accounting', 'donations', 'hr_payroll', 'teacher_payouts', 'inventory']],
+  ['admin', LifeBuoy, ['reports', 'data_migration', 'support', 'analytics', 'ai_assistant', 'substitution', 'transport', 'hostel', 'visitors', 'multi_branch', 'cpd']],
+]
+const groupOf = (key) => GROUPS.find(([, , keys]) => keys.includes(key))?.[0] ?? 'admin'
+const orderIn = (key) => { const g = GROUPS.find(([, , keys]) => keys.includes(key)); return g ? g[2].indexOf(key) : 999 }
 const BENEFITS = [['f1', Users], ['f2', CalendarCheck], ['f3', Wallet], ['f4', FileCheck2]]
-const wrap = 'w-full max-w-[1180px] mx-auto px-4 sm:px-6'
+const wrap = 'w-full max-w-[1200px] mx-auto px-4 sm:px-6'
 const btn = 'inline-flex items-center justify-center min-h-10 px-4 rounded-token text-sm font-medium motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
 const primaryBtn = `${btn} bg-primary text-on-primary hover:opacity-90`
 const secondaryBtn = `${btn} bg-surface text-primary-fg border border-line hover:bg-primary-soft`
@@ -74,10 +85,14 @@ export default function Landing() {
   const d = q.data
   const current = d?.types.find(x => x.key === type) ?? d?.types[0]
   const label = (x) => x.label[locale] ?? x.label.en
-  // one price format: core modules are free; a priced module shows its monthly price; no price row yet says so, never "৳0"
-  const price = (m) => m.free ? t('lnd.free')
-    : Number(m.monthly_price) > 0 ? t('lnd.per_month', { price: fmtMoney(m.monthly_price, locale) }) : t('lnd.v2.price_unset')
-  const shown = current ? (allModules ? current.modules : current.modules.slice(0, FIRST_MODULES)) : []
+  // one price format: a core module is free (PlatformLanding::CORE_MODULES), a module with a price row shows its monthly price;
+  // "৳0" without a price row is not a confirmed price, so nothing is said about it (owner's brief, 2026-12-10)
+  const price = (m) => m.free ? t('lnd.free') : Number(m.monthly_price) > 0 ? t('lnd.per_month', { price: fmtMoney(m.monthly_price, locale) }) : null
+  const groups = current ? GROUPS.map(([k, Icon]) => {
+    const all = current.modules.filter(m => groupOf(m.key) === k).sort((a, b) => orderIn(a.key) - orderIn(b.key))
+    return { k, Icon, items: allModules ? all : all.slice(0, FIRST_PER_GROUP) }
+  }).filter(g => g.items.length) : []
+  const hidden = current ? current.modules.length - groups.reduce((n, g) => n + g.items.length, 0) : 0
 
   const show3d = three && !!d
   return (
@@ -85,9 +100,9 @@ export default function Landing() {
     {show3d && <Suspense fallback={null}><Campus3D data={d} onPlain={toPlain} /></Suspense>}
     {/* the plain page stays in the DOM under the 3D campus, for screen readers and search engines (D259) */}
     <div className={show3d ? 'sr-only' : 'min-h-screen bg-surface-muted text-content overflow-x-hidden'} data-testid="landing">
-      <header className="sticky top-0 z-20 bg-surface border-b border-line">
+      <header className="sticky top-0 z-20 bg-surface border-b border-line shadow-card">
         <div className={`${wrap} flex items-center justify-between gap-2 py-3`}>
-          <Link to="/" className="min-w-0 rounded-token focus-visible:outline focus-visible:outline-2"><PlatformMark /></Link>
+          <Link to="/" className="min-w-0 rounded-token focus-visible:outline focus-visible:outline-2"><PlatformMark size="h-10 w-10" wordClass="text-xl font-bold text-content" /></Link>
           <nav className="flex items-center gap-2" aria-label={t('lnd.v2.footer_nav')}>
             <LanguageSwitcher />
             {!three && device3d && (
@@ -111,37 +126,32 @@ export default function Landing() {
 
       <main className="flex flex-col gap-16 sm:gap-24 py-10 sm:py-16">
         {/* 2. hero */}
-        <section className={`${wrap} grid gap-10 lg:grid-cols-2 lg:items-center`} aria-labelledby="lnd-h1">
+        <section className={`${wrap} grid gap-10 lg:grid-cols-[11fr_9fr] lg:items-center`} aria-labelledby="lnd-h1">
           <div className="flex flex-col gap-5">
             <p className="text-sm font-medium text-primary-fg">{t('lnd.v2.eyebrow')}</p>
             <h1 id="lnd-h1" className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">{t('lnd.v2.h1')}</h1>
             <p className="text-lg leading-relaxed text-content-muted">{t('lnd.v2.lead')}</p>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               {device3d
-                ? <button type="button" className={primaryBtn} onClick={to3d} data-action="hero-view">{t('lnd.v2.cta_view')}</button>
-                : <a href="#lnd-modules" className={primaryBtn} data-action="hero-view">{t('lnd.v2.cta_view')}</a>}
-              <a href="#lnd-features" className={secondaryBtn}>{t('lnd.v2.cta_features')}</a>
+                ? <button type="button" className={`${primaryBtn} min-h-12 px-6`} onClick={to3d} data-action="hero-view">{t('lnd.v2.cta_view')}</button>
+                : <a href="#lnd-modules" className={`${primaryBtn} min-h-12 px-6`} data-action="hero-view">{t('lnd.v2.cta_view')}</a>}
+              <a href="#lnd-modules" className={`${secondaryBtn} min-h-12 px-6`}>{t('lnd.v2.cta_features')}</a>
             </div>
             <p className="text-sm text-content-muted">{t('lnd.v2.for_whom')}</p>
           </div>
-          <div className="min-w-0">
-            {d?.video ? (
-              <div className={`${card} w-full aspect-video overflow-hidden`} data-testid="landing-video">
-                <iframe className="w-full h-full" src={d.video.embed_url} title={t('lnd.video')} loading="lazy"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-              </div>
-            ) : <ProductPreview label={t('lnd.v2.preview')} />}
-          </div>
+          {/* the hero always shows the abstract product window; the Super Admin's video, if any, sits small further down */}
+          <div className="min-w-0"><ProductPreview label={t('lnd.v2.preview')} /></div>
         </section>
 
         {/* 3. the four things the platform does */}
         <section id="lnd-features" className={`${wrap} scroll-mt-24`} aria-labelledby="lnd-benefits">
           <h2 id="lnd-benefits" className="sr-only">{t('lnd.v2.benefits')}</h2>
-          <ul className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+          <ul className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map(([k, Icon]) => (
-              <li key={k} className={`${card} flex flex-col sm:flex-row sm:items-center gap-3 p-4`}>
+              <li key={k} className={`${card} flex flex-col gap-3 p-5`}>
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-token bg-primary-soft text-primary-fg"><Icon aria-hidden="true" className="h-5 w-5" /></span>
-                <span className="font-medium leading-snug">{t(`lnd.features.${k}`)}</span>
+                <h3 className="font-semibold leading-snug">{t(`lnd.features.${k}`)}</h3>
+                <p className="text-sm leading-relaxed text-content-muted">{t(`lnd.v2.${k}_desc`)}</p>
               </li>
             ))}
           </ul>
@@ -155,12 +165,12 @@ export default function Landing() {
                 <h2 id="lnd-types" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.types_title')}</h2>
                 <p className="leading-relaxed text-content-muted">{t('lnd.v2.types_hint')}</p>
               </div>
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="tablist" aria-label={t('lnd.v2.types_title')}>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" role="tablist" aria-label={t('lnd.v2.types_title')}>
                 {d.types.map(x => {
                   const on = x.key === current.key
                   return (
                     <button key={x.key} type="button" role="tab" aria-selected={on} aria-controls="lnd-modules" onClick={() => { setType(x.key); setAllModules(false) }} data-type={x.key}
-                      className={`${btn} ${on ? 'bg-primary text-on-primary' : 'bg-surface text-content border border-line hover:bg-primary-soft'}`}>{label(x)}</button>
+                      className={`${btn} min-h-12 text-base ${on ? 'bg-primary text-on-primary shadow-card' : 'bg-surface text-content border border-line hover:bg-primary-soft'}`}>{label(x)}</button>
                   )
                 })}
               </div>
@@ -173,15 +183,28 @@ export default function Landing() {
                 <p className="leading-relaxed text-content-muted">{t('lnd.v2.modules_hint')}</p>
                 <p className="text-sm leading-relaxed text-content-muted">{t('lnd.packages_hint')}</p>
               </div>
-              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="landing-modules">
-                {shown.map(m => (
-                  <li key={m.key} className={`${card} flex flex-col gap-2 p-4`}>
-                    <span className="font-medium leading-snug">{t(`subscription.module_names.${m.key}`, { defaultValue: m.key })}</span>
-                    <span className={`text-sm ${m.free ? 'text-primary-fg font-medium' : 'text-content-muted'}`}>{price(m)}</span>
-                  </li>
+              <div className="grid gap-4 md:grid-cols-2" data-testid="landing-modules">
+                {groups.map(({ k, Icon, items }) => (
+                  <div key={k} className={`${card} flex flex-col gap-3 p-5`} data-group={k}>
+                    <h3 className="flex items-center gap-2 text-lg font-semibold">
+                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-token bg-primary-soft text-primary-fg"><Icon aria-hidden="true" className="h-5 w-5" /></span>
+                      {t(`lnd.v2.groups.${k}`)}
+                    </h3>
+                    <ul className="flex flex-col divide-y divide-line">
+                      {items.map(m => {
+                        const p = price(m)
+                        return (
+                          <li key={m.key} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2.5">
+                            <span className="leading-snug">{t(`subscription.module_names.${m.key}`, { defaultValue: m.key })}</span>
+                            {p && <span className={`text-sm ${m.free ? 'text-primary-fg font-medium' : 'text-content-muted'}`}>{p}</span>}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
-              {current.modules.length > FIRST_MODULES && (
+              </div>
+              {(hidden > 0 || allModules) && (
                 <div>
                   <button type="button" className={secondaryBtn} aria-expanded={allModules} aria-controls="lnd-modules" onClick={() => setAllModules(v => !v)}>
                     {allModules ? t('lnd.v2.show_less') : t('lnd.v2.show_all', { count: current.modules.length })}
@@ -190,41 +213,45 @@ export default function Landing() {
               )}
             </section>
 
-            {/* 6. how to start: the registration steps only while registration is open; otherwise say it is not open yet */}
-            <section className={`${wrap} flex flex-col gap-5`} aria-labelledby="lnd-steps">
-              <h2 id="lnd-steps" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.steps_title')}</h2>
-              {d.signup_open ? (
-                <ol className="grid gap-4 md:grid-cols-3">
-                  {['step1', 'step2', 'step3'].map((k, i) => (
-                    <li key={k} className={`${card} flex items-start gap-3 p-5`}>
-                      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary font-bold">{i + 1}</span>
-                      <span className="leading-relaxed">{t(`lnd.v2.${k}`)}</span>
-                    </li>
-                  ))}
-                </ol>
-              ) : <p className={`${card} p-5 leading-relaxed`}>{t('lnd.v2.signup_soon')}</p>}
-              <div>
-                <Link to="/learner-signup" className={secondaryBtn}>{t('learner.signup_link')}</Link>
-              </div>
-            </section>
-
-            {/* 7. final call */}
-            <section className={wrap} aria-labelledby="lnd-final">
-              <div className={`${card} flex flex-col items-center gap-5 px-6 py-10 text-center`}>
-                <h2 id="lnd-final" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.final_title')}</h2>
-                <div className="flex flex-wrap justify-center gap-3">
+            {/* 6. registration: the truth as it is - the steps and the button only while registration is open */}
+            <section className={wrap} aria-labelledby="lnd-signup">
+              <div className={`${card} flex flex-col gap-5 p-6 sm:p-8`}>
+                <h2 id="lnd-signup" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.signup_status')}</h2>
+                {d.signup_open ? (
+                  <ol className="grid gap-4 md:grid-cols-3">
+                    {['step1', 'step2', 'step3'].map((k, i) => (
+                      <li key={k} className="flex items-start gap-3">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary font-bold">{i + 1}</span>
+                        <span className="leading-relaxed">{t(`lnd.v2.${k}`)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                ) : <p className="text-lg leading-relaxed" data-testid="landing-signup-soon">{t('lnd.v2.signup_soon')}</p>}
+                <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                   {d.signup_open && <Link to="/signup" className={primaryBtn} data-action="signup">{t('lnd.register')}</Link>}
                   <Link to="/login" className={d.signup_open ? secondaryBtn : primaryBtn}>{t('central.login')}</Link>
+                  <Link to="/learner-signup" className={secondaryBtn}>{t('learner.signup_link')}</Link>
                 </div>
               </div>
             </section>
+
+            {/* the Super Admin's video, small and only when one is set (owner's brief: never the hero) */}
+            {d.video && (
+              <section className={`${wrap} flex flex-col gap-4`} aria-labelledby="lnd-video">
+                <h2 id="lnd-video" className="text-xl font-bold">{t('lnd.v2.video_title')}</h2>
+                <div className={`${card} w-full max-w-xl aspect-video overflow-hidden`} data-testid="landing-video">
+                  <iframe className="w-full h-full" src={d.video.embed_url} title={t('lnd.video')} loading="lazy"
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+                </div>
+              </section>
+            )}
           </>
         )}
       </main>
 
       <footer className="bg-surface border-t border-line">
         <div className={`${wrap} flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-8`}>
-          <PlatformMark />
+          <PlatformMark wordClass="text-lg font-bold text-content" />
           <nav aria-label={t('lnd.v2.footer_nav')}>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <li><Link to="/login" className="underline-offset-4 hover:underline">{t('central.login')}</Link></li>

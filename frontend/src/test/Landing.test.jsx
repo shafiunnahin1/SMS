@@ -55,20 +55,39 @@ describe('SN-LMS landing (D251 LND.2)', () => {
     api.get.mockResolvedValue({ data: { data: platform({ video: null, signup_open: false, types: [{ key: 'school', label: label('School'), modules: many }] }) } })
     wrap(<Landing />)
     const grid = await screen.findByTestId('landing-modules')
-    expect(within(grid).getAllByRole('listitem')).toHaveLength(8)
+    // owner brief 2026-12-10: four groups, three per group first (academic 3, attendance 2, fees 1, administration 3 = 9 of 10)
+    expect(within(grid).getAllByRole('listitem')).toHaveLength(9)
     expect(grid).not.toHaveTextContent('৳0')
-    expect(grid).toHaveTextContent('Price not set yet'); expect(grid).toHaveTextContent('৳150 / month'); expect(grid).toHaveTextContent('Free')
+    // a module without a price row shows no price at all (2026-12-10; was "Price not set yet"); the module itself is still listed
+    expect(grid).not.toHaveTextContent('Price not set yet'); expect(grid).toHaveTextContent('Notices'); expect(grid).toHaveTextContent('৳150 / month'); expect(grid).toHaveTextContent('Free')
     const more = screen.getByRole('button', { name: 'See all features (10)' })
     expect(more).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(more)
     expect(within(screen.getByTestId('landing-modules')).getAllByRole('listitem')).toHaveLength(10)
     expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByTestId('landing-preview')).toBeInTheDocument()
-    expect(screen.getByText('Registration for new institutions opens soon. Contact us for updates.')).toBeInTheDocument()
+    // owner brief 2026-12-10: the sentence alone - no "contact us", as no verified contact path exists
+    expect(screen.getByTestId('landing-signup-soon')).toHaveTextContent(/^Registration for new institutions opens soon\.$/)
     expect(screen.queryByText('Register your institution')).toBeNull()
     expect(screen.getAllByRole('link', { name: 'Register as a student' })[0]).toHaveAttribute('href', '/learner-signup')
     expect(screen.getAllByRole('link', { name: 'Log in' }).length).toBeGreaterThan(0)
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("Put your institution's work in order")
+  })
+
+  it('owner brief 2026-12-10: the video never in the hero, four feature groups with their own headings, benefit lines', async () => {
+    api.get.mockResolvedValue({ data: { data: platform({ types: [{ key: 'school', label: label('School'), modules: [
+      { key: 'students', free: true, monthly_price: '0.00' }, { key: 'attendance', free: true, monthly_price: '0.00' },
+      { key: 'fees', free: false, monthly_price: '250.00' }, { key: 'reports', free: false, monthly_price: '0.00' }] }] }) } })
+    wrap(<Landing />)
+    const grid = await screen.findByTestId('landing-modules')
+    expect([...grid.querySelectorAll('[data-group]')].map(g => g.dataset.group)).toEqual(['academic', 'attend', 'money', 'admin'])
+    expect(within(grid).getByRole('heading', { name: 'Fees and accounts' })).toBeInTheDocument()
+    const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+    expect(within(hero).getByTestId('landing-preview')).toBeInTheDocument()
+    expect(within(hero).queryByTestId('landing-video')).toBeNull()
+    expect(screen.getByTestId('landing-video')).toBeInTheDocument()
+    expect(screen.getByText('Take daily attendance and see the month\'s report.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /See all features/ })).toBeNull()
   })
 
   it('registers an institution, verifies the code and shows the new address', async () => {
