@@ -35,8 +35,8 @@ PENDING="$("${DC[@]}" run --rm --no-deps -T api php artisan migrate:status --pen
 echo "$PENDING"
 if echo "$PENDING" | grep -q "$RM2_MIGRATION"; then
   echo
-  echo "সতর্কতা: তালিকায় RM.2-এর migration ($RM2_MIGRATION) আছে। RM.2-এর পরীক্ষা এখনো ব্যর্থ, অন্য session-এ ঠিক হচ্ছে।"
-  echo "পরামর্শ: এখন থামুন, RM.2 ঠিক হওয়ার পর আবার চালান।"
+  echo "সতর্কতা: তালিকায় RM.2-এর (মোবাইল sync) migration ($RM2_MIGRATION) আছে।"
+  echo "PR-এর CI-তে 'Laravel tests' সবুজ কি না নিশ্চিত হয়ে তবেই yes লিখুন; নিশ্চিত না হলে থামুন।"
   ask "তবুও RM.2-এর migration সহ চালাবেন?"
 else
   ask "উপরের migration-গুলো চালিয়ে লাইভে নেবেন?"
@@ -62,7 +62,9 @@ step "৭. storage-এর মালিক ঠিক করা ও cache পর�
 
 step "৮. frontend নতুন করে build (২-৪ মিনিট)"
 "${DC[@]}" up -d --build --force-recreate --no-deps frontend-build
-CODE="$("${DC[@]}" wait frontend-build 2>/dev/null | tail -1)" || true
+# `docker compose wait` কোনো সংস্করণে শুধু সংখ্যা, কোনোটিতে "... exited with status code N" লেখে: দুটোই পড়া হয়
+OUT="$("${DC[@]}" wait frontend-build 2>&1)" || true
+CODE="$(printf '%s\n' "$OUT" | sed -nE 's/.*status code ([0-9]+).*/\1/p; s/^([0-9]+)$/\1/p' | tail -1)"
 CODE="${CODE:-unknown}"
 if [ "$CODE" = "0" ]; then echo "frontend build সফল।"
 elif [ "$CODE" = "unknown" ]; then
