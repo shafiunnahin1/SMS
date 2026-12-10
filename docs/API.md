@@ -839,13 +839,14 @@ Tenant purge order (`TenantPurgeService::ORDER`): `leave_substitution_events`, t
 
 ## RM mobile API (D268, D269; spec only, no route registered)
 
-Paths are relative to `/api/mobile/v1` (a separate versioned prefix; the web API `/api/v1` is unchanged). Bearer token issued per phone (`mobile_devices`; owner answer 2026-10-07), tenant and role from the token, never from the body. Built only by an owner-approved RM plan task. Behaviour and the sync envelope: `docs/modules/mobile-app.md` sections 3-9 and 16; bus GPS: `docs/modules/advanced-features.md` section 3; push: `docs/modules/notifications.md`; consent: `docs/legal/privacy-and-consent.md` section 3.1. Error codes: `docs/API-ERRORS.md` "RM mobile".
+Paths are relative to `/api/mobile/v1` (a separate versioned prefix; the web API `/api/v1` is unchanged). The app calls each institution on its own host - `{slug}` subdomain or active custom domain - and the tenant is resolved from the Host exactly as on the web (`docs/architecture/tenancy.md`); there is no mobile API on the central host. Bearer token issued per phone (`mobile_devices`; owner answer 2026-10-07), tenant and role from the token, never from the body. Built only by an owner-approved RM plan task. Behaviour and the sync envelope: `docs/modules/mobile-app.md` sections 3-9 and 16; bus GPS: `docs/modules/advanced-features.md` section 3; push: `docs/modules/notifications.md`; consent: `docs/legal/privacy-and-consent.md` section 3.1. Error codes: `docs/API-ERRORS.md` "RM mobile".
 
 | কাজ | পথ | কে | নোট |
 |---|---|---|---|
 | লগইন | `POST /auth/login` | প্রতিষ্ঠানের সব ভূমিকা (শুধু-ওয়েব ভূমিকা ছাড়া, §১) | body: লগইন-পরিচয়, পাসওয়ার্ড, `device_uuid`, `app_version`, `platform`; উত্তর: token, `mobile_device` id; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile` |
 | লগআউট | `POST /auth/logout` | নিজে | এই ফোনের token বাতিল, push-token মোছা |
-| bootstrap | `GET /bootstrap` | সবাই | §৮ |
+| প্রতিষ্ঠান চেনা (লগইনের আগে) | `GET /bootstrap/public` | যে কেউ, প্রতিষ্ঠানের host-এ | শুধু নাম, লোগো, ভাষা, ন্যূনতম অ্যাপ-সংস্করণ, `canonical_host` (§২ক); কোনো ব্যক্তিগত তথ্য নয়; হার-সীমিত |
+| bootstrap | `GET /bootstrap` | সবাই | §৮; `canonical_host`-সহ |
 | নিজের ফোন | `GET /devices` | নিজে; admin `?user_id=` (নিজ প্রতিষ্ঠান) | token বা push-token কখনো ফেরে না |
 | ফোন বাতিল | `POST /devices/{id}/revoke` | নিজে; admin (নিজ প্রতিষ্ঠান) | সারি মোছে না, `revoked_at`; সেই ফোনের পরের অনুরোধ `401 device_revoked` → অ্যাপ স্থানীয় ডেটা মোছে |
 | push-token | `PUT /devices/current/push-token` | নিজে | `{push_token}` বা `null` (`notifications.md` P.1) |
