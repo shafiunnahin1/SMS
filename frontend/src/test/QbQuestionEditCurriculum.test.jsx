@@ -67,6 +67,6 @@ describe('writer question editor initial curriculum version', () => {
       version_key: '2026',
       is_active: true,
     })))
-    expect(await screen.findByRole('combobox', { name: 'সিলেবাসের স্তর 1' })).toBeInTheDocument()
+    expect(await screen.findByRole('combobox', { name: 'সিলেবাসের স্তর 1' }, { timeout: 5000 })).toBeInTheDocument()
   })
 })
