@@ -29,6 +29,8 @@ class RoleMatrixContractTest extends TestCase
         foreach (Route::getRoutes()->getRoutes() as $r) {
             $mw = $r->gatherMiddleware();
             if (!in_array('auth:sanctum', $mw, true) || in_array('host.user', $mw, true)) continue;
+            // D273 RM.1: mobile routes take a phone token, which this web harness cannot send; their roles: tests/Feature/Mobile/*
+            if (str_starts_with($r->uri(), 'api/mobile/')) continue;
             foreach (array_diff($r->methods(), ['HEAD']) as $m) $out[] = "{$m} {$r->uri()}";
         }
         sort($out);

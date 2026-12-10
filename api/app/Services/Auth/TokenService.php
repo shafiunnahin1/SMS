@@ -18,8 +18,10 @@ class TokenService
             'ip_hash' => hash('sha256', $request->ip() . config('app.key')),
         ])->save();
 
-        $ids = $user->tokens()->orderByDesc('id')->pluck('id');
-        $user->tokens()->whereIn('id', $ids->slice(config('auth_policy.max_tokens_per_user')))->delete();
+        // the newest N web tokens stay; a phone's token (D273 RM.1, `mobile:*`) is never pushed out by a web sign-in
+        $web = fn () => $user->tokens()->where('name', 'not like', \App\Services\Mobile\MobileTokenService::PREFIX . '%');
+        $ids = $web()->orderByDesc('id')->pluck('id');
+        $web()->whereIn('id', $ids->slice(config('auth_policy.max_tokens_per_user')))->delete();
         return $new->plainTextToken;
     }
 

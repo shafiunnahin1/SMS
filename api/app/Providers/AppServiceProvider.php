@@ -50,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
         // IDLE timeout + deactivated users. Must live in Sanctum's callback, NOT in a middleware: Sanctum overwrites
         // last_used_at before any middleware runs, so a middleware would always see "just now" (docs/AUTHORIZATION.md).
         Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid) {
+            // D273 RM.1: a phone token has its own rules (mobile API only, 90-day idle, revoked phone -> 401 device_revoked)
+            if (\App\Services\Mobile\MobileTokenService::isMobile($accessToken)) return app(\App\Services\Mobile\MobileTokenService::class)->accept($accessToken, $isValid);
+            if (request()->is('api/mobile/*')) return false;   // a web token never opens the mobile API
             if (!$isValid) return false;
             $user = $accessToken->tokenable;
             if (!$user || !$user->is_active) return false;

@@ -72,6 +72,11 @@ class CrossTenantRouteTest extends TestCase
     }
 
     /** Parameters that are not row ids: the route only reads the caller's own rows (each named test proves it) */
+    /** D273 RM.1: mobile {id} routes need a phone token; the named test proves another institution's row is 404 */
+    private const MOBILE_ROW_IDS = [
+        'POST api/mobile/v1/devices/{id}/revoke',   // MobileDeviceTest::test_another_institutions_phone_is_404
+    ];
+
     private const NOT_ROW_IDS = [
         'GET api/v1/cashbook/{date}/report.{ext}', 'POST api/v1/cashbook/{date}/close', 'POST api/v1/cashbook/{date}/reopen', // CashBookTenancyTest: dates/format read only the caller's cashbook
         'GET api/v1/admin/reports/{type}', 'GET api/v1/accountant/reports/{type}',     // report name; ReportTest: a foreign program_id is 422
@@ -157,7 +162,7 @@ class CrossTenantRouteTest extends TestCase
         $m = new \ReflectionMethod(TenantIsolationTest::class, 'foreignIds');
         $left = array_keys(array_filter($m->invoke(new TenantIsolationTest('x')), fn ($v) => $v === null));
         $plan = $this->plan($a, $b);
-        $this->assertEqualsCanonicalizing($left, [...array_keys($plan), ...self::NOT_ROW_IDS], 'every route TenantIsolationTest skips is covered here or named as not a row id');
+        $this->assertEqualsCanonicalizing($left, [...array_keys($plan), ...self::NOT_ROW_IDS, ...self::MOBILE_ROW_IDS], 'every route TenantIsolationTest skips is covered here or named as not a row id');
 
         foreach ($plan as $key => [$role, $path]) {
             [$method] = explode(' ', $key, 2);

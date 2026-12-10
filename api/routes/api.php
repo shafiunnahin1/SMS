@@ -1523,3 +1523,16 @@ Route::prefix('v1')->group(function () {
         });
     });
 });
+
+// ─── D273 RM: the mobile app's API (docs/modules/mobile-app.md section 16). Only on an institution's own host - its {slug}
+// subdomain or active custom domain (section 2a); none on the central host. A phone token works only here, a web token never here.
+Route::prefix('mobile/v1')->middleware(['tenant', 'locale'])->group(function () {
+    Route::post('/auth/login', [\App\Http\Controllers\Mobile\AuthController::class, 'login'])->middleware('throttle:login');
+
+    Route::middleware(['auth:sanctum', 'tenant.user', 'mobile.device'])->group(function () {
+        Route::post('/auth/logout',              [\App\Http\Controllers\Mobile\AuthController::class, 'logout']);
+        Route::get('/devices',                   [\App\Http\Controllers\Mobile\DeviceController::class, 'index']);
+        Route::post('/devices/{id}/revoke',      [\App\Http\Controllers\Mobile\DeviceController::class, 'revoke'])->whereNumber('id');
+        Route::put('/devices/current/push-token', [\App\Http\Controllers\Mobile\DeviceController::class, 'pushToken']);
+    });
+});
