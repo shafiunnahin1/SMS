@@ -23,10 +23,14 @@ export function applyTheme(theme) {
   const dark = mode === 'dark' || (mode === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
   root.classList.toggle('dark', dark)
 
-  if (theme.favicon_url) {
+  // the browser tab shows the institution's favicon, else its logo (PUB.3 follow-up); index.html's link says image/svg+xml, so the
+  // type is cleared for an uploaded PNG/JPEG/WebP - a browser skips an icon whose declared type does not match
+  const icon = theme.favicon_url || theme.logo_url
+  if (icon) {
     let link = document.querySelector("link[rel~='icon']")
     if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link) }
-    link.href = theme.favicon_url
+    link.href = icon
+    link.removeAttribute('type')
   }
   document.querySelector("meta[name='theme-color']")?.setAttribute('content', theme.primary_color)
 }
