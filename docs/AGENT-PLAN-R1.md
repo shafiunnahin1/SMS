@@ -607,7 +607,7 @@ CREATE TABLE enrollments (
     is_primary TINYINT(1) DEFAULT 0,             -- exactly one active primary enrollment per student
     enrolled_at DATE NOT NULL,
     left_at DATE NULL,
-    status ENUM('active','completed','dropped','transferred','promoted') DEFAULT 'active',
+    status ENUM('active','completed','dropped','transferred','promoted','pending') DEFAULT 'active',   -- D275: pending = admission incomplete until the admission-completing fees are paid or waived
     note VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL,
@@ -1078,7 +1078,7 @@ CREATE TABLE students (
     religion VARCHAR(30),
     father_name VARCHAR(100),
     mother_name VARCHAR(100),
-    guardian_phone VARCHAR(20) NOT NULL,
+    guardian_phone VARCHAR(20) NULL,             -- D274: optional when the institution admits; added later on the profile
     address TEXT,
     photo VARCHAR(255),
     admission_date DATE,
@@ -1312,6 +1312,7 @@ CREATE TABLE fee_categories (
     amount DECIMAL(10,2) NOT NULL,
     frequency ENUM('monthly','yearly','once') DEFAULT 'monthly',
     applicable_to ENUM('all','program_specific') DEFAULT 'all',
+    completes_admission TINYINT(1) NOT NULL DEFAULT 0,   -- D275: paying (or a 100% waiver of) this once/yearly fee completes an admission
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 

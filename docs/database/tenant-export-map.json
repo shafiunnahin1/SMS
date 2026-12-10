@@ -767,7 +767,9 @@
   "fee_waivers": {
    "refs": {
     "approved_by": "users",
+    "closed_by": "users",
     "fee_category_id": "fee_categories",
+    "requested_by": "users",
     "student_id": "students"
    },
    "polymorphic": []
