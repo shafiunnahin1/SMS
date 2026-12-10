@@ -13,7 +13,9 @@ return [
         'content_writer'    => [(int) env('TOKEN_ABS_WRITER', 720),     (int) env('TOKEN_IDLE_WRITER', 60)],      // D65 platform roles: like an admin
         'content_moderator' => [(int) env('TOKEN_ABS_WRITER', 720),     (int) env('TOKEN_IDLE_WRITER', 60)],
     ],
-    'max_tokens_per_user' => (int) env('TOKEN_MAX_PER_USER', 5),
+    'max_tokens_per_user' => (int) env('TOKEN_MAX_PER_USER', 5),   // web tokens; a phone has its own (below)
+    // D273 (3) RM.1: one token per phone, ends after this many days without use (renewed by every use), at once on logout/revocation
+    'mobile' => ['idle_days' => (int) env('MOBILE_TOKEN_IDLE_DAYS', 90)],
 
     'api_per_minute' => (int) env('API_RATE_LIMIT', 300),    // owner 2026-10-11 (DECISIONS; SECURITY.md said 60)
 

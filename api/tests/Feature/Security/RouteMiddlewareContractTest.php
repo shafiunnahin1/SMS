@@ -58,6 +58,9 @@ class RouteMiddlewareContractTest extends TestCase
 
     /** Routes for a signed-in user on EITHER host (Super Admin on central, everyone else on their own host) */
     private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout'];
+    // D273 RM.1: the mobile app's own-account routes (like the web's /auth/logout and sessions: no subscription or password gate);
+    // every OTHER mobile route is a data route and must carry password.fresh and subscription as well
+    private const MOBILE_ACCOUNT = ['POST api/mobile/v1/auth/logout', 'GET api/mobile/v1/devices', 'POST api/mobile/v1/devices/{id}/revoke', 'PUT api/mobile/v1/devices/current/push-token'];
 
     /** URI prefix (after api/v1/) => the module that must gate it (ModuleGate, config/release.php) */
     private const MODULES = [
@@ -89,6 +92,21 @@ class RouteMiddlewareContractTest extends TestCase
             if (in_array($key, self::SHELL, true)) {
                 if (!str_starts_with($r->getActionName(), 'App\\Http\\Controllers\\Public\\PublicShellController@')) $problems[] = "{$key}: not the SEO shell controller";
                 if ($r->gatherMiddleware() !== []) $problems[] = "{$key}: the shell takes no middleware (no session, auth or tenant binding)";
+                continue;
+            }
+            // D273 RM: the mobile app's API - only on an institution's host, never tenant:optional or bypassing tenancy
+            if (str_starts_with($uri, 'api/mobile/')) {
+                if (!str_starts_with($uri, 'api/mobile/v1/')) { $problems[] = "{$key}: unversioned mobile route"; continue; }
+                if ($r->getActionName() === 'Closure') $problems[] = "{$key}: closure route";
+                if (self::has($r, 'tenant:optional') || self::has($r, 'tenant:central') || self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: invalid mobile boundary";
+                if ($key === 'POST api/mobile/v1/auth/login') {
+                    foreach (['tenant', 'locale', 'throttle:login'] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                    if (self::hasPrefix($r, 'auth:')) $problems[] = "{$key}: the login takes no token";
+                    continue;
+                }
+                $need = ['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'mobile.device'];
+                if (!in_array($key, self::MOBILE_ACCOUNT, true)) array_push($need, 'password.fresh', 'subscription');
+                foreach ($need as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
                 continue;
             }
             if (!str_starts_with($uri, 'api/v1/')) { $problems[] = "{$key}: outside api/v1 and not a known framework route"; continue; }
@@ -165,7 +183,7 @@ class RouteMiddlewareContractTest extends TestCase
     public function test_the_listed_exceptions_still_exist(): void
     {
         $all = $this->routes();
-        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, ...self::SHELL] as $key) {
+        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, ...self::SHELL, ...self::MOBILE_ACCOUNT] as $key) {
             $this->assertArrayHasKey($key, $all, "stale exception {$key}");
         }
     }
