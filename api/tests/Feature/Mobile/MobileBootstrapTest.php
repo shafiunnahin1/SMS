@@ -47,7 +47,7 @@ class MobileBootstrapTest extends MobileTestCase
             ->assertJsonPath('data.user.id', $teacher->id)
             ->assertJsonPath('data.user.role', 'teacher')
             ->assertJsonPath('data.canonical_host', $this->hostOf($i))
-            ->assertJsonPath('data.sync_entities', ['programs', 'batches', 'subjects', 'students', 'enrollments', 'attendances']);
+            ->assertJsonPath('data.sync_entities', ['programs', 'batches', 'subjects', 'students', 'enrollments', 'attendances', 'notices']);   // no Teacher record: no exams
         foreach (['modules', 'terms', 'locales', 'theme', 'min_app_version', 'server_time'] as $key) $this->assertArrayHasKey($key, $res->json('data'));
         $this->assertArrayHasKey('primary_color', $res->json('data.theme'));
 
