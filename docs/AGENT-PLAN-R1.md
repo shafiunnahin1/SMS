@@ -358,7 +358,7 @@ CREATE TABLE users (
     phone VARCHAR(20) NULL,                      -- staff/parent login; NULL for student users
     username VARCHAR(50) NULL,                   -- student login = students.student_id
     password VARCHAR(255) NOT NULL,
-    role ENUM('super_admin','admin','teacher','student','parent','accountant','content_writer','content_moderator','institution_staff') NOT NULL,   -- D65 platform roles; D88 institution_staff is an identity, department duties authorize access
+    role ENUM('super_admin','admin','teacher','student','parent','accountant','content_writer','content_moderator','institution_staff','driver') NOT NULL,   -- D65 platform roles; D88 institution_staff is an identity, department duties authorize access; D268 (8) driver: own bus/route trips only (advanced-features.md section 3)
     avatar VARCHAR(255),
     is_active TINYINT(1) DEFAULT 1,
     last_login_at TIMESTAMP NULL,
@@ -1111,7 +1111,7 @@ CREATE TABLE consents (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     student_id BIGINT UNSIGNED NOT NULL,
-    type VARCHAR(30) NOT NULL,                   -- data_processing | sms | health_data | photo
+    type VARCHAR(30) NOT NULL,                   -- data_processing | sms | health_data | photo | location (D268: passenger-phone bus location; privacy-and-consent.md section 3.1)
     status ENUM('granted','revoked') NOT NULL,
     guardian_name VARCHAR(100) NULL,             -- who gave it
     guardian_phone VARCHAR(20) NULL,             -- used to honour an SMS opt-out per phone number

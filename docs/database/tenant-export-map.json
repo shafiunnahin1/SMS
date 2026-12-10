@@ -154,6 +154,8 @@
   "memo_files",
   "memo_numbers",
   "messages",
+  "mobile_devices",
+  "mobile_sync_operations",
   "notices",
   "notice_receipts",
   "official_letters",
@@ -168,6 +170,9 @@
   "routines",
   "period_attendances",
   "person_credentials",
+  "presence_networks",
+  "presence_events",
+  "presence_gaps",
   "provident_fund_entries",
   "qb_paper_revisions",
   "qb_omr_forms",
@@ -206,6 +211,7 @@
   "student_transport",
   "substitutions",
   "syllabus_coverage",
+  "sync_conflicts",
   "tc_certificates",
   "teacher_attendances",
   "teacher_feature_overrides",
@@ -213,6 +219,8 @@
   "teacher_subjects",
   "teacher_trainings",
   "training_programs",
+  "transport_trips",
+  "transport_boardings",
   "user_wallet_transactions",
   "user_wallets",
   "vehicle_locations",
@@ -971,6 +979,20 @@
    },
    "polymorphic": []
   },
+  "mobile_devices": {
+   "refs": {
+    "revoked_by": "users",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "mobile_sync_operations": {
+   "refs": {
+    "mobile_device_id": "mobile_devices",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
   "notices": {
    "refs": {
     "batch_id": "batches",
@@ -1131,6 +1153,30 @@
     }
    ]
   },
+  "presence_networks": {
+   "refs": {
+    "registered_by": "users",
+    "revoked_by": "users"
+   },
+   "polymorphic": []
+  },
+  "presence_events": {
+   "refs": {
+    "mobile_sync_operation_id": "mobile_sync_operations",
+    "presence_network_id": "presence_networks",
+    "recorded_by": "users",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "presence_gaps": {
+   "refs": {
+    "decided_by": "users",
+    "supersedes_id": "presence_gaps",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
   "provident_fund_entries": {
    "refs": {
     "created_by": "users",
@@ -1268,7 +1314,9 @@
    "polymorphic": []
   },
   "vehicles": {
-   "refs": {},
+   "refs": {
+    "driver_user_id": "users"
+   },
    "polymorphic": []
   },
   "transport_routes": {
@@ -1414,6 +1462,14 @@
    },
    "polymorphic": []
   },
+  "sync_conflicts": {
+   "refs": {
+    "mobile_sync_operation_id": "mobile_sync_operations",
+    "resolved_by": "users",
+    "subject_id": "subjects"
+   },
+   "polymorphic": []
+  },
   "tc_certificates": {
    "refs": {
     "issued_by": "users",
@@ -1463,6 +1519,22 @@
    "refs": {},
    "polymorphic": []
   },
+  "transport_trips": {
+   "refs": {
+    "driver_user_id": "users",
+    "route_id": "transport_routes",
+    "vehicle_id": "vehicles"
+   },
+   "polymorphic": []
+  },
+  "transport_boardings": {
+   "refs": {
+    "marked_by": "users",
+    "student_id": "students",
+    "trip_id": "transport_trips"
+   },
+   "polymorphic": []
+  },
   "user_wallet_transactions": {
    "refs": {
     "created_by": "users",
@@ -1478,6 +1550,8 @@
   },
   "vehicle_locations": {
    "refs": {
+    "sent_by": "users",
+    "trip_id": "transport_trips",
     "vehicle_id": "vehicles"
    },
    "polymorphic": []
