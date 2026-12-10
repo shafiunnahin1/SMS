@@ -17,9 +17,11 @@ import StatCard from '../../ui/variants/StatCard'
 import StatusBadge from '../../components/StatusBadge'
 import LandingVideoCard from '../../features/landing/LandingVideoCard'
 import PlatformLogoCard from '../../features/brand/PlatformLogoCard'
+import SmsBalanceLine from '../admin/settings/SmsBalanceLine'
 
 // Step 5.3 /super-admin/settings (D56/D57): the universal BulkSMSBD API - key (write-only, encrypted), sender ID and the price
-// of one SMS part; this month's universal sending. Empty fields fall back to the server's own settings.
+// of one SMS part; this month's universal sending. Empty fields fall back to the server's own settings. D267: on the bulksmsbd
+// driver with a key, the universal account's balance (so the owner sees whether sign-in and registration codes can still be paid).
 // The owner (2026-10-10): the platform's bKash merchant for SMS-wallet recharge (D58) is set here too - write-only secrets.
 export default function PlatformSettings() {
   const { t } = useTranslation()
@@ -60,6 +62,7 @@ export default function PlatformSettings() {
         <Input label={t('sms.settings.api_key')} ltr {...secretInputProps} value={form.api_key} onChange={e => set('api_key', e.target.value)} error={errors.api_key?.[0]} name="api_key"
           hint={d.api_key_set ? <>{t(d.api_key_source === 'panel' ? 'sms.settings.key_set' : 'super.key_from_server')} <Ltr>{d.api_key_hint}</Ltr></> : t('super.key_none')} />
         <p className="text-xs text-content-muted">{t('super.driver')}: <Ltr>{d.driver}</Ltr></p>
+        {d.driver === 'bulksmsbd' && d.api_key_set && <SmsBalanceLine url="/super/sms-settings" field="universal_balance" label={t('sms.settings.universal_balance_label')} />}
         <div className="flex flex-wrap justify-end gap-2">
           {d.api_key_source === 'panel' && <Button variant="secondary" onClick={() => send({ clear_api_key: true })} disabled={saving}>{t('super.clear_key')}</Button>}
           <Button loading={saving} data-action="save" onClick={() => send({ rate: form.rate, sender_id: form.sender_id || null, api_key: form.api_key || undefined })}>{t('common.save')}</Button>

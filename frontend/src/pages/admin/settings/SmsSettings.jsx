@@ -14,9 +14,11 @@ import { Input } from '../../../components/FormField'
 import { secretInputProps } from '../../../components/secretInput'
 import Ltr from '../../../components/bidi/Ltr'
 import SmsEventSwitches from './SmsEventSwitches'
+import SmsBalanceLine from './SmsBalanceLine'
 
 // D59 /admin/settings/sms: two switches (the universal API, charged from the SMS wallet; the institution's own BulkSMSBD API,
 // never charged) and the own key + masking sender. The key is write-only - the server only says whether one is set (last 4).
+// D267: with a key saved, the own BulkSMSBD account's balance is shown under it (SmsBalanceLine).
 export default function SmsSettings() {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -67,6 +69,7 @@ export default function SmsSettings() {
         <Input label={t('sms.settings.sender_id')} ltr maxLength={20} value={form.sender_id} onChange={e => set('sender_id', e.target.value)} error={errors.sender_id?.[0]} name="sender_id" />
         <Input label={t('sms.settings.api_key')} ltr {...secretInputProps} value={form.api_key} onChange={e => set('api_key', e.target.value)} error={errors.api_key?.[0]} name="api_key"
           hint={d.api_key_set ? <>{t('sms.settings.key_set')} <Ltr>{d.api_key_hint}</Ltr></> : t('sms.settings.key_none')} />
+        {d.api_key_set && <SmsBalanceLine url="/admin/settings/sms-sender" field="balance" label={t('sms.settings.balance_label')} />}
         <div className="flex flex-wrap justify-end gap-2">
           {(d.api_key_set || d.sender_id) && <Button variant="secondary" onClick={remove} data-action="remove">{t('sms.settings.remove')}</Button>}
           <Button onClick={save} loading={saving} data-action="save">{t('common.save')}</Button>

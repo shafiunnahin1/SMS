@@ -754,7 +754,14 @@
     "key_set": "A key is saved:",
     "key_none": "No key saved yet. The key is kept encrypted and never shown again.",
     "remove": "Remove own API",
-    "remove_confirm": "Remove your own API key and sender? The own sender is switched off."
+    "remove_confirm": "Remove your own API key and sender? The own sender is switched off.",
+    "balance_label": "Your BulkSMSBD balance",
+    "universal_balance_label": "Universal BulkSMSBD account balance",
+    "balance_loading": "Checking the balance…",
+    "balance_checked": "Checked at {{time}}",
+    "balance_refresh": "Check again",
+    "balance_error": "Balance not available",
+    "balance_failed": "Could not check the balance. Try again."
    },
    "recharge": {
     "button": "Recharge",

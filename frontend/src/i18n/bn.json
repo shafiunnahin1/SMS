@@ -754,7 +754,14 @@
     "key_set": "একটি key সংরক্ষিত আছে:",
     "key_none": "এখনো কোনো key নেই। key এনক্রিপ্ট করে রাখা হয়, আর কখনো দেখানো হয় না।",
     "remove": "নিজস্ব API মুছুন",
-    "remove_confirm": "নিজস্ব API key ও sender মুছবেন? নিজস্ব sender বন্ধ হয়ে যাবে।"
+    "remove_confirm": "নিজস্ব API key ও sender মুছবেন? নিজস্ব sender বন্ধ হয়ে যাবে।",
+    "balance_label": "আপনার BulkSMSBD ব্যালেন্স",
+    "universal_balance_label": "ইউনিভার্সাল BulkSMSBD অ্যাকাউন্টের ব্যালেন্স",
+    "balance_loading": "ব্যালেন্স দেখা হচ্ছে…",
+    "balance_checked": "দেখা হয়েছে {{time}}",
+    "balance_refresh": "আবার দেখুন",
+    "balance_error": "ব্যালেন্স পাওয়া যায়নি",
+    "balance_failed": "ব্যালেন্স দেখা যায়নি। আবার চেষ্টা করুন।"
    },
    "recharge": {
     "button": "রিচার্জ",
