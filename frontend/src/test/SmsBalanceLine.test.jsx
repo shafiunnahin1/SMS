@@ -58,6 +58,7 @@ describe('BulkSMSBD balance (D267)', () => {
     api.get.mockImplementation((url, cfg) => cfg?.params?.balance ? new Promise((_, rej) => { fail = rej }) : Promise.resolve({ data: { data: sender() } }))
     wrap(<SmsSettings />)
     expect(await screen.findByTestId('sms-balance-loading')).toBeInTheDocument()
+    await waitFor(() => expect(fail).toBeTypeOf('function'))   // the balance request has started (on a slow runner it starts after the first paint)
     fail(new Error('down'))
     expect(await screen.findByTestId('sms-balance-error')).toHaveTextContent('Could not check the balance')
   })
