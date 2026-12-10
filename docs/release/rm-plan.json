@@ -11,7 +11,8 @@
     "RM.4",
     "RM.5",
     "RM.11",
-    "RM.13"
+    "RM.13",
+    "RM.16"
   ],
   "tasks": [
     {
@@ -478,6 +479,63 @@
         "python3 infra/spec-verify/verify.py ."
       ],
       "scope": "release-বদল নয়; runtime `api/config/release.php` অনুযায়ী থাকে।"
+    },
+    {
+      "id": "RM.16",
+      "title": "সার্ভার: প্রশ্নব্যাংক ও শিক্ষা উপকরণ অফলাইনে সেভের তালিকা ও ডাউনলোড",
+      "after": [
+        "RM.2"
+      ],
+      "executable": true,
+      "status": "executable under D278",
+      "goal": "`GET /offline/catalog` (সেভ-যোগ্য জিনিস, আকার, content-hash, `purchased`, `offline_until`, প্রতিটি `kind`-এর বর্তমান অনুমোদিত id-তালিকা) ও `POST /offline/items/{kind}/{id}/link` (এক-বারের signed লিংক, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা) — শিক্ষক ও শিক্ষার্থীর জন্য, ওয়েবের একই অধিকার-নিয়মে।",
+      "spec": [
+        "docs/modules/mobile-app.md §17",
+        "docs/modules/question-bank.md §2, §4",
+        "docs/modules/online-class.md",
+        "docs/modules/syllabus.md §2"
+      ],
+      "modules": [],
+      "controllers": [
+        "Mobile\\OfflineContentController"
+      ],
+      "tables": [],
+      "tests": [
+        "MobileOfflineCatalogTest",
+        "MobileOfflineLinkTest"
+      ],
+      "done": "উত্তর শুধু কেনা বা বিনামূল্য-নিয়মে; না কেনা বই/PDF-এ শুধু বিনামূল্যের পাতা; শিক্ষক শুধু নিজের, শিক্ষার্থী শুধু নিজের ব্যাচ/প্রোগ্রামের উপকরণ; বন্ধ মডিউলের জিনিস নয়; মেয়াদ-শেষ প্যাকেজ তালিকা থেকে বাদ; অভিভাবক ও কর্মচারী খালি তালিকা; লিংক একবারই চলে, ৫ মিনিটে শেষ, অন্য ব্যবহারকারী বা ফোনে চলে না; অন্য প্রতিষ্ঠানের id 404; কোনো কেনার সারি বা টাকার নড়াচড়া নয়।",
+      "verify": [
+        "php artisan test --filter=Mobile",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "D278: নতুন টেবিল, কলাম বা package নয়; ভিডিও তালিকায় নয়; বিদ্যমান অধিকার-সেবা (`QbPricingService`, unlock-টেবিল) পুনর্ব্যবহার।"
+    },
+    {
+      "id": "RM.17",
+      "title": "অ্যাপ: অফলাইন লাইব্রেরি — সেভ, জায়গার সীমা, মোছা",
+      "after": [
+        "RM.7",
+        "RM.16"
+      ],
+      "executable": false,
+      "status": "blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)",
+      "goal": "প্রতিটি জিনিসে \"অফলাইনে রাখুন\"; অফলাইন লাইব্রেরি পর্দা; শুরুর সীমা ১ GB (ব্যবহারকারী বদলান); আকার দেখা ও আলাদা মোছা; এনক্রিপ্টেড স্টোর; কেনা জিনিসে `FLAG_SECURE`; অনুমোদিত id-তালিকায় না থাকলে মোছা; কেনা জিনিস শেষ সিঙ্কের ৩০ দিন পরে তালা।",
+      "spec": [
+        "docs/modules/mobile-app.md §17, §3"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile offline library tests"
+      ],
+      "done": "কিছুই নিজে থেকে নামে না; ভিডিও সেভ হয় না; অ্যাপের বাইরে খোলা বা শেয়ার হয় না; মেয়াদ-শেষ বা ব্যাচ-বদলে পরের সিঙ্কে মুছে যায়; লগআউটে মুছে যায়; ৩০ দিন সিঙ্ক না হলে কেনা জিনিস তালাবদ্ধ।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "D278: শুধু RM.16-এর API।"
     }
   ]
 }

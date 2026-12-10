@@ -35,6 +35,18 @@ class RmPlanTests(unittest.TestCase):
         self.reject(lambda s: pick(s, 'RM.1').__setitem__('executable', False), 'executable must be True')
         self.reject(lambda s: s['executable_tasks'].append('RM.6'), 'must equal the D273 list')
 
+    def test_d278_offline_content_tasks(self):
+        # D278: RM.16 (server) runs after RM.2; RM.17 (app screen) stays blocked until the app base exists
+        self.assertIn('RM.16', G.EXECUTABLE)
+        self.assertNotIn('RM.17', G.EXECUTABLE)
+        pick = lambda s, i: next(t for t in s['tasks'] if t['id'] == i)
+        rm16, rm17 = pick(self.scope, 'RM.16'), pick(self.scope, 'RM.17')
+        self.assertEqual(['RM.2'], rm16['after'])
+        self.assertEqual([], rm16['tables'])
+        self.assertFalse(rm17['executable'])
+        self.assertIn('RM.16', rm17['after'])
+        self.reject(lambda s: pick(s, 'RM.17').__setitem__('executable', True), 'executable must be False')
+
     def test_no_runtime_switch(self):
         self.reject(lambda s: s.__setitem__('runtime_switch_authorized', True), 'must not switch')
 
