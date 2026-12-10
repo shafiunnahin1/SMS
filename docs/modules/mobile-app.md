@@ -167,3 +167,32 @@ Play Store-এ: পাবলিক গোপনীয়তা-নীতির �
 - `grace_minutes`-এর শুরুর মান মালিক দিয়েছেন: ১৫ মিনিট (2026-12-10; প্রতিষ্ঠান বদলাতে পারে)। "নেটওয়ার্ক বন্ধ"-এর অনুপাত, ঘড়ি-পার্থক্যের সীমা, পুরনো payload-এর সময়সীমা — শুরুর মান RM প্ল্যানে প্রস্তাব, মালিক অনুমোদন দেবেন।
 - অ্যাপের নাম, package ID, আইকন; Play Console, Firebase, Expo অ্যাকাউন্ট (মালিকের নামে; কোনো key রিপোজিটরিতে নয়)।
 - Package-তালিকা (G7)।
+
+## ১৬. endpoint-তালিকা (RM, এখনো তৈরি হয়নি; `docs/API.md` "RM mobile API"-তে একই তালিকা, D269 (2))
+সব পথ `/api/mobile/v1`-এর সাপেক্ষে; Bearer token (শুধু `auth/login` ছাড়া); tenant ও ভূমিকা token থেকে, অনুরোধের body থেকে নয় (G9)। অন্য প্রতিষ্ঠানের বা নিজের নয় এমন id → `404`/`403` (বিদ্যমান নিয়মে)। মডিউল বন্ধ থাকলে সেই endpoint বিদ্যমান `module:` middleware-এ আটকায়।
+
+| কাজ | পথ | কে | নোট |
+|---|---|---|---|
+| লগইন | `POST /auth/login` | প্রতিষ্ঠানের সব ভূমিকা (শুধু-ওয়েব ভূমিকা ছাড়া, §১) | body: লগইন-পরিচয়, পাসওয়ার্ড, `device_uuid`, `app_version`, `platform`; উত্তর: token, `mobile_device` id; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile` |
+| লগআউট | `POST /auth/logout` | নিজে | এই ফোনের token বাতিল, push-token মোছা |
+| bootstrap | `GET /bootstrap` | সবাই | §৮ |
+| নিজের ফোন | `GET /devices` | নিজে; admin `?user_id=` (নিজ প্রতিষ্ঠান) | token বা push-token কখনো ফেরে না |
+| ফোন বাতিল | `POST /devices/{id}/revoke` | নিজে; admin (নিজ প্রতিষ্ঠান) | সারি মোছে না, `revoked_at`; সেই ফোনের পরের অনুরোধ `401 device_revoked` → অ্যাপ স্থানীয় ডেটা মোছে |
+| push-token | `PUT /devices/current/push-token` | নিজে | `{push_token}` বা `null` (`notifications.md` P.1) |
+| প্রথম লোড | `GET /sync/snapshot?page=` | সবাই | §৪ |
+| পরিবর্তন | `GET /sync/changes?cursor=` | সবাই | §৪; পুরনো cursor `410 cursor_expired` |
+| অফলাইন কাজ পাঠানো | `POST /sync/operations` | লেখক নিজে | §৫; অপারেশন-ভিত্তিক ফল; পুনঃব্যবহৃত `client_uuid` `409 client_uuid_reused`; সময়সীমা-পেরোনো `payload_version` `426 app_update_required` |
+| দ্বন্দ্ব-তালিকা | `GET /sync/conflicts?status=` | §৬-এর যাচাইকারী; লেখক নিজের | `client_payload` শুধু যাচাইকারী দেখেন |
+| দ্বন্দ্ব নিষ্পত্তি | `POST /sync/conflicts/{id}/resolve` | §৬-এর যাচাইকারী | `{decision: kept_server / applied_client / resolved_other / dismissed, note}`; `applied_client` বিদ্যমান সেবা দিয়ে নতুন লেখা; আগেই নিষ্পত্তি হলে `409 conflict_already_resolved` |
+| WiFi নিবন্ধন | `GET`/`POST /presence/networks`, `POST /presence/networks/{id}/revoke` | admin | `{bssid, ssid, label}`; একই BSSID দুবার `422 validation_failed` |
+| নিজের দিন | `GET /presence/me?date=` | শিক্ষক/কর্মচারী নিজে | check-in/out, ফাঁক ও তাদের অবস্থা |
+| ফাঁকের তালিকা | `GET /presence/gaps?date=&status=` | প্রধান শিক্ষক/admin (§৯-৬) | নিজ প্রতিষ্ঠান |
+| ফাঁকের সিদ্ধান্ত | `POST /presence/gaps/{id}/decision` | প্রধান শিক্ষক/admin | `{decision: approve / reject, note}` → নতুন সারি (`supersedes_id`), audit; পুরনো সিদ্ধান্তের উপর আবার চাইলে নতুন সারি, আগেরটি বদলায় না |
+| হাতে সংশোধন | `POST /presence/corrections` | প্রধান শিক্ষক/admin | নতুন `presence_events` (`source=correction`), কারণ বাধ্যতামূলক |
+| ড্রাইভারের বাস | `GET /transport/my-vehicles` | `driver` | `advanced-features.md` §3.8 |
+| চলমান যাত্রা | `GET /transport/live?student_id=` / `GET /transport/live` | parent (নিজের সন্তান) / admin | §3.8 |
+| যাত্রার পথ | `GET /transport/trips/{id}/track` | admin | সংরক্ষণ-সীমার ভেতরে |
+| বাসের QR | `GET /transport/vehicles/{id}/qr` | admin | ছাপানোর জন্য স্থির কোড (§3.4); বাস চেনায় মাত্র |
+| সম্মতি | `GET /parent/consents`, `PUT /parent/consents/{type}` | parent | ওয়েবের বিদ্যমান চুক্তি (`privacy-and-consent.md` §3), `type=location` সহ |
+
+**অপারেশনের ফল-কোড** (HTTP নয়; `POST /sync/operations`-এর প্রতিটি উত্তরে `result_code`): `permission_denied`, `validation_failed`, `payload_version_expired`, `value_differs`, `cash_day_closed`, `dues_changed`, `possible_duplicate`, `marks_locked`, `trip_not_active`, `trip_conflict`, `not_on_route`, `consent_missing`, `clock_suspect` (শুধু চিহ্ন, প্রত্যাখ্যান নয়)।

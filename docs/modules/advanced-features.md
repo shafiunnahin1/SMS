@@ -240,6 +240,7 @@ GET  /transport/my-vehicles           → driver: নিজের বাস, র
 GET  /transport/live?student_id=      → parent: নিজের সন্তানের চলমান যাত্রা (অবস্থান, বয়স, পরের স্টপ, ওঠা/নামা)
 GET  /transport/live                  → admin: সব চলমান যাত্রা
 GET  /transport/trips/{id}/track      → admin (web ও অ্যাপ): সংরক্ষণ-সীমার ভেতরের পথ
+GET  /transport/vehicles/{id}/qr      → admin: বাসে লাগানোর স্থির QR (শুধু বাস চেনায়, §3.4)
 ```
 - `live` অ্যাপে poll করা হয় (ব্যবধান config-এ, শুধু পর্দা খোলা থাকলে); real-time চ্যানেল পরের সংস্করণ।
 - নিজের নয় এমন ছাত্র/বাস চাইলে `403`; চলমান যাত্রা না থাকলে `200` খালি উত্তর ("এখন কোনো যাত্রা নেই")।
