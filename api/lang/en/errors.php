@@ -320,4 +320,6 @@ return [
     'role_not_available_on_mobile' => 'This account works on the website only, not in the mobile app.',
     'two_factor_web_only' => 'This account uses a second sign-in step. Please sign in on the website.',
     'device_revoked' => 'This phone has been signed out of the institution. Please sign in again.',
+    'app_update_required' => 'Please update the app to continue.',
+    'cursor_expired' => 'The data on this phone is too old to update. It will be loaded again.',
 ];

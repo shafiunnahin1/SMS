@@ -60,7 +60,12 @@ class RouteMiddlewareContractTest extends TestCase
     private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout'];
     // D273 RM.1: the mobile app's own-account routes (like the web's /auth/logout and sessions: no subscription or password gate);
     // every OTHER mobile route is a data route and must carry password.fresh and subscription as well
-    private const MOBILE_ACCOUNT = ['POST api/mobile/v1/auth/logout', 'GET api/mobile/v1/devices', 'POST api/mobile/v1/devices/{id}/revoke', 'PUT api/mobile/v1/devices/current/push-token'];
+    private const MOBILE_ACCOUNT = ['POST api/mobile/v1/auth/logout', 'GET api/mobile/v1/devices', 'POST api/mobile/v1/devices/{id}/revoke', 'PUT api/mobile/v1/devices/current/push-token',
+        'GET api/mobile/v1/bootstrap'];   // D273 RM.2: modules, terms and branding, like the web's public bootstrap (no subscription gate)
+    // D273 RM.2: before sign-in, on the institution's host only: what the web's login page shows, rate-limited
+    private const MOBILE_PUBLIC = ['GET api/mobile/v1/bootstrap/public' => 'throttle:mobile-public'];
+    // D273 RM.2: routes that answer 426 app_update_required to an app below config('mobile.min_app_version')
+    private const MOBILE_VERSIONED = ['POST api/mobile/v1/auth/login', 'GET api/mobile/v1/bootstrap'];
 
     /** URI prefix (after api/v1/) => the module that must gate it (ModuleGate, config/release.php) */
     private const MODULES = [
@@ -99,6 +104,13 @@ class RouteMiddlewareContractTest extends TestCase
                 if (!str_starts_with($uri, 'api/mobile/v1/')) { $problems[] = "{$key}: unversioned mobile route"; continue; }
                 if ($r->getActionName() === 'Closure') $problems[] = "{$key}: closure route";
                 if (self::has($r, 'tenant:optional') || self::has($r, 'tenant:central') || self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: invalid mobile boundary";
+                $versioned = in_array($key, self::MOBILE_VERSIONED, true) || !in_array($key, [...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC)], true);
+                if ($versioned && !self::has($r, 'mobile.version')) $problems[] = "{$key}: missing mobile.version";
+                if (isset(self::MOBILE_PUBLIC[$key])) {
+                    foreach (['tenant', 'locale', self::MOBILE_PUBLIC[$key]] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                    if (self::hasPrefix($r, 'auth:')) $problems[] = "{$key}: a public mobile route takes no token";
+                    continue;
+                }
                 if ($key === 'POST api/mobile/v1/auth/login') {
                     foreach (['tenant', 'locale', 'throttle:login'] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
                     if (self::hasPrefix($r, 'auth:')) $problems[] = "{$key}: the login takes no token";
@@ -183,7 +195,7 @@ class RouteMiddlewareContractTest extends TestCase
     public function test_the_listed_exceptions_still_exist(): void
     {
         $all = $this->routes();
-        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, ...self::SHELL, ...self::MOBILE_ACCOUNT] as $key) {
+        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, ...self::SHELL, ...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC), ...self::MOBILE_VERSIONED] as $key) {
             $this->assertArrayHasKey($key, $all, "stale exception {$key}");
         }
     }

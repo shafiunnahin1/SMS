@@ -111,6 +111,8 @@ CREATE TABLE programs (
     public_description VARCHAR(500) NULL,
     sort_order INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_programs_sync (institution_id, updated_at),
     UNIQUE KEY unique_program_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
@@ -130,6 +132,8 @@ CREATE TABLE batches (
     room VARCHAR(30) NULL,
     max_capacity INT DEFAULT 40,
     status ENUM('upcoming','running','completed','archived') DEFAULT 'running',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_batches_sync (institution_id, updated_at),
     UNIQUE KEY unique_batch_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (program_id) REFERENCES programs(id)
@@ -162,6 +166,8 @@ CREATE TABLE students (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,                  -- R7: soft delete (system-design-patterns.md 'Soft Delete Strategy'); the model uses SoftDeletes
     anonymized_at TIMESTAMP NULL,                -- R7: set by StudentErasureService (personal data removed, fee/exam history kept)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_students_sync (institution_id, updated_at),
     UNIQUE KEY unique_student_code (institution_id, student_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (program_id) REFERENCES programs(id)
@@ -198,6 +204,8 @@ CREATE TABLE subjects (
     full_marks INT DEFAULT 100,
     pass_marks INT DEFAULT 33,
     is_optional TINYINT(1) DEFAULT 0,            -- R6: optional / 4th subject (see docs/modules/college.md)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_subject_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (program_id) REFERENCES programs(id)
@@ -230,6 +238,8 @@ CREATE TABLE exams (
     end_date DATE,
     status ENUM('upcoming','ongoing','completed','published') DEFAULT 'upcoming',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_exams_sync (institution_id, updated_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -247,6 +257,8 @@ CREATE TABLE results (
     is_absent TINYINT(1) DEFAULT 0,
     is_pass TINYINT(1) NULL,                     -- R6.3: total pass AND every component pass rule (server-computed)
     teacher_remarks VARCHAR(255) NULL,           -- R6.5: per-subject remark shown on the report card (progress-report.md)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_results_sync (institution_id, updated_at),
     UNIQUE KEY unique_result (exam_id, student_id, subject_id),
     FOREIGN KEY (exam_id) REFERENCES exams(id),
     FOREIGN KEY (student_id) REFERENCES students(id)
@@ -263,6 +275,8 @@ CREATE TABLE attendances (
     note VARCHAR(255),
     taken_by BIGINT UNSIGNED,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_attendances_sync (institution_id, updated_at),
     UNIQUE KEY unique_attendance (institution_id, student_id, batch_id, date),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
@@ -291,6 +305,8 @@ CREATE TABLE fee_categories (
     frequency ENUM('monthly','yearly','once') DEFAULT 'monthly',
     applicable_to ENUM('all','program_specific') DEFAULT 'all',
     completes_admission TINYINT(1) NOT NULL DEFAULT 0,   -- D275: paying (or a 100% waiver of) this once/yearly fee completes an admission
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_fee_categories_sync (institution_id, updated_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -352,6 +368,8 @@ CREATE TABLE notices (
     is_public TINYINT(1) DEFAULT 0,              -- R6.2: show on the public website (docs/modules/public-website.md)
     created_by BIGINT UNSIGNED,
     deleted_at TIMESTAMP NULL,                  -- R7: soft delete (system-design-patterns.md 'Soft Delete Strategy'); the model uses SoftDeletes
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_notices_sync (institution_id, updated_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -496,6 +514,8 @@ CREATE TABLE fee_structures (
     fee_category_id BIGINT UNSIGNED NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     academic_year_id BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- 0 = not tied to a year (coaching)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_fee_structures_sync (institution_id, updated_at),
     UNIQUE KEY unique_fee_structure (program_id, batch_id, fee_category_id, academic_year_id),
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (fee_category_id) REFERENCES fee_categories(id)
@@ -1693,6 +1713,8 @@ CREATE TABLE exam_subjects (
     room VARCHAR(50) NULL,
     components JSON NULL,                        -- optional split, e.g. [{"key":"written","label":"সৃজনশীল","full":70,"pass":23},{"key":"mcq","label":"MCQ","full":30,"pass":10}]
     sort_order INT DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_exam_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_exam_subject (exam_id, subject_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (exam_id) REFERENCES exams(id),
@@ -2243,6 +2265,8 @@ CREATE TABLE cash_book_closings (
     reopened_by BIGINT UNSIGNED NULL,
     reopened_at TIMESTAMP NULL,
     reopen_reason VARCHAR(255) NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_cash_book_closings_sync (institution_id, updated_at),
     UNIQUE KEY unique_cash_day_revision (institution_id, date, revision),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );

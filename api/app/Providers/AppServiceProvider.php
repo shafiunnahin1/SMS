@@ -100,6 +100,7 @@ class AppServiceProvider extends ServiceProvider
         // IP + identifier: slows guessing before the account lockout kicks in
         // D249 ADV.1: 60 batches a minute per device key (attendance-devices.md section 5)
         RateLimiter::for('device', fn (Request $r) => Limit::perMinute(60)->by('device|' . (string) $r->header('X-Device-Key', $r->ip())));
+        RateLimiter::for('mobile-public', fn (Request $r) => Limit::perMinute(30)->by('mobile-public|' . $r->ip()));   // D273 RM.2: GET /api/mobile/v1/bootstrap/public
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip() . '|' . mb_strtolower((string) $request->input('login'))));
         // D68 (4): the code check counts per IP and per login attempt (its challenge), not per IP alone - a school's shared IP no longer
         // blocks everyone; each code is also voided after OtpService::MAX_WRONG wrong tries
