@@ -437,6 +437,21 @@ The new expenses create migration includes the existing schema ALTER fields and 
 
 Create users and otp_tokens, the composite users(id,institution_id) identity key, then institution_registrations and account_activation_requests in new append-only migrations. Registration review/activation state and OTP purpose/owner/generation qualification are service rules, not proven by FK existence. Existing migrations and app/demo DB remain untouched in the canonical-contract phase. Department purge is child-first; purge activation requests before otp_tokens/users and registrations before users/institutions.
 
+## D268 / D269 — RM mobile app (spec only; built only by an owner-approved RM plan task)
+
+```bash
+php artisan make:migration create_mobile_devices_table
+php artisan make:migration create_mobile_sync_operations_table
+php artisan make:migration create_sync_conflicts_table
+php artisan make:migration create_presence_networks_table
+php artisan make:migration create_presence_events_table
+php artisan make:migration create_presence_gaps_table
+php artisan make:migration create_transport_trips_table
+php artisan make:migration create_transport_boardings_table
+php artisan make:migration add_driver_user_id_to_vehicles_table      # + users.role driver (ENUM change in a new migration, G6)
+```
+`vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
+
 ## Design-only tables (D98/D99)
 
 None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).
