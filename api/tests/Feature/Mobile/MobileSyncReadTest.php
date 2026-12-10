@@ -5,6 +5,7 @@ namespace Tests\Feature\Mobile;
 use App\Models\{Attendance, Batch, Enrollment, Institution, ParentStudent, Program, Student, Teacher};
 use App\Services\EnrollmentService;
 use App\Support\Tenancy;
+use Illuminate\Support\Facades\DB;
 
 // D273 / D276 RM.2 (mobile-app.md section 4): the first load and the change feed give each role exactly its own rows - the teacher
 // its batches, the parent its children, the student itself, the admin its institution - and never another institution's.
@@ -40,11 +41,13 @@ class MobileSyncReadTest extends MobileTestCase
         return $w;
     }
 
-    /** MySQL stamps updated_at with its own clock, which travel() cannot move: age the rows instead, as if written an hour ago */
+    /** MySQL stamps updated_at with its own clock (and zone), which travel() cannot move: age the rows by that clock, an hour back */
     private function ageRows(Institution $i): void
     {
         Tenancy::as($i, function () {
-            foreach ([Program::class, Batch::class, Student::class, Enrollment::class, Attendance::class] as $m) $m::query()->update(['updated_at' => now()->subHour()]);
+            foreach ([Program::class, Batch::class, Student::class, Enrollment::class, Attendance::class] as $m) {
+                $m::query()->update(['updated_at' => DB::raw('CURRENT_TIMESTAMP - INTERVAL 1 HOUR')]);
+            }
         });
     }
 
