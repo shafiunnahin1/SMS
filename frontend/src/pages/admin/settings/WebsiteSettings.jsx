@@ -13,6 +13,7 @@ import { Input, Textarea } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
+import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
 
 const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'facebook_url']
 
@@ -70,6 +71,7 @@ export default function WebsiteSettings() {
         <p className="text-sm text-content-muted">{t('website.enabled_hint')}</p>
         {q.data.site_url && <p className="text-sm"><Ltr>{q.data.site_url}</Ltr></p>}
       </Card>
+      <InstitutionLogoCard />
       <Card className="grid gap-3">
         <Input label={t('website.headline')} hint={count(v.headline, 150)} maxLength={150} error={errors.headline?.message} {...register('headline')} />
         <Input label={t('website.tagline')} hint={count(v.tagline, 200)} maxLength={200} error={errors.tagline?.message} {...register('tagline')} />
