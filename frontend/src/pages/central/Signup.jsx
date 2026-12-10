@@ -17,6 +17,21 @@ import { hostUrl } from '../../features/landing/hostUrl'
 
 // D251 LND.2 /signup (central host): the principal registers the institution, gets a code on their mobile and enters it;
 // the institution is then active at once on <slug>.<base domain> (D251 (2)), or waits for review where the server still asks for it
+const SIGNUP_FIELDS = ['name', 'institution_type', 'slug', 'principal.name', 'principal.contact.value', 'principal.password', 'principal.password_confirmation']
+const ALIASES = { password: 'principal.password', password_confirmation: 'principal.password_confirmation', value: 'principal.contact.value',
+  channel: 'principal.contact.value', 'principal.contact': 'principal.contact.value', 'principal.contact.channel': 'principal.contact.value' }
+
+// the same rules the server applies to a first admin's password (PolicyPassword: 10+, letters and digits, not the name / phone),
+// checked here first so the applicant sees them in Bengali under the field
+const PHONE = /^(\+?88)?01[3-9]\d{8}$/
+function passwordProblem(v, name, phone, t) {
+  if (v.length < 10) return t('lnd.f.pw_min')
+  if (!/\p{L}/u.test(v) || !/\d/.test(v)) return t('lnd.f.pw_mix')
+  const lower = v.toLowerCase(), digits = (phone ?? '').replace(/\D/g, '').replace(/^88/, '')
+  if ((digits.length >= 4 && lower.includes(digits)) || ((name ?? '').trim().length >= 4 && lower.includes(name.trim().toLowerCase()))) return t('lnd.f.pw_personal')
+  return null
+}
+
 export default function Signup() {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -25,10 +40,17 @@ export default function Signup() {
   const [done, setDone] = useState(null)         // { status, slug }
   const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm({ defaultValues: { institution_type: 'school' } })
   const code = useForm()
-  const fieldErrors = (e, set) => {
+  // owner (2026-12-10): the server checks the password policy and the mobile number again under short keys (`password`, `value`);
+  // those are shown under the matching field, and an error no field shows becomes a message, so a refusal is never silent
+  const fieldErrors = (e, set, fields = SIGNUP_FIELDS) => {
     const errs = e.response?.data?.errors
-    if (errs) Object.entries(errs).forEach(([k, m]) => set(k, { message: m[0] }))
-    else useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error')
+    if (!errs) { useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error'); return }
+    const unshown = []
+    Object.entries(errs).forEach(([k, m]) => {
+      const field = fields === SIGNUP_FIELDS ? (ALIASES[k] ?? k) : k
+      if (fields.includes(field)) set(field, { message: m[0] }); else unshown.push(m[0])
+    })
+    if (unshown.length) useUiStore.getState().addToast(unshown[0], 'error')
   }
   const err = (path) => path.split('.').reduce((o, k) => o?.[k], errors)?.message
 
@@ -51,13 +73,13 @@ export default function Signup() {
     try {
       const { data } = await api.post(`/public/institutions/${pending.institution_id}/verify`, { public_id: pending.public_id, code: v.code })
       setDone({ status: data.data.status, slug: pending.slug })
-    } catch (e) { fieldErrors(e, code.setError) }
+    } catch (e) { fieldErrors(e, code.setError, ['code']) }
   }
   const resend = async () => {
     try {
       await api.post(`/public/institutions/${pending.institution_id}/verification`, { public_id: pending.public_id, contact: { channel: 'phone', value: pending.phone } })
       useUiStore.getState().addToast(t('learner.code_resent'))
-    } catch (e) { fieldErrors(e, code.setError) }
+    } catch (e) { fieldErrors(e, code.setError, ['code']) }
   }
 
   if (!platform.data.signup_open) {
@@ -100,8 +122,9 @@ export default function Signup() {
             {...slugField} onChange={(e) => { e.target.value = e.target.value.toLowerCase().replace(/\s+/g, '-'); return slugField.onChange(e) }} />
           <Input label={t('lnd.f.principal')} autoComplete="name" error={err('principal.name')} {...register('principal.name', { required: t('auth.required') })} />
           <Input label={t('learner.phone')} ltr inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" error={err('principal.contact.value')}
-            {...register('principal.contact.value', { required: t('auth.required') })} />
-          <PasswordInput label={t('learner.password')} autoComplete="new-password" error={err('principal.password')} {...register('principal.password', { required: t('auth.required') })} />
+            {...register('principal.contact.value', { required: t('auth.required'), validate: v => PHONE.test(v.replace(/[\s-]/g, '')) || t('lnd.f.phone_rule') })} />
+          <PasswordInput label={t('learner.password')} autoComplete="new-password" hint={t('lnd.f.pw_hint')} error={err('principal.password')}
+            {...register('principal.password', { required: t('auth.required'), validate: v => passwordProblem(v, watch('principal.name'), watch('principal.contact.value'), t) || true })} />
           <PasswordInput label={t('learner.password_again')} autoComplete="new-password" error={err('principal.password_confirmation')}
             {...register('principal.password_confirmation', { required: t('auth.required'), validate: v => v === watch('principal.password') || t('learner.password_mismatch') })} />
           <p className="text-xs text-content-muted">{t('lnd.core_hint')}</p>
