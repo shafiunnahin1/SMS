@@ -24,6 +24,7 @@
 | student | /student/dashboard |
 | parent | /parent/dashboard |
 | accountant | /accountant/dashboard |
+| driver | — (শুধু মোবাইল অ্যাপ; ওয়েব লগইন `403 role_not_available_on_web`; D268 (8), D269 (3)) |
 
 ## Token Strategy & Session Lifetime (Revision 7)
 Bearer token (Sanctum) `localStorage`-এ। XSS হলে token চুরি যায় — তাই ক্ষতি সীমিত রাখতে **মেয়াদ, idle-timeout, সংখ্যা-সীমা ও জোর-করে-বাতিল** আবশ্যক (আগে মেয়াদ ছিল না: হারানো ফোন বা সাবেক কর্মীর token অনির্দিষ্টকাল বৈধ থাকত)। XSS ঠেকানো আলাদা স্তর: `lint:theme`-এর `dangerouslySetInnerHTML` নিষেধ, ও Caddy-র CSP (`infra/Caddyfile`)।
@@ -36,7 +37,7 @@ Bearer token (Sanctum) `localStorage`-এ। XSS হলে token চুরি �
 | teacher | ২৪ ঘণ্টা | ২ ঘণ্টা | ছাত্র-তথ্য, নম্বর |
 | student | ৭ দিন | ২৪ ঘণ্টা | সীমিত নিজস্ব তথ্য |
 | parent | ৩০ দিন | ৭ দিন | মোবাইলে মাঝে মাঝে ব্যবহার; ছোট মেয়াদে বারবার OTP/পাসওয়ার্ড বিরক্তিকর |
-এগুলো সংরক্ষণশীল শুরুর মান (বাজার/ব্যবহারকারী-প্রতিক্রিয়ায় বদলাবে)। প্রতি ব্যবহারকারীর সর্বোচ্চ **৫টি** সক্রিয় token (`TOKEN_MAX_PER_USER`); ৬ষ্ঠ লগইনে সবচেয়ে পুরনোটি বাতিল।
+এগুলো সংরক্ষণশীল শুরুর মান (বাজার/ব্যবহারকারী-প্রতিক্রিয়ায় বদলাবে)। **মোবাইল অ্যাপের token** (RM, D268) প্রতি-ফোন, `mobile_devices`-এ বাঁধা; তার মেয়াদ (`driver`-সহ সব ভূমিকার) RM প্ল্যানে প্রস্তাব, মালিক অনুমোদন দেবেন — এই সারণি তখন বদলাবে (D269 (3))। প্রতি ব্যবহারকারীর সর্বোচ্চ **৫টি** সক্রিয় token (`TOKEN_MAX_PER_USER`); ৬ষ্ঠ লগইনে সবচেয়ে পুরনোটি বাতিল।
 
 ```php
 // config/auth_policy.php
@@ -574,3 +575,12 @@ Future `staff.leave_substitution.refresh_source` is independent of the six exist
 ## D199 leave-linked substitution: who may read and act (first implementation)
 
 The reads in `docs/API.md` D199 add no capability key. First implementation exposure: (1) the tenant principal (`admin`) is the only reviewer for offer, clear_offer, refresh_source, the slots-needing-cover list and the approved-leave picker; (2) the applicant reaches only their own leave's slot list, picker and nomination actions, through their own real active Teacher identity; (3) the target reaches only `GET /teacher/substitution-offers` and accept/decline for their own current offer. The D96 `staff.leave_substitution.*` duty keys stay defined but closed: an `institution_staff` request is 403 until the owner approves a rule binding a leave to a selected department (D96's "deny rather than infer scope"). No self-review, no accept on behalf, no student/parent/accountant access. A confirmed slot gives its target - and only while it stays confirmed - the period-attendance write for that routine on that date (`POST /period-attendance`); the routine's own Teacher and the admin keep theirs; nothing else (marks, routine edits, other dates) follows from a cover.
+
+## D268/D269 — `driver` role (RM, spec only; not built)
+- **What it is:** an institution role (`users.role = driver`) for a bus driver (or a helper the admin pairs the same way). Mobile app only; no web panel, no menu (web login `403 role_not_available_on_web`).
+- **Binding:** a driver acts only on the bus(es) paired to them (`vehicles.driver_user_id`) and those buses' routes (`transport_routes.vehicle_id`). Anything else is `403`; another institution's bus is `404` (D25).
+- **May:** read own buses, routes, stops and the passenger list of the own route (student name and stop only — `GET /api/mobile/v1/transport/my-vehicles`); start/end a trip on an own bus; send location only while that trip is active and only from the phone that started it; mark board/leave on the own route's passenger list (`method = driver_list`). See `docs/modules/advanced-features.md` section 3.
+- **May not:** see any other student data (results, fees, contacts, address, health), guardian phones, other buses or trip history, attendance, money, settings; approve anything; send location outside an active trip.
+- **Consent:** before the first trip the driver acknowledges that the phone's location goes to the institution during trips (`audit_logs`, `docs/legal/privacy-and-consent.md` section 3.1); without it no trip starts.
+- **Token lifetime:** left to the RM plan (D269 (3)); until then no `driver` login exists.
+- **Who manages:** the institution admin creates the driver user and pairs it to a bus; revoking the user or unpairing ends access at the next request.

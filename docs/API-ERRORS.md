@@ -134,3 +134,18 @@ class BusinessException extends \Exception {
 throw new BusinessException('বইটি বর্তমানে পাওয়া যাচ্ছে না', 'book_unavailable');
 throw new BusinessException('ছাত্রের সংখ্যা সীমা পৌঁছে গেছে', 'student_limit_reached', 403);
 ```
+
+## RM mobile (`/api/mobile/v1`; D268, D269 — spec only)
+একই error-আকার (`success`, `error`, `message`, `errors`, `meta`); `message` অনুরোধের ভাষায় (`errors.{code}`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | বাতিল-করা ফোনের token (`mobile_devices.revoked_at`); অ্যাপ স্থানীয় ডেটা মোছে | `device_revoked` |
+| 403 | শুধু-ওয়েব ভূমিকা অ্যাপে লগইন (Super Admin, `content_writer`, `content_moderator`) | `role_not_available_on_mobile` |
+| 403 | শুধু-অ্যাপ ভূমিকা (`driver`) ওয়েবে লগইন | `role_not_available_on_web` |
+| 409 | একই `client_uuid`, ভিন্ন payload | `client_uuid_reused` |
+| 409 | আগেই নিষ্পত্তি হওয়া দ্বন্দ্বে আবার সিদ্ধান্ত | `conflict_already_resolved` |
+| 410 | `sync/changes`-এর cursor খুব পুরনো; আবার snapshot | `cursor_expired` |
+| 426 | অ্যাপ ন্যূনতম সংস্করণের নিচে, বা `payload_version` গ্রহণ-সময়সীমার বাইরে | `app_update_required` |
+
+`POST /sync/operations` নিজে সফল হলে (`200`) প্রতিটি অপারেশনের আলাদা ফল আসে (`accepted` / `duplicate` / `rejected` / `needs_review`) আর `result_code`; তালিকা `docs/API.md` "RM mobile API"। এগুলো HTTP error নয় — একটি খারাপ অপারেশন বাকিগুলোকে আটকায় না।
