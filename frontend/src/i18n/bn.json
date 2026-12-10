@@ -247,7 +247,7 @@
    "add": "নতুন ভর্তি",
    "name": "নাম",
    "student_id": "আইডি",
-   "guardian_phone": "অভিভাবকের ফোন",
+   "guardian_phone": "অভিভাবকের ফোন", "guardian_phone_optional": "ঐচ্ছিক — না থাকলে পরে শিক্ষার্থীর প্রোফাইলে যোগ করা যাবে। নম্বর না থাকা পর্যন্ত অভিভাবকের অ্যাকাউন্ট ও SMS থাকবে না।",
    "roll": "রোল",
    "father_name": "পিতার নাম",
    "mother_name": "মাতার নাম",
@@ -598,7 +598,7 @@
    },
    "fields": {
     "name": "নাম *",
-    "guardian_phone": "অভিভাবকের ফোন *",
+    "guardian_phone": "অভিভাবকের ফোন",
     "batch": "{{unit}} *",
     "student_id": "ছাত্র আইডি",
     "roll_no": "রোল",

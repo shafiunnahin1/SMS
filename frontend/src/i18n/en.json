@@ -247,7 +247,7 @@
    "add": "New admission",
    "name": "Name",
    "student_id": "ID",
-   "guardian_phone": "Guardian phone",
+   "guardian_phone": "Guardian phone", "guardian_phone_optional": "Optional — you can add it later on the student's profile. Until then there is no parent account and no SMS.",
    "roll": "Roll",
    "father_name": "Father's name",
    "mother_name": "Mother's name",
@@ -598,7 +598,7 @@
    },
    "fields": {
     "name": "Name *",
-    "guardian_phone": "Guardian phone *",
+    "guardian_phone": "Guardian phone",
     "batch": "{{unit}} *",
     "student_id": "Student ID",
     "roll_no": "Roll",

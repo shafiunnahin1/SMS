@@ -21,7 +21,7 @@ import Ltr from '../../../components/bidi/Ltr'
 
 // D193 MIG.1: every kind of data-migration.md section 1 - its fields and the required ones (the server checks the same)
 export const KINDS = {
-  students: { fields: ['name', 'guardian_phone', 'batch', 'student_id', 'roll_no', 'gender', 'date_of_birth', 'father_name', 'mother_name', 'address', 'admission_date', 'studying_at'], required: ['name', 'guardian_phone', 'batch'] },
+  students: { fields: ['name', 'guardian_phone', 'batch', 'student_id', 'roll_no', 'gender', 'date_of_birth', 'father_name', 'mother_name', 'address', 'admission_date', 'studying_at'], required: ['name', 'batch'] },
   teachers: { fields: ['name', 'phone', 'employee_id', 'email', 'designation', 'department', 'joining_date'], required: ['name', 'phone'] },
   fee_structure: { fields: ['program', 'batch', 'fee_category', 'amount'], required: ['program', 'fee_category', 'amount'] },
   fee_history: { fields: ['student_id', 'fee_category', 'amount', 'paid_at', 'receipt_no', 'month', 'payment_method'], required: ['student_id', 'fee_category', 'amount', 'paid_at', 'receipt_no'] },

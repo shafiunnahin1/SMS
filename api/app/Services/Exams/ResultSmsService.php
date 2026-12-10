@@ -30,6 +30,7 @@ class ResultSmsService
         $held = [];
         foreach ($merit['rows'] as $row) {
             if ($row['total'] === null || isset($have[$row['student_id']]) || !($s = $students->get($row['student_id']))) continue;
+            if (!$s->guardian_phone) continue;   // D274 (3): no guardian number, no result SMS
             if ($blocks->isBlocked($s, 'result')) { $held[] = ['student_id' => $s->id, 'name' => $s->user?->name]; continue; }   // D197 AAD.1: no result SMS while held back
             ExamResultSms::create(['exam_id' => $exam->id, 'student_id' => $s->id, 'kind' => 'result', 'phone' => $s->guardian_phone,
                 'message' => $this->resultText($exam, $s, $row, $merit['full_marks']), 'created_by' => $actor->id]);
@@ -43,7 +44,7 @@ class ResultSmsService
     public function correction(Exam $exam, Result $result, array $before, User $actor): void
     {
         $s = Student::with('user:id,name')->find($result->student_id);
-        if (!$s || app(\App\Services\Sms\SmsEventPolicy::class)->mode('result_published') === 'off') return;   // D208
+        if (!$s || !$s->guardian_phone || app(\App\Services\Sms\SmsEventPolicy::class)->mode('result_published') === 'off') return;   // D208; D274 (3)
         $row = collect($this->exams->meritList($exam)['rows'])->firstWhere('student_id', $s->id);
         $subject = $result->subject?->name ?? '';
         $fmt = fn ($m, $g) => $m === null ? '—' : rtrim(rtrim(number_format((float) $m, 2, '.', ''), '0'), '.') . ($g ? " ({$g})" : '');

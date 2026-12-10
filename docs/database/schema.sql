@@ -154,7 +154,7 @@ CREATE TABLE students (
     religion VARCHAR(30),
     father_name VARCHAR(100),
     mother_name VARCHAR(100),
-    guardian_phone VARCHAR(20) NOT NULL,
+    guardian_phone VARCHAR(20) NULL,             -- D274: optional when the institution admits; added later on the profile
     address TEXT,
     photo VARCHAR(255),
     admission_date DATE,

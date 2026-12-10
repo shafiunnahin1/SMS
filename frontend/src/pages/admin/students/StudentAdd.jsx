@@ -52,7 +52,7 @@ export default function StudentAdd({ staff = false }) {
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2" noValidate>
           <Input label={t('students.name')} error={errors.name?.message} {...register('name', { required: t('students.name') })} />
           <AltNameInput register={register} error={errors.name_alt?.message} />
-          <Input label={t('students.guardian_phone')} ltr inputMode="tel" placeholder="01XXXXXXXXX" error={errors.guardian_phone?.message} {...register('guardian_phone', { required: t('students.guardian_phone') })} />
+          <Input label={t('students.guardian_phone')} ltr inputMode="tel" placeholder="01XXXXXXXXX" error={errors.guardian_phone?.message} hint={t('students.guardian_phone_optional')} {...register('guardian_phone')} />
           <Input label={t('students.father_name')} error={errors.father_name?.message} {...register('father_name')} />
           <Input label={t('students.mother_name')} error={errors.mother_name?.message} {...register('mother_name')} />
           {batches.isError ? <p className="text-sm text-content-muted sm:col-span-2" data-testid="staff-no-batch">{t('staff_context.batch_later', { unit: term('batch') })}</p>

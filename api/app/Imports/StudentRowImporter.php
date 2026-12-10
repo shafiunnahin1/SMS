@@ -15,7 +15,7 @@ final class StudentRowImporter extends RowImporter
 {
     public const FIELDS = ['name', 'guardian_phone', 'batch', 'student_id', 'roll_no', 'gender', 'date_of_birth', 'father_name', 'mother_name',
         'address', 'admission_date', 'studying_at'];
-    public const REQUIRED = ['name', 'guardian_phone', 'batch'];
+    public const REQUIRED = ['name', 'batch'];   // D274: the guardian number is optional
 
     private Collection $batches;
 
@@ -28,7 +28,7 @@ final class StudentRowImporter extends RowImporter
     public function check(array $data): array
     {
         $v = Validator::make($data, [
-            'name' => 'required|string|max:100', 'guardian_phone' => ['required', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'name' => 'required|string|max:100', 'guardian_phone' => ['nullable', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'batch' => 'required|string', 'student_id' => ['nullable', 'string', 'regex:/^[0-9]{10}$/'],   // D160: 10 digits only 'roll_no' => 'nullable|integer|min:1',
             'gender' => 'nullable|in:male,female,other', 'date_of_birth' => 'nullable|date|before:today', 'admission_date' => 'nullable|date',
             'father_name' => 'nullable|string|max:100', 'mother_name' => 'nullable|string|max:100', 'address' => 'nullable|string|max:500',
@@ -39,7 +39,7 @@ final class StudentRowImporter extends RowImporter
         if ($batchIds === null) return $this->result('error', __('errors.import_batch_unknown', ['value' => $data['batch']]), $data);
 
         if ($dup = $this->duplicate($this->key($data), $data)) return $dup;
-        if ($this->exists($data)) return $this->result('skipped', __('errors.import_exists'), $data);
+        if ($this->exists($data, $batchIds)) return $this->result('skipped', __('errors.import_exists'), $data);
         return $this->result('ok', null, $data + ['_batch_ids' => $batchIds]);
     }
 
@@ -94,12 +94,18 @@ final class StudentRowImporter extends RowImporter
 
     private function key(array $d): string
     {
-        return !empty($d['student_id']) ? 'id:' . mb_strtolower($d['student_id']) : 'np:' . mb_strtolower($d['name']) . '|' . User::normalisePhone($d['guardian_phone']);
+        if (!empty($d['student_id'])) return 'id:' . mb_strtolower($d['student_id']);
+        $phone = User::normalisePhone($d['guardian_phone'] ?? null);
+        // D274 (4): without a number the file's duplicate key is name + batch, never an empty phone
+        return $phone ? 'np:' . mb_strtolower($d['name']) . '|' . $phone : 'nb:' . mb_strtolower($d['name']) . '|' . mb_strtolower(trim($d['batch']));
     }
 
-    private function exists(array $d): bool
+    private function exists(array $d, array $batchIds): bool
     {
         if (!empty($d['student_id'])) return Student::withTrashed()->where('student_id', $d['student_id'])->exists();
+        // D274 (4): without a number, the same name already in one of the row's batches is the same student
+        if (!User::normalisePhone($d['guardian_phone'] ?? null)) return Student::whereHas('user', fn ($u) => $u->where('name', $d['name']))
+            ->whereHas('enrollments', fn ($e) => $e->whereIn('batch_id', $batchIds)->where('status', 'active'))->exists();
         return Student::where('guardian_phone', 'like', '%' . substr(User::normalisePhone($d['guardian_phone']), -10))
             ->whereHas('user', fn ($u) => $u->where('name', $d['name']))->exists();
     }

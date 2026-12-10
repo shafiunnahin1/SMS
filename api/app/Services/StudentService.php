@@ -26,7 +26,7 @@ class StudentService
                 'password' => $data['student_id'], 'role' => 'student', 'must_change_password' => true,
             ]);
             $student = Student::create(['user_id' => $user->id] + collect($data)->except(['name', 'name_alt', 'guardian_email'])->all());
-            if ($this->parentPortalOn()) $this->linkParent($student, $data);
+            if ($this->parentPortalOn() && User::normalisePhone($data['guardian_phone'] ?? null)) $this->linkParent($student, $data);   // D274 (3): no number, no parent yet
             if ($batch) $this->enrollments->enroll($student, $batch, $enrollment);
             return $student->fresh();
         });
@@ -43,7 +43,8 @@ class StudentService
             $student->fill(collect($data)->except(['name', 'name_alt', 'photo'])->all());
             if ($photo) $student->photo = StudentFiles::storePhoto($student, $photo);
             $student->save();
-            if (isset($data['guardian_phone']) && User::normalisePhone($data['guardian_phone']) !== User::normalisePhone($oldPhone) && $this->parentPortalOn()) {
+            // D274 (3): a number added later creates or links the parent exactly as a changed number does; removing it keeps the old link
+            if (User::normalisePhone($data['guardian_phone'] ?? null) && User::normalisePhone($data['guardian_phone']) !== User::normalisePhone($oldPhone) && $this->parentPortalOn()) {
                 ParentStudent::where('student_id', $student->id)->where('is_primary', true)->delete();
                 $this->linkParent($student, $data + ['father_name' => $student->father_name, 'mother_name' => $student->mother_name]);
             }

@@ -46,9 +46,10 @@ class SmsEventPolicy
      * Send (or hold) one event SMS. Returns 'off', 'queued' (auto) or the pending SmsLog (manual).
      * $transactional and $sentBy pass through to SendSmsJob / SmsService unchanged.
      */
-    public function dispatch(string $event, string $phone, string $message, ?int $sentBy = null, bool $transactional = false): string|SmsLog
+    public function dispatch(string $event, ?string $phone, string $message, ?int $sentBy = null, bool $transactional = false): string|SmsLog
     {
         $i = Tenancy::current() ?? throw new \App\Exceptions\TenantNotBoundException(SmsLog::class);
+        if ($phone === null || trim($phone) === '') return 'off';   // D274 (3): a student admitted without a guardian number gets no SMS - skipped, never charged
         return match ($this->mode($event, $i)) {
             'off' => 'off',
             'manual' => SmsLog::create(['to_phone' => $phone, 'message' => $message, 'status' => 'pending', 'event_key' => $event, 'sent_by' => $sentBy,
