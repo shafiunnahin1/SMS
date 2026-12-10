@@ -9,7 +9,7 @@
   "implementation_authorized": false,
   "runtime_switch_authorized": false,
   "placement": "পরিকল্পনা এখন (R3.A গৃহীত 2026-10-18); কাজের ক্রম মালিক ঠিক করবেন (R2.1/R1.1-এর সাপেক্ষে) — RM.0।",
-  "generation_note": "এই ফাইল RM-এর উৎস। generated `docs/AGENT-PLAN-RM.md` / `rm-plan.json` তৈরির generator এখনো নেই (infra/**, আলাদা সিদ্ধান্ত লাগবে); ততক্ষণ কোনো টাস্ক চালানো যায় না।",
+  "generation_note": "এই ফাইল RM-এর উৎস। `docs/AGENT-PLAN-RM.md` ও `docs/release/rm-plan.json` তৈরি হয় `infra/spec-verify/gen_rm_plan.py` দিয়ে (D271); হাতে সম্পাদনা নয়। কোনো টাস্ক চালানো যায় না যতক্ষণ RM.0-এর সিদ্ধান্ত না আসে।",
   "prerequisites": {
     "release": "R3.A গৃহীত",
     "modules": [

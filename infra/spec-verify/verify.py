@@ -550,6 +550,10 @@ _r21tests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_
 _prefix_tests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_route_prefixes.py')],capture_output=True,text=True)
 ok(_prefix_tests.returncode==0,'D88 nested static/chained route-prefix regression tests: '+(_prefix_tests.stderr.strip() or _prefix_tests.stdout.strip()))
 ok(_r21tests.returncode==0,f'D83 planning mutation/freshness tests: {_r21tests.stderr.strip()[-180:]}')
+_rm=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/gen_rm_plan.py'),R,'--check'],capture_output=True,text=True)   # D271
+ok(_rm.returncode==0,f'D271 RM planning is blocked and fresh: {_rm.stdout.strip()} {_rm.stderr.strip()[:120]}')
+_rmtests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_rm_plan.py')],capture_output=True,text=True)
+ok(_rmtests.returncode==0,f'D271 RM planning self-tests: {_rmtests.stderr.strip()[-180:]}')
 ok(_pc.returncode==0,f'docs/AGENT-PLAN-R3.md and r3-plan.json are generated from the current specs: {_pc.stdout.strip()[-80:]}')
 _d90=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/gen_department_contract.py'),R,'--check'],capture_output=True,text=True)
 ok(_d90.returncode==0,f'D90 approved department contract is fresh: {_d90.stdout.strip()} {_d90.stderr.strip()[:120]}')

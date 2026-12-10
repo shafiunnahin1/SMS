@@ -1,0 +1,475 @@
+{
+  "release": "RM",
+  "title": "Mobile app — মোবাইল অ্যাপ (Android, অফলাইন-প্রথম)",
+  "decision": "D268",
+  "generator_decision": "D271",
+  "planning_only": true,
+  "executable_tasks": [],
+  "tasks": [
+    {
+      "id": "RM.0",
+      "title": "শুরুর গেট: প্ল্যান-অনুমোদন ও মালিকের ইনপুট",
+      "after": [],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "কোড শুরুর আগে মালিকের সিদ্ধান্ত: এই প্ল্যান (পরিমার্জিত) অনুমোদন; কাজের ক্রম R2.1/R1.1-এর সাপেক্ষে; মোবাইল token-এর মেয়াদ; package-তালিকা (G7); অ্যাপের নাম, package ID, আইকন; Play Console, Firebase, Expo অ্যাকাউন্ট (মালিকের নামে); build-পথ (EAS cloud build, নাকি স্থানীয় JDK 17 + Android SDK হালনাগাদ); `grace_minutes` ছাড়া বাকি config-মান; লোকেশনের সংরক্ষণ-দিন; মানচিত্র-সেবা।",
+      "spec": [
+        "docs/modules/mobile-app.md §15",
+        "docs/modules/advanced-features.md §3.11",
+        "docs/modules/notifications.md P.7",
+        "docs/legal/privacy-and-consent.md §3.1"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [],
+      "done": "মালিকের একটি নতুন সিদ্ধান্ত-সারি (D-n) এই টাস্ক-তালিকা, ক্রম ও ইনপুটগুলো অনুমোদন করে এবং কোন টাস্ক executable তা নাম ধরে বলে; guard-এর task-map সেই সিদ্ধান্তে হালনাগাদ। কোনো key/secret repository-তে নয়।",
+      "verify": [
+        "python3 infra/spec-verify/verify.py ."
+      ],
+      "scope": "শুধু সিদ্ধান্ত ও ইনপুট; কোড নয়।"
+    },
+    {
+      "id": "RM.1",
+      "title": "সার্ভার: মোবাইল লগইন, ফোন-নিবন্ধন ও push-token",
+      "after": [
+        "RM.0"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`/api/mobile/v1` prefix, শুধু প্রতিষ্ঠানের host-এ (`{slug}` subdomain বা নিজস্ব ডোমেইন; tenant Host থেকে, ওয়েবের মতো — §২ক); প্রতি-ফোন Sanctum Bearer token (`mobile_devices`); শুধু-ওয়েব ভূমিকা আটকানো; লগআউট; নিজের/প্রতিষ্ঠানের ফোন দেখা ও বাতিল; push-token হালনাগাদ।",
+      "spec": [
+        "docs/modules/mobile-app.md §2ক, §3, §16",
+        "docs/architecture/tenancy.md",
+        "docs/API.md \"RM mobile API\"",
+        "docs/API-ERRORS.md \"RM mobile\"",
+        "docs/AUTHORIZATION.md (Token Strategy)"
+      ],
+      "modules": [],
+      "controllers": [
+        "Mobile\\AuthController",
+        "Mobile\\DeviceController"
+      ],
+      "tables": [
+        "mobile_devices"
+      ],
+      "tests": [
+        "MobileAuthTest",
+        "MobileDeviceTest"
+      ],
+      "done": "লগইন প্রতি ফোনে একটি `mobile_devices` সারি ও token দেয়; central host-এ মোবাইল API নেই, অচেনা host `404 institution_not_found`; এক প্রতিষ্ঠানের token অন্য প্রতিষ্ঠানের host-এ চলে না; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile`; বাতিল ফোনের পরের অনুরোধ `401 device_revoked`; token/push-token কোনো উত্তরে, লগে বা export-এ নেই (D38); অন্য প্রতিষ্ঠানের ফোন 404 (D25); token-মেয়াদ RM.0-এর মানে।",
+      "verify": [
+        "php artisan test --filter=Mobile",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "বিদ্যমান ওয়েব-auth অপরিবর্তিত; `users.fcm_token` ব্যবহার হয় না (G6)।"
+    },
+    {
+      "id": "RM.2",
+      "title": "সার্ভার: bootstrap, প্রথম লোড ও পরিবর্তন-ফিড",
+      "after": [
+        "RM.1"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`GET /bootstrap/public` (লগইনের আগে: শুধু নাম, লোগো, ভাষা, ন্যূনতম সংস্করণ, `canonical_host`) ও `GET /bootstrap` (মডিউল, শব্দ-কোষ, ভাষা, branding, ন্যূনতম সংস্করণ, সার্ভার-সময়); ভূমিকা-সীমিত `sync/snapshot` ও `sync/changes?cursor=` (tombstone-সহ)।",
+      "spec": [
+        "docs/modules/mobile-app.md §2, §2ক, §4, §8, §16"
+      ],
+      "modules": [],
+      "controllers": [
+        "Mobile\\BootstrapController",
+        "Mobile\\SyncReadController"
+      ],
+      "tables": [],
+      "tests": [
+        "MobileBootstrapTest",
+        "MobileSyncReadTest"
+      ],
+      "done": "শিক্ষক শুধু নিজের batch, অভিভাবক শুধু নিজের সন্তান, ছাত্র শুধু নিজের, admin/accountant নিজের প্রতিষ্ঠান পায়; অন্য প্রতিষ্ঠানের সারি কখনো নয়; পুরনো cursor `410 cursor_expired`; পুরনো অ্যাপ `426 app_update_required`।",
+      "verify": [
+        "php artisan test --filter=Mobile",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "খোলা প্রশ্ন (শুরুর আগে spec-এ নিষ্পত্তি): পরিবর্তন ও মোছা কীভাবে ধরা হবে (updated_at/tombstone) — এর জন্য নতুন টেবিল/কলাম এখনো অনুমোদিত নয়; লাগলে আগে spec-বদল ও সিদ্ধান্ত।"
+    },
+    {
+      "id": "RM.3",
+      "title": "সার্ভার: অফলাইন কাজের সারি, হাজিরা/নম্বর ও দ্বন্দ্ব",
+      "after": [
+        "RM.2"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`POST /sync/operations` খাম (`client_uuid`, `payload_version`, ফল `accepted/duplicate/rejected/needs_review`); `attendance.mark`, `marks.enter`; দ্বন্দ্ব-তালিকা ও নিষ্পত্তি।",
+      "spec": [
+        "docs/modules/mobile-app.md §5, §6, §16"
+      ],
+      "modules": [],
+      "controllers": [
+        "Mobile\\SyncOperationController",
+        "Mobile\\SyncConflictController"
+      ],
+      "tables": [
+        "mobile_sync_operations",
+        "sync_conflicts"
+      ],
+      "tests": [
+        "MobileSyncOperationTest",
+        "MobileSyncConflictTest"
+      ],
+      "done": "একই `client_uuid` দুবার → একটিই ফল; ভিন্ন payload `409 client_uuid_reused`; সার্ভারে ভিন্ন মান থাকলে সার্ভারের মান অক্ষত, `sync_conflicts`-এ সারি; নিষ্পত্তি audit-এ, দ্বিতীয়বার `409 conflict_already_resolved`; শুধু লেখক নিজের সারি পাঠাতে পারে; লগে payload নেই।",
+      "verify": [
+        "php artisan test --filter=MobileSync",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "বিদ্যমান হাজিরা ও নম্বর-সেবা দিয়েই লেখা; নতুন ব্যবসা-নিয়ম নয়।"
+    },
+    {
+      "id": "RM.4",
+      "title": "সার্ভার: অস্থায়ী রসিদ ও ভর্তির খসড়া",
+      "after": [
+        "RM.3"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`fee.provisional_receipt` (D32, D82: প্রতিষ্ঠান-লকে আসল রসিদ-নম্বর; বন্ধ দিন বা বদলানো বকেয়া → `needs_review`) ও `admission.draft` (সম্ভাব্য ডুপ্লিকেট → `needs_review`; ছবি/কাগজ private disk)।",
+      "spec": [
+        "docs/modules/mobile-app.md §5 (ক), (খ)",
+        "docs/modules/fees-advanced.md",
+        "docs/modules/finance-advanced.md"
+      ],
+      "modules": [],
+      "controllers": [
+        "Mobile\\SyncOperationController"
+      ],
+      "tables": [],
+      "tests": [
+        "MobileProvisionalReceiptTest",
+        "MobileAdmissionDraftTest"
+      ],
+      "done": "খোলা দিনে ঠিক একটি আসল রসিদ (Decimal, ROUND_HALF_UP); বন্ধ দিনে রসিদ নয়, পেছনের তারিখ নয়, দিন খোলে না; ক্লায়েন্টের অঙ্ক/tenant/ভূমিকা উপেক্ষিত; এক অস্থায়ী রসিদ থেকে দুটি আসল রসিদ কখনো নয়; ডুপ্লিকেট-সন্দেহে ছাত্র তৈরি হয় না।",
+      "verify": [
+        "php artisan test --filter=MobileProvisional",
+        "php artisan test --filter=MobileAdmission",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "বিদ্যমান ফি ও ভর্তি-সেবা; টাকার সারি শুধু-যোগ (D32)।"
+    },
+    {
+      "id": "RM.5",
+      "title": "সার্ভার: FCM HTTP v1 push",
+      "after": [
+        "RM.1"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`SendPushJob` (TenantAwareJob, afterCommit); service-account auth; অচল token মোছা; \"SMS-এর বদলে push\" প্রতিষ্ঠান-সেটিং; লক-স্ক্রিনে সংবেদনশীল তথ্য নয়।",
+      "spec": [
+        "docs/modules/notifications.md P.1–P.6"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "PushNotificationTest"
+      ],
+      "done": "পুরনো `fcm/send`/`server_key` কোডে নেই; দুই সক্রিয় ফোনে দুটি push, বাতিল ফোনে নয়; `UNREGISTERED` → token মোছা; OTP/পাসওয়ার্ড-রিসেট সবসময় SMS; rollback হলে push নয়; বার্তায় অঙ্ক/নম্বর/বেতন নেই; সব FCM অনুরোধ পরীক্ষায় fake।",
+      "verify": [
+        "php artisan test --filter=Push",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "Google-library লাগলে শুধু RM.0-এ অনুমোদিত package (G7); আসল key নয় (G17)।"
+    },
+    {
+      "id": "RM.6",
+      "title": "অ্যাপ: কাঠামো (Expo), এনক্রিপ্টেড ডাটাবেস, অ্যাপ-লক",
+      "after": [
+        "RM.0"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`mobile/` ফোল্ডারে Expo (React Native) প্রকল্প; secure store-এ token; এনক্রিপ্টেড SQLite ও তার সংস্করণযুক্ত migration; PIN/আঙুলের ছাপ; i18n (bn/en/ar, RTL); থিম-token ও `useTerms`।",
+      "spec": [
+        "docs/modules/mobile-app.md §2, §3, §8, §11"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile unit tests"
+      ],
+      "done": "শুধু RM.0-এ অনুমোদিত package, হুবহু সংস্করণে (G7); token কখনো সাধারণ storage-এ নয় (G8); ৫ বার ভুল PIN → স্থানীয় ডেটা মোছে; ঘোরানো লেখা `t()` থেকে; Android অনুমতি শুধু §11-এর তালিকা।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "কোনো স্ক্রিন-ফিচার নয়; শুধু কাঠামো।"
+    },
+    {
+      "id": "RM.7",
+      "title": "অ্যাপ: লগইন, bootstrap ও সিঙ্ক-ইঞ্জিন",
+      "after": [
+        "RM.2",
+        "RM.3",
+        "RM.6"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "প্রতিষ্ঠানের ঠিকানা লেখা বা QR স্ক্যান, `bootstrap/public` দিয়ে নিশ্চিত করা; এক ফোনে একাধিক প্রতিষ্ঠানের আলাদা প্রোফাইল; `canonical_host`-এ সরে যাওয়া; লগইন/লগআউট (না-পাঠানো কাজের সতর্কতা); প্রথম লোড ও পরিবর্তন; অপারেশন-সারি (পুনরায় চেষ্টা, বাড়তে-থাকা বিরতি, WorkManager); সিঙ্কের অবস্থা; দ্বন্দ্ব-তালিকা; OTA-আপডেট ও ন্যূনতম-সংস্করণ।",
+      "spec": [
+        "docs/modules/mobile-app.md §2ক, §3–§8"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile sync tests"
+      ],
+      "done": "দুই প্রতিষ্ঠানের ডেটা, token ও জমা কাজ কখনো মেশে না; শুধু HTTPS, অবৈধ সার্টিফিকেটে সংযোগ নয়; অফলাইনে লেখা কাজ নেট এলে একবারই যায়; অন্য ব্যবহারকারী আগের ব্যবহারকারীর জমা কাজ পাঠাতে পারে না; লগআউট/বাতিলে স্থানীয় ডেটা মোছে; সার্ভার না পেলে কাজ হারায় না।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "স্ক্রিনের ব্যবসা-কাজ পরের টাস্কে।"
+    },
+    {
+      "id": "RM.8",
+      "title": "অ্যাপ: শিক্ষক — হাজিরা ও নম্বর",
+      "after": [
+        "RM.7"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "নিজের batch-এর ছাত্র-হাজিরা ও নম্বর তোলা, অফলাইনে।",
+      "spec": [
+        "docs/modules/mobile-app.md §1, §5"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile teacher tests"
+      ],
+      "done": "অফলাইনে হাজিরা/নম্বর জমে ও পরে যায়; দ্বন্দ্ব হলে \"যাচাই-অপেক্ষায়\" দেখায়; ৩৬০px পর্দায় ভাঙে না; লেখা bn/en।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "বিদ্যমান API মাত্র।"
+    },
+    {
+      "id": "RM.9",
+      "title": "অ্যাপ: অভিভাবক ও ছাত্র",
+      "after": [
+        "RM.7",
+        "RM.5"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "অভিভাবক: সন্তানের হাজিরা, ফল, ফি/বকেয়া, push, \"আমার সম্মতি\"; ছাত্র: প্রশ্নব্যাংক ও কুইজ (কুইজ শুধু অনলাইনে)।",
+      "spec": [
+        "docs/modules/mobile-app.md §1",
+        "docs/legal/privacy-and-consent.md §3, §3.1"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile parent/student tests"
+      ],
+      "done": "শুধু নিজের সন্তান/নিজের তথ্য; কুইজ অফলাইনে শুরু হয় না; push খুললে আসল তথ্য সার্ভার থেকে আসে (push-এ ব্যক্তিগত তথ্য নয়)।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "বিদ্যমান API মাত্র।"
+    },
+    {
+      "id": "RM.10",
+      "title": "অ্যাপ: admin/হিসাবরক্ষক — অস্থায়ী রসিদ, খরচ, ভর্তির খসড়া",
+      "after": [
+        "RM.7",
+        "RM.4"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "অস্থায়ী রসিদ (`TMP-` নম্বর, ছাপা/শেয়ার), খরচ-এন্ট্রি, ভর্তির খসড়া (ছবি সম্মতিসহ); দ্বন্দ্ব নিষ্পত্তির পর্দা।",
+      "spec": [
+        "docs/modules/mobile-app.md §5, §6"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile admin tests"
+      ],
+      "done": "অস্থায়ী রসিদে \"অস্থায়ী\" লেখা; সার্ভারের আসল নম্বর এলে বদলায়; ক্যাশ-দিন বন্ধ, বেতন অনুমোদন ইত্যাদি অ্যাপে নেই (শুধু অনলাইন/ওয়েব)।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": "টাকার অঙ্ক Decimal-এ (G9)।"
+    },
+    {
+      "id": "RM.11",
+      "title": "সার্ভার: WiFi-উপস্থিতি",
+      "after": [
+        "RM.3"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "WiFi নিবন্ধন (BSSID); `presence.event`; দিনের হিসাব (প্রথম in, শেষ out, late); `grace_minutes`; \"নেটওয়ার্ক বন্ধ\" শনাক্ত; ফাঁক ও lenient/strict; প্রধান শিক্ষকের সিদ্ধান্ত ও সংশোধন; সংশোধনী বার্তা।",
+      "spec": [
+        "docs/modules/mobile-app.md §9, §16",
+        "docs/legal/privacy-and-consent.md §3.1, §4"
+      ],
+      "modules": [
+        "teacher_attendance"
+      ],
+      "controllers": [
+        "Mobile\\PresenceNetworkController",
+        "Mobile\\PresenceController",
+        "Mobile\\PresenceGapController"
+      ],
+      "tables": [
+        "presence_networks",
+        "presence_events",
+        "presence_gaps"
+      ],
+      "tests": [
+        "PresenceDayTest",
+        "PresenceGapTest"
+      ],
+      "done": "grace-এর কম বিচ্ছিন্নতা বের হওয়া নয়; out-এর সময় = বিচ্ছিন্ন হওয়ার মুহূর্ত; সবাই একসাথে বিচ্ছিন্ন = নেটওয়ার্ক বন্ধ; lenient/strict দুই নিয়মে দিনের ফল; ছুটির দিনে ঘটনা উপেক্ষিত; সিদ্ধান্ত নতুন সারি ও audit; `teacher_attendances`/`staff_attendances` কাঠামো অপরিবর্তিত; স্থানাঙ্ক রাখা হয় না।",
+      "verify": [
+        "php artisan test --filter=Presence",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "উপস্থিতি D33-এর মতো সংবেদনশীল।"
+    },
+    {
+      "id": "RM.12",
+      "title": "অ্যাপ: WiFi-উপস্থিতি ও চেক-ইন/আউট নোটিফিকেশন",
+      "after": [
+        "RM.11",
+        "RM.7"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "BSSID শোনা (সম্মতি ও Android অনুমতিসহ); in/out ঘটনা; ফোনের নিজস্ব নোটিফিকেশন (চেক-ইন, ১৫ মিনিট পরে চেক-আউট, পুনরায় চেক-ইন); কারণ লেখা; প্রধান শিক্ষকের ফাঁক-তালিকা।",
+      "spec": [
+        "docs/modules/mobile-app.md §9 (১১), §11"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile presence tests"
+      ],
+      "done": "নোটিফিকেশন অফলাইনেও; ১৫ মিনিটের কমে কিছু নয়; ছুটির দিনে নয়; সম্মতি না দিলে কিছুই শোনা হয় না, হাতে-হাজিরা চলে; ব্যাটারি-সাশ্রয়ী।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": ""
+    },
+    {
+      "id": "RM.13",
+      "title": "সার্ভার: ড্রাইভারের ফোনে বাস GPS",
+      "after": [
+        "RM.3",
+        "RM.5"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "`driver` ভূমিকা ও `vehicles.driver_user_id`; `transport.trip/location/boarding`; যাত্রার নিয়ম; যাত্রী-ফোনের ব্যাকআপ; `location` সম্মতি; চলমান-দেখা, পথ, QR; সংরক্ষণ-মোছার দৈনিক কাজ; ছাত্র-মোছায় ওঠা-নামা মোছা।",
+      "spec": [
+        "docs/modules/advanced-features.md §3",
+        "docs/legal/privacy-and-consent.md §3.1, §4, §5.1",
+        "docs/AUTHORIZATION.md (driver)"
+      ],
+      "modules": [
+        "transport"
+      ],
+      "controllers": [
+        "Mobile\\TransportController"
+      ],
+      "tables": [
+        "transport_trips",
+        "vehicle_locations",
+        "transport_boardings"
+      ],
+      "tests": [
+        "TransportTripTest",
+        "TransportLocationTest",
+        "TransportBoardingTest",
+        "TransportRetentionTest"
+      ],
+      "done": "advanced-features.md §3.10-এর প্রতিটি পরীক্ষা পাস; যাত্রার বাইরের বিন্দু `trip_not_active`; অভিভাবক শুধু নিজের সন্তানের বাস চলমান যাত্রায়; সম্মতি ছাড়া যাত্রী-ফোনের লোকেশন প্রত্যাখ্যাত; লগে স্থানাঙ্ক নেই; সংরক্ষণ-সীমার পরে মোছে।",
+      "verify": [
+        "php artisan test --filter=Transport",
+        "python3 infra/guard/agent_guard.py --staged"
+      ],
+      "scope": "বিদ্যমান পরিবহন-টেবিল (`vehicles`, `transport_routes`, `route_stops`, `student_transport`) ব্যবহার; নতুন পরিবহন-নিয়ম নয়।"
+    },
+    {
+      "id": "RM.14",
+      "title": "অ্যাপ: ড্রাইভার, যাত্রী ও অভিভাবকের বাস-পর্দা",
+      "after": [
+        "RM.13",
+        "RM.7"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "ড্রাইভার: যাত্রা শুরু/শেষ, foreground service, অফলাইন বাফার, যাত্রী-তালিকা; যাত্রী: QR/ট্যাপ, ব্যাকআপ; অভিভাবক: মানচিত্রে চলমান বাস ও পরের স্টপ।",
+      "spec": [
+        "docs/modules/advanced-features.md §3.2–§3.9",
+        "docs/modules/mobile-app.md §11"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [
+        "mobile transport tests"
+      ],
+      "done": "যাত্রার বাইরে লোকেশন নেওয়া হয় না; স্থায়ী বিজ্ঞপ্তি দেখায়; ভুলে-যাওয়া যাত্রা সর্বোচ্চ সময়ে থামে; \"নেমেছি\"-র পরে যাত্রী-ফোন থামে; মানচিত্র-সেবা RM.0-এর সিদ্ধান্তে, key repository-তে নয়।",
+      "verify": [
+        "npm --prefix mobile test",
+        "npm --prefix mobile run lint"
+      ],
+      "scope": ""
+    },
+    {
+      "id": "RM.15",
+      "title": "গ্রহণ: তিন demo প্রতিষ্ঠানে চালানো ও পরীক্ষামূলক Play Store build",
+      "after": [
+        "RM.8",
+        "RM.9",
+        "RM.10",
+        "RM.12",
+        "RM.14"
+      ],
+      "executable": false,
+      "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
+      "goal": "school, coaching, private_batch — তিন demo tenant-এ প্রতিটি ভূমিকা অ্যাপে চালানো; অফলাইন-অনলাইন পালা; Play Console internal testing (মালিকের অ্যাকাউন্টে)।",
+      "spec": [
+        "docs/modules/mobile-app.md §14",
+        "docs/TESTING.md"
+      ],
+      "modules": [],
+      "controllers": [],
+      "tables": [],
+      "tests": [],
+      "done": "mobile-app.md §14-এর সব গ্রহণ-পরীক্ষা; পুরো সার্ভার-suite ও `lint:theme` সবুজ; মালিক নিজে অ্যাপ চালিয়ে গ্রহণ করেন; ধাপ ২ (বেতন অনুমোদন, ইনভেন্টরি, SMS, ক্যাশবুক দেখা) এই প্ল্যানের বাইরে।",
+      "verify": [
+        "php artisan test",
+        "npm test",
+        "npm run lint:theme",
+        "npm --prefix mobile test",
+        "python3 infra/spec-verify/verify.py ."
+      ],
+      "scope": "release-বদল নয়; runtime `api/config/release.php` অনুযায়ী থাকে।"
+    }
+  ]
+}
