@@ -85,7 +85,7 @@ export default function Landing() {
   const d = q.data
   const current = d?.types.find(x => x.key === type) ?? d?.types[0]
   const label = (x) => x.label[locale] ?? x.label.en
-  // one price format: a core module is free (PlatformLanding::CORE_MODULES), a module with a price row shows its monthly price;
+  // one price format: a free module (subscriptions.free_modules, D272) is free, a module with a price row shows its monthly price;
   // "৳0" without a price row is not a confirmed price, so nothing is said about it (owner's brief, 2026-12-10)
   const price = (m) => m.free ? t('lnd.free') : Number(m.monthly_price) > 0 ? t('lnd.per_month', { price: fmtMoney(m.monthly_price, locale) }) : null
   const groups = current ? GROUPS.map(([k, Icon]) => {

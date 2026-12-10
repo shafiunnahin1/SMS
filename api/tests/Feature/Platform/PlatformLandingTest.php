@@ -3,12 +3,13 @@ namespace Tests\Feature\Platform;
 
 use App\Models\{Institution, ModulePrice, PlatformSetting, User};
 use App\Services\Auth\ActivationDelivery;
+use App\Services\Billing\ModuleEntitlementService;
 use App\Services\ModuleGate;
 use App\Services\Platform\PlatformLanding;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-// D251 LND.1: the SN-LMS landing data, the Super Admin video setting, immediate activation of a public signup with the core modules
+// D251 LND.1: the SN-LMS landing data, the Super Admin video setting, immediate activation of a public signup (D272: every module of its type on the 30-day trial)
 class PlatformLandingTest extends TestCase
 {
     use RefreshDatabase;
@@ -49,6 +50,10 @@ class PlatformLandingTest extends TestCase
         $this->assertFalse($school['fees']['free']);
         $this->assertTrue($school['students']['free']);
         $this->assertSame('0.00', $school['students']['monthly_price']);
+        // D272: free means billing's always-free list; attendance and the website are paid after the trial
+        foreach (['reports', 'support', 'sms'] as $m) if ($school->has($m)) $this->assertTrue($school[$m]['free'], $m);
+        foreach (['attendance', 'public_site'] as $m) if ($school->has($m)) $this->assertFalse($school[$m]['free'], $m);
+        foreach ($data['core_modules'] as $m) $this->assertContains($m, config('subscriptions.free_modules'));
         foreach ($school->keys() as $m) $this->assertContains($m, config('release.modules'));
         $this->assertNull($data['video']);
         $this->assertTrue($data['signup_open']);
@@ -77,7 +82,7 @@ class PlatformLandingTest extends TestCase
         $this->api('PUT', $this->central(), 'super/landing', null, ['video_url' => null])->assertUnauthorized();
     }
 
-    public function test_public_signup_is_active_once_the_code_is_verified_with_the_core_modules_only(): void
+    public function test_public_signup_is_active_once_the_code_is_verified_with_every_module_of_its_type_on_the_30_day_trial(): void
     {
         $state = $this->signup(); $i = Institution::findOrFail($state['institution_id']);
         $this->assertSame('inactive', $i->status);
@@ -87,12 +92,47 @@ class PlatformLandingTest extends TestCase
         $i->refresh(); $u = User::where('institution_id', $i->id)->sole();
         $this->assertSame('active', $i->status);
         $this->assertTrue($u->is_active);
-        $gate = app(ModuleGate::class);
+        // D272 (1): no D251 core-only override - every shipped module of the type is on, the paid ones on the D187 trial
+        $this->assertEmpty(array_filter((array) $i->enabled_modules, fn ($v) => $v !== null));
+        $gate = app(ModuleGate::class); $entitlements = app(ModuleEntitlementService::class);
         foreach (PlatformLanding::CORE_MODULES as $m) $this->assertTrue($gate->allows($i, $m), $m);
-        foreach (['fees', 'exams', 'sms'] as $m) $this->assertFalse($gate->allows($i, $m), $m);
+        foreach (['fees', 'exams'] as $m) {
+            $this->assertTrue($gate->allows($i, $m), $m);
+            $this->assertSame('trial', $entitlements->state($i, $m), $m);
+            $this->assertTrue($entitlements->writable($i, $m), $m);
+        }
+        $trial = (int) config('subscriptions.trial_days');
+        $this->assertSame(30, $trial);
+        foreach ($entitlements->all($i) as $m => $row) {
+            $this->assertSame('trial', $row->status, $m);
+            $this->assertTrue($row->trial_ends_at->between(now()->addDays($trial)->subMinute(), now()->addDays($trial)->addMinute()), $m);
+        }
+        // D272 (2): after the trial and the 7-day grace a module nobody paid for is read-only, never deleted
+        $this->travel($trial + 8)->days();
+        $this->assertSame('read_only', $entitlements->state($i->fresh(), 'fees'));
+        $this->travelBack();
         $this->api('POST', $this->hostOf($i), 'auth/login', null, ['login' => $u->phone, 'password' => 'Private-secret-42'])->assertOk();
         $this->api('GET', $this->hostOf($i), 'bootstrap')->assertOk()
             ->assertJsonPath('data.institution.web_address', 'self-school.'.config('tenancy.base_domain'));
+        // the Super Admin override (D6) still comes first
+        $i->forceFill(['enabled_modules' => ['fees' => false]])->save();
+        $this->assertFalse($gate->allows($i->fresh(), 'fees'));
+    }
+
+    public function test_an_institution_that_self_registered_before_d272_keeps_its_modules(): void
+    {
+        // D272 (3): an older signup was stored with the D251 core-only override; nothing back-dates a trial for it
+        $state = $this->signup('old-school'); $i = Institution::findOrFail($state['institution_id']);
+        $core = collect(config('release.modules', []))->mapWithKeys(fn ($m) => [$m => in_array($m, PlatformLanding::CORE_MODULES, true)])->all();
+        $i->forceFill(['enabled_modules' => $core])->save();
+        $code = $this->delivery->messages[array_key_last($this->delivery->messages)]['code'];
+        $this->api('POST', $this->central(), "public/institutions/{$i->id}/verify", null, ['public_id' => $state['public_id'], 'code' => $code])->assertOk();
+        $i->refresh();
+        $this->assertSame('active', $i->status);
+        $this->assertEquals($core, $i->enabled_modules);
+        $gate = app(ModuleGate::class);
+        foreach (PlatformLanding::CORE_MODULES as $m) $this->assertTrue($gate->allows($i, $m), $m);
+        foreach (['fees', 'exams', 'sms'] as $m) $this->assertFalse($gate->allows($i, $m), $m);
         // the Super Admin can still switch on a paid module
         $i->forceFill(['enabled_modules' => array_merge($i->enabled_modules, ['fees' => true])])->save();
         $this->assertTrue($gate->allows($i->fresh(), 'fees'));

@@ -30,12 +30,6 @@ class PlatformLanding
         return is_string($id) && preg_match('/^[A-Za-z0-9_-]{11}$/', $id) ? $id : null;
     }
 
-    /** The core modules on, every other shipped module off (Super Admin per-institution overrides, ModuleGate step 1) */
-    public static function coreModules(): array
-    {
-        return collect(config('release.modules', []))->mapWithKeys(fn ($m) => [$m => in_array($m, self::CORE_MODULES, true)])->all();
-    }
-
     /** D262 LOGO.1: platform setting holding the uploaded platform logo's path on the public disk (null = the default SN-LMS mark) */
     public const LOGO_KEY = 'platform_logo_path';
 
@@ -51,14 +45,17 @@ class PlatformLanding
         $prices = ModulePrice::current();
         $shipped = config('release.modules', []);
         $types = [];
+        // D272 (owner, 2026-12-10): "free" is billing's always-free list (D187 (1), config subscriptions.free_modules), not the
+        // D251 core set - after the 30-day trial only these stay on without payment
+        $free = config('subscriptions.free_modules', []);
         foreach (self::TYPES as $type) {
             $def = config("institution_types.$type");
             $modules = array_values(array_filter(array_unique(array_merge(self::CORE_MODULES, $def['modules'] ?? [])),
                 fn ($m) => in_array($m, $shipped, true)));
             $types[] = ['key' => $type, 'label' => $def['label'], 'modules' => array_map(fn ($m) => [
-                'key' => $m, 'free' => in_array($m, self::CORE_MODULES, true),
-                'monthly_price' => in_array($m, self::CORE_MODULES, true) ? '0.00' : (isset($prices[$m]) ? $prices[$m]->monthly_price : '0.00'),
-                'yearly_price' => in_array($m, self::CORE_MODULES, true) ? '0.00' : (isset($prices[$m]) ? $prices[$m]->yearly_price : '0.00'),
+                'key' => $m, 'free' => in_array($m, $free, true),
+                'monthly_price' => in_array($m, $free, true) ? '0.00' : (isset($prices[$m]) ? $prices[$m]->monthly_price : '0.00'),
+                'yearly_price' => in_array($m, $free, true) ? '0.00' : (isset($prices[$m]) ? $prices[$m]->yearly_price : '0.00'),
             ], $modules)];
         }
         $id = self::videoId(PlatformSetting::read(self::VIDEO_KEY));
@@ -66,7 +63,7 @@ class PlatformLanding
             'name' => 'SN-LMS',
             'base_domain' => config('tenancy.base_domain'),
             'types' => $types,
-            'core_modules' => self::CORE_MODULES,
+            'core_modules' => array_values(array_intersect($free, $shipped)),
             'video' => $id ? ['id' => $id, 'embed_url' => "https://www.youtube-nocookie.com/embed/$id"] : null,
             'signup_open' => (bool) config('auth_policy.activation.public_signup_enabled'),
             'logo_url' => self::logoUrl(),   // D262 LOGO.1
