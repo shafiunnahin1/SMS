@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb}
+\setmainfont{Times New Roman}[AutoFakeBold=2, AutoFakeSlant=0.2]
+\newfontfamily\banglafont{SolaimanLipi}[Script=Bengali, AutoFakeBold=2]
+\newcommand{\bn}[1]{{\banglafont #1}}
+\usepackage[margin=18mm,top=16mm,bottom=18mm]{geometry}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage{fancyhdr}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{cobalt}{HTML}{1F5FAD}
+\definecolor{soft}{HTML}{EEF3FB}
+\definecolor{mint}{HTML}{E6F5EF}
+\definecolor{minttext}{HTML}{1E6B4F}
+\definecolor{warm}{HTML}{FFF6E8}
+\definecolor{muted}{HTML}{5B6472}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.18}
+\setlist[itemize]{leftmargin=14pt,itemsep=2pt,topsep=3pt}
+\pagestyle{fancy}\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{muted}SN-LMS · snlms.com · \thepage}
+
+\newcommand{\sect}[1]{\vspace{8pt}{\color{cobalt}\Large\bfseries #1}\par\vspace{2pt}{\color{cobalt}\rule{\linewidth}{1.2pt}}\par\vspace{2pt}}
+\newtcolorbox{card}[1]{enhanced,colback=soft,colframe=soft,arc=2mm,boxrule=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  title={#1},coltitle=navy,fonttitle=\bfseries\large,colbacktitle=soft,attach title to upper={\par\vspace{3pt}},before skip=6pt,after skip=6pt}
+\newtcolorbox{note}{enhanced,colback=warm,colframe=warm,arc=2mm,boxrule=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt}
+\newtcolorbox{freebox}{enhanced,colback=mint,colframe=mint,arc=2mm,boxrule=0pt,left=8pt,right=8pt,top=6pt,bottom=6pt}
+
+\begin{document}
+
+% ---------- cover band ----------
+\begin{tcolorbox}[enhanced,colback=navy,colframe=navy,arc=3mm,boxrule=0pt,left=14pt,right=14pt,top=14pt,bottom=14pt]
+\color{white}
+{\small স্কুল, কলেজ, কোচিং সেন্টার ও প্রাইভেট ব্যাচের জন্য}\par\vspace{4pt}
+{\fontsize{24}{30}\selectfont\bfseries SN-LMS}\par\vspace{2pt}
+{\Large\bfseries প্রতিষ্ঠানের কাজ গুছিয়ে নিন—সময় দিন শিক্ষায়}\par\vspace{6pt}
+শিক্ষার্থী, ভর্তি, উপস্থিতি, ফি ও ফলাফলের কাজ এক প্ল্যাটফর্মে পরিচালনা করুন।\par\vspace{4pt}
+{\small প্রধান শিক্ষক মহোদয়ের জন্য পরিচিতি · snlms.com}
+\end{tcolorbox}
+
+\vspace{4pt}
+শ্রদ্ধেয় প্রধান শিক্ষক মহোদয়,\par
+প্রতিদিনের হাজিরা খাতা, বেতনের রসিদ, পরীক্ষার ফলাফল, নোটিশ আর অভিভাবকের ফোন—এসব কাজে আপনার ও শিক্ষকদের অনেক সময় যায়। \textbf{SN-LMS} এই কাজগুলো এক জায়গায় নিয়ে আসে: কম্পিউটার বা মোবাইল ব্রাউজার থেকেই চলে, আলাদা কোনো সফটওয়্যার বসাতে হয় না। আপনার স্কুল পায় নিজের ঠিকানা (যেমন \textbf{yourschool.snlms.com}), নিজের লোগো ও রং।
+
+\sect{এক নজরে যা বদলাবে}
+\begin{multicols}{2}
+\begin{itemize}
+\item \textbf{হাজিরা:} শিক্ষক মোবাইলে দুই মিনিটে হাজিরা নেন; মাস শেষে রিপোর্ট নিজে থেকেই তৈরি।
+\item \textbf{ফি:} বেতন আদায়, রসিদ ও মাসের আদায়-হিসাব এক ক্লিকে; বকেয়া কার কত, সাথে সাথে দেখা যায়।
+\item \textbf{ফলাফল:} শিক্ষক নম্বর দেন, আপনি প্রকাশ করেন, অভিভাবক নিজের সন্তানের ফল দেখেন।
+\item \textbf{যোগাযোগ:} নোটিশ ও SMS এক জায়গা থেকে; অনুপস্থিত শিক্ষার্থীর অভিভাবক জানতে পারেন।
+\item \textbf{হিসাব:} খরচ, ক্যাশবুক, শিক্ষক-কর্মচারীর বেতন—সব লিখিত ও যাচাইযোগ্য।
+\item \textbf{আপনার নিয়ন্ত্রণ:} কে কী দেখবে, কে কী বদলাতে পারবে—আপনি ঠিক করেন।
+\end{itemize}
+\end{multicols}
+
+\begin{freebox}
+\textbf{\color{minttext}বিনামূল্যে চিরকাল:} শিক্ষার্থী তালিকা, শ্রেণি-শাখায় ভর্তি, মৌলিক রিপোর্ট, সাপোর্ট এবং পুরনো তথ্য তোলা—এই ভিত্তি অংশ কোনো খরচ ছাড়াই চালু থাকে। \textbf{প্রথম ৩০ দিন সব মডিউল বিনামূল্যে} চালিয়ে দেখুন; এরপর যেটি দরকার সেটিই রাখবেন।
+\end{freebox}
+
+\sect{সুবিধাসমূহ}
+\begin{card}{১. শিক্ষার্থী ও একাডেমিক}
+\begin{itemize}
+\item শিক্ষার্থীর পূর্ণ প্রোফাইল, ভর্তি, শ্রেণি ও শাখা, রোল; পুরনো খাতা/Excel থেকে তথ্য একবারে তোলা (ডেটা মাইগ্রেশন)।
+\item ভর্তি-মৌসুম ব্যবস্থাপনা, অনলাইন আবেদন ও আগ্রহী অভিভাবকের তালিকা।
+\item পরীক্ষা, নম্বর প্রদান, ফলাফল-শিট, প্রবেশপত্র, আইডি কার্ড, প্রত্যয়নপত্র, ক্লাস প্রমোশন ও টিসি।
+\item ক্লাস রুটিন, সিলেবাস, বাড়ির কাজ, একাডেমিক ক্যালেন্ডার।
+\item প্রশ্নব্যাংক থেকে প্রশ্নপত্র তৈরি ও প্রিন্ট, OMR শিট, কুইজ ও অনলাইন পরীক্ষা, অনলাইন ক্লাস।
+\item লাইব্রেরি, বৃত্তি, হিফজ বিভাগ, প্রাক্তন শিক্ষার্থী।
+\end{itemize}
+\end{card}
+
+\begin{card}{২. উপস্থিতি ও যোগাযোগ}
+\begin{itemize}
+\item শিক্ষার্থীর দৈনিক ও পিরিয়ডভিত্তিক হাজিরা; শিক্ষক-কর্মচারীর হাজিরা; হাজিরা-যন্ত্রের (ডিভাইস) সংযোগ।
+\item ছুটির আবেদন, অভিভাবক সভা, অনুষ্ঠান-ব্যবস্থাপনা।
+\item নোটিশ বোর্ড ও SMS: প্ল্যাটফর্মের SMS অথবা স্কুলের নিজের SMS অ্যাকাউন্ট।
+\item আচরণ ও স্বাস্থ্য-রেকর্ড; ঝুঁকিতে থাকা শিক্ষার্থী (নিয়মিত অনুপস্থিতি, ফলাফল পড়ে যাওয়া) আগেভাগে চিহ্নিত করা।
+\item স্কুলের নিজস্ব ওয়েবসাইট—নোটিশ, ফলাফল ও পরিচিতি সহ।
+\end{itemize}
+\end{card}
+
+\begin{card}{৩. ফি ও হিসাব}
+\begin{itemize}
+\item বেতন ও অন্যান্য ফি আদায়, রসিদ, কিস্তি, বকেয়া তালিকা, মাসিক আদায়-রিপোর্ট।
+\item অভিভাবকের অনলাইন পেমেন্ট (bKash) ও স্কুলের ওয়ালেট।
+\item খরচ, ক্যাশবুক, হিসাববিজ্ঞান (খাতা), অনুদান, মজুদ (ইনভেন্টরি)।
+\item শিক্ষক-কর্মচারীর বেতন (পে-রোল) ও শিক্ষকদের পারিশ্রমিক—সংবেদনশীল তথ্য হিসেবে সুরক্ষিত।
+\item টাকার কোনো রেকর্ড মোছা যায় না; ভুল হলে সংশোধন নতুন সারি হিসেবে থাকে—অডিটে সব দেখা যায়।
+\end{itemize}
+\end{card}
+
+\begin{card}{৪. প্রশাসন ও সহায়তা}
+\begin{itemize}
+\item রিপোর্ট (PDF ও Excel), বিশ্লেষণ ড্যাশবোর্ড, AI সহকারী।
+\item বদলি শিক্ষক (কেউ ছুটিতে থাকলে কে ক্লাস নেবেন), পরিবহন, হোস্টেল, দর্শনার্থী-খাতা।
+\item একাধিক শাখা (মাল্টি-ব্রাঞ্চ), শিক্ষক প্রশিক্ষণ (CPD), সাপোর্ট টিকিট।
+\end{itemize}
+\end{card}
+
+\sect{কে কী পাবেন}
+\begin{multicols}{2}
+\begin{itemize}
+\item \textbf{প্রধান শিক্ষক / অ্যাডমিন:} পুরো স্কুলের ড্যাশবোর্ড, অনুমোদন, রিপোর্ট, কে কী করবে তার নিয়ন্ত্রণ।
+\item \textbf{শিক্ষক:} নিজের ক্লাসের হাজিরা, নম্বর, বাড়ির কাজ, রুটিন।
+\item \textbf{হিসাবরক্ষক:} ফি আদায়, রসিদ, খরচ, ক্যাশবুক।
+\item \textbf{অভিভাবক:} শুধু নিজের সন্তানের হাজিরা, ফলাফল, ফি ও নোটিশ।
+\item \textbf{শিক্ষার্থী:} নিজের ফলাফল, রুটিন, প্রশ্নব্যাংক ও কুইজ।
+\item \textbf{অফিস-কর্মচারী:} আপনি যতটুকু অনুমতি দেন, ততটুকু।
+\end{itemize}
+\end{multicols}
+বাংলা ও ইংরেজি দুই ভাষাতেই চলে; মোবাইল, ট্যাবলেট ও কম্পিউটার—সব পর্দায় মানানসই।
+
+\sect{নিরাপত্তা ও গোপনীয়তা}
+\begin{itemize}
+\item প্রতিটি স্কুলের তথ্য সম্পূর্ণ আলাদা—এক স্কুলের তথ্য অন্য স্কুল কখনো দেখতে পায় না।
+\item লগইনে পাসওয়ার্ড; প্রয়োজনে মোবাইলে যাচাই-কোড। নিবন্ধনের কোড SMS-এ আসে এবং কোথাও জমা থাকে না।
+\item শিশুর তথ্য, ফোন নম্বর ও টাকার অঙ্ক কোনো লগে লেখা হয় না।
+\item গুরুত্বপূর্ণ প্রতিটি পরিবর্তনের হিসাব (অডিট) থাকে; আপনার সব তথ্য এনক্রিপ্ট করা ফাইলে নামিয়ে নেওয়া যায়।
+\end{itemize}
+
+\sect{আসছে: SN-LMS মোবাইল অ্যাপ}
+\begin{note}
+\textbf{পরিকল্পনাধীন—এখনো চালু হয়নি।} নিচের সুবিধাগুলো মোবাইল অ্যাপের প্রস্তাবিত পরিকল্পনায় (সিদ্ধান্ত D268) আছে; চূড়ান্ত অনুমোদন ও তৈরি হলে ধাপে ধাপে আসবে। আজকের ব্যবস্থা মোবাইল ব্রাউজারেই পুরোপুরি চলে।
+\end{note}
+\begin{itemize}
+\item \textbf{ইন্টারনেট ছাড়াও কাজ:} হাজিরা, নম্বর প্রদান, ফি আদায় (অস্থায়ী রসিদ) ও ভর্তির খসড়া নেট না থাকলেও নেওয়া যাবে; নেট এলে নিজে থেকেই সার্ভারে যাবে—একই তথ্য দুবার হবে না।
+\item \textbf{মানুষের যাচাই:} অফলাইনের তথ্য সার্ভারের সাথে না মিললে কিছুই নীরবে মুছবে না; একটি তালিকায় আসবে, একজন দায়িত্বশীল ব্যক্তি ঠিক করবেন।
+\item \textbf{অভিভাবকের অ্যাপ:} সন্তানের হাজিরা, ফলাফল ও ফি; পুশ-নোটিফিকেশন (স্কুল চাইলে SMS-এর বদলে)।
+\item \textbf{স্কুল-বাসের অবস্থান:} নতুন যন্ত্র ছাড়াই—চালকের ফোন থেকে, শুধু যাত্রার সময়; অভিভাবক কেবল নিজের সন্তানের বাস দেখবেন, অভিভাবকের সম্মতি নিয়ে।
+\item \textbf{শিক্ষকের হাজিরা স্কুলের WiFi দিয়ে:} স্কুলের WiFi-তে ফোন যুক্ত হলে প্রবেশ, বের হলে প্রস্থান; বিদ্যুৎ চলে গেলে অনুপস্থিত ধরা হবে না; প্রধান শিক্ষক অনুমোদন করবেন।
+\item \textbf{ফোনের নিরাপত্তা:} ফোনের তথ্য এনক্রিপ্ট করা, PIN বা আঙুলের ছাপে খোলে; লগআউটে ফোন থেকে মুছে যায়।
+\end{itemize}
+
+\sect{মূল্য কীভাবে}
+\begin{itemize}
+\item প্রতিটি মডিউলের একটি নির্দিষ্ট মাসিক মূল্য—শিক্ষার্থী বা শাখার সংখ্যার কোনো সীমা নেই, বড়-ছোট আলাদা প্যাকেজ নেই।
+\item ভিত্তি অংশ (শিক্ষার্থী, শ্রেণি-শাখায় ভর্তি, মৌলিক রিপোর্ট, সাপোর্ট, ডেটা মাইগ্রেশন) সব সময় বিনামূল্যে।
+\item নতুন প্রতিষ্ঠানে প্রতিটি মডিউল প্রথম ৩০ দিন বিনামূল্যে। মেয়াদ শেষে ৭ দিন অতিরিক্ত সময়; তারপর মডিউল শুধু-দেখা অবস্থায় যায়—কোনো তথ্য মোছে না।
+\item SMS-এর খরচ ব্যবহার অনুযায়ী আলাদা; স্কুলের নিজের SMS অ্যাকাউন্টও যুক্ত করা যায়।
+\item যে মডিউল দরকার, শুধু সেটিই চালু করুন; পরে যোগ বা বাদ দেওয়া যায়।
+\end{itemize}
+{\small\color{muted}প্রতিটি মডিউলের বর্তমান মূল্য snlms.com-এ দেখুন অথবা আমাদের কাছে জেনে নিন।}
+
+\sect{শুরু করবেন কীভাবে}
+\begin{enumerate}[leftmargin=16pt,itemsep=2pt]
+\item \textbf{snlms.com/signup} খুলে প্রতিষ্ঠানের নাম ও ধরন (স্কুল) দিন।
+\item ওয়েব ঠিকানার শুধু নামের অংশ লিখুন—যেমন \textbf{yourschool}; পুরো ঠিকানা হবে \textbf{yourschool.snlms.com}।
+\item নিজের নাম, মোবাইল নম্বর ও পাসওয়ার্ড দিন; মোবাইলে আসা কোডটি লিখুন।
+\item স্কুল সাথে সাথে চালু; মূল মডিউল প্রস্তুত। এরপর শ্রেণি, শিক্ষক ও শিক্ষার্থী যোগ করুন—বা পুরনো তালিকা একবারে তুলে দিন।
+\end{enumerate}
+
+\vspace{6pt}
+\begin{tcolorbox}[enhanced,colback=soft,colframe=cobalt,arc=2mm,boxrule=0.8pt,left=10pt,right=10pt,top=8pt,bottom=8pt]
+\textbf{যোগাযোগ}\par\vspace{2pt}
+ওয়েবসাইট: \textbf{snlms.com}\qquad মোবাইল: \rule{38mm}{0.4pt}\qquad প্রতিনিধি: \rule{38mm}{0.4pt}
+\end{tcolorbox}
+
+\end{document}
