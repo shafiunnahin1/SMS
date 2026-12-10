@@ -87,9 +87,10 @@
       ],
       "executable": false,
       "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
-      "goal": "`/api/mobile/v1` prefix; প্রতি-ফোন Sanctum Bearer token (`mobile_devices`); শুধু-ওয়েব ভূমিকা আটকানো; লগআউট; নিজের/প্রতিষ্ঠানের ফোন দেখা ও বাতিল; push-token হালনাগাদ।",
+      "goal": "`/api/mobile/v1` prefix, শুধু প্রতিষ্ঠানের host-এ (`{slug}` subdomain বা নিজস্ব ডোমেইন; tenant Host থেকে, ওয়েবের মতো — §২ক); প্রতি-ফোন Sanctum Bearer token (`mobile_devices`); শুধু-ওয়েব ভূমিকা আটকানো; লগআউট; নিজের/প্রতিষ্ঠানের ফোন দেখা ও বাতিল; push-token হালনাগাদ।",
       "spec": [
-        "docs/modules/mobile-app.md §3, §16",
+        "docs/modules/mobile-app.md §2ক, §3, §16",
+        "docs/architecture/tenancy.md",
         "docs/API.md \"RM mobile API\"",
         "docs/API-ERRORS.md \"RM mobile\"",
         "docs/AUTHORIZATION.md (Token Strategy)"
@@ -106,7 +107,7 @@
         "MobileAuthTest",
         "MobileDeviceTest"
       ],
-      "done": "লগইন প্রতি ফোনে একটি `mobile_devices` সারি ও token দেয়; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile`; বাতিল ফোনের পরের অনুরোধ `401 device_revoked`; token/push-token কোনো উত্তরে, লগে বা export-এ নেই (D38); অন্য প্রতিষ্ঠানের ফোন 404 (D25); token-মেয়াদ RM.0-এর মানে।",
+      "done": "লগইন প্রতি ফোনে একটি `mobile_devices` সারি ও token দেয়; central host-এ মোবাইল API নেই, অচেনা host `404 institution_not_found`; এক প্রতিষ্ঠানের token অন্য প্রতিষ্ঠানের host-এ চলে না; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile`; বাতিল ফোনের পরের অনুরোধ `401 device_revoked`; token/push-token কোনো উত্তরে, লগে বা export-এ নেই (D38); অন্য প্রতিষ্ঠানের ফোন 404 (D25); token-মেয়াদ RM.0-এর মানে।",
       "verify": [
         "php artisan test --filter=Mobile",
         "python3 infra/guard/agent_guard.py --staged"
@@ -121,9 +122,9 @@
       ],
       "executable": false,
       "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
-      "goal": "`GET /bootstrap` (মডিউল, শব্দ-কোষ, ভাষা, branding, ন্যূনতম সংস্করণ, সার্ভার-সময়); ভূমিকা-সীমিত `sync/snapshot` ও `sync/changes?cursor=` (tombstone-সহ)।",
+      "goal": "`GET /bootstrap/public` (লগইনের আগে: শুধু নাম, লোগো, ভাষা, ন্যূনতম সংস্করণ, `canonical_host`) ও `GET /bootstrap` (মডিউল, শব্দ-কোষ, ভাষা, branding, ন্যূনতম সংস্করণ, সার্ভার-সময়); ভূমিকা-সীমিত `sync/snapshot` ও `sync/changes?cursor=` (tombstone-সহ)।",
       "spec": [
-        "docs/modules/mobile-app.md §2, §4, §8, §16"
+        "docs/modules/mobile-app.md §2, §2ক, §4, §8, §16"
       ],
       "modules": [],
       "controllers": [
@@ -265,9 +266,9 @@
       ],
       "executable": false,
       "status": "blocked: needs an owner-approved refined RM plan (D268); RM.0 first",
-      "goal": "লগইন/লগআউট (না-পাঠানো কাজের সতর্কতা); প্রথম লোড ও পরিবর্তন; অপারেশন-সারি (পুনরায় চেষ্টা, বাড়তে-থাকা বিরতি, WorkManager); সিঙ্কের অবস্থা; দ্বন্দ্ব-তালিকা; OTA-আপডেট ও ন্যূনতম-সংস্করণ।",
+      "goal": "প্রতিষ্ঠানের ঠিকানা লেখা বা QR স্ক্যান, `bootstrap/public` দিয়ে নিশ্চিত করা; এক ফোনে একাধিক প্রতিষ্ঠানের আলাদা প্রোফাইল; `canonical_host`-এ সরে যাওয়া; লগইন/লগআউট (না-পাঠানো কাজের সতর্কতা); প্রথম লোড ও পরিবর্তন; অপারেশন-সারি (পুনরায় চেষ্টা, বাড়তে-থাকা বিরতি, WorkManager); সিঙ্কের অবস্থা; দ্বন্দ্ব-তালিকা; OTA-আপডেট ও ন্যূনতম-সংস্করণ।",
       "spec": [
-        "docs/modules/mobile-app.md §3–§8"
+        "docs/modules/mobile-app.md §2ক, §3–§8"
       ],
       "modules": [],
       "controllers": [],
@@ -275,7 +276,7 @@
       "tests": [
         "mobile sync tests"
       ],
-      "done": "অফলাইনে লেখা কাজ নেট এলে একবারই যায়; অন্য ব্যবহারকারী আগের ব্যবহারকারীর জমা কাজ পাঠাতে পারে না; লগআউট/বাতিলে স্থানীয় ডেটা মোছে; সার্ভার না পেলে কাজ হারায় না।",
+      "done": "দুই প্রতিষ্ঠানের ডেটা, token ও জমা কাজ কখনো মেশে না; শুধু HTTPS, অবৈধ সার্টিফিকেটে সংযোগ নয়; অফলাইনে লেখা কাজ নেট এলে একবারই যায়; অন্য ব্যবহারকারী আগের ব্যবহারকারীর জমা কাজ পাঠাতে পারে না; লগআউট/বাতিলে স্থানীয় ডেটা মোছে; সার্ভার না পেলে কাজ হারায় না।",
       "verify": [
         "npm --prefix mobile test",
         "npm --prefix mobile run lint"
@@ -535,6 +536,8 @@
   ],
   "external": [
     "মালিকের Play Console, Firebase ও Expo অ্যাকাউন্ট",
+    "এক অ্যাপ সব প্রতিষ্ঠানের জন্য, নাকি white-label",
+    "প্ল্যাটফর্মের base domain (App Links-এর জন্য)",
     "package-তালিকার অনুমোদন (G7)",
     "মানচিত্র-সেবা ও key",
     "আইনজীবী: শিশু ও কর্মীর লোকেশন/উপস্থিতি-তথ্যের আইনি ভিত্তি",
