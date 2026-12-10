@@ -7,7 +7,7 @@ import { TENANTS } from '../playwright.config.js'
 // Only the school project runs this file (playwright.config.js testIgnore).
 test('4.5 exam: create, teacher enters marks, publish, the parent sees it', async ({ page, browser }, testInfo) => {
   const noErrors = watchConsole(page)
-  const name = `Exam ${Date.now().toString().slice(-6)}`
+  const name = `Exam ${Date.now().toString().slice(-6).replace(/4/g, '7')}`   // never contains "404": the 4.7 panel check reads every page for "404"
   await login(page, ...TENANTS.school.admin)
   await page.goto('/admin/exams')
   await page.getByRole('button', { name: 'নতুন পরীক্ষা' }).click()
