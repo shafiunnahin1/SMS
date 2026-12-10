@@ -64,7 +64,8 @@ def uniq(tb): return [[c[2] for c in con.execute(f'PRAGMA index_info({i[1]})')] 
 def cols(tb): return [c[1] for c in con.execute(f'PRAGMA table_info({tb})')]
 # Intentional GLOBAL unique keys on tenant tables, each with the reason (anything else is a D12 violation):
 INTENDED_GLOBAL={('payments','invoice_no'),('payments','trx_id'),('subscription_invoices','invoice_number'),   # platform-issued numbers
-                 ('online_payments','gateway_ref'),('institution_domains','domain'),('institution_payout_accounts','institution_id'),
+                 ('online_payments','gateway_ref'),('institution_domains','domain'),('institution_domains','cloudflare_hostname_id'),   # D270: Cloudflare's id is platform-wide
+                 ('institution_payout_accounts','institution_id'),
                  ('institution_registrations','institution_id'),                                                 # D90: exactly one first-principal registration per institution
                  ('student_health_records','student_id'),                                                       # one record per student
                  ('attendance_devices','key_id'),                                                               # a device identifies itself BEFORE the tenant is known

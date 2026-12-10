@@ -1509,6 +1509,7 @@ CREATE TABLE institution_domains (
     check_attempts INT DEFAULT 0,
     last_checked_at TIMESTAMP NULL,
     failure_reason VARCHAR(255) NULL,
+    cloudflare_hostname_id VARCHAR(64) NULL UNIQUE,   -- D270: the Cloudflare for SaaS custom hostname id
     dns_verified_at TIMESTAMP NULL,
     activated_at TIMESTAMP NULL,
     ssl_issued_at TIMESTAMP NULL,
