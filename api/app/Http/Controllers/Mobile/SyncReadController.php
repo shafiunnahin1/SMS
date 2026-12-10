@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Mobile;
 
 use App\Http\Controllers\Controller;
-use App\Services\Mobile\{SyncCursor, SyncScope};
 use Carbon\Carbon;
+use App\Services\Mobile\{SyncCursor, SyncScope};
 use Illuminate\Http\Request;
 
 /**
@@ -33,7 +33,7 @@ class SyncReadController extends Controller
             $page = $this->cursors->decode((string) $request->query('page'), $user);
             if (!$page || !is_int($page['e'] ?? null) || !is_int($page['a'] ?? null) || array_keys($page['h']) !== $names) return $this->expired();
         } else {
-            $page = ['t' => now(), 'h' => array_map(fn ($e) => $this->scope->fingerprint($e), $entities), 'e' => 0, 'a' => 0];
+            $page = ['t' => $this->cursors->dbNow(), 'h' => array_map(fn ($e) => $this->scope->fingerprint($e), $entities), 'e' => 0, 'a' => 0];
         }
         $index = $page['e'];
         if (!$names) {   // a role with nothing on the phone yet: an empty first load that still ends in a cursor
@@ -74,14 +74,16 @@ class SyncReadController extends Controller
         $entities = $this->scope->entities($user);
         if (!$cursor || array_keys($cursor['h']) !== array_keys($entities)) return $this->expired();
 
-        $now = now();
-        $since = $cursor['t']->copy()->subSeconds(self::OVERLAP_SECONDS)->setTimezone(config('app.timezone'));
+        $now = $this->cursors->dbNow();
+        $since = SyncCursor::before($cursor['t'], self::OVERLAP_SECONDS);   // MySQL's clock on both sides (ON UPDATE CURRENT_TIMESTAMP)
+        // enrollments.updated_at is written by Eloquent in the app's zone: compare it with the app's own time of the cursor
+        $sinceApp = Carbon::parse($cursor['at'])->subSeconds(self::OVERLAP_SECONDS)->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
         $hashes = []; $out = [];
         foreach ($entities as $name => $entity) {
             $hashes[$name] = $this->scope->fingerprint($entity);
             $full = $hashes[$name] !== $cursor['h'][$name];
             $rows = ($entity['query'])()
-                ->when(!$full, fn ($q) => $q->where($entity['table'] . '.updated_at', '>=', $since))
+                ->when(!$full, fn ($q) => $q->where($entity['table'] . '.updated_at', '>=', ($entity['clock'] ?? 'db') === 'app' ? $sinceApp : $since))
                 ->orderBy($entity['table'] . '.id')->get()->map($entity['row'])->values();
             $out[$name] = ['mode' => $full ? 'full' : 'changed', 'rows' => $rows, 'ids' => $this->scope->ids($entity)];
         }

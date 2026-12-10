@@ -90,7 +90,7 @@ class SyncScope
                 'key'   => fn (Builder $q) => $q->leftJoin('users', 'users.id', '=', 'students.user_id')
                     ->orderBy('students.id')->get(['students.id', 'users.name', 'users.name_alt'])
                     ->map(fn ($r) => $r->id . '|' . $r->name . '|' . $r->name_alt)->all()],
-            'enrollments' => ['table' => 'enrollments', 'key' => null, 'query' => $enrollments,
+            'enrollments' => ['table' => 'enrollments', 'key' => null, 'clock' => 'app', 'query' => $enrollments,   // Eloquent stamps it, in APP_TIMEZONE
                 'row'   => fn (Enrollment $e) => $e->only(['id', 'student_id', 'program_id', 'batch_id', 'roll_no', 'is_primary', 'status'])],
         ];
         if ($attendance) {
