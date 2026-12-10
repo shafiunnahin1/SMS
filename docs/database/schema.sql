@@ -290,6 +290,7 @@ CREATE TABLE fee_categories (
     amount DECIMAL(10,2) NOT NULL,
     frequency ENUM('monthly','yearly','once') DEFAULT 'monthly',
     applicable_to ENUM('all','program_specific') DEFAULT 'all',
+    completes_admission TINYINT(1) NOT NULL DEFAULT 0,   -- D275: paying (or a 100% waiver of) this once/yearly fee completes an admission
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -474,8 +475,17 @@ CREATE TABLE fee_waivers (
     approved_by BIGINT UNSIGNED NULL,
     approved_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    period VARCHAR(7) NULL,                      -- D275: one due ('once', 'YYYY', 'YYYY-MM'); NULL = every month in the validity window (monthly categories only)
+    valid_from DATE NULL,                        -- D275: monthly-discount validity, chosen when given
+    valid_until DATE NULL,                       -- D275: NULL = always (until ended)
+    requested_by BIGINT UNSIGNED NOT NULL,       -- D275: admin = approved at once; anyone else = a pending request
+    rejection_reason VARCHAR(500) NULL,
+    closed_at TIMESTAMP NULL,                    -- D275: a discount is ended, never deleted (D32)
+    closed_by BIGINT UNSIGNED NULL,
+    updated_at TIMESTAMP NULL,
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
+CREATE INDEX idx_waivers_student ON fee_waivers(institution_id, student_id, fee_category_id, status);   -- D275: the discounts of one due
 
 -- Class-wise Fee Structure
 CREATE TABLE fee_structures (
@@ -1300,7 +1310,7 @@ CREATE TABLE enrollments (
     is_primary TINYINT(1) DEFAULT 0,             -- exactly one active primary enrollment per student
     enrolled_at DATE NOT NULL,
     left_at DATE NULL,
-    status ENUM('active','completed','dropped','transferred','promoted') DEFAULT 'active',
+    status ENUM('active','completed','dropped','transferred','promoted','pending') DEFAULT 'active',   -- D275: pending = admission incomplete until the admission-completing fees are paid or waived
     note VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL,

@@ -135,6 +135,18 @@ throw new BusinessException('বইটি বর্তমানে পাওয�
 throw new BusinessException('ছাত্রের সংখ্যা সীমা পৌঁছে গেছে', 'student_limit_reached', 403);
 ```
 
+## Admission fee and discounts (D275)
+একই error-আকার; `message` অনুরোধের ভাষায় (`errors.{code}`)। বিস্তারিত: `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | ভর্তি অসম্পূর্ণ ছাত্র বা তার অভিভাবকের login / portal-এর অনুরোধ (ভর্তি ফি পরিশোধ বা মওকুফ হয়নি) | `admission_incomplete` |
+| 403 | admin ছাড়া কেউ `POST /fees/collect`-এ লাইনে `discount` পাঠাল (অনুরোধ করতে হবে) | `discount_needs_approval` |
+| 422 | `monthly` category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন | `completes_admission_frequency` |
+| 422 | `once`/`yearly` category-তে `period` ছাড়া ছাড় | `waiver_period_required` |
+| 422 | `pending` নয় এমন ছাড়ের অনুমোদন বা প্রত্যাখ্যান | `waiver_not_pending` |
+| 422 | অনুমোদনের অঙ্ক অনুরোধের চেয়ে বেশি | `waiver_exceeds_request` |
+
 ## RM mobile (`/api/mobile/v1`; D268, D269 — spec only)
 একই error-আকার (`success`, `error`, `message`, `errors`, `meta`); `message` অনুরোধের ভাষায় (`errors.{code}`)।
 

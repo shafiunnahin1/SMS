@@ -77,6 +77,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /fees/dues | বকেয়া লিস্ট |
 | GET | /fees/receipt/{paymentId} | রসিদ PDF |
 | GET | /fees/report | ফি রিপোর্ট |
+| GET/POST | /fees/waivers | ছাড় ও ছাড়ের অনুরোধ (D275; admin দিলে অনুমোদিত, অন্যরা অনুরোধ) |
+| PATCH | /fees/waivers/{id}/approve · /reject · /end | ছাড় অনুমোদন / প্রত্যাখ্যান / শেষ (শুধু admin, D275) |
+
+D275 (ভর্তি ফি, ছাড়, বিনামূল্যে ভর্তি): `fee_categories.completes_admission`, ভর্তি অসম্পূর্ণ (`enrollments.status = pending`, 403 `admission_incomplete`), `POST /students`-এ `waivers`, `POST /fees/collect`-এ লাইনের `discount` (শুধু admin), `GET /students?admission=incomplete` — বিস্তারিত `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
 
 ## Expenses (role: admin, accountant)
 | Method | Endpoint | Description |
