@@ -85,7 +85,7 @@ class LeadController extends Controller
         $batches = Batch::whereIn('id', $d['batch_ids'] ?? [])->orderBy('id')->get();
         $student = DB::transaction(function () use ($lead, $profile, $batches, $students, $enrollments) {
             $student = $students->create($profile, $batches->first());
-            foreach ($batches->slice(1) as $b) $enrollments->enroll($student, $b);       // the enrollment rules decide (one batch in a school, several in coaching)
+            foreach ($batches->slice(1) as $b) $enrollments->enroll($student, $b, ['admission' => true]);       // the enrollment rules decide (one batch in a school, several in coaching)
             $lead->update(['status' => 'enrolled', 'converted_student_id' => $student->id]);
             AuditLog::record('lead.converted', $lead, ['student_id' => $student->id]);
             return $student;

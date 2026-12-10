@@ -27,7 +27,7 @@ class StudentService
             ]);
             $student = Student::create(['user_id' => $user->id] + collect($data)->except(['name', 'name_alt', 'guardian_email'])->all());
             if ($this->parentPortalOn() && User::normalisePhone($data['guardian_phone'] ?? null)) $this->linkParent($student, $data);   // D274 (3): no number, no parent yet
-            if ($batch) $this->enrollments->enroll($student, $batch, $enrollment);
+            if ($batch) $this->enrollments->enroll($student, $batch, $enrollment + ['admission' => true]);   // D275 ADF.2
             return $student->fresh();
         });
     }

@@ -310,6 +310,8 @@ return [
     'punch_not_unmatched' => 'Only the punch of an unknown card can be assigned.',
     'payload_too_large' => 'The request is too large.',
     // D273 RM.1 mobile app
+    'admission_incomplete' => 'The admission is not complete yet: sign-in opens once the admission fee is paid.',
+    'completes_admission_frequency' => 'A monthly fee cannot complete an admission; only a one-time or yearly fee can.',
     'role_not_available_on_mobile' => 'This account works on the website only, not in the mobile app.',
     'two_factor_web_only' => 'This account uses a second sign-in step. Please sign in on the website.',
     'device_revoked' => 'This phone has been signed out of the institution. Please sign in again.',

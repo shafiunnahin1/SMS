@@ -58,7 +58,7 @@ final class StudentRowImporter extends RowImporter
         $profile['gender'] = isset($profile['gender']) ? strtolower($profile['gender']) : null;
         $student = $this->students->create(array_filter($profile, fn ($v) => $v !== null), Batch::findOrFail($batches[0]),
             array_filter(['roll_no' => $data['roll_no'] ?? null], fn ($v) => $v !== null && $v !== ''));
-        foreach (array_slice($batches, 1) as $bid) app(\App\Services\EnrollmentService::class)->enroll($student, Batch::findOrFail($bid));
+        foreach (array_slice($batches, 1) as $bid) app(\App\Services\EnrollmentService::class)->enroll($student, Batch::findOrFail($bid), ['admission' => true]);
         return ['students', $student->id];
     }
 
@@ -105,7 +105,7 @@ final class StudentRowImporter extends RowImporter
         if (!empty($d['student_id'])) return Student::withTrashed()->where('student_id', $d['student_id'])->exists();
         // D274 (4): without a number, the same name already in one of the row's batches is the same student
         if (!User::normalisePhone($d['guardian_phone'] ?? null)) return Student::whereHas('user', fn ($u) => $u->where('name', $d['name']))
-            ->whereHas('enrollments', fn ($e) => $e->whereIn('batch_id', $batchIds)->where('status', 'active'))->exists();
+            ->whereHas('enrollments', fn ($e) => $e->whereIn('batch_id', $batchIds)->whereIn('status', ['active', 'pending']))->exists();
         return Student::where('guardian_phone', 'like', '%' . substr(User::normalisePhone($d['guardian_phone']), -10))
             ->whereHas('user', fn ($u) => $u->where('name', $d['name']))->exists();
     }

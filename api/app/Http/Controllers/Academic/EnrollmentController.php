@@ -42,7 +42,9 @@ class EnrollmentController extends Controller
     public function end(EnrollmentActionRequest $request, int $id)
     {
         $e = Enrollment::findOrFail($id);
-        if ($e->status !== 'active') throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
+        // D275 ADF.2: an incomplete admission (pending) can only be cancelled (dropped)
+        $cancel = $e->status === 'pending' && $request->input('status') === 'dropped';
+        if ($e->status !== 'active' && !$cancel) throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
         $this->enrollments->end($e, $request->input('status'), $request->input('note'));
         return response()->json(['success' => true, 'data' => $this->row($e->fresh(['batch:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
     }

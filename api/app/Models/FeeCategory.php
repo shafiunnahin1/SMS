@@ -17,10 +17,12 @@ class FeeCategory extends Model
         'amount',
         'frequency',
         'applicable_to',
+        'completes_admission',
     ];
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'completes_admission' => 'boolean',
     ];
     public function payments() { return $this->hasMany(FeePayment::class); }
 }

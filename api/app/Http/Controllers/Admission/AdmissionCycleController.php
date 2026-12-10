@@ -6,7 +6,7 @@ use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{AdmissionCycle, AuditLog};
 use App\Services\Admission\AdmissionCycleService;
-use App\Support\{Money, Tenancy};
+use App\Support\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -73,7 +73,6 @@ class AdmissionCycleController extends Controller
             'seats' => 'required|integer|min:1|max:100000',
             'apply_from' => 'required|date_format:Y-m-d', 'apply_until' => 'required|date_format:Y-m-d|after_or_equal:apply_from',
             'test_date' => 'nullable|date_format:Y-m-d|after_or_equal:apply_from',
-            'application_fee' => 'required|numeric|min:0|max:100000|decimal:0,2',
             'rule' => 'required|array',
             'rule.mode' => 'required|in:merit,lottery',
             'rule.waiting' => 'nullable|integer|min:0|max:100000',
@@ -82,7 +81,7 @@ class AdmissionCycleController extends Controller
             'rule.publish_names' => 'nullable|boolean',
         ]);
         $d['rule'] = $this->cycles->rule($d['rule']);
-        $d['application_fee'] = Money::format(Money::toPaisa((string) $d['application_fee']));   // G9: never a float
+        $d['application_fee'] = '0.00';   // D275: no fee to apply; a sent amount is ignored
         return $d;
     }
 

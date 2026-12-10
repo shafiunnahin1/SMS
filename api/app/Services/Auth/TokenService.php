@@ -11,6 +11,10 @@ class TokenService
     /** A Sanctum token with the role's absolute lifetime; keeps at most N tokens per user (the oldest go first) */
     public function issue(User $user, Request $request): string
     {
+        // D275 ADF.2: no student or parent sign-in while the admission waits for its fee
+        if (app(\App\Services\Admission\AdmissionCompletionService::class)->blocksLogin($user)) {
+            throw new \App\Exceptions\BusinessException('admission incomplete', 'admission_incomplete', 403);
+        }
         [$abs] = config("auth_policy.tokens.{$user->role}");
         $new = $user->createToken('web', ['*'], now()->addMinutes($abs));
         $new->accessToken->forceFill([

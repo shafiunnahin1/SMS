@@ -75,18 +75,22 @@ class FeeService
         $lines = collect();
 
         $enrollments = $s->activeEnrollments()->with(['batch', 'program'])->orderBy('id')->get();
+        // D275 ADF.2: an incomplete admission owes only its admission-completing fees (no monthly fee yet)
+        $pending = $s->enrollments()->where('status', 'pending')->with(['batch', 'program'])->orderBy('id')->get();
         // D229 TRN.1: the transport fee is the student's route fee per month, once per student, never a per-enrollment due
         $transport = $categories->firstWhere('name', \App\Services\Transport\TransportService::FEE_CATEGORY);
         $hostel = $categories->firstWhere('name', \App\Services\Hostel\HostelService::FEE_CATEGORY);   // D233 HST.1: the same rule for the room fee
         $mess = $categories->firstWhere('name', \App\Services\Hostel\MessService::FEE_CATEGORY);   // D233 HST.3: closed mess bills
-        foreach ($enrollments as $e) {
+        foreach ($enrollments->concat($pending) as $e) {
+            $isPending = $e->status === 'pending';
             foreach ($categories as $c) {
+                if ($isPending && !$c->completes_admission) continue;
                 if ($transport && $c->id === $transport->id) continue;
                 if ($hostel && $c->id === $hostel->id) continue;
                 if ($mess && $c->id === $mess->id) continue;
                 $gross = $this->resolveAmount($e, $c);
                 if ($gross === null) continue;
-                foreach ($this->periodsFor($c, $e) as $period) {
+                foreach (($isPending && $c->frequency === 'yearly' ? [$e->enrolled_at->format('Y')] : $this->periodsFor($c, $e)) as $period) {
                     $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
                     if ($paid->where('status', 'waived')->isNotEmpty()) continue;
                     // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
@@ -137,6 +141,7 @@ class FeeService
                     'status' => $paid >= $due ? 'paid' : 'partial',
                 ]);
             });
+            app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($s);   // D275 ADF.2: settled admission fees complete the admission
             $total = Money::format($rows->sum(fn ($r) => Money::toPaisa($r->paid_amount)));
             // sender + institution suffix are added by SmsService::compose()
             $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
@@ -185,6 +190,7 @@ class FeeService
                 'payment_method' => $p->gateway, 'receipt_no' => $receipt, 'line_no' => ++$n, 'paid_at' => $paidAt, 'collected_by' => null, 'status' => 'paid']);
         }
         $p->update(['status' => 'success', 'receipt_no' => $receipt, 'paid_at' => $paidAt, 'failure_reason' => null]);
+        app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($student);   // D275 ADF.2
         $locale = app(SmsService::class)->localeFor($student->primaryParent(), Tenancy::current());
         app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $student->guardian_phone, __('sms.fee_received', ['amount' => $p->amount, 'receipt' => $receipt], $locale), null, true);
     }
@@ -196,6 +202,10 @@ class FeeService
         $data['applicable_to'] = $data['applicable_to'] ?? 'all';
         if ($c && $c->frequency !== $data['frequency'] && $c->payments()->exists()) {
             throw new BusinessException('frequency is fixed once collected', 'in_use', 422);
+        }
+        // D275: only a once / yearly fee (admission fee, session fee) can be required to complete an admission
+        if (($data['completes_admission'] ?? $c?->completes_admission ?? false) && $data['frequency'] === 'monthly') {
+            throw new BusinessException('a monthly fee cannot complete an admission', 'completes_admission_frequency', 422);
         }
         $c ??= new FeeCategory();
         $c->fill($data)->save();

@@ -20,9 +20,13 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $this->staffContext($request);   // D169 STW.2: staff only with the key in the selected department (D91)
-        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100']);
+        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete']);
         $page = Student::with(['user:id,name,name_alt', 'program:id,name', 'batch:id,name'])
+            ->withExists(['enrollments as admission_pending' => fn ($q) => $q->where('status', 'pending'), 'enrollments as admission_active' => fn ($q) => $q->where('status', 'active')])
             ->when($request->input('batch_id'), fn ($q, $b) => $q->inBatch((int) $b))
+            // D275 ADF.2: students whose admission waits for its fee (a pending enrollment and no active one)
+            ->when($request->input('admission') === 'incomplete', fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->where('status', 'pending'))
+                ->whereDoesntHave('enrollments', fn ($e) => $e->where('status', 'active')))
             ->when($request->input('q'), fn ($q, $s) => $q->where(fn ($w) => $w->where('student_id', 'like', "{$s}%")
                 ->orWhere('guardian_phone', 'like', "%{$s}%")
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$s}%")->orWhere('name_alt', 'like', "%{$s}%"))))

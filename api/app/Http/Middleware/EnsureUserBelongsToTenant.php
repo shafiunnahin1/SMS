@@ -35,6 +35,10 @@ class EnsureUserBelongsToTenant
             return response()->json(['success' => false, 'error' => 'institution_mismatch',
                                      'message' => __('errors.institution_mismatch')], 403);
         }
+        // D275 ADF.2: a student or parent token is refused while the admission is incomplete
+        if (in_array($user->role, ['student', 'parent'], true) && app(\App\Services\Admission\AdmissionCompletionService::class)->blocksLogin($user)) {
+            return response()->json(['success' => false, 'error' => 'admission_incomplete', 'message' => __('errors.admission_incomplete')], 403);
+        }
         return $next($request);
     }
 }

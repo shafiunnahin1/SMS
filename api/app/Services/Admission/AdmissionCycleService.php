@@ -38,7 +38,7 @@ class AdmissionCycleService
                 $seed = bin2hex($bytes);
                 AdmissionDraw::create(['cycle_id' => $c->id, 'seed_commitment' => hash('sha256', $bytes)]);
             }
-            $c->update(['status' => 'open']);
+            $c->update(['status' => 'open', 'application_fee' => '0.00']);   // D275: an older draft with a fee opens free
             AuditLog::record('admission_cycle.opened', $c, ['mode' => $c->rule['mode'] ?? 'merit']);   // never the seed
             return $seed;
         });

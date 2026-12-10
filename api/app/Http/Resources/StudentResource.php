@@ -27,6 +27,10 @@ class StudentResource extends JsonResource
             'admission_date' => $this->admission_date?->toDateString(),
             'photo_url'      => \App\Support\StudentFiles::photoUrl($this->resource),   // 10-minute signed link, never a public url
             'status'         => $this->status,
+            // D275 ADF.2: false while the admission waits for its fee (index preloads the two flags; elsewhere one query)
+            'admission_complete' => isset($this->admission_pending)
+                ? !($this->admission_pending && !$this->admission_active)
+                : !app(\App\Services\Admission\AdmissionCompletionService::class)->incomplete($this->resource),
             'anonymized_at'  => $this->anonymized_at?->toIso8601String(),      // Step 8.1: personal data removed (D27)
             'roll_no'        => $this->roll_no,
             'program'        => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),

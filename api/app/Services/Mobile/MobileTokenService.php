@@ -32,6 +32,10 @@ class MobileTokenService
     {
         $device = MobileDevice::where('user_id', $user->id)->where('device_uuid', $data['device_uuid'])->first();
         if ($device?->isRevoked()) return null;
+        // D275 ADF.2: no student or parent sign-in while the admission waits for its fee
+        if (app(\App\Services\Admission\AdmissionCompletionService::class)->blocksLogin($user)) {
+            throw new \App\Exceptions\BusinessException('admission incomplete', 'admission_incomplete', 403);
+        }
 
         $device ??= new MobileDevice(['user_id' => $user->id, 'device_uuid' => $data['device_uuid']]);
         $device->forceFill(['platform' => $data['platform'] ?? 'android', 'app_version' => $data['app_version'], 'last_seen_at' => now()])->save();

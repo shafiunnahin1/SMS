@@ -19,7 +19,8 @@ class EnrollmentService
         return DB::transaction(function () use ($student, $batch, $data) {
             $type = Tenancy::current()->institution_type;
 
-            $active = $student->activeEnrollments()->lockForUpdate()->get();
+            // D275: a pending (admission incomplete) enrollment holds its seat like an active one
+            $active = $student->enrollments()->whereIn('status', ['active', 'pending'])->lockForUpdate()->get();
 
             if ($active->contains('batch_id', $batch->id)) {
                 throw ValidationException::withMessages(['batch_id' => 'এই Student ইতিমধ্যে এই batch-এ আছে']);
@@ -27,7 +28,7 @@ class EnrollmentService
             if (in_array($type, self::SINGLE, true) && $active->isNotEmpty()) {
                 throw ValidationException::withMessages(['batch_id' => 'আগে বর্তমান ভর্তি শেষ করুন (transfer বা promotion ব্যবহার করুন)']);
             }
-            $count = Enrollment::where('batch_id', $batch->id)->where('status', 'active')->lockForUpdate()->count();
+            $count = Enrollment::where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->lockForUpdate()->count();
             if ($batch->max_capacity && $count >= $batch->max_capacity) {
                 throw ValidationException::withMessages(['batch_id' => "এই batch-এ সর্বোচ্চ {$batch->max_capacity} জন ভর্তি করা যাবে"]);
             }
@@ -41,9 +42,13 @@ class EnrollmentService
                 'optional_subject_id' => $data['optional_subject_id'] ?? null,
                 'fee_override'        => $data['fee_override'] ?? null,
                 'enrolled_at'         => $data['enrolled_at'] ?? today(),
-                'is_primary'          => $active->isEmpty(),
+                'is_primary'          => $active->where('status', 'active')->isEmpty(),
                 'status'              => 'active',
             ]);
+            // D275 ADF.2: a new admission (`admission` => true) waits while a fee that completes admission applies to its class
+            if (($data['admission'] ?? false) && app(\App\Services\Admission\AdmissionCompletionService::class)->requiredCategories($enrollment->load('batch'))->isNotEmpty()) {
+                $enrollment->update(['status' => 'pending', 'is_primary' => false]);
+            }
 
             $this->syncCache($student);
             return $enrollment;
