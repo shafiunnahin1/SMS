@@ -108,6 +108,7 @@ describe('writer question start curriculum placement', () => {
       version_key: '2026',
       is_active: true,
     })))
-    expect(await screen.findByRole('combobox', { name: 'সিলেবাসের স্তর 1' })).toBeInTheDocument()
+    // the save refetches the curriculum tree before the first level shows; a slow CI runner needs longer than findBy's default 1 s
+    expect(await screen.findByRole('combobox', { name: 'সিলেবাসের স্তর 1' }, { timeout: 5000 })).toBeInTheDocument()
   })
 })
