@@ -20,12 +20,13 @@ import { useAuthStore } from '../../store/authStore'
 import AdmissionApplications from './AdmissionApplications'
 import AdmissionFeeMethods from './AdmissionFeeMethods'
 
-const blank = { name: '', program_id: '', seats: '', apply_from: '', apply_until: '', test_date: '', application_fee: '0', mode: 'merit', waiting: '0', min_marks: '', confirm_within_days: '7', publish_names: false }
+const blank = { name: '', program_id: '', seats: '', apply_from: '', apply_until: '', test_date: '', mode: 'merit', waiting: '0', min_marks: '', confirm_within_days: '7', publish_names: false }
 // the one step each state allows (testing -> listing happens by building the list)
 const NEXT = { draft: 'open', open: 'freeze', listing: 'close' }
 
 // D209 ACY.1 /admin/admission: the admission cycles. Set one up (draft), open it (a lottery cycle shows its seed ONCE - keep it
 // safe), freeze it when applications end, close it after the list. Setup can be changed only while it is a draft.
+// D275 ADF.4: no application fee field (the API stores 0.00); an older cycle's recorded fee is still shown.
 export default function AdmissionCycles() {
   const { t } = useTranslation()
   const term = useTerms()
@@ -43,14 +44,14 @@ export default function AdmissionCycles() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['admission', 'cycles'] })
 
   const edit = (c) => { setErrors({}); setForm(c ? { id: c.id, name: c.name, program_id: String(c.program?.id ?? ''), seats: String(c.seats), apply_from: c.apply_from, apply_until: c.apply_until,
-    test_date: c.test_date ?? '', application_fee: c.application_fee, mode: c.rule.mode, waiting: String(c.rule.waiting), min_marks: c.rule.min_marks ?? '',
+    test_date: c.test_date ?? '', mode: c.rule.mode, waiting: String(c.rule.waiting), min_marks: c.rule.min_marks ?? '',
     confirm_within_days: String(c.rule.confirm_within_days), publish_names: !!c.rule.publish_names } : { ...blank }) }
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
 
   const save = async () => {
     setBusy('save'); setErrors({})
     const body = { name: form.name, program_id: Number(form.program_id) || null, seats: Number(form.seats) || null, apply_from: form.apply_from, apply_until: form.apply_until,
-      test_date: form.test_date || null, application_fee: form.application_fee || '0',
+      test_date: form.test_date || null,
       rule: { mode: form.mode, waiting: Number(form.waiting) || 0, min_marks: form.min_marks === '' ? null : form.min_marks, confirm_within_days: Number(form.confirm_within_days) || 7, publish_names: form.publish_names } }
     try {
       await (form.id ? api.put(`/admission/cycles/${form.id}`, body) : api.post('/admission/cycles', body))
@@ -104,7 +105,7 @@ export default function AdmissionCycles() {
               </div>
               <p className="text-sm text-content-muted">
                 {term('program')}: {c.program?.name ?? '—'} · {t('admission.seats')}: {fmtNumber(c.seats, locale)} · {t('admission.waiting')}: {fmtNumber(c.rule.waiting, locale)} · {t(`admission.modes.${c.rule.mode}`)}
-                · {fmtDate(c.apply_from, locale)} – {fmtDate(c.apply_until, locale)} · {t('admission.fee')}: {fmtMoney(c.application_fee, locale)} · {t('admission.applications', { count: c.applications ?? 0, n: fmtNumber(c.applications ?? 0, locale) })}
+                · {fmtDate(c.apply_from, locale)} – {fmtDate(c.apply_until, locale)} {Number(c.application_fee) > 0 && <> · {t('admission.fee')}: {fmtMoney(c.application_fee, locale)}</>} · {t('admission.applications', { count: c.applications ?? 0, n: fmtNumber(c.applications ?? 0, locale) })}
               </p>
               <div className="flex flex-wrap gap-2">
                 {c.status !== 'draft' && <Button variant="secondary" onClick={() => setApps(c)} data-action="applications">{t('admission.applications_button')}</Button>}
@@ -134,7 +135,6 @@ export default function AdmissionCycles() {
             <Input label={t('admission.apply_from')} type="date" ltr value={form.apply_from} onChange={set('apply_from')} error={errors.apply_from} name="apply_from" />
             <Input label={t('admission.apply_until')} type="date" ltr value={form.apply_until} onChange={set('apply_until')} error={errors.apply_until} name="apply_until" />
             <Input label={t('admission.test_date')} type="date" ltr value={form.test_date} onChange={set('test_date')} error={errors.test_date} name="test_date" />
-            <Input label={t('admission.fee')} ltr inputMode="decimal" value={form.application_fee} onChange={set('application_fee')} error={errors.application_fee} name="application_fee" />
             <Select label={t('admission.mode')} value={form.mode} onChange={set('mode')} error={errors.mode} name="mode" options={['merit', 'lottery'].map(m => ({ value: m, label: t(`admission.modes.${m}`) }))} />
             <Input label={t('admission.waiting')} ltr inputMode="numeric" value={form.waiting} onChange={set('waiting')} error={errors.waiting} name="waiting" />
             {form.mode === 'merit' && <Input label={t('admission.min_marks')} ltr inputMode="decimal" value={form.min_marks} onChange={set('min_marks')} error={errors.min_marks} name="min_marks" />}

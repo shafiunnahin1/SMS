@@ -43,7 +43,7 @@ export const MENU = {
       it('dues',        '/admin/fees/dues',        'বকেয়া'),
       it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment' }),   // D211 INST.2
       it('categories',  '/admin/fees/categories',  'ফি-র খাত'),
-      it('waivers',     '/admin/fees/waivers',     'মওকুফ', { since: 'R2' }),
+      it('waivers',     '/admin/fees/waivers',     'ছাড় ও মওকুফ', { since: 'R2' }),   // D275 ADF.4: the page
       it('online',      '/admin/payments',         'অনলাইন পেমেন্ট', { module: 'online_payment' }),
       it('cashbook',   '/admin/fees/cashbook',   'ক্যাশবুক',  { module: 'cashbook' }),
       it('refunds',    '/admin/fees/refunds',    'রিফান্ড', { since: 'R3' }),
@@ -143,6 +143,7 @@ export const MENU = {
     it('profile','/staff/profile','আমার তথ্য',{since: 'R3',icon:'UserRound',staff_access:true}),
     it('students','/staff/students','ছাত্রছাত্রী',{icon:'Users',module:'students',staffKey:'staff.student.index',staff_access:true}),   // D169 STW.2
     it('fees','/staff/fees/collect','ফি আদায়',{icon:'Wallet',module:'fees',staffKey:'staff.fee.collect',staff_access:true}),   // D169 STW.4
+    it('waivers','/staff/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees',staffKey:'staff.fee_waiver.index',staff_access:true}),   // D275 ADF.4
     it('attendance','/staff/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',staffKey:'staff.attendance.store',staff_access:true}),   // D169 STW.5
     it('substitutions','/staff/substitutions','বদলি শিক্ষক',{icon:'Users',module:'substitution',staffKey:'staff.leave_substitution.read',staff_access:true}),   // D201 SUBM.3
     it('leads','/staff/leads','ভর্তি-আবেদন',{icon:'UserPlus',module:'leads',staffKey:'staff.lead.read',staff_access:true}),   // D204 GAP.3
@@ -256,6 +257,7 @@ export const MENU = {
     it('dashboard','/accountant/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('collect','/accountant/fees/collect','ফি আদায়',{icon:'Wallet',module:'fees',primary:true}),
     it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true}),
+    it('waivers','/accountant/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees'}),   // D275 ADF.4
     it('installments','/accountant/fees/installments','কিস্তি',{icon:'CalendarCheck',module:'fee_installment'}),   // D211 INST.2
     it('ai','/accountant/ai','AI সহকারী',{icon:'MessageCircle',module:'ai_assistant'}),   // D166 AI-Q4: the help guide
     it('online','/accountant/payments','অনলাইন পেমেন্ট',{icon:'CreditCard',module:'online_payment'}),   // D217 OPAY.3: the accountant's own area

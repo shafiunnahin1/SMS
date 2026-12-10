@@ -13,6 +13,7 @@ import Modal from '../../../ui/variants/Modal'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useCrud, clean } from '../../../features/academic/useCrud'
+import Check from '../../../features/academic/Check'
 
 const FREQUENCIES = ['monthly', 'yearly', 'once']
 
@@ -24,13 +25,17 @@ export default function FeeCategories() {
   const term = useTerms()
   const { list, save } = useCrud('fees/categories')
   const [editing, setEditing] = useState(null)
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (row) => { reset(row?.id ? row : { frequency: 'monthly', applicable_to: 'all' }); setEditing(row ?? {}) }
+  const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm()
+  const open = (row) => { reset(row?.id ? row : { frequency: 'monthly', applicable_to: 'all', completes_admission: false }); setEditing(row ?? {}) }
+  // D275 ADF.4: only a one-time or yearly head can complete an admission (the API answers 422 completes_admission_frequency otherwise)
+  const frequency = watch('frequency') ?? editing?.frequency
   const onSubmit = async (v) => {
-    if (await save(clean({ name: v.name, amount: v.amount, frequency: v.frequency ?? editing.frequency, applicable_to: v.applicable_to }), editing?.id, setError)) setEditing(null)
+    const f = v.frequency ?? editing.frequency
+    if (await save(clean({ name: v.name, amount: v.amount, frequency: f, applicable_to: v.applicable_to, completes_admission: f !== 'monthly' && Boolean(v.completes_admission) }), editing?.id, setError)) setEditing(null)
   }
   const columns = [
-    { key: 'name', label: t('fees.category'), primary: true, render: r => <span dir="auto">{r.name}</span> },
+    { key: 'name', label: t('fees.category'), primary: true, render: r => <span className="inline-flex flex-wrap items-center gap-2"><span dir="auto">{r.name}</span>
+      {r.completes_admission && <span className="rounded-full bg-primary-soft text-primary-fg px-2 py-0.5 text-xs" data-testid="completes-admission">{t('fees.completes_admission')}</span>}</span> },
     { key: 'amount', label: t('fees.amount'), numeric: true, render: r => <Ltr>{fmtMoney(r.amount, locale)}</Ltr> },
     { key: 'frequency', label: t('fees.frequency'), render: r => t(`fees.frequencies.${r.frequency}`) },
     { key: 'applicable_to', label: t('fees.applies_to'), render: r => t(`fees.applies.${r.applicable_to}`, { unit: term('program') }) },
@@ -50,6 +55,11 @@ export default function FeeCategories() {
             error={errors.frequency?.message} options={FREQUENCIES.map(f => ({ value: f, label: t(`fees.frequencies.${f}`) }))} {...register('frequency')} />
           <Select label={t('fees.applies_to')} error={errors.applicable_to?.message}
             options={['all', 'program_specific'].map(a => ({ value: a, label: t(`fees.applies.${a}`, { unit: term('program') }) }))} {...register('applicable_to')} />
+          {frequency !== 'monthly' && <div className="sm:col-span-2 flex flex-col gap-1">
+            <Check label={t('fees.completes_admission')} {...register('completes_admission')} />
+            <p className="text-xs text-content-muted">{t('fees.completes_admission_hint')}</p>
+            {errors.completes_admission && <p className="text-xs text-red-600">{errors.completes_admission.message}</p>}
+          </div>}
           {editing?.in_use && <p className="sm:col-span-2 text-sm text-content-muted">{t('fees.frequency_locked')}</p>}
           <p className="sm:col-span-2 text-sm text-content-muted">{t('fees.amount_hint')}</p>
           <div className="sm:col-span-2 flex justify-end gap-2">

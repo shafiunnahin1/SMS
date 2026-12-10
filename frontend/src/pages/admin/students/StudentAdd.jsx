@@ -16,6 +16,10 @@ import FileUpload from '../../../components/FileUpload'
 import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { useState } from 'react'
+import { useAuthStore } from '../../../store/authStore'
+import { useModules } from '../../../hooks/useModules'
+import AdmissionDiscounts from '../../../features/fees/AdmissionDiscounts'
+import { discountFields } from '../../../features/fees/discountFields'
 
 // POST /students: admission + first enrollment; the student ID is generated when left empty; the guardian phone makes the parent account.
 // D169 STW.3 `staff`: no guardian-consent boxes (staff record no consent), back to the staff list, and the batch picker only when the
@@ -29,15 +33,23 @@ export default function StudentAdd({ staff = false }) {
   const batches = useQuery({ queryKey: ['batches', staff], queryFn: () => api.get('/batches').then(r => r.data.data), retry: staff ? false : undefined })
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({ defaultValues: staff ? {} : { consent_data: true, consent_sms: true } })
   const [photo, setPhoto] = useState(null)
+  // D275 ADF.4: only the principal gives discounts with an admission (anyone else requests one later)
+  const role = useAuthStore(s => s.user?.role)
+  const { has } = useModules()
+  const canDiscount = !staff && role === 'admin' && has('fees')
+  const [discounts, setDiscounts] = useState({})
+  const [discountError, setDiscountError] = useState(null)
 
   const onSubmit = async (values) => {
     try {
-      const { data } = await api.post('/students', toFormData({ ...values, photo }), multipart)
-      useUiStore.getState().addToast(t('students.admitted', { id: data.data.student_id }))
+      setDiscountError(null)
+      const { data } = await api.post('/students', toFormData({ ...values, photo, ...(canDiscount ? discountFields(discounts) : {}) }), multipart)
+      useUiStore.getState().addToast(data.data.admission_complete === false
+        ? t('students.admission_incomplete_saved', { id: data.data.student_id }) : t('students.admitted', { id: data.data.student_id }), data.data.admission_complete === false ? 'warning' : undefined)
       qc.invalidateQueries({ queryKey: ['students'] }); qc.invalidateQueries({ queryKey: ['staff-students'] })
       navigate(back)
     } catch (e) {
-      Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f, { message: m[0] }))
+      Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => (f.startsWith('waivers') ? setDiscountError(m[0]) : setError(f, { message: m[0] })))
     }
   }
 
@@ -64,6 +76,7 @@ export default function StudentAdd({ staff = false }) {
             <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
             {errors.photo && <p className="text-xs text-red-600">{errors.photo.message}</p>}
           </div>
+          {canDiscount && <AdmissionDiscounts value={discounts} onChange={setDiscounts} errors={{ waivers: discountError }} />}
           {!staff && <fieldset className="sm:col-span-2 flex flex-col gap-1">
             <legend className="text-sm font-medium mb-1">{t('students.consent_title')}</legend>
             <Check label={t('students.consent_data')} {...register('consent_data')} />
