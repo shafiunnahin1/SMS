@@ -48,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'subscription'   => SubscriptionCheck::class,
             'academic_year'  => AcademicYearMiddleware::class,
             'mobile.device'  => \App\Http\Middleware\CurrentMobileDevice::class,   // D273 RM.1: the phone behind a mobile token
+            'mobile.version' => \App\Http\Middleware\MobileAppVersion::class,      // D273 RM.2: an app below config('mobile.min_app_version') gets 426
             'device.auth'    => \App\Http\Middleware\DeviceAuth::class,      // D249 ADV.1: signed device punches, no login
             'locale'         => \App\Http\Middleware\SetLocale::class,     // right after `tenant` (docs/I18N.md section 6, D53)
         ]);

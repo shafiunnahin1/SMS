@@ -452,6 +452,13 @@ php artisan make:migration add_driver_user_id_to_vehicles_table      # + users.r
 ```
 `vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
 
+## D276 — RM sync `updated_at` (amends D273 (4))
+
+```bash
+php artisan make:migration add_sync_updated_at_to_twelve_tables
+```
+One migration adds `updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` and index `idx_<table>_sync (institution_id, updated_at)` to `programs`, `batches`, `subjects`, `students`, `attendances`, `exams`, `exam_subjects`, `results`, `notices`, `fee_categories`, `fee_structures`, `cash_book_closings`. MySQL keeps the value on every write; no model manages it.
+
 ## Design-only tables (D98/D99)
 
 None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).

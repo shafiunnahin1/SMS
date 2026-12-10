@@ -133,6 +133,8 @@ CREATE TABLE cash_book_closings (
     reopened_by BIGINT UNSIGNED NULL,
     reopened_at TIMESTAMP NULL,
     reopen_reason VARCHAR(255) NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_cash_book_closings_sync (institution_id, updated_at),
     UNIQUE KEY unique_cash_day_revision (institution_id, date, revision),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
