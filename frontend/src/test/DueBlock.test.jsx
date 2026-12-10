@@ -21,6 +21,7 @@ describe('dues block (D197 AAD.1)', () => {
     api.put.mockResolvedValue({ data: { data: general } })
     at(<GeneralSettings />)
     await waitFor(() => expect(screen.getByLabelText('When')).toHaveValue('amount'))   // the form has taken the loaded settings (CI is slower)
+    await waitFor(() => expect(screen.getByLabelText('Amount (Tk)')).toHaveValue('1000'))   // 'amount' is also the first option before the load; only the loaded value proves reset() ran
     fireEvent.click(screen.getByLabelText('Hold back the admit card'))
     fireEvent.change(screen.getByLabelText('When'), { target: { value: 'any' } })
     fireEvent.click(screen.getByText('Save'))
