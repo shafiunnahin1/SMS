@@ -5,13 +5,14 @@ namespace App\Http\Controllers\SuperAdmin;
 use App\Http\Controllers\Controller;
 use App\Models\{AuditLog, Institution, PlatformSetting, SmsLog};
 use App\Services\Billing\BkashService;
+use App\Services\Sms\SmsBalance;
 use App\Services\SmsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 
 // D56/D57 (owner, 2026-10-10): the universal BulkSMSBD API every institution's wallet pays for - its key (stored encrypted,
 // write-only; only the last 4 characters come back), its sender ID and the price of one SMS part. Empty values fall back to
-// the server config (BULKSMSBD_*, SMS_RATE). The BulkSMSBD account balance itself is not read: no balance API was given (D57).
+// the server config (BULKSMSBD_*, SMS_RATE). D267: `?balance=1` reads the BulkSMSBD account balance (SmsBalance).
 // The owner (2026-10-10) also sets the platform's bKash merchant for wallet recharge here (D58): address, sandbox switch and the
 // four credentials - each secret stored encrypted, never returned (last 4 only); `bkash_test` asks bKash for a token.
 // `callback_base` (owner, 2026-10-10): the public https address bKash sends the payer back to, when APP_URL is a local one
@@ -23,10 +24,19 @@ class UniversalSmsController extends Controller
 {
     public function __construct(private SmsService $sms, private BkashService $bkash) {}
 
-    /** GET /super/sms-settings */
-    public function show()
+    /**
+     * GET /super/sms-settings
+     * D267: `?balance=1` adds `universal_balance` (the universal key: the panel's, else the server's) while the SMS driver is
+     * bulksmsbd and a key exists; `&refresh=1` skips the 5-minute cache.
+     */
+    public function show(Request $request, SmsBalance $balance)
     {
-        return response()->json(['success' => true, 'data' => $this->state()]);
+        $data = $this->state();
+        $key = (string) ($this->sms->universalRoute()['key'] ?? config('services.bulksmsbd.api_key'));
+        if ($request->boolean('balance') && config('services.sms.driver') === 'bulksmsbd' && $key !== '') {
+            $data['universal_balance'] = $balance->forKey($key, $request->boolean('refresh'), 'super:' . $request->user()->id);
+        }
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     /**

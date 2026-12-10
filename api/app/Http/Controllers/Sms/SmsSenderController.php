@@ -6,7 +6,9 @@ use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Sms\UpdateSmsSenderRequest;
 use App\Models\AuditLog;
+use App\Services\Sms\SmsBalance;
 use App\Services\SmsService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 // D59 (owner, 2026-10-10): the institution's SMS route. Two switches - the universal API (charged from the wallet) and the
@@ -16,10 +18,19 @@ class SmsSenderController extends Controller
 {
     public function __construct(private SmsService $sms) {}
 
-    /** GET /admin/settings/sms-sender */
-    public function show()
+    /**
+     * GET /admin/settings/sms-sender
+     * D267: `?balance=1` adds the own BulkSMSBD account's balance while an own key is saved; `&refresh=1` skips the 5-minute cache.
+     */
+    public function show(Request $request, SmsBalance $balance)
     {
-        return response()->json(['success' => true, 'data' => $this->state()]);
+        $data = $this->state();
+        $i = app('currentInstitution');
+        $key = (string) $i->sms_api_key;
+        if ($request->boolean('balance') && $key !== '') {
+            $data['balance'] = $balance->forKey($key, $request->boolean('refresh'), 'institution:' . $i->id);
+        }
+        return response()->json(['success' => true, 'data' => $data]);
     }
 
     /** PUT /admin/settings/sms-sender */

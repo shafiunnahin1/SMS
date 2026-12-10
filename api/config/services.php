@@ -47,6 +47,8 @@ return [
         'api_key' => env('BULKSMSBD_API_KEY'),
         'sender_id' => env('BULKSMSBD_SENDER_ID'),
         'success_codes' => array_map('intval', explode(',', env('BULKSMSBD_SUCCESS_CODES', '202'))),
+        // D267: the account balance (owner's sample, 2026-12-10); POST api_key, TLS verification stays on
+        'balance_url' => env('BULKSMSBD_BALANCE_URL', 'http://bulksmsbd.net/api/getBalanceApi'),
     ],
     // D58: the platform's bKash tokenized checkout for SMS-wallet recharge (docs/modules/payment-gateways.md "BkashService").
     // Empty credentials = recharge not available (503). The Super Admin can set all of it in the panel (stored encrypted, wins over
