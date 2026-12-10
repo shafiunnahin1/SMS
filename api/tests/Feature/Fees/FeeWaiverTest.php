@@ -188,9 +188,8 @@ class FeeWaiverTest extends TestCase
         [$i, $admin, $host, $batch, $admission] = $this->school();
         $teacher = $this->makeUser($i, 'teacher');
         $teacher->forceFill(['must_change_password' => false, 'phone' => '01711440001'])->save();
-        // the child's record carries the teacher's own number (a parent account cannot share it: one number per user in an institution)
-        $own = $this->api('POST', $host, 'students', $admin, ['name' => 'Own Child Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
-        Tenancy::as($i, fn () => Student::whereKey($own)->update(['guardian_phone' => '01711440001']));
+        // the teacher admits their own child with their own number (no parent account is made for a staff number)
+        $own = $this->api('POST', $host, 'students', $admin, ['name' => 'Own Child Fixture', 'guardian_phone' => '01711440001', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $other = $this->api('POST', $host, 'students', $admin, ['name' => 'Other Child Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $office = Tenancy::as($i, function () use ($admin, $teacher) {
             \App\Models\Teacher::create(['user_id' => $teacher->id, 'employee_id' => 'ADF3-T1']);

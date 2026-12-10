@@ -88,9 +88,13 @@ class StudentService
     }
 
     /** One parent user per guardian phone; siblings share it. Never the phone as password (R6): random + forced change. */
-    public function linkParent(Student $student, array $data): User
+    /** null: the number is already a staff / teacher / admin (or a deleted) login here (one number per user in an institution), so no parent
+     *  account is made - the number still gets the student's SMS, exactly like a student whose parent has no account yet */
+    public function linkParent(Student $student, array $data): ?User
     {
         $phone = User::normalisePhone($data['guardian_phone']);
+        $holder = User::withTrashed()->inTenant()->where('phone', $phone)->first();   // a deleted login keeps its number too
+        if ($holder && ($holder->role !== 'parent' || $holder->trashed())) return null;
         $parent = User::inTenant()->where('role', 'parent')->where('phone', $phone)->first()
             ?? User::create([
                 'institution_id' => Tenancy::current()->id,
