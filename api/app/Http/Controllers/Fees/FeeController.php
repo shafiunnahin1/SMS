@@ -38,6 +38,10 @@ class FeeController extends Controller
     public function collect(CollectFeeRequest $request)
     {
         $data = $request->validated();
+        // D275 ADF.3: a discount at the counter is the principal's; anyone else requests one (POST /fees/waivers)
+        if (collect($data['lines'])->contains(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0) && $request->user()->role !== 'admin') {
+            throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
+        }
         $rows = $this->fees->collect(Student::findOrFail($data['student_id']), $data['lines'], $data['payment_method']);
 
         return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($rows->first()->receipt_no)], 201);

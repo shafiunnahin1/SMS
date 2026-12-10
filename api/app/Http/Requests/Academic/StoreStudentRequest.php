@@ -35,6 +35,14 @@ class StoreStudentRequest extends FormRequest
             'consent_data'   => 'sometimes|boolean',
             'consent_sms'    => 'sometimes|boolean',
             'consent_guardian_name' => 'nullable|string|max:100',
+            // D275 ADF.3: discounts given with the admission (admin only, StudentController::store)
+            'waivers'                   => 'nullable|array|max:10',
+            'waivers.*.fee_category_id' => ['required', 'integer', 'distinct', Rule::exists('fee_categories', 'id')->where('institution_id', $inst)],
+            'waivers.*.basis'           => 'required|in:amount,percent',
+            'waivers.*.value'           => 'required|decimal:0,2|min:0.01|max:999999',
+            'waivers.*.period'          => ['nullable', 'string', 'regex:/^(once|\d{4}|\d{4}-(0[1-9]|1[0-2]))$/'],
+            'waivers.*.validity'        => 'nullable|in:year,until,always',
+            'waivers.*.valid_until'     => 'nullable|date_format:Y-m-d',
         ];
     }
 }

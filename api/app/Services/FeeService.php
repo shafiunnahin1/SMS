@@ -46,12 +46,15 @@ class FeeService
 
     private ?\App\Services\Scholarship\ScholarshipService $scholarships = null;
 
-    /** D236 SCH.1: a percentage scholarship lowers one month of the tuition; waivers and sibling discount plug in here with their release */
+    /** D236 SCH.1: a percentage scholarship lowers one month of the tuition. D275 ADF.3: plus every approved, running discount of
+     *  that due (amount or percent of the gross); the total never exceeds the gross, so a due never goes negative. */
     public function discountFor(Student $s, FeeCategory $c, string $gross, ?string $period = null): string
     {
         if ($period === null) return '0.00';
         $this->scholarships ??= app(\App\Services\Scholarship\ScholarshipService::class);
-        return Money::format($this->scholarships->tuitionDiscount($s, $c, Money::toPaisa($gross), $period));
+        $g = Money::toPaisa($gross);
+        $total = $this->scholarships->tuitionDiscount($s, $c, $g, $period) + app(\App\Services\Fees\FeeWaiverService::class)->discountPaisa($s, $c, $g, $period);
+        return Money::format(max(0, min($total, $g)));
     }
 
     /** Monthly: from the enrollment month (at most 12 months back) to now */
@@ -125,6 +128,24 @@ class FeeService
             $paidAt = now();
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
+            // D275 ADF.3: an admin's counter discount becomes an approved discount of that one due, then the dues are read again
+            $discounted = collect($lines)->filter(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0);
+            foreach ($discounted as $l) {
+                $d = $dues[$l['key'] ?? ''] ?? throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
+                // a counter discount leaves something to collect; a full discount is given as a discount (POST /fees/waivers)
+                if (Money::toPaisa((string) $l['discount']) >= Money::toPaisa($d['amount'])) throw ValidationException::withMessages(['lines' => __('validation.lt.numeric', ['attribute' => 'discount', 'value' => $d['amount']])]);
+                app(\App\Services\Fees\FeeWaiverService::class)->create(['student_id' => $s->id, 'fee_category_id' => $d['fee_category_id'], 'basis' => 'amount',
+                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user());
+            }
+            if ($discounted->isNotEmpty()) {
+                $before = $dues;
+                $dues = $this->dueLines($s)->keyBy('key');
+                foreach ($discounted as $l) {   // a due this discount cannot lower (transport / hostel / mess) is refused, nothing is saved
+                    if (!$dues->has($l['key']) || Money::toPaisa($dues[$l['key']]['amount']) !== Money::toPaisa($before[$l['key']]['amount']) - Money::toPaisa((string) $l['discount'])) {
+                        throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
+                    }
+                }
+            }
             $receipt = $this->nextReceiptNo();
             $n = 0;
             $rows = collect($lines)->map(function ($l) use ($s, $dues, $method, $receipt, $paidAt, &$n) {

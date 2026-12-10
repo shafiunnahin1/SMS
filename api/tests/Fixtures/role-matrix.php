@@ -138,6 +138,11 @@ return [
     'POST api/v1/fees/collect' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/dues' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/payments' => ['admin', 'institution_staff', 'accountant'],
+    'GET api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],   // D275 ADF.3: staff with staff.fee_waiver.index
+    'POST api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],  // D275 ADF.3: staff with staff.fee_waiver.request (a request only)
+    'PATCH api/v1/fees/waivers/{id}/approve' => ['admin'],
+    'PATCH api/v1/fees/waivers/{id}/reject' => ['admin'],
+    'PATCH api/v1/fees/waivers/{id}/end' => ['admin'],
     'GET api/v1/fees/payments/student/{id}' => ['admin', 'institution_staff', 'accountant', 'parent'],
     'GET api/v1/fees/receipt/{id}' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/report' => ['admin'],

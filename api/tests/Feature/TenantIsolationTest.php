@@ -388,6 +388,9 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/parent/children/{id}/behavior' => null,   // parent only: CrossTenantRouteTest plan
             'PUT api/v1/scholarships/{id}' => fn (array $other) => $this->seedScholarship($other),   // D236 SCH.1
             'PATCH api/v1/scholarships/{id}/close' => fn (array $other) => $this->seedScholarship($other),
+            'PATCH api/v1/fees/waivers/{id}/approve' => fn (array $other) => $this->seedFeeWaiver($other),   // D275 ADF.3
+            'PATCH api/v1/fees/waivers/{id}/reject' => fn (array $other) => $this->seedFeeWaiver($other),
+            'PATCH api/v1/fees/waivers/{id}/end' => fn (array $other) => $this->seedFeeWaiver($other),
             'GET api/v1/scholarships/{id}/applications' => fn (array $other) => $this->seedScholarship($other),
             'POST api/v1/scholarships/{id}/apply' => fn (array $other) => $this->seedScholarship($other),
             'PATCH api/v1/scholarships/applications/{id}/award' => fn (array $other) => $this->seedScholarshipApplication($other),
@@ -614,6 +617,16 @@ class TenantIsolationTest extends TestCase
     private function seedScholarship(array $t): int
     {
         return Tenancy::as($t['institution'], fn () => \App\Models\Scholarship::firstOrCreate(['name' => 'SCH-B'], ['percentage' => '50.00', 'total_slots' => 2, 'available_slots' => 2, 'status' => 'open'])->id);
+    }
+
+    private function seedFeeWaiver(array $t): int
+    {
+        $student = $this->seedStudent($t);
+        return Tenancy::as($t['institution'], function () use ($t, $student) {
+            $c = \App\Models\FeeCategory::firstOrCreate(['name' => 'ADF-B'], ['amount' => '100.00', 'frequency' => 'once']);
+            return \App\Models\FeeWaiver::firstOrCreate(['student_id' => $student, 'fee_category_id' => $c->id], ['waiver_type' => 'partial', 'waiver_amount' => '10.00',
+                'period' => 'once', 'status' => 'pending', 'requested_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id')])->id;
+        });
     }
 
     private function seedScholarshipApplication(array $t): int

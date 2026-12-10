@@ -226,6 +226,12 @@ final class DepartmentPermissionKeys
         'staff.visitor.read',
     ];
 
+    /** D275 ADF.3: fee discounts - staff list them and only request one; the principal (admin) decides */
+    public const D275_FEE_WAIVER = [
+        'staff.fee_waiver.index',
+        'staff.fee_waiver.request',
+    ];
+
     /** D236: department staff keeping scholarships - read does not imply manage */
     public const D236_SCHOLARSHIP = [
         'staff.scholarship.manage',
@@ -277,6 +283,6 @@ final class DepartmentPermissionKeys
     /** every key a duty may hold: the D90 contract plus owner-approved later additions */
     public static function known(): array
     {
-        return [...self::ALL, ...self::D102, ...self::D201, ...self::D204, ...self::D225, ...self::D227, ...self::D229, ...self::D231, ...self::D233, ...self::D235_MEETING, ...self::D235_HEALTH, ...self::D235_BEHAVIOR, ...self::D236_SCHOLARSHIP, ...self::D240_VISITOR, ...self::D242_EVENT, ...self::D243_ALUMNI, ...self::D244_CPD, ...self::D247_ONLINE_QUIZ];
+        return [...self::ALL, ...self::D102, ...self::D201, ...self::D204, ...self::D225, ...self::D227, ...self::D229, ...self::D231, ...self::D233, ...self::D235_MEETING, ...self::D235_HEALTH, ...self::D235_BEHAVIOR, ...self::D236_SCHOLARSHIP, ...self::D240_VISITOR, ...self::D242_EVENT, ...self::D243_ALUMNI, ...self::D244_CPD, ...self::D247_ONLINE_QUIZ, ...self::D275_FEE_WAIVER];
     }
 }

@@ -146,6 +146,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 422 | `once`/`yearly` category-তে `period` ছাড়া ছাড় | `waiver_period_required` |
 | 422 | `pending` নয় এমন ছাড়ের অনুমোদন বা প্রত্যাখ্যান | `waiver_not_pending` |
 | 422 | অনুমোদনের অঙ্ক অনুরোধের চেয়ে বেশি | `waiver_exceeds_request` |
+| 422 | চালু নয় (অনুমোদিত নয় বা আগেই শেষ) এমন ছাড় শেষ করা (`PATCH /fees/waivers/{id}/end`) | `waiver_not_active` |
 
 ## RM mobile (`/api/mobile/v1`; D268, D269 — spec only)
 একই error-আকার (`success`, `error`, `message`, `errors`, `meta`); `message` অনুরোধের ভাষায় (`errors.{code}`)।

@@ -632,6 +632,16 @@ Route::prefix('v1')->group(function () {
                 Route::get('/fees/receipt/{id}',          [FeeController::class, 'receipt'])->whereNumber('id');
                 Route::get('/fees/payments',              [FeeController::class, 'payments']);
             });
+            // D275 ADF.3: discounts - the admin gives; accountant / staff (staff.fee_waiver.*, D206 teachers in department mode) list and request
+            Route::middleware('role:admin,accountant,institution_staff')->group(function () {
+                Route::get('/fees/waivers',               [\App\Http\Controllers\Fees\FeeWaiverController::class, 'index']);
+                Route::post('/fees/waivers',              [\App\Http\Controllers\Fees\FeeWaiverController::class, 'store']);
+            });
+            Route::middleware('role:admin')->group(function () {
+                Route::patch('/fees/waivers/{id}/approve', [\App\Http\Controllers\Fees\FeeWaiverController::class, 'approve'])->whereNumber('id');
+                Route::patch('/fees/waivers/{id}/reject',  [\App\Http\Controllers\Fees\FeeWaiverController::class, 'reject'])->whereNumber('id');
+                Route::patch('/fees/waivers/{id}/end',     [\App\Http\Controllers\Fees\FeeWaiverController::class, 'end'])->whereNumber('id');
+            });
             Route::middleware('role:admin')->group(function () {
                 Route::get('/fees/categories',            [FeeController::class, 'categories']);
                 Route::post('/fees/categories',           [FeeController::class, 'storeCategory']);

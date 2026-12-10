@@ -310,6 +310,11 @@ return [
     'punch_not_unmatched' => 'Only the punch of an unknown card can be assigned.',
     'payload_too_large' => 'The request is too large.',
     // D273 RM.1 mobile app
+    'discount_needs_approval' => 'Only the principal can give a discount; you can send a discount request.',
+    'waiver_period_required' => 'A discount on a one-time or yearly fee must name the due it is for.',
+    'waiver_not_pending' => 'This request has already been decided.',
+    'waiver_exceeds_request' => 'The approved value cannot be more than the request.',
+    'waiver_not_active' => 'This discount is not running.',
     'admission_incomplete' => 'The admission is not complete yet: sign-in opens once the admission fee is paid.',
     'completes_admission_frequency' => 'A monthly fee cannot complete an admission; only a one-time or yearly fee can.',
     'role_not_available_on_mobile' => 'This account works on the website only, not in the mobile app.',

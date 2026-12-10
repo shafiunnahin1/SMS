@@ -43,9 +43,11 @@ class StudentController extends Controller
         if ($staff && $request->filled('fee_override')) throw new \App\Exceptions\BusinessException(__('errors.forbidden'), 'forbidden', 403);
         $data = $request->validated();
         if ($staff) unset($data['consent_data'], $data['consent_sms'], $data['consent_guardian_name']);
+        // D275 ADF.3: a discount with the admission is the principal's; anyone else requests one afterwards (POST /fees/waivers)
+        if (!empty($data['waivers']) && $request->user()->role !== 'admin') throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
         $batch = isset($data['batch_id']) ? Batch::findOrFail($data['batch_id']) : null;
         $enrollment = array_filter(['roll_no' => $data['roll_no'] ?? null, 'fee_override' => $data['fee_override'] ?? null], fn ($v) => $v !== null);
-        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name'])->all();
+        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'waivers'])->all();
         $student = \Illuminate\Support\Facades\DB::transaction(function () use ($profile, $batch, $enrollment, $data, $request) {
             $student = $this->students->create($profile, $batch, $enrollment);
             if ($request->hasFile('photo')) $student->forceFill(['photo' => StudentFiles::storePhoto($student, $request->file('photo'))])->save();
@@ -53,7 +55,14 @@ class StudentController extends Controller
             foreach (['consent_data' => 'data_processing', 'consent_sms' => 'sms'] as $field => $type) {
                 if (!empty($data[$field])) $this->consents->record($student, $type, 'paper', $guardian, $request->user()->id);
             }
-            return $student;
+            // D275 ADF.3: approved discounts in the same transaction; a one-time fee's period is `once`, a yearly fee's the admission year.
+            // 100% on every admission-completing fee completes the admission at once (FeeWaiverService -> AdmissionCompletionService)
+            foreach ($data['waivers'] ?? [] as $w) {
+                $c = \App\Models\FeeCategory::findOrFail($w['fee_category_id']);
+                $w['period'] ??= ['once' => 'once', 'yearly' => today()->format('Y')][$c->frequency] ?? null;
+                app(\App\Services\Fees\FeeWaiverService::class)->create($w + ['student_id' => $student->id], $request->user());
+            }
+            return $student->fresh();
         });
 
         return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.admitted')])->response()->setStatusCode(201);
