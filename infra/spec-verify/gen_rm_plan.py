@@ -4,7 +4,7 @@
 infra/spec-verify/gen_rm_plan.py - D271: builds the RM (mobile app) planning plan from docs/release/rm-scope.json.
 Reads only docs/release/rm-scope.json and (read-only) docs/database/schema.sql for the DDL of each task's tables.
 Writes docs/AGENT-PLAN-RM.md and docs/release/rm-plan.json.   Usage: gen_rm_plan.py [root] [--check]
-Planning only: every RM task must stay non-executable; the guard's task map has no RM task (D271 (2)).
+D271: planning only. D273: exactly the server tasks in EXECUTABLE may be executable; every other RM task stays blocked.
 Importing this module writes nothing (test_rm_plan.py imports it).
 """
 import json
@@ -16,6 +16,7 @@ from pathlib import Path
 SCOPE = 'docs/release/rm-scope.json'
 SCHEMA = 'docs/database/schema.sql'
 OUTPUTS = ('docs/AGENT-PLAN-RM.md', 'docs/release/rm-plan.json')
+EXECUTABLE = {'RM.1', 'RM.2', 'RM.3', 'RM.4', 'RM.5', 'RM.11', 'RM.13'}   # D273 (2)
 TASK_KEYS = ('id', 'title', 'after', 'executable', 'status', 'goal', 'spec', 'modules', 'controllers', 'tables', 'tests', 'done', 'verify', 'scope')
 
 
@@ -38,8 +39,10 @@ def validate(root, scope):
     schema = (root / SCHEMA).read_text(encoding='utf-8')
     if scope.get('release') != 'RM' or scope.get('decision') != 'D268':
         errors.append('scope must be release RM under D268')
-    if scope.get('implementation_authorized') is not False or scope.get('runtime_switch_authorized') is not False:
-        errors.append('RM must stay planning only: implementation and runtime switch not authorized')
+    if scope.get('runtime_switch_authorized') is not False:
+        errors.append('RM must not switch the runtime or release (D273 (6))')
+    if set(scope.get('executable_tasks', [])) != EXECUTABLE or scope.get('executable_decision') != 'D273':
+        errors.append('executable_tasks must equal the D273 list')
     tasks = scope.get('tasks', [])
     ids = [t.get('id') for t in tasks]
     if len(ids) != len(set(ids)):
@@ -49,8 +52,8 @@ def validate(root, scope):
         if missing:
             errors.append(f"{t.get('id')}: missing keys {missing}")
             continue
-        if t['executable'] is not False:
-            errors.append(f"{t['id']}: task must be non-executable (D271)")
+        if t['executable'] is not (t['id'] in EXECUTABLE):
+            errors.append(f"{t['id']}: executable must be {t['id'] in EXECUTABLE} (D273 list)")
         for a in t['after']:
             if a not in ids:
                 errors.append(f"{t['id']}: unknown dependency {a}")
@@ -89,14 +92,14 @@ def build(root):
     schema = (root / SCHEMA).read_text(encoding='utf-8')
     plan = {
         'release': scope['release'], 'title': scope['title'], 'decision': scope['decision'],
-        'generator_decision': 'D271', 'planning_only': True, 'executable_tasks': [],
+        'generator_decision': 'D271', 'executable_decision': 'D273', 'executable_tasks': sorted(EXECUTABLE, key=lambda i: int(i.split('.')[1])),
         'tasks': [{k: t[k] for k in TASK_KEYS} for t in scope['tasks']],
     }
     lines = [
         f"# AGENT PLAN — RM: {scope['title']}",
         '',
         '> **এই ফাইল হাতে সম্পাদনা করবেন না।** স্বয়ংক্রিয় তৈরি: `python3 infra/spec-verify/gen_rm_plan.py .` (যাচাই: `--check`; উৎস `docs/release/rm-scope.json`; D271)।',
-        '> **শুধু পরিকল্পনা (D268, D271):** প্রতিটি টাস্ক বন্ধ (`executable: false`); guard-এর task-map-এ কোনো RM টাস্ক নেই। কোনো টাস্ক চালানো যায় শুধু RM.0-এর পরে, মালিকের নতুন সিদ্ধান্তে যেটি পরিমার্জিত প্ল্যান, ক্রম ও ইনপুট অনুমোদন করে।',
+        '> **চালানো যায় (D273):** শুধু সার্ভারের টাস্ক ' + ', '.join(t['id'] for t in scope['tasks'] if t['executable']) + '; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।',
         f"> **স্থান:** {scope['placement']}",
         '',
         '## ক. টাস্ক-তালিকা',
@@ -105,7 +108,7 @@ def build(root):
         '|---|---|---|---|---|',
     ]
     for t in scope['tasks']:
-        lines.append(f"| {t['id']} | {t['title']} | {', '.join(t['after']) or '—'} | {', '.join('`'+x+'`' for x in t['tables']) or '—'} | বন্ধ |")
+        lines.append(f"| {t['id']} | {t['title']} | {', '.join(t['after']) or '—'} | {', '.join('`'+x+'`' for x in t['tables']) or '—'} | {'চালানো যায়' if t['executable'] else ('সম্পন্ন' if t['id'] == 'RM.0' else 'বন্ধ')} |")
     lines += ['', '## খ. টাস্ক-বিবরণ', '']
     for t in scope['tasks']:
         lines += [f"### {t['id']} — {t['title']}", '',
@@ -148,11 +151,11 @@ def main(argv):
         if stale:
             print('RM plan is STALE (run: python3 infra/spec-verify/gen_rm_plan.py .): ' + ', '.join(stale))
             return 1
-        print(f'RM plan fresh: {len(load(root)["tasks"])} tasks, all blocked')
+        print(f'RM plan fresh: {len(load(root)["tasks"])} tasks, {len(EXECUTABLE)} executable (D273)')
         return 0
     for p, text in zip(OUTPUTS, outputs):
         (Path(root) / p).write_text(text, encoding='utf-8', newline='\n')
-    print(f'wrote {OUTPUTS[0]}, {OUTPUTS[1]}: {len(load(root)["tasks"])} tasks, all blocked')
+    print(f'wrote {OUTPUTS[0]}, {OUTPUTS[1]}: {len(load(root)["tasks"])} tasks, {len(EXECUTABLE)} executable (D273)')
     return 0
 
 

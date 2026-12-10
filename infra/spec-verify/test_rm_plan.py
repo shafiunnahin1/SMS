@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""D271: RM planning self-tests - every task blocked, dependencies exist and are acyclic, tables exist, spec references resolve, outputs fresh."""
+"""D271/D273: RM planning self-tests - only the D273 tasks executable, dependencies exist and are acyclic, tables exist, spec references resolve, outputs fresh."""
 import copy
 import sys
 import unittest
@@ -28,13 +28,15 @@ class RmPlanTests(unittest.TestCase):
         for path, text in zip(G.OUTPUTS, outputs):
             self.assertEqual((ROOT / path).read_text(encoding='utf-8').replace('\r\n', '\n'), text, path)
 
-    def test_every_task_is_blocked(self):
-        self.assertTrue(all(t['executable'] is False for t in self.scope['tasks']))
-        self.reject(lambda s: s['tasks'][1].__setitem__('executable', True), 'must be non-executable')
+    def test_only_d273_tasks_are_executable(self):
+        self.assertEqual(G.EXECUTABLE, {t['id'] for t in self.scope['tasks'] if t['executable']})
+        pick = lambda s, i: next(t for t in s['tasks'] if t['id'] == i)
+        self.reject(lambda s: pick(s, 'RM.6').__setitem__('executable', True), 'executable must be False')
+        self.reject(lambda s: pick(s, 'RM.1').__setitem__('executable', False), 'executable must be True')
+        self.reject(lambda s: s['executable_tasks'].append('RM.6'), 'must equal the D273 list')
 
-    def test_planning_only_flags(self):
-        self.reject(lambda s: s.__setitem__('implementation_authorized', True), 'planning only')
-        self.reject(lambda s: s.__setitem__('runtime_switch_authorized', True), 'planning only')
+    def test_no_runtime_switch(self):
+        self.reject(lambda s: s.__setitem__('runtime_switch_authorized', True), 'must not switch')
 
     def test_unknown_dependency_is_rejected(self):
         self.reject(lambda s: s['tasks'][2]['after'].append('RM.99'), 'unknown dependency RM.99')
@@ -51,10 +53,11 @@ class RmPlanTests(unittest.TestCase):
     def test_duplicate_id_is_rejected(self):
         self.reject(lambda s: s['tasks'].append(copy.deepcopy(s['tasks'][1])), 'duplicate task id')
 
-    def test_no_rm_task_in_guard_task_map(self):
+    def test_guard_task_map_opens_no_blocked_rm_task(self):
         guard = (ROOT / 'infra/guard/agent_guard.py').read_text(encoding='utf-8')
         for t in self.scope['tasks']:
-            self.assertNotIn("'" + t['id'] + "'", guard, t['id'])
+            if not t['executable']:
+                self.assertNotIn("'" + t['id'] + "':", guard, t['id'])
 
 
 if __name__ == '__main__':

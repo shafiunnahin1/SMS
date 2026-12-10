@@ -1,27 +1,27 @@
 # AGENT PLAN — RM: Mobile app — মোবাইল অ্যাপ (Android, অফলাইন-প্রথম)
 
 > **এই ফাইল হাতে সম্পাদনা করবেন না।** স্বয়ংক্রিয় তৈরি: `python3 infra/spec-verify/gen_rm_plan.py .` (যাচাই: `--check`; উৎস `docs/release/rm-scope.json`; D271)।
-> **শুধু পরিকল্পনা (D268, D271):** প্রতিটি টাস্ক বন্ধ (`executable: false`); guard-এর task-map-এ কোনো RM টাস্ক নেই। কোনো টাস্ক চালানো যায় শুধু RM.0-এর পরে, মালিকের নতুন সিদ্ধান্তে যেটি পরিমার্জিত প্ল্যান, ক্রম ও ইনপুট অনুমোদন করে।
-> **স্থান:** পরিকল্পনা এখন (R3.A গৃহীত 2026-10-18); কাজের ক্রম মালিক ঠিক করবেন (R2.1/R1.1-এর সাপেক্ষে) — RM.0।
+> **চালানো যায় (D273):** শুধু সার্ভারের টাস্ক RM.1, RM.2, RM.3, RM.4, RM.5, RM.11, RM.13; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।
+> **স্থান:** D273 (2026-12-10): সার্ভারের ৭টি টাস্ক এখনই, R2.1-এর সমান্তরালে, আলাদা session-এ; অ্যাপের টাস্ক package-তালিকার সিদ্ধান্ত পর্যন্ত বন্ধ।
 
 ## ক. টাস্ক-তালিকা
 
 | টাস্ক | শিরোনাম | নির্ভরতা | টেবিল | অবস্থা |
 |---|---|---|---|---|
-| RM.0 | শুরুর গেট: প্ল্যান-অনুমোদন ও মালিকের ইনপুট | — | — | বন্ধ |
-| RM.1 | সার্ভার: মোবাইল লগইন, ফোন-নিবন্ধন ও push-token | RM.0 | `mobile_devices` | বন্ধ |
-| RM.2 | সার্ভার: bootstrap, প্রথম লোড ও পরিবর্তন-ফিড | RM.1 | — | বন্ধ |
-| RM.3 | সার্ভার: অফলাইন কাজের সারি, হাজিরা/নম্বর ও দ্বন্দ্ব | RM.2 | `mobile_sync_operations`, `sync_conflicts` | বন্ধ |
-| RM.4 | সার্ভার: অস্থায়ী রসিদ ও ভর্তির খসড়া | RM.3 | — | বন্ধ |
-| RM.5 | সার্ভার: FCM HTTP v1 push | RM.1 | — | বন্ধ |
+| RM.0 | শুরুর গেট: প্ল্যান-অনুমোদন ও মালিকের ইনপুট | — | — | সম্পন্ন |
+| RM.1 | সার্ভার: মোবাইল লগইন, ফোন-নিবন্ধন ও push-token | RM.0 | `mobile_devices` | চালানো যায় |
+| RM.2 | সার্ভার: bootstrap, প্রথম লোড ও পরিবর্তন-ফিড | RM.1 | — | চালানো যায় |
+| RM.3 | সার্ভার: অফলাইন কাজের সারি, হাজিরা/নম্বর ও দ্বন্দ্ব | RM.2 | `mobile_sync_operations`, `sync_conflicts` | চালানো যায় |
+| RM.4 | সার্ভার: অস্থায়ী রসিদ ও ভর্তির খসড়া | RM.3 | — | চালানো যায় |
+| RM.5 | সার্ভার: FCM HTTP v1 push | RM.1 | — | চালানো যায় |
 | RM.6 | অ্যাপ: কাঠামো (Expo), এনক্রিপ্টেড ডাটাবেস, অ্যাপ-লক | RM.0 | — | বন্ধ |
 | RM.7 | অ্যাপ: লগইন, bootstrap ও সিঙ্ক-ইঞ্জিন | RM.2, RM.3, RM.6 | — | বন্ধ |
 | RM.8 | অ্যাপ: শিক্ষক — হাজিরা ও নম্বর | RM.7 | — | বন্ধ |
 | RM.9 | অ্যাপ: অভিভাবক ও ছাত্র | RM.7, RM.5 | — | বন্ধ |
 | RM.10 | অ্যাপ: admin/হিসাবরক্ষক — অস্থায়ী রসিদ, খরচ, ভর্তির খসড়া | RM.7, RM.4 | — | বন্ধ |
-| RM.11 | সার্ভার: WiFi-উপস্থিতি | RM.3 | `presence_networks`, `presence_events`, `presence_gaps` | বন্ধ |
+| RM.11 | সার্ভার: WiFi-উপস্থিতি | RM.3 | `presence_networks`, `presence_events`, `presence_gaps` | চালানো যায় |
 | RM.12 | অ্যাপ: WiFi-উপস্থিতি ও চেক-ইন/আউট নোটিফিকেশন | RM.11, RM.7 | — | বন্ধ |
-| RM.13 | সার্ভার: ড্রাইভারের ফোনে বাস GPS | RM.3, RM.5 | `transport_trips`, `vehicle_locations`, `transport_boardings` | বন্ধ |
+| RM.13 | সার্ভার: ড্রাইভারের ফোনে বাস GPS | RM.3, RM.5 | `transport_trips`, `vehicle_locations`, `transport_boardings` | চালানো যায় |
 | RM.14 | অ্যাপ: ড্রাইভার, যাত্রী ও অভিভাবকের বাস-পর্দা | RM.13, RM.7 | — | বন্ধ |
 | RM.15 | গ্রহণ: তিন demo প্রতিষ্ঠানে চালানো ও পরীক্ষামূলক Play Store build | RM.8, RM.9, RM.10, RM.12, RM.14 | — | বন্ধ |
 
@@ -29,7 +29,7 @@
 
 ### RM.0 — শুরুর গেট: প্ল্যান-অনুমোদন ও মালিকের ইনপুট
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** done: owner decision D273 (2026-12-10); open inputs listed in D273 (6)
 - **নির্ভরতা:** —
 - **লক্ষ্য:** কোড শুরুর আগে মালিকের সিদ্ধান্ত: এই প্ল্যান (পরিমার্জিত) অনুমোদন; কাজের ক্রম R2.1/R1.1-এর সাপেক্ষে; মোবাইল token-এর মেয়াদ; package-তালিকা (G7); অ্যাপের নাম, package ID, আইকন; Play Console, Firebase, Expo অ্যাকাউন্ট (মালিকের নামে); build-পথ (EAS cloud build, নাকি স্থানীয় JDK 17 + Android SDK হালনাগাদ); `grace_minutes` ছাড়া বাকি config-মান; লোকেশনের সংরক্ষণ-দিন; মানচিত্র-সেবা।
 - **spec:** `docs/modules/mobile-app.md §15`, `docs/modules/advanced-features.md §3.11`, `docs/modules/notifications.md P.7`, `docs/legal/privacy-and-consent.md §3.1`
@@ -39,7 +39,7 @@
 
 ### RM.1 — সার্ভার: মোবাইল লগইন, ফোন-নিবন্ধন ও push-token
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.0
 - **লক্ষ্য:** `/api/mobile/v1` prefix, শুধু প্রতিষ্ঠানের host-এ (`{slug}` subdomain বা নিজস্ব ডোমেইন; tenant Host থেকে, ওয়েবের মতো — §২ক); প্রতি-ফোন Sanctum Bearer token (`mobile_devices`); শুধু-ওয়েব ভূমিকা আটকানো; লগআউট; নিজের/প্রতিষ্ঠানের ফোন দেখা ও বাতিল; push-token হালনাগাদ।
 - **spec:** `docs/modules/mobile-app.md §2ক, §3, §16`, `docs/architecture/tenancy.md`, `docs/API.md "RM mobile API"`, `docs/API-ERRORS.md "RM mobile"`, `docs/AUTHORIZATION.md (Token Strategy)`
@@ -75,7 +75,7 @@ CREATE TABLE mobile_devices (
 
 ### RM.2 — সার্ভার: bootstrap, প্রথম লোড ও পরিবর্তন-ফিড
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.1
 - **লক্ষ্য:** `GET /bootstrap/public` (লগইনের আগে: শুধু নাম, লোগো, ভাষা, ন্যূনতম সংস্করণ, `canonical_host`) ও `GET /bootstrap` (মডিউল, শব্দ-কোষ, ভাষা, branding, ন্যূনতম সংস্করণ, সার্ভার-সময়); ভূমিকা-সীমিত `sync/snapshot` ও `sync/changes?cursor=` (tombstone-সহ)।
 - **spec:** `docs/modules/mobile-app.md §2, §2ক, §4, §8, §16`
@@ -83,11 +83,11 @@ CREATE TABLE mobile_devices (
 - **পরীক্ষা:** `MobileBootstrapTest`, `MobileSyncReadTest`
 - **শেষ-শর্ত:** শিক্ষক শুধু নিজের batch, অভিভাবক শুধু নিজের সন্তান, ছাত্র শুধু নিজের, admin/accountant নিজের প্রতিষ্ঠান পায়; অন্য প্রতিষ্ঠানের সারি কখনো নয়; পুরনো cursor `410 cursor_expired`; পুরনো অ্যাপ `426 app_update_required`।
 - **যাচাই:** `php artisan test --filter=Mobile`; `python3 infra/guard/agent_guard.py --staged`
-- **সীমা:** খোলা প্রশ্ন (শুরুর আগে spec-এ নিষ্পত্তি): পরিবর্তন ও মোছা কীভাবে ধরা হবে (updated_at/tombstone) — এর জন্য নতুন টেবিল/কলাম এখনো অনুমোদিত নয়; লাগলে আগে spec-বদল ও সিদ্ধান্ত।
+- **সীমা:** পরিবর্তন-ফিড D273 (4): বদলানো সারি `updated_at` দিয়ে, মোছা/বাইরে-যাওয়া সারি প্রতিটি সত্তার ভূমিকা-সীমিত id-তালিকা দিয়ে; কোনো নতুন টেবিল বা কলাম নয়।
 
 ### RM.3 — সার্ভার: অফলাইন কাজের সারি, হাজিরা/নম্বর ও দ্বন্দ্ব
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.2
 - **লক্ষ্য:** `POST /sync/operations` খাম (`client_uuid`, `payload_version`, ফল `accepted/duplicate/rejected/needs_review`); `attendance.mark`, `marks.enter`; দ্বন্দ্ব-তালিকা ও নিষ্পত্তি।
 - **spec:** `docs/modules/mobile-app.md §5, §6, §16`
@@ -148,7 +148,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.4 — সার্ভার: অস্থায়ী রসিদ ও ভর্তির খসড়া
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.3
 - **লক্ষ্য:** `fee.provisional_receipt` (D32, D82: প্রতিষ্ঠান-লকে আসল রসিদ-নম্বর; বন্ধ দিন বা বদলানো বকেয়া → `needs_review`) ও `admission.draft` (সম্ভাব্য ডুপ্লিকেট → `needs_review`; ছবি/কাগজ private disk)।
 - **spec:** `docs/modules/mobile-app.md §5 (ক), (খ)`, `docs/modules/fees-advanced.md`, `docs/modules/finance-advanced.md`
@@ -160,7 +160,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.5 — সার্ভার: FCM HTTP v1 push
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.1
 - **লক্ষ্য:** `SendPushJob` (TenantAwareJob, afterCommit); service-account auth; অচল token মোছা; "SMS-এর বদলে push" প্রতিষ্ঠান-সেটিং; লক-স্ক্রিনে সংবেদনশীল তথ্য নয়।
 - **spec:** `docs/modules/notifications.md P.1–P.6`
@@ -171,7 +171,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.6 — অ্যাপ: কাঠামো (Expo), এনক্রিপ্টেড ডাটাবেস, অ্যাপ-লক
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.0
 - **লক্ষ্য:** `mobile/` ফোল্ডারে Expo (React Native) প্রকল্প; secure store-এ token; এনক্রিপ্টেড SQLite ও তার সংস্করণযুক্ত migration; PIN/আঙুলের ছাপ; i18n (bn/en/ar, RTL); থিম-token ও `useTerms`।
 - **spec:** `docs/modules/mobile-app.md §2, §3, §8, §11`
@@ -182,7 +182,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.7 — অ্যাপ: লগইন, bootstrap ও সিঙ্ক-ইঞ্জিন
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.2, RM.3, RM.6
 - **লক্ষ্য:** প্রতিষ্ঠানের ঠিকানা লেখা বা QR স্ক্যান, `bootstrap/public` দিয়ে নিশ্চিত করা; এক ফোনে একাধিক প্রতিষ্ঠানের আলাদা প্রোফাইল; `canonical_host`-এ সরে যাওয়া; লগইন/লগআউট (না-পাঠানো কাজের সতর্কতা); প্রথম লোড ও পরিবর্তন; অপারেশন-সারি (পুনরায় চেষ্টা, বাড়তে-থাকা বিরতি, WorkManager); সিঙ্কের অবস্থা; দ্বন্দ্ব-তালিকা; OTA-আপডেট ও ন্যূনতম-সংস্করণ।
 - **spec:** `docs/modules/mobile-app.md §2ক, §3–§8`
@@ -193,7 +193,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.8 — অ্যাপ: শিক্ষক — হাজিরা ও নম্বর
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.7
 - **লক্ষ্য:** নিজের batch-এর ছাত্র-হাজিরা ও নম্বর তোলা, অফলাইনে।
 - **spec:** `docs/modules/mobile-app.md §1, §5`
@@ -204,7 +204,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.9 — অ্যাপ: অভিভাবক ও ছাত্র
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.7, RM.5
 - **লক্ষ্য:** অভিভাবক: সন্তানের হাজিরা, ফল, ফি/বকেয়া, push, "আমার সম্মতি"; ছাত্র: প্রশ্নব্যাংক ও কুইজ (কুইজ শুধু অনলাইনে)।
 - **spec:** `docs/modules/mobile-app.md §1`, `docs/legal/privacy-and-consent.md §3, §3.1`
@@ -215,7 +215,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.10 — অ্যাপ: admin/হিসাবরক্ষক — অস্থায়ী রসিদ, খরচ, ভর্তির খসড়া
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.7, RM.4
 - **লক্ষ্য:** অস্থায়ী রসিদ (`TMP-` নম্বর, ছাপা/শেয়ার), খরচ-এন্ট্রি, ভর্তির খসড়া (ছবি সম্মতিসহ); দ্বন্দ্ব নিষ্পত্তির পর্দা।
 - **spec:** `docs/modules/mobile-app.md §5, §6`
@@ -226,7 +226,7 @@ CREATE TABLE sync_conflicts (
 
 ### RM.11 — সার্ভার: WiFi-উপস্থিতি
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.3
 - **লক্ষ্য:** WiFi নিবন্ধন (BSSID); `presence.event`; দিনের হিসাব (প্রথম in, শেষ out, late); `grace_minutes`; "নেটওয়ার্ক বন্ধ" শনাক্ত; ফাঁক ও lenient/strict; প্রধান শিক্ষকের সিদ্ধান্ত ও সংশোধন; সংশোধনী বার্তা।
 - **spec:** `docs/modules/mobile-app.md §9, §16`, `docs/legal/privacy-and-consent.md §3.1, §4`
@@ -307,7 +307,7 @@ CREATE TABLE presence_gaps (
 
 ### RM.12 — অ্যাপ: WiFi-উপস্থিতি ও চেক-ইন/আউট নোটিফিকেশন
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.11, RM.7
 - **লক্ষ্য:** BSSID শোনা (সম্মতি ও Android অনুমতিসহ); in/out ঘটনা; ফোনের নিজস্ব নোটিফিকেশন (চেক-ইন, ১৫ মিনিট পরে চেক-আউট, পুনরায় চেক-ইন); কারণ লেখা; প্রধান শিক্ষকের ফাঁক-তালিকা।
 - **spec:** `docs/modules/mobile-app.md §9 (১১), §11`
@@ -317,7 +317,7 @@ CREATE TABLE presence_gaps (
 
 ### RM.13 — সার্ভার: ড্রাইভারের ফোনে বাস GPS
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** executable under D273
 - **নির্ভরতা:** RM.3, RM.5
 - **লক্ষ্য:** `driver` ভূমিকা ও `vehicles.driver_user_id`; `transport.trip/location/boarding`; যাত্রার নিয়ম; যাত্রী-ফোনের ব্যাকআপ; `location` সম্মতি; চলমান-দেখা, পথ, QR; সংরক্ষণ-মোছার দৈনিক কাজ; ছাত্র-মোছায় ওঠা-নামা মোছা।
 - **spec:** `docs/modules/advanced-features.md §3`, `docs/legal/privacy-and-consent.md §3.1, §4, §5.1`, `docs/AUTHORIZATION.md (driver)`
@@ -404,7 +404,7 @@ CREATE TABLE transport_boardings (
 
 ### RM.14 — অ্যাপ: ড্রাইভার, যাত্রী ও অভিভাবকের বাস-পর্দা
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.13, RM.7
 - **লক্ষ্য:** ড্রাইভার: যাত্রা শুরু/শেষ, foreground service, অফলাইন বাফার, যাত্রী-তালিকা; যাত্রী: QR/ট্যাপ, ব্যাকআপ; অভিভাবক: মানচিত্রে চলমান বাস ও পরের স্টপ।
 - **spec:** `docs/modules/advanced-features.md §3.2–§3.9`, `docs/modules/mobile-app.md §11`
@@ -414,7 +414,7 @@ CREATE TABLE transport_boardings (
 
 ### RM.15 — গ্রহণ: তিন demo প্রতিষ্ঠানে চালানো ও পরীক্ষামূলক Play Store build
 
-- **অবস্থা:** blocked: needs an owner-approved refined RM plan (D268); RM.0 first
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
 - **নির্ভরতা:** RM.8, RM.9, RM.10, RM.12, RM.14
 - **লক্ষ্য:** school, coaching, private_batch — তিন demo tenant-এ প্রতিটি ভূমিকা অ্যাপে চালানো; অফলাইন-অনলাইন পালা; Play Console internal testing (মালিকের অ্যাকাউন্টে)।
 - **spec:** `docs/modules/mobile-app.md §14`, `docs/TESTING.md`
