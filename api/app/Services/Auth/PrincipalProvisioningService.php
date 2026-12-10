@@ -181,6 +181,23 @@ class PrincipalProvisioningService
         });
     }
 
+    /**
+     * D266 follow-up: what the Super Admin's institution page needs to offer "approve" / "reject" for a public self-registration.
+     * null for any other institution. contact_verified mirrors review()'s own precondition; review() still rechecks everything under locks.
+     */
+    public function registrationReview(int $institutionId): ?array
+    {
+        $i = Institution::findOrFail($institutionId);
+        return Tenancy::as($i, function () use ($i) {
+            $registration = InstitutionRegistration::where('institution_id', $i->id)->first();
+            if (!$registration || $registration->source !== 'public') return null;
+            $user = User::where('institution_id', $i->id)->whereKey($registration->first_admin_id)->first();
+            $request = $user ? AccountActivationRequest::where('user_id', $user->id)->where('purpose', self::PURPOSE)->orderByDesc('generation')->first() : null;
+            return ['review_status' => $registration->review_status,
+                'contact_verified' => $request !== null && $request->status === 'verified' && $request->contact_verified_at !== null && $this->bound($request, $user)];
+        });
+    }
+
     /** null when eligible; else why not. Public, rejected, already or previously active accounts keep D89/D90 (D170 (1)). */
     private function ineligibility(Institution $i, InstitutionRegistration $registration, User $user): ?string
     {

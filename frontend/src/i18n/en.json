@@ -793,7 +793,7 @@
    "pick_scope": "Choose a {{unit}}."
   },
   "super": {
-    "direct_activate": "Activate directly", "direct_activate_hint": "This institution and its first admin become active now, without a code. A temporary password is shown once; the admin must change it at first login.", "otp_title": "First admin's temporary password", "otp_hint": "It will never be shown again. Give it to the admin safely now; they must change it at first login.", "otp_copy": "Copy", "otp_copied": "Copied", "otp_done": "I have saved it",
+    "review": {"title": "New registration: waiting for approval", "verified": "The applicant verified their mobile with the code. Approving activates the institution and its admin at once.", "not_verified": "The applicant has not verified their mobile with the code yet; approval is possible after that.", "approve": "Approve registration", "approve_hint": "The institution goes active and the admin can log in with their mobile and password.", "reject": "Reject", "reason": "Reason for rejecting", "approved": "Registration approved", "rejected": "Registration rejected", "was_rejected": "This registration was rejected."}, "direct_activate": "Activate directly", "direct_activate_hint": "This institution and its first admin become active now, without a code. A temporary password is shown once; the admin must change it at first login.", "otp_title": "First admin's temporary password", "otp_hint": "It will never be shown again. Give it to the admin safely now; they must change it at first login.", "otp_copy": "Copy", "otp_copied": "Copied", "otp_done": "I have saved it",
    "institutions": "Institutions",
    "new": "Open an institution",
    "name": "Name",

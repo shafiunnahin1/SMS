@@ -116,7 +116,8 @@ class InstitutionController extends Controller
         $overrides = $i->enabled_modules ?? [];
         $typeModules = config("institution_types.{$i->institution_type}.modules", []);
         $direct = app(\App\Services\Auth\PrincipalProvisioningService::class)->directActivation($i->id);   // D170 (3): offered only when eligible
-        return Tenancy::as($i, fn () => $this->row($i) + ['direct_activation' => $direct] + [
+        $review = app(\App\Services\Auth\PrincipalProvisioningService::class)->registrationReview($i->id);   // D266 follow-up: a public signup waits here
+        return Tenancy::as($i, fn () => $this->row($i) + ['direct_activation' => $direct, 'registration' => $review] + [
             'phone' => $i->phone, 'email' => $i->email, 'address' => $i->address,
             'students' => Student::where('status', 'active')->count(), 'teachers' => Teacher::count(),
             'admins' => User::where('institution_id', $i->id)->where('role', 'admin')->orderBy('id')->get(['id', 'name', 'phone', 'email', 'last_login_at'])

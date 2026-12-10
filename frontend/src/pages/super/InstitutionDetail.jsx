@@ -44,6 +44,18 @@ export default function InstitutionDetail() {
     title: t('super.direct_activate'), description: t('super.direct_activate_hint'),
     onConfirm: () => call(() => api.post(`/super/institutions/${id}/direct-activation`)),
   })
+  // D266 follow-up: a public self-registration waits here for "approve" / "reject" (D90); the server rechecks everything
+  const review = async (decision, reason) => {
+    setBusy(true)
+    try {
+      await api.post(`/super/institutions/${id}/approve-registration`, decision === 'reject' ? { decision, reason } : { decision })
+      await qc.invalidateQueries({ queryKey: ['super', 'institution', id] }); qc.invalidateQueries({ queryKey: ['super', 'institutions'] })
+      useUiStore.getState().addToast(t(decision === 'approve' ? 'super.review.approved' : 'super.review.rejected'))
+    } catch (e) { const m = e.response?.data?.message; if (m) useUiStore.getState().addToast(m, 'error') } finally { setBusy(false) }
+  }
+  const approve = () => useUiStore.getState().openConfirm({
+    title: t('super.review.approve'), description: t('super.review.approve_hint'), onConfirm: () => review('approve'),
+  })
   const setModule = (key, value) => call(() => api.put(`/super/institutions/${id}`, { modules: { [key]: value === '' ? null : value === 'on' } }))
 
   return (
@@ -51,9 +63,11 @@ export default function InstitutionDetail() {
       <PageHeader title={<span dir="auto">{d.name}</span>} actions={
         <div className="flex flex-wrap gap-2">
           {d.direct_activation?.eligible && <Button onClick={activateDirectly} loading={busy} data-action="direct-activate">{t('super.direct_activate')}</Button>}
-          <Button variant={d.status === 'suspended' ? 'primary' : 'danger'} onClick={toggle} loading={busy} data-action="toggle">{t(d.status === 'suspended' ? 'super.activate' : 'super.suspend')}</Button>
+          {d.status !== 'inactive' && <Button variant={d.status === 'suspended' ? 'primary' : 'danger'} onClick={toggle} loading={busy} data-action="toggle">{t(d.status === 'suspended' ? 'super.activate' : 'super.suspend')}</Button>}
         </div>} />
       <OneTimePasswordCard institutionId={d.id} />
+      {d.registration?.review_status === 'pending' && <RegistrationReview verified={d.registration.contact_verified} busy={busy} onApprove={approve} onReject={reason => review('reject', reason)} />}
+      {d.registration?.review_status === 'rejected' && <p className="text-sm text-content-muted" data-testid="registration-rejected">{t('super.review.was_rejected')}</p>}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge status={d.status} /><Ltr>{d.host}</Ltr><span>{t(`dashboard.types.${d.institution_type}`)}</span>
       </div>
@@ -181,6 +195,23 @@ function Purge({ d }) {
           <div><Button variant="danger" onClick={execute} loading={busy} disabled={slug !== d.slug || !handed} data-action="purge">{t('super.purge.execute')}</Button></div>
         </>
       )}
+    </Card>
+  )
+}
+
+// D266 follow-up: approve only after the applicant verified their mobile; a rejection needs a short reason (kept on the registration)
+function RegistrationReview({ verified, busy, onApprove, onReject }) {
+  const { t } = useTranslation()
+  const [reason, setReason] = useState('')
+  return (
+    <Card className="flex flex-col gap-3" data-testid="registration-review">
+      <h2 className="font-semibold">{t('super.review.title')}</h2>
+      <p className="text-sm text-content-muted">{t(verified ? 'super.review.verified' : 'super.review.not_verified')}</p>
+      <div><Button onClick={onApprove} loading={busy} disabled={!verified} data-action="approve-registration">{t('super.review.approve')}</Button></div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="flex-1"><Input label={t('super.review.reason')} value={reason} maxLength={255} onChange={e => setReason(e.target.value)} name="reason" /></div>
+        <Button variant="danger" onClick={() => onReject(reason.trim())} loading={busy} disabled={!reason.trim()} data-action="reject-registration">{t('super.review.reject')}</Button>
+      </div>
     </Card>
   )
 }
