@@ -8,6 +8,8 @@ const TONE = {
   list_selected: 'success', list_admitted: 'success', list_waiting: 'warning', list_rejected: 'muted', list_declined: 'muted', cycle_open: 'info', cycle_testing: 'warning', cycle_listing: 'info', memo_issued: 'success', memo_cancelled: 'muted', hw_submitted: 'success', hw_late: 'warning', hw_graded: 'info', hw_missing: 'muted', verify_valid: 'success', verify_revoked: 'danger', verify_not_found: 'muted',
   // D275 ADF.4: an admission waiting for its fee
   admission_incomplete: 'warning',
+  // D270 CDM.2: custom domain states (active / failed above)
+  pending_dns: 'warning', dns_verified: 'info', disabled: 'muted',
 }
 const CLASS = {
   success: 'bg-green-100 text-green-800', danger: 'bg-red-100 text-red-800', warning: 'bg-amber-100 text-amber-800',

@@ -124,7 +124,7 @@ export const MENU = {
       it('branches',  '/admin/settings/branches',  'শাখা/ক্যাম্পাস', { module: 'multi_branch' }),
       it('appearance','/admin/settings/appearance','থিম ও চেহারা', { since: 'R2' }),
       it('website',   '/admin/settings/website',   'ওয়েবসাইট', { module: 'public_site' }),
-      it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_subdomain', since: 'R2' }),
+      it('domain',    '/admin/settings/domain',    'ডোমেইন', { since: 'R2' }),   // D270 CDM.2: always listed; the page shows the default address and explains a feature that is not on
       it('payments',  '/admin/settings/payments',  'পেমেন্ট সেটআপ', { module: 'online_payment' }),
       it('sms-sender','/admin/settings/sms',       'SMS Sender ID'),
       it('memo',      '/admin/settings/memo',      'স্মারক নম্বর'),   // D210 MEMO.1
