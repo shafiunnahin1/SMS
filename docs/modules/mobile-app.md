@@ -197,6 +197,7 @@ Play Store-এ: পাবলিক গোপনীয়তা-নীতির �
 | প্রথম লোড | `GET /sync/snapshot?page=` | সবাই | §৪ |
 | পরিবর্তন | `GET /sync/changes?cursor=` | সবাই | §৪; পুরনো cursor `410 cursor_expired` |
 | এক ছাত্রের বকেয়া (D279) | `GET /students/{id}/dues` | admin, accountant; `institution_staff` শুধু ওয়েবের `/fees/dues`-এর একই `staff.fee.*` অনুমতিতে | শুধু পড়া; ওয়েবের `/fees/dues`-এর রূপ + `as_of`, `hash`; parent/student/teacher `403`, অন্য প্রতিষ্ঠান `404` (§৪) |
+| অফলাইন উপকরণ (D278, D280) | `GET /offline/catalog`, `POST /offline/items/{kind}/{id}/link`, `GET /offline/download/{token}` | শিক্ষক, শিক্ষার্থী (ওয়েবের একই অধিকারে) | §১৭; অভিভাবক, হিসাবরক্ষক ও অন্য কর্মচারী খালি তালিকা |
 | অফলাইন কাজ পাঠানো | `POST /sync/operations` | লেখক নিজে | §৫; অপারেশন-ভিত্তিক ফল; পুনঃব্যবহৃত `client_uuid` `409 client_uuid_reused`; সময়সীমা-পেরোনো `payload_version` `426 app_update_required` |
 | দ্বন্দ্ব-তালিকা | `GET /sync/conflicts?status=` | §৬-এর যাচাইকারী; লেখক নিজের | `client_payload` শুধু যাচাইকারী দেখেন |
 | দ্বন্দ্ব নিষ্পত্তি | `POST /sync/conflicts/{id}/resolve` | §৬-এর যাচাইকারী | `{decision: kept_server / applied_client / resolved_other / dismissed, note}`; `applied_client` বিদ্যমান সেবা দিয়ে নতুন লেখা; আগেই নিষ্পত্তি হলে `409 conflict_already_resolved` |
@@ -239,7 +240,10 @@ Play Store-এ: পাবলিক গোপনীয়তা-নীতির �
 
 | কাজ | পথ | উত্তর |
 |---|---|---|
-| তালিকা | `GET /offline/catalog?kind=&cursor=` | সেভ-যোগ্য জিনিস: `kind`, id, শিরোনাম, আকার, content-hash, `purchased`, `offline_until`; প্রতিটি `kind`-এর বর্তমান অনুমোদিত id-তালিকা; পাতায় পাতায় |
-| ডাউনলোড-লিংক | `POST /offline/items/{kind}/{id}/link` | এক-বারের signed লিংক, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা; অধিকার না থাকলে 403, অন্য প্রতিষ্ঠানের id-তে 404 |
+| তালিকা | `GET /offline/catalog?kind=&qb_subject_id=&qb_chapter_id=&qb_topic_id=&cursor=`; মোছার যাচাই `GET /offline/catalog?kind=&ids=` (সর্বোচ্চ ৫০০) | সেভ-যোগ্য জিনিস: `kind`, id, শিরোনাম, আকার, content-hash, `purchased`, `offline_until`; পাতায় পাতায়; `ids=`-এ শুধু এখনো অনুমোদিত id; প্রতিষ্ঠানের নিজের `kind`-এ পুরো অনুমোদিত id-তালিকা (D280 (4)) |
+| ডাউনলোড-লিংক | `POST /offline/items/{kind}/{id}/link` | `{url, expires_at}`: এক-বারের token (অন্তত ৪০ অক্ষর), ৫ মিনিট, ব্যবহারকারী, ফোন ও প্রতিষ্ঠানে বাঁধা, শুধু application cache-এ (টেবিল বা লগে নয়); অধিকার না থাকলে 403, অন্য প্রতিষ্ঠানের id-তে 404 (D280 (1)) |
+| ডাউনলোড | `GET /offline/download/{token}` (`mobile.device`-সহ) | প্রথম ব্যবহারেই token শেষ; আবার, মেয়াদ-শেষ বা অজানা `410 link_expired`; অন্য ব্যবহারকারী বা ফোন `403` ও token শেষ; অধিকার আবার যাচাই, মডিউল বন্ধ `403 module_disabled`; লেখা-জিনিস (প্রশ্ন ও বিকল্প, অনুমতি থাকলে উত্তর ও ব্যাখ্যা; concept; সিলেবাস; পাঠ-পরিকল্পনা; হোমওয়ার্কের লেখা) ছবি-সহ এক JSON, ফাইল stream; না কেনা জিনিসে শুধু বিনামূল্যের অংশ; `Cache-Control: no-store`; ভিডিও নয় (D280 (2), (3)) |
+
+**তালিকা কীভাবে বাছা হয় (D280 (4)):** প্রশ্নব্যাংকের জিনিস (`qb_question`, `qb_concept`, `qb_resource`) শুধু ব্যবহারকারীর নিজের শ্রেণির (শিক্ষার্থী: `learner_profiles.qb_class_level_id`, না থাকলে প্রোগ্রামের `qb_class_level_id`; শিক্ষক: নিজের ব্যাচের প্রোগ্রামগুলোর শ্রেণি), ফোন বিষয়-অধ্যায়-টপিক বেছে পাতায় পাতায় নেয়; এগুলোর মোছা ফোনের নিজের id দিয়ে যাচাই (`ids=`); শ্রেণির সংযোগ না থাকলে প্রশ্নব্যাংকের কিছু নয়।
 
 নতুন টেবিল, কলাম বা package নেই।
