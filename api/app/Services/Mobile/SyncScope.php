@@ -2,8 +2,8 @@
 
 namespace App\Services\Mobile;
 
-use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Exam, ExamSubject, Expense, FeeCategory, FeeStructure, Notice, ParentStudent, Program, Result, Student, Subject, Teacher, User};
-use App\Services\CashBookService;
+use App\Models\{Attendance, DepartmentMembership, Batch, BatchTeacher, Enrollment, Exam, ExamSubject, Expense, FeeCategory, FeeStructure, Notice, ParentStudent, Program, Result, Student, Subject, Teacher, User};
+use App\Services\{CashBookService, DepartmentDutyPermissionService};
 use App\Services\FeeService;
 use App\Services\AcademicStructureService;
 use App\Services\Fees\DueBlockService;
@@ -32,6 +32,11 @@ use Illuminate\Database\Eloquent\Builder;
  * and the expense heads in use (module `expenses`); the accountant also the student list and enrollments (mobile-app.md
  * section 4). A parent / student gets the child's own open dues (FeeService::dueLines, as /parent/fees and /student/fees).
  * The admin's and accountant's dues per student are not on the phone (owner, 2026-12-11: looked up when a student is opened).
+ * institution_staff (D90 / D101 / D169): each entity only with the exact key its web read needs - programs `staff.program.index`,
+ * batches `staff.batch.index`, subjects `staff.subject.index`, students `staff.student.index`, enrollments
+ * `staff.enrollment.for_student`, cash day `staff.cash_book.show`, expense heads `staff.expense.index` - held in any active
+ * department (DepartmentDutyPermissionService::keys: department mode on, membership and duty valid today). Fee heads, structures
+ * and notices stay closed to staff, as on the web. No department mode or no key: nothing.
  * A COMPUTED entity has no table: [computed(): rows] - every row carries a string or int `id`, and the change feed compares a
  * hash of all its rows (mobile-app.md section 4 "content-hash"), sending every row again when anything changed.
  *
@@ -59,6 +64,7 @@ class SyncScope
             'teacher'    => $this->forTeacher($user),
             'parent'     => $this->forStudents(ParentStudent::where('parent_user_id', $user->id)->pluck('student_id')->all()),
             'student'    => $this->forStudents(Student::where('user_id', $user->id)->pluck('id')->all()),
+            'institution_staff' => $this->forStaff($user),
             default      => [],
         };
         if (in_array($user->role, ['admin', 'teacher', 'accountant', 'parent', 'student'], true) && $this->on('notices')) {   // the web's notice route roles
@@ -82,6 +88,33 @@ class SyncScope
     {
         $batchIds = Enrollment::whereIn('student_id', $studentIds)->where('status', 'active')->pluck('batch_id')->unique()->values()->all();
         return $this->academicSet($batchIds, $studentIds, attendance: true) + $this->examSet(null, null, $studentIds) + $this->duesSet($studentIds);
+    }
+
+    /** the web read's exact key for each entity a staff member may get */
+    private const STAFF_KEYS = [
+        'programs' => 'staff.program.index', 'batches' => 'staff.batch.index', 'subjects' => 'staff.subject.index',
+        'students' => 'staff.student.index', 'enrollments' => 'staff.enrollment.for_student',
+        'cash_day' => 'staff.cash_book.show', 'expense_heads' => 'staff.expense.index',
+    ];
+
+    private function forStaff(User $user): array
+    {
+        $keys = self::staffKeys($user);
+        $allowed = array_keys(array_filter(self::STAFF_KEYS, fn ($key) => in_array($key, $keys, true)));
+        if (!$allowed) return [];
+        $set = $this->academicSet(null, null, attendance: false) + array_diff_key($this->moneySet(), array_flip(['fee_categories', 'fee_structures']));
+        return array_intersect_key($set, array_flip($allowed));
+    }
+
+    /** every duty key the staff member holds today, over all active departments (the web selects one per request; the phone carries the union) */
+    public static function staffKeys(User $user): array
+    {
+        $today = today()->toDateString();
+        $departments = DepartmentMembership::where('user_id', $user->id)->where('status', 'active')
+            ->where(fn ($q) => $q->whereNull('starts_at')->orWhere('starts_at', '<=', $today))
+            ->where(fn ($q) => $q->whereNull('ends_at')->orWhere('ends_at', '>=', $today))->pluck('department_id')->unique();
+        $service = app(DepartmentDutyPermissionService::class);
+        return $departments->flatMap(fn ($id) => $service->keys($user, (int) $id))->unique()->values()->all();
     }
 
     /** fee heads and structures, today's cash day, expense heads - admin and accountant */
