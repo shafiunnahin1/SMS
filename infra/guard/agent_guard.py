@@ -51,6 +51,7 @@ R21_REQUIRED_TRAILERS = {'AI-Q1': ['D166'], 'AI-Q2': ['D166'], 'AI-Q3': ['D166']
 R21_APPROVED.update({'D170.1': ('D170', ['STW.2']), 'STW.3': ('D169', ['D170.1'])})
 # D273: RM (mobile app) server tasks; every other RM task stays blocked.
 R21_APPROVED.update({'RM.1': ('D273', ['R3.A']), 'RM.2': ('D273', ['RM.1']), 'RM.3': ('D273', ['RM.2']), 'RM.4': ('D273', ['RM.3']), 'RM.5': ('D273', ['RM.1']), 'RM.11': ('D273', ['RM.3']), 'RM.13': ('D273', ['RM.3', 'RM.5'])})
+R21_APPROVED.update({'RM.16': ('D278', ['RM.2'])})   # D278: offline question bank and study content, server
 R21_TABLES_RM = {'RM.2': {'notices': 'D276'}}   # D276: updated_at on notices for the RM change feed
 R21_REQUIRED_TRAILERS.update({'D170.1': ['D170']})
 # D119: qbank's tool files copied unchanged (D118); C7 and C11 skip them, a sha256 manifest pins them instead

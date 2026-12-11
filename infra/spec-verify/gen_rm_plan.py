@@ -16,7 +16,7 @@ from pathlib import Path
 SCOPE = 'docs/release/rm-scope.json'
 SCHEMA = 'docs/database/schema.sql'
 OUTPUTS = ('docs/AGENT-PLAN-RM.md', 'docs/release/rm-plan.json')
-EXECUTABLE = {'RM.1', 'RM.2', 'RM.3', 'RM.4', 'RM.5', 'RM.11', 'RM.13'}   # D273 (2)
+EXECUTABLE = {'RM.1', 'RM.2', 'RM.3', 'RM.4', 'RM.5', 'RM.11', 'RM.13', 'RM.16'}   # D273 (2); RM.16: D278
 TASK_KEYS = ('id', 'title', 'after', 'executable', 'status', 'goal', 'spec', 'modules', 'controllers', 'tables', 'tests', 'done', 'verify', 'scope')
 
 
@@ -99,7 +99,7 @@ def build(root):
         f"# AGENT PLAN — RM: {scope['title']}",
         '',
         '> **এই ফাইল হাতে সম্পাদনা করবেন না।** স্বয়ংক্রিয় তৈরি: `python3 infra/spec-verify/gen_rm_plan.py .` (যাচাই: `--check`; উৎস `docs/release/rm-scope.json`; D271)।',
-        '> **চালানো যায় (D273):** শুধু সার্ভারের টাস্ক ' + ', '.join(t['id'] for t in scope['tasks'] if t['executable']) + '; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।',
+        '> **চালানো যায় (D273, D278):** শুধু সার্ভারের টাস্ক ' + ', '.join(t['id'] for t in scope['tasks'] if t['executable']) + '; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।',
         f"> **স্থান:** {scope['placement']}",
         '',
         '## ক. টাস্ক-তালিকা',

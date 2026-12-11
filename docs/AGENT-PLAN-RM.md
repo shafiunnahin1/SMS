@@ -1,7 +1,7 @@
 # AGENT PLAN — RM: Mobile app — মোবাইল অ্যাপ (Android, অফলাইন-প্রথম)
 
 > **এই ফাইল হাতে সম্পাদনা করবেন না।** স্বয়ংক্রিয় তৈরি: `python3 infra/spec-verify/gen_rm_plan.py .` (যাচাই: `--check`; উৎস `docs/release/rm-scope.json`; D271)।
-> **চালানো যায় (D273):** শুধু সার্ভারের টাস্ক RM.1, RM.2, RM.3, RM.4, RM.5, RM.11, RM.13; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।
+> **চালানো যায় (D273, D278):** শুধু সার্ভারের টাস্ক RM.1, RM.2, RM.3, RM.4, RM.5, RM.11, RM.13, RM.16; বাকি সব বন্ধ, পরের সিদ্ধান্ত পর্যন্ত (package-তালিকা, মানচিত্র-সেবা, store অ্যাকাউন্ট)। guard-এর task-map-এ শুধু এই টাস্কগুলো।
 > **স্থান:** D273 (2026-12-10): সার্ভারের ৭টি টাস্ক এখনই, R2.1-এর সমান্তরালে, আলাদা session-এ; অ্যাপের টাস্ক package-তালিকার সিদ্ধান্ত পর্যন্ত বন্ধ।
 
 ## ক. টাস্ক-তালিকা
@@ -24,6 +24,8 @@
 | RM.13 | সার্ভার: ড্রাইভারের ফোনে বাস GPS | RM.3, RM.5 | `transport_trips`, `vehicle_locations`, `transport_boardings` | চালানো যায় |
 | RM.14 | অ্যাপ: ড্রাইভার, যাত্রী ও অভিভাবকের বাস-পর্দা | RM.13, RM.7 | — | বন্ধ |
 | RM.15 | গ্রহণ: তিন demo প্রতিষ্ঠানে চালানো ও পরীক্ষামূলক Play Store build | RM.8, RM.9, RM.10, RM.12, RM.14 | — | বন্ধ |
+| RM.16 | সার্ভার: প্রশ্নব্যাংক ও শিক্ষা উপকরণ অফলাইনে সেভের তালিকা ও ডাউনলোড | RM.2 | — | চালানো যায় |
+| RM.17 | অ্যাপ: অফলাইন লাইব্রেরি — সেভ, জায়গার সীমা, মোছা | RM.7, RM.16 | — | বন্ধ |
 
 ## খ. টাস্ক-বিবরণ
 
@@ -422,6 +424,29 @@ CREATE TABLE transport_boardings (
 - **যাচাই:** `php artisan test`; `npm test`; `npm run lint:theme`; `npm --prefix mobile test`; `python3 infra/spec-verify/verify.py .`
 - **সীমা:** release-বদল নয়; runtime `api/config/release.php` অনুযায়ী থাকে।
 
+### RM.16 — সার্ভার: প্রশ্নব্যাংক ও শিক্ষা উপকরণ অফলাইনে সেভের তালিকা ও ডাউনলোড
+
+- **অবস্থা:** executable under D278
+- **নির্ভরতা:** RM.2
+- **লক্ষ্য:** `GET /offline/catalog` (সেভ-যোগ্য জিনিস, আকার, content-hash, `purchased`, `offline_until`, প্রতিটি `kind`-এর বর্তমান অনুমোদিত id-তালিকা) ও `POST /offline/items/{kind}/{id}/link` (এক-বারের signed লিংক, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা) — শিক্ষক ও শিক্ষার্থীর জন্য, ওয়েবের একই অধিকার-নিয়মে।
+- **spec:** `docs/modules/mobile-app.md §17`, `docs/modules/question-bank.md §2, §4`, `docs/modules/online-class.md`, `docs/modules/syllabus.md §2`
+- **controller (প্রস্তাবিত):** `Mobile\OfflineContentController`
+- **পরীক্ষা:** `MobileOfflineCatalogTest`, `MobileOfflineLinkTest`
+- **শেষ-শর্ত:** উত্তর শুধু কেনা বা বিনামূল্য-নিয়মে; না কেনা বই/PDF-এ শুধু বিনামূল্যের পাতা; শিক্ষক শুধু নিজের, শিক্ষার্থী শুধু নিজের ব্যাচ/প্রোগ্রামের উপকরণ; বন্ধ মডিউলের জিনিস নয়; মেয়াদ-শেষ প্যাকেজ তালিকা থেকে বাদ; অভিভাবক ও কর্মচারী খালি তালিকা; লিংক একবারই চলে, ৫ মিনিটে শেষ, অন্য ব্যবহারকারী বা ফোনে চলে না; অন্য প্রতিষ্ঠানের id 404; কোনো কেনার সারি বা টাকার নড়াচড়া নয়।
+- **যাচাই:** `php artisan test --filter=Mobile`; `python3 infra/guard/agent_guard.py --staged`
+- **সীমা:** D278: নতুন টেবিল, কলাম বা package নয়; ভিডিও তালিকায় নয়; বিদ্যমান অধিকার-সেবা (`QbPricingService`, unlock-টেবিল) পুনর্ব্যবহার।
+
+### RM.17 — অ্যাপ: অফলাইন লাইব্রেরি — সেভ, জায়গার সীমা, মোছা
+
+- **অবস্থা:** blocked: needs a later owner decision (D273 (6): package list, map service, store accounts)
+- **নির্ভরতা:** RM.7, RM.16
+- **লক্ষ্য:** প্রতিটি জিনিসে "অফলাইনে রাখুন"; অফলাইন লাইব্রেরি পর্দা; শুরুর সীমা ১ GB (ব্যবহারকারী বদলান); আকার দেখা ও আলাদা মোছা; এনক্রিপ্টেড স্টোর; কেনা জিনিসে `FLAG_SECURE`; অনুমোদিত id-তালিকায় না থাকলে মোছা; কেনা জিনিস শেষ সিঙ্কের ৩০ দিন পরে তালা।
+- **spec:** `docs/modules/mobile-app.md §17, §3`
+- **পরীক্ষা:** `mobile offline library tests`
+- **শেষ-শর্ত:** কিছুই নিজে থেকে নামে না; ভিডিও সেভ হয় না; অ্যাপের বাইরে খোলা বা শেয়ার হয় না; মেয়াদ-শেষ বা ব্যাচ-বদলে পরের সিঙ্কে মুছে যায়; লগআউটে মুছে যায়; ৩০ দিন সিঙ্ক না হলে কেনা জিনিস তালাবদ্ধ।
+- **যাচাই:** `npm --prefix mobile test`; `npm --prefix mobile run lint`
+- **সীমা:** D278: শুধু RM.16-এর API।
+
 ## গ. এই প্ল্যানের বাইরে (ধাপ ২)
 
 - বেতন অনুমোদন
@@ -435,6 +460,7 @@ CREATE TABLE transport_boardings (
 - mobile-app.md §14
 - advanced-features.md §3.10
 - notifications.md P.6
+- mobile-app.md §17
 
 ## ঙ. বাইরের ইনপুট
 

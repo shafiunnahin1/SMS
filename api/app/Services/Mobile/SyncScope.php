@@ -2,8 +2,12 @@
 
 namespace App\Services\Mobile;
 
-use App\Models\{Attendance, Batch, Enrollment, ParentStudent, Program, Student, Subject, Teacher, User};
+use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Exam, ExamSubject, Notice, ParentStudent, Program, Result, Student, Subject, Teacher, User};
 use App\Services\AcademicStructureService;
+use App\Services\Fees\DueBlockService;
+use App\Services\ModuleGate;
+use App\Services\Notices\NoticeAudience;
+use App\Support\Tenancy;
 use App\Support\StudentFiles;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -17,13 +21,19 @@ use Illuminate\Database\Eloquent\Builder;
  * - parent: own children (parent_student) and their active enrollments, batches, programs, subjects and recent attendance
  * - student: the same for the student's own record
  * - institution_staff: nothing yet - department limits (D90) are mapped to the phone in a later part (DECISIONS 2026-12-11)
+ * Exams (module `exams`) and notices (module `notices`) only when the institution has the module, as the web's `module:` gate:
+ * - exams: admin all; teacher the exams of own batches that have a subject they mark (subject teacher, or batch_teachers for
+ *   that batch and subject - ExamService::batchesFor) and the marks of their own students in those subjects; parent and
+ *   student only PUBLISHED exams and never a child whose result is held back by dues (DueBlockService, ResultController)
+ * - notices: NoticeAudience::visible(), the web's own rule (admin all; others their target and places, published only)
  *
  * An entity is [table, query(): Builder, row(Model): array, key: ?callable(Builder): array]. `key` adds fields to the
  * membership fingerprint when a row's visible content lives in a table without updated_at (a student's name is on users).
  */
 class SyncScope
 {
-    public function __construct(private AcademicStructureService $academic) {}
+    public function __construct(private AcademicStructureService $academic, private ModuleGate $gate, private NoticeAudience $notices,
+        private DueBlockService $dueBlock) {}
 
     /** @return string[] entity names, in snapshot order (parents before children) */
     public function entityNames(User $user): array
@@ -34,27 +44,92 @@ class SyncScope
     /** @return array<string, array{table: string, query: callable, row: callable, key: ?callable}> */
     public function entities(User $user): array
     {
-        return match ($user->role) {
-            'admin'      => $this->academicSet(null, null, attendance: false),
+        $set = match ($user->role) {
+            'admin'      => $this->academicSet(null, null, attendance: false) + $this->examSet(null, null, null),
             'accountant' => array_intersect_key($this->academicSet(null, null, attendance: false), array_flip(['programs', 'batches'])),
             'teacher'    => $this->forTeacher($user),
             'parent'     => $this->forStudents(ParentStudent::where('parent_user_id', $user->id)->pluck('student_id')->all()),
             'student'    => $this->forStudents(Student::where('user_id', $user->id)->pluck('id')->all()),
             default      => [],
         };
+        if (in_array($user->role, ['admin', 'teacher', 'accountant', 'parent', 'student'], true) && $this->on('notices')) {   // the web's notice route roles
+            $set['notices'] = ['table' => 'notices', 'key' => null, 'query' => fn () => $this->notices->visible($user),
+                'row'   => fn (Notice $n) => ['id' => $n->id, 'title' => $n->title, 'content' => $n->content, 'target' => $n->target,
+                    'program_id' => $n->program_id, 'batch_id' => $n->batch_id, 'memo_no' => $n->memo_no,
+                    'published_at' => $n->published_at?->toIso8601String(), 'require_ack' => (bool) $n->require_ack,
+                    'ack_deadline' => $n->ack_deadline?->toDateString()]];
+        }
+        return $set;
     }
 
     private function forTeacher(User $user): array
     {
         $teacher = Teacher::where('user_id', $user->id)->first();
         $batchIds = $teacher ? $this->academic->batchesOf($teacher)->pluck('id')->all() : [];
-        return $this->academicSet($batchIds, null, attendance: true);
+        return $this->academicSet($batchIds, null, attendance: true) + ($teacher ? $this->examSet($teacher, $batchIds, null) : []);
     }
 
     private function forStudents(array $studentIds): array
     {
         $batchIds = Enrollment::whereIn('student_id', $studentIds)->where('status', 'active')->pluck('batch_id')->unique()->values()->all();
-        return $this->academicSet($batchIds, $studentIds, attendance: true);
+        return $this->academicSet($batchIds, $studentIds, attendance: true) + $this->examSet(null, null, $studentIds);
+    }
+
+    private function on(string $module): bool
+    {
+        return $this->gate->allows(Tenancy::current(), $module);
+    }
+
+    /**
+     * exams, exam_subjects, results - [] when the module is off.
+     * $teacher set: a teacher's own batches ($batchIds); $studentIds set: a parent's children or the student; neither: admin.
+     */
+    private function examSet(?Teacher $teacher, ?array $batchIds, ?array $studentIds): array
+    {
+        if (!$this->on('exams')) return [];
+        $subjectIds = []; $examQuery = null;   // set for a teacher only
+        if ($studentIds !== null) {
+            // published only, and dues hold a child's results back exactly as the web portal does (D197 AAD.1); re-checked on every sync
+            $shown = fn () => array_values(array_filter($studentIds, fn ($id) => ($s = Student::find($id)) && !$this->dueBlock->isBlocked($s, 'result')));
+            $results = fn () => Result::query()->whereIn('student_id', $shown())->whereIn('exam_id', Exam::query()->where('status', 'published')->select('id'));
+        } elseif ($teacher) {
+            $own = Subject::where('teacher_id', $teacher->id)->pluck('id')->all();   // subject teacher: every batch of the exam
+            $pairs = BatchTeacher::where('teacher_id', $teacher->id)->whereIn('batch_id', $batchIds)->get(['batch_id', 'subject_id']);
+            $enrolled = fn (array $batches) => Enrollment::query()->where('status', 'active')->whereIn('batch_id', $batches)->select('student_id');
+            $results = fn () => Result::query()->where(function (Builder $w) use ($own, $pairs, $batchIds, $enrolled) {
+                $w->where(fn ($q) => $q->whereIn('subject_id', $own ?: [0])->whereIn('student_id', $enrolled($batchIds)));
+                foreach ($pairs as $p) $w->orWhere(fn ($q) => $q->where('subject_id', $p->subject_id)->whereIn('student_id', $enrolled([$p->batch_id])));
+            });
+            $subjectIds = array_values(array_unique(array_merge($own, $pairs->pluck('subject_id')->map(fn ($v) => (int) $v)->all())));
+            $programIds = Batch::whereIn('id', $batchIds)->pluck('program_id')->unique()->values()->all();
+            $examQuery = fn () => Exam::query()->whereIn('program_id', $programIds)
+                ->where(fn ($q) => $q->whereNull('batch_id')->orWhereIn('batch_id', $batchIds))
+                ->whereIn('id', ExamSubject::query()->whereIn('subject_id', $subjectIds ?: [0])->select('exam_id'));
+        } else {
+            $results = fn () => Result::query();
+        }
+        $exams = $examQuery ?? ($studentIds !== null
+            ? fn () => Exam::query()->where('status', 'published')->whereIn('id', $results()->select('exam_id'))
+            : fn () => Exam::query());
+        $examSubjects = fn () => ExamSubject::query()->whereIn('exam_id', $exams()->select('exams.id'))
+            ->when($teacher, fn ($q) => $q->whereIn('subject_id', $subjectIds ?: [0]));
+
+        return [
+            'exams' => ['table' => 'exams', 'key' => null, 'query' => $exams,
+                'row'   => fn (Exam $e) => ['id' => $e->id, 'name' => $e->name, 'program_id' => $e->program_id, 'batch_id' => $e->batch_id,
+                    'exam_type' => $e->exam_type, 'academic_year' => (int) $e->academic_year, 'start_date' => $e->start_date?->toDateString(),
+                    'end_date' => $e->end_date?->toDateString(), 'status' => $e->status]],
+            'exam_subjects' => ['table' => 'exam_subjects', 'key' => null, 'query' => $examSubjects,
+                'row'   => fn (ExamSubject $s) => ['id' => $s->id, 'exam_id' => $s->exam_id, 'subject_id' => $s->subject_id,
+                    'full_marks' => $s->full_marks, 'pass_marks' => $s->pass_marks, 'exam_date' => $s->exam_date?->toDateString(),
+                    'start_time' => $s->start_time, 'end_time' => $s->end_time, 'room' => $s->room, 'components' => $s->components,
+                    'sort_order' => $s->sort_order]],
+            'results' => ['table' => 'results', 'key' => null, 'query' => $results,
+                'row'   => fn (Result $r) => ['id' => $r->id, 'exam_id' => $r->exam_id, 'student_id' => $r->student_id, 'subject_id' => $r->subject_id,
+                    'marks_obtained' => $r->marks_obtained, 'component_marks' => $r->component_marks, 'percentage' => $r->percentage,
+                    'grade' => $r->grade, 'grade_point' => $r->grade_point, 'is_absent' => (bool) $r->is_absent, 'is_pass' => $r->is_pass,
+                    'teacher_remarks' => $r->teacher_remarks]],
+        ];
     }
 
     /**
