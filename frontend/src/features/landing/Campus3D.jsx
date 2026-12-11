@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { LayoutList, LogIn, UserPlus } from 'lucide-react'
+import DirIcon from '../../components/DirIcon'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney, fmtNumber } from '../../i18n/format'
 import PlatformMark, { DEFAULT_MARK, usePlatformLogo } from '../brand/PlatformMark'
@@ -122,6 +124,7 @@ export default function Campus3D({ data, onPlain }) {
 
   const places = content.rooms
   const btn = 'inline-flex items-center justify-center h-10 px-4 rounded-token text-sm font-medium'
+  const ico = 'inline-flex items-center justify-center h-10 w-10 sm:w-auto sm:px-4 rounded-token text-sm font-medium'   // a square icon button on phones
   return (
     <div className="fixed inset-0 bg-surface-muted text-content" data-testid="campus-3d">
       <div ref={host} className="absolute inset-0 touch-none" role="img" aria-label={t('lnd3d.scene')} />
@@ -131,14 +134,18 @@ export default function Campus3D({ data, onPlain }) {
         <PlatformMark className="px-2 py-1 rounded-token bg-surface" size="h-8 w-8" />
         <div className="flex items-center gap-2">
           <LanguageSwitcher className="bg-surface text-content px-2 h-10 rounded-token" />
-          <button type="button" className={`${btn} bg-surface text-content`} onClick={() => onPlain('user')} data-action="plain">{t('lnd3d.normal_view')}</button>
-          <Link to="/login" className={`${btn} bg-surface text-primary-fg`}>{t('central.login')}</Link>
-          {data.signup_open && <Link to="/signup" className={`${btn} bg-primary text-on-primary`}>{t('lnd.register')}</Link>}
+          {/* owner 2026-12-11: on phones these show only their icon (the name stays as the accessible label), so the bar keeps one row */}
+          <button type="button" className={`${ico} bg-surface text-content`} onClick={() => onPlain('user')} data-action="plain" aria-label={t('lnd3d.normal_view')} title={t('lnd3d.normal_view')}>
+            <LayoutList aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd3d.normal_view')}</span></button>
+          <Link to="/login" className={`${ico} bg-surface text-primary-fg`} aria-label={t('central.login')} title={t('central.login')}>
+            <DirIcon icon={LogIn} className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('central.login')}</span></Link>
+          {data.signup_open && <Link to="/signup" className={`${ico} bg-primary text-on-primary`} aria-label={t('lnd.register')} title={t('lnd.register')}>
+            <UserPlus aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd.register')}</span></Link>}
         </div>
       </header>
 
       {ready && (
-        <p className="absolute top-16 start-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface text-sm shadow font-medium" data-testid="campus-objective">
+        <p className="absolute top-20 sm:top-[4.5rem] start-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface text-sm shadow font-medium" data-testid="campus-objective">
           <span className="w-2.5 h-2.5 rounded-full" style={{ background: PLACE_COLOURS[objective] }} aria-hidden="true" />
           {t('lnd3d.objective', { name: places[objective].name })}
         </p>
