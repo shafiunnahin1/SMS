@@ -118,6 +118,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/module-prices',                 [\App\Http\Controllers\SuperAdmin\ModulePriceController::class, 'store']);
         Route::get('/online-quiz-fees', [\App\Http\Controllers\OnlineQuiz\SuperOnlineQuizFeeController::class, 'show']);   // D247
         Route::put('/online-quiz-fees', [\App\Http\Controllers\OnlineQuiz\SuperOnlineQuizFeeController::class, 'update']);
+        // D281 CDM.3: buying domains through Cloudflare Registrar - the switch, the taka rate and fee, and every purchase
+        Route::get('/domain-purchase-settings', [\App\Http\Controllers\Admin\SuperDomainPurchaseController::class, 'show']);
+        Route::put('/domain-purchase-settings', [\App\Http\Controllers\Admin\SuperDomainPurchaseController::class, 'update']);
+        Route::get('/domain-purchases',         [\App\Http\Controllers\Admin\SuperDomainPurchaseController::class, 'index']);
         // D187 SUB.2: coupons (percent; pausing stops new redemptions)
         // D193 EXP.1 (D38): back an institution up; restore an export / backup as a NEW institution
         Route::post('/institutions/{id}/backup',    [\App\Http\Controllers\Export\SuperExportController::class, 'backup'])->whereNumber('id');
@@ -364,6 +368,10 @@ Route::prefix('v1')->group(function () {
                 Route::post('/admin/domains/{id}/verify',     [\App\Http\Controllers\Admin\DomainController::class, 'verify'])->whereNumber('id')->middleware('throttle:6,1');
                 Route::post('/admin/domains/{id}/primary',    [\App\Http\Controllers\Admin\DomainController::class, 'primary'])->whereNumber('id');
                 Route::delete('/admin/domains/{id}',          [\App\Http\Controllers\Admin\DomainController::class, 'destroy'])->whereNumber('id');
+                // D281 CDM.3: buy a non-.bd domain through Cloudflare Registrar, paid from the wallet
+                Route::get('/admin/domain-purchases',         [\App\Http\Controllers\Admin\DomainPurchaseController::class, 'index']);
+                Route::post('/admin/domain-purchases/check',  [\App\Http\Controllers\Admin\DomainPurchaseController::class, 'check'])->middleware('throttle:20,1');
+                Route::post('/admin/domain-purchases',        [\App\Http\Controllers\Admin\DomainPurchaseController::class, 'store'])->middleware('throttle:6,1');
             });
             // D202 PUB.2: the public website's settings and hero image
             Route::middleware('module:public_site')->group(function () {

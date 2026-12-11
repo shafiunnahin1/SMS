@@ -41,5 +41,8 @@ return [
     'app/Services/Tenancy/TenantResolver.php' => 'D270 CDM.1: a request Host is matched to an active institution_domains row before any tenant is bound (withoutTenancy + anyInstitution, reads institution_id only)',
     'app/Services/DomainService.php' => 'D270 CDM.1: a domain is unique on the whole platform - withoutTenancy + anyInstitution only for the existence check when one is added; every write runs in the institution\'s own tenant',
     'app/Console/Commands/DomainsVerifyPending.php' => 'D270 CDM.1: the 10-minute scheduler fan-out lists every institution\'s pending/active domains (ids and institution_id); each is then handled inside Tenancy::as of its institution',
+    'app/Services/DomainPurchaseService.php' => 'D281 CDM.3: the platform Cloudflare account holds a name once - withoutTenancy + anyInstitution only for the is-it-already-bought check; every write runs in the institution\'s own tenant',
+    'app/Console/Commands/DomainsPurchases.php' => 'D281 CDM.3: the 10-minute scheduler fan-out lists every institution\'s pending/registered domain purchases; each is then handled inside Tenancy::as of its institution',
+    'app/Http/Controllers/Admin/SuperDomainPurchaseController.php' => 'D281 CDM.3: the Super Admin list of every institution\'s domain purchases (central host, read only)',
     'app/Console/Commands/DomainsRecheckActive.php' => 'D270 CDM.1: the daily scheduler fan-out lists every institution\'s active domains; each is rechecked inside Tenancy::as of its institution',
 ];

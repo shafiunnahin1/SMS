@@ -31,6 +31,18 @@ class DomainService
 
     public function add(Institution $institution, string $input, int $userId): InstitutionDomain
     {
+        $domain = $this->assertAddable($institution, $input);
+
+        $hostname = $this->register($domain);   // a provider failure saves nothing
+        $d = InstitutionDomain::create(['institution_id' => $institution->id, 'domain' => $domain, 'status' => 'pending_dns',
+            'verification_method' => 'cname', 'cloudflare_hostname_id' => $hostname['id'], 'created_by' => $userId]);
+        AuditLog::record('domain.added', $d);
+        return $d;
+    }
+
+    /** The D270 checks (format, platform host, taken, limit) without saving anything; D281 runs them before taking money. */
+    public function assertAddable(Institution $institution, string $input): string
+    {
         $domain = $this->normalize($input);
         $base   = (string) config('tenancy.base_domain');
         $fail   = fn (string $key) => throw ValidationException::withMessages(['domain' => __("errors.{$key}")]);
@@ -44,12 +56,7 @@ class DomainService
         if (InstitutionDomain::forInstitution($institution->id)->count() >= (int) config('tenancy.max_domains')) {
             throw ValidationException::withMessages(['domain' => __('errors.domain_limit', ['max' => (int) config('tenancy.max_domains')])]);
         }
-
-        $hostname = $this->register($domain);   // a provider failure saves nothing
-        $d = InstitutionDomain::create(['institution_id' => $institution->id, 'domain' => $domain, 'status' => 'pending_dns',
-            'verification_method' => 'cname', 'cloudflare_hostname_id' => $hostname['id'], 'created_by' => $userId]);
-        AuditLog::record('domain.added', $d);
-        return $d;
+        return $domain;
     }
 
     /** Read the provider's state once. A `failed` or (feature-)`disabled` domain starts again: a new hostname if needed, counter 0. */

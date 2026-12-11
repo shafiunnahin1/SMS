@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreDomainRequest;
 use App\Http\Resources\InstitutionDomainResource;
-use App\Models\InstitutionDomain;
-use App\Services\DomainService;
+use App\Models\{DomainPurchase, InstitutionDomain};
+use App\Services\{DomainPurchaseService, DomainService};
 use App\Support\Tenancy;
 
 // D270 CDM.1 (docs/modules/custom-domain.md "API Endpoints", Cloudflare for SaaS per docs/ops/custom-domain-cloudflare-saas.md):
@@ -48,7 +48,10 @@ class DomainController extends Controller
 
     public function destroy(int $id)
     {
-        $this->domains->remove(InstitutionDomain::findOrFail($id));
+        $d = InstitutionDomain::findOrFail($id);
+        $bought = DomainPurchase::where('institution_domain_id', $d->id)->first();   // D281: a bought domain stops serving and is not renewed
+        $this->domains->remove($d);
+        if ($bought) app(DomainPurchaseService::class)->detached($bought);
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 

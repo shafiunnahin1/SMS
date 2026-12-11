@@ -145,6 +145,9 @@ return [
     'POST api/v1/admin/domains/{id}/verify' => ['admin'],   // D270 CDM.1 (feature custom_domain)
     'POST api/v1/admin/domains/{id}/primary' => ['admin'],   // D270 CDM.1 (feature custom_domain)
     'DELETE api/v1/admin/domains/{id}' => ['admin'],   // D270 CDM.1 (feature custom_domain)
+    'GET api/v1/admin/domain-purchases' => ['admin'],   // D281 CDM.3 (feature custom_domain)
+    'POST api/v1/admin/domain-purchases/check' => ['admin'],   // D281 CDM.3 (feature custom_domain)
+    'POST api/v1/admin/domain-purchases' => ['admin'],   // D281 CDM.3 (feature custom_domain)
     'PATCH api/v1/fees/waivers/{id}/approve' => ['admin'],
     'PATCH api/v1/fees/waivers/{id}/reject' => ['admin'],
     'PATCH api/v1/fees/waivers/{id}/end' => ['admin'],
@@ -886,6 +889,9 @@ return [
     'POST api/v1/online-exams/{id}/recordings' => ['student'],
     'GET api/v1/super/online-quiz-fees' => ['super_admin'],
     'PUT api/v1/super/online-quiz-fees' => ['super_admin'],
+    'GET api/v1/super/domain-purchase-settings' => ['super_admin'],   // D281 CDM.3
+    'PUT api/v1/super/domain-purchase-settings' => ['super_admin'],   // D281 CDM.3
+    'GET api/v1/super/domain-purchases' => ['super_admin'],   // D281 CDM.3
     'GET api/v1/student/qb/orders/{ref}' => ['student'],
     'GET api/v1/student/qb/quizzes' => ['student'],   // QB.10: quizzes (module quiz)
     'GET api/v1/student/qb/quiz-packages' => ['student'],

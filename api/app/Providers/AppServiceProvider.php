@@ -18,6 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         // D270: custom domains go through Cloudflare for SaaS; tests bind Tests\Support\FakeCustomHostnames instead
         $this->app->bind(\App\Services\Tenancy\CustomHostnames::class, \App\Services\Tenancy\CloudflareCustomHostnames::class);
+        $this->app->bind(\App\Services\Tenancy\DomainRegistrar::class, \App\Services\Tenancy\CloudflareRegistrar::class);   // D281 CDM.3
         $this->app->bind(SmsGateway::class, fn () => match (config('services.sms.driver')) {
             'bulksmsbd'    => new BulkSmsBdGateway(),
             'ssl_wireless' => new SslWirelessGateway(),

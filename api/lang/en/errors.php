@@ -332,4 +332,7 @@ return [
     'domain_dns_pending' => 'DNS does not point to us yet: add a CNAME record for your address to :target, then wait a little.',   // D270 CDM.1
     'domain_ssl_pending' => 'DNS is correct; the secure connection (SSL) certificate is being issued. Check again in a few minutes.',   // D270 CDM.1
     'domain_feature_off' => 'Custom domains are switched off for this institution.',   // D270 CDM.1
+    'domain_purchase_off' => 'Buying a domain here is switched off right now.',   // D281 CDM.3
+    'domain_not_available' => 'This domain cannot be bought here: :reason',   // D281 CDM.3
+    'domain_price_changed' => 'The price has changed. Check the domain again to see the new price; nothing was taken.',   // D281 CDM.3
 ];

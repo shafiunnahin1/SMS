@@ -14,6 +14,7 @@ return [
         'api_url'   => 'https://api.cloudflare.com/client/v4',
         'zone_id'   => env('CLOUDFLARE_ZONE_ID'),
         'api_token' => env('CLOUDFLARE_API_TOKEN'),
+        'account_id' => env('CLOUDFLARE_ACCOUNT_ID'),   // D281: the platform account that registers bought domains (Registrar)
         'timeout'   => 15,
     ],
     // Who may call /api/internal/* (Caddy's on-demand TLS "ask"). Host install: loopback. Docker compose: add the compose network, e.g. 172.16.0.0/12

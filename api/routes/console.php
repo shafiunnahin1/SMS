@@ -54,3 +54,5 @@ Artisan::command('ops:alert-test', function () {
 // D270 CDM.1: custom domains at Cloudflare for SaaS - pending checks (and feature / suspension sweep), daily recheck of active ones
 \Illuminate\Support\Facades\Schedule::command('domains:verify-pending')->everyTenMinutes()->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('domains:recheck-active')->dailyAt('03:00')->withoutOverlapping();
+// D281 CDM.3: bought domains - pending registrations, attach, wallet renewal cycle (the Cloudflare read is once a day per domain)
+\Illuminate\Support\Facades\Schedule::command('domains:purchases')->everyTenMinutes()->withoutOverlapping();
