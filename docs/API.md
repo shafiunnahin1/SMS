@@ -471,7 +471,10 @@ POST     /admin/domains/{id}/verify      POST /admin/domains/{id}/primary
 PUT      /admin/slug
 GET      /super/domains                  POST /super/domains/{id}/approve | /reject | /disable | /recheck
 POST     /super/institutions/{id}/domains
-GET      /api/internal/tls-check?domain= (loopback only, outside /v1)
+GET      /api/internal/tls-check?domain= (D270 — superseded, not built)
+```
+D270 (CDM.1): `verify` reads the Cloudflare for SaaS custom hostname (no DNS lookup); ready only when its `status` and `ssl.status` are both `active`. `GET /admin/domains` returns each row with `dns: {type: CNAME, name, value: cname_target}` and `meta: {default_url, primary_url, cname_target, max_domains, require_approval}`; `cloudflare_hostname_id` is never returned. `POST /admin/domains` and `.../verify` are throttled 6/min. Removal deletes the Cloudflare hostname first. Errors: `docs/API-ERRORS.md` "Custom domain".
+```
 ```
 
 ### Settings & Super Admin Additions

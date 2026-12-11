@@ -1,5 +1,7 @@
 # Custom Domain — Complete Guide (Revision 6)
 
+> **D270 (2026-12-10):** custom domains go through **Cloudflare for SaaS custom hostnames**, not Caddy on-demand TLS (`docs/LOCKED-DECISIONS.md` D270, `docs/ops/custom-domain-cloudflare-saas.md`). Cloudflare issues every certificate; a domain is ready only when the custom hostname's `status` and `ssl.status` are both `active`. Parts marked "D270 — superseded" below are NOT built. Plan names (Pro+/Enterprise) are read as the `custom_domain` module being on (D47).
+
 ## Overview
 প্রতিটি প্রতিষ্ঠান তিনভাবে প্ল্যাটফর্মে ঢুকতে পারে:
 
@@ -16,6 +18,8 @@ Custom domain চালু হলেও ১ ও ২ নম্বর ঠিকা
 ---
 
 # Part A — Architecture
+
+> **D270 (2026-12-10) — superseded:** the Caddy edge, the `ask` endpoint and on-demand certificates (decisions 1 and 6 below). Hosting is Cloudflare Tunnel → nginx:8080 and Cloudflare issues certificates (D270 (1)).
 
 ```
 Browser ──HTTPS──▶ Caddy :443  (TLS for every host)
@@ -76,9 +80,9 @@ Browser ──HTTPS──▶ Caddy :443  (TLS for every host)
 ## API Endpoints
 ```
 # Institution Admin (module flag: custom_domain; otherwise 403 feature_not_available)
-GET    /admin/domains                    → list + DNS instructions (cname_target, a_target) + default subdomain URL
+GET    /admin/domains                    → list + DNS instructions (cname_target; D270: no a_target) + default subdomain URL
 POST   /admin/domains                    → { domain }            → 201, status pending_dns
-POST   /admin/domains/{id}/verify        → run the DNS check now (throttle: 6/min)
+POST   /admin/domains/{id}/verify        → read the Cloudflare custom hostname now (throttle: 6/min; D270)
 POST   /admin/domains/{id}/primary       → make primary (must be active)
 DELETE /admin/domains/{id}
 PUT    /admin/slug                       → { slug }  (flag: custom_subdomain)
@@ -90,10 +94,12 @@ POST   /super/domains/{id}/disable | /recheck
 POST   /super/institutions/{id}/domains            → add on behalf of an institution (skips plan check)
 
 # Internal (loopback only — Nginx allows 127.0.0.1 only; route has NO tenant/auth middleware)
-GET    /api/internal/tls-check?domain={host}       → 200 if certificate may be issued, else 404
+GET    /api/internal/tls-check?domain={host}       → D270 — superseded, not built
 ```
 
 ## DomainService.php — Full Code
+> **D270 (2026-12-10) — superseded:** the `dns_get_record` CNAME/A check, `verification_method = a`, and `WarmDomainCertificate` in this code. Built instead (CDM.1): `DomainService` reads the Cloudflare custom hostname through `App\Services\Tenancy\CustomHostnames` (`CloudflareCustomHostnames`, a fake in tests); `verification_method` is always `cname`; the id is kept in `cloudflare_hostname_id`.
+
 ```php
 <?php
 namespace App\Services\Tenancy;
@@ -226,6 +232,8 @@ class DomainService
 ```
 
 ## TLS Check Controller — Full Code
+> **D270 (2026-12-10) — superseded:** not built; there is no `/api/internal/tls-check` route.
+
 ```php
 <?php
 namespace App\Http\Controllers\Internal;
@@ -253,6 +261,8 @@ class TlsCheckController
 `trustProxies` লাগে না: Nginx `set_real_ip_from 127.0.0.1` দিয়ে আসল client IP ফিরিয়ে আনে এবং FastCGI-তে `REMOTE_ADDR` ও `HTTPS on` পাঠায় (`infra/nginx.conf`), তাই `$request->ip()` ও scheme সঠিক আসে। Caddy-র `ask` request-এ X-Forwarded-For থাকে না, তাই IP = `127.0.0.1`।
 
 ## Jobs & Scheduler
+> **D270 (2026-12-10) — superseded:** the `WarmDomainCertificate` row; `checkDns()` means the Cloudflare status read. Built as the commands `domains:verify-pending` (every 10 minutes; it also disables, and releases at Cloudflare, the domains of an institution that is suspended/inactive or no longer has `custom_domain`) and `domains:recheck-active` (daily 03:00).
+
 | Job | When | What |
 |---|---|---|
 | `VerifyPendingDomains` | প্রতি ১০ মিনিট | সব `pending_dns` domain-এ `verify()`; ৩০ বার ব্যর্থ (≈৫ ঘণ্টা) হলে `failed` + Admin-কে notification (কারণ সহ)। `failed` domain-এ Admin "Verify again" চাপলে `check_attempts = 0`, `pending_dns` |
@@ -273,6 +283,8 @@ class TlsCheckController
 ---
 
 # Part C — One-Time Platform Setup (Operator)
+> **D270 (2026-12-10) — superseded:** C1–C3 and C5 (Caddy, grey-cloud DNS, the DNS-edit token, the tls-check smoke test) and the Let's Encrypt limits. The operator setup is `docs/ops/custom-domain-cloudflare-saas.md`; C4 adds `CLOUDFLARE_ZONE_ID` and `CLOUDFLARE_API_TOKEN` (owner-held, never in the repository).
+
 
 ## C1. Platform DNS (Cloudflare — schoolapp.com zone)
 | Type | Name | Value | Proxy |
@@ -345,6 +357,8 @@ curl -s -o /dev/null -w '%{http_code}\n' http://<SERVER_IP>:8080/               
 Admin Panel → Settings → Domain → "Add custom domain" → ঠিকানাটি লিখুন (`https://` ছাড়া) → Save। স্ক্রিনে আপনার জন্য নির্দিষ্ট DNS তথ্য দেখাবে।
 
 ### ধাপ ২ — DNS record যোগ করুন
+> **D270 (2026-12-10) — superseded:** পদ্ধতি খ-এর A record এবং "ধূসর মেঘ" নির্দেশ। সবসময় CNAME → `DOMAIN_CNAME_TARGET`; মূল ডোমেইন শুধু তখনই, যখন DNS প্রোভাইডার CNAME-flattening (ALIAS/ANAME) দেয় — নইলে `www.` নিন।
+
 
 **পদ্ধতি ক: সাব-ডোমেইন (`portal.yourschool.edu.bd`) — CNAME**
 | Type | Name / Host | Value / Target | TTL |

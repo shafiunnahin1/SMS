@@ -162,3 +162,16 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 426 | অ্যাপ ন্যূনতম সংস্করণের নিচে, বা `payload_version` গ্রহণ-সময়সীমার বাইরে | `app_update_required` |
 
 `POST /sync/operations` নিজে সফল হলে (`200`) প্রতিটি অপারেশনের আলাদা ফল আসে (`accepted` / `duplicate` / `rejected` / `needs_review`) আর `result_code`; তালিকা `docs/API.md` "RM mobile API"। এগুলো HTTP error নয় — একটি খারাপ অপারেশন বাকিগুলোকে আটকায় না।
+
+## Custom domain (`/admin/domains`; D270, CDM.1)
+`message` অনুরোধের ভাষায় (`errors.{code}`)। ফিল্ড-ভুল (`domain`) সাধারণ `422` validation আকারে আসে (`errors.domain`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | প্রতিষ্ঠানে `custom_domain` মডিউল চালু নেই | `feature_not_available` |
+| 422 | ঠিকানা ডোমেইন নয় / প্ল্যাটফর্মের নিজের বা সংরক্ষিত নাম / অন্য কোথাও আছে / সীমা পূর্ণ (`errors.domain`) | `domain_invalid` · `domain_platform` · `domain_taken` · `domain_limit` (বার্তা) |
+| 422 | Super Admin অনুমোদন: ডোমেইন এখনো `dns_verified` নয় | `domain_not_verified` |
+| 422 | Primary করা: ডোমেইন `active` নয় | `domain_not_active` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; কিছুই সংরক্ষিত/মোছা হয়নি, পরে আবার চেষ্টা | `domain_provider_unavailable` |
+
+`failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।
