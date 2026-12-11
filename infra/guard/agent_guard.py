@@ -82,6 +82,9 @@ R21_TABLES.update({'CDM.3': {'domain_purchases': 'D281', 'sms_credit_transaction
 R21_CONTROLLERS.update({'CDM.3': {'DomainPurchaseController': 'D281', 'SuperDomainPurchaseController': 'D281'}, 'CDM.4': {'DomainPurchaseController': 'D281'}})
 # D282: the IPS Live app's privacy policy, a static file only (IPS.1)
 R21_APPROVED.update({'IPS.1': ('D282', ['CDM.4'])})
+# D283: supplementary payroll run, payroll_runs.kind VARCHAR(16) (PRS.1)
+R21_APPROVED.update({'PRS.1': ('D283', ['IPS.1'])})
+R21_TABLES.update({'PRS.1': {'payroll_runs': 'D283'}})
 
 def show(root, rev, path):
     r = subprocess.run(['git', '-C', root, 'show', f'{rev}:{path}'], capture_output=True, text=True, encoding='utf-8', errors='replace')
