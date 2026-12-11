@@ -117,13 +117,13 @@ class MobileSyncExamNoticeTest extends MobileTestCase
         $w = $this->world('dhanmondi');
 
         [$rows] = $this->rowsOf($w, 'admin');
-        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments', 'exams', 'exam_subjects', 'results', 'notices'], array_keys($rows));
+        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments', 'exams', 'exam_subjects', 'results', 'fee_categories', 'fee_structures', 'cash_day', 'expense_heads', 'notices'], array_keys($rows));
         $this->assertSame(self::sorted([$w['e1']->id, $w['e2']->id]), self::idsOf($rows, 'exams'));
         $this->assertCount(10, $rows['results']);
         $this->assertSame(self::sorted(array_values($w['n'])), self::idsOf($rows, 'notices'), 'the admin also sees the scheduled notice');
 
         [$rows] = $this->rowsOf($w, 'accountant', self::UUID_B);
-        $this->assertSame(['programs', 'batches', 'notices'], array_keys($rows));
+        $this->assertSame(['programs', 'batches', 'students', 'enrollments', 'fee_categories', 'fee_structures', 'cash_day', 'expense_heads', 'notices'], array_keys($rows));
         $this->assertSame([$w['n']['all']], self::idsOf($rows, 'notices'));
     }
 
@@ -149,7 +149,7 @@ class MobileSyncExamNoticeTest extends MobileTestCase
         $w['i']->forceFill(['enabled_modules' => ['exams' => false, 'notices' => false]])->save();
 
         [$rows] = $this->rowsOf($w, 'admin');
-        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments'], array_keys($rows));
+        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments', 'fee_categories', 'fee_structures', 'cash_day', 'expense_heads'], array_keys($rows));
         [$rows] = $this->rowsOf($w, 'teacher', self::UUID_B);
         $this->assertArrayNotHasKey('results', $rows);
         $this->assertArrayNotHasKey('notices', $rows);

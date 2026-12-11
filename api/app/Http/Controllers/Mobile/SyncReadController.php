@@ -44,10 +44,15 @@ class SyncReadController extends Controller
 
         $entity = $entities[$names[$index]];
         $size = (int) config('mobile.sync.page_size');
-        $models = ($entity['query'])()->where($entity['table'] . '.id', '>', $page['a'])
-            ->orderBy($entity['table'] . '.id')->limit($size + 1)->get();
-        $more = $models->count() > $size;
-        $models = $models->take($size);
+        if (isset($entity['computed'])) {   // a computed entity (dues, cash day) is small: all of it on one page
+            $rows = collect(($entity['computed'])()); $more = false;
+        } else {
+            $models = ($entity['query'])()->where($entity['table'] . '.id', '>', $page['a'])
+                ->orderBy($entity['table'] . '.id')->limit($size + 1)->get();
+            $more = $models->count() > $size;
+            $models = $models->take($size);
+            $rows = $models->map($entity['row'])->values();
+        }
 
         $next = null; $cursor = null;
         if ($more) {
@@ -60,7 +65,7 @@ class SyncReadController extends Controller
 
         return response()->json(['success' => true, 'data' => [
             'entity'    => $names[$index],
-            'rows'      => $models->map($entity['row'])->values(),
+            'rows'      => $rows,
             'next_page' => $next,
             'cursor'    => $cursor,
             'entities'  => $names,
@@ -82,9 +87,13 @@ class SyncReadController extends Controller
         foreach ($entities as $name => $entity) {
             $hashes[$name] = $this->scope->fingerprint($entity);
             $full = $hashes[$name] !== $cursor['h'][$name];
-            $rows = ($entity['query'])()
-                ->when(!$full, fn ($q) => $q->where($entity['table'] . '.updated_at', '>=', ($entity['clock'] ?? 'db') === 'app' ? $sinceApp : $since))
-                ->orderBy($entity['table'] . '.id')->get()->map($entity['row'])->values();
+            if (isset($entity['computed'])) {   // content hash: every row again when anything changed, nothing otherwise
+                $rows = $full ? array_values(($entity['computed'])()) : [];
+            } else {
+                $rows = ($entity['query'])()
+                    ->when(!$full, fn ($q) => $q->where($entity['table'] . '.updated_at', '>=', ($entity['clock'] ?? 'db') === 'app' ? $sinceApp : $since))
+                    ->orderBy($entity['table'] . '.id')->get()->map($entity['row'])->values();
+            }
             $out[$name] = ['mode' => $full ? 'full' : 'changed', 'rows' => $rows, 'ids' => $this->scope->ids($entity)];
         }
 

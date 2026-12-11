@@ -2,7 +2,9 @@
 
 namespace App\Services\Mobile;
 
-use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Exam, ExamSubject, Notice, ParentStudent, Program, Result, Student, Subject, Teacher, User};
+use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Exam, ExamSubject, Expense, FeeCategory, FeeStructure, Notice, ParentStudent, Program, Result, Student, Subject, Teacher, User};
+use App\Services\CashBookService;
+use App\Services\FeeService;
 use App\Services\AcademicStructureService;
 use App\Services\Fees\DueBlockService;
 use App\Services\ModuleGate;
@@ -26,6 +28,12 @@ use Illuminate\Database\Eloquent\Builder;
  *   that batch and subject - ExamService::batchesFor) and the marks of their own students in those subjects; parent and
  *   student only PUBLISHED exams and never a child whose result is held back by dues (DueBlockService, ResultController)
  * - notices: NoticeAudience::visible(), the web's own rule (admin all; others their target and places, published only)
+ * Money (RM.2 part 3): admin and accountant get fee heads and structures (module `fees`), today's cash day (module `cashbook`)
+ * and the expense heads in use (module `expenses`); the accountant also the student list and enrollments (mobile-app.md
+ * section 4). A parent / student gets the child's own open dues (FeeService::dueLines, as /parent/fees and /student/fees).
+ * The admin's and accountant's dues per student are not on the phone (owner, 2026-12-11: looked up when a student is opened).
+ * A COMPUTED entity has no table: [computed(): rows] - every row carries a string or int `id`, and the change feed compares a
+ * hash of all its rows (mobile-app.md section 4 "content-hash"), sending every row again when anything changed.
  *
  * An entity is [table, query(): Builder, row(Model): array, key: ?callable(Builder): array]. `key` adds fields to the
  * membership fingerprint when a row's visible content lives in a table without updated_at (a student's name is on users).
@@ -45,8 +53,9 @@ class SyncScope
     public function entities(User $user): array
     {
         $set = match ($user->role) {
-            'admin'      => $this->academicSet(null, null, attendance: false) + $this->examSet(null, null, null),
-            'accountant' => array_intersect_key($this->academicSet(null, null, attendance: false), array_flip(['programs', 'batches'])),
+            'admin'      => $this->academicSet(null, null, attendance: false) + $this->examSet(null, null, null) + $this->moneySet(),
+            'accountant' => array_intersect_key($this->academicSet(null, null, attendance: false), array_flip(['programs', 'batches', 'students', 'enrollments']))
+                + $this->moneySet(),
             'teacher'    => $this->forTeacher($user),
             'parent'     => $this->forStudents(ParentStudent::where('parent_user_id', $user->id)->pluck('student_id')->all()),
             'student'    => $this->forStudents(Student::where('user_id', $user->id)->pluck('id')->all()),
@@ -72,7 +81,40 @@ class SyncScope
     private function forStudents(array $studentIds): array
     {
         $batchIds = Enrollment::whereIn('student_id', $studentIds)->where('status', 'active')->pluck('batch_id')->unique()->values()->all();
-        return $this->academicSet($batchIds, $studentIds, attendance: true) + $this->examSet(null, null, $studentIds);
+        return $this->academicSet($batchIds, $studentIds, attendance: true) + $this->examSet(null, null, $studentIds) + $this->duesSet($studentIds);
+    }
+
+    /** fee heads and structures, today's cash day, expense heads - admin and accountant */
+    private function moneySet(): array
+    {
+        $set = [];
+        if ($this->on('fees')) {
+            $set['fee_categories'] = ['table' => 'fee_categories', 'key' => null, 'query' => fn () => FeeCategory::query(),
+                'row'   => fn (FeeCategory $c) => $c->only(['id', 'name', 'amount', 'frequency', 'applicable_to', 'completes_admission'])];
+            $set['fee_structures'] = ['table' => 'fee_structures', 'key' => null, 'query' => fn () => FeeStructure::query(),
+                'row'   => fn (FeeStructure $s) => $s->only(['id', 'program_id', 'batch_id', 'fee_category_id', 'amount', 'academic_year_id'])];
+        }
+        if ($this->on('cashbook')) {
+            $set['cash_day'] = ['computed' => function () {
+                $d = app(CashBookService::class)->show(now()->toDateString());
+                return [['id' => $d['date'], 'date' => $d['date'], 'status' => $d['status'], 'opening_cash' => $d['opening_cash'],
+                    'cash_in' => $d['cash_in'], 'cash_out' => $d['cash_out'], 'expected_closing' => $d['expected_closing']]];
+            }];
+        }
+        if ($this->on('expenses')) {
+            $set['expense_heads'] = ['computed' => fn () => Expense::query()->distinct()->orderBy('category')->pluck('category')
+                ->map(fn ($c) => ['id' => $c, 'name' => $c])->all()];
+        }
+        return $set;
+    }
+
+    /** a parent's children's / the student's own open dues, exactly the web portal's lines */
+    private function duesSet(array $studentIds): array
+    {
+        if (!$this->on('fees') || !$studentIds) return [];
+        return ['dues' => ['computed' => fn () => Student::whereIn('id', $studentIds)->orderBy('id')->get()
+            ->flatMap(fn (Student $s) => app(FeeService::class)->dueLines($s)->map(fn ($l) => ['id' => $l['key'], 'student_id' => $s->id] + $l))
+            ->values()->all()]];
     }
 
     private function on(string $module): bool
@@ -183,6 +225,7 @@ class SyncScope
     /** The membership fingerprint: ids (plus `key` fields), sorted; compared through a hash in the cursor */
     public function fingerprint(array $entity): string
     {
+        if (isset($entity['computed'])) return substr(hash('sha256', json_encode(($entity['computed'])())), 0, 32);   // content hash
         $q = ($entity['query'])();
         $keys = $entity['key'] ? ($entity['key'])($q) : $q->orderBy($entity['table'] . '.id')->pluck($entity['table'] . '.id')->all();
         return substr(hash('sha256', implode(',', $keys)), 0, 32);
@@ -191,6 +234,7 @@ class SyncScope
     /** @return int[] the ids the phone may keep; anything else is removed from the phone */
     public function ids(array $entity): array
     {
+        if (isset($entity['computed'])) return array_column(($entity['computed'])(), 'id');
         return ($entity['query'])()->orderBy($entity['table'] . '.id')->pluck($entity['table'] . '.id')->map(fn ($id) => (int) $id)->all();
     }
 }

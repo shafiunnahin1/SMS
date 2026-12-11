@@ -91,14 +91,14 @@ class MobileSyncReadTest extends MobileTestCase
         $other = $this->world('mirpur');
 
         [$rows] = $this->snapshot($w['i'], $this->phoneToken($w['i'], 'admin@dhanmondi.test'));
-        // RM.2 part 2 added exams and notices (their own rules: MobileSyncExamNoticeTest)
-        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments', 'exams', 'exam_subjects', 'results', 'notices'], array_keys($rows));
+        // RM.2 part 2 added exams and notices, part 3 the money entities (their own rules: MobileSyncExamNoticeTest, MobileSyncMoneyTest)
+        $this->assertSame(['programs', 'batches', 'subjects', 'students', 'enrollments', 'exams', 'exam_subjects', 'results', 'fee_categories', 'fee_structures', 'cash_day', 'expense_heads', 'notices'], array_keys($rows));
         $this->assertSame([$w['s1']->id, $w['s2']->id], self::idsOf($rows, 'students'));
         $this->assertSame([$w['b1']->id, $w['b2']->id], self::idsOf($rows, 'batches'));
         $this->assertNotContains($other['s1']->id, self::idsOf($rows, 'students'));
 
         [$rows] = $this->snapshot($w['i'], $this->phoneToken($w['i'], 'acc@dhanmondi.test', self::UUID_B));
-        $this->assertSame(['programs', 'batches', 'notices'], array_keys($rows));
+        $this->assertSame(['programs', 'batches', 'students', 'enrollments', 'fee_categories', 'fee_structures', 'cash_day', 'expense_heads', 'notices'], array_keys($rows));
     }
 
     public function test_changes_send_changed_rows_new_members_and_the_current_id_list(): void
