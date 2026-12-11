@@ -146,6 +146,15 @@ class CustomDomainTest extends TestCase
         $this->assertSame([], $this->cf->hostnames);
     }
 
+    public function test_bootstrap_tells_the_menu_whether_custom_domain_is_on(): void
+    {
+        // D270 CDM.2: the admin menu shows Domain only when its API is open; the override decides, as in the gate
+        [, $admin, $host] = $this->school('cdmbootoff', false);
+        $this->api('GET', $host, 'bootstrap', $admin)->assertOk()->assertJsonPath('data.features.custom_domain', false);
+        [, $admin2, $host2] = $this->school('cdmbooton');
+        $this->api('GET', $host2, 'bootstrap', $admin2)->assertOk()->assertJsonPath('data.features.custom_domain', true);
+    }
+
     public function test_when_cloudflare_is_down_nothing_is_saved_and_a_removal_keeps_the_row(): void
     {
         [, $admin, $host] = $this->school();

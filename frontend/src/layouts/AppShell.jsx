@@ -21,7 +21,7 @@ import BranchSessionBanner from '../features/branches/BranchSessionBanner'
 export default function AppShell() {
   const user = useAuthStore(s => s.user)
   const location = useLocation()
-  const { institution, theme, modules, settings, roles, release, plan } = useInstitutionStore()
+  const { institution, theme, modules, settings, roles, release, plan, features } = useInstitutionStore()
   const term = useTerms()
   const { locale } = useLocale()
   const staffKeys = useStaffDepartmentStore(s => s.permissions)   // D169: the staff menu follows the selected department
@@ -36,7 +36,7 @@ export default function AppShell() {
   const Layout = LAYOUTS[key] ?? LAYOUTS[DEFAULT_LAYOUT]
   const nav = useMemo(
     () => {
-      const opts = { modules, settings, roles, release: release?.id, features: plan?.features ?? {}, institutionType: institution?.institution_type, staffKeys, featuresOff }
+      const opts = { modules, settings, roles, release: release?.id, features: { ...(plan?.features ?? {}), ...(features ?? {}) }, institutionType: institution?.institution_type, staffKeys, featuresOff }
       const tr = (label) => navLabel(label, locale)
       const base = buildNav(user.role, opts, term, tr)
       // D206 TDM.4: a teacher who is a department member gets the department pages as one more group (the duty keys decide each item)
@@ -44,7 +44,7 @@ export default function AppShell() {
       const work = buildNav('institution_staff', opts, term, tr).filter(i => i.path === '/staff/departments' || i.staffKey)
       return [...base, { key: 'department-work', label: tr('বিভাগের কাজ'), icon: 'Building2', children: work }]
     },
-    [user.role, modules, settings, roles, release, plan, term, locale, staffKeys, featuresOff, teacherInDepartments],
+    [user.role, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments],
   )
 
   return (

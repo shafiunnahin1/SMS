@@ -44,6 +44,7 @@ class BootstrapController extends Controller
             'roles'       => array_values(array_intersect(config("institution_types.{$i->institution_type}.roles", []), config('release.roles', []))),
             'theme'       => $this->themes->getTheme($i),
             'plan'        => $plan ? ['name' => $plan->name, 'white_label' => $this->gate->feature($i, 'white_label'), 'features' => $plan->features ?? []] : null,
+            'features'    => ['custom_domain' => $this->gate->feature($i, 'custom_domain')],   // D270 CDM.2: the flag as the gate sees it (the override first), so the menu shows Domain only when its API is open
             'settings'    => $this->settings->publicSettings($i),
             'release'     => ['id' => config('release.id')],
             'google_client_id' => config('services.google.client_id') ?: null,

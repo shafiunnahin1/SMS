@@ -8,6 +8,7 @@ import { useInstitutionStore } from '../store/institutionStore'
 import { useUiStore } from '../store/uiStore'
 import DomainSettings from '../pages/admin/settings/DomainSettings'
 import { isRootDomain } from '../features/domain/rootDomain'
+import { buildNav } from '../nav/menu'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
 
@@ -76,6 +77,13 @@ describe('domain settings (D270 CDM.2)', () => {
     expect(screen.getByTestId('default-address')).toHaveTextContent('https://demo.snlms.test')
     expect(api.get).toHaveBeenCalledWith('/admin/domains', { quietForbidden: true })
     expect(screen.queryByRole('button', { name: 'Add' })).toBeNull()
+  })
+
+  it('lists Domain in the admin menu only when custom_domain is on (bootstrap features)', () => {
+    const paths = (features) => buildNav('admin', { release: 'R3', features }).flatMap(i => [i.path, ...(i.children ?? []).map(c => c.path)])
+    expect(paths({ custom_domain: true })).toContain('/admin/settings/domain')
+    expect(paths({ custom_domain: false })).not.toContain('/admin/settings/domain')
+    expect(paths({})).not.toContain('/admin/settings/domain')
   })
 
   it('tells a root domain from a subdomain', () => {
