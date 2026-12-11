@@ -59,6 +59,9 @@ class TenantIsolationTest extends TestCase
             'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/decline' => null,
             'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/refresh-source' => null,
             'PUT api/v1/leads/{id}' => fn (array $other) => $this->seedLead($other),   // D202 PUB.1
+            'POST api/v1/admin/domains/{id}/verify' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
+            'POST api/v1/admin/domains/{id}/primary' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
+            'DELETE api/v1/admin/domains/{id}' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'GET api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.1
             'PUT api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),
             'GET api/v1/admin/users/{id}/access' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.3
@@ -520,6 +523,12 @@ class TenantIsolationTest extends TestCase
 
     /** D202 PUB.1: one admission lead of the tenant */
     /** D205 PERM.1: a teacher login of the tenant */
+    /** D270 CDM.1: a custom domain row of another institution (no Cloudflare call) */
+    private function seedDomain(array $t): int
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\InstitutionDomain::create(['domain' => 'iso-' . $t['institution']->slug . '-' . strtolower(\Illuminate\Support\Str::random(6)) . '.example.com', 'status' => 'pending_dns', 'verification_method' => 'cname'])->id);
+    }
+
     private function seedTeacherUser(array $t): int
     {
         return \App\Models\User::where('institution_id', $t['institution']->id)->where('role', 'teacher')->value('id')
@@ -1022,6 +1031,7 @@ class TenantIsolationTest extends TestCase
         $me = $this->tenants['isoschoola'];
         // D107, D214: donations and hifz are opt-in; switch them on for the caller so the tenant boundary (404), not the module gate (403), answers
         $me['institution']->forceFill(['settings' => array_replace($me['institution']->fresh()->settings ?? [], ['opt_in_modules' => config('institution_types.opt_in')])])->save();   // D214: hifz too
+        $me['institution']->forceFill(['enabled_modules' => array_replace($me['institution']->fresh()->enabled_modules ?? [], ['custom_domain' => true])])->save();   // D270 CDM.1: the domain routes' flag
         foreach (array_filter($this->foreignIds()) as $key => $make) {
             [$method, $uri] = explode(' ', $key, 2);
             foreach ($this->tenants as $slug => $other) {

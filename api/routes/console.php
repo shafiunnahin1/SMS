@@ -51,3 +51,6 @@ Artisan::command('ops:alert-test', function () {
 \Illuminate\Support\Facades\Schedule::command('syllabus:digest')->weeklyOn(6, '08:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D224 (3): Saturday morning
 \Illuminate\Support\Facades\Schedule::command('risk:prune')->dailyAt('05:40')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();   // D217 OPAY.1
+// D270 CDM.1: custom domains at Cloudflare for SaaS - pending checks (and feature / suspension sweep), daily recheck of active ones
+\Illuminate\Support\Facades\Schedule::command('domains:verify-pending')->everyTenMinutes()->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('domains:recheck-active')->dailyAt('03:00')->withoutOverlapping();

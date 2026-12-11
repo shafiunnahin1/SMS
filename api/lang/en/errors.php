@@ -322,4 +322,14 @@ return [
     'device_revoked' => 'This phone has been signed out of the institution. Please sign in again.',
     'app_update_required' => 'Please update the app to continue.',
     'cursor_expired' => 'The data on this phone is too old to update. It will be loaded again.',
+    'domain_invalid' => 'Enter a valid address, such as portal.yourschool.edu.bd (without https://).',   // D270 CDM.1
+    'domain_platform' => 'A platform or reserved address cannot be added.',   // D270 CDM.1
+    'domain_taken' => 'This address is already added.',   // D270 CDM.1
+    'domain_limit' => 'At most :max addresses can be added.',   // D270 CDM.1
+    'domain_provider_unavailable' => 'The domain service cannot be reached right now. Please try again shortly.',   // D270 CDM.1
+    'domain_not_verified' => 'This address is not verified yet.',   // D270 CDM.1
+    'domain_not_active' => 'Only an active address can be made primary.',   // D270 CDM.1
+    'domain_dns_pending' => 'DNS does not point to us yet: add a CNAME record for your address to :target, then wait a little.',   // D270 CDM.1
+    'domain_ssl_pending' => 'DNS is correct; the secure connection (SSL) certificate is being issued. Check again in a few minutes.',   // D270 CDM.1
+    'domain_feature_off' => 'Custom domains are switched off for this institution.',   // D270 CDM.1
 ];

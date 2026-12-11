@@ -140,6 +140,11 @@ return [
     'GET api/v1/fees/payments' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],   // D275 ADF.3: staff with staff.fee_waiver.index
     'POST api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],  // D275 ADF.3: staff with staff.fee_waiver.request (a request only)
+    'GET api/v1/admin/domains' => ['admin'],   // D270 CDM.1 (feature custom_domain)
+    'POST api/v1/admin/domains' => ['admin'],   // D270 CDM.1 (feature custom_domain)
+    'POST api/v1/admin/domains/{id}/verify' => ['admin'],   // D270 CDM.1 (feature custom_domain)
+    'POST api/v1/admin/domains/{id}/primary' => ['admin'],   // D270 CDM.1 (feature custom_domain)
+    'DELETE api/v1/admin/domains/{id}' => ['admin'],   // D270 CDM.1 (feature custom_domain)
     'PATCH api/v1/fees/waivers/{id}/approve' => ['admin'],
     'PATCH api/v1/fees/waivers/{id}/reject' => ['admin'],
     'PATCH api/v1/fees/waivers/{id}/end' => ['admin'],

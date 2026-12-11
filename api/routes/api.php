@@ -357,6 +357,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/admin/staff-mode/reviews',          [\App\Http\Controllers\Admin\StaffModeController::class, 'review']);
             Route::put('/admin/staff-mode',                   [\App\Http\Controllers\Admin\StaffModeController::class, 'update']);
             Route::get('/admin/users/{id}/access',            [\App\Http\Controllers\Admin\UserAccessController::class, 'show'])->whereNumber('id');   // D205 PERM.3
+            // D270 CDM.1: the institution's own domains (Cloudflare for SaaS custom hostnames); feature flag custom_domain
+            Route::middleware('feature:custom_domain')->group(function () {
+                Route::get('/admin/domains',                  [\App\Http\Controllers\Admin\DomainController::class, 'index']);
+                Route::post('/admin/domains',                 [\App\Http\Controllers\Admin\DomainController::class, 'store'])->middleware('throttle:6,1');
+                Route::post('/admin/domains/{id}/verify',     [\App\Http\Controllers\Admin\DomainController::class, 'verify'])->whereNumber('id')->middleware('throttle:6,1');
+                Route::post('/admin/domains/{id}/primary',    [\App\Http\Controllers\Admin\DomainController::class, 'primary'])->whereNumber('id');
+                Route::delete('/admin/domains/{id}',          [\App\Http\Controllers\Admin\DomainController::class, 'destroy'])->whereNumber('id');
+            });
             // D202 PUB.2: the public website's settings and hero image
             Route::middleware('module:public_site')->group(function () {
                 Route::get('/admin/settings/website',         [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'show']);

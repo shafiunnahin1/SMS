@@ -65,7 +65,7 @@ class RoleMatrixContractTest extends TestCase
         Queue::fake();
         $i = $this->makeInstitution('matrix');
         // every R1 module and the custom_branding feature on, so only the ROLE can close a door here
-        $i->forceFill(['enabled_modules' => array_fill_keys(config('release.modules'), true) + ['custom_branding' => true], 'staff_department_mode' => 'department'])->save();
+        $i->forceFill(['enabled_modules' => array_fill_keys(config('release.modules'), true) + ['custom_branding' => true, 'custom_domain' => true /* D270 CDM.1 */], 'staff_department_mode' => 'department'])->save();
         $users = [];
         foreach (self::ROLES as $role) {
             $users[$role] = in_array($role, User::PLATFORM_ROLES, true) ? $this->makeUser(null, $role) : $this->makeUser($i, $role);
