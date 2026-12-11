@@ -1,0 +1,20 @@
+# খসড়া সিদ্ধান্ত D280 — সেভ করা শিক্ষা-উপকরণ ফোন কোথা থেকে নামাবে
+
+> এজেন্টের খসড়া (2026-12-11)। RM.16 শুরু করতে গিয়ে দেখা গেল: D278 বলে "এক-বারের signed লিংক, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা", কিন্তু লিংকটা কোথায় নিয়ে যাবে তা স্পেকে নেই। ওয়েব এখন ফাইল দেয় storage-এর ১০ মিনিটের লিংকে (`temporaryUrl`), যা একবারের নয়, ফোনেও বাঁধা নয়। মালিকের উত্তর (চ্যাট): **অ্যাপের সার্ভার থেকে**। এতে একটি নতুন পথ লাগে, তাই এই সিদ্ধান্ত। আপনি `owner\approve-D280.ps1` চালিয়ে `Change-Request: D280` দিয়ে commit করলে তবেই অনুমোদন।
+
+## কী হবে
+- **লিংক চাওয়া:** `POST /offline/items/{kind}/{id}/link` → `{url, expires_at}`। `url` হলো `GET /api/mobile/v1/offline/download/{token}`, যেটি খুলতে ফোনের লগইন লাগে।
+- **টোকেন:** এলোমেলো, অন্তত ৪০ অক্ষর; শুধু অ্যাপের cache-এ ৫ মিনিট থাকে (ব্যবহারকারী, ফোন, প্রতিষ্ঠান, `kind`, id-সহ)। কোনো টেবিলে বা লগে নয়।
+- **একবারই চলে:** প্রথম ব্যবহারে cache থেকে মুছে যায়। আবার চাইলে, মেয়াদ শেষ হলে বা অচেনা টোকেনে `410 link_expired`। অন্য ব্যবহারকারী বা অন্য ফোন থেকে চাইলে `403`, আর টোকেনটি বাতিল হয়ে যায়।
+- **নামানোর সময় আবার যাচাই:** ওয়েবের একই নিয়মে অধিকার আবার দেখা হয় (D278 (1))। অধিকার না থাকলে `403`, মডিউল বন্ধ হলে `403 module_disabled`।
+- **কী নামে:**
+  - লেখা জিনিস একটি JSON প্যাকেজে, ছবিসহ: প্রশ্ন ও বিকল্প (উত্তর ও ব্যাখ্যা শুধু অধিকার থাকলে), কনসেপ্টের লেখা, সিলেবাসের ইউনিট, পাঠ-পরিকল্পনা, হোমওয়ার্কের বিবরণ।
+  - ফাইল (বই, স্লাইড, PDF, উপকরণ বা হোমওয়ার্কের ফাইল) সরাসরি ফাইল হিসেবে।
+  - না কেনা জিনিসে শুধু বিনামূল্যের অংশ (শিরোনাম ও প্রিভিউ পাতা)।
+- প্রতিটি উত্তরে `Cache-Control: no-store`। ভিডিও কখনো নয়।
+- কোনো কেনার সারি নয়, টাকা নড়ে না। নতুন টেবিল, কলাম বা package নয়। লগে নাম, ফোন বা অঙ্ক নয়।
+- **ফাইল:** `docs/modules/mobile-app.md` §১৬-এ এক সারি; §১৭-এর endpoint-তালিকায় এক সারি, আর লিংক-সারির উত্তর। `docs/API.md`-এর RM-তালিকায় catalog, link ও download-এর সারি। `docs/release/rm-scope.json`-এ RM.16-এর লক্ষ্য ও শেষ-শর্ত। `rm-plan.json` ও `docs/AGENT-PLAN-RM.md` আবার তৈরি।
+
+## সারি
+
+| D280 | RM: where the phone downloads saved study content - the app's own server, by a one-time token | Owner approved (2026-12-11). Owner (chat): the content comes from the app's own server, not from a storage link. D278 promised a one-time link valid 5 minutes and bound to the user and the phone; a storage `temporaryUrl` cannot keep those promises, so RM.16 adds one route. (1) `POST /api/mobile/v1/offline/items/{kind}/{id}/link` answers `{url, expires_at}`; the url is `GET /api/mobile/v1/offline/download/{token}` (phone token, `mobile.device`, `mobile.version`, `password.fresh`, `subscription`). The token is random (at least 40 characters), kept only in the application cache for 5 minutes with the user, the phone, the institution, `kind` and id, never in a table or a log. (2) The first use takes it out of the cache: a second use, an expired or unknown token is `410 link_expired`; another user or another phone is `403 forbidden` and the token is spent. At download the rights are checked again by the web's rules (D278 (1)); lost rights are `403`, the item's module switched off `403 module_disabled`. (3) What comes down: text items (question with options, and its answer and explanation only when allowed; concept body; syllabus units; lesson plan; homework text) as one JSON package with their pictures embedded; files (book, slides, PDF, a material or homework file) streamed as the file; an item not unlocked gets only its free part (title and preview pages). Every answer has `Cache-Control: no-store`; videos are never served. No purchase row, no money moved, no new table, column or package; no name, phone or amount in logs. (4) Allowed under `Change-Request: D280`: `docs/modules/mobile-app.md` section 16 (one row) and section 17 endpoint table (one row, and the link row's answer), `docs/API.md` RM mobile API list (rows for the catalog, link and download routes), `docs/release/rm-scope.json` RM.16 goal and done line, regenerated `docs/release/rm-plan.json` and `docs/AGENT-PLAN-RM.md`. Every other D273 and D278 limit stands. |
