@@ -10,6 +10,8 @@ const TONE = {
   admission_incomplete: 'warning',
   // D270 CDM.2: custom domain states (active / failed above)
   pending_dns: 'warning', dns_verified: 'info', disabled: 'muted',
+  // D281 CDM.4: a bought domain (registered) and a purchase whose money went back
+  bought: 'success', refunded: 'muted',
 }
 const CLASS = {
   success: 'bg-green-100 text-green-800', danger: 'bg-red-100 text-red-800', warning: 'bg-amber-100 text-amber-800',

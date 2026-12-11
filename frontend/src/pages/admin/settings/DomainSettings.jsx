@@ -16,11 +16,13 @@ import { Input } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { isRootDomain } from '../../../features/domain/rootDomain'
+import { BuyDomain, Purchases } from '../../../features/domain/BuyDomain'
 
 // D270 CDM.2 (docs/modules/custom-domain.md "Frontend"): /admin/settings/domain - the default address (always works), the
 // institution's own domains, the one DNS record to add (always a CNAME to the platform target under D270; a root domain needs
 // CNAME flattening / ALIAS, so the screen suggests www.), the status, "check now", make primary and remove. Every link comes from
-// the backend (meta.default_url / meta.primary_url); the screen never joins a base URL itself.
+// the backend (meta.default_url / meta.primary_url); the screen never joins a base URL itself. D281 CDM.4: buying a domain here (BuyDomain)
+// sits beside adding one bought elsewhere; a bought domain's DNS is set by the platform, so it shows no record to add.
 const WAITING = ['pending_dns', 'dns_verified']
 function CopyButton({ value, label }) {
   const { t } = useTranslation()
@@ -50,7 +52,7 @@ function DnsRecord({ dns }) {
   )
 }
 
-function DomainCard({ d, meta, onChanged }) {
+function DomainCard({ d, meta, bought, settling, onChanged }) {
   const { t } = useTranslation()
   const toast = (m) => useUiStore.getState().addToast(m)
   const [busy, setBusy] = useState(null)
@@ -74,7 +76,8 @@ function DomainCard({ d, meta, onChanged }) {
       {d.status === 'pending_dns' && d.failure_reason && <p className="text-sm text-content-muted">{d.failure_reason}</p>}
       {d.status === 'dns_verified' && <p className="text-sm text-content-muted">{t(meta.require_approval ? 'domain.awaiting_approval' : 'domain.awaiting_ssl')}</p>}
       {d.status === 'disabled' && <p className="text-sm text-content-muted">{d.failure_reason || t('domain.disabled_hint')}</p>}
-      {d.status !== 'active' && d.status !== 'disabled' && d.dns && (
+      {bought && d.status !== 'active' && d.status !== 'disabled' && <p className="text-sm text-content-muted" data-testid="auto-setup">{t('domain.auto_setup')}</p>}
+      {!bought && !settling && d.status !== 'active' && d.status !== 'disabled' && d.dns && (
         <div className="flex flex-col gap-2 rounded-token bg-surface-muted p-density">
           <p className="text-sm font-medium">{t('domain.instructions')}</p>
           <DnsRecord dns={d.dns} />
@@ -128,10 +131,22 @@ export default function DomainSettings() {
     retry: false,
     refetchInterval: (query) => ((query.state.data?.data ?? []).some(d => WAITING.includes(d.status)) ? 30000 : false),
   })
-  const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'domains'] })
+  // D281 CDM.4: the bought domains and whether buying is on (asked only once the domain page itself answered)
+  const pq = useQuery({
+    queryKey: ['admin', 'domain-purchases'],
+    queryFn: () => api.get('/admin/domain-purchases', { quietForbidden: true }).then(r => r.data),
+    enabled: q.isSuccess,
+    retry: false,
+    refetchInterval: (query) => ((query.state.data?.data ?? []).some(p => p.status === 'pending') ? 30000 : false),
+  })
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['admin', 'domains'] }); qc.invalidateQueries({ queryKey: ['admin', 'domain-purchases'] }) }
   const off = q.error?.response?.status === 403 && q.error?.response?.data?.error === 'feature_not_available'
   const meta = q.data?.meta ?? {}
   const domains = q.data?.data ?? []
+  const purchases = pq.data?.data ?? []
+  const canBuy = pq.data?.meta?.enabled === true
+  const bought = new Set(purchases.filter(p => p.status === 'registered').map(p => p.domain))
+  const room = domains.length < (meta.max_domains ?? 1)
   const defaultUrl = meta.default_url ?? (webAddress ? `https://${webAddress}` : null)
 
   if (q.isPending) return <Loader type="page" />
@@ -161,10 +176,13 @@ export default function DomainSettings() {
       {q.isError && !off && <ErrorState onRetry={() => q.refetch()} />}
       {q.isSuccess && (
         <>
-          {domains.length < (meta.max_domains ?? 1) && <AddDomain onAdded={refresh} />}
+          {canBuy && room && <p className="text-sm text-content-muted" data-testid="two-ways">{t('domain.two_ways')}</p>}
+          {canBuy && room && <BuyDomain onBought={refresh} />}
+          {room && <AddDomain onAdded={refresh} />}
           {domains.length === 0
             ? <Card><EmptyState title={t('domain.none')} description={t('domain.none_hint')} /></Card>
-            : domains.map(d => <DomainCard key={d.id} d={d} meta={meta} onChanged={refresh} />)}
+            : domains.map(d => <DomainCard key={d.id} d={d} meta={meta} bought={bought.has(d.domain)} settling={pq.isLoading} onChanged={refresh} />)}
+          <Purchases items={purchases} />
         </>
       )}
     </div>
