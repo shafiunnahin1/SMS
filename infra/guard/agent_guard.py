@@ -91,6 +91,8 @@ R21_APPROVED.update({'PRC.1': ('D285', ['IPS.1']), 'PRC.2': ('D285', ['PRC.1']),
     'WEB.1': ('D286', ['IPS.1']), 'WEB.2': ('D286', ['WEB.1']), 'WEB.3': ('D286', ['WEB.2']),
     'TSA.1': ('D287', ['IPS.1']), 'PRF.1': ('D287', ['IPS.1']), 'ADH.1': ('D287', ['IPS.1'])})
 R21_TABLES.update({'WEB.1': {'site_people': 'D286', 'site_achievers': 'D286', 'site_testimonials': 'D286', 'teachers': 'D286'}})
+# D288: lower module prices, all modules 5,000 a month (PRC.3)
+R21_APPROVED.update({'PRC.3': ('D288', ['PRC.1'])})
 R21_TABLES.update({'PRS.1': {'payroll_runs': 'D283'}})
 
 def show(root, rev, path):
