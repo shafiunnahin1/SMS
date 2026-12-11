@@ -18,8 +18,8 @@ use Illuminate\Validation\ValidationException;
  */
 class PayrollRunService
 {
-    // final settlement is R3.8; 'supplementary' (13 chars) does not fit schema.sql kind VARCHAR(12) - closed until the owner decides (docs/BLOCKED.md)
-    private const KINDS = ['regular', 'bonus'];
+    // final settlement is its own route (startFinal); D283: supplementary = a correction run after the month's regular run is approved or paid
+    private const KINDS = ['regular', 'bonus', 'supplementary'];
 
     public function __construct(private SalaryAccess $access, private PayrollApproval $approval, private PayrollCalculator $calculator,
         private AttendanceSummary $attendance, private SalaryAdvanceService $advances) {}
@@ -35,6 +35,7 @@ class PayrollRunService
         return DB::transaction(function () use ($actor, $data, $kind, $settings) {
             $this->approval->lock($actor);
             $label = (string) ($data['label'] ?? '');
+            if ($kind === 'supplementary' && !PayrollRun::where('month', $data['month'])->where('kind', 'regular')->whereIn('status', ['approved', 'paid'])->exists()) $this->invalid('kind');
             if (PayrollRun::where('month', $data['month'])->where('kind', $kind)->where('label', $label)->exists()) $this->conflict();
             $run = PayrollRun::create(['month' => $data['month'], 'kind' => $kind, 'label' => $label, 'status' => 'draft',
                 'settings_snapshot' => $settings, 'prepared_by' => $actor->id]);
@@ -193,13 +194,22 @@ class PayrollRunService
             ->where('status', 'approved')->whereNull('payroll_item_id')
             ->when($run->kind !== 'final', fn ($q) => $q->where('kind', $run->kind === 'bonus' ? '=' : '!=', 'bonus'))->orderBy('id')->get();
         $regular = in_array($run->kind, ['regular', 'final'], true);   // salary, attendance, PF, tax and advances
+        $extra = in_array($run->kind, ['bonus', 'supplementary'], true);   // adjustments only (D86, D283)
+        if ($run->kind === 'supplementary') {
+            // D283: an adjustment already carried by another live run of the month (approved, not yet paid) is not taken twice
+            $taken = PayrollItem::where('payee_type', $type)->where('payee_id', $payee->id)->where('run_id', '!=', $run->id)
+                ->whereIn('run_id', PayrollRun::where('month', $run->month)->where('status', '!=', 'cancelled')->select('id'))->get()
+                ->flatMap(fn ($i) => collect($i->breakdown)->where('source', 'adjustment')->pluck('ref_id'))->all();
+            $adjustments = $adjustments->reject(fn ($a) => in_array($a->id, $taken, true))->values();
+            if ($adjustments->isEmpty()) return null;
+        }
         if ($structures->isEmpty() && ($regular || $adjustments->isEmpty())) return null;
 
         $lines = SalaryStructureLine::whereIn('structure_id', $structures->pluck('id'))->orderBy('id')->get()->groupBy('structure_id');
         $components = SalaryComponent::whereIn('id', $lines->flatten()->pluck('component_id')->unique())->get()->keyBy('id');
         $input = ['month' => $run->month, 'deduction_base' => $settings['deduction_base'], 'basis' => $settings['basis_days'],
             'join' => $payee->joining_date?->toDateString(), 'leave' => $payee->leaving_date?->toDateString(),
-            'structures' => $run->kind === 'bonus' ? [] : $structures->map(fn ($s) => ['effective_from' => $s->effective_from->toDateString(),
+            'structures' => $extra ? [] : $structures->map(fn ($s) => ['effective_from' => $s->effective_from->toDateString(),
                 'effective_to' => $s->effective_to?->toDateString(), 'basic' => (string) $s->basic,
                 'lines' => ($lines[$s->id] ?? collect())->map(fn ($l) => ['code' => $components[$l->component_id]->code, 'mode' => $l->mode, 'value' => (string) $l->value,
                     'type' => $components[$l->component_id]->type])->all()])->all(),
@@ -225,7 +235,7 @@ class PayrollRunService
             'type' => $a->direction, 'amount' => Money::format(Money::toPaisa((string) $a->amount)), 'source' => 'adjustment', 'ref_id' => $a->id];
 
         $net = Money::toPaisa($result['net']); $deductions = Money::toPaisa($result['total_deductions']); $tax = 0;
-        if ($run->kind !== 'bonus') {
+        if (!$extra) {
             // §10 PF: only the employee share is deducted; the employer share is ledger-only (written at payment)
             if ($settings['pf']['enabled'] && ($pf = $this->percentOf(Money::toPaisa($settings['pf']['base'] === 'gross' ? $result['gross'] : $result['basic']), $settings['pf']['employee_percent'])) > 0) {
                 $net -= $pf; $deductions += $pf;

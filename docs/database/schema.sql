@@ -2156,7 +2156,7 @@ CREATE TABLE payroll_runs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     month VARCHAR(7) NOT NULL,
-    kind VARCHAR(12) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
+    kind VARCHAR(16) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
     label VARCHAR(80) NOT NULL DEFAULT '',
     status ENUM('draft','reviewed','approved','paid','cancelled') NOT NULL DEFAULT 'draft',
     settings_snapshot JSON NULL,
