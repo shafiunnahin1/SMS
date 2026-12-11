@@ -859,6 +859,7 @@ Paths are relative to `/api/mobile/v1` (a separate versioned prefix; the web API
 | push-token | `PUT /devices/current/push-token` | নিজে | `{push_token}` বা `null` (`notifications.md` P.1) |
 | প্রথম লোড | `GET /sync/snapshot?page=` | সবাই | §৪ |
 | পরিবর্তন | `GET /sync/changes?cursor=` | সবাই | §৪; পুরনো cursor `410 cursor_expired` |
+| এক ছাত্রের বকেয়া (D279) | `GET /students/{id}/dues` | admin, accountant; `institution_staff` শুধু ওয়েবের `/fees/dues`-এর একই `staff.fee.*` অনুমতিতে | শুধু পড়া; ওয়েবের `/fees/dues`-এর রূপ + `as_of`, `hash`; parent/student/teacher `403`, অন্য প্রতিষ্ঠান `404` (mobile-app.md §৪) |
 | অফলাইন কাজ পাঠানো | `POST /sync/operations` | লেখক নিজে | §৫; অপারেশন-ভিত্তিক ফল; পুনঃব্যবহৃত `client_uuid` `409 client_uuid_reused`; সময়সীমা-পেরোনো `payload_version` `426 app_update_required` |
 | দ্বন্দ্ব-তালিকা | `GET /sync/conflicts?status=` | §৬-এর যাচাইকারী; লেখক নিজের | `client_payload` শুধু যাচাইকারী দেখেন |
 | দ্বন্দ্ব নিষ্পত্তি | `POST /sync/conflicts/{id}/resolve` | §৬-এর যাচাইকারী | `{decision: kept_server / applied_client / resolved_other / dismissed, note}`; `applied_client` বিদ্যমান সেবা দিয়ে নতুন লেখা; আগেই নিষ্পত্তি হলে `409 conflict_already_resolved` |

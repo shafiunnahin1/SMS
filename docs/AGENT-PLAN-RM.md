@@ -81,8 +81,8 @@ CREATE TABLE mobile_devices (
 - **নির্ভরতা:** RM.1
 - **লক্ষ্য:** `GET /bootstrap/public` (লগইনের আগে: শুধু নাম, লোগো, ভাষা, ন্যূনতম সংস্করণ, `canonical_host`) ও `GET /bootstrap` (মডিউল, শব্দ-কোষ, ভাষা, branding, ন্যূনতম সংস্করণ, সার্ভার-সময়); ভূমিকা-সীমিত `sync/snapshot` ও `sync/changes?cursor=` (tombstone-সহ)।
 - **spec:** `docs/modules/mobile-app.md §2, §2ক, §4, §8, §16`
-- **controller (প্রস্তাবিত):** `Mobile\BootstrapController`, `Mobile\SyncReadController`
-- **পরীক্ষা:** `MobileBootstrapTest`, `MobileSyncReadTest`
+- **controller (প্রস্তাবিত):** `Mobile\BootstrapController`, `Mobile\SyncReadController`, `Mobile\StudentDuesController`
+- **পরীক্ষা:** `MobileBootstrapTest`, `MobileSyncReadTest`, `MobileStudentDuesTest`
 - **শেষ-শর্ত:** শিক্ষক শুধু নিজের batch, অভিভাবক শুধু নিজের সন্তান, ছাত্র শুধু নিজের, admin/accountant নিজের প্রতিষ্ঠান পায়; অন্য প্রতিষ্ঠানের সারি কখনো নয়; পুরনো cursor `410 cursor_expired`; পুরনো অ্যাপ `426 app_update_required`।
 - **যাচাই:** `php artisan test --filter=Mobile`; `python3 infra/guard/agent_guard.py --staged`
 - **সীমা:** পরিবর্তন-ফিড D273 (4): বদলানো সারি `updated_at` দিয়ে, মোছা/বাইরে-যাওয়া সারি প্রতিটি সত্তার ভূমিকা-সীমিত id-তালিকা দিয়ে; কোনো নতুন টেবিল বা কলাম নয়।
