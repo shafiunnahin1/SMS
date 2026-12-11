@@ -75,6 +75,7 @@ class CrossTenantRouteTest extends TestCase
     /** D273 RM.1: mobile {id} routes need a phone token; the named test proves another institution's row is 404 */
     private const MOBILE_ROW_IDS = [
         'POST api/mobile/v1/devices/{id}/revoke',   // MobileDeviceTest::test_another_institutions_phone_is_404
+        'GET api/mobile/v1/students/{id}/dues',     // D279: MobileStudentDuesTest::test_another_institutions_student_is_404
     ];
 
     private const NOT_ROW_IDS = [

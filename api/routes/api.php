@@ -1559,6 +1559,8 @@ Route::prefix('mobile/v1')->middleware(['tenant', 'locale'])->group(function () 
         Route::middleware(['password.fresh', 'subscription', 'mobile.version'])->group(function () {
             Route::get('/sync/snapshot', [\App\Http\Controllers\Mobile\SyncReadController::class, 'snapshot']);
             Route::get('/sync/changes',  [\App\Http\Controllers\Mobile\SyncReadController::class, 'changes']);
+            // D279: one student's dues when the student is opened (admin / accountant; mobile-app.md section 4)
+            Route::get('/students/{id}/dues', [\App\Http\Controllers\Mobile\StudentDuesController::class, 'show'])->whereNumber('id')->middleware('module:fees');
         });
     });
 });
