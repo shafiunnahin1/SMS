@@ -174,4 +174,14 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 422 | Primary করা: ডোমেইন `active` নয় | `domain_not_active` |
 | 503 | Cloudflare পাওয়া যাচ্ছে না; কিছুই সংরক্ষিত/মোছা হয়নি, পরে আবার চেষ্টা | `domain_provider_unavailable` |
 
+**ডোমেইন কেনা (`/admin/domain-purchases`; D281, CDM.3):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | কেনা বন্ধ, বা ডলারের রেট বসানো নেই | `domain_purchase_off` |
+| 422 | ডোমেইন কেনা যায় না (`.bd`, API-তে নেই, premium, অন্যের) — `reason` সহ | `domain_not_available` |
+| 422 | ওয়ালেটে যথেষ্ট টাকা নেই; কিছু কাটা হয়নি | `wallet_balance_too_low` |
+| 409 | দেখানো দাম আর এখনকার দাম আলাদা; কিছু কাটা হয়নি | `domain_price_changed` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; টাকা কাটা হলে পুরোটা ফেরত | `domain_provider_unavailable` |
+
 `failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।

@@ -474,6 +474,8 @@ POST     /super/institutions/{id}/domains
 GET      /api/internal/tls-check?domain= (D270 — superseded, not built)
 ```
 D270 (CDM.1): `verify` reads the Cloudflare for SaaS custom hostname (no DNS lookup); ready only when its `status` and `ssl.status` are both `active`. `GET /admin/domains` returns each row with `dns: {type: CNAME, name, value: cname_target}` and `meta: {default_url, primary_url, cname_target, max_domains, require_approval}`; `cloudflare_hostname_id` is never returned. `POST /admin/domains` and `.../verify` are throttled 6/min. Removal deletes the Cloudflare hostname first. Errors: `docs/API-ERRORS.md` "Custom domain".
+
+D281 (CDM.3): buying a domain here — `GET /admin/domain-purchases`, `POST /admin/domain-purchases/check {domain}` (20/min), `POST /admin/domain-purchases {domain, amount}` (6/min; `feature:custom_domain`, admin); Super Admin `GET|PUT /super/domain-purchase-settings {enabled, usd_rate, fee}` and `GET /super/domain-purchases`. Rules: `docs/modules/custom-domain.md` Part H.
 ```
 ```
 

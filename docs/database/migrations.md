@@ -225,6 +225,8 @@ php artisan make:migration add_theme_preset_columns_to_institutions_table
 
 # Custom domains
 php artisan make:migration create_institution_domains_table
+php artisan make:migration create_domain_purchases_table   # D281: buying a domain (CDM.3)
+php artisan make:migration add_domain_type_to_sms_credit_transactions   # D281: ledger type `domain`
 
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table

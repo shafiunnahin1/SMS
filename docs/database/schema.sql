@@ -1486,7 +1486,7 @@ ALTER TABLE fee_installments ADD COLUMN reminded_overdue_at TIMESTAMP NULL;   --
 CREATE TABLE sms_credit_transactions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
-    type ENUM('purchase','usage','adjustment','refund','qb_purchase','subscription','online_quiz') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet; subscription: D218 (4), a module bill paid from the wallet; online_quiz: D247 (17), the camera fee of an online exam
+    type ENUM('purchase','usage','adjustment','refund','qb_purchase','subscription','online_quiz','domain') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet; subscription: D218 (4), a module bill paid from the wallet; online_quiz: D247 (17), the camera fee of an online exam; domain: D281, a domain bought or renewed through Cloudflare Registrar
     quantity INT NOT NULL DEFAULT 0,             -- D56: SMS parts of a `usage` row (negative); 0 for money moves
     balance_after DECIMAL(10,2) NOT NULL,        -- D56: wallet balance in taka after this row
     reference VARCHAR(100) NULL,                 -- payment trx id / sms_logs id
@@ -1550,6 +1550,40 @@ CREATE TABLE institution_domains (
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 CREATE INDEX idx_domains_institution ON institution_domains(institution_id, status);
+
+-- D281: a domain bought from the Domain page through Cloudflare Registrar (platform account), paid from the institution wallet
+CREATE TABLE domain_purchases (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    domain VARCHAR(191) NOT NULL,                -- lowercase, as registered
+    institution_domain_id BIGINT UNSIGNED NULL,  -- the institution_domains row made after registration
+    usd_price DECIMAL(10,2) NOT NULL,            -- Cloudflare's first-year price at purchase
+    usd_renewal_price DECIMAL(10,2) NOT NULL,    -- Cloudflare's yearly renewal price at purchase (renewal: then-current rate and fee)
+    usd_rate DECIMAL(10,4) NOT NULL,             -- taka per dollar set by the Super Admin
+    fee DECIMAL(10,2) NOT NULL,                  -- the owner's fee in taka
+    amount DECIMAL(10,2) NOT NULL,               -- taka taken from the wallet: ceil(usd_price x usd_rate) + fee
+    status ENUM('pending','registered','failed','refunded','expired') NOT NULL DEFAULT 'pending',
+    failure_reason VARCHAR(255) NULL,
+    expires_at TIMESTAMP NULL,
+    auto_renew TINYINT(1) NOT NULL DEFAULT 0,    -- Cloudflare auto-renew: on only after the wallet paid the renewal
+    txn_id BIGINT UNSIGNED NULL,                 -- sms_credit_transactions row of the purchase
+    refund_txn_id BIGINT UNSIGNED NULL,
+    renewal_notified_at TIMESTAMP NULL,          -- the 60-day notice of the current cycle
+    renewal_amount DECIMAL(10,2) NULL,
+    renewal_txn_id BIGINT UNSIGNED NULL,
+    renewal_paid_at TIMESTAMP NULL,
+    renewal_skipped_at TIMESTAMP NULL,           -- the wallet could not pay by 35 days before expiry
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (institution_domain_id) REFERENCES institution_domains(id) ON DELETE SET NULL,
+    FOREIGN KEY (txn_id) REFERENCES sms_credit_transactions(id),
+    FOREIGN KEY (refund_txn_id) REFERENCES sms_credit_transactions(id),
+    FOREIGN KEY (renewal_txn_id) REFERENCES sms_credit_transactions(id)
+);
+CREATE INDEX idx_domain_purchases_institution ON domain_purchases(institution_id, status);
+CREATE INDEX idx_domain_purchases_domain ON domain_purchases(domain);
 
 -- =============================================
 -- Revision 6.1 — Tables referenced by specs but previously missing

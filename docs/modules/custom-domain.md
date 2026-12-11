@@ -447,3 +447,41 @@ Settings → Domain-এ ফিরে "Verify now" চাপুন। DNS ছড�
 - [ ] Custom domain-এ login করে fee receipt PDF-এর QR/লিংকে custom domain আসে।
 - [ ] Domain `disabled` করার ১০ মিনিটের মধ্যে সেই host `404 institution_not_found` দেয়, কিন্তু subdomain চালু।
 - [ ] উপরের সাতটি test class পাস করে।
+
+---
+
+# Part H — Buying a domain here (D281, CDM.3 / CDM.4)
+> D281 (2026-12-11). Both ways stay on `/admin/settings/domain`: **buy here** (setup is automatic) or **buy elsewhere and add** (Part B; the institution sets its own CNAME; the only way for `.bd`).
+
+## Rules
+- Shown only when `custom_domain` is on (D47) and platform setting `domain_purchase` = `{enabled, usd_rate, fee}` is enabled with a rate (Super Admin).
+- The admin types a full domain (`myschool.com`). `.bd` is refused at once (`extension_not_supported`). The server calls Cloudflare **domain-check** (`POST /accounts/{account_id}/registrar/domain-check`) for that one name; premium names are refused.
+- Price in taka = `ceil(registration_cost (USD) × usd_rate) + fee`; only `USD` prices are sold; one year (`years: 1`).
+- **Buy** `POST /admin/domain-purchases {domain, amount}`: `amount` is the price the admin saw; a different current price answers `409 domain_price_changed` (nothing taken). Order: the D270 checks (format, platform, taken, limit) → wallet debit (`sms_credit_transactions.type = domain`, reference `domain_purchase:{id}`) → `POST /accounts/{account_id}/registrar/registrations {domain_name, years: 1, auto_renew: false}` (account default registrant contact, privacy redaction).
+  - `201` / workflow `succeeded` → `registered`, `expires_at` from the registration; then `DomainService::add` (custom hostname) and a DNS-only `CNAME` at the apex of the new zone to `cname_target`; the domain becomes active by the D270 path.
+  - `202` / `pending`, `in_progress`, `blocked` → stays `pending`; `domains:purchases` polls `.../registrations/{domain}/registration-status`.
+  - `failed`, `action_required`, or the provider unreachable at buy time → the whole amount back to the wallet (`refund`), status `refunded`, the Super Admin is told (an `action_required` domain may still register in the platform account).
+  - Registered but the hostname / DNS step failed → retried by the sweep; no second charge.
+- **Renewal** (Cloudflare charges the platform card about 30 days before expiry, only while `auto_renew` is on; renewals are not available through the API):
+  - 60 days before `expires_at`: notice to the institution's admins (in-app).
+  - 45 days before: the wallet pays `ceil(usd_renewal_price × current usd_rate) + current fee`; only then `PATCH .../registrations/{domain} {auto_renew: true}`.
+  - An empty wallet is retried daily until 35 days before; then `renewal_skipped_at`, auto-renew stays off, the admins are told.
+  - When Cloudflare's `expires_at` moves later: the new date is stored, auto-renew is switched off again, the cycle fields are cleared.
+  - At `expires_at` not renewed: `expired`, the domain row `disabled`; a paid renewal is refunded.
+  - Daily: each registered domain's `auto_renew` is read; on without a paid renewal → switched off and the Super Admin told.
+- Removing a bought domain (`DELETE /admin/domains/{id}`) only stops it serving; its purchase stays, its auto-renew is switched off; no refund.
+- The token is owner-held (Registrar Domains Admin, Zone Read, DNS Edit on the platform account), with `CLOUDFLARE_ACCOUNT_ID`; agents never see it. Tests use a fake registrar (G17).
+
+## API
+```
+GET  /admin/domain-purchases                → data[] (domain, status, amount, expires_at, auto_renew, renewal_paid_at, renewal_skipped_at, failure_reason) + meta {enabled, fee}
+POST /admin/domain-purchases/check {domain} → {domain, available, reason, amount, years: 1}     (throttle 20/min)
+POST /admin/domain-purchases {domain, amount} → 201 purchase                                    (throttle 6/min)
+GET|PUT /super/domain-purchase-settings     {enabled, usd_rate, fee}
+GET  /super/domain-purchases                → every purchase with its institution (paginated)
+```
+Admin routes: `auth:sanctum`, `tenant`, `role:admin`, `feature:custom_domain`.
+
+## Tests (`tests/Feature/Tenancy/DomainPurchaseTest.php`)
+Quote and `.bd` refusal; buy debits once and makes the domain row and DNS; price change 409; low wallet 422 with nothing registered; provider failure and `failed` / `action_required` refund in full; pending polled to registered; renewal notice, payment and auto-renew on only after payment; unpaid renewal keeps auto-renew off and expires the domain; a stray auto-renew is switched off; settings off hides buying; other institutions' purchases never visible.
+

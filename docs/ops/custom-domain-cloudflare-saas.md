@@ -73,3 +73,11 @@ The token is created and stored by the owner on the server. Agents never see, re
 - [x] Cloudflare for SaaS enabled on `snlms.com`; fallback origin `domains.snlms.com` (status active, 2026-12-10)
 - [ ] Create the zone-scoped API token above and put it in the server `.env`
 - [ ] Record the `D<n>` decision adopting this note, then copy this file to the working branch
+
+## 6. D281: buying a domain here (owner checklist)
+- The same server token gains **Account → Registrar Domains: Admin**, and **Zone → DNS: Edit** + **Zone: Read** for all zones of the platform account (a bought domain gets its own zone). Set `CLOUDFLARE_ACCOUNT_ID` on the server next to `CLOUDFLARE_ZONE_ID` (read through `config/tenancy.php` `cloudflare.account_id`).
+- In the Cloudflare dashboard: a billing profile with a default payment method, a default registrant contact, and the Domain Registration Agreement accepted.
+- Super Admin → domain purchase settings: switch on, set the taka-per-dollar rate and the fee.
+- Buy one cheap test domain first and confirm it becomes active (registration → custom hostname → DNS-only CNAME at the apex of the new zone).
+- Auto-renew is off for every bought domain except between a paid wallet renewal and Cloudflare's renewal; do not switch it on by hand in the dashboard (the daily check switches it off again).
+
