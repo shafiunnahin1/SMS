@@ -1,0 +1,19 @@
+# খসড়া সিদ্ধান্ত D279 — ছাত্রের বকেয়া admin/হিসাবরক্ষকের ফোনে, ছাত্র খুললে
+
+> এজেন্টের খসড়া (2026-12-11)। মালিকের চ্যাট-উত্তর (RM.2 অংশ ৩-এর সময়): admin ও হিসাবরক্ষকের ফোনে বকেয়া "শুধু দরকারে, ছাত্র খুললে"। মোবাইল endpoint-তালিকায় (mobile-app.md §16) এমন পথ নেই, আর ফোনের token ওয়েবের `/fees/dues` খুলতে পারে না — তাই নতুন endpoint, যা আপনার অনুমোদন ছাড়া বানানো যায় না। আপনি `owner\approve-D279.ps1` চালিয়ে `Change-Request: D279` দিয়ে commit করলে তবেই অনুমোদন।
+
+## কেন সবার বকেয়া সিঙ্কে নয়
+প্রতিটি ছাত্রের বকেয়া হিসাব করতে প্রতিটি ভর্তি, ফি-খাত ও মাসের জন্য আলাদা হিসাব লাগে। বড় প্রতিষ্ঠানে প্রতি সিঙ্কে এটা সার্ভারে ভারী চাপ দিত। তাই ফোনে থাকে ফি-খাত, কাঠামো ও ছাত্র-তালিকা (RM.2 অংশ ৩-এ হয়ে গেছে), আর কোনো ছাত্রের বকেয়া আসে সেই ছাত্র খুললে।
+
+## কী হবে
+- **পথ:** `GET /api/mobile/v1/students/{id}/dues` — শুধু পড়া; কিছু লেখে না, টাকা নড়ে না।
+- **কে পারেন:** প্রতিষ্ঠানের admin ও হিসাবরক্ষক। কর্মচারী (`institution_staff`) শুধু তখন, যখন ওয়েবের `/fees/dues`-এর জন্য যে `staff.fee.*` অনুমতি লাগে সেটি তাঁর আছে (D101)। অভিভাবক, ছাত্র ও শিক্ষক পারেন না (অভিভাবক আর ছাত্র নিজেদের বকেয়া আগেই সিঙ্কে পান)। অন্য প্রতিষ্ঠানের ছাত্র: 404।
+- **উত্তর:** ওয়েবের `/fees/dues`-এর হুবহু রূপ (ছাত্রের id, আইডি, নাম; বকেয়া-লাইন; ব্যাচের নাম; মোট), সঙ্গে `as_of` (সার্ভার-সময়) আর একটি content-hash। টাকা লেখা হিসেবে (G9)। অভিভাবকের ফোন নম্বর বা অন্য ব্যক্তিগত তথ্য নয়।
+- **ফোনে:** শেষ ৩০ জন খোলা ছাত্রের বকেয়া অ্যাপের এনক্রিপ্টেড স্টোরে থাকে (RM.6)। অফলাইনে দেখালে পাশে "কখনকার হিসাব" (`as_of`) দেখায়। লগআউট, ফোন-বাতিল আর ৫ বার ভুল PIN-এ মুছে যায় (§৩)।
+- **অফলাইনে টাকা নিলে:** সিঙ্কের সময় সার্ভারের বকেয়ার সঙ্গে মিলিয়ে দেখা হয় — §৫-এর বিদ্যমান নিয়ম, এতে কোনো বদল নেই।
+- **কাজ:** RM.2-এর অংশ (নতুন controller `Mobile\StudentDuesController`, পরীক্ষা `MobileStudentDuesTest`)। নতুন টেবিল, কলাম বা package নয়। লগে নাম বা টাকা নয়।
+- **ফাইল:** `docs/modules/mobile-app.md` §৪ ও §১৬-এ এক সারি; `docs/API.md` RM-তালিকায় এক সারি; `docs/release/rm-scope.json`-এ RM.2-এর controller ও test; `rm-plan.json` ও `docs/AGENT-PLAN-RM.md` আবার তৈরি।
+
+## সারি
+
+| D279 | RM: a student's dues on the admin's / accountant's phone, looked up when the student is opened | Owner approved (2026-12-11). Owner (chat): the admin's and accountant's phones do not carry every student's dues; a student's dues load when that student is opened. (1) Endpoint: `GET /api/mobile/v1/students/{id}/dues` (phone token, `mobile.device`, `mobile.version`, `password.fresh`, `subscription`, `module:fees`). Roles: admin and accountant of the institution; `institution_staff` only with the same exact `staff.fee.*` key the web's `GET /fees/dues` needs (D101); parent, student and teacher get 403 (a parent's and student's own dues already come by sync, RM.2). Another institution's student is 404 (tenant scope). (2) Answer: the web's `/fees/dues` shape exactly - student (id, student_id, name), `FeeService::dueLines` lines, batch names, total - plus `as_of` (server time) and a content `hash`; amounts are strings (G9); no guardian phone or other PII beyond the name. Read only: nothing is written, no money moves. (3) On the phone: the app keeps the last 30 opened students' dues in its encrypted store (RM.6) and shows the `as_of` time when offline; they are deleted on logout, device revocation and five wrong PINs as in mobile-app.md section 3. A fee collected offline is checked against the server's dues when it syncs (mobile-app.md section 5, unchanged). (4) Task: part of RM.2 (controller `Mobile\StudentDuesController`, test `MobileStudentDuesTest`); no new table, column or package; no PII or amounts in logs. Allowed under `Change-Request: D279`: `docs/modules/mobile-app.md` sections 4 and 16 (one row), `docs/API.md` RM mobile API list (one row), `docs/release/rm-scope.json` RM.2 controllers and tests, regenerated `docs/release/rm-plan.json` and `docs/AGENT-PLAN-RM.md`. Every other D273 limit stands. |
