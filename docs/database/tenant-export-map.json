@@ -95,6 +95,7 @@
   "department_duties",
   "department_memberships",
   "department_duty_assignments",
+  "domain_purchases",
   "donation_funds",
   "donation_campaigns",
   "donors",
@@ -529,6 +530,16 @@
     "duty_id": "department_duties",
     "membership_id": "department_memberships",
     "revoked_by": "users"
+   },
+   "polymorphic": []
+  },
+  "domain_purchases": {
+   "refs": {
+    "created_by": "users",
+    "institution_domain_id": "institution_domains",
+    "refund_txn_id": "sms_credit_transactions",
+    "renewal_txn_id": "sms_credit_transactions",
+    "txn_id": "sms_credit_transactions"
    },
    "polymorphic": []
   },
@@ -1600,6 +1611,12 @@
   },
   "ai_answer_reveals": {
    "qb_question_id": "qb_questions"
+  },
+  "domain_purchases": {
+   "institution_domain_id": "institution_domains",
+   "txn_id": "sms_credit_transactions",
+   "refund_txn_id": "sms_credit_transactions",
+   "renewal_txn_id": "sms_credit_transactions"
   },
   "qb_papers": {
    "qb_subject_id": "qb_subjects"
