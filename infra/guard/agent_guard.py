@@ -80,6 +80,8 @@ R21_CONTROLLERS.update({'CDM.1': {'DomainController': 'D270'}})   # D270: CDM.1'
 R21_APPROVED.update({'CDM.3': ('D281', ['CDM.2']), 'CDM.4': ('D281', ['CDM.3'])})
 R21_TABLES.update({'CDM.3': {'domain_purchases': 'D281', 'sms_credit_transactions': 'D281'}})
 R21_CONTROLLERS.update({'CDM.3': {'DomainPurchaseController': 'D281', 'SuperDomainPurchaseController': 'D281'}, 'CDM.4': {'DomainPurchaseController': 'D281'}})
+# D282: the IPS Live app's privacy policy, a static file only (IPS.1)
+R21_APPROVED.update({'IPS.1': ('D282', ['CDM.4'])})
 
 def show(root, rev, path):
     r = subprocess.run(['git', '-C', root, 'show', f'{rev}:{path}'], capture_output=True, text=True, encoding='utf-8', errors='replace')
