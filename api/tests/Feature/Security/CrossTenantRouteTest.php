@@ -76,6 +76,7 @@ class CrossTenantRouteTest extends TestCase
     private const MOBILE_ROW_IDS = [
         'POST api/mobile/v1/devices/{id}/revoke',   // MobileDeviceTest::test_another_institutions_phone_is_404
         'GET api/mobile/v1/students/{id}/dues',     // D279: MobileStudentDuesTest::test_another_institutions_student_is_404
+        'POST api/mobile/v1/offline/items/{kind}/{id}/link',   // D278 RM.16: MobileOfflineLinkTest::test_another_institutions_homework_is_404 (question-bank kinds are catalogue rows)
     ];
 
     private const NOT_ROW_IDS = [
@@ -91,7 +92,6 @@ class CrossTenantRouteTest extends TestCase
         'PUT api/v1/parent/consents/{type}',                                           // consent type of the caller's own children
         'GET api/v1/question-bank/concepts/{id}', 'GET api/v1/question-bank/resources/{id}', 'GET api/v1/question-bank/questions/{id}',
         'GET api/v1/student/qb/questions/{id}', 'GET api/v1/student/qb/concepts/{id}', 'GET api/v1/student/qb/resources/{id}', 'POST api/v1/student/qb/practice/{id}/submit', 'GET api/v1/student/qb/orders/{ref}',
-        'POST api/mobile/v1/offline/items/{kind}/{id}/link',   // D280 RM.16: question-bank catalogue rows (no institution_id); MobileOfflineLinkTest: another institution's unlock opens nothing
         'GET api/mobile/v1/offline/download/{token}',          // D280 RM.16: a one-time token bound to the user, the phone and the institution (MobileOfflineLinkTest)
         'POST api/v1/student/qb/quiz-packages/{id}/buy', 'POST api/v1/student/qb/quiz-packages/{id}/wallet-buy', 'POST api/v1/student/qb/quizzes/{id}/attempts',   // QB.10: catalogue rows
         'PUT api/v1/admin/settings/payments/gateways/{gateway}',   // D217 OPAY.3: a registry key, not a row id

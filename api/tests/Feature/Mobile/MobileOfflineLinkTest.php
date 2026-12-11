@@ -125,4 +125,53 @@ class MobileOfflineLinkTest extends MobileTestCase
         }
         $this->assertSame($before, $count());
     }
+
+    public function test_homework_syllabus_and_lesson_plans_come_down_as_the_web_shows_them(): void
+    {
+        $w = $this->school('linkh');
+        $this->ownContent($w);
+        $teacher = $this->tokenOf($w, 'teacher');
+        $hw = $this->download($w, $teacher, $this->link($w, $teacher, 'homework', $w['hw1'])->assertOk()->json('data.url'))->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private');
+        $this->assertSame(['Page 12', 'Do sums 1-5', base64_encode('%PDF-HOMEWORK')], [$hw->json('data.item.title'), $hw->json('data.item.description'), $hw->json('data.item.file.data')]);
+        $this->assertFalse($hw->json('data.purchased'));
+        $this->assertStringNotContainsString('homework/hw1.pdf', $hw->getContent(), 'no storage path');
+
+        $syl = $this->download($w, $teacher, $this->link($w, $teacher, 'syllabus', $w['math']->id)->json('data.url'))->assertOk();
+        $this->assertSame(['Fractions', 'Halves', 'Decimals'], array_column($syl->json('data.item.units'), 'title'));
+        $plan = $this->download($w, $teacher, $this->link($w, $teacher, 'lesson_plan', $w['plan1'])->json('data.url'))->assertOk();
+        $this->assertSame(['Halves of a cake', 'Math'], [$plan->json('data.item.objective'), $plan->json('data.item.subject')]);
+
+        $this->link($w, $teacher, 'homework', $w['hw2'])->assertForbidden();                       // another teacher's
+        $this->link($w, $teacher, 'lesson_plan', $w['plan2'])->assertForbidden();
+        $this->link($w, $teacher, 'syllabus', $w['science']->id)->assertForbidden();                // not a subject they teach
+        $this->link($w, $teacher, 'class_material', 1)->assertNotFound();
+
+        $student = $this->tokenOf($w, 'student');
+        $this->download($w, $student, $this->link($w, $student, 'homework', $w['hw1'])->assertOk()->json('data.url'))->assertOk();
+        $this->link($w, $student, 'homework', $w['hw2'])->assertForbidden();
+        $this->link($w, $student, 'lesson_plan', $w['plan1'])->assertForbidden();
+        $this->link($w, $student, 'syllabus', $w['math']->id)->assertForbidden();                  // hidden by default
+        $w['i']->forceFill(['settings' => array_replace($w['i']->settings ?? [], ['syllabus' => ['show_parents' => true]])])->save();
+        $mine = $this->download($w, $student, $this->link($w, $student, 'syllabus', $w['math']->id)->assertOk()->json('data.url'))->assertOk();
+        $this->assertSame([['Fractions'], 2], [$mine->json('data.item.chapters'), $mine->json('data.item.total_chapters')], 'completed chapters only');
+        $this->assertArrayNotHasKey('units', $mine->json('data.item'));
+
+        $url = $this->link($w, $teacher, 'homework', $w['hw1'])->json('data.url');
+        $w['i']->forceFill(['enabled_modules' => ['homework' => false]])->save();
+        $this->download($w, $teacher, $url)->assertForbidden()->assertJsonPath('error', 'module_disabled');
+    }
+
+    public function test_another_institutions_homework_is_404(): void
+    {
+        $w = $this->school('linki');
+        $this->ownContent($w);
+        $other = $this->school('linkj');
+        $this->ownContent($other);
+        $teacher = $this->tokenOf($w, 'teacher');
+        foreach (['homework' => $other['hw1'], 'lesson_plan' => $other['plan1'], 'syllabus' => $other['math']->id] as $kind => $id) {
+            $this->link($w, $teacher, $kind, $id)->assertNotFound();
+        }
+        $this->link($w, $teacher, 'homework', $w['hw1'])->assertOk();
+    }
 }

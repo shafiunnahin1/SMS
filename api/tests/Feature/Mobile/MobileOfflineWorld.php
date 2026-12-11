@@ -2,7 +2,8 @@
 
 namespace Tests\Feature\Mobile;
 
-use App\Models\{Batch, LearnerProfile, Program, QbChapter, QbClassLevel, QbConcept, QbMedia, QbQuestion, QbQuestionType, QbResource, QbSubject, QbTopic, Teacher, User};
+use App\Models\{Batch, BatchTeacher, Homework, LearnerProfile, LessonPlan, Program, Student, Subject, SyllabusCoverage, SyllabusUnit, QbChapter, QbClassLevel, QbConcept, QbMedia, QbQuestion, QbQuestionType, QbResource, QbSubject, QbTopic, Teacher, User};
+use App\Services\EnrollmentService;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\Storage;
 
@@ -68,13 +69,42 @@ trait MobileOfflineWorld
             $w[$name] = $this->user($i, $role, ['must_change_password' => false, 'email' => "{$name}@{$slug}.test"]);
         }
         Tenancy::as($i, function () use (&$w) {
-            $teacher = Teacher::create(['user_id' => $w['teacher']->id, 'employee_id' => 'T1']);
-            Teacher::create(['user_id' => $w['teacher2']->id, 'employee_id' => 'T2']);                // no batch: no class
-            $program = Program::create(['name' => 'Class 6', 'qb_class_level_id' => $this->qb['c6']]);
-            Batch::create(['program_id' => $program->id, 'name' => 'A', 'teacher_id' => $teacher->id]);
+            $w['t1'] = Teacher::create(['user_id' => $w['teacher']->id, 'employee_id' => 'T1']);
+            $w['t2'] = Teacher::create(['user_id' => $w['teacher2']->id, 'employee_id' => 'T2']);       // no batch: no class
+            $w['program'] = Program::create(['name' => 'Class 6', 'qb_class_level_id' => $this->qb['c6']]);
+            $w['batch'] = Batch::create(['program_id' => $w['program']->id, 'name' => 'A', 'teacher_id' => $w['t1']->id]);
             LearnerProfile::create(['user_id' => $w['student']->id, 'qb_class_level_id' => $this->qb['c6']]);
         });
         return $w;
+    }
+
+    /** D278 part 2: the institution's own items - homework, syllabus units, lesson plans - for `teacher` (math in batch A) and
+     *  `student` (enrolled in batch A); another program's homework and teacher2's plan are not theirs */
+    protected function ownContent(array &$w): void
+    {
+        Storage::disk('private')->put('homework/hw1.pdf', '%PDF-HOMEWORK');
+        Tenancy::as($w['i'], function () use (&$w) {
+            $s = Student::create(['student_id' => 'S1', 'guardian_phone' => '01711111111', 'user_id' => $w['student']->id]);
+            app(EnrollmentService::class)->enroll($s, $w['batch']);
+            $w['math'] = Subject::create(['program_id' => $w['program']->id, 'name' => 'Math']);
+            $w['science'] = Subject::create(['program_id' => $w['program']->id, 'name' => 'Science']);
+            Subject::create(['program_id' => $w['program']->id, 'name' => 'Art']);                     // no units: not offered
+            BatchTeacher::create(['batch_id' => $w['batch']->id, 'teacher_id' => $w['t1']->id, 'subject_id' => $w['math']->id]);
+            $ch = SyllabusUnit::create(['program_id' => $w['program']->id, 'subject_id' => $w['math']->id, 'title' => 'Fractions']);
+            $lesson = SyllabusUnit::create(['program_id' => $w['program']->id, 'subject_id' => $w['math']->id, 'parent_id' => $ch->id, 'title' => 'Halves']);
+            SyllabusUnit::create(['program_id' => $w['program']->id, 'subject_id' => $w['math']->id, 'title' => 'Decimals']);
+            SyllabusUnit::create(['program_id' => $w['program']->id, 'subject_id' => $w['science']->id, 'title' => 'Plants']);
+            SyllabusCoverage::create(['batch_id' => $w['batch']->id, 'unit_id' => $lesson->id, 'teacher_id' => $w['t1']->id, 'covered_on' => now()->toDateString()]);
+            $w['plan1'] = LessonPlan::create(['batch_id' => $w['batch']->id, 'subject_id' => $w['math']->id, 'teacher_id' => $w['t1']->id, 'unit_id' => $lesson->id,
+                'planned_date' => now()->toDateString(), 'objective' => 'Halves of a cake', 'status' => 'planned'])->id;
+            $w['plan2'] = LessonPlan::create(['batch_id' => $w['batch']->id, 'subject_id' => $w['math']->id, 'teacher_id' => $w['t2']->id,
+                'planned_date' => now()->toDateString(), 'objective' => 'Not mine', 'status' => 'planned'])->id;
+            $w['hw1'] = Homework::create(['teacher_id' => $w['t1']->id, 'program_id' => $w['program']->id, 'subject_id' => $w['math']->id, 'title' => 'Page 12',
+                'description' => 'Do sums 1-5', 'file_path' => 'homework/hw1.pdf'])->id;
+            $other = Program::create(['name' => 'Class 9']);
+            $otherSubject = Subject::create(['program_id' => $other->id, 'name' => 'Physics']);
+            $w['hw2'] = Homework::create(['teacher_id' => $w['t2']->id, 'program_id' => $other->id, 'subject_id' => $otherSubject->id, 'title' => 'Not for class 6'])->id;
+        });
     }
 
     /** each user signs in on their own phone; $phone picks a second phone of the same user */

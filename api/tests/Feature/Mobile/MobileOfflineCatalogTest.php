@@ -139,4 +139,36 @@ class MobileOfflineCatalogTest extends MobileTestCase
         $this->assertSame([], $this->catalog($w, $token, 'kind=qb_question')->assertOk()->json('data.items'));
         $this->catalog($w, $token, "kind=qb_question&ids={$this->qb['q6']}")->assertJsonPath('data.permitted_ids', []);
     }
+
+    public function test_the_institutions_own_items_follow_the_webs_reads_with_the_full_id_list(): void
+    {
+        $w = $this->school('offlinei');
+        $this->ownContent($w);
+        $teacher = $this->tokenOf($w, 'teacher');
+        foreach (['homework' => [$w['hw1']], 'lesson_plan' => [$w['plan1']], 'syllabus' => [$w['math']->id], 'class_material' => []] as $kind => $ids) {
+            $res = $this->catalog($w, $teacher, "kind={$kind}")->assertOk();
+            $this->assertSame($ids, $this->idsIn($res), "teacher {$kind}: own only");
+            $this->assertSame($ids, $res->json('data.permitted_ids'), "teacher {$kind}: the full permitted list");
+        }
+        $this->assertSame(13, $this->catalog($w, $teacher, 'kind=homework')->json('data.items.0.size'), 'the homework file');
+        $this->assertSame('Page 12', $this->catalog($w, $teacher, 'kind=homework')->json('data.items.0.title'));
+
+        $student = $this->tokenOf($w, 'student');
+        $this->assertSame([$w['hw1']], $this->catalog($w, $student, 'kind=homework')->json('data.permitted_ids'), "the student's own class homework");
+        $this->assertSame([], $this->catalog($w, $student, 'kind=lesson_plan')->json('data.items'), 'lesson plans are the teacher\'s');
+        $this->assertSame([], $this->catalog($w, $student, 'kind=syllabus')->json('data.items'), 'syllabus hidden by default');
+        $w['i']->forceFill(['settings' => array_replace($w['i']->settings ?? [], ['syllabus' => ['show_parents' => true]])])->save();
+        $this->assertSame([$w['math']->id, $w['science']->id], $this->catalog($w, $student, 'kind=syllabus')->json('data.permitted_ids'), 'shown: subjects with units');
+
+        $before = $this->catalog($w, $student, 'kind=syllabus')->json('data.items.0.content_hash');
+        Tenancy::as($w['i'], fn () => \App\Models\SyllabusCoverage::create(['batch_id' => $w['batch']->id,
+            'unit_id' => \App\Models\SyllabusUnit::where('title', 'Decimals')->value('id'), 'teacher_id' => $w['t1']->id, 'covered_on' => now()->toDateString()]));
+        $this->assertNotSame($before, $this->catalog($w, $student, 'kind=syllabus')->json('data.items.0.content_hash'), 'a chapter completed: the hash changes');
+
+        foreach (['parent', 'accountant'] as $role) {
+            $this->assertSame([], $this->catalog($w, $this->tokenOf($w, $role), 'kind=homework')->json('data.permitted_ids'), $role);
+        }
+        $w['i']->forceFill(['enabled_modules' => ['homework' => false]])->save();
+        $this->assertSame([], $this->catalog($w, $teacher, 'kind=homework')->json('data.permitted_ids'), 'homework module off');
+    }
 }
