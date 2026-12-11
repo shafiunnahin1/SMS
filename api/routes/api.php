@@ -1569,6 +1569,10 @@ Route::prefix('mobile/v1')->middleware(['tenant', 'locale'])->group(function () 
             Route::get('/sync/changes',  [\App\Http\Controllers\Mobile\SyncReadController::class, 'changes']);
             // D279: one student's dues when the student is opened (admin / accountant; mobile-app.md section 4)
             Route::get('/students/{id}/dues', [\App\Http\Controllers\Mobile\StudentDuesController::class, 'show'])->whereNumber('id')->middleware('module:fees');
+            // D278 / D280 RM.16: saving question-bank items on the phone - the catalog by own class, a one-time link, the download (mobile-app.md section 17)
+            Route::get('/offline/catalog', [\App\Http\Controllers\Mobile\OfflineContentController::class, 'catalog']);
+            Route::post('/offline/items/{kind}/{id}/link', [\App\Http\Controllers\Mobile\OfflineContentController::class, 'link'])->where('kind', '[a-z_]{1,30}')->whereNumber('id');
+            Route::get('/offline/download/{token}', [\App\Http\Controllers\Mobile\OfflineContentController::class, 'download'])->where('token', '[A-Za-z0-9]{1,128}');
         });
     });
 });

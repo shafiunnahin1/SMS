@@ -322,6 +322,7 @@ return [
     'device_revoked' => 'This phone has been signed out of the institution. Please sign in again.',
     'app_update_required' => 'Please update the app to continue.',
     'cursor_expired' => 'The data on this phone is too old to update. It will be loaded again.',
+    'link_expired' => 'This download link has been used or has expired. Please try again.',   // D280 RM.16
     'domain_invalid' => 'Enter a valid address, such as portal.yourschool.edu.bd (without https://).',   // D270 CDM.1
     'domain_platform' => 'A platform or reserved address cannot be added.',   // D270 CDM.1
     'domain_taken' => 'This address is already added.',   // D270 CDM.1
