@@ -26,6 +26,11 @@ return [
     'POST api/v1/admin/departments/{id}/archive' => ['admin'],
     // D90 new account routes: all eight legacy roles are denied own institution_staff profile; StaffAccountTest exercises the new role.
     'PATCH api/v1/staff/profile' => [],
+    // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin (OwnProfileTest)
+    'GET api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
+    'PUT api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
+    'POST api/v1/profile/contact' => ['admin', 'teacher', 'institution_staff'],
+    'POST api/v1/profile/contact/verify' => ['admin', 'teacher', 'institution_staff'],
     'GET api/v1/admin/staff' => ['admin'],
     'POST api/v1/admin/staff' => ['admin'],
     'PUT api/v1/admin/staff/{id}' => ['admin'],

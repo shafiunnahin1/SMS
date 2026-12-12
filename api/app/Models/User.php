@@ -54,6 +54,7 @@ class User extends Authenticatable
         'whatsapp_enabled',
         'name_alt',
         'ui_preferences',
+        'address', 'qualification', 'bio',   // D292 PRF.1
     ];   // NOT failed_login_attempts / locked_until / last_login_at - written only by the login flow
 
     protected $hidden = [

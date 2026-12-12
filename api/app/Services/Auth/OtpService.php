@@ -19,13 +19,14 @@ class OtpService
     public const RESET = 'reset';
 
     /** Issue a numeric code (SMS) or a long link token (email); earlier unused secrets of the user stop working */
-    public function issue(User $user, string $purpose, bool $longToken = false): array
+    public function issue(User $user, string $purpose, bool $longToken = false, ?string $target = null): array
     {
         OtpToken::where('user_id', $user->id)->whereNull('used_at')->update(['used_at' => now()]);
 
         $secret = $longToken ? Str::random(40) : $this->numericCode();
         $minutes = $longToken ? config('auth_policy.reset_link_minutes') : config('auth_policy.otp.minutes');
-        $row = OtpToken::create(['user_id' => $user->id, 'otp' => $this->hash($purpose, $secret), 'expires_at' => now()->addMinutes($minutes)]);
+        $row = OtpToken::create(['user_id' => $user->id, 'otp' => $this->hash($purpose, $secret), 'expires_at' => now()->addMinutes($minutes)]
+            + ($target !== null ? ['purpose' => $purpose, 'target' => $target] : []));   // D292 PRF.1
 
         return [$row, $secret];
     }

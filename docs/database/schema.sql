@@ -4527,3 +4527,14 @@ CREATE TABLE vehicle_locations (
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
     FOREIGN KEY (sent_by) REFERENCES users(id)
 );
+
+-- D292 PRF.1: own profile. users.qualification is for staff and the admin (a teacher's stays teachers.qualification);
+-- users.bio is the private profile bio (shown only inside the system); otp_tokens.purpose/target hold a pending new phone
+-- or email until its OTP is entered; teachers.public_fields lists the optional fields a teacher shows on the public site
+-- (["qualification","bio","phone"]); the address is never public.
+ALTER TABLE users ADD COLUMN address TEXT NULL;
+ALTER TABLE users ADD COLUMN qualification TEXT NULL;
+ALTER TABLE users ADD COLUMN bio TEXT NULL;
+ALTER TABLE otp_tokens ADD COLUMN purpose VARCHAR(20) NULL;
+ALTER TABLE otp_tokens ADD COLUMN target VARCHAR(100) NULL;
+ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;

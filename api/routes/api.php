@@ -294,6 +294,13 @@ Route::prefix('v1')->group(function () {
     // ─── 3. Tenant host only ───────────────────────────────────
     Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class])->group(function () {   // D205 PERM.1: teacher feature switches
         Route::get('/teacher/features', [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'mine'])->middleware('role:teacher');
+        // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin; contact changes need an OTP to the new address
+        Route::middleware(['role:admin,teacher,institution_staff'])->group(function () {
+            Route::get('/profile', [\App\Http\Controllers\Profile\OwnProfileController::class, 'show']);
+            Route::put('/profile', [\App\Http\Controllers\Profile\OwnProfileController::class, 'update']);
+            Route::post('/profile/contact', [\App\Http\Controllers\Profile\OwnProfileController::class, 'requestContact'])->middleware('throttle:6,10');
+            Route::post('/profile/contact/verify', [\App\Http\Controllers\Profile\OwnProfileController::class, 'confirmContact'])->middleware('throttle:10,10');
+        });
         Route::patch('/staff/profile', [\App\Http\Controllers\Auth\StaffAccountController::class, 'updateOwnProfile'])->middleware('role:institution_staff');
         Route::get('/staff/departments', [\App\Http\Controllers\DepartmentContextController::class, 'index'])->middleware('role:institution_staff,teacher');   // D206 TDM.1
         Route::get('/staff/departments/{id}/portal', [\App\Http\Controllers\DepartmentContextController::class, 'show'])->whereNumber('id')->middleware('role:institution_staff,teacher');

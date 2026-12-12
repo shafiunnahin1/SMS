@@ -25,7 +25,7 @@ final class OwnMatter
         $mine = fn (?string $type, $id) => $id !== null && (($type === 'teacher' && in_array((int) $id, $teacherIds, true)) || ($type === 'staff' && in_array((int) $id, $staffIds, true)));
 
         // their own profile / record
-        if ($uri === 'staff/profile') return true;
+        if ($uri === 'staff/profile' || $uri === 'profile' || str_starts_with($uri, 'profile/')) return true;   // D292 PRF.1
         if (str_starts_with($uri, 'hr/staff/{id}') && in_array((int) $route->parameter('id'), $staffIds, true)) return true;
         // their own leave and its cover
         if ($route->parameter('leave') !== null && LeaveApplication::whereKey((int) $route->parameter('leave'))->where('user_id', $user->id)->exists()) return true;

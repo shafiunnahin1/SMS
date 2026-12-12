@@ -383,6 +383,9 @@ ALTER TABLE users ADD COLUMN whatsapp_enabled TINYINT(1) DEFAULT 0;
 ALTER TABLE users ADD COLUMN name_alt VARCHAR(150) NULL;
 ALTER TABLE users ADD COLUMN ui_preferences JSON NULL;
 CREATE UNIQUE INDEX unique_users_id_institution ON users(id, institution_id);
+ALTER TABLE users ADD COLUMN address TEXT NULL;
+ALTER TABLE users ADD COLUMN qualification TEXT NULL;
+ALTER TABLE users ADD COLUMN bio TEXT NULL;
 
 CREATE TABLE otp_tokens (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -393,6 +396,8 @@ CREATE TABLE otp_tokens (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
+ALTER TABLE otp_tokens ADD COLUMN purpose VARCHAR(20) NULL;
+ALTER TABLE otp_tokens ADD COLUMN target VARCHAR(100) NULL;
 ```
 </details>
 
@@ -1006,6 +1011,7 @@ ALTER TABLE teachers ADD COLUMN show_public TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE teachers ADD COLUMN public_bio TEXT NULL;
 ALTER TABLE teachers ADD COLUMN mpo_index_no VARCHAR(30) NULL;
 ALTER TABLE teachers ADD COLUMN qb_monthly_cap DECIMAL(10,2) NULL;
+ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;
 ```
 </details>
 

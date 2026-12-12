@@ -13,6 +13,7 @@ class OtpToken extends Model
         'otp',
         'expires_at',
         'used_at',
+        'purpose', 'target',   // D292 PRF.1: a pending new phone / email
     ];
 
     protected $casts = [

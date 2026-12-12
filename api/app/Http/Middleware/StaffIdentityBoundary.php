@@ -18,6 +18,7 @@ class StaffIdentityBoundary
         'GET api/v1/teachers', 'HEAD api/v1/teachers',
         'GET api/v1/staff/attendance-batches', 'HEAD api/v1/staff/attendance-batches',   // D169 STW.5: own active grants only
         'GET api/v1/referrals', 'HEAD api/v1/referrals', 'POST api/v1/referrals',   // D203 REF.1: own referrals only, the referrer is always the caller
+        'GET api/v1/profile', 'HEAD api/v1/profile', 'PUT api/v1/profile', 'POST api/v1/profile/contact', 'POST api/v1/profile/contact/verify',   // D292 PRF.1: own profile only
     ];
     public function handle(Request $request, Closure $next)
     {

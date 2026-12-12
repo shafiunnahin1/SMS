@@ -336,4 +336,6 @@ return [
     'domain_purchase_off' => 'Buying a domain here is switched off right now.',   // D281 CDM.3
     'domain_not_available' => 'This domain cannot be bought here: :reason',   // D281 CDM.3
     'domain_price_changed' => 'The price has changed. Check the domain again to see the new price; nothing was taken.',   // D281 CDM.3
+    'contact_same'         => 'This is already your phone / email.',   // D292 PRF.1
+    'contact_taken'        => 'This phone / email belongs to another account in this institution.',   // D292 PRF.1
 ];

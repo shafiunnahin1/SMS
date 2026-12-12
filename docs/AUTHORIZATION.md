@@ -178,6 +178,7 @@ export const shipped = (since, current) => !since || ORDER.indexOf(since) <= ORD
 export const MENU = {
   admin: [
     it('dashboard', '/admin/dashboard', 'ড্যাশবোর্ড', { icon: 'LayoutDashboard', primary: true }),
+    it('profile', '/admin/profile', 'আমার প্রোফাইল', { since: 'R3', icon: 'UserRound' }),   // D292 PRF.1
     it('students',  '/admin/students',  'ছাত্রছাত্রী', { icon: 'Users', module: 'students', primary: true }),
     it('teachers',  '/admin/teachers',  'শিক্ষক', { icon: 'GraduationCap', roleNeeds: 'teacher' }),
     { key: 'academic', label: 'একাডেমিক', icon: 'Layers', children: [
@@ -301,6 +302,7 @@ export const MENU = {
     it('dashboard','/teacher/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('batches','/teacher/batches',{term:'batches'},{icon:'Layers',primary:true}),
     it('students','/teacher/students','ছাত্রছাত্রী',{icon:'Users',module:'students'}),   // D287 TSA.1
+    it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound'}),   // D292 PRF.1
     it('attendance','/teacher/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true}),
     it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true}),
     it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank'}),
@@ -593,3 +595,12 @@ The reads in `docs/API.md` D199 add no capability key. First implementation expo
 | POST /students (admit) | ✓ | ✓ (department key) | ✗ |
 | PUT /students/{id} | ✓ | ✗ | ✓ only a student of an own batch (batch teacher or subject teacher, upcoming/running), only `name`, `photo`, `address`, `date_of_birth`, `guardian_phone`; any other key or another batch → 403 `forbidden`; each change audit-logged as `student.updated_by_teacher` (field names only, no values) |
 | DELETE, enrollment/class change, admission cancel, fees | ✓ | as before | ✗ |
+
+## D287 (3) / D292 — own profile (PRF.1)
+| Route | admin | teacher | institution_staff | others |
+|---|---|---|---|---|
+| GET /profile | ✓ own | ✓ own | ✓ own | ✗ |
+| PUT /profile | ✓ own: photo (`avatar`), `address`, `qualification`, `bio` | ✓ same + `public_fields` (subset of qualification / bio / phone) | ✓ same as admin | ✗ |
+| POST /profile/contact, POST /profile/contact/verify | ✓ | ✓ | ✓ | ✗ |
+
+Any other key on PUT /profile (designation, salary, joining date, employee ID, phone, email, name) → 403 `forbidden`. A teacher's qualification is `teachers.qualification`; staff and admin use `users.qualification`. A new phone or email is saved only after the OTP sent to the NEW address (phone SMS on the institution's SMS credit; no credit → 402); the old address gets a notice; the change signs the user out everywhere (UserObserver). A Super Admin impersonating a user cannot use these routes. Audit: `profile.updated` (field names only), `profile.contact_changed` (`phone` or `email`, no values). `PATCH /staff/profile` (D90 name/avatar) is unchanged; the staff profile page shows both.

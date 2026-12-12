@@ -13,6 +13,7 @@ import Button from '../../components/Button'
 import { Input } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import Loader from '../../components/Loader'
+import OwnProfile from '../../features/profile/OwnProfile'
 
 // D88-D91 pages: the principal manages staff accounts and departments; a staff member sees only the departments they are an active
 // member of and picks one as the working context. The menu only reflects access - every request is still checked by the API (D91).
@@ -97,6 +98,7 @@ export function MyProfile() {
         <Input label={t('r3.name')} error={errors.name?.message} {...register('name', { required: t('r3.name') })} />
         <div className="flex items-end"><Button type="submit" loading={isSubmitting}>{t('common.save')}</Button></div>
       </form></Card>
+      <div className="mt-4"><OwnProfile /></div>   {/* D292 PRF.1: photo, address, qualification, bio, contact with OTP */}
     </div>
   )
 }

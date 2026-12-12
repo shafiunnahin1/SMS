@@ -51,6 +51,7 @@ class RoleMatrixContractTest extends TestCase
                 || in_array($key, ['GET api/v1/hr/leaves/{leave}/substitution-slots', 'GET api/v1/hr/leaves/{leave}/substitution-slots/{slot}/candidates', 'GET api/v1/hr/substitution-slots', 'PUT api/v1/hr/leaves/{leave}/substitution-slots/{slot}/offer',
                     'DELETE api/v1/hr/leaves/{leave}/substitution-slots/{slot}/offer', 'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/refresh-source' /* D201 SUBM.3: cover reviewers */,
                     'GET api/v1/referrals', 'POST api/v1/referrals' /* D203 REF.1: own referrals */,
+                    'GET api/v1/profile', 'PUT api/v1/profile', 'POST api/v1/profile/contact', 'POST api/v1/profile/contact/verify' /* D292 PRF.1: own profile */,
                     'GET api/v1/leads', 'GET api/v1/leads/referral-summary', 'POST api/v1/leads', 'PUT api/v1/leads/{id}' /* D204 GAP.3: lead duties */,
                     'GET api/v1/lesson-plans', 'GET api/v1/lesson-plans/assignments', 'POST api/v1/lesson-plans', 'PUT api/v1/lesson-plans/{id}', 'DELETE api/v1/lesson-plans/{id}', 'POST api/v1/lesson-plans/{id}/taught', 'POST api/v1/lesson-plans/{id}/skipped' /* D225: lesson-plan duties */,
                     'GET api/v1/library/books', 'POST api/v1/library/books', 'PUT api/v1/library/books/{id}', 'DELETE api/v1/library/books/{id}', 'POST api/v1/library/issue', 'POST api/v1/library/return/{issueId}', 'GET api/v1/library/issued', 'GET api/v1/library/overdue', 'GET api/v1/library/history/{studentId}' /* D227: library duties */,
