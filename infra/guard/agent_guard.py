@@ -97,6 +97,8 @@ R21_APPROVED.update({'PRC.3': ('D288', ['PRC.1'])})
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
 R21_APPROVED.update({'PRC.4': ('D290', ['PUBDOC.1'])})
+# D291: own server pays no storage rent, own data only (PRC.5)
+R21_APPROVED.update({'PRC.5': ('D291', ['PRC.4'])})
 R21_TABLES.update({'PRS.1': {'payroll_runs': 'D283'}})
 
 def show(root, rev, path):
