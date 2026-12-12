@@ -50,6 +50,24 @@ def storage_rent(S, gb, yearly=False):
     st = S['purchase_plan']['storage']; m = int(st['first_gb_monthly']) + (int(gb) - 1) * int(st['extra_gb_monthly'])
     return m * int(st['yearly_months']) if yearly else m
 
+def plan_compare(S, monthly, gb=2, years=(1, 3, 5, 10)):
+    """D290 comparison for a monthly price: rows (years, monthly plan paid yearly in advance, purchase + monthly storage rent) and the
+    months after which buying is cheaper (paid month by month / paid yearly in advance); None = buying never pays off"""
+    once = monthly * int(S['purchase_plan']['months']); rent = storage_rent(S, gb)
+    yearly = int((Decimal(monthly) * 12 * (Decimal(100) - Decimal(str(S['annual_discount_percent']))) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    rows = [(y, yearly * y, once + rent * 12 * y) for y in years]
+    def even(per_month):
+        gain = Fraction(per_month) - rent
+        return None if gain <= 0 else int(-(-Fraction(once) // gain))
+    return dict(rows=rows, rent=rent, gb=gb, once=once, even_monthly=even(monthly), even_yearly=even(Fraction(yearly, 12)))
+
+_BN = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
+def months_bn(m):
+    if m is None: return 'কখনো নয়'
+    y, r = divmod(m, 12); t = f'{m}'.translate(_BN) + ' মাস'
+    if y: t += ' (প্রায় ' + f'{y}'.translate(_BN) + ' বছর' + (' ' + f'{r}'.translate(_BN) + ' মাস' if r else '') + ')'
+    return t
+
 # ---- independent recomputation (exact fractions, its own closure) ------------------------------------------------------------------------------------------------------
 def _fr(s): return Fraction(str(s))
 def _rhu(fr, step): return int((fr / step + Fraction(1, 2)).__floor__()) * step

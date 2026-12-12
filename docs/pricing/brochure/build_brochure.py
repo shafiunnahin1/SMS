@@ -9,6 +9,8 @@ Black-and-white print; SolaimanLipi for Bengali, Times New Roman (or its metric 
   python3 docs/pricing/brochure/build_brochure.py --check  # brochure.tex matches the current prices (no TeX needed)
 """
 import csv, json, os, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pricing_calc as P
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PRICING = os.path.dirname(HERE)
@@ -49,6 +51,23 @@ def load():
         return int(round(v / step) * step)
     for r in rows: r['price'] = price(r)
     return s, sh, rows
+
+
+def compare_tex(s, total, core_total):
+    """which plan pays off when - all modules and the core package, 2 GB storage assumed (D290)"""
+    t = ['\\subsection*{কোন প্ল্যানে কখন লাভ}\n']
+    for title, m in (('সব মডিউল', total), ('মূল প্যাকেজ', core_total)):
+        c = P.plan_compare(s, m)
+        t.append(f"\\textbf{{{title}}} — একবারে কেনায় লাভ শুরু: মাসে মাসে দিলে {P.months_bn(c['even_monthly'])} পর, বার্ষিক অগ্রিমে দিলে {P.months_bn(c['even_yearly'])} পর।\\par\n")
+        t.append('\\begin{tabular}{@{}lrrl@{}}\\toprule\n\\textbf{কত দিন} & \\textbf{মাসিক (বার্ষিক অগ্রিমে)} & \\textbf{একবারে কেনা + ' + str(c['gb']).translate(BN) + ' GB ভাড়া} & \\textbf{কম খরচ}\\\\\n\\midrule\n')
+        for y, a, b in c['rows']:
+            t.append(f"{str(y).translate(BN)} বছর & {taka(a)} & {taka(b)} & {'মাসিক' if a < b else 'একবারে কেনা'}\\\\\n")
+        t.append('\\bottomrule\n\\end{tabular}\\par\\medskip\n')
+    t.append('\\textbf{অল্প দিন বা অল্প মডিউল:} মাসিক প্ল্যান — শুরুতে খরচ কম, চালিয়ে দেখা যায়। '
+             '\\textbf{৩ বছরের বেশি, অনেক মডিউল:} একবারে কেনা — পরে শুধু স্টোরেজ ভাড়া, সাশ্রয় বাড়তেই থাকে। '
+             '\\textbf{এক-দুটি মডিউল:} একবারে কেনায় লাভ নেই, কারণ স্টোরেজ ভাড়াই মডিউলের মাসিক দামের সমান বা বেশি।\\par\n'
+             '{\\small হিসাবে ২ GB স্টোরেজ ধরা হয়েছে; ছবি-ফাইল বেশি হলে ভাড়া বাড়ে, তখন সাশ্রয় কিছুটা কমে।}\n\n')
+    return ''.join(t)
 
 
 def render():
@@ -129,6 +148,9 @@ def render():
 \bottomrule
 \end{tabular}
 
+""")
+    out.append(compare_tex(s, total, core_total))
+    out.append(r"""
 \section*{মডিউল ও মাসিক মূল্য}
 {\small ★ = মূল প্যাকেজে আছে। ফ্রি = আলাদা দাম নেই। একবারে = একবারে কেনার দাম।}
 

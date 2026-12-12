@@ -198,6 +198,18 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     w(f'<p><b>স্টোরেজ ভাড়া (শুধু একবারে কেনার প্ল্যানে):</b> প্রথম ১ GB মাসে {tk(st["first_gb_monthly"], S)}, তারপর প্রতিটি বাড়তি GB মাসে {tk(st["extra_gb_monthly"], S)}; ১ GB করে বাড়ানো যায়। বার্ষিক নিলে {bn(ym)} মাসের দামে ১২ মাস।</p>'
       f'<table class="t small"><tr><th>স্টোরেজ</th><th style="width:30%">মাসিক ভাড়া</th><th style="width:30%">বার্ষিক ভাড়া</th></tr>{rows}</table>'
       '<p class="dim">স্টোরেজ ভরে গেলে নতুন ছবি বা ফাইল তোলা বন্ধ থাকে, বাকি সব কাজ চলে; অ্যাডমিনকে আপগ্রেড করতে বলা হয়। নিজে থেকে আপগ্রেড বা হঠাৎ বেশি বিল হয় না।</p>')
+    # which plan pays off when (computed, 2 GB storage assumed)
+    w('<h3>কোন প্ল্যানে কখন লাভ</h3>')
+    for title, keys in (('সব মডিউল', list(mods)), (S['bundles'][0]['name'], S['bundles'][0]['modules'])):
+        c = P.plan_compare(S, P.quote(S, mods, keys)['monthly'])
+        rows = ''.join(f'<tr><td>{bn(y)} বছর</td><td class="price">{tk(a, S)}</td><td class="price">{tk(b, S)}</td><td>{"মাসিক" if a < b else "একবারে কেনা"}</td></tr>' for y, a, b in c['rows'])
+        w(f'<p><b>{esc(title)}</b> — একবারে কেনায় লাভ শুরু: মাসে মাসে দিলে {P.months_bn(c["even_monthly"])} পর, বার্ষিক অগ্রিমে দিলে {P.months_bn(c["even_yearly"])} পর।</p>'
+          f'<table class="t small"><tr><th>কত দিন চালাবেন</th><th style="width:26%">মাসিক প্ল্যান (বার্ষিক অগ্রিমে)</th><th style="width:26%">একবারে কেনা + {bn(c["gb"])} GB ভাড়া</th><th style="width:16%">কম খরচ</th></tr>{rows}</table>')
+    one = P.plan_compare(S, P.module_price(S, mods['fees']))
+    w('<ul class="b"><li><b>অল্প দিন বা অল্প মডিউল:</b> মাসিক প্ল্যান — শুরুতে খরচ কম, স্টোরেজের চিন্তা নেই, চালিয়ে দেখে সিদ্ধান্ত নেওয়া যায়।</li>'
+      '<li><b>৩ বছরের বেশি, অনেক মডিউল:</b> একবারে কেনা — একবার টাকা দেওয়ার পর শুধু স্টোরেজ ভাড়া, বছর যত যায় সাশ্রয় তত বাড়ে।</li>'
+      f'<li><b>এক-দুটি মডিউল:</b> একবারে কেনায় লাভ হয় না — যেমন শুধু ফি ও রসিদ মাসে {tk(P.module_price(S, mods["fees"]), S)}, অথচ {bn(one["gb"])} GB স্টোরেজ ভাড়াই মাসে {tk(one["rent"], S)}।</li></ul>'
+      f'<p class="dim">হিসাবে {bn(2)} GB স্টোরেজ ধরা হয়েছে; ছবি-ফাইল বেশি হলে ভাড়া বাড়ে, তখন সাশ্রয় কিছুটা কমে।</p>')
     # ---------------- 3 foundation + no limits
     w('<h1 class="sec"><span class="num">৩</span>ভিত্তি ও সীমাহীন ব্যবহার</h1>')
     w(f'<div class="note"><b>কোনো সীমা নেই।</b> {esc(S["unlimited_note"])}</div>')
