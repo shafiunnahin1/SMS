@@ -84,6 +84,17 @@ R21_CONTROLLERS.update({'CDM.3': {'DomainPurchaseController': 'D281', 'SuperDoma
 R21_APPROVED.update({'IPS.1': ('D282', ['CDM.4'])})
 # D283: supplementary payroll run, payroll_runs.kind VARCHAR(16) (PRS.1)
 R21_APPROVED.update({'PRS.1': ('D283', ['IPS.1'])})
+# D284: phone menu rows and the Website settings page layout (UI only)
+R21_APPROVED.update({'UIX.1': ('D284', ['IPS.1']), 'UIX.2': ('D284', ['IPS.1'])})
+# D285 pricing split and menus, D286 public site people, D287 teacher student access / profiles / admin handover
+R21_APPROVED.update({'PRC.1': ('D285', ['IPS.1']), 'PRC.2': ('D285', ['PRC.1']), 'MNU.1': ('D285', ['PRC.2']), 'MNU.2': ('D285', ['MNU.1']),
+    'WEB.1': ('D286', ['IPS.1']), 'WEB.2': ('D286', ['WEB.1']), 'WEB.3': ('D286', ['WEB.2']),
+    'TSA.1': ('D287', ['IPS.1']), 'PRF.1': ('D287', ['IPS.1']), 'ADH.1': ('D287', ['IPS.1'])})
+R21_TABLES.update({'WEB.1': {'site_people': 'D286', 'site_achievers': 'D286', 'site_testimonials': 'D286', 'teachers': 'D286'}})
+# D288: lower module prices, all modules 5,000 a month (PRC.3)
+R21_APPROVED.update({'PRC.3': ('D288', ['PRC.1'])})
+# D289: brochure PDF on the central landing page (PUBDOC.1)
+R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 R21_TABLES.update({'PRS.1': {'payroll_runs': 'D283'}})
 
 def show(root, rev, path):

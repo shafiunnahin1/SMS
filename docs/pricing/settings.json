@@ -78,6 +78,11 @@
    "ভিত্তি-ফিতে অন্তর্ভুক্ত; আলাদা মূল্য নেই।"
   ],
   [
+   "reg",
+   "রেজিস্ট্রেশন",
+   ""
+  ],
+  [
    "attend",
    "উপস্থিতি",
    ""
@@ -124,6 +129,31 @@
   ]
  ],
  "bundles": [
+  {
+   "name": "মূল প্যাকেজ",
+   "type": "school",
+   "modules": [
+    "student_reg",
+    "staff_reg",
+    "attendance",
+    "teacher_attendance",
+    "student_leave",
+    "routine",
+    "homework",
+    "exams",
+    "result_sheets",
+    "promotion_tc",
+    "question_bank",
+    "fees",
+    "fee_installment",
+    "online_payment",
+    "expenses",
+    "cashbook",
+    "scholarships",
+    "sms",
+    "hr_payroll"
+   ]
+  },
   {
    "name": "শুধু একটি মডিউল — ফি ও রসিদ",
    "type": "school",
@@ -187,5 +217,31 @@
  "complete_launch_note": "পণ্যটি উন্নয়নাধীন। এখানে তালিকাভুক্ত সব ফিচার একসাথে বাণিজ্যিকভাবে প্রকাশের পরিকল্পনা; প্রকাশের তারিখ এখনো নির্ধারিত নয়। তার আগে আমন্ত্রিত প্রতিষ্ঠানগুলো বিটা-পর্যায়ে ধাপে ধাপে ফিচার পাবে। প্রকাশের আগে ফিচার-তালিকা ও মূল্য চূড়ান্ত হবে।",
  "pricing_model": "D47: no size tiers, no base fee, no multiplier - every module has ONE price for everyone; the foundation is included with any module; no limit on students, users, batches or storage",
  "class_help": "A/B/C শুধু মূল্য ঠিক করার সুবিধার জন্য (মডিউলের কাজের পরিধি); প্রতিষ্ঠানের আকার নয়। ক্লায়েন্ট-PDF-এ দেখানো হয় না।",
- "unlimited_note": "যেকোনো মডিউলের জন্য ছাত্র, শিক্ষক, ব্যবহারকারী, ব্যাচ, ফাইল বা স্টোরেজের কোনো সংখ্যার সীমা নেই। শুধু তৃতীয়-পক্ষ-নির্ভর ব্যবহার আলাদা, ব্যবহার-ভিত্তিক: SMS-ক্রেডিট, অনলাইন-পেমেন্টের গেটওয়ে-ফি ও AI-ব্যবহার — এগুলোর খরচ আমাদের নিয়ন্ত্রণে নেই।"
+ "unlimited_note": "যেকোনো মডিউলের জন্য ছাত্র, শিক্ষক, ব্যবহারকারী, ব্যাচ, ফাইল বা স্টোরেজের কোনো সংখ্যার সীমা নেই। শুধু তৃতীয়-পক্ষ-নির্ভর ব্যবহার আলাদা, ব্যবহার-ভিত্তিক: SMS-ক্রেডিট, অনলাইন-পেমেন্টের গেটওয়ে-ফি ও AI-ব্যবহার — এগুলোর খরচ আমাদের নিয়ন্ত্রণে নেই।",
+ "billing_keys": {
+  "student_reg": {
+   "replaces": [
+    "students",
+    "enrollments"
+   ]
+  },
+  "staff_reg": {
+   "like": "students",
+   "features_from": [
+    [
+     "enrollments",
+     "route:POST /teachers"
+    ],
+    [
+     "hr_payroll",
+     "ctrl:StaffController"
+    ],
+    [
+     "enrollments",
+     "doc:teacher-subjects.md"
+    ]
+   ]
+  }
+ },
+ "billing_keys_help": "D285: billing modules that stand for code modules of the module index. student_reg sells students + enrollments together; staff_reg is new and is offered wherever students are. features.csv keeps the code module keys; features_from lists the (module, evidence) features shown under staff_reg."
 }

@@ -97,9 +97,35 @@ def load_features():
     rows = list(csv.DictReader(open(os.path.join(HERE, 'features.csv'), encoding='utf-8-sig')))
     return rows
 
+def billing_features(S=None):
+    """D285: features.csv stays keyed by code module (the generated release documents count it that way); the price list shows them
+    under the billing module: every feature of a "replaces" module, and the features a billing module names in "features_from"."""
+    if S is None: S = P.load()[0]
+    bk = S.get('billing_keys') or {}; out = []
+    for f in load_features():
+        f = dict(f)
+        named = [k for k, m in bk.items() if [f['module'], f['evidence']] in (m.get('features_from') or [])]
+        whole = [k for k, m in bk.items() if f['module'] in (m.get('replaces') or [])]
+        if named or whole: f['module'] = (named or whole)[0]
+        out.append(f)
+    return out
+
 def facts():
     S, mods = P.load(); cm, it, scope, rel, led, prop = C.facts()
     index = {r[0].strip('`'): r for r in cm}
+    # D285: a billing module may stand for code modules of the index. "replaces": the listed index modules are sold only inside it
+    # (student_reg = students + enrollments); "like": it takes that index module's roadmap step and institution types (staff_reg = students').
+    bk = S.get('billing_keys') or {}; idx0 = dict(index); it0 = {ty: list(v['modules']) for ty, v in it.items()}
+    for k, m in bk.items():
+        src = m.get('replaces') or [m.get('like')]
+        index[k] = idx0[src[0]]
+        for ty in it:
+            have = [x for x in src if x in it0[ty]]
+            if have and k not in it[ty]['modules']: it[ty]['modules'] = it[ty]['modules'] + [k]
+    for k, m in bk.items():
+        for old in m.get('replaces') or []:
+            index.pop(old, None)
+            for ty in it: it[ty]['modules'] = [x for x in it[ty]['modules'] if x != old]
     return S, mods, it, scope, index
 
 def phase_of(index, scope, key):
@@ -110,7 +136,7 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     if S is None: S, mods, it, scope, index = facts()
     approved = bool(S.get('approved')); T = S['tiers']; cur = S['currency']; name = esc(S['product_name'])
     complete = S.get('launch_mode', 'complete') == 'complete'; LAUNCH = 'সম্পূর্ণ প্রকাশে'
-    feats = load_features(); fbm = {}
+    feats = billing_features(S); fbm = {}
     for f in feats: fbm.setdefault(f['module'], []).append(f)
     fph = {id(f): resolve(f['evidence'], f['phase'])[0] for f in feats}
     nF = len(feats); nM = len({f['module'] for f in feats if f['module'] != 'platform'}); nR1 = sum(1 for f in feats if fph[id(f)] == 'R1')
@@ -155,7 +181,7 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     w('<h1 class="sec"><span class="num">২</span>মূল্য কীভাবে হিসাব হয়</h1>')
     w('<ol class="rules"><li><b>প্রতিটি মডিউলের একটি মূল্য,</b> সবার জন্য একই — ছোট বা বড় প্রতিষ্ঠান বলে কোনো ভেদ নেই।</li>'
       '<li><b>যেকোনো একটি মডিউল</b> নিতে পারেন, বা যতগুলো দরকার; পরে আরও যোগ করা যায়। কিছু মডিউল অন্য মডিউল ছাড়া চলে না — সেগুলোর পাশে "এর সাথে লাগে" লেখা (§৪)।</li>'
-      '<li><b>ভিত্তি যেকোনো মডিউলের সাথে বিনামূল্যে:</b> ছাত্র-তালিকা, শ্রেণি-শাখা, মৌলিক প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা (§৩)।</li>'
+      '<li><b>ভিত্তি যেকোনো মডিউলের সাথে বিনামূল্যে:</b> মৌলিক প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা, তথ্য-আমদানি (§৩)।</li>'
       '<li><b>কোনো সীমা নেই:</b> ছাত্র, শিক্ষক, ব্যবহারকারী, ব্যাচ বা স্টোরেজের কোনো সংখ্যার সীমা নেই।</li>'
       '<li><b>ব্যবহার-ভিত্তিক খরচ আলাদা:</b> SMS-ক্রেডিট, অনলাইন-পেমেন্টের গেটওয়ে-ফি ও AI-ব্যবহার (§৭)।</li>'
       '<li><b>একবারের সেবা:</b> সেটআপ, প্রশিক্ষণ, পুরনো তথ্য আনা (§৬)।</li></ol>')
@@ -227,7 +253,7 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     rows = ''
     for gname, rels in groups:
         ks = [r['name_bn'] for k, r in mods.items() if r['category'] != 'base' and (C.module_release(index[k], scope, None) or '') in [x or '' for x in rels]]
-        if gname == 'প্রথম সংস্করণে': ks = ['ভিত্তি (ছাত্র, শ্রেণি-শাখা, প্রতিবেদন, অভিভাবক-পোর্টাল)'] + ks
+        if gname == 'প্রথম সংস্করণে': ks = ['ভিত্তি (প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা)'] + ks
         if ks: rows += f'<tr><td><b>{esc(gname)}</b></td><td>{esc(" · ".join(ks))}</td></tr>'
     cnts = {k: sum(1 for f in feats if fph[id(f)] == k) for k in PH_ORDER}
     crow = ''.join(f'<tr><td>{esc(PHASE[k])}</td><td class="price">{bn(cnts[k])}টি ফিচার</td></tr>' for k in PH_ORDER if cnts[k])
@@ -280,7 +306,7 @@ def check():
         for k in b['modules']:
             if k not in mods: bad.append(f'bundle {b["name"]}: unknown module {k}')
             elif k not in it[b['type']]['modules']: bad.append(f'bundle {b["name"]}: module {k} does not exist for institution type {b["type"]}')
-    feats = load_features(); fk = set(mods) | {'platform'}; seen = set(); per = {}
+    feats = billing_features(S); fk = set(mods) | {'platform'}; seen = set(); per = {}
     for f in feats:
         if f['module'] not in fk: bad.append(f'features.csv: unknown module {f["module"]}'); continue
         key = (f['module'], f['feature_bn'])
