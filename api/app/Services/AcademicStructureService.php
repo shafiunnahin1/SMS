@@ -32,6 +32,15 @@ class AcademicStructureService
             $subjectTeachers = $data['subject_teachers'] ?? null;
             unset($data['subject_teachers']);
 
+            // D296 (3): group required / refused by the class, no duplicate section name in one class + group
+            if (!$batch || array_key_exists('program_id', $data) || array_key_exists('group_id', $data) || array_key_exists('name', $data)) {
+                $program = \App\Models\Program::findOrFail($data['program_id'] ?? $batch->program_id);
+                $groupId = array_key_exists('group_id', $data) ? ($data['group_id'] ?: null) : $batch?->group_id;
+                if (array_key_exists('name', $data)) $data['name'] = trim((string) $data['name']);
+                // an old section of a class with groups may still be edited before it gets its group (D296 (6))
+                $mustHaveGroup = !$batch || array_key_exists('group_id', $data) || array_key_exists('program_id', $data);
+                app(\App\Services\Academic\AcademicGroupService::class)->assertSection($program, $groupId, $data['name'] ?? $batch?->name, $batch?->id, $mustHaveGroup);
+            }
             $batch ??= new Batch();
             $batch->fill($data)->save();
             if ($subjectTeachers !== null) $this->syncSubjectTeachers($batch, $subjectTeachers);

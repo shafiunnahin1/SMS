@@ -337,6 +337,7 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/batches/{id}'                      => fn (array $other) => $this->rowOf($other, Batch::class),
             'PUT api/v1/batches/{id}'                      => fn (array $other) => $this->rowOf($other, Batch::class),
             'PUT api/v1/batches/{id}/rolls'                => fn (array $other) => $this->rowOf($other, Batch::class),   // D295
+            'PUT api/v1/academic-groups/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AcademicGroup::create(['name' => 'G'.uniqid()])->id),   // D296
             'DELETE api/v1/batches/{id}'                   => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/batches/{id}/students'             => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/subjects/{id}'                     => fn (array $other) => $this->seedSubject($other),

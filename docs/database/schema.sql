@@ -102,7 +102,8 @@ CREATE TABLE programs (
     name VARCHAR(100) NOT NULL,
     numeric_name INT,                            -- school/college: 1..12 ; NULL for courses
     code VARCHAR(20) NULL,
-    group_name ENUM('science','humanities','business','general') NULL,  -- class 9-12 groups
+    group_name ENUM('science','humanities','business','general') NULL,  -- class 9-12 groups; D296: deprecated, read only (academic_groups)
+    has_groups TINYINT(1) DEFAULT 0,             -- D296: this class has groups (on for classes 9-12)
     duration_months INT NULL,                    -- coaching course length; NULL = ongoing
     course_fee DECIMAL(10,2) NULL,               -- one-time course fee (coaching)
     is_default TINYINT(1) DEFAULT 0,             -- private_batch auto-created "General" program
@@ -117,11 +118,26 @@ CREATE TABLE programs (
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
+-- D296: the institution's groups (বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক by default, more may be added)
+CREATE TABLE academic_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(60) NOT NULL,
+    code VARCHAR(20) NULL,                       -- science | business | humanities | general for the defaults
+    sort_order INT UNSIGNED DEFAULT 0,
+    is_active TINYINT(1) DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_academic_groups_name (institution_id, name),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
 -- R6: batches = Section (school/college) | Batch (coaching/private_batch)
 CREATE TABLE batches (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,               -- D296: required when the class has groups
     name VARCHAR(60) NOT NULL,
     teacher_id BIGINT UNSIGNED,                  -- class teacher / batch owner
     academic_year_id BIGINT UNSIGNED NULL,       -- NULL for ongoing coaching batches
@@ -134,9 +150,11 @@ CREATE TABLE batches (
     status ENUM('upcoming','running','completed','archived') DEFAULT 'running',
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_batches_sync (institution_id, updated_at),
+    INDEX idx_batches_group (institution_id, program_id, group_id),
     UNIQUE KEY unique_batch_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
 );
 
 CREATE TABLE students (

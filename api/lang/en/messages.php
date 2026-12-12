@@ -34,4 +34,7 @@ return [
     'contact_phone' => 'phone number',
     'contact_email' => 'email',
     'roll_taken' => 'Roll :roll already belongs to :name',
+    'group_required' => 'Pick a group for this class',
+    'group_not_allowed' => 'This class has no groups',
+    'section_name_taken' => 'This class and group already has a section with this name',
 ];

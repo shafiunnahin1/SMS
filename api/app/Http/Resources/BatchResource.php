@@ -10,6 +10,9 @@ class BatchResource extends JsonResource
     {
         return [
             'id' => $this->id, 'name' => $this->name, 'name_alt' => $this->name_alt, 'program_id' => $this->program_id,
+            'group_id' => $this->group_id,   // D296
+            'group' => $this->whenLoaded('group', fn () => $this->group ? ['id' => $this->group->id, 'name' => $this->group->name] : null),
+            'label' => $this->when($this->relationLoaded('program'), fn () => $this->resource->label()),
             'program' => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),
             'teacher_id' => $this->teacher_id,
             'teacher' => $this->whenLoaded('teacher', fn () => $this->teacher ? ['id' => $this->teacher->id, 'name' => $this->teacher->user?->name] : null),

@@ -57,6 +57,7 @@
   "qb_student_orders.ref"
  ],
  "order": [
+  "academic_groups",
   "academic_years",
   "programs",
   "admission_cycles",
@@ -272,6 +273,10 @@
   "users.ui_preferences"
  ],
  "tables": {
+  "academic_groups": {
+   "refs": {},
+   "polymorphic": []
+  },
   "academic_years": {
    "refs": {},
    "polymorphic": []
@@ -302,6 +307,7 @@
   "batches": {
    "refs": {
     "academic_year_id": "academic_years",
+    "group_id": "academic_groups",
     "program_id": "programs",
     "teacher_id": "teachers"
    },

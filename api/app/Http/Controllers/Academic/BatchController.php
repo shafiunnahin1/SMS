@@ -14,23 +14,24 @@ use Illuminate\Http\Request;
 // Step 4.1 (docs/modules/academic-structure.md). index keeps the shape the admission form uses (Spike S4) and adds filters.
 class BatchController extends Controller
 {
-    private const DETAIL = ['program:id,name', 'teacher.user:id,name', 'subjectTeachers.subject:id,name', 'subjectTeachers.teacher.user:id,name'];
+    private const DETAIL = ['program:id,name', 'group:id,name', 'teacher.user:id,name', 'subjectTeachers.subject:id,name', 'subjectTeachers.teacher.user:id,name'];
 
     public function __construct(private AcademicStructureService $academic, private DepartmentRequestContextService $contexts, private DepartmentAcademicReadService $staffAcademic) {}
 
     public function index(Request $request)
     {
-        $input = $request->validate(['program_id' => 'nullable|integer', 'status' => 'nullable|in:upcoming,running,completed,archived,all']);
+        $input = $request->validate(['program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'status' => 'nullable|in:upcoming,running,completed,archived,all']);
         if ($request->user()->role === 'institution_staff') {
             return StaffBatchResource::collection($this->staffAcademic->listBatches($request->user(), $this->contexts->forRoute($request), $input))
                 ->additional(['success' => true]);
         }
         $status = $request->input('status');
-        $batches = Batch::with(['program:id,name', 'teacher.user:id,name'])->withCount('activeEnrollments')
+        $batches = Batch::with(['program:id,name', 'group:id,name', 'teacher.user:id,name'])->withCount('activeEnrollments')
             ->when($request->input('program_id'), fn ($q, $p) => $q->where('program_id', $p))
+            ->when($request->input('group_id'), fn ($q, $g) => $q->where('group_id', $g))   // D296 (4): class -> group -> section
             ->when($status !== 'all', fn ($q) => $status ? $q->where('status', $status) : $q->whereIn('status', ['upcoming', 'running']))
             ->orderBy('program_id')->orderBy('name')->get()
-            ->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
+            ->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
                 'monthly_fee' => $b->monthly_fee, 'max_capacity' => $b->max_capacity, 'status' => $b->status, 'shift' => $b->shift,
                 'teacher' => $b->teacher ? ['id' => $b->teacher->id, 'name' => $b->teacher->user?->name] : null,
                 'students_count' => $b->active_enrollments_count]);

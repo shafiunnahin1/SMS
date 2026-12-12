@@ -17,6 +17,7 @@ class Program extends Model
         'numeric_name',
         'code',
         'group_name',
+        'has_groups',   // D296
         'duration_months',
         'course_fee',
         'is_default',
@@ -33,6 +34,7 @@ class Program extends Model
         'is_default' => 'boolean',
         'is_active' => 'boolean',
         'is_public' => 'boolean',
+        'has_groups' => 'boolean',
     ];
 
     public function batches() { return $this->hasMany(Batch::class); }

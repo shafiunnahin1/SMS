@@ -28,7 +28,10 @@ class ProgramController extends Controller
 
     public function store(ProgramRequest $request)
     {
-        $program = Program::create($request->validated());
+        $data = $request->validated();
+        // D296 (2): groups begin at class 9 - a new class 9-12 has groups unless the admin says otherwise
+        $data['has_groups'] ??= ($n = $data['numeric_name'] ?? null) !== null && $n >= 9 && $n <= 12;
+        $program = Program::create($data);
         return (new ProgramResource($program->loadCount('batches')))->additional(['success' => true, 'message' => __('messages.saved')])->response()->setStatusCode(201);
     }
 

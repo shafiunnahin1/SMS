@@ -93,7 +93,7 @@ class ReceiptDesignTests(unittest.TestCase):
         for name in ['users', 'institution_departments', 'teachers', 'leave_applications']:
             self.con.execute(f'CREATE TABLE {name}(id INTEGER PRIMARY KEY, institution_id INTEGER NOT NULL, UNIQUE(id,institution_id))')
         schema = (ROOT/'docs/database/schema.sql').read_text(encoding='utf-8')
-        for name in ['programs', 'batches', 'subjects', 'routines', 'leave_substitution_slots', 'leave_substitution_operations', 'leave_substitution_events']:
+        for name in ['programs', 'academic_groups', 'batches', 'subjects', 'routines', 'leave_substitution_slots', 'leave_substitution_operations', 'leave_substitution_events']:
             ddl = re.search(r'CREATE TABLE '+name+r' \(.*?\n\);', schema, re.S).group()
             ddl = re.sub(r'--[^\n]*', '', ddl)
             ddl = re.sub(r'ENUM\([^)]*\)', 'TEXT', ddl)

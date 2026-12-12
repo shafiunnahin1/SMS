@@ -23,6 +23,7 @@ class ProgramRequest extends FormRequest
             'numeric_name'       => 'nullable|integer|min:1|max:20',
             'code'               => 'nullable|string|max:20',
             'group_name'         => 'nullable|in:science,humanities,business,general',
+            'has_groups'         => 'sometimes|boolean',   // D296 (2)
             'duration_months'    => 'nullable|integer|min:1|max:120',
             'course_fee'         => 'nullable|numeric|min:0|max:9999999',
             'is_active'          => 'sometimes|boolean',

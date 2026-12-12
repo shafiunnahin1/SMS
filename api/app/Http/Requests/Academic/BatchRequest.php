@@ -22,7 +22,8 @@ class BatchRequest extends FormRequest
         $own = fn (string $table) => Rule::exists($table, 'id')->where('institution_id', $inst->id);
         return [
             'program_id'       => [$post && $usePrograms ? 'required' : 'sometimes', 'integer', $own('programs')],
-            'name'             => [$post ? 'required' : 'sometimes', 'string', 'max:60'],
+            'name'             => [$post ? 'present' : 'sometimes', 'nullable', 'string', 'max:60'],   // D296 (3): may be empty when a group has one section
+            'group_id'         => ['nullable', 'integer', $own('academic_groups')],
             'name_alt'         => ['nullable', 'string', 'max:150'],   // D214 MAD.3
             'teacher_id'       => ['nullable', 'integer', Rule::exists('teachers', 'id')->where('institution_id', $inst->id)->whereNull('deleted_at')],
             'academic_year_id' => ['nullable', 'integer', $own('academic_years')],

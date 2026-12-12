@@ -234,6 +234,11 @@ php artisan make:migration create_site_people_table
 php artisan make:migration create_site_achievers_table
 php artisan make:migration create_site_testimonials_table
 
+# Class -> group -> section (D296 GRP.1)
+php artisan make:migration create_academic_groups_table
+php artisan make:migration add_has_groups_to_programs_table
+php artisan make:migration add_group_id_to_batches_table
+
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table
 

@@ -34,4 +34,7 @@ return [
     'contact_phone' => 'ফোন নম্বর',
     'contact_email' => 'ইমেইল',
     'roll_taken' => 'রোল :roll ইতিমধ্যে :name-এর',
+    'group_required' => 'এই শ্রেণিতে গ্রুপ বাছাই করতে হবে',
+    'group_not_allowed' => 'এই শ্রেণিতে গ্রুপ নেই',
+    'section_name_taken' => 'এই শ্রেণি ও গ্রুপে এই নামে শাখা আগেই আছে',
 ];
