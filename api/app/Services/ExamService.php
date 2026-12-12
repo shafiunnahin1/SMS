@@ -38,6 +38,7 @@ class ExamService
     public function publish(Exam $exam): Exam
     {
         if (!Result::where('exam_id', $exam->id)->exists()) throw new BusinessException('no marks yet', 'no_results', 422);
+        if (\App\Support\GradingScale::incomplete()) throw new BusinessException('fill the grade ranges first', 'grading_incomplete', 422);   // D214 MAD.4
         $exam->update(['status' => 'published']);
         return $exam;
     }
@@ -60,6 +61,7 @@ class ExamService
                     'exam_date' => $r['exam_date'] ?? null, 'start_time' => $r['start_time'] ?? null, 'end_time' => $r['end_time'] ?? null,
                     'room' => $r['room'] ?? null, 'sort_order' => $r['sort_order'] ?? $i,
                 ]);
+                if (array_key_exists('entry_deadline', $r)) $es->entry_deadline = $r['entry_deadline'];   // D197 AAD.6: kept when a client does not send it
                 $rescale = $es->exists && $es->isDirty(['full_marks', 'pass_marks', 'components']);
                 $es->save();
                 if ($rescale) $this->regrade($exam, $es);
@@ -119,7 +121,7 @@ class ExamService
                 $r = $results->get($es->subject_id);
                 return ['subject_id' => $es->subject_id, 'subject' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks,
                     'components' => $es->components, 'component_marks' => $r?->component_marks, 'marks_obtained' => $r?->marks_obtained,
-                    'percentage' => $r?->percentage, 'grade' => $r?->grade, 'grade_point' => $r?->grade_point,
+                    'percentage' => $r?->percentage, 'grade' => $r?->grade, 'grade_label' => \App\Support\GradingScale::label($r?->grade), 'grade_point' => $r?->grade_point,
                     'is_absent' => (bool) $r?->is_absent, 'is_pass' => $r ? (bool) $r->is_pass : null, 'remarks' => $r?->teacher_remarks];
             })->values();
         $full = $rows->sum(fn ($r) => (float) $r['full_marks']);
@@ -128,7 +130,7 @@ class ExamService
         $failed = $rows->contains(fn ($r) => $r['is_pass'] === false);        // one failed subject decides it even before the rest is entered
         return [
             'exam' => ['id' => $exam->id, 'name' => $exam->name, 'exam_type' => $exam->exam_type, 'academic_year' => (int) $exam->academic_year, 'status' => $exam->status],
-            'student' => ['id' => $student->id, 'student_id' => $student->student_id, 'name' => $student->user?->name,
+            'student' => ['id' => $student->id, 'student_id' => $student->student_id, 'name' => $student->user?->name, 'name_alt' => \App\Support\AltName::of($student->user),
                 'batch' => $enrollment?->batch?->name, 'program' => $exam->program?->name, 'roll_no' => $enrollment?->roll_no],
             'subjects' => $rows,
             'total' => ['full_marks' => round($full, 2), 'obtained' => round($got, 2), 'percentage' => $full > 0 ? round($got / $full * 100, 2) : null,
@@ -142,6 +144,35 @@ class ExamService
     {
         Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->get()->each(fn ($r) => $r->update(
             $this->results->score($es, $r->marks_obtained !== null ? (float) $r->marks_obtained : null, $r->component_marks, (bool) $r->is_absent)));
+    }
+
+    /**
+     * docs/modules/coaching-private-batch.md "Merit List" + grading.md: every student who sits the exam (optionally one batch), total of
+     * their marks and the percentage over the sum of the exam subjects' full marks; ranked by percentage, a tie shares the rank (1, 1, 3).
+     * A student with no marks yet is listed last without a rank.
+     */
+    public function meritList(Exam $exam, ?int $batchId = null): array
+    {
+        $full = (float) ExamSubject::where('exam_id', $exam->id)->sum('full_marks');
+        $sitters = Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
+            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))
+            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])->get()->unique('student_id');
+        $totals = Result::where('exam_id', $exam->id)->whereIn('student_id', $sitters->pluck('student_id'))
+            ->selectRaw('student_id, SUM(COALESCE(marks_obtained, 0)) AS total, COUNT(*) AS n')->groupBy('student_id')->get()->keyBy('student_id');
+        $rows = $sitters->map(function ($e) use ($totals, $full) {
+            $t = $totals->get($e->student_id);
+            return ['student_id' => $e->student_id, 'code' => $e->student?->student_id, 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no,
+                'batch' => $e->batch?->name, 'total' => $t ? round((float) $t->total, 2) : null,
+                'percentage' => $t && $full > 0 ? round((float) $t->total / $full * 100, 2) : null, 'rank' => null];
+        })->sortBy([fn ($a, $b) => ($b['percentage'] ?? -1) <=> ($a['percentage'] ?? -1), fn ($a, $b) => ((int) $a['roll_no']) <=> ((int) $b['roll_no'])])->values()->all();
+        $rank = 0;
+        foreach ($rows as $i => &$r) {
+            if ($r['percentage'] === null) continue;
+            if ($i === 0 || $r['percentage'] !== $rows[$i - 1]['percentage']) $rank = $i + 1;
+            $r['rank'] = $rank;
+        }
+        unset($r);
+        return ['full_marks' => round($full, 2), 'rows' => $rows];
     }
 
     private function assertOpen(Exam $exam): void

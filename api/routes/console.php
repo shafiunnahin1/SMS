@@ -28,3 +28,31 @@ Artisan::command('ops:alert-test', function () {
 
 // D86 / R3.5: only due approved revisions; no payroll execution.
 \Illuminate\Support\Facades\Schedule::command('payroll:apply-revisions')->dailyAt('00:15')->withoutOverlapping();
+
+// D166 (5) AI-Q5: chat photos are kept one day
+\Illuminate\Support\Facades\Schedule::command('ai:attachments-purge')->hourly()->withoutOverlapping();
+
+// D187 SUB.1: module subscriptions' trial / grace / read-only state
+\Illuminate\Support\Facades\Schedule::command('subscriptions:refresh')->dailyAt('00:40')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('support:auto-close')->dailyAt('03:20')->withoutOverlapping();   // D193 SUP.1
+\Illuminate\Support\Facades\Schedule::command('exports:prune')->hourly()->withoutOverlapping();   // D193 EXP.1
+\Illuminate\Support\Facades\Schedule::command('exams:remind-entry')->dailyAt('07:40')->withoutOverlapping();   // D197 AAD.6
+\Illuminate\Support\Facades\Schedule::command('substitution:sms-sweep')->everyFifteenMinutes()->withoutOverlapping();   // D201 SUBM.2
+\Illuminate\Support\Facades\Schedule::command('admission:promote')->dailyAt('00:55')->withoutOverlapping();   // D209 ACY.4
+\Illuminate\Support\Facades\Schedule::command('installments:daily')->dailyAt('09:10')->withoutOverlapping();   // D211 INST.2
+\Illuminate\Support\Facades\Schedule::command('risk:evaluate')->dailyAt('05:20')->withoutOverlapping();   // D216 RISK.1
+\Illuminate\Support\Facades\Schedule::command('library:overdue')->dailyAt('07:30')->timezone('Asia/Dhaka')->withoutOverlapping();   // D227 (8)
+\Illuminate\Support\Facades\Schedule::command('hostel:mess-close')->dailyAt('00:30')->timezone('Asia/Dhaka')->withoutOverlapping();   // D233 HST.3: last month on the 1st (idempotent daily)
+\Illuminate\Support\Facades\Schedule::command('meetings:remind')->dailyAt('18:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D235 MTG.1: the evening before
+\Illuminate\Support\Facades\Schedule::command('devices:health')->everyFiveMinutes()->withoutOverlapping();   // D249 ADV.2
+\Illuminate\Support\Facades\Schedule::command('devices:prune')->dailyAt('03:50')->timezone('Asia/Dhaka')->withoutOverlapping();   // D249 ADV.2: raw JSON 90 days
+\Illuminate\Support\Facades\Schedule::command('visitors:purge-photos')->dailyAt('03:40')->timezone('Asia/Dhaka')->withoutOverlapping();   // D240 (6): photos 90 days
+\Illuminate\Support\Facades\Schedule::command('online-exams:purge-recordings')->dailyAt('03:50')->timezone('Asia/Dhaka')->withoutOverlapping();   // D247 (16): camera recordings 30 days after the exam
+\Illuminate\Support\Facades\Schedule::command('syllabus:digest')->weeklyOn(6, '08:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D224 (3): Saturday morning
+\Illuminate\Support\Facades\Schedule::command('risk:prune')->dailyAt('05:40')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();   // D217 OPAY.1
+// D270 CDM.1: custom domains at Cloudflare for SaaS - pending checks (and feature / suspension sweep), daily recheck of active ones
+\Illuminate\Support\Facades\Schedule::command('domains:verify-pending')->everyTenMinutes()->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('domains:recheck-active')->dailyAt('03:00')->withoutOverlapping();
+// D281 CDM.3: bought domains - pending registrations, attach, wallet renewal cycle (the Cloudflare read is once a day per domain)
+\Illuminate\Support\Facades\Schedule::command('domains:purchases')->everyTenMinutes()->withoutOverlapping();

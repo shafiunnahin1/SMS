@@ -12,6 +12,22 @@ use Laravel\Sanctum\HasApiTokens;
 // and inTenant() fails closed without a bound tenant. Never User::where('email', …) alone (docs/templates/laravel-core-files.md).
 class User extends Authenticatable
 {
+    /** D206 TDM.2: true while a teacher acts as department staff in this request (the role is changed in memory only) */
+    public bool $departmentMode = false;
+
+    /** D250 MB.2: set while a head office admin works in a branch (institution_id is the branch's in memory only) */
+    public ?int $headOfficeId = null;
+
+    protected static function booted(): void
+    {
+        // D206 TDM.2: the department-mode role is never written - whatever else is saved, the stored role stays the teacher's
+        static::saving(function (User $u) {
+            if ($u->departmentMode && $u->isDirty('role')) $u->role = $u->getOriginal('role');
+            // D250 MB.2: the head office person's own row is never written from a branch
+            if ($u->headOfficeId !== null) throw new \App\Exceptions\BusinessException(__('errors.branch_session_own_record'), 'branch_session_own_record', 403);
+        });
+    }
+
     use HasApiTokens, Notifiable, SoftDeletes;
 
     const UPDATED_AT = null;
@@ -38,6 +54,7 @@ class User extends Authenticatable
         'whatsapp_enabled',
         'name_alt',
         'ui_preferences',
+        'address', 'qualification', 'bio',   // D292 PRF.1
     ];   // NOT failed_login_attempts / locked_until / last_login_at - written only by the login flow
 
     protected $hidden = [

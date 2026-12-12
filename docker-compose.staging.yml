@@ -15,5 +15,7 @@ services:
     command: sh -c "cp -r /src /build && cd /build && npm ci && npm run build && rm -rf /out/* && cp -r dist/. /out/"
   api:
     deploy: { replicas: 1 }
+    environment:
+      - "SESSION_SECURE_COOKIE=false"      # plain http on 127.0.0.1:8080: a secure-only cookie would be dropped and every login would answer 419
   queue-worker:
     deploy: { replicas: 1 }

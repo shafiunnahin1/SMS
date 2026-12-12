@@ -16,6 +16,7 @@ export default function StatCard({ label, value, delta, icon: Icon, tone = 'prim
             <span dir="ltr">{up ? '+' : ''}{delta}%</span>{hint && <span className="text-content-muted"> {hint}</span>}
           </p>
         )}
+        {up === null && hint && <p className="text-xs text-content-muted">{hint}</p>}
       </div>
     </div>
   )

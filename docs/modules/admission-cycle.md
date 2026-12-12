@@ -7,7 +7,7 @@
 `draft → open → testing → listing → closed`
 | অবস্থা | কী হয় |
 |---|---|
-| `draft` | সেটআপ: program, আসন (`seats`), আবেদনের সময়, `application_fee`, `rule` |
+| `draft` | সেটআপ: program, আসন (`seats`), আবেদনের সময়, `application_fee` (D275: সবসময় `0.00` — আবেদনে কোনো ফি নেই), `rule` |
 | `open` | আবেদন চলে। **এই মুহূর্তে লটারির commitment তৈরি** (§৩) ও পাবলিক পাতায় প্রকাশ; আবেদন-সংখ্যা বাড়ে, প্রতিটি আবেদন অনুমান-অযোগ্য `application_no` পায় |
 | `testing` | আবেদন বন্ধ (freeze); ফি-পরিশোধ হলে রোল তৈরি (`test_roll`); পরীক্ষার পর `test_marks` এন্ট্রি |
 | `listing` | তালিকা তৈরি (মেধা অথবা লটারি) → `merit_rank`, `list_status` |
@@ -31,9 +31,9 @@
 ## ৪. তালিকার পর
 - `list_status` (`selected|waiting|rejected|admitted|declined`); ফল SMS (প্রাপকের ভাষায়, `communication-plus.md` টেমপ্লেট `admission_result`); নিশ্চিতকরণ-সময় `confirm_within_days`।
 - **অপেক্ষমাণ-উত্তরণ:** selected ছাত্র `declined` হলে বা সময় পেরোলে পরবর্তী waiting জনকে স্বয়ংক্রিয় অফার (job `admission:promote`), ক্রম অক্ষুণ্ণ। **যাচাইকৃত:** selected [a,b,c], waiting [w1,w2], b প্রত্যাখ্যান ⇒ selected [a,c,w1], waiting [w2]।
-- **ভর্তি:** `selected` → ফি/কাগজ নিশ্চিত → বিদ্যমান "lead convert" (ছাত্র + enrollment) ⇒ `admitted`।
+- **ভর্তি:** `selected` → কাগজ নিশ্চিত → বিদ্যমান "lead convert" (ছাত্র + enrollment) ⇒ `admitted`। D275: ভর্তি চূড়ান্ত করার ফি (ভর্তি/সেশন ফি) থাকলে enrollment `pending` (ভর্তি অসম্পূর্ণ) যতক্ষণ না সেই ফি পরিশোধ বা মওকুফ হয় — `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
 - **পাবলিক অবস্থা-খোঁজ:** `GET /public/admission/status?application_no=&phone=` — দুটোই মিলতে হবে; throttle; শুধু নিজের অবস্থা ও পরবর্তী ধাপ। পুরো তালিকা প্রকাশ `rule.publish_names=false` ডিফল্টে **শুধু application_no + অবস্থা**; নামসহ প্রকাশ প্রতিষ্ঠানের সিদ্ধান্ত।
-- আবেদন-ফি অনলাইন: `docs/modules/public-website-plus.md` (`AdmissionFeeFlowTest`); ফেরত `finance-advanced.md`।
+- আবেদন-ফি অনলাইন: `docs/modules/public-website-plus.md` (`AdmissionFeeFlowTest`); ফেরত `finance-advanced.md`। D275: আবেদন-ফি আর নেওয়া হয় না (`application_fee` সবসময় `0.00`); আগের রসিদ থাকে (D32)।
 
 ## ৫. Endpoint (`module:admission_cycle`, Admin)
 ```

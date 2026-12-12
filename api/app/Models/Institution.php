@@ -30,6 +30,7 @@ class Institution extends Model
 
     public function subscriptionPlan() { return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id'); }
     public function plan()             { return $this->subscriptionPlan(); }   // alias used by ModuleGate / ThemeService
+    public function domains()          { return $this->hasMany(InstitutionDomain::class); }   // D270 CDM.1
     public function admins()           { return $this->hasMany(User::class)->where('role', 'admin'); }
     public function themePreset()      { return $this->belongsTo(ThemePreset::class, 'theme_preset_id'); }
     public function parent()           { return $this->belongsTo(self::class, 'parent_institution_id'); }

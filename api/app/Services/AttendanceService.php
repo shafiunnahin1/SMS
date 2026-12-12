@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
-use App\Jobs\{NotifyAbsentParentsJob, SendSmsJob};
+use App\Jobs\NotifyAbsentParentsJob;
 use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Holiday, Student, Teacher, User};
 use App\Support\{Tenancy, TenantBulk};
 use Carbon\Carbon;
@@ -43,6 +43,8 @@ class AttendanceService
         });
 
         // the alerts are built in the queue, not in the request: saving a sheet stays a fixed handful of queries (AttendanceBulkQueryCountTest)
+        // D197 AAD.3: a student on approved leave gets no absent SMS, whatever the sheet says
+        if ($absent) $absent = array_values(array_diff($absent, array_keys(\App\Models\StudentLeaveRequest::onLeave($absent, $date))));
         if ($absent) NotifyAbsentParentsJob::dispatch($absent, $date, $batch->id, $institution->id)->afterCommit();
         return ['saved' => count($data['records']), 'absent_count' => count($absent)];
     }
@@ -67,7 +69,7 @@ class AttendanceService
             if (($prefs['sms'] ?? true) && ($prefs['absent_alert'] ?? true)) {
                 $name = $s->user?->name ?? $s->student_id;
                 $text = __('sms.absent', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
-                SendSmsJob::dispatch($s->guardian_phone, $text, Tenancy::current()->id);
+                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('attendance_absent', $s->guardian_phone, $text);   // D208
             }
         });
     }

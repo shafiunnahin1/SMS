@@ -15,9 +15,12 @@ import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
+import { useAuthStore } from '../../../store/authStore'
 
 // Counter collection (Step 4.4; walking-skeleton slice): find a student -> the server's dues -> tick lines -> ONE receipt -> PDF.
 // Amounts are always the server's (GET /fees/dues); the client only picks which dues.
+// D275 ADF.4: the principal (admin) may give a discount on a picked line (saved by the server as an approved discount); a line
+// already discounted shows its fee and discount. The accountant's counter has no discount field (they request one instead).
 const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
 
 export default function FeeCollect() {
@@ -32,6 +35,9 @@ export default function FeeCollect() {
   const [method, setMethod] = useState('cash')
   const [saving, setSaving] = useState(false)
   const [receipt, setReceipt] = useState(null)
+  const [discount, setDiscount] = useState({})
+  const canDiscount = useAuthStore(s => s.user?.role) === 'admin'
+  const paisa = (v) => Math.round(Number(v || 0) * 100)
 
   const search = useQuery({ queryKey: ['students', 'find', q], enabled: q.length >= 2,
     queryFn: () => api.get('/students', { params: { q, per_page: 8 } }).then(r => r.data.data) })
@@ -40,14 +46,14 @@ export default function FeeCollect() {
 
   const lines = dues.data?.lines ?? []
   const selected = lines.filter(l => picked[l.key])
-  const total = useMemo(() => selected.reduce((s, l) => s + Math.round(Number(l.amount) * 100), 0) / 100, [selected])
+  const total = useMemo(() => selected.reduce((s, l) => s + Math.max(0, paisa(l.amount) - (canDiscount ? paisa(discount[l.key]) : 0)), 0) / 100, [selected, discount, canDiscount])
 
-  const choose = (s) => { setStudent(s); setPicked({}); setReceipt(null); setQ('') }
+  const choose = (s) => { setStudent(s); setPicked({}); setDiscount({}); setReceipt(null); setQ('') }
   const collect = async () => {
     setSaving(true)
     try {
-      const { data } = await api.post('/fees/collect', { student_id: student.id, payment_method: method, lines: selected.map(l => ({ key: l.key })) })
-      setReceipt(data.data); setPicked({})
+      const { data } = await api.post('/fees/collect', { student_id: student.id, payment_method: method, lines: selected.map(l => (canDiscount && paisa(discount[l.key]) > 0 ? { key: l.key, discount: discount[l.key] } : { key: l.key })) })
+      setReceipt(data.data); setPicked({}); setDiscount({})
       useUiStore.getState().addToast(t('fees.collected', { no: data.data.receipt_no }))
       qc.invalidateQueries({ queryKey: ['dues', student.id] })
     } catch { /* toast from the interceptor; validation keeps the selection */ } finally { setSaving(false) }
@@ -80,17 +86,22 @@ export default function FeeCollect() {
               <table className="w-full text-sm">
                 <thead><tr className="border-b text-content-muted">
                   <th className="w-10" /><th className="text-start py-2">{t('fees.category')}</th><th className="text-start">{term('batch')}</th>
-                  <th className="text-start">{t('fees.period')}</th><th className="text-end">{t('fees.amount')}</th></tr></thead>
+                  <th className="text-start">{t('fees.period')}</th><th className="text-end">{t('fees.amount')}</th>
+                  {canDiscount && <th className="text-end w-32">{t('fees.discount')}</th>}</tr></thead>
                 <tbody>
                   {lines.map(l => (
                     <tr key={l.key} className="border-b h-row">
                       <td><input type="checkbox" aria-label={`${l.category} ${l.period}`} checked={Boolean(picked[l.key])} onChange={e => setPicked(p => ({ ...p, [l.key]: e.target.checked }))} className="h-4 w-4 accent-[var(--color-primary)]" /></td>
                       <td><bdi>{l.category}</bdi></td><td><bdi>{dues.data.batches?.[l.batch_id] ?? ''}</bdi></td><td><Ltr>{l.period}</Ltr></td>
-                      <td className="text-end"><Ltr>{fmtMoney(l.amount, locale)}</Ltr></td>
+                      <td className="text-end"><Ltr>{fmtMoney(l.amount, locale)}</Ltr>
+                        {Number(l.discount) > 0 && <span className="block text-xs text-content-muted" data-testid="line-discount">{t('fees.gross')} <Ltr>{fmtMoney(l.gross, locale)}</Ltr> · {t('fees.discount')} <Ltr>{fmtMoney(l.discount, locale)}</Ltr></span>}</td>
+                      {canDiscount && <td className="text-end">{picked[l.key] && <input aria-label={`${t('fees.discount')} ${l.category} ${l.period}`} dir="ltr" inputMode="decimal" value={discount[l.key] ?? ''}
+                        onChange={e => setDiscount(d => ({ ...d, [l.key]: e.target.value }))} className="w-28 h-8 rounded-token bg-surface text-content px-2 text-end [border:1px_solid_var(--line)]" data-testid="discount-input" />}</td>}
                     </tr>
                   ))}
                 </tbody>
               </table>
+              {canDiscount && <p className="text-xs text-content-muted">{t('fees.discount_admin_hint')}</p>}
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <Select label={t('fees.method')} value={method} onChange={e => setMethod(e.target.value)} options={METHODS.map(m => ({ value: m, label: t(`fees.methods.${m}`) }))} className="w-48" />
                 <div className="flex items-center gap-3">

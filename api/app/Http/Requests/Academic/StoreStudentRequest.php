@@ -16,8 +16,9 @@ class StoreStudentRequest extends FormRequest
         $inst = Tenancy::current()->id;
         return [
             'name'           => 'required|string|max:100',
-            'student_id'     => ['nullable', 'string', 'max:20', Rule::unique('students', 'student_id')->where('institution_id', $inst)],
-            'guardian_phone' => ['required', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'name_alt'       => 'nullable|string|max:150',   // D214 MAD.3
+            'student_id'     => ['nullable', 'string', 'regex:/^[0-9]{10}$/', Rule::unique('students', 'student_id')],   // D160: 10 digits, unique in the whole system
+            'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],   // D274: optional, can be added later on the profile
             'guardian_email' => 'nullable|email|max:150',
             'father_name'    => 'nullable|string|max:100',
             'mother_name'    => 'nullable|string|max:100',
@@ -34,6 +35,14 @@ class StoreStudentRequest extends FormRequest
             'consent_data'   => 'sometimes|boolean',
             'consent_sms'    => 'sometimes|boolean',
             'consent_guardian_name' => 'nullable|string|max:100',
+            // D275 ADF.3: discounts given with the admission (admin only, StudentController::store)
+            'waivers'                   => 'nullable|array|max:10',
+            'waivers.*.fee_category_id' => ['required', 'integer', 'distinct', Rule::exists('fee_categories', 'id')->where('institution_id', $inst)],
+            'waivers.*.basis'           => 'required|in:amount,percent',
+            'waivers.*.value'           => 'required|decimal:0,2|min:0.01|max:999999',
+            'waivers.*.period'          => ['nullable', 'string', 'regex:/^(once|\d{4}|\d{4}-(0[1-9]|1[0-2]))$/'],
+            'waivers.*.validity'        => 'nullable|in:year,until,always',
+            'waivers.*.valid_until'     => 'nullable|date_format:Y-m-d',
         ];
     }
 }

@@ -4,6 +4,111 @@ This is the resumable work log for any agent. Keep the current snapshot concise 
 
 ## Current Handoff
 
+- Last checked: 2026-10-28 after D182 plan alignment verification.
+- Repository: `E:\Projects\School Management`; branch `claude/r216-omr-d127`, HEAD `5a83ec5` (D182 owner decision), 7 commits ahead of `origin/claude/r216-omr-d127`, 0 behind at last fetch.
+- Runtime remains R3. D182 is in the local locked registry and authorizes only QBO.1/D179 after QBS.1, QBO.2/D180 after QBO.1, and QBO.3/D181 after QBO.1; it does not authorize an R2.1 runtime switch. D182 scope source, generator, mutation tests and generated plan artifacts are aligned locally. No task is checked off.
+- D179 local UI work now normalizes repeated selected-text font wrappers and makes MathLive re-fit from the current selected print size instead of a stale shrunken size. Focused preview/PDF/stimulus/rich-text tests: 28/28; theme lint 188/0; build passed with existing MathLive chunk warning. Full Vitest: 76 files, 288 passed / 5 failed (four vendor-manifest checks and one attendance PackContract loader timeout). `php artisan test --filter=QbAllQuestionsFilterTest` still fails before assertions: `edu` is denied access to `edu_saas_test`.
+- D182 planning checks: `py -3.14 infra/spec-verify/test_r21_plan.py` 24/24; `py -3.14 infra/spec-verify/gen_r21_plan.py . --check` fresh; `py -3.14 infra/guard/test_guard.py` 75/75. Full `verify.py . --deep` is blocked by schema translator failures (`qb_exam_batch_id` missing in FK definitions), incomplete migration/DATABASE inventory and three global-unique findings; `plan_check.py` also fails loading that schema. Exact output was observed 2026-10-28. These files/checks are outside the D182 QBO alignment; do not weaken checks or claim full acceptance.
+- Worktree remains dirty with owner D179 implementation edits, docs edits, D180/D181 draft/scripts, D182 draft, and a generated Python bytecode change. Preserve all. `git diff --check` passed. No changes were staged or committed after D182; no push was attempted. D155 blocks pushing until the entire worktree is clean and the stash/fetch/divergence/pre-push checks pass.
+
+## Next Safe Action
+
+1. D182 plan alignment is locally fresh, but its required deep gate failed; do not treat this planning checkpoint as accepted or start QBO.2/QBO.3. Keep QBO.1 `[ ]` until its focused API and full required gates pass.
+2. Resolve/obtain the authorized MySQL test database access and the unrelated schema/deep-verifier blockers without weakening checks; rerun the documented focused and full gates on the exact candidate tree.
+3. Preserve all owner dirty files, drafts, scripts, stashes and generated caches. Agents never run owner `approve-*.ps1` scripts.
+4. Push only on owner instruction and only after D155: clean status, stash review, `git fetch --prune`, verified only-ahead range, and `infra/guard/pre_push_guard.py`.
+5. Keep `E:\Projects\exam-management` read-only.
+
+## Event Log
+
+## 2026-12-02 (re-run) — owner's Windows full suite after enabling intl / sodium and pulling a65cd25
+
+`php vendor/bin/phpunit` on the PC (PHP 8.4.21 XAMPP, `C:\xampp\php\php.ini` now loads `intl` and `sodium`; DB `edu_saas_test`, user `edu`@`localhost`) -> Tests: 1309, Assertions: 50631, Failures: 1 (22:33).
+- Fixed by the PC setup: ReceiptHijriTest x2 and TenantExportTest x4.
+- Fixed by 22391e3: MistakesTest.
+- **Only remaining local failure:** QbPdfImportTest `test_qbank_rules_split_the_pages_into_questions_with_their_page` expected `বাংলাদেশের রাজধানী কোনটি?` and got `… কোনটি ?`. The PC's `pdftotext` adds a space before `?` after Bangla text, and the cloud's Poppler 24.02 does not. Code unchanged; owner choice recorded in docs/BLOCKED.md (2026-12-02, PDF import spacing).
+- Cloud at the same commit: `php artisan test` 1309 passed, exit 0.
+- Still not run on the PC: `verify.py . --deep`, `npx vitest run`, `npm run lint:theme`, `npm run build`.
+
+
+## 2026-12-02 (later) — owner's Windows run: results and local-vs-cloud differences
+
+Run by the owner on `E:\Projects\School Management` at 902d79e. App DB `edu_saas_my8` and test DB `edu_saas_test`, user `edu`@`localhost`. Its grants now include `ALL PRIVILEGES ON edu_saas_test.*`, so the old 1044 blocker is gone on the PC too.
+- `php vendor/bin/phpunit --filter QbAllQuestionsFilterTest` -> OK (2 tests, 36 assertions), 01:14
+- `php vendor/bin/phpunit --filter "test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key"` -> OK (2 tests, 15 assertions), 01:37
+- `php vendor/bin/phpunit` -> 1309 tests, 49982 assertions, **2 errors, 6 failures** (23:17). Causes:
+  - ReceiptHijriTest x2 `Class "IntlDateFormatter" not found` -> the PC's PHP lacks the **intl** extension (enable `extension=intl` in php.ini). Environment, not code.
+  - TenantExportTest x4 `Undefined constant SODIUM_CRYPTO_PWHASH_SALTBYTES` -> the PC's PHP lacks the **sodium** extension (enable `extension=sodium`). Environment, not code.
+  - MistakesTest x1 `this item has no price yet` -> **a real test bug** (clock-dependent price date, MST.1). Fixed in the next commit; reproduced and fixed in the cloud. The cloud full suite is 1309 passed at today's date.
+  - QbPdfImportTest x1 expected `কোনটি?`, got `কোনটি ?` -> the PDF text extractor (`pdftotext`) on Windows differs from the cloud's Poppler 24.02 and puts a space before `?` after Bangla text. Environment difference. Code not changed (that would alter product behaviour); revisit if PDF import on Windows servers matters.
+- Not run on the PC yet: `verify.py . --deep`, `npx vitest run`, `npm run lint:theme`, `npm run build`.
+- The earlier "hang" was not a hang: the first test run rebuilds the test DB and takes about 1-1.5 minutes on this PC, and the wrapper script printed nothing until a step ended.
+
+**Next safe action (PC):** enable `intl` and `sodium` in the PHP used by the CLI (`php --ini` shows which php.ini), pull, and re-run `php vendor/bin/phpunit`. Expected: only the QbPdfImportTest spacing difference remains, unless the PC's Poppler is updated.
+
+
+## 2026-12-02 — reproducible verification (cloud) of the P0 list; Windows run handed to the owner
+
+**Where it ran:** the cloud container, branch `claude/r216-omr-d127`. The owner's PC folder `E:\Projects\School Management` is not offered to cloud sessions (Remote Control lists only other folders of DESKTOP-NAHIN), so **no Windows command was run by the agent**. The owner has a script (`verify-windows.ps1`, given in chat; not committed) that runs every command below on the PC and writes `verify-windows.log` with the DB name / user / host (never the password) and the exit codes.
+
+**MySQL (cloud):** database `edu_saas_test` (api/phpunit.xml), user `root`@`localhost` (api/.env), MySQL running locally.
+- `php artisan test --filter='test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key'` -> exit 0, 2 passed (15 assertions)
+- `php artisan test --filter=QbAllQuestionsFilterTest` -> exit 0, 2 passed (36 assertions)
+- `php artisan test` -> exit 0, 1309 passed (latest full run, at ALM.2; code unchanged since except the frontend menu and e2e)
+- `python3 infra/spec-verify/verify.py . --deep` -> exit 0, ALL CHECKS PASSED (2 warnings)
+- `npx vitest run` -> exit 0, 506 passed; `npm run lint` -> 0; `npm run lint:theme` -> 295 files, 0 violations; `npm run build` -> ok
+
+**Playwright (R2.1.9 gate, cloud):** a disposable `e2e_db`, APP_ENV=testing, `php artisan e2e:reset` before each full run, `artisan serve` + `queue:work` + vite, Chromium from /opt/pw-browsers.
+- Named gates: qb-editor (QB.3, QB.12, QB.13), qb-omr (R2.1.6 OMR form), qb-structured (QB.4, QB.13) and math-pdf-entry -> 7 passed / 0 failed on a fresh DB.
+- Full suite on a fresh DB -> 62 passed / 20 failed. Causes found and fixed:
+  - duplicate admin menu keys -> 14 specs (68a8acf);
+  - the D237 quiz confirm step not clicked in e2e -> 1 (08dc849);
+  - the pre-D218 wallet text in the e2e -> 3 (79faf0f).
+  - Re-run of the failed specs: all pass except **one remaining: the parent's syllabus menu item -> API 403 by design (D224)** - owner choice written in docs/BLOCKED.md (2026-12-02).
+- Environment pitfalls, not app bugs: a >512 MB `storage/logs/laravel.log` makes the OTP helper read nothing; the e2e needs a freshly reset DB per full run; `/etc/hosts` needs the lvh.me hosts.
+
+**Resolved blockers:** docs/BLOCKED.md rows QBO.1 (2026-10-28) and QBF.1 (2026-10-28) are marked RESOLVED, with their acceptance lines and the cloud evidence above.
+
+**Remaining blockers:**
+- the parent syllabus 403 (owner choice a / b / c);
+- the PC's MySQL grant for the `api/.env` user on `edu_saas_test`, if the Windows run still shows SQLSTATE 1044 / 1045;
+- external items (Bangla QR, Nagad, bank / PSP, SMS gateway, VAT, disbursement formats) - unchanged, nothing assumed.
+
+**Ledger:** QBO.1, QBO.2, QBO.3, QBF.1, QBG.1, STIM.1, STIM.3 and R2.1.9 remain `[x]`. Nothing was re-marked: the new results agree with them. The single E2E failure is a newer D224 page, outside the R2.1.9 acceptance set of 74 specs.
+
+**Local vs cloud:** cloud green as above. Windows not run by the agent - the owner's `verify-windows.log` decides.
+
+**Next safe action:** the owner pastes `verify-windows.log` and chooses (a), (b) or (c) for the syllabus item. Then D244 (cpd) awaits the owner's approval.
+
+
+## 2026-11-21 — cloud session re-check of the "deep remediation" P0 list (all already resolved here)
+
+Checked on the cloud checkout of `claude/r216-omr-d127` at 3548449 (after ALM.2). Its MySQL test DB is `edu_saas_test` with root, as in phpunit.xml.
+- MySQL-backed tests: `php artisan test --filter='test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key'` -> 2 passed (15 assertions). `php artisan test --filter=QbAllQuestionsFilterTest` -> 2 passed (36 assertions). `php artisan test` -> 1309 passed.
+- Deep verifier: `python3 infra/spec-verify/verify.py . --deep` -> ALL CHECKS PASSED (2 warnings). SVR.1 has been accepted since 2026-11-08 under D188/D189 (docs/BLOCKED.md entry marked Resolved). The one new failure of 2026-11-22 was this file's absolute `/e:/...` links, fixed in 487e484.
+- Status in docs/PROGRESS.md: QBO.1, QBO.2, QBO.3, QBF.1, QBG.1, STIM.1, STIM.3 and R2.1.9 are `[x]`, each with its D-number. R2.1.9 runs inside runtime R3 with no release switch (D192). Nothing was re-marked.
+- Not re-run in this check: the R2.1.9 Playwright E2E gate (accepted earlier with every command green).
+- Remaining PC-only item: if the owner's Windows checkout still fails the MySQL tests, the local MySQL user in `api/.env` needs rights on `edu_saas_test` (`GRANT ALL PRIVILEGES ON edu_saas_test.* TO '<user>'@'localhost'`). This is a local machine setting, not a code change.
+- External items (Bangla QR, Nagad, bank / PSP, SMS gateway, VAT, bank disbursement formats) remain owner decisions. Nothing was assumed.
+- Next task: the remaining modules (cpd, attendance_devices, gps, multi_branch, online_quiz, analytics), each only after an owner D-decision.
+
+
+## 2026-10-28 — D182 QBO planning alignment (verification blocked)
+
+D182 owner commit `5a83ec5` is local. Updated only D182-scoped planning source/logic/tests and regenerated R2.1 plan artifacts to represent QBO.1/D179 after QBS.1, QBO.2/D180 after QBO.1 (one `qb_paper_revisions` table and the revision-list route), and QBO.3/D181 after QBO.1. Global runtime remains R3; `implementation_authorized` and `runtime_switch.authorized` remain false; the ten imported task order, gates and acceptance catalogue remain unchanged. No feature task was checked off and no application/schema/release-config change was made.
+
+Checks: `py -3.14 infra/spec-verify/test_r21_plan.py` 24/24; `py -3.14 infra/spec-verify/gen_r21_plan.py . --check` PASS; `py -3.14 infra/guard/test_guard.py` 75/75; `git diff --check` PASS. Full `uv run --offline --with PyYAML --no-project --python 3.14 infra/spec-verify/verify.py . --deep` failed in unchanged baseline areas: three schema translator failures referencing missing `qb_exam_batch_id`, CREATE TABLE completeness 213/218, migration/DATABASE inventory omissions, global unique findings, schema parity divergence, and tenant-export loader failure. `py -3.14 infra/spec-verify/plan_check.py .` also failed loading the schema with `unknown column qb_exam_batch_id in foreign key definition`. Do not repair or waive these outside-scope failures under D182 without a separate approved scope.
+
+The D179 implementation remains local/uncommitted; its focused frontend tests pass 28/28, full Vitest has 5 unrelated failures, and the focused PHP question filter is blocked before assertions by MySQL access denied for `edu_saas_test`. Worktree is intentionally dirty; no stage/commit/push performed. Next safe action: owner/team resolves the schema/export/full-suite gates and preserves/isolates all existing owner work, then rerun the exact required checks before accepting QBO.1 or attempting any D155-compliant push.
+
+## 2026-10-28 — QBF.1 D175 implementation checkpoint
+
+Owner approval is recorded in commits `9c58f10` and `5f80a2c`; local branch is two commits ahead of origin, no push requested. Implemented the institution question-list curriculum filter and aligned the shared writer/reviewer filter: only active versions mapped to the selected class identify language subjects; language-only hides chapter/topic; mixed subjects keep both; class/subject changes clear curriculum selections. The existing institution curriculum GET now returns active versions; the existing question GET validates `curriculum_node_ids[]` and includes linked descendant nodes. No route, table, column or package added. Tests cover both list UIs and API active-version/descendant behavior. Focused frontend tests 6/6; `npm run lint:theme` 186/0; `npm run build` succeeds with existing MathLive chunk warning; full Vitest 70 files / 274 passed / 5 unrelated failures. `php artisan test --filter=QbAllQuestionsFilterTest` is blocked before assertions by MySQL access denied for `edu_saas_test`; SQLite fallback cannot execute the project's MySQL FULLTEXT migration. QBF.1 remains `[ ]`; next action: restore authorized test DB access, run focused API and required full suites, then update the same task evidence. Do not push without the owner's explicit “পুশ করো”.
+
+## 2026-10-16 — superseded snapshot (moved here on 2026-10-28)
+
+Current Handoff as it stood:
+
 - Last checked: 2026-10-16
 - Repository: `E:\Projects\School Management`
 - Branch: `claude/elegant-cori-gw2mw5`
@@ -41,14 +146,13 @@ This is the resumable work log for any agent. Keep the current snapshot concise 
 
 - QB.14 raster-transform slice (2026-10-13): rotation and near-white transparency are baked into raster bytes before the existing private-media upload; saved rich text still contains only the question media ID, width, and alignment. Focused QbFormatting/i18n tests 11 passed; full Vitest 104 passed; PHP rich-text/paper tests 10 passed/70 assertions; lint exit 0 with existing warnings; theme lint 142/0; build succeeded with the existing MathLive chunk warning; diagnostics clean. Browser synthetic 2x1 PNG became 1x2 PNG with the near-white pixel transparent. No API request or question save was made. QB.14 remains `[ ]`; persisted E2E/preview/library/PDF round-trip still needs an isolated DB.
 
-## Next Safe Action
+Next Safe Action as it stood:
 
 1. Confirm this R3.1 implementation checkpoint is pushed and local/remote match before the next update.
 2. Next planned task is R3.2 (cashbook/day-end close); read its specs, dependency and Done When before editing. R3.2 and later tasks remain incomplete.
 3. Expenses backend is verified in the test DB only. The app/demo DB migration was not run; before applying it, follow the explicit migration approval rule in docs/ops/agent-guardrails.md section 6 and verify the local target. Expense UI belongs to R3.12, not this checkpoint.
 4. Preserve owner drafts, text.txt and existing caches; keep exam-management read-only. D78 wallet remains unapproved.
 
-## Event Log
 - 2026-10-14 — Owner selected the D6/D47 behavior for R3.0: release gate → explicit Super Admin override → institution type → opt-in; no plan gate. Drafted an owner-review locked-decision proposal. R3.0 remains `[ ]`; no protected acceptance text, generated plan, release config, or application code changed. Next: owner authors/commits the decision row, then the protected R3.0 acceptance contract can be updated under that Change-Request.
 - 2026-10-14 — R3.0 G12 triage checkpoint `92844db` pushed: found the protected Done When's plan gate / override denial conflicts with D47 and D6/current `ModuleGate`. Baseline `php artisan test --filter=ReleaseGateTest`: 4 passed/11 assertions. Temporary R3 config/test probe passed 5/17 but was fully reverted; current `config/release.php` remains R1 and R3.0 stays `[ ]`. Fresh `uv run --offline --with PyYAML --no-project --python 3.14 infra/spec-verify/verify.py . --deep`: ALL CHECKS PASSED (3 warnings). Recorded blocker in `docs/BLOCKED.md`; no protected file changed. Post-push local/remote both equal `92844db`. Next: owner resolves the R3.0 acceptance conflict, then recheck single-agent ownership/remote before continuing.
 - 2026-10-14 — Drafted the wallet-payment owner decision proposal from the owner's request: separate owner wallets, wallet-funded project payments, gateway top-up only for a shortfall, refunds to the source wallet, institution gateway collections credited to institution wallets, and reviewed 48-hour payout requests with saved secure destinations. Read-only evidence: SMS/institution QB share the SMS ledger; student QB/quiz orders use direct bKash; fees retain cash/payment-method collection; writer earnings use a separate ledger. No plan/spec/schema/application code changed; tests are not applicable to this proposal; `git diff --check` passed. `git ls-remote` failed with `Empty reply from server`; not committed or pushed. Next: owner authors the approved row in `docs/LOCKED-DECISIONS.md`, then confirm exclusivity and remote state before any protected plan update.
@@ -498,6 +602,7 @@ R3.6a/b remain incomplete. Next safe slice: same-tenant principal-managed instit
 Continues principal HTTP checkpoint 4bbd2df under D90, on the existing claude/elegant-cori-gw2mw5 branch. Added six planned identity routes: GET/POST admin/staff, PUT admin/staff/{id}, POST admin/staff/{id}/activation, POST auth/activate, PATCH staff/profile, through planned StaffAccountController/AccountActivationController, explicit FormRequests, safe resources and StaffAccountService. Principal authorization is refreshed from the active same-tenant stored User under the institution lock; impersonated actors are refused. Initial identities are inactive institution_staff with one normalized tenant-unique contact and an undisclosed random password hash. No HR profile/membership/duty/module/subscription or permission is created. Index lists only this tenant's new identity role; legacy teacher/accountant conversion remains R3.6b.
 PUT is_active=false revokes sessions and cancels pending invitations atomically. PUT is_active=true is explicit principal reauthorization: it starts a new invitation while the account remains inactive, never directly activates it. Mere resend or contact editing cannot revive a manually deactivated identity. Contact changes revoke sessions/cancel earlier challenges and require fresh purpose/contact-bound recipient verification; one contact remains on User, the request stores only HMAC. Reissue has request/contact rate limits and generic 202/no tracking response. Delivery receives replacement tracking context in memory after commit; default transport still fails closed. Staff activation is unauthenticated only on the correct active tenant host, checks current principal authorizer, purpose/latest public_id/generation/contact/token owner/expiry and locks before atomic consume; five wrong tries persist invalidation, no token is issued. Principal-registration requests cannot use this route.
 Own-profile edit is ONLY institution_staff per the approved route matrix, User.name/avatar only; contacts/status/roles/HR/payroll/grant fields and client paths are rejected. Supports validated POST multipart with PATCH override without forwarding _method to the service. Avatar raster is MIME validated (jpeg/png, 2 MB), decoded/re-encoded without original metadata/payload, stored under private institutions/{inst}/users/{uid}/avatar-{uuid}.jpg|png, and exposed only through a short-lived URL. Replacement cleanup is restricted to this exact user's server-owned avatar namespace. UserResource changes only institution_staff avatar serialization; legacy roles retain prior behavior. One Teacher and one StaffMember linked to the same User retain all persisted attributes, including HR name/photo/designation; no history or payee mapping is rewritten. HR ambiguity reconciliation remains R3.6b.
+
 D90 requires the newly usable identity to have no legacy business grants before R3.6b: StaffIdentityBoundary defaults authenticated tenant business routes to 403 for institution_staff, allowing only the exact existing own-session/notification endpoints and own profile. auth/me/logout retain their existing any-host ownership checks. Shared programs/batches are denied too; legacy roles, central/public/student/parent branches and all other policies remain unchanged. No capability registry, mapping, tenant switch or permission rollout was implemented ahead of R3.6b.
 Inventory additions only: five authenticated rows (new-role profile has no allowed LEGACY roles in the eight-role historical fixture; StaffAccountTest covers institution_staff separately), two new foreign-id fixture builders, and one exact unauthenticated tenant-bound auth/activate classifier requiring tenant+locale+activation limiter and excluding auth/optional/bypass. py -3.14 %TEMP%/school-d90-staff-inventory-proof.py PASS: all prior lines/entries/assertions in role-matrix.php, TenantIsolationTest and RouteMiddlewareContractTest remain unchanged; only insertions. No existing test assertion, migration, protected schema/plan/guard/CI or dependency was altered.
 Checks: StaffAccountTest first run exposed fixture timing/rate-limit windows and the framework fake-storage unsigned URL; fixed test clock and configured the real URL signer on the fake disk, preserving production limits/assertions. A later fixture baseline needed rehydration to include DB-default HR columns before full-row comparison. Standalone 11 staff tests/197 assertions passed. One large focused run overlapped another test process on edu_saas_test and was discarded. A subsequent serial run revealed the independent teardown root cause: DatabaseMigrations rollback narrowed the historical QB role enum while committed staff fixtures still existed; it then left partial test schema and caused cascading failures (6 failed/15 passed, not acceptance). Fixed only the NEW race-test harness: afterRefreshingDatabase registers disposal of its own committed staff-race tenant via the existing purge service before the standard rollback; DB name is asserted edu_saas_test and BOTH disks are faked, so no app/demo data or files are touched and no live role is coerced. Historical migrations and all assertions remain intact.
@@ -815,3 +920,168 @@ Evidence owner/d96-source-history-checkpoint.md. py -3.14 infra/spec-verify/test
 R1/R3 generation then --check and full --check fresh; export --check fresh151tenant/129exported/22excluded/0 unresolved, --roundtrip258rows/0problems; schema parity139copies/189definitions/0divergence; gen_invariants.py --check fresh/invariants unchanged. py -3.14 %TEMP%/school-D96-source-history-stage.py and preservation.py PASS18 original dirty prefixes and operational metadata unchanged; only7 own source/doc paths staged. py -3.14 %TEMP%/school-D96-source-history-index-snapshot.py PASS1298 files/blob identity, tested treea0e9027178ca39f8a805dc04624570ecb00ac2e3. With Git Bash PATH/UTF8/no-bytecode/unbuffered, uv run --offline --with PyYAML --no-project --python 3.14 <index-root>/infra/spec-verify/verify.py <index-root> --deep =>ALL CHECKS PASSED/3 existing warnings (%TEMP%/school-D96-source-history-deep.log), including11/11 unique proofs and77hot-query checks. Existing D94/D95 drafts/runtime and user files excluded; final logs/report evidence-only append must retain tested blobs. Initial staged guard --msg-file %TEMP%/school-D96-source-history-msg.txt PASS0/0; diff check clean. Next bounded work: read/picker/resource/department binding review and delivery primitive scope; full writer/classification, portable import, accepted dependencies and runtime checks remain gates.
 
 Final checkpoint gate: all tested schema/contract/test/generated blobs unchanged after evidence-only additions; py -3.14 infra/guard/agent_guard.py --staged --msg-file %TEMP%/school-D96-source-history-msg.txt PASS0 failures/0 warnings with D96/D99 trailers; git diff --cached --check PASS; precommit fetch/rev-list0/0. Exact11-path stage excludes previous D94/D95 work.
+
+
+## 2026-11-22 — Claude deep-remediation handoff
+
+Purpose: এই sectionটি Claude-এর জন্য সম্পূর্ণ repository remediation handoff। এটি chat থেকে লেখা নয়; `git status`, `docs/PROGRESS.md`, `docs/BLOCKED.md`, release plans এবং latest test evidence থেকে সংগ্রহ করা হয়েছে। Claude-এর solved work GitHub-এ push করলে এই agent branch থেকে pull করে শেষ অবস্থা যাচাই করবে।
+
+### 1. Repository state
+
+- Repository: `E:\Projects\School Management`
+- GitHub: `shafiunnahin1/SMS`
+- Branch: `claude/r216-omr-d127`
+- HEAD: `90b3d592 EVT.2: competition screens — events of the month, attendance, results by ID, points per class; awards for students and parents`
+- `git status --short --branch`: clean; no ahead/behind mismatch; origin equals HEAD.
+- Latest full evidence at 2026-11-22: Laravel `1308` passed, frontend Vitest `501` passed, theme lint `0`, build successful, deep verifier `ALL CHECKS PASSED`.
+- The legacy `E:\Projects\exam-management` repository is read-only evidence only; do not modify, stage, commit or push it.
+- Do not inspect or commit `.env`, credentials, OTP secrets, production keys or real gateway credentials.
+
+### 2. P0 — required before new feature acceptance
+
+#### P0-A. Authorized MySQL test database
+
+The test account `edu` cannot access `edu_saas_test`:
+
+`SQLSTATE[HY000] [1044] Access denied for user 'edu'@'localhost' to database 'edu_saas_test'`
+
+Fix only with an approved local/test environment. Required gates:
+
+1. `cd api && php artisan test --filter='test_the_print_accepts_qbo1_layout_settings|test_the_print_shows_the_set_code_columns_and_the_answer_key'`
+2. `cd api && php artisan test --filter=QbAllQuestionsFilterTest`
+3. Full `cd api && php artisan test`
+4. Full frontend suite, theme lint and build.
+
+Do not replace assertions or skip failures to obtain a green result.
+
+#### P0-B. SVR.1 verifier/schema baseline
+
+[PROGRESS.md](docs/PROGRESS.md) records `SVR.1` `[ ]`; its D188 implementation has 10 deep-verifier failures that require owner/approved scope resolution.
+
+Inspect [BLOCKED.md](docs/BLOCKED.md) under `2026-11-02 | SVR.1` before editing. Required work is narrow baseline repair only:
+
+- foreign-key/schema corrections already identified by D188;
+- migration/DATABASE inventory reconciliation;
+- R1 source-plan correction/regeneration;
+- D12 classification of the three named one-to-one FK UNIQUE constraints;
+- full deep-verifier green with no skipped or weakened check.
+
+Do not change R2.1 runtime or feature scope under SVR.1.
+
+#### P0-C. R2.1.9 acceptance/E2E
+
+R2.1.9 remains `[ ]`. Evidence: API `1163` passed and Vitest `310/310` passed in its checkpoint, but Playwright remains blocked by UI drift:
+
+- `math-pdf-entry`
+- QB.3 image-width control
+- QB.12 table preview
+- QB.OMR save form
+- QB.4/QB.13 passage sub-question fields
+
+Re-run against an approved disposable test DB. Keep stale selectors out of this fix unless UI drift is proven and the test contract is authoritative. Do not weaken assertions.
+
+### 3. P1 — incomplete Question Bank work
+
+#### P1-A. QBO.1/D179
+
+File [PROGRESS.md](docs/PROGRESS.md) has duplicate WIP and accepted lines. QBO.1 is also listed `[x]` together with QBO.2/D180 after D184, while the first WIP line remains `[ ]`. Do not mark or unmark from prose alone; reconcile acceptance only after all required backend and browser evidence is green.
+
+Check:
+
+- paper preview option columns and real page output;
+- print/PDF/JPG page parity;
+- formula fit and option wrapping;
+- selected-text sizing;
+- browser-only paper preferences;
+- D171 stimulus overrides.
+
+#### P1-B. SETC.1/D173
+
+SETC.1 remains `[ ]`. Current WIP may conflict with D173-era test expectations. Before continuing read [LOCKED-DECISIONS.md](docs/LOCKED-DECISIONS.md) D173 and the relevant entries in [BLOCKED.md](docs/BLOCKED.md). Run:
+
+- `cd api && php artisan test --filter='QbPaper|QbOmr|QbStimulus|ExamPaper'`
+- focused QbPaper/QbOmr frontend suites.
+
+#### P1-C. QBF.1/D175
+
+UI code and focused UI tests exist, but the API acceptance remains blocked by test DB access. Do not accept QBF.1 until curriculum filtering and descendant matching pass on MySQL.
+
+#### P1-D. STIM.1/D171 and STIM.3/D171
+
+- STIM.1 paper support is WIP and not accepted.
+- STIM.3 writer cards/list UI is incomplete.
+- Child serial/marks/key/OMR behavior must stay consistent with D171.
+- A child without marks must be rejected with `qb_group_marks_missing`.
+- Existing ordinary MCQ behavior must remain unchanged.
+
+#### P1-E. QBG.1/D178
+
+The implementation is accepted in later progress evidence. Preserve the D128 test's explicit `group_by_subject=false` expectation and do not silently alter it. Verify no later paper-builder path bypasses the D178 default.
+
+### 4. P1 — R2.1 and R1 gaps
+
+- R2.1.2 gap-fill authoring is in progress.
+- R2.1.2 AI prompt library is in progress.
+- R2.1.2 language/curriculum is scoped and not runtime-approved for broader execution.
+- R2.1.3 import moderation/TOON work remains blocked by release gates and the separate locked decision process.
+- R2.1.9 remains an acceptance task, not a runtime-switch approval.
+- Release 1 tasks `5.1` Signup/Onboarding and `5.2` Subscription/Billing remain `[ ]` in the R1 ledger. D47 prohibits plan-size/plan-limit implementation.
+- Milestone acceptance remains `[ ]`: M3.A, M5.A, M6.A, M7.A and M8.A.
+
+Do not activate R2.1 merely because code or routes are present. Follow D83: planning only until owner-approved executable scope and R3.A/prerequisite gates are satisfied.
+
+### 5. P2 — npm/dependency upgrade
+
+The frontend package upgrade is blocked by G7 in [AGENTS.md](AGENTS.md). Dependency changes are frozen outside scaffold tasks 0.1–0.3 and require an owner-authored Change-Request.
+
+Do not run package upgrades, lockfile updates or protected workflow changes until explicitly authorized. A read-only scan is the only completed step.
+
+### 6. P2 — Git/push safety and D155
+
+D155 is not an owner-approved implementation instruction; only a proposal exists in [BLOCKED.md](docs/BLOCKED.md). Do not edit protected `infra/**`, AGENTS or guardrails until a separate owner decision commit authorizes it.
+
+Before any push, still perform D155's current required checks:
+
+1. `git status --short --branch` must be clean.
+2. `git stash list` must be reviewed; never apply/delete an implementation stash.
+3. `git fetch --prune`.
+4. Verify local commits are represented in `origin/claude/r216-omr-d127`.
+5. Run `infra/guard/pre_push_guard.py` and `infra/guard/agent_guard.py --staged` before commit/push as applicable.
+
+Do not force-push, reset, rebase or push dirty/stashed work.
+
+### 7. P2 — external data and integrations
+
+No agent may invent the following live interfaces or credentials:
+
+- Bangla QR: bank/PSP, API, merchant format and callback fields are unresolved.
+- Nagad: real endpoint/credentials/format unresolved.
+- SMS gateway: provider, Unicode count/DLR behavior and sender ID details remain external.
+- Bank payroll disbursement format: unresolved `TODO(OD-bank-format)`.
+- VAT/subscription legal invoice format: unresolved by the owner/lawyer/accountant.
+- Platform and subscription merchant accounts: sandbox/public credentials unavailable.
+- CAPTCHA provider and public-website CAPTCHA fields: unresolved.
+- PF/tax/gratuity/legal rates: don't infer from code or implement without approved sources.
+- Real PDF/receipt/marksheet signatures or account formats: require owner samples/approval.
+
+Adapters/placeholders may remain only if they do not claim live integration.
+
+### 8. P3 — documentation drift
+
+Review without silently editing protected specs:
+
+- [README.md](README.md), [PRODUCT.md](PRODUCT.md), [AGENTS.md](AGENTS.md) still contain historical claims that no code existed.
+- [BLOCKED.md](docs/BLOCKED.md) retains old resolved QB.11 and older baseline entries; resolved/rejected evidence must not be rewritten by an agent.
+- Generated plan and progress ordering has discrepancies in older QB.13/QB.14 handoff evidence. Do not reorder history or tasks; owner approval is required for protected plan changes.
+- R1, R3 and R2.1 planning artifacts must remain independently consistent with `docs/release/*.json`, `docs/database/schema.sql`, route catalogs and release config.
+
+### 9. Claude's required execution order
+
+1. Read [AGENTS.md](AGENTS.md), [LOCKED-DECISIONS.md](docs/LOCKED-DECISIONS.md), [BUILD-SEQUENCE.md](docs/BUILD-SEQUENCE.md), [PROGRESS.md](docs/PROGRESS.md), [BLOCKED.md](docs/BLOCKED.md) and this section.
+2. Inspect only the highest-priority P0 blocker and make no unrelated changes.
+3. Use a task/Change-Request where the repository requires one; otherwise stop and write one new precise `docs/BLOCKED.md` entry instead of guessing.
+4. Run focused tests first, then the smallest required full suite, theme lint/build/deep verifier and staged guard.
+5. Update only [PROGRESS.md](docs/PROGRESS.md), [DECISIONS.md](docs/DECISIONS.md), [IDEAS.md](docs/IDEAS.md), [BLOCKED.md](docs/BLOCKED.md), [AGENT-HANDOFF.md](AGENT-HANDOFF.md) or code allowed for the active task.
+6. Never mark `[x]` unless every Done-When command actually passes in the exact candidate tree.
+7. Commit one task per commit with `Task: <id>` and required `Change-Request: D<n>` trailers plus the repository Co-authored-by trailer.
+8. Push only on explicit owner instruction and only after fetch, clean worktree, stash review and pre-push guard pass.

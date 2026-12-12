@@ -134,3 +134,54 @@ class BusinessException extends \Exception {
 throw new BusinessException('বইটি বর্তমানে পাওয়া যাচ্ছে না', 'book_unavailable');
 throw new BusinessException('ছাত্রের সংখ্যা সীমা পৌঁছে গেছে', 'student_limit_reached', 403);
 ```
+
+## Admission fee and discounts (D275)
+একই error-আকার; `message` অনুরোধের ভাষায় (`errors.{code}`)। বিস্তারিত: `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | ভর্তি অসম্পূর্ণ ছাত্র বা তার অভিভাবকের login / portal-এর অনুরোধ (ভর্তি ফি পরিশোধ বা মওকুফ হয়নি) | `admission_incomplete` |
+| 403 | admin ছাড়া কেউ `POST /fees/collect`-এ লাইনে `discount` পাঠাল (অনুরোধ করতে হবে) | `discount_needs_approval` |
+| 422 | `monthly` category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন | `completes_admission_frequency` |
+| 422 | `once`/`yearly` category-তে `period` ছাড়া ছাড় | `waiver_period_required` |
+| 422 | `pending` নয় এমন ছাড়ের অনুমোদন বা প্রত্যাখ্যান | `waiver_not_pending` |
+| 422 | অনুমোদনের অঙ্ক অনুরোধের চেয়ে বেশি | `waiver_exceeds_request` |
+| 422 | চালু নয় (অনুমোদিত নয় বা আগেই শেষ) এমন ছাড় শেষ করা (`PATCH /fees/waivers/{id}/end`) | `waiver_not_active` |
+
+## RM mobile (`/api/mobile/v1`; D268, D269 — spec only)
+একই error-আকার (`success`, `error`, `message`, `errors`, `meta`); `message` অনুরোধের ভাষায় (`errors.{code}`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | বাতিল-করা ফোনের token (`mobile_devices.revoked_at`); অ্যাপ স্থানীয় ডেটা মোছে | `device_revoked` |
+| 403 | শুধু-ওয়েব ভূমিকা অ্যাপে লগইন (Super Admin, `content_writer`, `content_moderator`) | `role_not_available_on_mobile` |
+| 403 | শুধু-অ্যাপ ভূমিকা (`driver`) ওয়েবে লগইন | `role_not_available_on_web` |
+| 409 | একই `client_uuid`, ভিন্ন payload | `client_uuid_reused` |
+| 409 | আগেই নিষ্পত্তি হওয়া দ্বন্দ্বে আবার সিদ্ধান্ত | `conflict_already_resolved` |
+| 410 | `sync/changes`-এর cursor খুব পুরনো; আবার snapshot | `cursor_expired` |
+| 426 | অ্যাপ ন্যূনতম সংস্করণের নিচে, বা `payload_version` গ্রহণ-সময়সীমার বাইরে | `app_update_required` |
+
+`POST /sync/operations` নিজে সফল হলে (`200`) প্রতিটি অপারেশনের আলাদা ফল আসে (`accepted` / `duplicate` / `rejected` / `needs_review`) আর `result_code`; তালিকা `docs/API.md` "RM mobile API"। এগুলো HTTP error নয় — একটি খারাপ অপারেশন বাকিগুলোকে আটকায় না।
+
+## Custom domain (`/admin/domains`; D270, CDM.1)
+`message` অনুরোধের ভাষায় (`errors.{code}`)। ফিল্ড-ভুল (`domain`) সাধারণ `422` validation আকারে আসে (`errors.domain`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | প্রতিষ্ঠানে `custom_domain` মডিউল চালু নেই | `feature_not_available` |
+| 422 | ঠিকানা ডোমেইন নয় / প্ল্যাটফর্মের নিজের বা সংরক্ষিত নাম / অন্য কোথাও আছে / সীমা পূর্ণ (`errors.domain`) | `domain_invalid` · `domain_platform` · `domain_taken` · `domain_limit` (বার্তা) |
+| 422 | Super Admin অনুমোদন: ডোমেইন এখনো `dns_verified` নয় | `domain_not_verified` |
+| 422 | Primary করা: ডোমেইন `active` নয় | `domain_not_active` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; কিছুই সংরক্ষিত/মোছা হয়নি, পরে আবার চেষ্টা | `domain_provider_unavailable` |
+
+**ডোমেইন কেনা (`/admin/domain-purchases`; D281, CDM.3):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | কেনা বন্ধ, বা ডলারের রেট বসানো নেই | `domain_purchase_off` |
+| 422 | ডোমেইন কেনা যায় না (`.bd`, API-তে নেই, premium, অন্যের) — `reason` সহ | `domain_not_available` |
+| 422 | ওয়ালেটে যথেষ্ট টাকা নেই; কিছু কাটা হয়নি | `wallet_balance_too_low` |
+| 409 | দেখানো দাম আর এখনকার দাম আলাদা; কিছু কাটা হয়নি | `domain_price_changed` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; টাকা কাটা হলে পুরোটা ফেরত | `domain_provider_unavailable` |
+
+`failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।

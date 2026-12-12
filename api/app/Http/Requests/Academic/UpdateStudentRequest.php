@@ -17,8 +17,9 @@ class UpdateStudentRequest extends FormRequest
         $inst = Tenancy::current()->id;
         return [
             'name'           => 'sometimes|string|max:100',
-            'student_id'     => ['sometimes', 'string', 'max:20', Rule::unique('students', 'student_id')->where('institution_id', $inst)->ignore($this->route('id'))],
-            'guardian_phone' => ['sometimes', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
+            'name_alt'       => 'nullable|string|max:150',   // D214 MAD.3
+            'student_id'     => ['prohibited'],   // D160: an ID never changes after it is given
+            'guardian_phone' => ['sometimes', 'nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'father_name'    => 'nullable|string|max:100',
             'mother_name'    => 'nullable|string|max:100',
             'gender'         => 'nullable|in:male,female,other',
@@ -30,6 +31,6 @@ class UpdateStudentRequest extends FormRequest
             'admission_date' => 'nullable|date',
             'status'         => 'sometimes|in:active,inactive',
             'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
-        ];
+        ] + \App\Support\StudentAdmissionForm::rules();   // D294 SAF.1
     }
 }

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 import { useTerms } from '../../hooks/useTerms'
+import { useTeacherFeatures } from '../../hooks/useTeacherFeatures'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate, fmtMoney, fmtNumber } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
@@ -16,6 +17,7 @@ import StatusBadge from '../../components/StatusBadge'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import Ltr from '../../components/bidi/Ltr'
 import StatCard from '../../ui/variants/StatCard'
+import HijriToday from '../../features/hijri/HijriToday'   // D214 MAD.2
 
 // Step 4.7: one dashboard per role (docs/modules/panels-and-features.md "6 Panels"), fed by GET /{role}/dashboard
 // (Super Admin: GET /super/dashboard on the central host). Numbers only come from the server.
@@ -31,11 +33,14 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4" data-testid="dashboard">
       <PageHeader title={t('dashboard.title')} />
+      <HijriToday />
       <p className="text-sm text-content-muted" dir="auto">{t('dashboard.hello', { name: user?.name })}</p>
       {!View ? null : data.isPending ? <Loader type="cards" count={4} /> : data.isError ? <ErrorState onRetry={data.refetch} /> : <View d={data.data} />}
     </div>
   )
 }
+
+const GROUPS = ['science', 'humanities', 'business']   // D253: programs.group_name
 
 const Grid = ({ children }) => <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">{children}</div>
 
@@ -50,7 +55,10 @@ function AdminView({ d }) {
       <Grid>
         <StatCard label={t('dashboard.students')} value={n(d.students)} />
         <StatCard label={t('dashboard.teachers')} value={n(d.teachers)} />
-        <StatCard label={term('batches')} value={n(d.batches)} />
+        <StatCard label={term('programs')} value={n(d.programs)} />
+        <StatCard label={term('batches')} value={n(d.batches)} hint={t('dashboard.sections_hint', { program: term('program') })} />
+        {d.groups && GROUPS.map(g => <StatCard key={g} label={t('dashboard.group', { name: t(`dashboard.groups.${g}`) })} value={n(d.groups[g])} hint={t('dashboard.group_hint')} />)}
+        {d.branches !== null && d.branches !== undefined && <StatCard label={t('dashboard.branches')} value={n(d.branches)} hint={t('dashboard.branches_hint')} />}
         <StatCard label={t('dashboard.sms_balance')} value={fmtMoney(d.sms_balance, locale)} />
       </Grid>
       <div className="grid gap-4 md:grid-cols-2">
@@ -66,6 +74,13 @@ function AdminView({ d }) {
         <span>{t('dashboard.exams_open')}: <Ltr>{n(d.exams_open)}</Ltr></span>
         <Link to="/admin/exams" className="text-sm text-primary-fg underline">{t('exams.title')}</Link>
       </Card>
+      {d.leads && (   /* D204 GAP.2: the admission card - counts only */
+        <Card className="flex flex-col gap-2" data-testid="dashboard-leads">
+          <h2 className="font-semibold">{t('dashboard.leads_title')}</h2>
+          <Link to={`/admin/leads?follow_up_date=${d.leads.today ?? ''}`} className="flex justify-between gap-2 text-sm underline"><span>{t('dashboard.leads_follow_up')}</span><Ltr>{n(d.leads.follow_up_today)}</Ltr></Link>
+          <Link to={`/admin/leads?source=website&created_from=${d.leads.since}`} className="flex justify-between gap-2 text-sm underline"><span>{t('dashboard.leads_website')}</span><Ltr>{n(d.leads.website_7_days)}</Ltr></Link>
+        </Card>
+      )}
     </>
   )
 }
@@ -111,6 +126,7 @@ function AccountantView({ d }) {
 function TeacherView({ d }) {
   const { t } = useTranslation()
   const term = useTerms()
+  const { on } = useTeacherFeatures()   // D205 PERM.2: no link into a switched-off feature
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Card>
@@ -120,7 +136,7 @@ function TeacherView({ d }) {
             {d.batches.map(b => (
               <li key={b.id} className="flex items-center justify-between h-row gap-2 text-sm">
                 <span dir="auto">{b.program ? `${b.program} — ` : ''}{b.name}</span>
-                {b.attendance_taken ? <StatusBadge status="completed" /> : <Link to="/teacher/attendance" className="text-primary-fg underline">{t('attendance.take')}</Link>}
+                {b.attendance_taken ? <StatusBadge status="completed" /> : !on('attendance') ? null : <Link to="/teacher/attendance" className="text-primary-fg underline">{t('attendance.take')}</Link>}
               </li>
             ))}
           </ul>
@@ -132,7 +148,7 @@ function TeacherView({ d }) {
           <ul className="flex flex-col divide-y divide-line">
             {d.marks_pending.map(p => (
               <li key={`${p.exam_id}-${p.subject_id}`} className="h-row flex items-center text-sm">
-                <Link to={`/teacher/marks/${p.exam_id}/${p.subject_id}`} className="text-primary-fg underline" dir="auto">{p.exam} — {p.subject}</Link>
+                {on('marks') ? <Link to={`/teacher/marks/${p.exam_id}/${p.subject_id}`} className="text-primary-fg underline" dir="auto">{p.exam} — {p.subject}</Link> : <span dir="auto">{p.exam} — {p.subject}</span>}
               </li>
             ))}
           </ul>

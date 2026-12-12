@@ -16,8 +16,21 @@ return [
     'password_reset'     => 'Password changed. Please log in again.',
     'password_changed'   => 'Password changed.',
     'admitted'           => 'Admission done.',
+    'public_admission_thanks' => 'Thank you! We have your application and will contact you soon.',
+    'public_admission_again' => 'Applied again',
+    'public_admission_title' => 'New admission application',
+    'public_admission_body' => ':name applied for admission on the website.',
+    'public_admission_sms' => 'New admission application: :name, :phone',
+    'hero_uploaded' => 'Image uploaded.',
     'fee_collected'      => 'Payment collected.',
     'locale_saved'       => 'Language saved.',
     'deleted'            => 'Deleted.',
     'activation_resent' => 'If the request is eligible, a new verification message will be sent.',
+    'institution_activated_directly' => 'The institution and its first admin are active. Pass on the temporary password safely now; it will not be shown again.',   // D170
+    'contact_otp' => 'Code to confirm your new phone / email: :code (:minutes minutes). Do not share it.',   // D292 PRF.1
+    'contact_otp_subject' => 'Code to confirm your new email',
+    'contact_changed_notice' => 'The :what of your account was changed. If this was not you, tell the institution admin.',
+    'contact_changed_subject' => 'Your account details changed',
+    'contact_phone' => 'phone number',
+    'contact_email' => 'email',
 ];

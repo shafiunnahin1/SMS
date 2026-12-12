@@ -39,7 +39,8 @@ class RoutesSkeletonTest extends TestCase
         $api = array_filter(Route::getRoutes()->getRoutes(), fn ($r) => str_starts_with($r->uri(), 'api/'));
         $this->assertNotEmpty($api);
         foreach ($api as $r) {
-            $this->assertStringStartsWith('api/v1/', $r->uri());
+            // versioned: the web API under api/v1, the mobile app's API under api/mobile/v1 (D269, mobile-app.md section 16)
+            $this->assertMatchesRegularExpression('#^api/(mobile/)?v1/#', $r->uri());
             $this->assertIsString($r->getAction('uses'), "{$r->uri()} uses a closure: route:cache would fail");
         }
         $names = array_filter(array_map(fn ($r) => $r->getName(), $api));

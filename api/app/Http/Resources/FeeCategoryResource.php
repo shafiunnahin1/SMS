@@ -11,6 +11,7 @@ class FeeCategoryResource extends JsonResource
         return [
             'id' => $this->id, 'name' => $this->name, 'amount' => $this->amount, 'frequency' => $this->frequency,
             'applicable_to' => $this->applicable_to ?? 'all',
+            'completes_admission' => (bool) $this->completes_admission,   // D275
             'in_use' => (bool) ($this->payments_exists ?? false),
         ];
     }

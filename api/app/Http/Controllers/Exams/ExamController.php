@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Exams;
 
+use App\Services\Exams\ExamPaperService;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Exams\{ExamRequest, ExamSubjectsRequest};
 use App\Http\Resources\ExamResource;
@@ -51,12 +52,17 @@ class ExamController extends Controller
 
     public function publish(int $id)
     {
-        return (new ExamResource($this->load($this->exams->publish(Exam::findOrFail($id)))))->additional(['success' => true, 'message' => __('messages.saved')]);
+        $exam = Exam::findOrFail($id);
+        $unsubmitted = app(\App\Services\Exams\MarkSubmissionService::class)->unsubmitted($exam);   // D162 (4): a warning, never a block
+        return (new ExamResource($this->load($this->exams->publish($exam))))->additional(['success' => true, 'message' => __('messages.saved'), 'unsubmitted' => $unsubmitted]);
     }
 
     public function subjects(int $id)
     {
-        return response()->json(['success' => true, 'data' => $this->exams->subjectsOf(Exam::findOrFail($id))->map(fn ($es) => $this->subjectRow($es))]);
+        $exam = Exam::findOrFail($id);
+        $links = app(ExamPaperService::class)->linksOf($exam);
+        $flow = app(\App\Services\Exams\MarkSubmissionService::class);
+        return response()->json(['success' => true, 'data' => $this->exams->subjectsOf($exam)->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es)])]);
     }
 
     public function updateSubjects(int $id)
@@ -64,6 +70,50 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
         $rows = $this->exams->updateSubjects($exam, app(ExamSubjectsRequest::class)->validated()['subjects']);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $rows->map(fn ($es) => $this->subjectRow($es))]);
+    }
+
+    /** D158 (3): link a final question paper to one exam subject (its mark parts follow the paper) */
+    public function linkPaper(Request $request, int $id, int $subjectId, ExamPaperService $papers)
+    {
+        $exam = Exam::findOrFail($id);                                           // another institution's exam is 404 before any validation
+        $data = $request->validate(['qb_paper_id' => 'required|integer', 'qb_subject_id' => 'nullable|integer']);   // D159 (1): one block of a multi-subject paper
+        $papers->link($exam, $subjectId, (int) $data['qb_paper_id'], isset($data['qb_subject_id']) ? (int) $data['qb_subject_id'] : null, $request->user());
+        return $this->subjects($id);
+    }
+
+    /** ?link_id= removes that one link (D159 (2): a subject may have several); without it every link of the subject */
+    public function unlinkPaper(Request $request, int $id, int $subjectId, ExamPaperService $papers)
+    {
+        $exam = Exam::findOrFail($id);
+        $linkId = $request->validate(['link_id' => 'nullable|integer'])['link_id'] ?? null;
+        $papers->unlink($exam, $subjectId, $linkId ? (int) $linkId : null);
+        return $this->subjects($id);
+    }
+
+    /** GET /exams/{id}/merit-list?batch_id=&format=pdf - rank, student, total, percentage; a tie shares the rank; D161 (1): as a PDF */
+    public function meritList(Request $request, int $id, \App\Services\PdfService $pdf)
+    {
+        $exam = Exam::with('program:id,name')->findOrFail($id);
+        $f = $request->validate(['batch_id' => 'nullable|integer', 'format' => 'nullable|in:json,pdf']);
+        $batchId = isset($f['batch_id']) ? (int) $f['batch_id'] : null;
+        $merit = $this->exams->meritList($exam, $batchId);
+        if (($f['format'] ?? null) !== 'pdf') return response()->json(['success' => true, 'data' => $merit]);
+        $batchName = $batchId ? \App\Models\Batch::whereKey($batchId)->value('name') : $exam->batch?->name;
+        return response($pdf->render('pdf.merit-list', ['exam' => $exam, 'merit' => $merit, 'batchName' => $batchName]), 200, [
+            'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="merit-list-' . $exam->id . '.pdf"',
+        ]);
+    }
+
+    /** D161 (2): the admin's "Send SMS" after publishing - queues once, then sends every pending / failed message; answers the report */
+    public function sendResultSms(Request $request, int $id, \App\Services\Exams\ResultSmsService $sms)
+    {
+        return response()->json(['success' => true, 'data' => $sms->run(Exam::findOrFail($id), $request->user())]);
+    }
+
+    /** D161 (2): sent / total with pending, failed and skipped, for results and corrections */
+    public function resultSmsReport(int $id, \App\Services\Exams\ResultSmsService $sms)
+    {
+        return response()->json(['success' => true, 'data' => $sms->report(Exam::findOrFail($id))]);
     }
 
     private function load(Exam $exam): Exam
@@ -76,6 +126,7 @@ class ExamController extends Controller
         return ['subject_id' => $es->subject_id, 'name' => $es->subject?->name, 'is_optional' => (bool) $es->subject?->is_optional,
             'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks, 'components' => $es->components,
             'exam_date' => $es->exam_date?->toDateString(), 'start_time' => $es->start_time ? substr($es->start_time, 0, 5) : null,
-            'end_time' => $es->end_time ? substr($es->end_time, 0, 5) : null, 'room' => $es->room, 'sort_order' => $es->sort_order];
+            'end_time' => $es->end_time ? substr($es->end_time, 0, 5) : null, 'room' => $es->room, 'sort_order' => $es->sort_order,
+            'entry_deadline' => $es->entry_deadline?->format('Y-m-d H:i')];   // D197 AAD.6
     }
 }

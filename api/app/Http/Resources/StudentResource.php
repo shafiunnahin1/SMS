@@ -14,6 +14,7 @@ class StudentResource extends JsonResource
             'id'             => $this->id,
             'student_id'     => $this->student_id,
             'name'           => $this->user?->name,
+            'name_alt'       => $this->user?->name_alt,   // D214 MAD.3
             'guardian_phone' => $this->guardian_phone,
             'father_name'    => $this->father_name,
             'mother_name'    => $this->mother_name,
@@ -26,14 +27,21 @@ class StudentResource extends JsonResource
             'admission_date' => $this->admission_date?->toDateString(),
             'photo_url'      => \App\Support\StudentFiles::photoUrl($this->resource),   // 10-minute signed link, never a public url
             'status'         => $this->status,
+            // D294 SAF.1: the admission form (income too: shown to whoever may see this profile)
+            ...collect(\App\Support\StudentAdmissionForm::columns())->mapWithKeys(fn ($c) => [$c => $this->resource->{$c}])->all(),
+            // D275 ADF.2: false while the admission waits for its fee (index preloads the two flags; elsewhere one query)
+            'admission_complete' => isset($this->admission_pending)
+                ? !($this->admission_pending && !$this->admission_active)
+                : !app(\App\Services\Admission\AdmissionCompletionService::class)->incomplete($this->resource),
             'anonymized_at'  => $this->anonymized_at?->toIso8601String(),      // Step 8.1: personal data removed (D27)
             'roll_no'        => $this->roll_no,
             'program'        => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),
-            'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name] : null),
+            'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name]
+                + ($this->batch->relationLoaded('academicYear') ? ['academic_year' => $this->batch->academicYear?->name] : []) : null),   // D287 TSA.1: the year beside the class in lists
             'enrollments'    => $this->whenLoaded('activeEnrollments', fn () => $this->activeEnrollments->map(fn ($e) => [
                 'id' => $e->id, 'batch' => ['id' => $e->batch_id, 'name' => $e->batch?->name], 'program' => ['id' => $e->program_id, 'name' => $e->program?->name],
-                'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary, 'fee_override' => $e->fee_override,
-            ])),
+                'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary,
+            ] + ($request->user()?->role === 'institution_staff' ? [] : ['fee_override' => $e->fee_override]))),   // D169 (3): never to staff
         ];
     }
 }

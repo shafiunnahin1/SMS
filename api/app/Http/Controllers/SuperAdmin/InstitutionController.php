@@ -38,14 +38,24 @@ class InstitutionController extends Controller
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()]]);
     }
 
-    /** D90: approved review, pending recipient verification/password setup. */
+    /** D170 (2): the institution and its first admin are active at once; the one-time temporary password is in THIS response only */
     public function store(StoreInstitutionRequest $request, \App\Services\Auth\PrincipalProvisioningService $provisioning)
     {
         $in = $request->validated();
         $state = $provisioning->provision(collect($in)->except('admin')->all(), $in['admin'], $request->user());
         $i = Institution::findOrFail($state['institution_id']);
-        return response()->json(['success' => true, 'data' => $this->detail($i) + [
-            'activation' => new \App\Http\Resources\PrincipalActivationResource($state)], 'message' => __('messages.saved')], 201);
+        return response()->json(['success' => true, 'data' => $this->detail($i) + ['credentials' => ['temporary_password' => $state['temporary_password'], 'must_change_password' => true]],
+            'message' => __('messages.saved')], 201)->header('Cache-Control', 'no-store');
+    }
+
+    /** D170 (3) POST /super/institutions/{id}/direct-activation: an eligible existing pending first admin, once; the password shows once */
+    public function activateDirectly(Request $request, int $id, \App\Services\Auth\PrincipalProvisioningService $provisioning)
+    {
+        $state = $provisioning->activateExisting($id, $request->user());
+        $i = Institution::findOrFail($id);
+        app(ThemeService::class)->flush($i);
+        return response()->json(['success' => true, 'data' => $this->detail($i) + ['credentials' => ['temporary_password' => $state['temporary_password'], 'must_change_password' => true]],
+            'message' => __('messages.institution_activated_directly')])->header('Cache-Control', 'no-store');
     }
 
     /** GET /super/institutions/{id} */
@@ -105,12 +115,16 @@ class InstitutionController extends Controller
     {
         $overrides = $i->enabled_modules ?? [];
         $typeModules = config("institution_types.{$i->institution_type}.modules", []);
-        return Tenancy::as($i, fn () => $this->row($i) + [
+        $direct = app(\App\Services\Auth\PrincipalProvisioningService::class)->directActivation($i->id);   // D170 (3): offered only when eligible
+        $review = app(\App\Services\Auth\PrincipalProvisioningService::class)->registrationReview($i->id);   // D266 follow-up: a public signup waits here
+        return Tenancy::as($i, fn () => $this->row($i) + ['direct_activation' => $direct, 'registration' => $review] + [
             'phone' => $i->phone, 'email' => $i->email, 'address' => $i->address,
             'students' => Student::where('status', 'active')->count(), 'teachers' => Teacher::count(),
             'admins' => User::where('institution_id', $i->id)->where('role', 'admin')->orderBy('id')->get(['id', 'name', 'phone', 'email', 'last_login_at'])
                 ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'phone' => $u->phone, 'email' => $u->email, 'last_login_at' => $u->last_login_at?->toIso8601String()]),
-            'modules' => collect(config('release.modules'))->map(fn ($m) => ['key' => $m, 'in_type' => in_array($m, $typeModules, true),
+            // D285 (6): the page shows the billed split - student_reg / staff_reg in place of the students / enrollments route keys
+            'modules' => collect(\App\Services\ModuleGate::billable(config('release.modules')))->map(fn ($m) => ['key' => $m,
+                'in_type' => in_array($m, \App\Services\ModuleGate::billable($typeModules), true),
                 'override' => array_key_exists($m, $overrides) ? (bool) $overrides[$m] : null, 'enabled' => $this->gate->allows($i, $m)])->values(),
             'sms' => ['balance' => $i->sms_balance, 'universal_enabled' => (bool) $i->sms_universal_enabled, 'own_enabled' => (bool) $i->sms_own_enabled,
                 'transactions' => SmsCreditTransaction::orderByDesc('id')->limit(20)->get()->map(fn ($t) => ['id' => $t->id, 'type' => $t->type, 'amount' => $t->amount,

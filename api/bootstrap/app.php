@@ -18,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
         api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        // D202 PUB.4: the SEO shell, robots.txt and sitemap.xml - outside the web group (no session, no cookie)
+        then: fn () => \Illuminate\Support\Facades\Route::group([], base_path('routes/public.php')),
     )
     ->withMiddleware(function (Middleware $middleware) {
         // D51: requests from our own SPA (same host) get a session + CSRF check (Sanctum stateful); SessionBearer then uses the
@@ -45,6 +47,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role'           => RoleMiddleware::class,
             'subscription'   => SubscriptionCheck::class,
             'academic_year'  => AcademicYearMiddleware::class,
+            'mobile.device'  => \App\Http\Middleware\CurrentMobileDevice::class,   // D273 RM.1: the phone behind a mobile token
+            'mobile.version' => \App\Http\Middleware\MobileAppVersion::class,      // D273 RM.2: an app below config('mobile.min_app_version') gets 426
+            'device.auth'    => \App\Http\Middleware\DeviceAuth::class,      // D249 ADV.1: signed device punches, no login
             'locale'         => \App\Http\Middleware\SetLocale::class,     // right after `tenant` (docs/I18N.md section 6, D53)
         ]);
     })
@@ -60,8 +65,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Standard error envelope for the API (docs/API-ERRORS.md)
         $api = fn (Request $request) => $request->is('api/*');
-        $exceptions->render(fn (AuthenticationException $e, Request $request) => $api($request)
-            ? response()->json(['success' => false, 'error' => 'unauthenticated', 'message' => __('errors.unauthenticated')], 401) : null);
+        $exceptions->render(function (AuthenticationException $e, Request $request) use ($api) {
+            if (!$api($request)) return null;
+            // D273 RM.1: the phone was revoked - the app wipes its local data (mobile-app.md section 16)
+            $error = app()->bound(\App\Services\Mobile\MobileTokenService::REVOKED_FLAG) ? 'device_revoked' : 'unauthenticated';
+            app()->forgetInstance(\App\Services\Mobile\MobileTokenService::REVOKED_FLAG);
+            return response()->json(['success' => false, 'error' => $error, 'message' => __("errors.{$error}")], 401);
+        });
         $exceptions->render(fn (ValidationException $e, Request $request) => $api($request)
             ? response()->json(['success' => false, 'error' => 'validation_failed', 'message' => __('errors.validation_failed'), 'errors' => $e->errors()], 422) : null);
         // Laravel turns ModelNotFoundException into this before render callbacks run; also covers unknown API paths

@@ -2,14 +2,10 @@
  "modules_total": 58,
  "modules_with_task_plan": 17,
  "features_total": 377,
- "tables_total": 187,
- "design_only_tables": [
-  "leave_substitution_events",
-  "leave_substitution_operations",
-  "leave_substitution_slots"
- ],
+ "tables_total": 248,
+ "design_only_tables": [],
  "tables_in_task_plans": 106,
- "tables_without_task": 81,
+ "tables_without_task": 142,
  "external_decisions": 14,
  "milestones": [
   {
@@ -283,7 +279,8 @@
    "gated_routes": 3,
    "types": [
     "স্কুল",
-    "কলেজ"
+    "কলেজ",
+    "কোচিং"
    ],
    "spec_files": [
     "academics-advanced.md"
@@ -298,7 +295,8 @@
    "gated_routes": 6,
    "types": [
     "স্কুল",
-    "কলেজ"
+    "কলেজ",
+    "কোচিং"
    ],
    "spec_files": [
     "academics-advanced.md"
@@ -773,7 +771,8 @@
    "gated_routes": 0,
    "types": [
     "স্কুল",
-    "কলেজ"
+    "কলেজ",
+    "কোচিং"
    ],
    "spec_files": [
     "advanced-features.md"
@@ -854,7 +853,8 @@
    "types": [
     "স্কুল",
     "কলেজ",
-    "কোচিং"
+    "কোচিং",
+    "ব্যাচ"
    ],
    "spec_files": [
     "online-class.md"

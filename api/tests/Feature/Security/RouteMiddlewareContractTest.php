@@ -15,7 +15,7 @@ class RouteMiddlewareContractTest extends TestCase
 {
     /** Framework routes outside the API (each with its reason) */
     private const FRAMEWORK = [
-        'GET /' => 'the SPA shell / welcome page',
+        'GET /' => 'D202 PUB.4: the SPA shell with the institution\'s SEO tags (PublicShellController, no session)',
         'GET up' => 'Laravel health ping (no data)',
         'GET storage/{path}' => 'local private-disk serving of signed temporaryUrl() links (signature checked by Laravel)',
         'PUT storage/{path}' => 'Laravel 12 local-disk upload for signed temporaryUploadUrl() links - we never issue one; unsigned = refused (SecurityHeadersTest)',
@@ -27,24 +27,50 @@ class RouteMiddlewareContractTest extends TestCase
         'POST api/v1/public/institutions' => 'D90 pending signup, central host, gated exposure and signup limiter; no token',
         'POST api/v1/public/institutions/{id}/verify' => 'D90 recipient proof, central host and challenge limiter; no token',
         'POST api/v1/public/institutions/{id}/verification' => 'D90 central resend, generic 202 and tracking/contact limiters',
+        'GET api/v1/public/learners/class-levels' => 'D165 ST.1: central host; the active class names only, throttle 30/min',
+        'POST api/v1/public/learners' => 'D165 ST.1: central host; an inactive student account in the learners institution until the mobile code, signup limiter',
+        'POST api/v1/public/learners/{id}/verify' => 'D165 ST.1: central host; the mobile code switches the pending account on, challenge limiter',
+        'POST api/v1/public/learners/{id}/resend' => 'D165 ST.1: central host; a new code to the pending account\'s own mobile, resend limiter',
         'GET api/v1/bootstrap' => 'theme, terms, enabled modules - allow-listed settings only',
         'GET api/v1/health' => 'status only',
         'POST api/v1/auth/login' => 'throttle:login', 'POST api/v1/auth/verify-otp' => 'throttle:otp',   // D68 (4)
         'POST api/v1/auth/google' => 'throttle:login; R2.1.1/D111 Google sign-in of an existing verified-email account only',
         'POST api/v1/auth/forgot-password' => 'throttle:login', 'POST api/v1/auth/reset-password' => 'throttle:login',
+        'GET api/v1/wallet/student/bkash/callback' => 'D218 WAL.3: central host; finds its own record by ref (D58 pattern), throttle 60/min',
+        'GET api/v1/fees/payment/{gateway}/notify' => 'D217 OPAY.1: central host; the ref finds the payment, the gateway adapter authenticates; throttle 120/min',
+        'POST api/v1/fees/payment/{gateway}/notify' => 'D217 OPAY.1: the same notification by POST',
+        'POST api/v1/dev/fakeqr/pay' => 'D217 OPAY.1: the fake gateway simulator, registered outside production only; throttle 60/min',
         'GET api/v1/billing/bkash/callback' => 'central host; finds its own record by ref (D58), throttle 60/min',
         'GET api/v1/qb/student-orders/bkash/callback' => 'QB.9: central host; finds its own order by ref, throttle 60/min',
+        'GET api/v1/billing/subscription/bkash/callback' => 'D187 SUB.2: central host; finds its own checkout by ref, throttle 60/min',
         'GET api/v1/public/qb/quizzes' => 'QB.10: central host; public quizzes only, throttle 30/min',
         'GET api/v1/public/qb/quizzes/{id}' => 'QB.10: central host; questions without answers, throttle 30/min',
         'POST api/v1/public/qb/quizzes/{id}/check' => 'QB.10: central host; marks only (never the answers), nothing saved, throttle 30/min',
+        'GET api/v1/public/platform' => 'D251 LND.1: central host; landing page types, module prices and video only, throttle 60/min',
+        'GET api/v1/public/platform/logo' => 'D262 LOGO.1: central host; the platform logo image the Super Admin uploaded, nothing private, throttle 120/min',
     ];
+
+    /** D202 PUB.4: the SEO shell, robots and sitemap - the paths infra/nginx.conf sends to Laravel; no auth, no tenant binding, no web group */
+    private const SHELL = ['GET notices', 'GET admission', 'GET privacy', 'GET terms', 'GET robots.txt', 'GET sitemap.xml'];
+
+    /** D202 PUB.2: tenant-host routes without a login - the public website only */
+    private const TENANT_PUBLIC = ['GET api/v1/public/site', 'GET api/v1/public/notices', 'GET api/v1/public/calendar', 'GET api/v1/public/alumni', 'POST api/v1/public/admission', 'GET api/v1/public/admission/cycle/{id}/transparency', 'GET api/v1/public/admission/status', 'GET api/v1/public/admission/cycles', 'GET api/v1/public/verify/{code}',
+        'GET api/v1/public/teachers', 'GET api/v1/public/people', 'GET api/v1/public/achievers', 'GET api/v1/public/testimonials'];   // D209 ACY.3, ACY.5; D210 CERT.1; D286 WEB.1
 
     /** Routes for a signed-in user on EITHER host (Super Admin on central, everyone else on their own host) */
     private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout'];
+    // D273 RM.1: the mobile app's own-account routes (like the web's /auth/logout and sessions: no subscription or password gate);
+    // every OTHER mobile route is a data route and must carry password.fresh and subscription as well
+    private const MOBILE_ACCOUNT = ['POST api/mobile/v1/auth/logout', 'GET api/mobile/v1/devices', 'POST api/mobile/v1/devices/{id}/revoke', 'PUT api/mobile/v1/devices/current/push-token',
+        'GET api/mobile/v1/bootstrap'];   // D273 RM.2: modules, terms and branding, like the web's public bootstrap (no subscription gate)
+    // D273 RM.2: before sign-in, on the institution's host only: what the web's login page shows, rate-limited
+    private const MOBILE_PUBLIC = ['GET api/mobile/v1/bootstrap/public' => 'throttle:mobile-public'];
+    // D273 RM.2: routes that answer 426 app_update_required to an app below config('mobile.min_app_version')
+    private const MOBILE_VERSIONED = ['POST api/mobile/v1/auth/login', 'GET api/mobile/v1/bootstrap'];
 
     /** URI prefix (after api/v1/) => the module that must gate it (ModuleGate, config/release.php) */
     private const MODULES = [
-        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'fees/' => 'fees', 'parent/fees' => 'fees',
+        'students' => 'students', 'enrollments' => 'enrollments', 'attendance' => 'attendance', 'attendance-devices' => 'attendance_devices', 'branches' => 'multi_branch', 'fees/' => 'fees', 'parent/fees' => 'fees',
         'exams' => 'exams', 'results' => 'exams', 'parent/children/{id}/results' => 'exams', 'parent/children/{id}/attendance' => 'attendance',
         'sms-logs' => 'sms', 'subscription/sms-credits' => 'sms', 'admin/settings/sms-sender' => 'sms', 'admin/reports' => 'reports',
         'accountant/reports' => 'reports', 'imports' => 'data_migration', 'parent/consents' => 'students', 'students/{id}/enrollments' => 'enrollments',
@@ -69,6 +95,33 @@ class RouteMiddlewareContractTest extends TestCase
         foreach ($this->routes() as $key => $r) {
             if (isset(self::FRAMEWORK[$key])) continue;
             $uri = $r->uri();
+            if (in_array($key, self::SHELL, true)) {
+                if (!str_starts_with($r->getActionName(), 'App\\Http\\Controllers\\Public\\PublicShellController@')) $problems[] = "{$key}: not the SEO shell controller";
+                if ($r->gatherMiddleware() !== []) $problems[] = "{$key}: the shell takes no middleware (no session, auth or tenant binding)";
+                continue;
+            }
+            // D273 RM: the mobile app's API - only on an institution's host, never tenant:optional or bypassing tenancy
+            if (str_starts_with($uri, 'api/mobile/')) {
+                if (!str_starts_with($uri, 'api/mobile/v1/')) { $problems[] = "{$key}: unversioned mobile route"; continue; }
+                if ($r->getActionName() === 'Closure') $problems[] = "{$key}: closure route";
+                if (self::has($r, 'tenant:optional') || self::has($r, 'tenant:central') || self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: invalid mobile boundary";
+                $versioned = in_array($key, self::MOBILE_VERSIONED, true) || !in_array($key, [...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC)], true);
+                if ($versioned && !self::has($r, 'mobile.version')) $problems[] = "{$key}: missing mobile.version";
+                if (isset(self::MOBILE_PUBLIC[$key])) {
+                    foreach (['tenant', 'locale', self::MOBILE_PUBLIC[$key]] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                    if (self::hasPrefix($r, 'auth:')) $problems[] = "{$key}: a public mobile route takes no token";
+                    continue;
+                }
+                if ($key === 'POST api/mobile/v1/auth/login') {
+                    foreach (['tenant', 'locale', 'throttle:login'] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                    if (self::hasPrefix($r, 'auth:')) $problems[] = "{$key}: the login takes no token";
+                    continue;
+                }
+                $need = ['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'mobile.device'];
+                if (!in_array($key, self::MOBILE_ACCOUNT, true)) array_push($need, 'password.fresh', 'subscription');
+                foreach ($need as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                continue;
+            }
             if (!str_starts_with($uri, 'api/v1/')) { $problems[] = "{$key}: outside api/v1 and not a known framework route"; continue; }
             if ($r->getActionName() === 'Closure') $problems[] = "{$key}: closure route";
             $path = substr($uri, strlen('api/v1/'));
@@ -77,6 +130,25 @@ class RouteMiddlewareContractTest extends TestCase
             if ($key === 'POST api/v1/auth/activate') {
                 foreach (['tenant', 'locale', 'throttle:activation-verify'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid activation boundary";
+                continue;
+            }
+            // D250 MB.2: the branch host takes a one-time head office entry code - tenant-bound, no login, throttled
+            if ($key === 'POST api/v1/branch-session/start') {
+                foreach (['tenant', 'locale', 'throttle:10,1'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid branch-entry boundary";
+                continue;
+            }
+            // D249 ADV.1: device punches - tenant-bound, no login; the device signs each batch (device.auth), behind its module and a per-device throttle
+            if ($key === 'POST api/v1/device/punches') {
+                foreach (['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid device boundary";
+                continue;
+            }
+            // D202 PUB.2: the institution's public website - tenant-bound, no login, behind its module and a throttle (never tenant:optional)
+            if (in_array($key, self::TENANT_PUBLIC, true)) {
+                foreach (['tenant', 'locale', 'module:public_site', 'throttle:60,1'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if ($key === 'POST api/v1/public/admission' && !self::has($r, 'throttle:admission')) $problems[] = "$key: missing throttle:admission";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid public-site boundary";
                 continue;
             }
             if (isset(self::PUBLIC[$key])) {
@@ -124,7 +196,7 @@ class RouteMiddlewareContractTest extends TestCase
     public function test_the_listed_exceptions_still_exist(): void
     {
         $all = $this->routes();
-        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH] as $key) {
+        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, ...self::SHELL, ...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC), ...self::MOBILE_VERSIONED] as $key) {
             $this->assertArrayHasKey($key, $all, "stale exception {$key}");
         }
     }

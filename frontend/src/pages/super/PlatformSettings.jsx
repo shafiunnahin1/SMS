@@ -15,9 +15,13 @@ import { secretInputProps } from '../../components/secretInput'
 import Ltr from '../../components/bidi/Ltr'
 import StatCard from '../../ui/variants/StatCard'
 import StatusBadge from '../../components/StatusBadge'
+import LandingVideoCard from '../../features/landing/LandingVideoCard'
+import PlatformLogoCard from '../../features/brand/PlatformLogoCard'
+import SmsBalanceLine from '../admin/settings/SmsBalanceLine'
 
 // Step 5.3 /super-admin/settings (D56/D57): the universal BulkSMSBD API - key (write-only, encrypted), sender ID and the price
-// of one SMS part; this month's universal sending. Empty fields fall back to the server's own settings.
+// of one SMS part; this month's universal sending. Empty fields fall back to the server's own settings. D267: on the bulksmsbd
+// driver with a key, the universal account's balance (so the owner sees whether sign-in and registration codes can still be paid).
 // The owner (2026-10-10): the platform's bKash merchant for SMS-wallet recharge (D58) is set here too - write-only secrets.
 export default function PlatformSettings() {
   const { t } = useTranslation()
@@ -42,6 +46,8 @@ export default function PlatformSettings() {
   return (
     <div className="flex flex-col gap-4" data-testid="platform-settings">
       <PageHeader title={t('super.settings')} />
+      <PlatformLogoCard />
+      <LandingVideoCard />
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <StatCard label={t('sms.rate')} value={fmtMoney(d.rate, locale)} />
         <StatCard label={t('super.sent_universal')} value={fmtNumber(d.sent_this_month, locale)} />
@@ -56,6 +62,7 @@ export default function PlatformSettings() {
         <Input label={t('sms.settings.api_key')} ltr {...secretInputProps} value={form.api_key} onChange={e => set('api_key', e.target.value)} error={errors.api_key?.[0]} name="api_key"
           hint={d.api_key_set ? <>{t(d.api_key_source === 'panel' ? 'sms.settings.key_set' : 'super.key_from_server')} <Ltr>{d.api_key_hint}</Ltr></> : t('super.key_none')} />
         <p className="text-xs text-content-muted">{t('super.driver')}: <Ltr>{d.driver}</Ltr></p>
+        {d.driver === 'bulksmsbd' && d.api_key_set && <SmsBalanceLine url="/super/sms-settings" field="universal_balance" label={t('sms.settings.universal_balance_label')} />}
         <div className="flex flex-wrap justify-end gap-2">
           {d.api_key_source === 'panel' && <Button variant="secondary" onClick={() => send({ clear_api_key: true })} disabled={saving}>{t('super.clear_key')}</Button>}
           <Button loading={saving} data-action="save" onClick={() => send({ rate: form.rate, sender_id: form.sender_id || null, api_key: form.api_key || undefined })}>{t('common.save')}</Button>
@@ -67,11 +74,69 @@ export default function PlatformSettings() {
 }
 
 const BKASH_SECRETS = ['app_key', 'app_secret', 'username', 'password']
+const BKASH_MODES = ['live', 'sandbox']
 
+// D265 (4) BKM.2: a three-way choice (Off / Live / Sandbox) and the shared callback address, then a Live part and a Sandbox part -
+// each with its own base URL, the four write-only secrets, "Test connection" for that set and "Remove keys" for that set only
 function BkashCard({ d, onSaved }) {
   const { t } = useTranslation()
-  const empty = { base_url: d.base_url ?? '', callback_base: d.callback_base ?? '', sandbox: d.sandbox, app_key: '', app_secret: '', username: '', password: '' }
-  const [f, setF] = useState(empty)
+  const current = d.enabled === false ? 'off' : d.active
+  const [choice, setChoice] = useState(current)
+  const [callback, setCallback] = useState(d.callback_base ?? '')
+  const [errors, setErrors] = useState({})
+  const [busy, setBusy] = useState(false)
+  const apply = async () => {
+    setBusy(true); setErrors({})
+    const bkash = choice === 'off' ? { enabled: false } : { enabled: true, sandbox: choice === 'sandbox' }
+    try {
+      const r = await api.put('/super/sms-settings', { bkash: { ...bkash, callback_base: callback || null } })
+      onSaved(r.data.data)
+      useUiStore.getState().addToast(t('common.saved'))
+    } catch (e) {
+      const errs = e.response?.data?.errors ?? {}
+      setErrors(Object.fromEntries(Object.entries(errs).map(([k, v]) => [k.replace('bkash.', ''), v])))
+    } finally { setBusy(false) }
+  }
+  const sets = d.sets ?? { [d.active ?? (d.sandbox ? 'sandbox' : 'live')]: d }
+  return (
+    <Card className="flex flex-col gap-4" data-testid="bkash-settings">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-semibold">{t('super.bkash.title')}</h2>
+        <StatusBadge status={d.configured ? 'active' : 'inactive'} />
+      </div>
+      <p className="text-sm text-content-muted">{t('super.bkash.hint')}</p>
+      <fieldset className="flex flex-col gap-2" data-testid="bkash-choice">
+        <legend className="text-sm font-medium text-content">{t('super.bkash.choice')}</legend>
+        <div className="grid gap-2 sm:grid-cols-3">
+          {['off', ...BKASH_MODES].map(m => (
+            <label key={m} className={`flex min-h-11 items-center gap-2 rounded-token px-3 text-sm [border:1px_solid_var(--line)] ${choice === m ? 'bg-primary-soft text-primary-fg' : ''}`}>
+              <input type="radio" name="bkash_choice" value={m} checked={choice === m} onChange={() => setChoice(m)} className="h-4 w-4 accent-[var(--color-primary)]" />
+              {t(`super.bkash.choice_${m}`)}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-content-muted" data-testid="bkash-in-use">
+          {current === 'off' ? t('super.bkash.now_off') : t('super.bkash.now_using', { set: t(`super.bkash.choice_${current}`) })}
+        </p>
+      </fieldset>
+      <Input label={t('super.bkash.callback_base')} ltr autoComplete="off" spellCheck={false} data-lpignore="true" value={callback} onChange={e => setCallback(e.target.value)} error={errors.callback_base?.[0]} name="callback_base" placeholder={d.callback_default ?? ''} hint={t('super.bkash.callback_base_hint')} />
+      {(errors.enabled || errors.sandbox) && <p className="text-xs text-red-600">{(errors.enabled ?? errors.sandbox)[0]}</p>}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button onClick={apply} loading={busy} data-action="bkash-apply">{t('common.save')}</Button>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {BKASH_MODES.filter(m => sets[m]).map(m => (
+          <BkashSet key={m} mode={m} s={sets[m]} inUse={current === m} onSaved={onSaved} />
+        ))}
+      </div>
+    </Card>
+  )
+}
+
+function BkashSet({ mode, s, inUse, onSaved }) {
+  const { t } = useTranslation()
+  const blank = { base_url: s.base_url ?? '', app_key: '', app_secret: '', username: '', password: '' }
+  const [f, setF] = useState(blank)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(null)
   const [test, setTest] = useState(null)
@@ -82,40 +147,43 @@ function BkashCard({ d, onSaved }) {
       const r = await api.put('/super/sms-settings', body)
       onSaved(r.data.data)
       if (kind === 'test') setTest({ ok: Boolean(r.data.data.bkash.test_ok), error: r.data.data.bkash.test_error })
-      else { useUiStore.getState().addToast(t('common.saved')); setF(x => ({ ...x, app_key: '', app_secret: '', username: '', password: '' })) }
+      else {
+        useUiStore.getState().addToast(t('common.saved'))
+        const next = r.data.data.bkash.sets?.[mode]
+        setF({ ...blank, base_url: kind === 'clear' ? (next?.base_url ?? '') : f.base_url })
+      }
     } catch (e) {
       const errs = e.response?.data?.errors ?? {}
       setErrors(Object.fromEntries(Object.entries(errs).map(([k, v]) => [k.replace('bkash.', ''), v])))
     } finally { setBusy(null) }
   }
-  const save = () => send({ bkash: { base_url: f.base_url || null, callback_base: f.callback_base || null, sandbox: f.sandbox, ...Object.fromEntries(BKASH_SECRETS.filter(k => f[k]).map(k => [k, f[k]])) } }, 'save')
-  const hint = (k) => d[k].set ? <>{t(d[k].source === 'panel' ? 'sms.settings.key_set' : 'super.key_from_server')} <Ltr>{d[k].hint}</Ltr></> : t('super.bkash.not_set')
+  const save = () => send({ bkash: { mode, base_url: f.base_url || null, ...Object.fromEntries(BKASH_SECRETS.filter(k => f[k]).map(k => [k, f[k]])) } }, 'save')
+  const clear = () => useUiStore.getState().openConfirm({ title: t('super.bkash.remove_title', { set: t(`super.bkash.choice_${mode}`) }),
+    description: t('super.bkash.remove_hint'), type: 'danger', onConfirm: () => send({ bkash: { mode, clear: true } }, 'clear') })
+  const hint = (k) => s[k]?.set ? <>{t(s[k].source === 'panel' ? 'sms.settings.key_set' : 'super.key_from_server')} <Ltr>{s[k].hint}</Ltr></> : t('super.bkash.not_set')
+  const panelKeys = BKASH_SECRETS.some(k => s[k]?.source === 'panel')
   return (
-    <Card className="flex flex-col gap-3" data-testid="bkash-settings">
+    <section className="flex flex-col gap-3 rounded-token p-3 [border:1px_solid_var(--line)]" data-testid={`bkash-set-${mode}`} aria-labelledby={`bkash-${mode}-h`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t('super.bkash.title')}</h2>
-        <StatusBadge status={d.configured ? 'active' : 'inactive'} />
+        <h3 id={`bkash-${mode}-h`} className="font-semibold">{t(`super.bkash.set_${mode}`)}</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          {inUse && <span className="rounded-token bg-primary-soft px-2 py-0.5 text-xs text-primary-fg" data-testid={`bkash-in-use-${mode}`}>{t('super.bkash.in_use')}</span>}
+          <span className="text-xs text-content-muted" data-testid={`bkash-ready-${mode}`}>{t(s.ready ? 'super.bkash.ready' : 'super.bkash.not_ready')}</span>
+        </div>
       </div>
-      <p className="text-sm text-content-muted">{t('super.bkash.hint')}</p>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={f.sandbox} onChange={e => set('sandbox', e.target.checked)} name="sandbox" className="h-4 w-4 accent-[var(--color-primary)]" />
-        {t('super.bkash.sandbox')}
-      </label>
-      <Input label={t('super.bkash.base_url')} ltr autoComplete="off" spellCheck={false} data-lpignore="true" value={f.base_url} onChange={e => set('base_url', e.target.value)} error={errors.base_url?.[0]} name="base_url" hint={t('super.bkash.base_url_hint')} />
-      <Input label={t('super.bkash.callback_base')} ltr autoComplete="off" spellCheck={false} data-lpignore="true" value={f.callback_base} onChange={e => set('callback_base', e.target.value)} error={errors.callback_base?.[0]} name="callback_base" placeholder={d.callback_default ?? ''} hint={t('super.bkash.callback_base_hint')} />
-      <div className="grid gap-3 sm:grid-cols-2">
-        {BKASH_SECRETS.map(k => (
-          <Input key={k} label={t(`super.bkash.${k}`)} ltr {...secretInputProps} value={f[k]} onChange={e => set(k, e.target.value)} error={errors[k]?.[0]} name={`bkash_${k}`} hint={hint(k)} />
-        ))}
-      </div>
-      {test !== null && <div className="text-sm" data-testid="bkash-test" role="status">
+      <Input label={t('super.bkash.base_url')} ltr autoComplete="off" spellCheck={false} data-lpignore="true" value={f.base_url} onChange={e => set('base_url', e.target.value)} error={errors.base_url?.[0]} name={`${mode}_base_url`} hint={t(`super.bkash.base_url_hint_${mode}`)} />
+      {BKASH_SECRETS.map(k => (
+        <Input key={k} label={t(`super.bkash.${k}`)} ltr {...secretInputProps} value={f[k]} onChange={e => set(k, e.target.value)} error={errors[k]?.[0]} name={`${mode}_${k}`} hint={hint(k)} />
+      ))}
+      {test !== null && <div className="text-sm" data-testid={`bkash-test-${mode}`} role="status">
         <p>{t(test.ok ? 'super.bkash.test_ok' : 'super.bkash.test_failed')}</p>
-        {!test.ok && test.error && <p className="text-xs text-content-muted mt-1" data-testid="bkash-test-error"><Ltr>{test.error}</Ltr></p>}
+        {!test.ok && test.error && <p className="text-xs text-content-muted mt-1" data-testid={`bkash-test-error-${mode}`}><Ltr>{test.error}</Ltr></p>}
       </div>}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={() => send({ bkash_test: true }, 'test')} loading={busy === 'test'} disabled={!d.configured || busy !== null} data-action="bkash-test">{t('super.bkash.test')}</Button>
-        <Button onClick={save} loading={busy === 'save'} disabled={busy !== null} data-action="bkash-save">{t('common.save')}</Button>
+        {panelKeys && <Button variant="ghost" onClick={clear} disabled={busy !== null} data-action={`bkash-clear-${mode}`}>{t('super.bkash.remove_keys')}</Button>}
+        <Button variant="secondary" onClick={() => send({ bkash_test: true, bkash_test_mode: mode }, 'test')} loading={busy === 'test'} disabled={!s.ready || busy !== null} data-action={`bkash-test-${mode}`}>{t('super.bkash.test')}</Button>
+        <Button onClick={save} loading={busy === 'save'} disabled={busy !== null} data-action={`bkash-save-${mode}`}>{t('common.save')}</Button>
       </div>
-    </Card>
+    </section>
   )
 }

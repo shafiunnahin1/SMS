@@ -41,7 +41,7 @@
 
 ```php
 // R3: cumulative. Add any R1.1 / R2 modules you have ALREADY built; never list a module whose code does not exist.
-'modules' => ['students', 'enrollments', 'attendance', 'fees', 'exams', 'sms', 'reports', 'data_migration', 'question_bank', 'quiz', 'expenses', 'cashbook', 'hr_payroll', 'teacher_attendance', 'inventory', 'accounting', 'donations'],
+'modules' => ['students', 'enrollments', 'attendance', 'fees', 'exams', 'sms', 'reports', 'data_migration', 'question_bank', 'quiz', 'expenses', 'cashbook', 'hr_payroll', 'teacher_attendance', 'inventory', 'accounting', 'donations', 'ai_assistant', 'notices', 'admit_card', 'id_cards', 'routine', 'support', 'result_sheets', 'student_leave', 'period_attendance', 'substitution', 'leads', 'public_site', 'admission_cycle', 'promotion_tc', 'certificates', 'fee_installment', 'homework', 'academic_calendar', 'hifz', 'risk_alerts', 'online_payment', 'teacher_payouts', 'syllabus', 'library', 'transport', 'online_class', 'hostel', 'parent_meeting', 'health', 'behavior', 'scholarships', 'visitors', 'events', 'alumni', 'cpd', 'online_quiz', 'analytics', 'attendance_devices', 'multi_branch'],
 ```
 
 ## ঘ. Task-সমূহ
@@ -133,6 +133,8 @@ CREATE TABLE cash_book_closings (
     reopened_by BIGINT UNSIGNED NULL,
     reopened_at TIMESTAMP NULL,
     reopen_reason VARCHAR(255) NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_cash_book_closings_sync (institution_id, updated_at),
     UNIQUE KEY unique_cash_day_revision (institution_id, date, revision),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
@@ -775,7 +777,7 @@ CREATE TABLE payroll_runs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     month VARCHAR(7) NOT NULL,
-    kind VARCHAR(12) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
+    kind VARCHAR(16) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
     label VARCHAR(80) NOT NULL DEFAULT '',
     status ENUM('draft','reviewed','approved','paid','cancelled') NOT NULL DEFAULT 'draft',
     settings_snapshot JSON NULL,
@@ -1186,9 +1188,13 @@ GET /donations/{id}/receipt.pdf -> DonationController@receipt [role:admin,accoun
 - **পাতা (মেনু থেকে):**
 
 ```
-admin: cashbook (/admin/fees/cashbook)
 admin: expenses (/admin/expenses)
-admin: inventory (/admin/inventory)
+admin: cashbook (/admin/fees/cashbook)
+admin: acc-vouchers (/admin/accounting/vouchers)
+admin: acc-accounts (/admin/accounting/accounts)
+admin: acc-budgets (/admin/accounting/budgets)
+admin: acc-bank (/admin/accounting/bank)
+admin: acc-reports (/admin/accounting/reports)
 admin: staff-accounts (/admin/staff)
 admin: departments (/admin/departments)
 admin: hr-staff (/admin/hr/staff)
@@ -1203,17 +1209,36 @@ admin: hr-pf (/admin/hr/pf)
 admin: leave (/admin/hr/leave)
 admin: t-att (/admin/hr/attendance)
 admin: hr-reports (/admin/hr/reports)
-admin: acc-vouchers (/admin/accounting/vouchers)
-admin: acc-accounts (/admin/accounting/accounts)
-admin: acc-budgets (/admin/accounting/budgets)
-admin: acc-bank (/admin/accounting/bank)
-admin: acc-reports (/admin/accounting/reports)
+admin: inventory (/admin/inventory)
 admin: don-donors (/admin/donations/donors)
 admin: don-funds (/admin/donations/funds)
 admin: don-campaigns (/admin/donations/campaigns)
 admin: don-list (/admin/donations)
 institution_staff: departments (/staff/departments)
 institution_staff: profile (/staff/profile)
+institution_staff: students (/staff/students)
+institution_staff: leads (/staff/leads)
+institution_staff: referrals (/staff/referrals)
+institution_staff: device-cards (/staff/device-cards)
+institution_staff: alumni (/staff/alumni)
+institution_staff: attendance (/staff/attendance)
+institution_staff: substitutions (/staff/substitutions)
+institution_staff: lesson-plans (/staff/lesson-plans)
+institution_staff: online-class (/staff/online-class)
+institution_staff: quiz (/staff/quiz)
+institution_staff: fees (/staff/fees/collect)
+institution_staff: waivers (/staff/fees/waivers)
+institution_staff: scholarships (/staff/scholarships)
+institution_staff: events (/staff/events)
+institution_staff: meetings (/staff/meetings)
+institution_staff: cpd (/staff/training)
+institution_staff: library (/staff/library)
+institution_staff: transport (/staff/transport)
+institution_staff: hostel (/staff/hostel)
+institution_staff: visitors (/staff/visitors)
+institution_staff: behavior (/staff/behavior)
+institution_staff: health (/staff/health)
+institution_staff: ai (/staff/ai)
 ```
 - **লিখবেন ও সবুজ করবেন:** `MenuReleaseTest` (docs/TESTING.md), `DepartmentPortalTest` (docs/TESTING.md)
 - **শেষ-শর্ত (Done When):** নিচের তালিকার প্রতিটি পাতা আছে ও তার পিছনে route আছে; মডিউল বা plan বন্ধ হলে মেনু-আইটেম ও route দুটোই বন্ধ (`MenuReleaseTest`)। সব পাতা বাংলা ও ইংরেজিতে, মোবাইলে (৩৬০px) ব্যবহারযোগ্য। বেতন/payslip-পাতা শুধু অনুমতিপ্রাপ্ত ভূমিকার মেনুতে।

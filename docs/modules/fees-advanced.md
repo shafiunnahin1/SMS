@@ -166,3 +166,52 @@ public function linkParent(int $studentId, array $parentData): void {
 // GET /parent/children → list of all children
 // Store parent's selected child_id in session/localStorage
 ```
+
+## Admission fee and discounts (D275)
+> মালিকের সিদ্ধান্ত D275 (2026-12-10)। এই অংশ ওপরের "Fee Waiver Approval Workflow"-এর API ও ভূমিকা প্রতিস্থাপন করে; `fee_waivers`-এর পুরনো কলামগুলো থাকে। কাজ: ADF.1 (এই অংশ ও schema) → ADF.2 → ADF.3 → ADF.4।
+
+### ১. আবেদন বা রেজিস্ট্রেশনে কোনো ফি নেই
+ভর্তির আবেদন (ওয়েবসাইট বা অফিস) ও রেজিস্ট্রেশনে ফি নেই। D209-এর আবেদন-ফি বন্ধ: নতুন বা আবার খোলা admission cycle-এর `application_fee` সবসময় `0.00` (client-এর পাঠানো অঙ্ক উপেক্ষিত), ফর্মে ফি-এর ঘর নেই। আগে নেওয়া `lead_payments` রসিদ থাকে (D32)।
+
+### ২. ভর্তি চূড়ান্ত করার ফি ও "ভর্তি অসম্পূর্ণ"
+- প্রতিষ্ঠান `frequency` `once` বা `yearly` এমন এক বা একাধিক fee category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন দিতে পারে: `fee_categories.completes_admission = 1` (যেমন ভর্তি ফি, সেশন ফি)। `monthly` category-তে এই চিহ্ন নয় (422 `completes_admission_frequency`)।
+- প্রযোজ্য অঙ্ক `FeeService::resolveAmount(Enrollment, FeeCategory)` দিয়ে (ওপরের "Program- / Batch-wise Fee Structure")। শ্রেণির জন্য ঐ বছরের অঙ্ক না থাকলে (null বা 0) সেই category ভর্তি আটকায় না — প্রতি বছর প্রতি শ্রেণির ফি থাকা বা না থাকা প্রতিষ্ঠানের ইচ্ছা।
+- কোনো ছাত্রকে batch-এ ভর্তি করার সময় (`POST /students`, lead থেকে convert/admit, import) যদি অন্তত একটি চিহ্নিত category-র প্রযোজ্য অঙ্ক `> 0` থাকে, তার enrollment `status = 'pending'` (ভর্তি অসম্পূর্ণ) হয়ে তৈরি হয়; না থাকলে আগের মতো `active`। batch ছাড়া ভর্তিতে enrollment নেই, তাই ভর্তি সাথে সাথে সম্পূর্ণ।
+- `pending` enrollment-এর ছাত্র: class/batch তালিকা, হাজিরা, পরীক্ষা ও ফল, admit/ID card, promotion, routine-এর ছাত্র-গণনায় **নেই** (এগুলো `active` enrollment দেখে); ছাত্র ও অভিভাবকের login ও portal-এর অনুরোধ 403 `admission_incomplete`। ছাত্রের তথ্য, ছবি, সম্মতি সংরক্ষিত থাকে; admin/হিসাবরক্ষক তাকে ছাত্র-তালিকায় (`GET /students?admission=incomplete`) ও ফি-সংগ্রহে দেখেন।
+- `pending` enrollment-এর বকেয়া (`FeeService::dueLines`) = শুধু চিহ্নিত category-গুলোর ঐ period-এর বকেয়া (`once` → `once`, `yearly` → ভর্তির বছর)। মাসিক ফি তখনো জমে না।
+- প্রতিটি চিহ্নিত বকেয়া পুরো পরিশোধ, বা অনুমোদিত ছাড়ে ০ হলে, একই transaction-এ enrollment `active` হয় (`enrolled_at` অপরিবর্তিত), `AuditLog` `admission.completed`; ছাত্রের login তখন থেকে চলে। ফেরত (refund) দিলে ভর্তি আবার অসম্পূর্ণ হয় না — সেটা প্রধান শিক্ষকের সিদ্ধান্ত (ভর্তি বাতিল = enrollment `dropped`)।
+- আগে থেকে ভর্তি ছাত্ররা `active`-ই থাকে; কোনো migration তাদের বদলায় না।
+
+### ৩. ছাড় (`fee_waivers`)
+প্রতিটি ছাড় বা ছাড়ের অনুরোধ `fee_waivers`-এর একটি সারি; কোনো সারি মোছা হয় না (D32), শেষ করা = `closed_at` ও `valid_until`।
+
+| কলাম | অর্থ |
+|---|---|
+| `fee_category_id` | কোন খাতে (ভর্তি ফি, সেশন ফি, মাসিক বেতন …) |
+| `waiver_type` | `full` (১০০%), `partial`, `sibling_discount` |
+| `waiver_amount` / `waiver_percentage` | ঠিক একটি দেওয়া থাকে: টাকায় বা শতাংশে (০.০১–১০০); `full` = `waiver_percentage` ১০০ |
+| `period` | একটি নির্দিষ্ট বকেয়া: `once`, `YYYY` বা `YYYY-MM`। `NULL` = মেয়াদের মধ্যে প্রতিটি মাস (শুধু `monthly` category-তে; `once`/`yearly`-তে `period` লাগবে, না হলে 422 `waiver_period_required`) |
+| `valid_from`, `valid_until` | মাসিক ছাড়ের মেয়াদ (ছাড় দেওয়ার সময় বেছে নেওয়া): "এই শিক্ষাবর্ষ" → `valid_until` = চলতি `academic_years.end_date` (শিক্ষাবর্ষ না থাকলে ৩১ ডিসেম্বর), "নির্দিষ্ট তারিখ পর্যন্ত" → সেই তারিখ, "সব সময়" → `NULL` (বদলানো বা শেষ না করা পর্যন্ত)। একটি মাস মেয়াদে পড়ে যদি মাসটির প্রথম দিন `valid_from`-এর মাসের প্রথম দিন বা পরে এবং `valid_until` (থাকলে) বা আগে হয় |
+| `status` | `pending` → `approved` / `rejected` |
+| `requested_by`, `approved_by`, `approved_at`, `rejection_reason`, `closed_at`, `closed_by` | কে, কবে, কেন |
+
+- **হিসাব:** একটি বকেয়া লাইনের ছাড় = সেই ছাত্র, category ও period-এ প্রযোজ্য সব `approved`, শেষ-না-হওয়া ছাড়ের যোগফল (শতাংশ = মোট অঙ্কের শতাংশ, `Money`, ROUND_HALF_UP, দুই দশমিক) + বৃত্তির ছাড় (`ScholarshipService`), সর্বোচ্চ লাইনের মোট অঙ্ক পর্যন্ত — ছাড় কখনো বকেয়াকে ঋণাত্মক করে না। একটি `FeeService::discountFor`-ই এটি হিসাব করে; রসিদ, বকেয়া-তালিকা ও রিপোর্টে মোট, ছাড় ও পরিশোধ আলাদা দেখায় (`fee_payments.amount`, `discount`, `paid_amount`)।
+- **ভর্তির সময়:** ভর্তি ফর্মে (admin) চিহ্নিত category-তে ও মাসিক বেতনে ছাড় দেওয়া যায় — ছাত্র তৈরির একই transaction-এ `approved` ছাড়ের সারি। সব চিহ্নিত category-তে ১০০% ছাড় হলে ভর্তি সাথে সাথে সম্পূর্ণ (§২)। সব চিহ্নিত category ও মাসিক বেতনে ১০০% = **বিনামূল্যে ভর্তি**।
+- **ফি নেওয়ার সময়:** `POST /fees/collect`-এ admin কোনো লাইনে `discount` (টাকা) দিতে পারেন — একই transaction-এ সেই লাইনের `period`-সহ একটি `approved` সারি, আর `fee_payments.discount`-এ সেই অঙ্ক।
+- **কে:** প্রধান শিক্ষক (`admin`) যেকোনো ছাড় সরাসরি দেন (`approved`)। ফি নিতে পারেন এমন অন্যরা — `accountant`, `staff.fee_waiver.request` দায়িত্বের কর্মকর্তা, বিভাগ-মোডে সেই দায়িত্বের শিক্ষক (D206; নিজের সন্তান বা নিজের বিষয়ে নয়, 403 `own_matter`) — শুধু অনুরোধ করেন (`pending`); অনুমোদন না হওয়া পর্যন্ত কিছু বদলায় না, কাউন্টারে পুরো অঙ্ক নেওয়া হয়। `POST /fees/collect`-এ তাঁদের `discount` পাঠানো 403 `discount_needs_approval`। অনুমোদন, প্রত্যাখ্যান ও শেষ করা শুধু `admin`; অনুমোদনে অঙ্ক কমানো যায়, বাড়ানো নয় (422 `waiver_exceeds_request`)।
+- অনুমোদন, প্রত্যাখ্যান, শেষ করা ও ভর্তির সময়ের ছাড় `AuditLog`-এ (`fee_waiver.created|approved|rejected|ended`; লগে নাম/ফোন/অঙ্ক নয় — শুধু id)। ছাড়ের জন্য কোনো SMS নেই।
+
+### ৪. API
+| Method | Endpoint | ভূমিকা | বর্ণনা |
+|---|---|---|---|
+| GET | `/fees/waivers?status=&student_id=` | admin, accountant; staff `staff.fee_waiver.index` | ছাড় ও অনুরোধের তালিকা |
+| POST | `/fees/waivers` | admin (→ `approved`); accountant, staff `staff.fee_waiver.request` (→ `pending`) | `{student_id, fee_category_id, basis: amount\|percent, value, period?, validity?: year\|until\|always, valid_until?, reason}` |
+| PATCH | `/fees/waivers/{id}/approve` | admin | `{value?}` — অনুরোধের সমান বা কম |
+| PATCH | `/fees/waivers/{id}/reject` | admin | `{rejection_reason}` |
+| PATCH | `/fees/waivers/{id}/end` | admin | এখন থেকে ছাড় বন্ধ (`closed_at`; ভবিষ্যতের মাসে প্রযোজ্য নয়) |
+| POST/PUT | `/fees/categories` | admin | নতুন ঘর `completes_admission` (শুধু `once`/`yearly`) |
+| POST | `/students` | admin, staff `staff.student.store` | নতুন ঐচ্ছিক `waivers: [{fee_category_id, basis, value, period?, validity?, valid_until?}]` (শুধু admin) |
+| POST | `/fees/collect` | admin, accountant, staff | লাইনে ঐচ্ছিক `discount` (শুধু admin) |
+| GET | `/students?admission=incomplete` | admin, accountant, staff | ভর্তি অসম্পূর্ণ ছাত্ররা; `StudentResource.admission_complete` |
+
+Module: `fees` (ছাড়, চিহ্ন, সংগ্রহ); ভর্তি `students`। ত্রুটি: `docs/API-ERRORS.md` "Admission fee and discounts (D275)"।

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import AltNameInput from '../../../features/altname/AltNameInput'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -23,9 +24,11 @@ import List from '../../../ui/variants/List'
 import Modal from '../../../ui/variants/Modal'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePrint } from '../../../hooks/usePrint'
+import AdmissionForm from '../../../features/students/AdmissionForm'   // D294 SAF.1
+import DueBlockCard from '../../../features/fees/DueBlockCard'
 
 const GENDERS = ['male', 'female', 'other']
-const PROFILE_FIELDS = ['name', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date']
+const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date']
 
 // Step 4.2 /admin/students/:id - profile (edit, photo), enrollments (history, another batch, move, end), consents (paper)
 export default function StudentProfile() {
@@ -55,11 +58,13 @@ export default function StudentProfile() {
           {!s.anonymized_at && <Button variant="secondary" onClick={() => setErasing(true)} data-action="anonymize"><UserX aria-hidden="true" className="h-4 w-4" />{t('privacy.anonymize')}</Button>}
           <Button variant="secondary" onClick={remove}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button></>} />
       <Anonymize open={erasing} student={s} onClose={() => setErasing(false)} onDone={() => { setErasing(false); refresh() }} />
-      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }]}
+      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'admission', label: t('saf.title') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
         value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
+      {tab === 'admission' && <AdmissionForm student={s} canEdit onSaved={refresh} />}
       {tab === 'enrollments' && <Enrollments studentId={id} onChanged={refresh} />}
       {tab === 'consents' && <Consents studentId={id} />}
+      {tab === 'dues' && <DueBlockCard studentId={id} />}
     </div>
   )
 }
@@ -72,7 +77,8 @@ function ProfileForm({ student, onSaved }) {
   })
   const onSubmit = async (v) => {
     try {
-      await api.post(`/students/${student.id}`, toFormData({ ...v, photo }, 'put'), multipart)
+      const { student_id: _fixed, ...profile } = v                 // D160: an ID never changes after it is given - the server refuses it
+      await api.post(`/students/${student.id}`, toFormData({ ...profile, photo }, 'put'), multipart)
       useUiStore.getState().addToast(t('common.saved'))
       onSaved()
     } catch (e) {
@@ -84,7 +90,8 @@ function ProfileForm({ student, onSaved }) {
     <Card>
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
         {text('name')}
-        {text('student_id', { ltr: true })}
+        <AltNameInput register={register} error={errors.name_alt?.message} />
+        {text('student_id', { ltr: true, readOnly: true })}
         {text('guardian_phone', { ltr: true, inputMode: 'tel' })}
         {text('father_name')}
         {text('mother_name')}

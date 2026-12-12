@@ -2,11 +2,12 @@
 
 namespace App\Services\Tenancy;
 
-use App\Models\Institution;
+use App\Models\{Institution, InstitutionDomain};
+use App\Support\Tenancy;
 use Illuminate\Support\Facades\Cache;
 
-// Release 1 resolves platform subdomains only. Custom domains (institution_domains, docs/modules/custom-domain.md)
-// belong to a later release; until then any other host resolves to no institution.
+// A host is a platform subdomain ({slug}.base) or, D270 CDM.1, an institution's own domain - only while that domain is
+// `active` (docs/modules/custom-domain.md). Every domain status change calls forget() so the 10-minute cache never outlives it.
 class TenantResolver
 {
     public function isCentralHost(string $host): bool
@@ -35,7 +36,8 @@ class TenantResolver
             return Institution::where('slug', $slug)->value('id');
         }
 
-        return null;
+        // the tenant lookup by host (Tenancy::withoutTenancy): an active custom domain of any institution
+        return Tenancy::withoutTenancy(fn () => InstitutionDomain::anyInstitution()->where('domain', $host)->where('status', 'active')->value('institution_id'));
     }
 
     public function forget(string $host): void

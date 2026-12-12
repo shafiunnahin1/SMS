@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Jobs\SendSmsJob;
 use App\Exceptions\BusinessException;
 use App\Models\{Batch, Enrollment, FeeCategory, FeePayment, FeeStructure, Institution, Student};
 use App\Support\Money;
@@ -45,10 +44,17 @@ class FeeService
         return $tuition ? $this->resolveAmount($e, $tuition) : null;
     }
 
-    /** Release 1 grants no automatic discount; waivers and sibling discount plug in here with their release */
-    public function discountFor(Student $s, FeeCategory $c, string $gross): string
+    private ?\App\Services\Scholarship\ScholarshipService $scholarships = null;
+
+    /** D236 SCH.1: a percentage scholarship lowers one month of the tuition. D275 ADF.3: plus every approved, running discount of
+     *  that due (amount or percent of the gross); the total never exceeds the gross, so a due never goes negative. */
+    public function discountFor(Student $s, FeeCategory $c, string $gross, ?string $period = null): string
     {
-        return '0.00';
+        if ($period === null) return '0.00';
+        $this->scholarships ??= app(\App\Services\Scholarship\ScholarshipService::class);
+        $g = Money::toPaisa($gross);
+        $total = $this->scholarships->tuitionDiscount($s, $c, $g, $period) + app(\App\Services\Fees\FeeWaiverService::class)->discountPaisa($s, $c, $g, $period);
+        return Money::format(max(0, min($total, $g)));
     }
 
     /** Monthly: from the enrollment month (at most 12 months back) to now */
@@ -71,11 +77,23 @@ class FeeService
         $prorate = ((Tenancy::current()->settings ?? [])['fee_proration'] ?? 'none') === 'half_after_15';
         $lines = collect();
 
-        foreach ($s->activeEnrollments()->with(['batch', 'program'])->orderBy('id')->get() as $e) {
+        $enrollments = $s->activeEnrollments()->with(['batch', 'program'])->orderBy('id')->get();
+        // D275 ADF.2: an incomplete admission owes only its admission-completing fees (no monthly fee yet)
+        $pending = $s->enrollments()->where('status', 'pending')->with(['batch', 'program'])->orderBy('id')->get();
+        // D229 TRN.1: the transport fee is the student's route fee per month, once per student, never a per-enrollment due
+        $transport = $categories->firstWhere('name', \App\Services\Transport\TransportService::FEE_CATEGORY);
+        $hostel = $categories->firstWhere('name', \App\Services\Hostel\HostelService::FEE_CATEGORY);   // D233 HST.1: the same rule for the room fee
+        $mess = $categories->firstWhere('name', \App\Services\Hostel\MessService::FEE_CATEGORY);   // D233 HST.3: closed mess bills
+        foreach ($enrollments->concat($pending) as $e) {
+            $isPending = $e->status === 'pending';
             foreach ($categories as $c) {
+                if ($isPending && !$c->completes_admission) continue;
+                if ($transport && $c->id === $transport->id) continue;
+                if ($hostel && $c->id === $hostel->id) continue;
+                if ($mess && $c->id === $mess->id) continue;
                 $gross = $this->resolveAmount($e, $c);
                 if ($gross === null) continue;
-                foreach ($this->periodsFor($c, $e) as $period) {
+                foreach (($isPending && $c->frequency === 'yearly' ? [$e->enrolled_at->format('Y')] : $this->periodsFor($c, $e)) as $period) {
                     $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
                     if ($paid->where('status', 'waived')->isNotEmpty()) continue;
                     // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
@@ -83,7 +101,7 @@ class FeeService
                     if ($prorate && $c->frequency === 'monthly' && $period === $e->enrolled_at->format('Y-m') && $e->enrolled_at->day > 15) {
                         $g = Money::ratio($g, 1, 2);
                     }
-                    $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g)));
+                    $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
                     $payable = $g - $disc - $paid->sum(fn ($p) => Money::toPaisa($p->paid_amount));
                     if ($payable <= 0) continue;
 
@@ -95,6 +113,9 @@ class FeeService
                 }
             }
         }
+        if ($transport) $lines = $lines->concat(app(\App\Services\Transport\TransportService::class)->dueLines($s, $enrollments->first(), $transport))->values();
+        if ($hostel) $lines = $lines->concat(app(\App\Services\Hostel\HostelService::class)->dueLines($s, $enrollments->first(), $hostel))->values();
+        if ($mess) $lines = $lines->concat(app(\App\Services\Hostel\MessService::class)->dueLines($s, $enrollments->first(), $mess))->values();
         return $lines;
     }
 
@@ -107,6 +128,24 @@ class FeeService
             $paidAt = now();
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
+            // D275 ADF.3: an admin's counter discount becomes an approved discount of that one due, then the dues are read again
+            $discounted = collect($lines)->filter(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0);
+            foreach ($discounted as $l) {
+                $d = $dues[$l['key'] ?? ''] ?? throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
+                // a counter discount leaves something to collect; a full discount is given as a discount (POST /fees/waivers)
+                if (Money::toPaisa((string) $l['discount']) >= Money::toPaisa($d['amount'])) throw ValidationException::withMessages(['lines' => __('validation.lt.numeric', ['attribute' => 'discount', 'value' => $d['amount']])]);
+                app(\App\Services\Fees\FeeWaiverService::class)->create(['student_id' => $s->id, 'fee_category_id' => $d['fee_category_id'], 'basis' => 'amount',
+                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user());
+            }
+            if ($discounted->isNotEmpty()) {
+                $before = $dues;
+                $dues = $this->dueLines($s)->keyBy('key');
+                foreach ($discounted as $l) {   // a due this discount cannot lower (transport / hostel / mess) is refused, nothing is saved
+                    if (!$dues->has($l['key']) || Money::toPaisa($dues[$l['key']]['amount']) !== Money::toPaisa($before[$l['key']]['amount']) - Money::toPaisa((string) $l['discount'])) {
+                        throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
+                    }
+                }
+            }
             $receipt = $this->nextReceiptNo();
             $n = 0;
             $rows = collect($lines)->map(function ($l) use ($s, $dues, $method, $receipt, $paidAt, &$n) {
@@ -123,12 +162,58 @@ class FeeService
                     'status' => $paid >= $due ? 'paid' : 'partial',
                 ]);
             });
+            app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($s);   // D275 ADF.2: settled admission fees complete the admission
             $total = Money::format($rows->sum(fn ($r) => Money::toPaisa($r->paid_amount)));
             // sender + institution suffix are added by SmsService::compose()
             $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
-            SendSmsJob::dispatch($s->guardian_phone, __('sms.fee_received', ['amount' => $total, 'receipt' => $receipt], $locale), Tenancy::current()->id, auth()->id(), transactional: true)->afterCommit();
+            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => $total, 'receipt' => $receipt], $locale), auth()->id(), true);   // D208
             return $rows;
         });
+    }
+
+    /** D217 OPAY.1: the chosen dues of THIS student as payment items; every key must be one of the student's unpaid dues */
+    public function outstandingItems(Student $s, array $dueKeys): array
+    {
+        $dues = $this->dueLines($s)->keyBy('key');
+        $keys = array_values(array_unique($dueKeys));
+        if (!$keys) throw ValidationException::withMessages(['dues' => __('errors.due_not_applicable')]);
+        return array_map(function ($k) use ($dues) {
+            if (!is_string($k) || !$dues->has($k)) throw ValidationException::withMessages(['dues' => __('errors.due_not_applicable')]);
+            $d = $dues[$k];
+            return ['key' => $d['key'], 'enrollment_id' => $d['enrollment_id'], 'batch_id' => $d['batch_id'], 'fee_category_id' => $d['fee_category_id'], 'category' => $d['category'],
+                'month' => $d['period'], 'gross' => $d['gross'], 'discount' => $d['discount'], 'amount' => $d['amount']];
+        }, $keys);
+    }
+
+    /** D217 OPAY.1: every item of the payment is still an unpaid due of exactly the amount that was charged */
+    public function stillOutstanding(\App\Models\OnlinePayment $p): bool
+    {
+        $student = Student::find($p->student_id);
+        if (!$student) return false;
+        $dues = $this->dueLines($student)->keyBy('key');
+        foreach ($p->items ?? [] as $i) {
+            if (!$dues->has($i['key']) || Money::toPaisa($dues[$i['key']]['amount']) !== Money::toPaisa($i['amount'])) return false;
+        }
+        return true;
+    }
+
+    /** D217 OPAY.1: a successful online payment - one fee line per item on ONE receipt, and the payment row marked success */
+    public function recordOnlinePayment(\App\Models\OnlinePayment $p): void
+    {
+        $student = Student::findOrFail($p->student_id);
+        app(CashBookService::class)->lockInstitution();
+        $receipt = $this->nextReceiptNo();
+        $paidAt = now();
+        $n = 0;
+        foreach ($p->items as $i) {
+            FeePayment::create(['student_id' => $student->id, 'enrollment_id' => $i['enrollment_id'], 'batch_id' => $i['batch_id'], 'online_payment_id' => $p->id,
+                'fee_category_id' => $i['fee_category_id'], 'amount' => $i['gross'], 'discount' => $i['discount'], 'paid_amount' => $i['amount'], 'month' => $i['month'],
+                'payment_method' => $p->gateway, 'receipt_no' => $receipt, 'line_no' => ++$n, 'paid_at' => $paidAt, 'collected_by' => null, 'status' => 'paid']);
+        }
+        $p->update(['status' => 'success', 'receipt_no' => $receipt, 'paid_at' => $paidAt, 'failure_reason' => null]);
+        app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($student);   // D275 ADF.2
+        $locale = app(SmsService::class)->localeFor($student->primaryParent(), Tenancy::current());
+        app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $student->guardian_phone, __('sms.fee_received', ['amount' => $p->amount, 'receipt' => $receipt], $locale), null, true);
     }
 
     /** Create or update a fee category. Once money was collected under it, its frequency is fixed (the periods of paid dues
@@ -138,6 +223,10 @@ class FeeService
         $data['applicable_to'] = $data['applicable_to'] ?? 'all';
         if ($c && $c->frequency !== $data['frequency'] && $c->payments()->exists()) {
             throw new BusinessException('frequency is fixed once collected', 'in_use', 422);
+        }
+        // D275: only a once / yearly fee (admission fee, session fee) can be required to complete an admission
+        if (($data['completes_admission'] ?? $c?->completes_admission ?? false) && $data['frequency'] === 'monthly') {
+            throw new BusinessException('a monthly fee cannot complete an admission', 'completes_admission_frequency', 422);
         }
         $c ??= new FeeCategory();
         $c->fill($data)->save();

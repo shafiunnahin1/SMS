@@ -95,6 +95,174 @@ class DepartmentRouteInventoryTest extends TestCase
         $this->assertNull($resolver->resolve(Request::create('/api/v1/programs')));
     }
 
+    public function test_d158_exam_paper_link_routes_are_admin_only_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(4, DepartmentRouteCatalog::D158);
+        foreach (DepartmentRouteCatalog::D158 as $entry) {
+            $roles = str_ends_with($entry['uri'], '/mcq-import') ? ['admin', 'teacher'] : ['admin'];   // D158 (5): teachers import their own subjects' MCQ marks
+            $this->assertSame(['D158', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+                ->first(fn ($candidate) => $candidate->uri() === $entry['uri'] && in_array($method, $candidate->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d161_result_sms_routes_are_admin_only_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(2, DepartmentRouteCatalog::D161);
+        foreach (DepartmentRouteCatalog::D161 as $entry) {
+            $this->assertSame(['D161', 'preserve_nonstaff_boundary', [], ['admin']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d164_ai_assistant_routes_are_admin_and_teacher_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(7, DepartmentRouteCatalog::D164);   // D168: the five own-chat routes moved to DepartmentRouteCatalog::D168
+        foreach (DepartmentRouteCatalog::D164 as $entry) {
+            // AI-P1.4: the head's review switch is admin-only; the review queue is the platform writers' / moderators' (central host)
+            $roles = str_contains($entry['uri'], 'super/') ? ['super_admin'] : (str_contains($entry['uri'], 'writer/') ? ['content_moderator', 'content_writer', 'super_admin'] : (str_ends_with($entry['uri'], 'ai/settings') ? ['admin'] : ['admin', 'teacher', 'student', 'parent', 'accountant']));   // D166 AI-Q4: help for parents and accountants   // D165 ST.6: students chat too   // AI-P1.5: the Super Admin's settings and report
+            $this->assertSame(['D164', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d165_learner_routes_are_public_or_student_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(18, DepartmentRouteCatalog::D165);   // D168: deleting an own chat moved to DepartmentRouteCatalog::D168
+        foreach (DepartmentRouteCatalog::D165 as $entry) {
+            // ST.1: registration is public on the central host; the profile is the self-registered student's own
+            $roles = str_contains($entry['uri'], 'public/learners') ? [] : (str_contains($entry['uri'], 'super/') ? ['super_admin'] : (str_contains($entry['uri'], 'ai/') ? ['admin', 'teacher', 'student', 'parent', 'accountant'] : ['student']));   // ST.6: deleting an own chat   // ST.2: the Super Admin's exam batches
+            $this->assertSame(['D165', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d166_help_article_routes_are_super_admin_or_head_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(9, DepartmentRouteCatalog::D166);
+        foreach (DepartmentRouteCatalog::D166 as $entry) {
+            // AI-Q4 part 2: platform articles in the Super Admin panel; an institution's own wording by its head only
+            $roles = str_contains($entry['uri'], 'super/') ? ['super_admin'] : ['admin'];
+            $this->assertSame(['D166', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d168_own_chat_routes_admit_staff_as_own_identity_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(6, DepartmentRouteCatalog::D168);
+        foreach (DepartmentRouteCatalog::D168 as $entry) {
+            // AI-Q4S: own chats only; staff get the help guide only; no department permission is needed to open one's own chat
+            $this->assertSame(['D168', 'active_identity_self', [], ['admin', 'teacher', 'student', 'parent', 'accountant', 'institution_staff']],
+                [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('active_identity_self', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
+    public function test_d169_student_view_routes_admit_staff_by_exact_key_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(8, DepartmentRouteCatalog::D169);   // STW.2 reads + STW.3 admission + STW.5 attendance grants
+        $keys = ['GET|HEAD api/v1/students' => 'staff.student.index', 'GET|HEAD api/v1/students/{id}' => 'staff.student.show',
+            'GET|HEAD api/v1/students/{id}/enrollments' => 'staff.enrollment.for_student', 'POST api/v1/students' => 'staff.student.store'];
+        foreach (DepartmentRouteCatalog::D169 as $entry) {
+            if (str_contains($entry['uri'], 'attendance-')) {
+                // STW.5: grants are the head's / class teacher's (no staff key); staff list only their own grants
+                $own = $entry['uri'] === 'api/v1/staff/attendance-batches';
+                $this->assertSame(['D169', $own ? 'active_identity_self' : 'preserve_nonstaff_boundary', [], $own ? ['institution_staff'] : ['admin', 'teacher']],
+                    [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+                $method = explode('|', $entry['method'])[0];
+                $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+                $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+                $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+                continue;
+            }
+            // STW.2: the same exact key as the approved D90 matrix; only the live roles gain institution_staff
+            $captured = collect(DepartmentRouteCatalog::CAPTURED)->first(fn ($c) => $c['uri'] === $entry['uri'] && $c['method'] === $entry['method']);
+            $this->assertSame([$captured['permission_options'], $captured['current_module_feature_gates']], [$entry['permission_options'], $entry['current_module_feature_gates']]);
+            $this->assertSame(['D169', 'exact_duty_permission', [$keys[$entry['method'].' '.$entry['uri']]], ['admin', 'institution_staff']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $resolved = $resolver->resolve($this->request($route, $method));
+            $this->assertSame(['exact_duty_permission', $keys[$entry['method'].' '.$entry['uri']], 'D169'], [$resolved['resolved_mode'], $resolved['permission'], $resolved['contract']['approval']]);
+        }
+    }
+
+    public function test_d170_direct_activation_is_super_admin_only_and_matches_the_live_route(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(1, DepartmentRouteCatalog::D170);
+        $entry = DepartmentRouteCatalog::D170[0];
+        $this->assertSame(['D170', 'preserve_nonstaff_boundary', [], ['super_admin']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+        $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array('POST', $c->methods(), true));
+        $this->assertNotNull($route);
+        $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+        $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, 'POST'))['resolved_mode']);
+    }
+
+    public function test_d162_marks_submission_route_is_admin_and_teacher_and_matches_the_live_route(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(1, DepartmentRouteCatalog::D162);
+        $entry = DepartmentRouteCatalog::D162[0];
+        $this->assertSame(['D162', 'preserve_nonstaff_boundary', [], ['admin', 'teacher']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+        $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array('POST', $c->methods(), true));
+        $this->assertNotNull($route, $entry['uri']);
+        $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+        $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, 'POST'))['resolved_mode']);
+    }
+
+    public function test_d127_omr_form_routes_are_principal_only_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(12, DepartmentRouteCatalog::D127);
+
+        foreach (DepartmentRouteCatalog::D127 as $entry) {
+            $this->assertSame(['D127', 'preserve_nonstaff_boundary', [], ['admin', 'teacher']], [
+                $entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles'],
+            ]);
+            foreach (array_diff(explode('|', $entry['method']), ['HEAD']) as $method) {
+                $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())
+                    ->first(fn ($candidate) => $candidate->uri() === $entry['uri'] && in_array($method, $candidate->methods(), true));
+                $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+                $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+                $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+            }
+        }
+    }
+
     public function test_d100_inventory_routes_match_live_routes_and_stay_principal_only(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);

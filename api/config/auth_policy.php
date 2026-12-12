@@ -13,7 +13,9 @@ return [
         'content_writer'    => [(int) env('TOKEN_ABS_WRITER', 720),     (int) env('TOKEN_IDLE_WRITER', 60)],      // D65 platform roles: like an admin
         'content_moderator' => [(int) env('TOKEN_ABS_WRITER', 720),     (int) env('TOKEN_IDLE_WRITER', 60)],
     ],
-    'max_tokens_per_user' => (int) env('TOKEN_MAX_PER_USER', 5),
+    'max_tokens_per_user' => (int) env('TOKEN_MAX_PER_USER', 5),   // web tokens; a phone has its own (below)
+    // D273 (3) RM.1: one token per phone, ends after this many days without use (renewed by every use), at once on logout/revocation
+    'mobile' => ['idle_days' => (int) env('MOBILE_TOKEN_IDLE_DAYS', 90)],
 
     'api_per_minute' => (int) env('API_RATE_LIMIT', 300),    // owner 2026-10-11 (DECISIONS; SECURITY.md said 60)
 
@@ -21,6 +23,8 @@ return [
     'otp' => ['length' => (int) env('OTP_LENGTH', 6), 'minutes' => (int) env('OTP_EXPIRY_MINUTES', 5)],
     // D90: public exposure remains closed until runtime/security and safe delivery acceptance.
     'activation' => ['public_signup_enabled' => (bool) env('PUBLIC_SIGNUP_ENABLED', false), 'signup_per_hour' => 5,
+        // D251 (2): a public signup is active once its code is verified (no Super Admin review); off keeps the D90 review path
+        'public_self_activation' => (bool) env('PUBLIC_SELF_ACTIVATION', false),
         'resend_per_minute' => 1, 'resend_contact_per_hour' => 5, 'verify_per_minute' => 5],
     'reset_link_minutes' => 60,
     'check_breached' => (bool) env('PASSWORD_CHECK_BREACHED', false),

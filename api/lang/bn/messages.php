@@ -16,8 +16,21 @@ return [
     'password_reset'     => 'পাসওয়ার্ড বদলানো হয়েছে, আবার লগইন করুন।',
     'password_changed'   => 'পাসওয়ার্ড বদলানো হয়েছে।',
     'admitted'           => 'ভর্তি সম্পন্ন।',
+    'public_admission_thanks' => 'ধন্যবাদ! আপনার আবেদন পেয়েছি, শিগগির যোগাযোগ করব।',
+    'public_admission_again' => 'আবার আবেদন',
+    'public_admission_title' => 'নতুন ভর্তি-আবেদন',
+    'public_admission_body' => 'ওয়েবসাইট থেকে :name ভর্তির আবেদন করেছেন।',
+    'public_admission_sms' => 'নতুন ভর্তি-আবেদন: :name, :phone',
+    'hero_uploaded' => 'ছবি আপলোড হয়েছে।',
     'fee_collected'      => 'আদায় সম্পন্ন।',
     'locale_saved'       => 'ভাষা সংরক্ষিত হয়েছে।',
     'deleted'            => 'মুছে ফেলা হয়েছে।',
     'activation_resent' => 'অনুরোধটি উপযুক্ত হলে নতুন যাচাইকরণ বার্তা পাঠানো হবে।',
+    'institution_activated_directly' => 'প্রতিষ্ঠান ও প্রথম অ্যাডমিন সরাসরি সক্রিয় হয়েছে। অস্থায়ী পাসওয়ার্ড এখনই নিরাপদে পৌঁছে দিন; এটি আর দেখানো হবে না।',   // D170
+    'contact_otp' => 'আপনার নতুন ফোন/ইমেইল নিশ্চিত করার কোড: :code (:minutes মিনিট)। কাউকে দেবেন না।',   // D292 PRF.1
+    'contact_otp_subject' => 'নতুন ইমেইল নিশ্চিত করার কোড',
+    'contact_changed_notice' => 'আপনার অ্যাকাউন্টের :what বদলানো হয়েছে। আপনি না করে থাকলে প্রতিষ্ঠানের অ্যাডমিনকে জানান।',
+    'contact_changed_subject' => 'অ্যাকাউন্টের তথ্য বদলেছে',
+    'contact_phone' => 'ফোন নম্বর',
+    'contact_email' => 'ইমেইল',
 ];

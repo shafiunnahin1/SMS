@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 // Arabic shaping). This class is the one place that knows the engine. The page gets no network: images arrive as data URIs.
 class PdfService
 {
-    private const PAPER = ['a4' => [8.27, 11.69], 'a5' => [5.83, 8.27], 'letter' => [8.5, 11.0]];   // inches (Chromium's unit)
+    private const PAPER = ['a4' => [8.27, 11.69], 'a5' => [5.83, 8.27], 'a6' => [4.13, 5.83], 'a3' => [11.69, 16.54], 'letter' => [8.5, 11.0], 'legal' => [8.5, 14.0]];   // inches (Chromium's unit)
 
     /** Render a Blade view to PDF bytes; every view gets the theme, the logo (data URI), the locale and its direction */
     public function render(string $view, array $data = [], string $paper = 'a4', string $orientation = 'portrait', bool $qbankFigures = false): string
@@ -28,6 +28,21 @@ class PdfService
         $html = view($view, $data + $shared)->render();
         if ($qbankFigures && preg_match(self::FIGURE, $html)) return $this->printWithFigures($html, $paper, $orientation);
         return $this->print($html, $paper, $orientation);
+    }
+
+    /** D127 OMR: a full-bleed page keeps persisted normalized scan geometry aligned with printed coordinates. */
+    public function renderOmr(string $view, array $data = [], string $paper = 'a4', string $orientation = 'portrait'): string
+    {
+        $institution = Tenancy::current();
+        $locale = app()->getLocale();
+        $shared = [
+            'institution' => $institution,
+            'theme' => $institution ? app(ThemeService::class)->getTheme($institution) : app(ThemeService::class)->defaultTheme(),
+            'logo' => $this->logoDataUri($institution?->logo_path),
+            'locale' => $locale,
+            'dir' => $locale === 'ar' ? 'rtl' : 'ltr',
+        ];
+        return $this->print(view($view, $data + $shared)->render(), $paper, $orientation, 0);
     }
 
     /** D118 (4): qbank's graph and diagram tokens in a printed page */
@@ -48,6 +63,36 @@ class PdfService
             'paperWidth' => $w, 'paperHeight' => $h, 'marginTop' => 0.4, 'marginBottom' => 0.4, 'marginLeft' => 0.4, 'marginRight' => 0.4])->getBase64($timeout)));
     }
 
+    /** D185: qbank's tools beside the print page - a link where the system allows one, else a copy (Windows without Developer Mode
+     *  cannot make symlinks); returns 'link', 'copy' or 'none'. `$link` is the linker (a test passes one that fails). */
+    public static function placeTools(string $tools, string $target, ?\Closure $link = null): string
+    {
+        $link ??= fn (string $from, string $to) => @symlink($from, $to);
+        if ($link($tools, $target)) return 'link';
+        if (!is_dir($tools) || !@mkdir($target, 0700, true)) return 'none';
+        $items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($tools, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+        foreach ($items as $item) {
+            $to = $target . substr($item->getPathname(), strlen($tools));
+            if ($item->isDir()) @mkdir($to, 0700, true);
+            elseif ($item->isFile()) @copy($item->getPathname(), $to);
+        }
+        return 'copy';
+    }
+
+    /** D185 (2): removes what placeTools left - a link is only unlinked (never followed); a copy is deleted inside $target only */
+    public static function removeTools(string $target): void
+    {
+        if (is_link($target)) { @unlink($target) || @rmdir($target); return; }   // rmdir: a Windows directory link
+        if (!is_dir($target)) return;
+        $items = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($target, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($items as $item) {
+            if ($item->isLink()) @unlink($item->getPathname());
+            elseif ($item->isDir()) @rmdir($item->getPathname());
+            else @unlink($item->getPathname());
+        }
+        @rmdir($target);
+    }
+
     /** a temporary local page next to a link to qbank's folder (file:// - still no network), drawn, then handed to $use */
     private function withFigurePage(string $html, \Closure $use): mixed
     {
@@ -61,12 +106,16 @@ class PdfService
         $dir = sys_get_temp_dir() . '/sms-pdf-' . Str::uuid();   // a throw-away page, not a user file
         @mkdir($dir, 0700, true);
         file_put_contents($dir . '/page.html', $html);
-        if ($haveTools) @symlink(realpath($tools), $dir . '/qbank');
+        if ($haveTools) self::placeTools(realpath($tools), $dir . '/qbank');
         $timeout = (int) config('pdf.timeout_ms');
         $browser = (new BrowserFactory(config('pdf.chrome_binary')))->createBrowser([
             'noSandbox' => (bool) config('pdf.no_sandbox'),
             'startupTimeout' => (int) ceil($timeout / 1000),
-            'customFlags' => ['--disable-dev-shm-usage', '--disable-gpu', '--allow-file-access-from-files'],
+            // Chrome's new headless mode: current Chrome on Windows no longer starts with the old `--headless` ("Devtools could not
+            // start", owner's PC 2026-10-24); `--headless=new` works on Windows and Linux alike, so the library's own switch is dropped
+            'customFlags' => ['--headless=new', '--disable-dev-shm-usage', '--disable-gpu', '--allow-file-access-from-files'],
+            'excludedSwitches' => ['--headless'],
+            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI),
             'enableImages' => true,
         ]);
         try {
@@ -80,7 +129,7 @@ class PdfService
             return $use($page);
         } finally {
             $browser->close();
-            @unlink($dir . '/qbank');
+            self::removeTools($dir . '/qbank');
             @unlink($dir . '/page.html');
             @rmdir($dir);
         }
@@ -139,14 +188,32 @@ JS;
         return $path;
     }
 
-    private function print(string $html, string $paper, string $orientation): string
+    /** OS variables Chrome needs to start on Windows. Symfony Process (chrome-php's launcher) gives a child process only the
+     *  variables that are also in $_SERVER; under a web SAPI such as `php -S` $_SERVER holds the request and Laravel's .env values,
+     *  not SystemRoot / TEMP / LOCALAPPDATA / PATH, so Chrome exits at once ("Devtools could not start", owner's PC 2026-10-24).
+     *  On Windows web requests these are passed explicitly - only OS variables, never .env secrets; CLI and other systems keep
+     *  the library's default (null). */
+    public static function chromeEnv(array $env, string $os, string $sapi): ?array
+    {
+        if ($os !== 'Windows' || in_array($sapi, ['cli', 'phpdbg', 'embed'], true)) return null;
+        $keep = ['SYSTEMROOT', 'SYSTEMDRIVE', 'WINDIR', 'TEMP', 'TMP', 'LOCALAPPDATA', 'APPDATA', 'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH',
+            'PATH', 'PATHEXT', 'COMSPEC', 'PROGRAMDATA', 'PROGRAMFILES', 'PROGRAMFILES(X86)', 'PROGRAMW6432', 'COMMONPROGRAMFILES',
+            'COMMONPROGRAMFILES(X86)', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'USERNAME', 'USERDOMAIN', 'COMPUTERNAME', 'PUBLIC', 'OS'];
+        return array_filter($env, fn ($value, $key) => in_array(strtoupper((string) $key), $keep, true) && is_string($value), ARRAY_FILTER_USE_BOTH) ?: null;
+    }
+
+    private function print(string $html, string $paper, string $orientation, float $margin = 0.4): string
     {
         [$w, $h] = self::PAPER[$paper] ?? self::PAPER['a4'];
         $timeout = (int) config('pdf.timeout_ms');
         $browser = (new BrowserFactory(config('pdf.chrome_binary')))->createBrowser([
             'noSandbox' => (bool) config('pdf.no_sandbox'),
             'startupTimeout' => (int) ceil($timeout / 1000),
-            'customFlags' => ['--disable-dev-shm-usage', '--disable-gpu'],
+            // Chrome's new headless mode: current Chrome on Windows no longer starts with the old `--headless` ("Devtools could not
+            // start", owner's PC 2026-10-24); `--headless=new` works on Windows and Linux alike, so the library's own switch is dropped
+            'customFlags' => ['--headless=new', '--disable-dev-shm-usage', '--disable-gpu'],
+            'excludedSwitches' => ['--headless'],
+            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI),
             'enableImages' => true,
         ]);
         try {
@@ -156,7 +223,7 @@ JS;
                 'printBackground' => true,
                 'landscape' => $orientation === 'landscape',
                 'paperWidth' => $w, 'paperHeight' => $h,
-                'marginTop' => 0.4, 'marginBottom' => 0.4, 'marginLeft' => 0.4, 'marginRight' => 0.4,
+                'marginTop' => $margin, 'marginBottom' => $margin, 'marginLeft' => $margin, 'marginRight' => $margin,
             ])->getBase64($timeout));
         } finally {
             $browser->close();

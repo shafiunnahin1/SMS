@@ -86,7 +86,7 @@ class QbPdfImportTest extends TestCase
         $this->api('POST', $this->central, "writer/imports/{$made['id']}/select", $this->writer, ['all_valid' => true, 'selected' => true])->assertJsonPath('changed', 3);
         $done = $this->api('POST', $this->central, "writer/imports/{$made['id']}/finalize", $this->writer)->assertOk()->json('result');
         $this->assertSame(3, $done['imported']);
-        $this->assertSame(['draft'], QbQuestion::pluck('status')->unique()->values()->all());
+        $this->assertSame(['review'], QbQuestion::pluck('status')->unique()->values()->all());   // D154: PDF imports go to moderation too (D172)
         $this->assertNull(QbImportRecord::find($rows[4]['id'])->qb_question_id, 'a rejected question is never imported');
         $this->api('POST', $this->central, "writer/imports/{$made['id']}/records/{$rows[4]['id']}/reject", $this->writer, ['rejected' => false])->assertOk()->assertJsonPath('data.errors', []);
 
@@ -112,6 +112,17 @@ class QbPdfImportTest extends TestCase
         $this->assertStringContainsString('after the last page', $made['error']);
     }
 
+    public function test_a_question_number_on_its_own_line_starts_the_question(): void   // a PDF may put "১." apart from its text (CI's Chrome does)
+    {
+        $page = ['page_number' => 1, 'readable' => true, 'converted_lines' => ['বাংলাদেশের রাজধানী কোনটি?'],
+            'text' => "১.\nবাংলাদেশের রাজধানী কোনটি?\nক. ঢাকা খ. খুলনা\nউত্তর: ক\nQuestion 2:\nWhat is the capital of France?\nAnswer: Paris"];
+        $q = (new PdfQuestionSplitter)->split([$page]);
+        $this->assertSame([['mcq', 'বাংলাদেশের রাজধানী কোনটি?'], ['short', 'What is the capital of France?']],
+            array_map(fn ($r) => [$r['question_type'], $r['question_text']], $q));
+        $this->assertSame(1, $q[0]['bijoy_converted']);
+        $this->assertArrayNotHasKey('bijoy_converted', $q[1]);
+    }
+
     public function test_a_page_mixing_bijoy_and_unicode_converts_only_the_bijoy_lines(): void   // D125
     {
         $bytes = $this->pdf(['<p>১. evsjv‡`‡ki ivRavbx †KvbwU? Avgv‡`i †`k</p><p>ক. ঢাকা খ. খুলনা</p><p>উত্তর: ক</p><p>2. What is the capital of France?</p><p>Answer: Paris</p>']);
@@ -119,6 +130,8 @@ class QbPdfImportTest extends TestCase
         $this->assertStringContainsString('বাংলাদেশের রাজধানী কোনটি? আমাদের দেশ', $read['pages'][0]['text']);
         $this->assertStringContainsString("ক. ঢাকা খ. খুলনা\nউত্তর: ক\n2. What is the capital of France?\nAnswer: Paris", $read['pages'][0]['text'], 'Unicode and English lines unchanged');
         $q = (new PdfQuestionSplitter)->split($read['pages']);
+        $this->assertArrayHasKey('bijoy_converted', $q[0] ?? [], 'what the PDF gave: ' . json_encode(['text' => $read['pages'][0]['text'], 'converted' => $read['pages'][0]['converted_lines'], 'first' => $q[0]['raw_text'] ?? null,
+            'raw_hex' => bin2hex(substr((string) (new \Smalot\PdfParser\Parser)->parseContent($bytes)->getPages()[0]->getText(), 0, 48)), 'fonts' => preg_match_all('/\/BaseFont\s*\/([A-Za-z0-9+_-]+)/', $bytes, $m) ? array_values(array_unique($m[1])) : []], JSON_UNESCAPED_UNICODE));
         $this->assertSame(['mcq', 1], [$q[0]['question_type'], $q[0]['bijoy_converted']]);
         $this->assertArrayNotHasKey('bijoy_converted', $q[1]);
 

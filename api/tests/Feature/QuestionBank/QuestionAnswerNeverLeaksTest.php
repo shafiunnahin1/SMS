@@ -33,9 +33,15 @@ class QuestionAnswerNeverLeaksTest extends TestCase
         'app/Http/Controllers/QuestionBank/QbGraphDatasetController.php' => "R2.1.2 (D116): asks only whether the dataset's question is published before a delete; returns nothing about the question",
         'app/Console/Commands/QbImportAcceptance.php' => "D123 (8): the acceptance run reads back the drafts it made to compare texts, then rolls everything back; prints counts only",
         'app/Services/QbBlueprintPlanner.php' => "D126 (3): picks eligible published questions for a blueprint rule; returns question ids, marks and question text only, never an answer",
+        'app/Services/QuestionBank/QbPaperHeader.php' => "owner 2026-10-24: reads the paper's questions' subject and class for the printed heading; returns subject names/codes and a class name only",
+        'app/Services/QuestionBank/QbOmrReviewService.php' => "D159 (5): grading one subject block of a multi-subject OMR sheet reads each MCQ's subject; returns marks and counts only",
+        'app/Services/Exams/ExamPaperService.php' => "D158 (4): reads the paper's questions' type family to size the exam's mark parts; returns kinds and marks only",
         'app/Services/QbPaperSets.php' => "D126 (2): freezing a final paper's sets reads which option is correct to store each set's answer key; the key is printed only with the answers copy and only for bought questions (QbPaperController::printable)",
         'app/Services/QbImportService.php' => "R2.1.3 (D123): duplicate check reads existing question texts of the same subject and type; staged records keep only the import's own content",
         'app/Services/QbQuestionFinderService.php' => "R2.1.2 (D114 (3)): the finder reads published question texts to score them; returns the question text, ids and names, never an answer",
+        'app/Services/Learner/StudentPackService.php' => 'D165 ST.3: reads only the subject / chapter of questions to decide which ids a pack opens; never returns a question',
+        'app/Console/Commands/AiEvaluate.php' => "D164 (5): the owner-run quality gate samples published question texts for its set and counts hits; prints counts only, never an answer",
+        'app/Services/Ai/AssistantService.php' => "D164 (2): the assistant finds matching published questions (FULLTEXT ids, finder score); every question goes out through QbQuestionPublicResource, answers only when unlocked, free or within the daily free quota",
         'app/Http/Controllers/QuestionBank/QbPublicQuizController.php' => "QB.10: the public page filters question ids to the quiz and to published ones; questions go out through QbQuizService::paper, marks only",
     ];
 

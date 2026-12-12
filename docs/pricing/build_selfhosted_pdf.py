@@ -49,11 +49,14 @@ def build_html(S, SH, mods, it, scope, index, FS, feats):
       '<tr><td><b>আপডেট</b></td><td>স্বয়ংক্রিয়</td><td>AMC-এর আওতায় আমরা সরবরাহ ও স্থাপনে সহায়তা করি</td></tr>'
       '<tr><td><b>কাস্টমাইজেশন</b></td><td>সীমিত</td><td>সম্ভব (আলাদা মূল্যে)</td></tr>'
       '<tr><td><b>শুরুর খরচ</b></td><td>কম</td><td>বেশি</td></tr></table>')
+    # D290: the hosted purchase plan sits between the two
+    pst = S['purchase_plan']['storage']
+    w(f'<div class="note"><b>তৃতীয় পথ — একবারে কিনে আমাদের সার্ভারে:</b> একই মডিউল একই দামে (মাসিক দাম × {bn(S["purchase_plan"]["months"])}) একবারে কিনে আমাদের সার্ভারেই চালাতে পারেন; তখন সার্ভার ও আপডেট আমাদের, আপনি শুধু স্টোরেজ ভাড়া দেন — প্রথম ১ GB মাসে {tk(pst["first_gb_monthly"], S)}, প্রতিটি বাড়তি GB মাসে {tk(pst["extra_gb_monthly"], S)}। বিস্তারিত ক্লায়েন্ট মূল্য-তালিকায়।</div>')
     # 2 structure  (D47: one licence price per module, no sizes, no limits)
     ex = H.quote(S, SH, mods, ['attendance', 'fees']); exm = {l[0]: l[2] for l in ex['lines']}
     w('<h1 class="sec"><span class="num">২</span>মূল্য কীভাবে হিসাব হয়</h1><ol class="rules">'
       '<li><b>মডিউল-লাইসেন্স (একবার):</b> যে মডিউলগুলো নেবেন প্রতিটির আলাদা লাইসেন্স — সবার জন্য একই মূল্য, ছোট-বড় ভেদ নেই। কিছু মডিউল অন্য মডিউল ছাড়া চলে না ("এর সাথে লাগে", §৪)।</li>'
-      '<li><b>যেকোনো একটি মডিউল:</b> শুধু যেটুকু দরকার তার কোড নিতে পারেন; পরে আরও যোগ করা যায়। ভিত্তি (ছাত্র, শ্রেণি-শাখা, লগইন, নিরাপত্তা) সাথে অন্তর্ভুক্ত।</li>'
+      '<li><b>যেকোনো একটি মডিউল:</b> শুধু যেটুকু দরকার তার কোড নিতে পারেন; পরে আরও যোগ করা যায়। ভিত্তি (লগইন, নিরাপত্তা, প্রতিবেদন, সহায়তা) সাথে অন্তর্ভুক্ত।</li>'
       '<li><b>স্থাপন ও সেটআপ (একবার):</b> আপনার সার্ভারে সফটওয়্যার বসানো, কনফিগারেশন, ব্যাকআপ-ব্যবস্থা (§৫)।</li>'
       '<li><b>বার্ষিক রক্ষণাবেক্ষণ ও সহায়তা (AMC, ঐচ্ছিক):</b> লাইসেন্স-ফির একটি শতাংশ (§৭)।</li>'
       '<li><b>ঐচ্ছিক:</b> কাস্টমাইজেশন (দিন-ভিত্তিক), অতিরিক্ত প্রশিক্ষণ, সোর্স-কোড মালিকানা।</li>'
@@ -126,7 +129,7 @@ def build_html(S, SH, mods, it, scope, index, FS, feats):
 
 def facts():
     S, mods, it, scope, index = B.facts(); import csv
-    return S, H.load_sh(), mods, it, scope, index, json.load(open(os.path.join(ROOT, 'docs/release/full-scope.json'), encoding='utf-8')), B.load_features()
+    return S, H.load_sh(), mods, it, scope, index, json.load(open(os.path.join(ROOT, 'docs/release/full-scope.json'), encoding='utf-8')), B.billing_features(S)
 
 def check():
     S, SH, mods, it, scope, index, FS, feats = facts(); bad = []
