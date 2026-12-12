@@ -197,7 +197,8 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     rows = ''.join(f'<tr><td>{bn(g)} GB</td><td class="price">{tk(P.storage_rent(S, g), S)}</td><td class="price">{tk(P.storage_rent(S, g, True), S)}</td></tr>' for g in (1, 2, 3, 5, 10))
     w(f'<p><b>স্টোরেজ ভাড়া (শুধু একবারে কেনার প্ল্যানে):</b> প্রথম ১ GB মাসে {tk(st["first_gb_monthly"], S)}, তারপর প্রতিটি বাড়তি GB মাসে {tk(st["extra_gb_monthly"], S)}; ১ GB করে বাড়ানো যায়। বার্ষিক নিলে {bn(ym)} মাসের দামে ১২ মাস।</p>'
       f'<table class="t small"><tr><th>স্টোরেজ</th><th style="width:30%">মাসিক ভাড়া</th><th style="width:30%">বার্ষিক ভাড়া</th></tr>{rows}</table>'
-      '<p class="dim">স্টোরেজ ভরে গেলে নতুন ছবি বা ফাইল তোলা বন্ধ থাকে, বাকি সব কাজ চলে; অ্যাডমিনকে আপগ্রেড করতে বলা হয়। নিজে থেকে আপগ্রেড বা হঠাৎ বেশি বিল হয় না।</p>')
+      '<p class="dim">স্টোরেজ ভরে গেলে নতুন ছবি বা ফাইল তোলা বন্ধ থাকে, বাকি সব কাজ চলে; অ্যাডমিনকে আপগ্রেড করতে বলা হয়। নিজে থেকে আপগ্রেড বা হঠাৎ বেশি বিল হয় না।</p>'
+      f'<div class="note" data-d291="1"><b>নিজের সার্ভারে?</b> {pp["own_server_note"]}</div>')   # D291
     # which plan pays off when (computed, 2 GB storage assumed)
     w('<h3>কোন প্ল্যানে কখন লাভ</h3>')
     for title, keys in (('সব মডিউল', list(mods)), (S['bundles'][0]['name'], S['bundles'][0]['modules'])):
@@ -326,6 +327,8 @@ def check():
     bad += P.structure_problems(S, mods, it)
     if S.get('launch_mode', 'complete') not in ('complete', 'staged'): bad.append('launch_mode must be "complete" or "staged"')
     if not 0 <= float(S['annual_discount_percent']) < 100: bad.append('annual discount must be in [0, 100)')
+    note = S.get('purchase_plan', {}).get('own_server_note', '')   # D291
+    if 'স্টোরেজ ভাড়া লাগে না' not in note or 'শুধু আপনার প্রতিষ্ঠানের তথ্য' not in note: bad.append('purchase_plan.own_server_note must say: no storage rent on an own server, only own data (D291)')
     for b in S['bundles']:
         for k in b['modules']:
             if k not in mods: bad.append(f'bundle {b["name"]}: unknown module {k}')
