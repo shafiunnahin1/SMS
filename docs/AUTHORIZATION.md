@@ -220,6 +220,7 @@ export const MENU = {
     it('payouts',    '/admin/teacher-payouts', 'শিক্ষক পেমেন্ট', { icon: 'Banknote', module: 'teacher_payouts' }),
     { key: 'staff-access', label: 'কর্মকর্তা ও বিভাগ', icon: 'Users', children: [
       it('staff-accounts', '/admin/staff', 'কর্মকর্তা অ্যাকাউন্ট', { since: 'R3', department_admin: true }),
+      it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3' }),   // D287 ADH.1
       it('departments', '/admin/departments', 'বিভাগ ও দায়িত্ব', { since: 'R3', department_admin: true }),
     ]},
     { key: 'hr', label: 'HR ও বেতন', icon: 'Briefcase', module: 'hr_payroll', children: [
@@ -604,3 +605,14 @@ The reads in `docs/API.md` D199 add no capability key. First implementation expo
 | POST /profile/contact, POST /profile/contact/verify | ✓ | ✓ | ✓ | ✗ |
 
 Any other key on PUT /profile (designation, salary, joining date, employee ID, phone, email, name) → 403 `forbidden`. A teacher's qualification is `teachers.qualification`; staff and admin use `users.qualification`. A new phone or email is saved only after the OTP sent to the NEW address (phone SMS on the institution's SMS credit; no credit → 402); the old address gets a notice; the change signs the user out everywhere (UserObserver). A Super Admin impersonating a user cannot use these routes. Audit: `profile.updated` (field names only), `profile.contact_changed` (`phone` or `email`, no values). `PATCH /staff/profile` (D90 name/avatar) is unchanged; the staff profile page shows both.
+
+## D287 (4) — admin handover (ADH.1)
+
+| Route | Roles | Rule |
+|---|---|---|
+| `GET /admin/handover` | admin | Lists active admins and whether the caller may step down. |
+| `POST /admin/handover/new-admin` | admin (throttle 10/10 min) | Creates another admin; phone or email required and unique; temporary password, must change at first login. Audit `admin.handover.created`. |
+| `POST /admin/handover/step-down` | admin | Requires `confirm`. Deactivates the caller's own account (never deleted, tokens revoked). Refused with 409 `last_admin` when the caller is the last active admin (row-locked check). Audit `admin.handover.stepped_down`. |
+| `GET /super/institutions/{id}/admin-handovers` | super_admin | Read-only list of the handover audit rows for that institution. |
+
+Impersonated tokens cannot use the handover routes. Two admins may exist during a handover.

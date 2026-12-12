@@ -338,4 +338,6 @@ return [
     'domain_price_changed' => 'The price has changed. Check the domain again to see the new price; nothing was taken.',   // D281 CDM.3
     'contact_same'         => 'This is already your phone / email.',   // D292 PRF.1
     'contact_taken'        => 'This phone / email belongs to another account in this institution.',   // D292 PRF.1
+    'handover_contact_needed' => 'Give the new admin\'s phone or email.',   // D287 ADH.1
+    'last_admin'           => 'You are the last active admin; create the new admin first.',   // D287 ADH.1
 ];

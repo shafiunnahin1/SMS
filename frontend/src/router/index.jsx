@@ -156,6 +156,7 @@ const BatchDetail = lazy(() => import('../pages/admin/batches/BatchDetail'))
 const TeacherList = lazy(() => import('../pages/admin/teachers/TeacherList'))
 const MyBatches   = lazy(() => import('../pages/teacher/MyBatches'))
 const MyAccountProfile = lazy(() => import('../pages/MyAccountProfile'))   // D292 PRF.1
+const AdminHandover = lazy(() => import('../pages/admin/handover/AdminHandover'))   // D287 ADH.1
 const TeacherStudentsPage = lazy(() => import('../pages/teacher/TeacherStudents').then(m => ({ default: m.TeacherStudents })))
 const TeacherStudentProfile = lazy(() => import('../pages/teacher/TeacherStudents').then(m => ({ default: m.TeacherStudentProfile })))
 const Landing     = lazy(() => import('../pages/central/Landing'))
@@ -247,6 +248,7 @@ export const tenantRoutes = [
   { path: '/branch-entry', element: S(BranchEntry) },   // D250 MB.3: the head office admin's one-time entry (no login yet)
   area('/admin', 'admin', [
     { path: 'profile', element: S(MyAccountProfile) },   // D292 PRF.1
+    { path: 'handover', element: S(AdminHandover) },   // D287 ADH.1
     { path: 'question-bank', element: S(QbAllQuestions) },   // D133/D134: Question Bank opens on All Questions
     { path: 'ai', element: S(AiChat) },   // D164 AI-P1.3
     { path: 'ai-help', element: S(HelpArticles) },   // D166 AI-Q4 part 2

@@ -90,6 +90,10 @@ return [
     'GET api/v1/attendance/summary/{id}' => ['admin', 'institution_staff', 'teacher'],
     'PUT api/v1/attendance/{id}' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/audit-logs' => ['admin'],
+    'GET api/v1/admin/handover' => ['admin'],   // D287 (4) ADH.1
+    'POST api/v1/admin/handover/new-admin' => ['admin'],
+    'POST api/v1/admin/handover/step-down' => ['admin'],
+    'GET api/v1/super/institutions/{id}/admin-handovers' => ['super_admin'],
     'GET api/v1/audit-logs/{id}' => ['admin'],
     'PATCH api/v1/auth/change-password' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
     'PUT api/v1/auth/locale' => ['admin', 'teacher', 'accountant', 'parent', 'student'],

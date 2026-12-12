@@ -85,6 +85,7 @@ Route::prefix('v1')->group(function () {
         Route::patch('/institutions/{id}/toggle',     [InstitutionController::class, 'toggleStatus'])->whereNumber('id');
         Route::post('/institutions/{id}/direct-activation', [InstitutionController::class, 'activateDirectly'])->whereNumber('id')->middleware('throttle:10,1');   // D170 (3)
         Route::post('/institutions/{id}/sms-credits', [SmsCreditController::class, 'adjust'])->whereNumber('id');
+        Route::get('/institutions/{id}/admin-handovers', [\App\Http\Controllers\Admin\AdminHandoverController::class, 'forSuper'])->whereNumber('id');   // D287 (4) ADH.1
         Route::get('/sms-settings',                   [UniversalSmsController::class, 'show']);
         Route::get('/sms-senders',                    [UniversalSmsController::class, 'senders']);   // D261 SAP.1 (read-only)
         // D250 MB.1: head offices and branches
@@ -391,6 +392,10 @@ Route::prefix('v1')->group(function () {
             });
             Route::get('/audit-logs',                     [AuditLogController::class, 'index']);
             Route::get('/audit-logs/{id}',                [AuditLogController::class, 'show'])->whereNumber('id');
+            // D287 (4) ADH.1: admin handover - create the new admin, then step down (never the last active admin)
+            Route::get('/admin/handover',                 [\App\Http\Controllers\Admin\AdminHandoverController::class, 'show']);
+            Route::post('/admin/handover/new-admin',      [\App\Http\Controllers\Admin\AdminHandoverController::class, 'store'])->middleware('throttle:10,10');
+            Route::post('/admin/handover/step-down',      [\App\Http\Controllers\Admin\AdminHandoverController::class, 'stepDown']);
 
             // Data migration wizard (Step 4.2; R1: kind=students only - config release.import_kinds)
             Route::middleware('module:data_migration')->group(function () {

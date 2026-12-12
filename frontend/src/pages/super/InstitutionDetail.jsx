@@ -104,6 +104,7 @@ export default function InstitutionDetail() {
           </ul>
         </Card>
       </div>
+      <Handovers id={id} />   {/* D287 ADH.1 */}
       <Wallet d={d} onDone={apply} />
       {['suspended', 'expired'].includes(d.status) && <Purge d={d} />}
     </div>
@@ -212,6 +213,34 @@ function RegistrationReview({ verified, busy, onApprove, onReject }) {
         <div className="flex-1"><Input label={t('super.review.reason')} value={reason} maxLength={255} onChange={e => setReason(e.target.value)} name="reason" /></div>
         <Button variant="danger" onClick={() => onReject(reason.trim())} loading={busy} disabled={!reason.trim()} data-action="reject-registration">{t('super.review.reject')}</Button>
       </div>
+    </Card>
+  )
+}
+
+/** D287 (4) ADH.1: who handed the institution to whom, and when */
+function Handovers({ id }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const [open, setOpen] = useState(false)
+  // Loaded only on request, so opening an institution makes no extra call.
+  const q = useQuery({ queryKey: ['super', 'handovers', id], enabled: open, queryFn: () => api.get(`/super/institutions/${id}/admin-handovers`).then(r => r.data.data) })
+  return (
+    <Card className="flex flex-col gap-2" data-testid="admin-handovers">
+      <h2 className="font-semibold">{t('adh.super_title')}</h2>
+      {!open && <Button variant="secondary" onClick={() => setOpen(true)}>{t('adh.super_show')}</Button>}
+      {open && q.isPending && <p className="text-sm text-muted">{t('common.loading')}</p>}
+      {open && q.isError && <p className="text-sm text-danger">{t('common.error')}</p>}
+      {open && q.isSuccess && !q.data.length && <p className="text-sm text-muted">{t('adh.super_empty')}</p>}
+      {q.isSuccess && q.data.length > 0 && (
+      <ul className="flex flex-col divide-y divide-line text-sm">
+        {q.data.map(r => (
+          <li key={r.id} className="h-row flex items-center justify-between gap-2">
+            <span dir="auto">{t(r.action === 'admin.handover.created' ? 'adh.super_created' : 'adh.super_stepped_down')} · {r.user?.name}</span>
+            <span>{fmtDate(r.created_at, locale)}</span>
+          </li>
+        ))}
+      </ul>
+      )}
     </Card>
   )
 }
