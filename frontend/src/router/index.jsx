@@ -86,6 +86,11 @@ const StaffTraining = lazy(() => import('../pages/staff/StaffCampus').then(m => 
 const Alumni = lazy(() => import('../pages/alumni/Alumni'))   // D243 ALM.2
 const StaffAlumni = lazy(() => import('../pages/staff/StaffCampus').then(m => ({ default: m.StaffAlumni })))
 const PublicAlumni = lazy(() => import('../pages/public/PublicAlumni'))
+const PublicTeachers = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicTeachers })))   // D286 WEB.2
+const PublicFounders = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicFounders })))
+const PublicFormerStaff = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicFormerStaff })))
+const PublicAchievers = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicAchievers })))
+const PublicTestimonials = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicTestimonials })))
 const MyAwards = lazy(() => import('../pages/event/Awards'))
 const ChildAwards = lazy(() => import('../pages/event/Awards').then(m => ({ default: m.ChildAwards })))
 const StaffCompetitions = lazy(() => import('../pages/staff/StaffCampus').then(m => ({ default: m.StaffCompetitions })))
@@ -385,6 +390,11 @@ export const tenantRoutes = [
   { path: '/admission', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAdmission /></PublicGate></Suspense> },
   { path: '/calendar', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicCalendar /></PublicGate></Suspense> },   // D213 CAL.2: the public calendar
   { path: '/alumni', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAlumni /></PublicGate></Suspense> },   // D243 ALM.2: verified alumni, no contact data
+  { path: '/teachers', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicTeachers /></PublicGate></Suspense> },
+  { path: '/founders', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicFounders /></PublicGate></Suspense> },
+  { path: '/former-staff', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicFormerStaff /></PublicGate></Suspense> },
+  { path: '/achievers', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAchievers /></PublicGate></Suspense> },
+  { path: '/testimonials', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicTestimonials /></PublicGate></Suspense> },   // D286 WEB.2: people on the public site
   { path: '/verify/:code', element: <Suspense fallback={<Loader type="page" />}><PublicGate><VerifyDocument /></PublicGate></Suspense> },   // D210 CERT.1: the QR on a certificate / TC
   { path: '/', element: S(PublicRoot) },   // D202 PUB.3: the public home while the site is on, otherwise /login
   { path: '*', element: <Navigate to="/login" replace /> },

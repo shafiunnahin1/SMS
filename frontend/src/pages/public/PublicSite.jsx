@@ -45,6 +45,11 @@ export function PublicLayout({ children }) {
             <NavLink to="/" end className={nav}>{t('public_site.home')}</NavLink>
             <NavLink to="/notices" className={nav}>{t('public_site.notices')}</NavLink>
             <NavLink to="/admission" className={nav}>{t('public_site.admission')}</NavLink>
+            <NavLink to="/teachers" className={nav}>{t('site_people.teachers')}</NavLink>
+            <NavLink to="/founders" className={nav}>{t('site_people.founders')}</NavLink>
+            <NavLink to="/former-staff" className={nav}>{t('site_people.former')}</NavLink>
+            <NavLink to="/achievers" className={nav}>{t('site_people.achievers')}</NavLink>
+            <NavLink to="/testimonials" className={nav}>{t('site_people.testimonials')}</NavLink>
             <Link to="/login" className="px-3 py-1 rounded-token text-sm bg-primary text-on-primary">{t('public_site.login')}</Link>
             <LanguageSwitcher />
           </nav>
