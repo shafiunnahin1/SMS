@@ -1107,6 +1107,29 @@ CREATE TABLE students (
 CREATE INDEX idx_students_institution ON students(institution_id);
 CREATE INDEX idx_students_program ON students(program_id);
 CREATE UNIQUE INDEX unique_students_inst_id ON students(institution_id, id);
+ALTER TABLE students ADD COLUMN name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN study_group VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN marital_status ENUM('unmarried','married') NULL;
+ALTER TABLE students ADD COLUMN nationality VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN board_results JSON NULL;
+ALTER TABLE students ADD COLUMN father_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN father_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN mother_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN mother_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN guardian_type ENUM('father','mother','other') NULL;
+ALTER TABLE students ADD COLUMN guardian_name VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN guardian_relation VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN permanent_address JSON NULL;
+ALTER TABLE students ADD COLUMN present_address JSON NULL;
+ALTER TABLE students ADD COLUMN birth_order TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings_total TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings JSON NULL;
+ALTER TABLE students ADD COLUMN desired_program TEXT NULL;
 
 CREATE TABLE parent_student (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

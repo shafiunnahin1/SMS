@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { useStaffDepartmentStore } from '../../store/staffDepartmentStore'
-import { RequireDepartment } from '../../features/staff/StaffDepartment'
+import { RequireDepartment, useStaffCan } from '../../features/staff/StaffDepartment'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import DataTable from '../../components/DataTable'
@@ -16,6 +16,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import Button from '../../components/Button'
 import StudentAdd from '../admin/students/StudentAdd'
 import FeeCollect from '../admin/fees/FeeCollect'
+import AdmissionForm from '../../features/students/AdmissionForm'   // D294 SAF.1
 import AttendanceTakePage from '../attendance/Take'
 
 // D169 STW.2: the staff student view - read only, the selected department's key (staff.student.index / .show), the full core
@@ -76,6 +77,7 @@ function Profile() {
   const { id } = useParams()
   const department = useStaffDepartmentStore(s => s.department)
   const one = useQuery({ queryKey: ['staff-student', department?.id, id], queryFn: () => api.get(`/students/${id}`).then(r => r.data.data) })
+  const canFill = useStaffCan('staff.student.update')   // D294 SAF.1: staff fill the admission form only with this key
   if (one.isPending) return <Loader type="form" fields={6} />
   if (one.isError) return <ErrorState onRetry={one.refetch} />
   const s = one.data
@@ -97,6 +99,7 @@ function Profile() {
           ))}
         </dl>
       </Card>
+      <AdmissionForm student={s} canEdit={canFill} onSaved={() => one.refetch()} />
       <Card>
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>
         {(s.enrollments ?? []).length === 0 ? <EmptyState title={t('common.empty')} /> : (

@@ -12,10 +12,11 @@ import Ltr from '../../components/bidi/Ltr'
 import Button from '../../components/Button'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
+import AdmissionForm from '../../features/students/AdmissionForm'   // D294 SAF.1
 import { toFormData, multipart } from '../../features/students/formData'
 
-// D287 TSA.1: a teacher sees every student (the list opens on own classes, the filter can be cleared) and may edit only the
-// five fields below for a student of an own class; the API enforces the same and audit-logs each change
+// D287 TSA.1: a teacher sees every student (the list opens on own classes, the filter can be cleared). D294 SAF.1: any teacher edits
+// any student's profile fields below and the admission form; status and class stay with the admin; the API audit-logs each change
 export function TeacherStudents() {
   const { t } = useTranslation()
   const nav = useNavigate()
@@ -73,7 +74,6 @@ export function TeacherStudentProfile() {
   const qc = useQueryClient()
   const [form, setForm] = useState(null)
   const one = useQuery({ queryKey: ['teacher-student', id], queryFn: () => api.get(`/students/${id}`).then(r => r.data.data) })
-  const own = useQuery({ queryKey: ['teacher-batches'], queryFn: () => api.get('/teacher/batches').then(r => r.data.data) })
   const save = useMutation({
     mutationFn: v => api.post(`/students/${id}`, toFormData(v, 'put'), multipart),
     onSuccess: () => { setForm(null); qc.invalidateQueries({ queryKey: ['teacher-student', id] }) },
@@ -81,8 +81,7 @@ export function TeacherStudentProfile() {
   if (one.isPending) return <Loader type="form" fields={6} />
   if (one.isError) return <ErrorState onRetry={one.refetch} />
   const s = one.data
-  const ownIds = new Set((own.data ?? []).map(b => b.id))
-  const canEdit = (s.enrollments ?? []).some(e => e.batch && ownIds.has(e.batch.id))
+  const canEdit = true   // D294 SAF.1: any teacher edits any student's profile and admission form (status and class stay with the admin)
   const rows = [
     ['students.student_id', <Ltr key="i">{s.student_id}</Ltr>], ['students.guardian_phone', <Ltr key="p">{s.guardian_phone}</Ltr>],
     ['students.date_of_birth', s.date_of_birth && <Ltr key="d">{s.date_of_birth}</Ltr>], ['students.address', s.address],
@@ -117,6 +116,7 @@ export function TeacherStudentProfile() {
           </dl>
         </Card>
       )}
+      <AdmissionForm student={s} canEdit onSaved={() => qc.invalidateQueries({ queryKey: ['teacher-student', id] })} />
       <Card>
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>
         {(s.enrollments ?? []).length === 0 ? <EmptyState title={t('common.empty')} /> : (

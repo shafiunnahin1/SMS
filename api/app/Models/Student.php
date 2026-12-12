@@ -15,9 +15,16 @@ class Student extends Model
         'institution_id', 'user_id', 'student_id', 'date_of_birth', 'gender', 'blood_group', 'religion',
         'father_name', 'mother_name', 'guardian_phone', 'address', 'photo', 'admission_date', 'status',
         'studying_at', 'board_reg_no', 'board_roll_no',
+        // D294 SAF.1: the admission form
+        'name_en', 'phone', 'study_group', 'marital_status', 'nationality', 'board_results', 'father_name_en', 'father_phone',
+        'father_occupation', 'father_monthly_income', 'mother_name_en', 'mother_phone', 'mother_occupation', 'mother_monthly_income',
+        'guardian_type', 'guardian_name', 'guardian_relation', 'permanent_address', 'present_address', 'birth_order', 'siblings_total',
+        'siblings', 'desired_program',
     ];   // NOT program_id / batch_id / roll_no - see EnrollmentService (docs/modules/academic-structure.md)
 
-    protected $casts = ['date_of_birth' => 'date', 'admission_date' => 'date', 'anonymized_at' => 'datetime'];
+    protected $casts = ['date_of_birth' => 'date', 'admission_date' => 'date', 'anonymized_at' => 'datetime',
+        'board_results' => 'array', 'permanent_address' => 'array', 'present_address' => 'array', 'siblings' => 'array',
+        'father_monthly_income' => 'decimal:2', 'mother_monthly_income' => 'decimal:2', 'birth_order' => 'integer', 'siblings_total' => 'integer'];
 
     // Relations
     public function user()          { return $this->belongsTo(User::class); }

@@ -331,8 +331,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/students/{id}',              [StudentController::class, 'show'])->whereNumber('id');
         });
         Route::post('/students',                      [StudentController::class, 'store'])->middleware(['role:admin,institution_staff', 'module:students']);   // D169 STW.3: staff admit directly (no consent, no fee override)
-        // D287 TSA.1: a teacher edits only students of their own classes/sections, and only name, photo, address, date of birth, guardian phone
-        Route::put('/students/{id}',                  [StudentController::class, 'update'])->whereNumber('id')->middleware(['role:admin,teacher', 'module:students']);
+        // D294 SAF.1: any teacher, and staff with staff.student.update in the selected department, fill the admission form of any student
+        Route::put('/students/{id}',                  [StudentController::class, 'update'])->whereNumber('id')->middleware(['role:admin,teacher,institution_staff', 'module:students']);
         Route::get('/students/{id}/enrollments',      [EnrollmentController::class, 'forStudent'])->whereNumber('id')->middleware(['role:admin,institution_staff', 'module:enrollments']);
         Route::middleware('role:admin')->group(function () {
             Route::post('/admin/departments/{department}/members', [\App\Http\Controllers\DepartmentMembershipController::class, 'store'])->whereNumber('department');

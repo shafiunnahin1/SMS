@@ -147,8 +147,8 @@ class StaffIdentityBoundary
                 'GET api/v1/attendance/report', 'HEAD api/v1/attendance/report', 'GET api/v1/attendance/summary/{id}', 'HEAD api/v1/attendance/summary/{id}'], true);
         // D169 STW.2: the read-only student view - exactly these three reads; every other student route stays closed to staff
         $studentView = in_array($request->method().' '.$request->route()->uri(), ['GET api/v1/students', 'HEAD api/v1/students', 'GET api/v1/students/{id}', 'HEAD api/v1/students/{id}',
-                'GET api/v1/students/{id}/enrollments', 'HEAD api/v1/students/{id}/enrollments', 'POST api/v1/students'], true)   // STW.3: admission
-            && in_array(ltrim($request->route()->getActionName(), '\\'), [\App\Http\Controllers\Academic\StudentController::class.'@index', \App\Http\Controllers\Academic\StudentController::class.'@show', \App\Http\Controllers\Academic\StudentController::class.'@store',
+                'GET api/v1/students/{id}/enrollments', 'HEAD api/v1/students/{id}/enrollments', 'POST api/v1/students', 'PUT api/v1/students/{id}'], true)   // STW.3: admission; D294 SAF.1: the admission form
+            && in_array(ltrim($request->route()->getActionName(), '\\'), [\App\Http\Controllers\Academic\StudentController::class.'@index', \App\Http\Controllers\Academic\StudentController::class.'@show', \App\Http\Controllers\Academic\StudentController::class.'@store', \App\Http\Controllers\Academic\StudentController::class.'@update',
                 \App\Http\Controllers\Academic\EnrollmentController::class.'@forStudent'], true);
         // D168 (1) AI-Q4S: the assistant's own-chat routes (own chats only, the help guide only); its settings and help articles stay admin-only
         $aiChat = str_starts_with(ltrim($request->route()->getActionName(), '\\'), \App\Http\Controllers\Ai\AiConversationController::class.'@')

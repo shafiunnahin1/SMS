@@ -4538,3 +4538,30 @@ ALTER TABLE users ADD COLUMN bio TEXT NULL;
 ALTER TABLE otp_tokens ADD COLUMN purpose VARCHAR(20) NULL;
 ALTER TABLE otp_tokens ADD COLUMN target VARCHAR(100) NULL;
 ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;
+
+-- D294 SAF.1: every field of the paper admission form on the student profile; none is required. Addresses are JSON
+-- {house, area, village, union, upazila, district}; board_results {class5, class8, ssc}; siblings {elder: [{name, detail,
+-- institution}], younger: [...]}. Class, roll, section and year stay with the enrollment; the school is studying_at.
+ALTER TABLE students ADD COLUMN name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN study_group VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN marital_status ENUM('unmarried','married') NULL;
+ALTER TABLE students ADD COLUMN nationality VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN board_results JSON NULL;
+ALTER TABLE students ADD COLUMN father_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN father_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN mother_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN mother_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN guardian_type ENUM('father','mother','other') NULL;
+ALTER TABLE students ADD COLUMN guardian_name VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN guardian_relation VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN permanent_address JSON NULL;
+ALTER TABLE students ADD COLUMN present_address JSON NULL;
+ALTER TABLE students ADD COLUMN birth_order TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings_total TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings JSON NULL;
+ALTER TABLE students ADD COLUMN desired_program TEXT NULL;

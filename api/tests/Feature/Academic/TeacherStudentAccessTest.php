@@ -35,27 +35,31 @@ class TeacherStudentAccessTest extends TestCase
         $this->assertCount(0, $this->api('GET', $h, 'students?mine=1', $s['otherUser'])->assertOk()->json('data'), 'a teacher with no class sees none under mine');
     }
 
-    public function test_a_teacher_edits_only_own_students_and_only_the_five_fields(): void
+    /** D294 SAF.1 replaces D287 TSA.1's own-class, five-field edit: any student, the admission form only */
+    public function test_a_teacher_fills_the_admission_form_of_any_student_but_never_status_or_class(): void
     {
         $s = $this->setUpSchool(); $h = $s['host']; $t = $s['karimUser'];
         $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['address' => 'Road 1', 'date_of_birth' => '2012-01-05', 'name' => 'Mine Rahman'])
             ->assertOk()->assertJsonPath('data.address', 'Road 1');
+        // another section's student: allowed now, with the form's other fields
+        $this->api('PUT', $h, "students/{$s['sister']->id}", $t, ['father_name' => 'Z', 'father_occupation' => 'Farmer', 'father_monthly_income' => '15000.50'])
+            ->assertOk()->assertJsonPath('data.father_monthly_income', '15000.50');
         Tenancy::as($s['i'], function () use ($s) {
             $this->assertSame('Road 1', Student::find($s['mine']->id)->address);
-            $log = AuditLog::where('action', 'student.updated_by_teacher')->sole();
-            $this->assertEqualsCanonicalizing(['address', 'date_of_birth', 'name'], $log->new_data['fields']);
-            $this->assertStringNotContainsString('Road 1', json_encode($log->new_data), 'field names only, no values');
+            $logs = AuditLog::where('action', 'student.updated_by_teacher')->orderBy('id')->get();
+            $this->assertCount(2, $logs);
+            $this->assertEqualsCanonicalizing(['address', 'date_of_birth', 'name'], $logs[0]->new_data['changed']);
+            $this->assertEqualsCanonicalizing(['father_name', 'father_occupation', 'father_monthly_income'], $logs[1]->new_data['changed']);
+            $this->assertStringNotContainsString('Road 1', json_encode($logs->pluck('new_data')), 'field names only, no values');
+            $this->assertStringNotContainsString('15000', json_encode($logs->pluck('new_data')), 'no amounts in the audit');
         });
-        // another section's student, a forbidden field, a teacher with no class: 403 and nothing changes
-        $this->api('PUT', $h, "students/{$s['sister']->id}", $t, ['address' => 'X'])->assertForbidden();
+        // status, admission date and anything outside the form stay with the admin: 403 and nothing changes
         $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['address' => 'Y', 'status' => 'inactive'])->assertForbidden();
-        $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['father_name' => 'Z'])->assertForbidden();
-        $this->api('PUT', $h, "students/{$s['mine']->id}", $s['otherUser'], ['address' => 'W'])->assertForbidden();
+        $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['admission_date' => '2020-01-01'])->assertForbidden();
         Tenancy::as($s['i'], function () use ($s) {
-            $this->assertNull(Student::find($s['sister']->id)->address, "another section's student is untouched");
             $st = Student::find($s['mine']->id);
-            $this->assertSame(['Road 1', 'active', null], [$st->address, $st->status, $st->father_name]);
-            $this->assertSame(1, AuditLog::where('action', 'student.updated_by_teacher')->count());
+            $this->assertSame(['Road 1', 'active', null], [$st->address, $st->status, $st->admission_date]);
+            $this->assertSame(2, AuditLog::where('action', 'student.updated_by_teacher')->count());
         });
     }
 

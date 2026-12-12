@@ -13,8 +13,10 @@ use Illuminate\Http\Request;
 // Step 4.2: student CRUD. Admission = student + login + parent link + first enrollment (+ photo, + the guardian's paper consent).
 class StudentController extends Controller
 {
-    /** D287 TSA.1: the only fields a teacher may change */
-    private const TEACHER_FIELDS = ['name', 'photo', 'address', 'date_of_birth', 'guardian_phone'];
+    /** D294 SAF.1 (replaces D287 TSA.1's five fields): the admission form a teacher or staff member may fill for any student;
+     *  status, admission date, class, deletion and fees stay with the admin */
+    private const FORM_FIELDS = ['name', 'name_alt', 'photo', 'address', 'date_of_birth', 'guardian_phone', 'father_name', 'mother_name',
+        'gender', 'blood_group', 'religion', 'studying_at'];
     private const DETAIL = ['user:id,name,name_alt', 'program:id,name', 'batch:id,name', 'activeEnrollments.batch', 'activeEnrollments.program'];
 
     public function __construct(private StudentService $students, private ConsentService $consents) {}
@@ -97,15 +99,18 @@ class StudentController extends Controller
     {
         $student = Student::findOrFail($id);
         $data = collect($request->validated())->except('photo')->all();
-        if ($request->user()->role === 'teacher') {
-            // D287 TSA.1 (2): own classes/sections only, and only these fields; class, admission, deletion and fees stay with the admin
-            $extra = array_diff(array_keys($request->except(['_method'])), self::TEACHER_FIELDS);
-            $own = Student::whereKey($student->id)->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereIn('batch_id', $this->ownBatchIds($request) ?: [0]))->exists();
-            if ($extra || !$own) throw new \App\Exceptions\BusinessException(__('errors.forbidden'), 'forbidden', 403);
-            $before = $student->only(['guardian_phone', 'address', 'date_of_birth']) + ['name' => $student->user?->name];
+        $role = $request->user()->role;
+        if ($role === 'teacher' || $role === 'institution_staff') {
+            $this->staffContext($request);   // staff: staff.student.update in the selected department (D91)
+            $allowed = array_merge(self::FORM_FIELDS, \App\Support\StudentAdmissionForm::columns());
+            $extra = array_diff(array_keys($request->except(['_method'])), $allowed);
+            if ($extra) throw new \App\Exceptions\BusinessException(__('errors.forbidden'), 'forbidden', 403);
+            $before = $student->only(array_keys($data)) + ['name' => $student->user?->name, 'name_alt' => $student->user?->name_alt];
             $student = $this->students->update($student, $data, $request->file('photo'));
-            \App\Models\AuditLog::record('student.updated_by_teacher', $student, ['fields' => array_values(array_intersect(array_keys($request->all()), self::TEACHER_FIELDS)),
-                'changed' => array_keys(array_filter($before, fn ($v, $k) => array_key_exists($k, $data) && (string) $v !== (string) $data[$k], ARRAY_FILTER_USE_BOTH))]);
+            // the audit row names the changed fields only (no values: personal data, D27)
+            $changed = array_keys(array_filter($data, fn ($v, $k) => json_encode($before[$k] ?? null) !== json_encode($v), ARRAY_FILTER_USE_BOTH));
+            if ($request->hasFile('photo')) $changed[] = 'photo';
+            \App\Models\AuditLog::record($role === 'teacher' ? 'student.updated_by_teacher' : 'student.updated_by_staff', $student, ['changed' => array_values($changed)]);
             return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.saved')]);
         }
         $student = $this->students->update($student, $data, $request->file('photo'));

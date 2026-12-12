@@ -616,3 +616,12 @@ Any other key on PUT /profile (designation, salary, joining date, employee ID, p
 | `GET /super/institutions/{id}/admin-handovers` | super_admin | Read-only list of the handover audit rows for that institution. |
 
 Impersonated tokens cannot use the handover routes. Two admins may exist during a handover.
+
+## D294 — student admission form (SAF.1)
+
+| Route | Roles | Rule |
+|---|---|---|
+| `PUT /students/{id}` | admin; teacher; institution_staff with `staff.student.update` in the selected department | The admin changes everything as before. A teacher (any student, replacing D287 TSA.1's own-class, five-field rule) and staff with the key change the profile fields (name, alt name, photo, address, date of birth, guardian phone, parents' names, gender, blood group, religion, studying at) and every admission-form field; status, admission date, class, deletion and fees stay with the admin (403). No new field is required; a filled one is type-checked. Audit `student.updated_by_teacher` / `student.updated_by_staff` with the changed field names only. |
+| `GET /students/{id}` | as before | Returns the admission form, parents' monthly income included (owner's choice: whoever may see the profile). |
+
+Erasure (Step 8.1) clears every admission-form field; the parent's data export includes them.

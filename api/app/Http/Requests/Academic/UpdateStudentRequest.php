@@ -31,6 +31,6 @@ class UpdateStudentRequest extends FormRequest
             'admission_date' => 'nullable|date',
             'status'         => 'sometimes|in:active,inactive',
             'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
-        ];
+        ] + \App\Support\StudentAdmissionForm::rules();   // D294 SAF.1
     }
 }
