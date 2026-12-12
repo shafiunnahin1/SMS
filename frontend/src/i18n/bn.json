@@ -851,7 +851,7 @@
    "default_off": "ডিফল্ট (বন্ধ)",
    "force_on": "সবসময় চালু",
    "force_off": "সবসময় বন্ধ",
-   "module_names": {
+   "module_names": {"student_reg": "শিক্ষার্থী নিবন্ধন", "staff_reg": "শিক্ষক ও কর্মচারী নিবন্ধন",
     "students": "ছাত্রছাত্রী",
     "enrollments": "ভর্তি",
     "attendance": "উপস্থিতি",

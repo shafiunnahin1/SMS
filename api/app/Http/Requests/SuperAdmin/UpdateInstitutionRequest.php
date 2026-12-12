@@ -28,7 +28,7 @@ class UpdateInstitutionRequest extends FormRequest
     {
         return [function ($v) {
             foreach (array_keys((array) $this->input('modules', [])) as $m) {
-                if (!in_array($m, config('release.modules'), true)) $v->errors()->add("modules.{$m}", __('errors.module_not_available'));
+                if (!\App\Services\ModuleGate::released($m)) $v->errors()->add("modules.{$m}", __('errors.module_not_available'));
             }
         }];
     }

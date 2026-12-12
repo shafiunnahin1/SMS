@@ -122,7 +122,9 @@ class InstitutionController extends Controller
             'students' => Student::where('status', 'active')->count(), 'teachers' => Teacher::count(),
             'admins' => User::where('institution_id', $i->id)->where('role', 'admin')->orderBy('id')->get(['id', 'name', 'phone', 'email', 'last_login_at'])
                 ->map(fn ($u) => ['id' => $u->id, 'name' => $u->name, 'phone' => $u->phone, 'email' => $u->email, 'last_login_at' => $u->last_login_at?->toIso8601String()]),
-            'modules' => collect(config('release.modules'))->map(fn ($m) => ['key' => $m, 'in_type' => in_array($m, $typeModules, true),
+            // D285 (6): the page shows the billed split - student_reg / staff_reg in place of the students / enrollments route keys
+            'modules' => collect(\App\Services\ModuleGate::billable(config('release.modules')))->map(fn ($m) => ['key' => $m,
+                'in_type' => in_array($m, \App\Services\ModuleGate::billable($typeModules), true),
                 'override' => array_key_exists($m, $overrides) ? (bool) $overrides[$m] : null, 'enabled' => $this->gate->allows($i, $m)])->values(),
             'sms' => ['balance' => $i->sms_balance, 'universal_enabled' => (bool) $i->sms_universal_enabled, 'own_enabled' => (bool) $i->sms_own_enabled,
                 'transactions' => SmsCreditTransaction::orderByDesc('id')->limit(20)->get()->map(fn ($t) => ['id' => $t->id, 'type' => $t->type, 'amount' => $t->amount,

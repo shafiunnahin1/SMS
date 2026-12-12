@@ -851,7 +851,7 @@
    "default_off": "Default (off)",
    "force_on": "Always on",
    "force_off": "Always off",
-   "module_names": {
+   "module_names": {"student_reg": "Student registration", "staff_reg": "Teacher and staff registration",
     "students": "Students",
     "enrollments": "Enrollment",
     "attendance": "Attendance",
