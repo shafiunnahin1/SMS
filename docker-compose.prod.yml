@@ -19,8 +19,9 @@ services:
     # at start they are adapted for the compose network - the login rate-limit zone (nginx.conf's header asks for it in http {}; conf.d is
     # inside http {}), listen on 8080 for the network, allow the network on /api/internal/, FastCGI to the api service.
     # The api address is looked up again through Docker's DNS (127.0.0.11), so a recreated api container never leaves nginx on a dead IP (502).
-    # /storage/ is answered from the api's public disk, read-only (what `php artisan storage:link` gives a host install, deployment-plan.md):
-    # uploaded logos and hero images. Only storage/app/public/ is reachable; nothing there is run as PHP.
+    # /storage/ (D293): nginx.conf answers public files from public/storage, linked here to the api's public disk, read-only (what
+    # `php artisan storage:link` gives a host install): logos and hero images. Any other /storage/ link is a signed private link and goes to
+    # Laravel, which checks its signature. Nothing there is run as PHP.
     # The real visitor IP: Caddy or the Cloudflare Tunnel connector reaches nginx from the compose network, not from 127.0.0.1, so those
     # private ranges are trusted for X-Forwarded-For too (the edge appends the visitor's address last). Without it every visitor shares the
     # connector's IP and the login limit (nginx) and the signup/OTP throttles (Laravel, REMOTE_ADDR) lock everyone out together.
@@ -31,10 +32,9 @@ services:
       - frontend_build:/var/www/frontend/dist:ro
       - api_storage:/var/www/api/storage/app:ro
     command: >-
-      sh -c "mkdir -p /etc/nginx/snippets
+      sh -c "mkdir -p /etc/nginx/snippets /var/www/api/public && ln -sfn /var/www/api/storage/app/public /var/www/api/public/storage
       && { echo 'limit_req_zone $$binary_remote_addr zone=login:10m rate=5r/m;';
       sed -e 's|listen 127.0.0.1:8080|listen 8080|' -e 's|# allow 172.16.0.0/12;|allow 172.16.0.0/12;|'
-      -e 's|^    location / {|    location ^~ /storage/ { alias /var/www/api/storage/app/public/; expires 1d; } location / {|'
       -e 's|^    set_real_ip_from 127.0.0.1;|    set_real_ip_from 127.0.0.1; set_real_ip_from 172.16.0.0/12; set_real_ip_from 10.0.0.0/8; set_real_ip_from 192.168.0.0/16;|' /etc/nginx/source/nginx.conf; } > /etc/nginx/conf.d/default.conf
       && sed -e 's|fastcgi_pass 127.0.0.1:9000;|resolver 127.0.0.11 valid=10s ipv6=off; set $$php_upstream api:9000; fastcgi_pass $$php_upstream;|' /etc/nginx/source/laravel-fastcgi.conf > /etc/nginx/snippets/laravel-fastcgi.conf
       && exec nginx -g 'daemon off;'"

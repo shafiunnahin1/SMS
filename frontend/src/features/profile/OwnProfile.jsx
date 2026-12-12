@@ -22,6 +22,7 @@ export default function OwnProfile() {
   const qc = useQueryClient()
   const me = useQuery({ queryKey: ['own-profile'], queryFn: () => api.get('/profile').then(r => r.data.data) })
   const [form, setForm] = useState(null)
+  const [broken, setBroken] = useState(null)   // D293: the avatar link that failed to load shows the blank avatar instead
   const saved = (d) => { qc.setQueryData(['own-profile'], d); useUiStore.getState().addToast(t('common.saved')) }
   const save = useMutation({ mutationFn: v => api.put('/profile', v).then(r => r.data.data), onSuccess: d => { setForm(null); saved(d) } })
   const photo = useMutation({ mutationFn: f => api.post('/profile', toFormData({ avatar: f }, 'put'), multipart).then(r => r.data.data), onSuccess: saved })
@@ -38,8 +39,8 @@ export default function OwnProfile() {
     <div className="flex flex-col gap-4" data-testid="own-profile">
       <Card className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex flex-col items-center gap-2">
-          {p.avatar_url
-            ? <img src={p.avatar_url} alt={p.name} className="h-24 w-24 rounded-full object-cover" />
+          {p.avatar_url && broken !== p.avatar_url
+            ? <img src={p.avatar_url} alt={p.name} onError={() => setBroken(p.avatar_url)} className="h-24 w-24 rounded-full object-cover" />
             : <div className="h-24 w-24 rounded-full bg-surface-muted" aria-hidden="true" data-testid="blank-avatar" />}
           <label className="text-sm font-medium text-primary-fg cursor-pointer">
             {t('prf.change_photo')}

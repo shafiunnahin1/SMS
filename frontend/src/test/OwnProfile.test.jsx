@@ -31,6 +31,16 @@ describe('own profile (D292 PRF.1)', () => {
     await waitFor(() => expect(api.put).toHaveBeenCalledWith('/profile', { address: 'Khulna', qualification: 'MSc', bio: null }))
   })
 
+  it('shows the blank avatar when the photo link cannot load (D293)', async () => {
+    api.get.mockResolvedValue({ data: { data: { ...teacher, avatar_url: '/storage/x.jpg?signature=a' } } })
+    view()
+    const img = await screen.findByRole('img', { name: 'Karim' })
+    expect(screen.queryByTestId('blank-avatar')).toBeNull()
+    fireEvent.error(img)
+    expect(await screen.findByTestId('blank-avatar')).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: 'Karim' })).toBeNull()
+  })
+
   it('changes the phone only through the code and signs out afterwards', async () => {
     api.post.mockImplementation((url) => Promise.resolve({ data: { data: url === '/profile/contact' ? { kind: 'phone', sent_to: '018******22' } : { signed_out: true } } }))
     useAuthStore.setState({ isAuthenticated: true, token: 'x' })
