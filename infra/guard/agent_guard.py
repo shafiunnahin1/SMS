@@ -95,6 +95,8 @@ R21_TABLES.update({'WEB.1': {'site_people': 'D286', 'site_achievers': 'D286', 's
 R21_APPROVED.update({'PRC.3': ('D288', ['PRC.1'])})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
+# D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
+R21_APPROVED.update({'PRC.4': ('D290', ['PUBDOC.1'])})
 R21_TABLES.update({'PRS.1': {'payroll_runs': 'D283'}})
 
 def show(root, rev, path):
