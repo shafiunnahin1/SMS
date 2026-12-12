@@ -16,7 +16,7 @@ class ModulePriceController extends Controller
         $keys = [];
         foreach (config('institution_types', []) as $type => $def) {
             if (!is_array($def) || !isset($def['modules']) || in_array($type, config('subscriptions.exempt_types', []), true)) continue;
-            $keys = array_merge($keys, $def['modules']);
+            $keys = array_merge($keys, \App\Services\ModuleGate::billable($def['modules']));   // D285
         }
         return array_values(array_unique(array_diff($keys, config('subscriptions.free_modules', []))));
     }

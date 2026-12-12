@@ -92,10 +92,12 @@ class SubscriptionBillingTest extends TestCase
         $q = $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'fees', 'billing_cycle' => 'monthly']]])->assertOk()->json('data');
         $this->assertSame([16, '309.68', '2027-01-02'], [$q['lines'][0]['days'], $q['total'], substr($q['lines'][0]['period_end'], 0, 10)]);
 
-        // a companion must be paid or bought together: cashbook needs expenses (paid) - fine; quiz needs question_bank - refused
+        // a companion must be paid or bought together: cashbook needs expenses (paid) - fine; hr_payroll needs staff_reg - refused
+        // (D285: quiz became free, so the companion check moved to hr_payroll -> staff_reg)
         $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'cashbook', 'billing_cycle' => 'monthly']]])->assertOk();
-        $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'quiz', 'billing_cycle' => 'monthly']]])->assertStatus(422)->assertJsonPath('error', 'module_requires');
-        $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'quiz', 'billing_cycle' => 'monthly'], ['module_key' => 'question_bank', 'billing_cycle' => 'monthly']]])->assertOk();
+        $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'hr_payroll', 'billing_cycle' => 'monthly']]])->assertStatus(422)->assertJsonPath('error', 'module_requires');
+        $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'hr_payroll', 'billing_cycle' => 'monthly'], ['module_key' => 'staff_reg', 'billing_cycle' => 'monthly']]])->assertOk();
+        $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'quiz', 'billing_cycle' => 'monthly']]])->assertStatus(422)->assertJsonPath('error', 'module_not_billable');
         $this->api('POST', $host, 'subscription/quote', $admin, ['items' => [['module_key' => 'students', 'billing_cycle' => 'monthly']]])->assertStatus(422)->assertJsonPath('error', 'module_not_billable');
 
         // a cancelled bKash payment records nothing

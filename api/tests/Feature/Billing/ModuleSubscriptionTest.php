@@ -65,7 +65,10 @@ class ModuleSubscriptionTest extends TestCase
         Tenancy::as($i, fn () => $svc->subscription($i, 'expenses')->update(['current_period_end' => now()->subDay(), 'cancel_at_period_end' => true]));
         $this->assertSame('read_only', $svc->state($i->fresh(), 'expenses'));   // removed: no grace
 
-        $this->assertSame('free', $svc->state($i, 'students'));
+        // D285 (1): students bills as student_reg (a trial here); D285 (2): admit_card is free
+        $this->assertSame('trial', $svc->state($i, 'students'));
+        $this->assertSame('trial', $svc->state($i, 'student_reg'));
+        $this->assertSame('free', $svc->state($i, 'admit_card'));
         $this->assertSame('free', $svc->state($i, 'sms'));
         $learners = $this->makeInstitution('sub-learners', 'learners');
         $this->assertSame([], $svc->all($learners));

@@ -6,8 +6,15 @@
 return [
     'trial_days' => 30,
     'grace_days' => 7,
-    // The foundation is always free (D187 (1); docs/pricing/modules.csv base_included=yes). SMS is billed by usage (D187 (4)).
-    'free_modules' => ['students', 'enrollments', 'reports', 'support', 'data_migration', 'sms'],
+    // D285 (2): free for every institution and always on - the paper/list modules and the foundation (modules.csv price 0 or
+    // base_included=yes). SMS stays billed by usage only (D187 (4); owner 2026-12-12: no monthly SMS charge).
+    // students/enrollments are no longer free: they follow the billed `student_reg` (D285 (1), see `aliases`).
+    'free_modules' => ['admit_card', 'certificates', 'id_cards', 'academic_calendar', 'notices', 'events', 'reports', 'support', 'data_migration', 'quiz', 'sms'],
+    // D285 (1): route gates that bill and switch with another module (the department contract pins every route's `module:` gate,
+    // so the old keys stay on the routes and follow their new module here)
+    'aliases' => ['students' => 'student_reg', 'enrollments' => 'student_reg'],
+    // the billing-only keys ship with the module whose routes they bill (config/release.php mirrors the protected scope file)
+    'released_with' => ['student_reg' => 'students', 'staff_reg' => 'hr_payroll'],
     // Individual learners buy question-bank items per order (D165), not institution modules (docs/DECISIONS.md 2026-11-02 SUB.1)
     'exempt_types' => ['learners'],
     // D187 (2): a module needs its companions (docs/pricing/modules.csv `requires`); each companion must already have a paid
@@ -17,5 +24,6 @@ return [
         'substitution' => ['routine'], 'result_sheets' => ['exams'], 'admit_card' => ['exams'], 'merit_list' => ['exams'],
         'fee_installment' => ['fees'], 'online_payment' => ['fees'], 'cashbook' => ['expenses'], 'scholarships' => ['fees'],
         'risk_alerts' => ['attendance', 'exams'], 'teacher_payouts' => ['expenses'], 'admission_cycle' => ['leads'], 'quiz' => ['question_bank'],
+        'hr_payroll' => ['staff_reg'],   // D285 (1)
     ],
 ];

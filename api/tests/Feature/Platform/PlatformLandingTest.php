@@ -48,13 +48,16 @@ class PlatformLandingTest extends TestCase
         $school = collect($data['types'][0]['modules'])->keyBy('key');
         $this->assertSame('250.00', $school['fees']['monthly_price']);
         $this->assertFalse($school['fees']['free']);
-        $this->assertTrue($school['students']['free']);
-        $this->assertSame('0.00', $school['students']['monthly_price']);
+        // D285 (1): registration is billed as student_reg; the old students/enrollments keys are not priced separately
+        $this->assertFalse($school['student_reg']['free']);
+        $this->assertFalse($school->has('students'));
+        $this->assertTrue($school['admit_card']['free']);
+        $this->assertSame('0.00', $school['admit_card']['monthly_price']);
         // D272: free means billing's always-free list; attendance and the website are paid after the trial
         foreach (['reports', 'support', 'sms'] as $m) if ($school->has($m)) $this->assertTrue($school[$m]['free'], $m);
         foreach (['attendance', 'public_site'] as $m) if ($school->has($m)) $this->assertFalse($school[$m]['free'], $m);
         foreach ($data['core_modules'] as $m) $this->assertContains($m, config('subscriptions.free_modules'));
-        foreach ($school->keys() as $m) $this->assertContains($m, config('release.modules'));
+        foreach ($school->keys() as $m) $this->assertTrue(ModuleGate::released($m), $m);
         $this->assertNull($data['video']);
         $this->assertTrue($data['signup_open']);
 

@@ -17,14 +17,19 @@ class ModuleEntitlementService
 
     public function isPaidModule(Institution $institution, string $module): bool
     {
+        $module = \App\Services\ModuleGate::canonical($module);   // D285 (1)
         if (in_array($institution->institution_type, config('subscriptions.exempt_types', []), true)) return false;
         if (in_array($module, config('subscriptions.free_modules', []), true)) return false;
-        return in_array($module, config("institution_types.{$institution->institution_type}.modules", []), true);
+        return in_array($module, \App\Services\ModuleGate::billable(config("institution_types.{$institution->institution_type}.modules", [])), true);
     }
 
     /** free | trial | active | grace | read_only */
     public function state(Institution $institution, string $module): string
     {
+        if (\App\Services\ModuleGate::canonical($module) !== $module) {
+            $alias = $module; $module = \App\Services\ModuleGate::canonical($module);
+            if (($institution->enabled_modules[$module] ?? null) === null && ($institution->enabled_modules[$alias] ?? null) !== null) return 'free';
+        }
         if (!$this->isPaidModule($institution, $module)) return 'free';
         if (($institution->enabled_modules[$module] ?? null) !== null) return 'free';   // Super Admin override (D6) comes first
         return self::effective($this->subscription($institution, $module));
@@ -50,6 +55,7 @@ class ModuleEntitlementService
     /** The row, created as a fresh 30-day trial when missing (a new institution, or a module new to its type) */
     public function subscription(Institution $institution, string $module): InstitutionModuleSubscription
     {
+        $module = \App\Services\ModuleGate::canonical($module);
         return Tenancy::as($institution, fn () => InstitutionModuleSubscription::firstOrCreate(['module_key' => $module],
             ['status' => 'trial', 'trial_ends_at' => now()->addDays((int) config('subscriptions.trial_days', 30))]));
     }
@@ -58,7 +64,8 @@ class ModuleEntitlementService
     public function all(Institution $institution): array
     {
         if (in_array($institution->institution_type, config('subscriptions.exempt_types', []), true)) return [];
-        $keys = array_values(array_diff(config("institution_types.{$institution->institution_type}.modules", []), config('subscriptions.free_modules', [])));
+        $keys = array_values(array_diff(\App\Services\ModuleGate::billable(config("institution_types.{$institution->institution_type}.modules", [])),
+            config('subscriptions.free_modules', [])));   // D285: an alias bills as its module
         return array_combine($keys, array_map(fn ($k) => $this->subscription($institution, $k), $keys)) ?: [];
     }
 }

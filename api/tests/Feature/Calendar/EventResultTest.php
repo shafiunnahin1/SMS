@@ -93,11 +93,11 @@ class EventResultTest extends TestCase
         $as($reader, $rd, 'POST', "events/{$quiz}/results", ['student_id' => $s['other']->id])->assertForbidden();
         $as($keeper, $kd, 'POST', "events/{$quiz}/results", ['student_id' => $s['other']->id, 'position' => 2])->assertCreated();
 
-        // another institution; coaching has the D213 events but not the competition part
+        // another institution; D285 (2): events is free and always on, so coaching now reads the points too (its own, empty)
         $j = $this->makeInstitution('evr2', 'school');
         $this->api('PUT', $this->hostOf($j), "event-results/{$win['id']}", $this->makeUser($j, 'admin'), ['points' => 1])->assertNotFound();
         $c2 = $this->makeInstitution('evrc', 'coaching');
-        $this->api('GET', $this->hostOf($c2), 'events/points', $this->makeUser($c2, 'admin'), ['from' => '2026-11-01', 'to' => '2026-11-30'])->assertForbidden();
+        $this->api('GET', $this->hostOf($c2), 'events/points', $this->makeUser($c2, 'admin'), ['from' => '2026-11-01', 'to' => '2026-11-30'])->assertOk();
         $this->assertSame(2, Tenancy::as($s['i'], fn () => EventRegistration::where('event_id', $race)->count()));
     }
 }

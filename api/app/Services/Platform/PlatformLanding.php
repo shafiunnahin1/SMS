@@ -50,8 +50,8 @@ class PlatformLanding
         $free = config('subscriptions.free_modules', []);
         foreach (self::TYPES as $type) {
             $def = config("institution_types.$type");
-            $modules = array_values(array_filter(array_unique(array_merge(self::CORE_MODULES, $def['modules'] ?? [])),
-                fn ($m) => in_array($m, $shipped, true)));
+            $modules = array_values(array_filter(array_unique(\App\Services\ModuleGate::billable(array_merge(self::CORE_MODULES, $def['modules'] ?? []))),
+                fn ($m) => \App\Services\ModuleGate::released($m)));   // D285: students/enrollments are priced as student_reg
             $types[] = ['key' => $type, 'label' => $def['label'], 'modules' => array_map(fn ($m) => [
                 'key' => $m, 'free' => in_array($m, $free, true),
                 'monthly_price' => in_array($m, $free, true) ? '0.00' : (isset($prices[$m]) ? $prices[$m]->monthly_price : '0.00'),
