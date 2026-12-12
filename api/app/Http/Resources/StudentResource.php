@@ -34,7 +34,8 @@ class StudentResource extends JsonResource
             'anonymized_at'  => $this->anonymized_at?->toIso8601String(),      // Step 8.1: personal data removed (D27)
             'roll_no'        => $this->roll_no,
             'program'        => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),
-            'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name] : null),
+            'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name]
+                + ($this->batch->relationLoaded('academicYear') ? ['academic_year' => $this->batch->academicYear?->name] : []) : null),   // D287 TSA.1: the year beside the class in lists
             'enrollments'    => $this->whenLoaded('activeEnrollments', fn () => $this->activeEnrollments->map(fn ($e) => [
                 'id' => $e->id, 'batch' => ['id' => $e->batch_id, 'name' => $e->batch?->name], 'program' => ['id' => $e->program_id, 'name' => $e->program?->name],
                 'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary,

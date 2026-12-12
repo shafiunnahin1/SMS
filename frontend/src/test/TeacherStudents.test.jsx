@@ -21,13 +21,21 @@ const at = (path) => render(<QueryClientProvider client={new QueryClient({ defau
 describe('teacher student view (D287 TSA.1)', () => {
   beforeEach(() => { api.get.mockReset(); api.post.mockReset(); i18n.changeLanguage('en') })
 
-  it('opens on own classes and the filter can be cleared', async () => {
-    api.get.mockResolvedValue({ data: { data: [student(2)] } })
+  it('opens on own classes, shows class / section / year and the total, pages, and the filter can be cleared', async () => {
+    const row = { ...student(2), program: { id: 1, name: 'Class 8' }, batch: { id: 2, name: 'A', academic_year: '2026' } }
+    api.get.mockImplementation((url) => Promise.resolve({ data: url === '/students'
+      ? { data: [row], meta: { current_page: 1, last_page: 19, total: 912 } } : { data: [] } }))
     at('/teacher/students')
     expect((await screen.findAllByText('Rahim')).length).toBeGreaterThan(0)
-    expect(api.get).toHaveBeenLastCalledWith('/students', { params: { q: undefined, mine: 1, per_page: 50 } })
+    const params = { q: undefined, mine: 1, program_id: undefined, batch_id: undefined, page: 1, per_page: 50 }
+    expect(api.get).toHaveBeenCalledWith('/students', { params })
+    expect(screen.getAllByText('Class 8').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('2026').length).toBeGreaterThan(0)
+    expect(screen.getByTestId('student-total')).toHaveTextContent('912')
+    fireEvent.click(screen.getByLabelText('Next'))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/students', { params: { ...params, page: 2 } }))
     fireEvent.click(screen.getByLabelText('Only my classes'))
-    await waitFor(() => expect(api.get).toHaveBeenLastCalledWith('/students', { params: { q: undefined, mine: undefined, per_page: 50 } }))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/students', { params: { ...params, mine: undefined, page: 1 } }))
   })
 
   it('edits the five fields for an own-class student only', async () => {

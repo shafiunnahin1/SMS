@@ -244,6 +244,8 @@
    }
   },
   "students": {
+   "year": "Year",
+   "total": "{{count}} in total",
    "only_mine": "Only my classes",
    "admission_incomplete": "Admission incomplete",
    "admission_incomplete_saved": "Student {{id}} saved, but the admission is incomplete: it completes by itself once the admission fees are paid or discounted to zero.",

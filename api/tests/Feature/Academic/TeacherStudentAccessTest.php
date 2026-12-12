@@ -25,7 +25,10 @@ class TeacherStudentAccessTest extends TestCase
     public function test_a_teacher_sees_every_student_and_mine_narrows_to_own_classes(): void
     {
         $s = $this->setUpSchool(); $h = $s['host']; $t = $s['karimUser'];
-        $this->assertCount(3, $this->api('GET', $h, 'students', $t)->assertOk()->json('data'));
+        $all = $this->api('GET', $h, 'students', $t)->assertOk();
+        $this->assertCount(3, $all->json('data'));
+        $this->assertSame(3, $all->json('meta.total'), 'the list reports the total so the screen can page through every student');
+        $this->assertArrayHasKey('academic_year', $all->json('data.0.batch'), 'the class year travels with the list row');
         $mine = collect($this->api('GET', $h, 'students?mine=1', $t)->assertOk()->json('data'))->pluck('id')->sort()->values()->all();
         $this->assertSame(collect([$s['mine']->id, $s['other']->id])->sort()->values()->all(), $mine);
         $this->api('GET', $h, "students/{$s['sister']->id}", $t)->assertOk();   // another section: view yes

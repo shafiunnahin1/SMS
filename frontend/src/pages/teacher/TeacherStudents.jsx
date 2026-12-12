@@ -10,7 +10,7 @@ import DataTable from '../../components/DataTable'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import Button from '../../components/Button'
-import { Input, Textarea } from '../../components/FormField'
+import { Input, Select, Textarea } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { toFormData, multipart } from '../../features/students/formData'
 
@@ -22,25 +22,44 @@ export function TeacherStudents() {
   const term = useTerms()
   const [q, setQ] = useState('')
   const [mine, setMine] = useState(true)
-  const list = useQuery({ queryKey: ['teacher-students', q, mine], queryFn: () => api.get('/students', { params: { q: q || undefined, mine: mine ? 1 : undefined, per_page: 50 } }).then(r => r.data.data) })
+  const [programId, setProgramId] = useState('')
+  const [batchId, setBatchId] = useState('')
+  const [page, setPage] = useState(1)
+  const programs = useQuery({ queryKey: ['programs'], queryFn: () => api.get('/programs').then(r => r.data.data) })
+  const batches = useQuery({ queryKey: ['batches', { program_id: programId }], queryFn: () => api.get('/batches', { params: { program_id: programId || undefined } }).then(r => r.data.data) })
+  const list = useQuery({
+    queryKey: ['teacher-students', q, mine, programId, batchId, page],
+    queryFn: () => api.get('/students', { params: { q: q || undefined, mine: mine ? 1 : undefined, program_id: programId || undefined, batch_id: batchId || undefined, page, per_page: 50 } }).then(r => r.data),
+  })
+  const reset = (fn) => (e) => { fn(e.target.type === 'checkbox' ? e.target.checked : e.target.value); setPage(1) }
   const cols = [
     { key: 'student_id', label: t('students.student_id'), render: r => <Ltr>{r.student_id}</Ltr> },
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
+    { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name ?? '—'}</span> },
     { key: 'batch', label: term('batch'), render: r => <span dir="auto">{r.batch?.name ?? '—'}</span> },
+    { key: 'year', label: t('students.year'), render: r => <Ltr>{r.batch?.academic_year ?? '—'}</Ltr> },
     { key: 'roll_no', label: t('students.roll'), render: r => <Ltr>{r.roll_no ?? '—'}</Ltr> },
   ]
   return (
     <div className="flex flex-col gap-4" data-testid="teacher-students">
       <PageHeader title={t('students.title')} />
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <Input label={t('students.search_hint')} value={q} onChange={e => setQ(e.target.value)} maxLength={50} className="sm:w-80" />
+      <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+        <Input label={t('students.search_hint')} value={q} onChange={reset(setQ)} maxLength={50} />
+        <Select aria-label={term('program')} value={programId} onChange={e => { setProgramId(e.target.value); setBatchId(''); setPage(1) }} data-testid="program-filter"
+          options={[{ value: '', label: `${term('program')}: ${t('common.all')}` }, ...(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))]} />
+        <Select aria-label={term('batch')} value={batchId} onChange={reset(setBatchId)} data-testid="batch-filter"
+          options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: !programId && b.program ? `${b.program.name} — ${b.name}` : b.name }))]} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={mine} onChange={e => setMine(e.target.checked)} data-action="mine" />
+          <input type="checkbox" checked={mine} onChange={reset(setMine)} data-action="mine" />
           {t('students.only_mine')}
         </label>
+        {list.data?.meta && <span className="text-sm text-content-muted" data-testid="student-total">{t('students.total', { count: list.data.meta.total })}</span>}
       </div>
       <Card>
-        <DataTable columns={cols} data={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch}
+        <DataTable columns={cols} data={list.data?.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch}
+          pagination={list.data?.meta ? { page: list.data.meta.current_page, last: list.data.meta.last_page, onChange: setPage } : null}
           onRowClick={r => nav(`/teacher/students/${r.id}`)} empty={<EmptyState title={t('common.empty')} />} />
       </Card>
     </div>
