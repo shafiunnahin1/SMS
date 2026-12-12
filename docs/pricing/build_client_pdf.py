@@ -182,11 +182,22 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     w('<ol class="rules"><li><b>প্রতিটি মডিউলের একটি মূল্য,</b> সবার জন্য একই — ছোট বা বড় প্রতিষ্ঠান বলে কোনো ভেদ নেই।</li>'
       '<li><b>যেকোনো একটি মডিউল</b> নিতে পারেন, বা যতগুলো দরকার; পরে আরও যোগ করা যায়। কিছু মডিউল অন্য মডিউল ছাড়া চলে না — সেগুলোর পাশে "এর সাথে লাগে" লেখা (§৪)।</li>'
       '<li><b>ভিত্তি যেকোনো মডিউলের সাথে বিনামূল্যে:</b> মৌলিক প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা, তথ্য-আমদানি (§৩)।</li>'
-      '<li><b>কোনো সীমা নেই:</b> ছাত্র, শিক্ষক, ব্যবহারকারী, ব্যাচ বা স্টোরেজের কোনো সংখ্যার সীমা নেই।</li>'
+      '<li><b>কোনো সীমা নেই:</b> ছাত্র, শিক্ষক, ব্যবহারকারী বা ব্যাচের কোনো সংখ্যার সীমা নেই; মাসিক প্ল্যানে স্টোরেজও সীমাহীন।</li>'
       '<li><b>ব্যবহার-ভিত্তিক খরচ আলাদা:</b> SMS-ক্রেডিট, অনলাইন-পেমেন্টের গেটওয়ে-ফি ও AI-ব্যবহার (§৭)।</li>'
       '<li><b>একবারের সেবা:</b> সেটআপ, প্রশিক্ষণ, পুরনো তথ্য আনা (§৬)।</li></ol>')
     w(f'<div class="note"><b>উদাহরণ:</b> হাজিরা ও ফি নিলে মাসে = হাজিরা {tk(exm["attendance"], S)} + ফি {tk(exm["fees"], S)} = <b>{tk(ex["monthly"], S)}</b> (SMS-ক্রেডিট আলাদা)। বার্ষিক অগ্রিম দিলে {bn(S["annual_discount_percent"])}% ছাড়ে বছরে <b>{tk(ex["annual"], S)}</b>।{"" if approved else " <span class=dim>(নমুনা-সংখ্যা)</span>"}</div>')
     w('<p>নিজের সার্ভারে নিতে চাইলে একই মডিউলের কোড নেওয়ার আলাদা লাইসেন্স-তালিকা আছে।</p>')
+    # D290: two plans - monthly (above) or buy once + storage rent
+    pp = S['purchase_plan']; pm = int(pp['months']); st = pp['storage']; ym = int(st['yearly_months'])
+    allq = P.quote(S, mods, list(mods)); core = P.quote(S, mods, S['bundles'][0]['modules'])
+    w('<h3>দুই রকম প্ল্যান — যেটা সুবিধা</h3>')
+    w('<table class="t small"><tr><th>প্ল্যান</th><th>কী দেবেন</th><th style="width:18%">সব মডিউল</th><th style="width:18%">' + esc(S['bundles'][0]['name']) + '</th></tr>'
+      f'<tr><td><b>মাসিক</b></td><td>প্রতিটি নেওয়া মডিউলের মাসিক দাম; স্টোরেজ সীমাহীন</td><td class="price">{tk(allq["monthly"], S)} / মাস</td><td class="price">{tk(core["monthly"], S)} / মাস</td></tr>'
+      f'<tr><td><b>একবারে কেনা</b></td><td>মডিউল একবারে কিনে নেওয়া (মাসিক দাম × {bn(pm)}), আমাদের সার্ভারেই চলে; সাথে স্টোরেজ ভাড়া (নিচে)</td><td class="price">{tk(P.purchase_total(S, mods, list(mods)), S)}</td><td class="price">{tk(P.purchase_total(S, mods, S["bundles"][0]["modules"]), S)}</td></tr></table>')
+    rows = ''.join(f'<tr><td>{bn(g)} GB</td><td class="price">{tk(P.storage_rent(S, g), S)}</td><td class="price">{tk(P.storage_rent(S, g, True), S)}</td></tr>' for g in (1, 2, 3, 5, 10))
+    w(f'<p><b>স্টোরেজ ভাড়া (শুধু একবারে কেনার প্ল্যানে):</b> প্রথম ১ GB মাসে {tk(st["first_gb_monthly"], S)}, তারপর প্রতিটি বাড়তি GB মাসে {tk(st["extra_gb_monthly"], S)}; ১ GB করে বাড়ানো যায়। বার্ষিক নিলে {bn(ym)} মাসের দামে ১২ মাস।</p>'
+      f'<table class="t small"><tr><th>স্টোরেজ</th><th style="width:30%">মাসিক ভাড়া</th><th style="width:30%">বার্ষিক ভাড়া</th></tr>{rows}</table>'
+      '<p class="dim">স্টোরেজ ভরে গেলে নতুন ছবি বা ফাইল তোলা বন্ধ থাকে, বাকি সব কাজ চলে; অ্যাডমিনকে আপগ্রেড করতে বলা হয়। নিজে থেকে আপগ্রেড বা হঠাৎ বেশি বিল হয় না।</p>')
     # ---------------- 3 foundation + no limits
     w('<h1 class="sec"><span class="num">৩</span>ভিত্তি ও সীমাহীন ব্যবহার</h1>')
     w(f'<div class="note"><b>কোনো সীমা নেই।</b> {esc(S["unlimited_note"])}</div>')
@@ -224,7 +235,8 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
         w(f'<h3>{esc(b["name"])}</h3><table class="t small"><tr><th>মডিউল</th><th style="width:22%">কখন পাবেন</th><th style="width:20%">মাসিক</th></tr>{body}'
           f'<tr class="tot"><td colspan="2">সব মডিউল চালু হলে মাসিক মোট</td><td class="price">{tk(q["monthly"], S)}</td></tr>'
           + ('' if complete else f'<tr class="tot2"><td colspan="2">প্রথম সংস্করণে (শুধু যা এখন প্রকাশযোগ্য) মাসিক</td><td class="price">{tk(now, S)}</td></tr>') +
-          f'<tr><td colspan="2">বার্ষিক অগ্রিম ({bn(d)}% ছাড়ের পর)</td><td class="price">{tk(q["annual"], S)}</td></tr></table>')
+          f'<tr><td colspan="2">বার্ষিক অগ্রিম ({bn(d)}% ছাড়ের পর)</td><td class="price">{tk(q["annual"], S)}</td></tr>'
+          f'<tr><td colspan="2">একবারে কিনলে (স্টোরেজ ভাড়া আলাদা)</td><td class="price">{tk(q["monthly"] * int(S["purchase_plan"]["months"]), S)}</td></tr></table>')
     w('<p class="dim">যে মডিউল এখনো প্রকাশিত নয়, তার বিল হয় না — প্রকাশের পর আপনি চাইলে চালু করবেন।</p>')
     # ---------------- 6 one-time
     w('<h1 class="sec"><span class="num">৬</span>একবারের সেবা</h1>')

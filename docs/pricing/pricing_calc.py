@@ -42,6 +42,14 @@ def quote(S, mods, keys, students=None):
     annual = int((Decimal(monthly) * 12 * (Decimal(100) - Decimal(str(S['annual_discount_percent']))) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
     return dict(lines=lines, monthly=monthly, annual=annual, annual_if_monthly=monthly * 12, companions=sorted(added))
 
+# ---- D290 purchase plan: modules bought once (monthly price x months) plus storage rent --------------------------------------------------------------------------------
+def purchase_price(S, row): return module_price(S, row) * int(S['purchase_plan']['months'])
+def purchase_total(S, mods, keys): return quote(S, mods, keys)['monthly'] * int(S['purchase_plan']['months'])
+def storage_rent(S, gb, yearly=False):
+    """first GB + each further GB at one flat price; yearly = monthly x yearly_months. gb >= 1"""
+    st = S['purchase_plan']['storage']; m = int(st['first_gb_monthly']) + (int(gb) - 1) * int(st['extra_gb_monthly'])
+    return m * int(st['yearly_months']) if yearly else m
+
 # ---- independent recomputation (exact fractions, its own closure) ------------------------------------------------------------------------------------------------------
 def _fr(s): return Fraction(str(s))
 def _rhu(fr, step): return int((fr / step + Fraction(1, 2)).__floor__()) * step
@@ -89,6 +97,16 @@ def structure_problems(S, mods, it=None):
 
 def selftest():
     S, mods = load(); bad = []
+    pp = S.get('purchase_plan')
+    if not pp: bad.append('D290: settings.json needs "purchase_plan"')
+    else:
+        st = pp['storage']
+        for gb in (1, 2, 3, 10):   # independent: first GB, then a flat price per further GB
+            exp = Fraction(st['first_gb_monthly']) + (gb - 1) * Fraction(st['extra_gb_monthly'])
+            if Fraction(storage_rent(S, gb)) != exp or Fraction(storage_rent(S, gb, True)) != exp * int(st['yearly_months']): bad.append(f'storage rent for {gb} GB differs')
+        for b in S['bundles']:
+            m, _ = indep_quote(S, mods, b['modules'])
+            if purchase_total(S, mods, b['modules']) != m * int(pp['months']): bad.append(f"bundle {b['name']}: purchase price differs")
     for k, r in mods.items():
         if module_price(S, r) != indep_module_price(S, r): bad.append(f'{k}: module price differs')
     for b in S['bundles']:

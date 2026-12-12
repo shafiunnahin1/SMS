@@ -103,34 +103,50 @@ def render():
 \section*{এক নজরে মূল্য}
 \begin{tabular}{@{}p{0.46\linewidth}rrr@{}}
 \toprule
- & \textbf{মাসিক} & \textbf{বার্ষিক অগ্রিম*} & \textbf{এককালীন লাইসেন্স**}\\
+ & \textbf{মাসিক} & \textbf{বার্ষিক অগ্রিম*} & \textbf{একবারে কেনা**}\\
 \midrule
 """]
     out.append(f"মূল প্যাকেজ (★ চিহ্নিত মডিউল) & {taka(core_total)} & {taka(yearly(core_total))} & {taka(core_total * months)}\\\\\n")
     out.append(f"সব মডিউল একসাথে & {taka(total)} & {taka(yearly(total))} & {taka(total * months)}\\\\\n")
     pct = str(int(round(disc * 100))).translate(BN)
+    st = s['purchase_plan']['storage']; ym = int(st['yearly_months'])
+    rent = lambda g: int(st['first_gb_monthly']) + (g - 1) * int(st['extra_gb_monthly'])
     out.append(r"""\bottomrule
 \end{tabular}
 
-{\small * বার্ষিক অগ্রিমে """ + pct + r"""\% ছাড়। ** নিজের সার্ভারে চালানোর জন্য একবারের লাইসেন্স = মাসিক মূল্য × """ + str(months).translate(BN) + r"""। SMS-খরচ ও অনলাইন পেমেন্টের গেটওয়ে-ফি ব্যবহার অনুযায়ী আলাদা।}
+{\small * বার্ষিক অগ্রিমে """ + pct + r"""\% ছাড়। ** একবারে কেনা = মাসিক মূল্য × """ + str(months).translate(BN) + r"""; আমাদের সার্ভারে চালালে সাথে স্টোরেজ ভাড়া (নিচে), নিজের সার্ভারে চালালে একই দামে লাইসেন্স। SMS-খরচ ও অনলাইন পেমেন্টের গেটওয়ে-ফি ব্যবহার অনুযায়ী আলাদা।}
+
+\subsection*{দুই রকম প্ল্যান}
+\textbf{মাসিক:} যে মডিউল নেবেন তার মাসিক দাম; স্টোরেজ সীমাহীন।\par
+\textbf{একবারে কেনা:} মডিউল একবারে কিনে নিন, আমাদের সার্ভারেই চলবে; শুধু স্টোরেজ ভাড়া দেবেন — প্রথম ১ GB মাসে """ + taka(st['first_gb_monthly']) + r""", তারপর প্রতিটি বাড়তি GB মাসে """ + taka(st['extra_gb_monthly']) + r"""; বার্ষিক নিলে """ + str(ym).translate(BN) + r""" মাসের দামে ১২ মাস। জায়গা ভরে গেলে শুধু নতুন ফাইল তোলা বন্ধ থাকে, বাকি সব চলে।
+
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{স্টোরেজ} & ১ GB & ২ GB & ৩ GB & ৫ GB & ১০ GB\\
+\midrule
+মাসিক ভাড়া & """ + ' & '.join(taka(rent(g)) for g in (1, 2, 3, 5, 10)) + r"""\\
+বার্ষিক ভাড়া & """ + ' & '.join(taka(rent(g) * ym) for g in (1, 2, 3, 5, 10)) + r"""\\
+\bottomrule
+\end{tabular}
 
 \section*{মডিউল ও মাসিক মূল্য}
-{\small ★ = মূল প্যাকেজে আছে। ফ্রি = আলাদা দাম নেই।}
+{\small ★ = মূল প্যাকেজে আছে। ফ্রি = আলাদা দাম নেই। একবারে = একবারে কেনার দাম।}
 
-\begin{longtable}{@{}p{0.27\linewidth}p{0.55\linewidth}r@{}}
+\begin{longtable}{@{}p{0.25\linewidth}p{0.47\linewidth}rr@{}}
 \toprule
-\textbf{মডিউল} & \textbf{কী করে} & \textbf{মাসিক}\\
+\textbf{মডিউল} & \textbf{কী করে} & \textbf{মাসিক} & \textbf{একবারে}\\
 \midrule
 \endhead
 """)
     for cat, label in names.items():
         items = [r for r in rows if r['category'] == cat]
         if not items: continue
-        out.append(r"\multicolumn{3}{@{}l}{\textbf{" + esc(label) + r"}}\\[2pt]" + "\n")
+        out.append(r"\multicolumn{4}{@{}l}{\textbf{" + esc(label) + r"}}\\[2pt]" + "\n")
         for r in items:
             mark = '★ ' if r['key'] in core else ''
             p = 'ফ্রি' if r['price'] == 0 else taka(r['price'])
-            out.append(f"{mark}{esc(r['name_bn'])} & {esc(r['desc_bn'])} & {p}\\\\\n")
+            once = 'ফ্রি' if r['price'] == 0 else taka(r['price'] * months)
+            out.append(f"{mark}{esc(r['name_bn'])} & {esc(r['desc_bn'])} & {p} & {once}\\\\\n")
         out.append(r"\midrule" + "\n")
     out.append(r"""\end{longtable}
 

@@ -49,6 +49,9 @@ def build_html(S, SH, mods, it, scope, index, FS, feats):
       '<tr><td><b>আপডেট</b></td><td>স্বয়ংক্রিয়</td><td>AMC-এর আওতায় আমরা সরবরাহ ও স্থাপনে সহায়তা করি</td></tr>'
       '<tr><td><b>কাস্টমাইজেশন</b></td><td>সীমিত</td><td>সম্ভব (আলাদা মূল্যে)</td></tr>'
       '<tr><td><b>শুরুর খরচ</b></td><td>কম</td><td>বেশি</td></tr></table>')
+    # D290: the hosted purchase plan sits between the two
+    pst = S['purchase_plan']['storage']
+    w(f'<div class="note"><b>তৃতীয় পথ — একবারে কিনে আমাদের সার্ভারে:</b> একই মডিউল একই দামে (মাসিক দাম × {bn(S["purchase_plan"]["months"])}) একবারে কিনে আমাদের সার্ভারেই চালাতে পারেন; তখন সার্ভার ও আপডেট আমাদের, আপনি শুধু স্টোরেজ ভাড়া দেন — প্রথম ১ GB মাসে {tk(pst["first_gb_monthly"], S)}, প্রতিটি বাড়তি GB মাসে {tk(pst["extra_gb_monthly"], S)}। বিস্তারিত ক্লায়েন্ট মূল্য-তালিকায়।</div>')
     # 2 structure  (D47: one licence price per module, no sizes, no limits)
     ex = H.quote(S, SH, mods, ['attendance', 'fees']); exm = {l[0]: l[2] for l in ex['lines']}
     w('<h1 class="sec"><span class="num">২</span>মূল্য কীভাবে হিসাব হয়</h1><ol class="rules">'
