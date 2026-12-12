@@ -21,6 +21,8 @@ class StudentResource extends JsonResource
             'gender'         => $this->gender,
             'date_of_birth'  => $this->date_of_birth?->toDateString(),
             'studying_at'    => $this->studying_at,
+            'board_reg_no'   => $this->board_reg_no,
+            'board_roll_no'  => $this->board_roll_no,
             'address'        => $this->address,
             'blood_group'    => $this->blood_group,
             'religion'       => $this->religion,

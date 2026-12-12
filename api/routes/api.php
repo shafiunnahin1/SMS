@@ -452,6 +452,7 @@ Route::prefix('v1')->group(function () {
             Route::middleware('module:enrollments')->group(function () {
                 Route::post('/enrollments',               [EnrollmentController::class, 'store']);
                 Route::put('/enrollments/{id}',           [EnrollmentController::class, 'update'])->whereNumber('id');
+                Route::put('/batches/{id}/rolls',         [EnrollmentController::class, 'saveRolls'])->whereNumber('id');   // D295 (4)
                 Route::post('/enrollments/{id}/end',      [EnrollmentController::class, 'end'])->whereNumber('id');
                 Route::post('/enrollments/{id}/transfer', [EnrollmentController::class, 'transfer'])->whereNumber('id');
             });

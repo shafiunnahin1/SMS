@@ -33,4 +33,5 @@ return [
     'contact_changed_subject' => 'অ্যাকাউন্টের তথ্য বদলেছে',
     'contact_phone' => 'ফোন নম্বর',
     'contact_email' => 'ইমেইল',
+    'roll_taken' => 'রোল :roll ইতিমধ্যে :name-এর',
 ];

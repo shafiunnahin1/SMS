@@ -39,6 +39,13 @@ class EnrollmentController extends Controller
         return response()->json(['success' => true, 'data' => $this->row($e->load(['batch:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
     }
 
+    /** D295 (4) PUT /batches/{id}/rolls - one transaction for the whole section */
+    public function saveRolls(EnrollmentActionRequest $request, int $id)
+    {
+        $n = $this->enrollments->saveRolls(Batch::findOrFail($id), $request->validated()['rolls']);
+        return response()->json(['success' => true, 'data' => ['changed' => $n], 'message' => __('messages.saved')]);
+    }
+
     public function end(EnrollmentActionRequest $request, int $id)
     {
         $e = Enrollment::findOrFail($id);

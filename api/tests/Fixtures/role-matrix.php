@@ -121,6 +121,7 @@ return [
     'GET api/v1/batches/{id}/students' => ['admin'],
     'POST api/v1/enrollments' => ['admin'],
     'PUT api/v1/enrollments/{id}' => ['admin'],
+    'PUT api/v1/batches/{id}/rolls' => ['admin'],
     'POST api/v1/enrollments/{id}/end' => ['admin'],
     'POST api/v1/enrollments/{id}/transfer' => ['admin'],
     'GET api/v1/exams' => ['admin'],

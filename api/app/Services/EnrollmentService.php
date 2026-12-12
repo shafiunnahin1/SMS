@@ -28,17 +28,22 @@ class EnrollmentService
             if (in_array($type, self::SINGLE, true) && $active->isNotEmpty()) {
                 throw ValidationException::withMessages(['batch_id' => 'আগে বর্তমান ভর্তি শেষ করুন (transfer বা promotion ব্যবহার করুন)']);
             }
+            Batch::whereKey($batch->id)->lockForUpdate()->first();   // D295 (3): one admission at a time per batch for the roll
             $count = Enrollment::where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->lockForUpdate()->count();
             if ($batch->max_capacity && $count >= $batch->max_capacity) {
                 throw ValidationException::withMessages(['batch_id' => "এই batch-এ সর্বোচ্চ {$batch->max_capacity} জন ভর্তি করা যাবে"]);
             }
+
+            $roll = $data['roll_no'] ?? null;
+            if ($roll !== null) $this->assertRollFree($batch->id, (int) $roll);
+            else $roll = (int) Enrollment::where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->max('roll_no') + 1;   // D295 (3)
 
             $enrollment = Enrollment::create([
                 'student_id'          => $student->id,
                 'program_id'          => $batch->program_id,
                 'batch_id'            => $batch->id,
                 'academic_year_id'    => $data['academic_year_id'] ?? $batch->academic_year_id,
-                'roll_no'             => $data['roll_no'] ?? ($count + 1),
+                'roll_no'             => $roll,
                 'optional_subject_id' => $data['optional_subject_id'] ?? null,
                 'fee_override'        => $data['fee_override'] ?? null,
                 'enrolled_at'         => $data['enrolled_at'] ?? today(),
@@ -79,7 +84,13 @@ class EnrollmentService
     {
         if ($enrollment->status !== 'active') throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
         return DB::transaction(function () use ($enrollment, $data) {
-            $enrollment->update(array_intersect_key($data, array_flip(['roll_no', 'fee_override', 'optional_subject_id'])));
+            $old = $enrollment->roll_no;
+            if (array_key_exists('roll_no', $data) && $data['roll_no'] !== null && (int) $data['roll_no'] !== (int) $old) {
+                Batch::whereKey($enrollment->batch_id)->lockForUpdate()->first();
+                $this->assertRollFree($enrollment->batch_id, (int) $data['roll_no'], [$enrollment->id]);
+            }
+            $enrollment->update(array_intersect_key($data, array_flip(['roll_no', 'fee_override', 'optional_subject_id', 'note'])));
+            $this->auditRoll($enrollment, $old);
             $this->syncCache($enrollment->student);
             return $enrollment->fresh();
         });
@@ -103,5 +114,61 @@ class EnrollmentService
             'batch_id'   => $primary?->batch_id,
             'roll_no'    => $primary?->roll_no,
         ])->saveQuietly();
+    }
+
+    /**
+     * D295 (4): PUT /batches/{id}/rolls - a whole section's rolls in ONE transaction. The final set is checked together,
+     * so a swap (5<->7) works; any bad row saves nothing.
+     * @param array<int, array{enrollment_id:int, roll_no:int|null}> $rows
+     */
+    public function saveRolls(Batch $batch, array $rows): int
+    {
+        return DB::transaction(function () use ($batch, $rows) {
+            Batch::whereKey($batch->id)->lockForUpdate()->first();
+            $current = Enrollment::with('student.user:id,name')->where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->lockForUpdate()->get()->keyBy('id');
+            $final = $current->mapWithKeys(fn ($e) => [$e->id => $e->roll_no])->all();
+            foreach ($rows as $i => $r) {
+                if (!$current->has($r['enrollment_id'])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(["rolls.$i.enrollment_id" => __('validation.exists', ['attribute' => 'enrollment'])]);
+                }
+                $final[$r['enrollment_id']] = $r['roll_no'];
+            }
+            $seen = [];
+            foreach ($final as $id => $roll) {
+                if ($roll === null) continue;
+                if (isset($seen[$roll])) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['rolls' => __('messages.roll_taken', ['roll' => $roll, 'name' => $current[$seen[$roll]]->student?->user?->name])]);
+                }
+                $seen[$roll] = $id;
+            }
+            $changed = 0;
+            foreach ($rows as $r) {
+                $e = $current[$r['enrollment_id']];
+                $old = $e->roll_no;
+                if ((int) $old === (int) $r['roll_no'] && ($old === null) === ($r['roll_no'] === null)) continue;
+                $e->update(['roll_no' => $r['roll_no']]);
+                $this->auditRoll($e, $old);
+                if ($e->is_primary) $this->syncCache($e->student()->first());
+                $changed++;
+            }
+            return $changed;
+        });
+    }
+
+    /** D295 (2): two active/pending enrollments of one batch never share a roll; the error names who holds it */
+    private function assertRollFree(int $batchId, int $roll, array $exceptIds = []): void
+    {
+        $holder = Enrollment::with('student.user:id,name')->where('batch_id', $batchId)->whereIn('status', ['active', 'pending'])
+            ->where('roll_no', $roll)->whereNotIn('id', $exceptIds)->first();
+        if ($holder) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['roll_no' => __('messages.roll_taken', ['roll' => $roll, 'name' => $holder->student?->user?->name])]);
+        }
+    }
+
+    /** D295 (5): every roll change is audited (old, new, who - AuditLog::record takes the user) */
+    private function auditRoll(Enrollment $e, $old): void
+    {
+        if ((string) $old === (string) $e->roll_no) return;
+        \App\Models\AuditLog::record('enrollment.roll_changed', $e, ['old_roll' => $old, 'new_roll' => $e->roll_no, 'batch_id' => $e->batch_id]);
     }
 }

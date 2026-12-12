@@ -28,6 +28,8 @@ class UpdateStudentRequest extends FormRequest
             'religion'       => 'nullable|string|max:30',
             'address'        => 'nullable|string|max:500',
             'studying_at'    => 'nullable|string|max:150',
+            'board_reg_no'   => 'nullable|string|max:30',   // D295 (6): class 9-10 board registration
+            'board_roll_no'  => 'nullable|string|max:30',
             'admission_date' => 'nullable|date',
             'status'         => 'sometimes|in:active,inactive',
             'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',

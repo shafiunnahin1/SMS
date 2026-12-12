@@ -336,6 +336,7 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/programs/{id}'                  => fn (array $other) => $this->rowOf($other, Program::class),
             'GET api/v1/batches/{id}'                      => fn (array $other) => $this->rowOf($other, Batch::class),
             'PUT api/v1/batches/{id}'                      => fn (array $other) => $this->rowOf($other, Batch::class),
+            'PUT api/v1/batches/{id}/rolls'                => fn (array $other) => $this->rowOf($other, Batch::class),   // D295
             'DELETE api/v1/batches/{id}'                   => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/batches/{id}/students'             => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/subjects/{id}'                     => fn (array $other) => $this->seedSubject($other),

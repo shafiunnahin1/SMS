@@ -33,4 +33,5 @@ return [
     'contact_changed_subject' => 'Your account details changed',
     'contact_phone' => 'phone number',
     'contact_email' => 'email',
+    'roll_taken' => 'Roll :roll already belongs to :name',
 ];

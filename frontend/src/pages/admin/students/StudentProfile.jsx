@@ -28,7 +28,7 @@ import AdmissionForm from '../../../features/students/AdmissionForm'   // D294 S
 import DueBlockCard from '../../../features/fees/DueBlockCard'
 
 const GENDERS = ['male', 'female', 'other']
-const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date']
+const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date', 'board_reg_no', 'board_roll_no']
 
 // Step 4.2 /admin/students/:id - profile (edit, photo), enrollments (history, another batch, move, end), consents (paper)
 export default function StudentProfile() {
@@ -102,6 +102,8 @@ function ProfileForm({ student, onSaved }) {
         {text('studying_at')}
         {text('admission_date', { type: 'date', ltr: true })}
         {text('address')}
+        {text('board_reg_no', { ltr: true })}
+        {text('board_roll_no', { ltr: true })}
         <div className="flex flex-col gap-1 sm:col-span-2">
           <span className="text-sm font-medium">{t('students.photo')}</span>
           <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
@@ -122,12 +124,15 @@ function Enrollments({ studentId, onChanged }) {
   const batches = useQuery({ queryKey: ['batches', {}], queryFn: () => api.get('/batches').then(r => r.data.data) })
   const [action, setAction] = useState(null)        // { kind: 'add' | 'transfer' | 'end', row? }
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : {}); setAction({ kind, row }) }
+  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : kind === 'edit' ? { roll_no: row.roll_no ?? '', optional_subject_id: row.optional_subject_id ?? '', note: row.note ?? '' } : {}); setAction({ kind, row }) }
+  const subjects = useQuery({ queryKey: ['subjects'], queryFn: () => api.get('/subjects').then(r => r.data.data), enabled: action?.kind === 'edit' })
   const done = () => { setAction(null); qc.invalidateQueries({ queryKey: ['students', 'enrollments', studentId] }); onChanged() }
   const submit = async (v) => {
     try {
       if (action.kind === 'add') await api.post('/enrollments', { student_id: Number(studentId), batch_id: v.batch_id, roll_no: v.roll_no || null })
       if (action.kind === 'transfer') await api.post(`/enrollments/${action.row.id}/transfer`, { batch_id: v.batch_id, roll_no: v.roll_no || null })
+      // D295: roll, 4th subject and note; a class change stays a transfer
+      if (action.kind === 'edit') await api.put(`/enrollments/${action.row.id}`, { roll_no: v.roll_no === '' ? null : Number(v.roll_no), optional_subject_id: v.optional_subject_id ? Number(v.optional_subject_id) : null, note: v.note || null })
       if (action.kind === 'end') await api.post(`/enrollments/${action.row.id}/end`, { status: v.status })
       useUiStore.getState().addToast(t('common.saved'))
       done()
@@ -144,6 +149,7 @@ function Enrollments({ studentId, onChanged }) {
     { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}</Ltr> : '—' },
     { key: 'actions', label: t('common.actions'), action: true, render: r => r.status === 'active' && (
       <span className="inline-flex gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" onClick={() => open('edit', r)}>{t('common.edit')}</Button>
         <Button variant="ghost" onClick={() => open('transfer', r)}>{t('students.transfer')}</Button>
         <Button variant="ghost" onClick={() => open('end', r)}>{t('students.end')}</Button>
       </span>) },
@@ -152,9 +158,15 @@ function Enrollments({ studentId, onChanged }) {
     <Card className="flex flex-col gap-3">
       <div className="flex justify-end"><Button variant="secondary" onClick={() => open('add')}>{t('students.enroll_more', { unit: term('batch') })}</Button></div>
       <List columns={columns} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} />
-      <Modal open={action !== null} onClose={() => setAction(null)} title={action?.kind === 'end' ? t('students.end') : action?.kind === 'transfer' ? t('students.transfer') : t('students.enroll_more', { unit: term('batch') })}>
+      <Modal open={action !== null} onClose={() => setAction(null)} title={action?.kind === 'edit' ? t('rolls.edit_enrollment') : action?.kind === 'end' ? t('students.end') : action?.kind === 'transfer' ? t('students.transfer') : t('students.enroll_more', { unit: term('batch') })}>
         <form onSubmit={handleSubmit(submit)} className="grid gap-3" noValidate>
-          {action?.kind === 'end'
+          {action?.kind === 'edit'
+            ? <>
+                <Input label={t('academic.roll')} ltr inputMode="numeric" error={errors.roll_no?.message} {...register('roll_no', { pattern: { value: /^[1-9][0-9]*$/, message: t('rolls.positive') } })} />
+                <Select label={t('rolls.optional_subject')} placeholder={t('academic.pick')} options={(subjects.data ?? []).map(s => ({ value: s.id, label: s.name }))} error={errors.optional_subject_id?.message} {...register('optional_subject_id')} />
+                <Input label={t('rolls.note')} error={errors.note?.message} {...register('note')} />
+              </>
+            : action?.kind === 'end'
             ? <Select label={t('academic.status')} options={[{ value: 'dropped', label: t('students.end_dropped') }, { value: 'completed', label: t('students.end_completed') }]} {...register('status')} />
             : <>
                 <Select label={term('batch')} placeholder={t('academic.pick')} options={batchOptions} error={errors.batch_id?.message ?? errors.student_id?.message} {...register('batch_id', { required: term('batch') })} />
