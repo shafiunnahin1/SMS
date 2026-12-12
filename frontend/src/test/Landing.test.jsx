@@ -29,6 +29,14 @@ describe('SN-LMS landing (D251 LND.2)', () => {
     useUiStore.setState({ addToast: () => {} })
   })
 
+  it('links the brochure PDF for head teachers in the header and the module section (D289 PUBDOC.1)', async () => {
+    api.get.mockResolvedValue({ data: { data: platform() } })
+    wrap(<Landing />)
+    const link = await screen.findByRole('link', { name: 'Price list for head teachers and committees (PDF)' })
+    expect(link.getAttribute('href')).toBe('/downloads/snlms-brochure-bn.pdf'); expect(link.hasAttribute('download')).toBe(true)
+    expect(screen.getByRole('link', { name: 'Price list PDF' }).getAttribute('href')).toBe('/downloads/snlms-brochure-bn.pdf')
+  })
+
   it('shows the video, the types with free and priced modules, and registration', async () => {
     api.get.mockResolvedValue({ data: { data: platform() } })
     wrap(<Landing />)

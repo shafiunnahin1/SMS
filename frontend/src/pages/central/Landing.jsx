@@ -70,6 +70,9 @@ function ProductPreview({ label }) {
   )
 }
 
+// D289 PUBDOC.1: static file built by docs/pricing/brochure/build_brochure.py
+const BROCHURE = '/downloads/snlms-brochure-bn.pdf'
+
 // D251 LND.2: the SN-LMS landing page on the central host - what it does, the institution types and their modules with each
 // module's one price (D47), the promotional video, login and institution registration (only while registration is open)
 export default function Landing() {
@@ -105,6 +108,8 @@ export default function Landing() {
           <Link to="/" className="min-w-0 rounded-token focus-visible:outline focus-visible:outline-2"><PlatformMark size="h-10 w-10" wordClass="text-xl font-bold text-content" /></Link>
           <nav className="flex items-center gap-2" aria-label={t('lnd.v2.footer_nav')}>
             <LanguageSwitcher />
+            {/* D289 PUBDOC.1: the brochure PDF for head teachers and committees (central host only); no room on a phone header */}
+            <a href={BROCHURE} download className={`${secondaryBtn} hidden lg:inline-flex`} data-action="brochure-header">{t('lnd.v2.brochure_nav')}</a>
             {!three && device3d && (
               <>
                 <button type="button" className={`${secondaryBtn} hidden sm:inline-flex`} onClick={to3d} data-action="campus">{t('lnd3d.view_3d')}</button>
@@ -182,6 +187,10 @@ export default function Landing() {
                 <h2 id="lnd-mod-title" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.modules_title')}</h2>
                 <p className="leading-relaxed text-content-muted">{t('lnd.v2.modules_hint')}</p>
                 <p className="text-sm leading-relaxed text-content-muted">{t('lnd.packages_hint')}</p>
+                <p className="flex flex-col gap-1">
+                  <a href={BROCHURE} download className="font-semibold text-primary-fg underline underline-offset-4 rounded-token focus-visible:outline focus-visible:outline-2" data-action="brochure">{t('lnd.v2.brochure_link')}</a>
+                  <span className="text-sm text-content-muted">{t('lnd.v2.brochure_hint')}</span>
+                </p>
               </div>
               <div className="grid gap-4 md:grid-cols-2" data-testid="landing-modules">
                 {groups.map(({ k, Icon, items }) => (
