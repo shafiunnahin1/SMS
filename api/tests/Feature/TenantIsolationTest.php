@@ -65,6 +65,12 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/admin/domains/{id}/verify' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'POST api/v1/admin/domains/{id}/primary' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'DELETE api/v1/admin/domains/{id}' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
+            'POST api/v1/admin/site/people/{id}' => fn (array $other) => $this->seedSitePerson($other),   // D286 WEB.1
+            'DELETE api/v1/admin/site/people/{id}' => fn (array $other) => $this->seedSitePerson($other),
+            'POST api/v1/admin/site/achievers/{id}' => fn (array $other) => $this->seedSiteAchiever($other),
+            'DELETE api/v1/admin/site/achievers/{id}' => fn (array $other) => $this->seedSiteAchiever($other),
+            'PATCH api/v1/admin/site/testimonials/{id}' => fn (array $other) => $this->seedSiteTestimonial($other),
+            'DELETE api/v1/admin/site/testimonials/{id}' => fn (array $other) => $this->seedSiteTestimonial($other),
             'GET api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.1
             'PUT api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),
             'GET api/v1/admin/users/{id}/access' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.3
@@ -530,6 +536,23 @@ class TenantIsolationTest extends TestCase
     private function seedDomain(array $t): int
     {
         return Tenancy::as($t['institution'], fn () => \App\Models\InstitutionDomain::create(['domain' => 'iso-' . $t['institution']->slug . '-' . strtolower(\Illuminate\Support\Str::random(6)) . '.example.com', 'status' => 'pending_dns', 'verification_method' => 'cname'])->id);
+    }
+
+    private function seedSitePerson(array $t): int
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\SitePerson::create(['kind' => 'founder', 'name' => 'Iso founder', 'consent_confirmed' => true])->id);
+    }
+
+    private function seedSiteAchiever(array $t): int
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\SiteAchiever::create(['name' => 'Iso achiever', 'achievement' => 'GPA 5', 'year' => 2026,
+            'consent_guardian' => 'G', 'recorded_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'consent_at' => now()])->id);
+    }
+
+    private function seedSiteTestimonial(array $t): int
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\SiteTestimonial::create(['parent_user_id' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'),
+            'student_id' => \App\Models\Student::create(['student_id' => 'ISO-T' . random_int(1000, 9999), 'guardian_phone' => '01711111119'])->id, 'class_label' => 'C', 'comment' => 'Iso comment here'])->id);
     }
 
     private function seedTeacherUser(array $t): int

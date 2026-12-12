@@ -26,6 +26,7 @@ class Teacher extends Model
         'public_bio',
         'mpo_index_no',
         'public_fields',   // D292 PRF.1
+        'gender',          // D286 WEB.1
     ];
 
     protected $casts = [

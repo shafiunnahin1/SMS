@@ -1012,6 +1012,7 @@ ALTER TABLE teachers ADD COLUMN public_bio TEXT NULL;
 ALTER TABLE teachers ADD COLUMN mpo_index_no VARCHAR(30) NULL;
 ALTER TABLE teachers ADD COLUMN qb_monthly_cap DECIMAL(10,2) NULL;
 ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;
+ALTER TABLE teachers ADD COLUMN gender ENUM('male','female','other') NULL;
 ```
 </details>
 

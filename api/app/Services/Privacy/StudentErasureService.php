@@ -32,6 +32,9 @@ class StudentErasureService
             }
             StudentFiles::deleteAll($s);                                                    // photo and every other file of this student
             Consent::where('student_id', $s->id)->delete();
+            // D286 WEB.1: a successful-student card and the parent comments about this child go too (photo first)
+            foreach (\App\Models\SiteAchiever::where('student_id', $s->id)->get() as $a) { \App\Support\PublicImage::delete($a->photo_path); $a->delete(); }
+            \App\Models\SiteTestimonial::where('student_id', $s->id)->delete();
             // the raw spreadsheet row that created this student still holds the name and phones
             ImportRow::where('created_table', 'students')->where('created_id', $s->id)->update(['data' => null]);
 

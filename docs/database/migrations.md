@@ -228,6 +228,12 @@ php artisan make:migration create_institution_domains_table
 php artisan make:migration create_domain_purchases_table   # D281: buying a domain (CDM.3)
 php artisan make:migration add_domain_type_to_sms_credit_transactions   # D281: ledger type `domain`
 
+# Public site people (D286 WEB.1): founders / committee / former staff, successful students, parent comments; teachers.gender
+php artisan make:migration add_gender_to_teachers_table
+php artisan make:migration create_site_people_table
+php artisan make:migration create_site_achievers_table
+php artisan make:migration create_site_testimonials_table
+
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table
 

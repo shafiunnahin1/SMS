@@ -37,6 +37,8 @@
 | `institutions.logo_path` | institution | public | `institutions/{inst}/branding/logo-{uuid}.{ext}` |
 | `institutions.favicon_path` | institution | public | `institutions/{inst}/branding/favicon-{uuid}.{ext}` |
 | `users.avatar` | user | private | `institutions/{inst}/users/{uid}/avatar-{uuid}.{ext}` |
+| `site_people.photo_path` | institution | public | `institutions/{inst}/site/people/{uuid}.{ext}` (re-encoded, D286) |
+| `site_achievers.photo_path` | institution | public | `institutions/{inst}/site/achievers/{uuid}.{ext}` (re-encoded; removed with the row and on student erasure, D286) |
 | `students.photo` | student | private | `institutions/{inst}/students/{sid}/photo-{uuid}.{ext}` |
 | `student_documents.file_path` | student | private | `institutions/{inst}/students/{sid}/documents/{uuid}.{ext}` |
 | `student_leave_requests.attachment` | student | private | `institutions/{inst}/students/{sid}/leave/{uuid}.{ext}` |

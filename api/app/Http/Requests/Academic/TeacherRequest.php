@@ -35,6 +35,10 @@ class TeacherRequest extends FormRequest
             'joining_date'  => 'nullable|date',
             'qualification' => 'nullable|string|max:1000',
             'status'        => 'sometimes|in:active,inactive,on_leave',
+            // D286 (1): listed on the public site only with the teacher's consent (default off); gender picks the blank card picture
+            'show_public'   => 'sometimes|boolean',
+            'public_bio'    => 'nullable|string|max:500',
+            'gender'        => 'nullable|in:male,female,other',
         ];
     }
 }

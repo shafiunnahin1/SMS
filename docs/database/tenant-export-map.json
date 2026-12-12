@@ -200,7 +200,10 @@
   "salary_structure_lines",
   "scholarships",
   "scholarship_applications",
+  "site_achievers",
+  "site_people",
   "site_posts",
+  "site_testimonials",
   "sms_templates",
   "sms_campaigns",
   "staff_attendance_grants",
@@ -1388,9 +1391,30 @@
    },
    "polymorphic": []
   },
+  "site_achievers": {
+   "refs": {
+    "recorded_by": "users",
+    "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "site_people": {
+   "refs": {
+    "created_by": "users"
+   },
+   "polymorphic": []
+  },
   "site_posts": {
    "refs": {
     "created_by": "users"
+   },
+   "polymorphic": []
+  },
+  "site_testimonials": {
+   "refs": {
+    "parent_user_id": "users",
+    "reviewed_by": "users",
+    "student_id": "students"
    },
    "polymorphic": []
   },

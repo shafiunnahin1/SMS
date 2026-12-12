@@ -4565,3 +4565,64 @@ ALTER TABLE students ADD COLUMN birth_order TINYINT UNSIGNED NULL;
 ALTER TABLE students ADD COLUMN siblings_total TINYINT UNSIGNED NULL;
 ALTER TABLE students ADD COLUMN siblings JSON NULL;
 ALTER TABLE students ADD COLUMN desired_program TEXT NULL;
+
+-- D286 WEB.1: people on the public site. Founders / managing committee / former teachers and staff (entered by the admin, shown
+-- only with consent_confirmed); successful students (entered by hand, never pulled from results, saved only with the guardian's
+-- written photo and publishing consent; only name, achievement, year and photo are public); parent comments (approved by the admin,
+-- shown as "Guardian, <class_label>", never the child's name). teachers.gender picks the blank card picture.
+ALTER TABLE teachers ADD COLUMN gender ENUM('male','female','other') NULL;
+CREATE TABLE site_people (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('founder','committee','former_staff') NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    position VARCHAR(100) NULL,
+    year_from SMALLINT UNSIGNED NULL,
+    year_to SMALLINT UNSIGNED NULL,
+    photo_path VARCHAR(255) NULL,
+    bio VARCHAR(500) NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    consent_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+    is_public TINYINT(1) NOT NULL DEFAULT 1,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_people_kind (institution_id, kind, sort_order),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+CREATE TABLE site_achievers (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NULL,
+    name VARCHAR(100) NOT NULL,
+    achievement VARCHAR(200) NOT NULL,
+    year SMALLINT UNSIGNED NOT NULL,
+    photo_path VARCHAR(255) NULL,
+    consent_guardian VARCHAR(100) NOT NULL,
+    recorded_by BIGINT UNSIGNED NOT NULL,
+    consent_at TIMESTAMP NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    is_public TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_achievers_year (institution_id, year),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+CREATE TABLE site_testimonials (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    parent_user_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    class_label VARCHAR(100) NOT NULL,
+    comment VARCHAR(500) NOT NULL,
+    status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by BIGINT UNSIGNED NULL,
+    reviewed_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_testimonials_status (institution_id, status),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (parent_user_id) REFERENCES users(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);

@@ -280,6 +280,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/admission/cycles', [\App\Http\Controllers\Admission\PublicAdmissionStatusController::class, 'cycles'])->middleware('module:admission_cycle');   // D209 ACY.5
         Route::get('/verify/{code}', [\App\Http\Controllers\Documents\CertificateController::class, 'verify'])->where('code', '[A-Za-z0-9]{1,16}')->middleware(['module:certificates', 'throttle:verify-code']);   // D210 CERT.1
         Route::get('/calendar',    [\App\Http\Controllers\Calendar\PublicCalendarController::class, 'show'])->middleware('module:academic_calendar');   // D213 CAL.2
+        // D286 WEB.1: teacher cards, founders / committee / former staff, successful students, approved parent comments
+        Route::get('/teachers',     [\App\Http\Controllers\Public\PublicPeopleController::class, 'teachers']);
+        Route::get('/people',       [\App\Http\Controllers\Public\PublicPeopleController::class, 'people']);
+        Route::get('/achievers',    [\App\Http\Controllers\Public\PublicPeopleController::class, 'achievers']);
+        Route::get('/testimonials', [\App\Http\Controllers\Public\PublicPeopleController::class, 'testimonials']);
         Route::get('/alumni',      [\App\Http\Controllers\Alumni\AlumniController::class, 'directory'])->middleware('module:alumni');   // D243 ALM.1: verified entries only, no contact data; 404 while switched off
         Route::get('/admission/cycle/{id}/transparency', [\App\Http\Controllers\Admission\AdmissionListController::class, 'transparency'])->whereNumber('id')->middleware('module:admission_cycle');   // D209 ACY.3
     });
@@ -389,6 +394,18 @@ Route::prefix('v1')->group(function () {
                 Route::get('/admin/settings/website',         [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'show']);
                 Route::put('/admin/settings/website',         [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'update']);
                 Route::post('/admin/settings/website/hero',   [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'hero']);
+                // D286 WEB.1: people, successful students and parent comments on the public site
+                Route::get('/admin/site/people',              [\App\Http\Controllers\Admin\SitePeopleController::class, 'people']);
+                Route::post('/admin/site/people',             [\App\Http\Controllers\Admin\SitePeopleController::class, 'storePerson']);
+                Route::post('/admin/site/people/{id}',        [\App\Http\Controllers\Admin\SitePeopleController::class, 'updatePerson'])->whereNumber('id');
+                Route::delete('/admin/site/people/{id}',      [\App\Http\Controllers\Admin\SitePeopleController::class, 'destroyPerson'])->whereNumber('id');
+                Route::get('/admin/site/achievers',           [\App\Http\Controllers\Admin\SitePeopleController::class, 'achievers']);
+                Route::post('/admin/site/achievers',          [\App\Http\Controllers\Admin\SitePeopleController::class, 'storeAchiever']);
+                Route::post('/admin/site/achievers/{id}',     [\App\Http\Controllers\Admin\SitePeopleController::class, 'updateAchiever'])->whereNumber('id');
+                Route::delete('/admin/site/achievers/{id}',   [\App\Http\Controllers\Admin\SitePeopleController::class, 'destroyAchiever'])->whereNumber('id');
+                Route::get('/admin/site/testimonials',        [\App\Http\Controllers\Admin\SitePeopleController::class, 'testimonials']);
+                Route::patch('/admin/site/testimonials/{id}', [\App\Http\Controllers\Admin\SitePeopleController::class, 'reviewTestimonial'])->whereNumber('id');
+                Route::delete('/admin/site/testimonials/{id}',[\App\Http\Controllers\Admin\SitePeopleController::class, 'destroyTestimonial'])->whereNumber('id');
             });
             Route::get('/audit-logs',                     [AuditLogController::class, 'index']);
             Route::get('/audit-logs/{id}',                [AuditLogController::class, 'show'])->whereNumber('id');
@@ -1040,6 +1057,11 @@ Route::prefix('v1')->group(function () {
             Route::put('/behavior/{id}', [\App\Http\Controllers\Behavior\BehaviorLogController::class, 'update'])->whereNumber('id');
             Route::post('/behavior/{id}/notify-parent', [\App\Http\Controllers\Behavior\BehaviorLogController::class, 'notify'])->whereNumber('id');
             Route::get('/behavior/summary/{studentId}', [\App\Http\Controllers\Behavior\BehaviorLogController::class, 'summaryOf']);
+        });
+        // D286 (4) WEB.1: a parent's comment for the public site (the admin approves it first)
+        Route::middleware(['module:public_site', 'role:parent'])->group(function () {
+            Route::get('/parent/testimonials',  [\App\Http\Controllers\Parent\ParentTestimonialController::class, 'index']);
+            Route::post('/parent/testimonials', [\App\Http\Controllers\Parent\ParentTestimonialController::class, 'store'])->middleware('throttle:10,60');
         });
         Route::middleware(['module:behavior', 'role:parent'])->get('/parent/children/{id}/behavior', [\App\Http\Controllers\Behavior\BehaviorLogController::class, 'child'])->whereNumber('id');
 
