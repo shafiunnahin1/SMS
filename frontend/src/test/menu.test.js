@@ -6,10 +6,10 @@ const keys = (nav) => nav.flatMap(i => [i.key, ...(i.children ?? []).map(c => `$
 describe('buildNav', () => {
   it('shows only shipped modules and releases', () => {
     const k = keys(buildNav('admin', R1))
-    expect(k).toContain('students')
+    expect(k).toContain('registration.students')   // D285 (5) MNU.1: students sit in the Registration group
     expect(k).toContain('fees.collect')
     expect(k).not.toContain('fees.waivers')          // since R2
-    expect(k).not.toContain('expenses')              // module not in R1
+    expect(k).not.toContain('fees.expenses')         // module not in R1
     expect(k).not.toContain('settings.appearance')   // since R2
   })
 
@@ -22,7 +22,7 @@ describe('buildNav', () => {
   it('hides programs when the institution does not use them and teachers when the type has none', () => {
     const k = keys(buildNav('admin', { ...R1, settings: { use_programs: false }, roles: ['admin', 'parent'] }))
     expect(k).not.toContain('academic.programs')
-    expect(k).not.toContain('teachers')
+    expect(k).not.toContain('registration.teachers')
   })
 
   it('has at most four bottom-bar items per role (mobile-compact)', () => {
@@ -51,4 +51,13 @@ it('every R1 Bengali menu label of every role has an English translation (term k
   }
   expect(missing).toEqual([])
   expect(i18n.language).toBeDefined()
+})
+
+it('D285 (5) MNU.1: the admin menu is grouped Registration, Attendance, Class, Exams, Fees, Communication, Staff, Campus, Specialised', () => {
+  const all = { modules: ['students', 'enrollments', 'attendance', 'routine', 'exams', 'fees', 'notices', 'hr_payroll', 'library', 'hifz', 'reports'], settings: {}, roles: ['admin', 'teacher'], release: 'R7' }
+  expect(buildNav('admin', all).map(i => i.key)).toEqual(['dashboard', 'profile', 'registration', 'attendance-group', 'academic', 'exam-group', 'fees', 'communication', 'hr', 'campus', 'specialised', 'reports', 'settings'])
+  // a module the institution has not bought is hidden (its API answers 403 module_disabled)
+  const k = keys(buildNav('admin', { ...all, modules: all.modules.filter(m => m !== 'hr_payroll') }))
+  expect(k).not.toContain('hr.hr-payroll')
+  expect(k).toContain('hr.staff-accounts')
 })

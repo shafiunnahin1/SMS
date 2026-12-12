@@ -107,7 +107,8 @@ describe('module subscriptions (D187)', () => {
   })
 
   it('is in the right menus', () => {
-    const paths = (role) => buildNav(role).flatMap(i => i.children ?? [i]).map(i => i.path)
+    // MNU.1: the D187 Super Admin pages now carry since: 'R3' (they shipped in R3), so the menu is built for the R3 release
+    const paths = (role) => buildNav(role, { release: 'R3' }).flatMap(i => i.children ?? [i]).map(i => i.path)
     for (const p of ['/super-admin/subscriptions', '/super-admin/module-prices', '/super-admin/coupons']) {
       expect(paths('super_admin')).toContain(p)
       expect(paths('admin')).not.toContain(p)
