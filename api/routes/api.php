@@ -317,11 +317,14 @@ Route::prefix('v1')->group(function () {
 
         // ── Institution Admin ─────────────────────────────────
         // D169 STW.2: the student view (read only) - the head, and staff whose SELECTED department holds the key (D91, checked in the controller)
-        Route::middleware(['role:admin,institution_staff', 'module:students'])->group(function () {
+        // D287 TSA.1: a teacher views every student too (the list opens on their own classes with `mine=1`)
+        Route::middleware(['role:admin,institution_staff,teacher', 'module:students'])->group(function () {
             Route::get('/students',                   [StudentController::class, 'index']);
             Route::get('/students/{id}',              [StudentController::class, 'show'])->whereNumber('id');
-            Route::post('/students',                  [StudentController::class, 'store']);   // D169 STW.3: staff admit directly (no consent, no fee override)
         });
+        Route::post('/students',                      [StudentController::class, 'store'])->middleware(['role:admin,institution_staff', 'module:students']);   // D169 STW.3: staff admit directly (no consent, no fee override)
+        // D287 TSA.1: a teacher edits only students of their own classes/sections, and only name, photo, address, date of birth, guardian phone
+        Route::put('/students/{id}',                  [StudentController::class, 'update'])->whereNumber('id')->middleware(['role:admin,teacher', 'module:students']);
         Route::get('/students/{id}/enrollments',      [EnrollmentController::class, 'forStudent'])->whereNumber('id')->middleware(['role:admin,institution_staff', 'module:enrollments']);
         Route::middleware('role:admin')->group(function () {
             Route::post('/admin/departments/{department}/members', [\App\Http\Controllers\DepartmentMembershipController::class, 'store'])->whereNumber('department');
@@ -411,7 +414,6 @@ Route::prefix('v1')->group(function () {
 
             // Students & enrollment (Step 4.2; the walking-skeleton slice builds these first)
             Route::middleware('module:students')->group(function () {
-                Route::put('/students/{id}',              [StudentController::class, 'update'])->whereNumber('id');
                 Route::delete('/students/{id}',           [StudentController::class, 'destroy'])->whereNumber('id');
                 Route::get('/students/{id}/consents',     [ConsentController::class, 'index'])->whereNumber('id');
                 Route::post('/students/{id}/consents',    [ConsentController::class, 'store'])->whereNumber('id');

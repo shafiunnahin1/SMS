@@ -184,14 +184,14 @@ return [
     'GET api/v1/settings' => ['admin'],
     'PUT api/v1/settings' => ['admin'],
     'GET api/v1/sms-logs' => ['admin', 'accountant', 'institution_staff'],
-    'GET api/v1/students' => ['admin', 'institution_staff'],   // D169 STW.2: staff, key in the selected department
+    'GET api/v1/students' => ['admin', 'institution_staff', 'teacher'],   // D169 STW.2: staff, key in the selected department; D287 TSA.1 teacher
     'POST api/v1/students' => ['admin', 'institution_staff'],   // D169 STW.3
     'GET api/v1/batches/{id}/attendance-grants' => ['admin', 'teacher'],          // D169 STW.5
     'POST api/v1/batches/{id}/attendance-grants' => ['admin', 'teacher'],
     'DELETE api/v1/attendance-grants/{id}' => ['admin', 'teacher'],
     'GET api/v1/staff/attendance-batches' => ['institution_staff'],
-    'GET api/v1/students/{id}' => ['admin', 'institution_staff'],
-    'PUT api/v1/students/{id}' => ['admin'],
+    'GET api/v1/students/{id}' => ['admin', 'institution_staff', 'teacher'],   // D287 TSA.1
+    'PUT api/v1/students/{id}' => ['admin', 'teacher'],   // D287 TSA.1: own classes, five fields
     'DELETE api/v1/students/{id}' => ['admin'],
     'POST api/v1/students/{id}/anonymize' => ['admin'],
     'GET api/v1/students/{id}/consent-form.pdf' => ['admin'],

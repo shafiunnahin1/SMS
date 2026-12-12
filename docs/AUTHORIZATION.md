@@ -300,6 +300,7 @@ export const MENU = {
   teacher: [
     it('dashboard','/teacher/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('batches','/teacher/batches',{term:'batches'},{icon:'Layers',primary:true}),
+    it('students','/teacher/students','ছাত্রছাত্রী',{icon:'Users',module:'students'}),   // D287 TSA.1
     it('attendance','/teacher/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true}),
     it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true}),
     it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank'}),
@@ -584,3 +585,11 @@ The reads in `docs/API.md` D199 add no capability key. First implementation expo
 - **Consent:** before the first trip the driver acknowledges that the phone's location goes to the institution during trips (`audit_logs`, `docs/legal/privacy-and-consent.md` section 3.1); without it no trip starts.
 - **Token lifetime:** left to the RM plan (D269 (3)); until then no `driver` login exists.
 - **Who manages:** the institution admin creates the driver user and pairs it to a bus; revoking the user or unpairing ends access at the next request.
+
+## D287 — teacher student access (TSA.1)
+| Route | admin | institution_staff | teacher |
+|---|---|---|---|
+| GET /students, GET /students/{id} | ✓ | ✓ (department key) | ✓ all students; list opens with `mine=1` (own active-enrollment batches) |
+| POST /students (admit) | ✓ | ✓ (department key) | ✗ |
+| PUT /students/{id} | ✓ | ✗ | ✓ only a student of an own batch (batch teacher or subject teacher, upcoming/running), only `name`, `photo`, `address`, `date_of_birth`, `guardian_phone`; any other key or another batch → 403 `forbidden`; each change audit-logged as `student.updated_by_teacher` (field names only, no values) |
+| DELETE, enrollment/class change, admission cancel, fees | ✓ | as before | ✗ |

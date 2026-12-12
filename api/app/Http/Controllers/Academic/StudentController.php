@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 // Step 4.2: student CRUD. Admission = student + login + parent link + first enrollment (+ photo, + the guardian's paper consent).
 class StudentController extends Controller
 {
+    /** D287 TSA.1: the only fields a teacher may change */
+    private const TEACHER_FIELDS = ['name', 'photo', 'address', 'date_of_birth', 'guardian_phone'];
     private const DETAIL = ['user:id,name,name_alt', 'program:id,name', 'batch:id,name', 'activeEnrollments.batch', 'activeEnrollments.program'];
 
     public function __construct(private StudentService $students, private ConsentService $consents) {}
@@ -20,8 +22,11 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $this->staffContext($request);   // D169 STW.2: staff only with the key in the selected department (D91)
-        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete']);
+        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete', 'mine' => 'nullable|boolean']);
+        // D287 TSA.1: `mine=1` narrows a teacher's list to their own classes/sections (the screen's default; any filter may be chosen)
+        $mine = $request->boolean('mine') && $request->user()->role === 'teacher' ? $this->ownBatchIds($request) : null;
         $page = Student::with(['user:id,name,name_alt', 'program:id,name', 'batch:id,name'])
+            ->when($mine !== null, fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereIn('batch_id', $mine ?: [0])))
             ->withExists(['enrollments as admission_pending' => fn ($q) => $q->where('status', 'pending'), 'enrollments as admission_active' => fn ($q) => $q->where('status', 'active')])
             ->when($request->input('batch_id'), fn ($q, $b) => $q->inBatch((int) $b))
             ->when($request->input('program_id'), fn ($q, $p) => $q->inProgram((int) $p))   // owner 2026-12-10: filter the list by class too
@@ -75,6 +80,13 @@ class StudentController extends Controller
         return (new StudentResource(Student::with(self::DETAIL)->findOrFail($id)))->additional(['success' => true]);
     }
 
+    /** D287 TSA.1: the batches (classes/sections) a teacher teaches or is class teacher of */
+    private function ownBatchIds(Request $request): array
+    {
+        $teacher = \App\Models\Teacher::where('user_id', $request->user()->id)->first();
+        return $teacher ? app(\App\Services\AcademicStructureService::class)->batchesOf($teacher)->pluck('id')->all() : [];
+    }
+
     /** D169 STW.2 (D91): a staff request must name a selected department holding this route's exact key; the head is unaffected */
     private function staffContext(Request $request): void
     {
@@ -83,7 +95,20 @@ class StudentController extends Controller
 
     public function update(UpdateStudentRequest $request, int $id)
     {
-        $student = $this->students->update(Student::findOrFail($id), collect($request->validated())->except('photo')->all(), $request->file('photo'));
+        $student = Student::findOrFail($id);
+        $data = collect($request->validated())->except('photo')->all();
+        if ($request->user()->role === 'teacher') {
+            // D287 TSA.1 (2): own classes/sections only, and only these fields; class, admission, deletion and fees stay with the admin
+            $extra = array_diff(array_keys($request->except(['_method'])), self::TEACHER_FIELDS);
+            $own = Student::whereKey($student->id)->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereIn('batch_id', $this->ownBatchIds($request) ?: [0]))->exists();
+            if ($extra || !$own) throw new \App\Exceptions\BusinessException(__('errors.forbidden'), 'forbidden', 403);
+            $before = $student->only(['guardian_phone', 'address', 'date_of_birth']) + ['name' => $student->user?->name];
+            $student = $this->students->update($student, $data, $request->file('photo'));
+            \App\Models\AuditLog::record('student.updated_by_teacher', $student, ['fields' => array_values(array_intersect(array_keys($request->all()), self::TEACHER_FIELDS)),
+                'changed' => array_keys(array_filter($before, fn ($v, $k) => array_key_exists($k, $data) && (string) $v !== (string) $data[$k], ARRAY_FILTER_USE_BOTH))]);
+            return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.saved')]);
+        }
+        $student = $this->students->update($student, $data, $request->file('photo'));
         return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.saved')]);
     }
 
