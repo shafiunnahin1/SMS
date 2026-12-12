@@ -249,6 +249,7 @@ export const MENU = {
     it('scholarships','/parent/child/scholarships','বৃত্তি',{icon:'Medal',module:'scholarships'}),   // D236 SCH.3
     it('awards','/parent/child/awards','পুরস্কার',{icon:'Trophy',module:'events'}),   // D242 EVT.2
     it('messages','/parent/messages','বার্তা', {icon:'MessageCircle', since: 'R2' }),
+    it('testimonial','/parent/testimonial','মতামত দিন',{icon:'MessageSquare',module:'public_site'}),   // D286 WEB.3
     it('notices','/notices','নোটিশ',{icon:'Megaphone',module:'notices'}),
     it('meetings','/parent/meetings','সভা',{icon:'Users',module:'parent_meeting'}),
     it('library','/parent/library','লাইব্রেরি',{icon:'Library',module:'library'}),   // D227 LIB.2

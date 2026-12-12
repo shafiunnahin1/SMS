@@ -418,6 +418,7 @@ export const MENU = {
     it('scholarships','/parent/child/scholarships','বৃত্তি',{icon:'Medal',module:'scholarships'}),   // D236 SCH.3
     it('awards','/parent/child/awards','পুরস্কার',{icon:'Trophy',module:'events'}),   // D242 EVT.2
     it('messages','/parent/messages','বার্তা', {icon:'MessageCircle', since: 'R2' }),
+    it('testimonial','/parent/testimonial','মতামত দিন',{icon:'MessageSquare',module:'public_site'}),   // D286 WEB.3
     it('notices','/notices','নোটিশ',{icon:'Megaphone',module:'notices'}),
     it('meetings','/parent/meetings','সভা',{icon:'Users',module:'parent_meeting'}),
     it('library','/parent/library','লাইব্রেরি',{icon:'Library',module:'library'}),   // D227 LIB.2
@@ -507,6 +508,7 @@ export const MENU = {
 }
 ```
 `buildNav()` (`docs/THEMING.md`) এটি পড়ে: `module` → `modules.includes()`, `feature` → `plan.features[...]` (module নয়, কারণ `custom_subdomain` একটি flag), `roleNeeds` → `config.roles` অনুযায়ী (private_batch-এ `teacher` role নেই), `hideWhen(settings)`। কোনো menu item-এর path-এর জন্য page না থাকলে Phase-এর Done When-এ ধরা পড়ে ("প্রতিটি role দিয়ে প্রতিটি menu item খোলে")।
+
 
 
 
@@ -724,6 +726,7 @@ Generated from the menu above. A page whose module the institution has not bough
 | parent | - | বৃত্তি | `/parent/child/scholarships` | `scholarships` |
 | parent | - | পুরস্কার | `/parent/child/awards` | `events` |
 | parent | - | বার্তা | `/parent/messages` | - |
+| parent | - | মতামত দিন | `/parent/testimonial` | `public_site` |
 | parent | - | নোটিশ | `/notices` | `notices` |
 | parent | - | সভা | `/parent/meetings` | `parent_meeting` |
 | parent | - | লাইব্রেরি | `/parent/library` | `library` |

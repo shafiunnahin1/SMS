@@ -118,6 +118,7 @@ const MemoRegister = lazy(() => import('../pages/admin/memo/MemoRegister'))
 const MyCovers = lazy(() => import('../pages/substitution/MyCovers'))
 const PeriodReport = lazy(() => import('../pages/attendance/PeriodReport'))
 const ParentLeave = lazy(() => import('../pages/parent/Leave'))
+const ParentTestimonial = lazy(() => import('../pages/parent/Testimonial'))   // D286 WEB.3
 const IdCards = lazy(() => import('../pages/cards/IdCards'))
 const RoutineBuilder = lazy(() => import('../pages/routine/RoutineBuilder'))   // D193 RTN.1
 const MyRoutine = lazy(() => import('../pages/routine/MyRoutine'))
@@ -378,6 +379,7 @@ export const tenantRoutes = [
     { path: 'attendance', element: S(ParentAttendance) },
     { path: 'results', element: S(ParentResults) },
     { path: 'leave', element: S(ParentLeave) },
+    { path: 'testimonial', element: S(ParentTestimonial) },   // D286 WEB.3
     { path: 'homework', element: S(HomeworkParent) },   // D212 HW.2
     { path: 'calendar', element: S(CalendarView) },   // D213 CAL.2
     { path: 'hifz', element: S(HifzParent) },   // D214 MAD.1

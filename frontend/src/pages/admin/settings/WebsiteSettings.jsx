@@ -14,6 +14,7 @@ import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
+import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
 import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search } from 'lucide-react'
 
 const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'facebook_url']
@@ -37,7 +38,7 @@ function Section({ icon: Icon, title, hint, id, children }) {
   )
 }
 
-export default function WebsiteSettings() {
+function GeneralSettings() {
   const { t } = useTranslation()
   const term = useTerms()
   const qc = useQueryClient()
@@ -156,5 +157,25 @@ export default function WebsiteSettings() {
         <Button type="submit" loading={isSubmitting}>{t('common.save')}</Button>
       </Card>
     </form>
+  )
+}
+
+// D286 (5) WEB.3: the website page has tabs - the general settings above, then the people shown on the site
+export default function WebsiteSettings() {
+  const { t } = useTranslation()
+  const [tab, setTab] = useState('general')
+  const tabs = ['general', ...SITE_TABS]
+  return (
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 min-w-0">
+      <div role="tablist" aria-label={t('site_admin.tabs')} className="flex flex-wrap gap-1">
+        {tabs.map(k => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+            className={`px-3 h-9 rounded-token text-sm ${tab === k ? 'bg-primary text-on-primary' : 'bg-surface [border:1px_solid_var(--line)] hover:bg-surface-muted'}`}>
+            {t(`site_admin.tab_${k}`)}
+          </button>
+        ))}
+      </div>
+      {tab === 'general' ? <GeneralSettings /> : <SitePeopleAdmin tab={tab} />}
+    </div>
   )
 }
