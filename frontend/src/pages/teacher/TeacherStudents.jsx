@@ -14,6 +14,7 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import AdmissionForm from '../../features/students/AdmissionForm'   // D294 SAF.1
 import { toFormData, multipart } from '../../features/students/formData'
+import { batchLabel } from '../../lib/batchLabel'
 
 // D287 TSA.1: a teacher sees every student (the list opens on own classes, the filter can be cleared). D294 SAF.1: any teacher edits
 // any student's profile fields below and the admission form; status and class stay with the admin; the API audit-logs each change
@@ -49,7 +50,7 @@ export function TeacherStudents() {
         <Select aria-label={term('program')} value={programId} onChange={e => { setProgramId(e.target.value); setBatchId(''); setPage(1) }} data-testid="program-filter"
           options={[{ value: '', label: `${term('program')}: ${t('common.all')}` }, ...(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))]} />
         <Select aria-label={term('batch')} value={batchId} onChange={reset(setBatchId)} data-testid="batch-filter"
-          options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: !programId && b.program ? `${b.program.name} — ${b.name}` : b.name }))]} />
+          options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b, { withProgram: !programId }) }))]} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm">

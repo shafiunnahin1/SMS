@@ -24,14 +24,15 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $this->staffContext($request);   // D169 STW.2: staff only with the key in the selected department (D91)
-        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete', 'mine' => 'nullable|boolean']);
+        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete', 'mine' => 'nullable|boolean']);
         // D287 TSA.1: `mine=1` narrows a teacher's list to their own classes/sections (the screen's default; any filter may be chosen)
         $mine = $request->boolean('mine') && $request->user()->role === 'teacher' ? $this->ownBatchIds($request) : null;
         $page = Student::with(['user:id,name,name_alt', 'program:id,name', 'batch:id,name,academic_year_id', 'batch.academicYear:id,name'])
             ->when($mine !== null, fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereIn('batch_id', $mine ?: [0])))
             ->withExists(['enrollments as admission_pending' => fn ($q) => $q->where('status', 'pending'), 'enrollments as admission_active' => fn ($q) => $q->where('status', 'active')])
             ->when($request->input('batch_id'), fn ($q, $b) => $q->inBatch((int) $b))
-            ->when($request->input('program_id'), fn ($q, $p) => $q->inProgram((int) $p))   // owner 2026-12-10: filter the list by class too
+            ->when($request->input('program_id'), fn ($q, $p) => $q->inProgram((int) $p))
+            ->when($request->input('group_id'), fn ($q, $g) => $q->inGroup((int) $g))   // D296 (4): class -> group -> section   // owner 2026-12-10: filter the list by class too
             // D275 ADF.2: students whose admission waits for its fee (a pending enrollment and no active one)
             ->when($request->input('admission') === 'incomplete', fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->where('status', 'pending'))
                 ->whereDoesntHave('enrollments', fn ($e) => $e->where('status', 'active')))

@@ -12,6 +12,7 @@ import List from '../../../ui/variants/List'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
+import { batchLabel } from '../../../lib/batchLabel'
 
 // GET /students (Step 4.2; walking-skeleton slice). The batch column label comes from the institution's terms (D5).
 export default function StudentList() {
@@ -24,12 +25,15 @@ export default function StudentList() {
   const [admission, setAdmission] = useState('')   // D275 ADF.4: 'incomplete' lists the admissions waiting for their fee
   const [programId, setProgramId] = useState('')   // owner 2026-12-10: filter by class and section
   const [batchId, setBatchId] = useState('')
+  const [groupId, setGroupId] = useState('')   // D296 (4): only for a class with groups
   const programs = useQuery({ queryKey: ['programs'], queryFn: () => api.get('/programs').then(r => r.data.data) })
-  const batches = useQuery({ queryKey: ['batches', { program_id: programId }], queryFn: () => api.get('/batches', { params: { program_id: programId || undefined } }).then(r => r.data.data) })
+  const hasGroups = Boolean((programs.data ?? []).find(p => String(p.id) === programId)?.has_groups)
+  const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
+  const batches = useQuery({ queryKey: ['batches', { program_id: programId, group_id: groupId }], queryFn: () => api.get('/batches', { params: { program_id: programId || undefined, group_id: groupId || undefined } }).then(r => r.data.data) })
   const query = useQuery({
-    queryKey: ['students', q, page, admission, programId, batchId],
+    queryKey: ['students', q, page, admission, programId, groupId, batchId],
     queryFn: () => api.get('/students', { params: { q: q || undefined, page, admission: admission || undefined,
-      program_id: programId || undefined, batch_id: batchId || undefined } }).then(r => r.data),
+      program_id: programId || undefined, group_id: groupId || undefined, batch_id: batchId || undefined } }).then(r => r.data),
     placeholderData: (prev) => prev,
   })
   const columns = [
@@ -54,10 +58,12 @@ export default function StudentList() {
           <Input className="sm:col-span-4" type="search" placeholder={t('students.search_hint')} aria-label={t('common.search')} value={q} onChange={e => { setQ(e.target.value); setPage(1) }} />
           <Select aria-label={t('students.admission_incomplete')} value={admission} onChange={e => { setAdmission(e.target.value); setPage(1) }} data-testid="admission-filter"
             options={[{ value: '', label: t('students.filter_all') }, { value: 'incomplete', label: t('students.filter_incomplete') }]} />
-          <Select aria-label={term('program')} value={programId} onChange={e => { setProgramId(e.target.value); setBatchId(''); setPage(1) }} data-testid="program-filter"
+          <Select aria-label={term('program')} value={programId} onChange={e => { setProgramId(e.target.value); setGroupId(''); setBatchId(''); setPage(1) }} data-testid="program-filter"
             options={[{ value: '', label: `${term('program')}: ${t('common.all')}` }, ...(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))]} />
+          {hasGroups && <Select aria-label={t('academic.group')} value={groupId} onChange={e => { setGroupId(e.target.value); setBatchId(''); setPage(1) }} data-testid="group-filter"
+            options={[{ value: '', label: `${t('academic.group')}: ${t('common.all')}` }, ...(groups.data ?? []).map(g => ({ value: String(g.id), label: g.name }))]} />}
           <Select aria-label={term('batch')} value={batchId} onChange={e => { setBatchId(e.target.value); setPage(1) }} data-testid="batch-filter"
-            options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: !programId && b.program ? `${b.program.name} — ${b.name}` : b.name }))]} />
+            options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b, { withProgram: !programId }) }))]} />
         </div>
         <List columns={columns} rows={query.data?.data ?? []} onRowClick={r => navigate(`/admin/students/${r.id}`)} loading={query.isPending} error={query.isError} onRetry={query.refetch}
           pagination={query.data?.meta ? { page: query.data.meta.current_page, last: query.data.meta.last_page, onChange: setPage } : null} />

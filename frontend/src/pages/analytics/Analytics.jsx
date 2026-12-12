@@ -13,6 +13,7 @@ import { Input, Select } from '../../components/FormField'
 import LineChart from '../../components/charts/LineChart'
 import BarChart from '../../components/charts/BarChart'
 import PrintButton from '../../components/PrintButton'
+import { batchLabel } from '../../lib/batchLabel'
 
 // D248 ANL.2: analytics pages, monthly or yearly (the API decides who sees what; D248 access, ANL.1).
 // mode: admin (institution, a batch, a student) | accountant (fee figures) | teacher (own batches and their students) | parent (a child) | student (self)
@@ -208,7 +209,7 @@ export default function Analytics({ mode = 'admin' }) {
   const batchPick = batches.data && (
     <Select name="batch" label={term('batch')} value={batch ?? ''} placeholder={t('anl.pick')} className="sm:w-64"
       onChange={e => { setBatch(e.target.value ? Number(e.target.value) : null); setStudent(null) }}
-      options={batches.data.map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))} />
+      options={batches.data.map(b => ({ value: b.id, label: batchLabel(b) }))} />
   )
 
   let body

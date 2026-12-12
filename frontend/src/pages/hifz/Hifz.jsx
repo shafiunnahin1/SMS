@@ -15,6 +15,7 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { batchLabel } from '../../lib/batchLabel'
 
 const today = () => new Date().toISOString().slice(0, 10)
 const blank = () => ({ record_date: today(), kind: 'sabaq', from_surah: '', from_ayah: '', to_surah: '', to_ayah: '', para_no: '', pages: '', quality: '', mistakes: '', remarks: '' })
@@ -29,7 +30,7 @@ export default function Hifz() {
   const [batchId, setBatchId] = useState('')
   const [student, setStudent] = useState(null)
   const overview = useQuery({ queryKey: ['hifz', 'overview', batchId], enabled: !!batchId, queryFn: () => api.get(`/hifz/batches/${batchId}/overview`).then(r => r.data.data) })
-  const options = (batches.data ?? []).map(b => ({ value: String(b.id), label: (b.program?.name ? `${b.program.name} — ` : '') + b.name }))
+  const options = (batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b) }))
   return (
     <div className="flex flex-col gap-4" data-testid="hifz">
       <PageHeader title={t('hifz.title')} />

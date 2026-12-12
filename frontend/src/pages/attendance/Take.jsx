@@ -13,6 +13,7 @@ import Card from '../../components/Card'
 import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { batchLabel } from '../../lib/batchLabel'
 
 // docs/UI-PACKS.md section 4 "pages/attendance/Take.jsx": identical for every pack - choose batch + date, the hook does the logic,
 // <PageSlot name="attendance.take"> lets the pack choose the view. Step 4.3: a teacher sees only their own batches
@@ -37,7 +38,7 @@ export default function AttendanceTakePage() {
   const [batchId, setBatchId] = useState('')
   const [date, setDate] = useState(today)
   const chosen = batchId || batches.data?.[0]?.id
-  const options = (batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))
+  const options = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
 
   return (
     <div className="flex flex-col gap-4">

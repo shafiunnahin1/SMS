@@ -18,7 +18,7 @@ class EnrollmentController extends Controller
         $data = $request->validated();
         $e = $this->enrollments->enroll(Student::findOrFail($data['student_id']), Batch::findOrFail($data['batch_id']),
             array_filter(['roll_no' => $data['roll_no'] ?? null, 'fee_override' => $data['fee_override'] ?? null], fn ($v) => $v !== null));
-        return response()->json(['success' => true, 'data' => $this->row($e->load(['batch:id,name', 'program:id,name']))], 201);
+        return response()->json(['success' => true, 'data' => $this->row($e->load(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name']))], 201);
     }
 
     /** GET /students/{id}/enrollments - the full history, newest first */
@@ -27,7 +27,7 @@ class EnrollmentController extends Controller
         $staff = $request->user()?->role === 'institution_staff';
         if ($staff) app(\App\Services\DepartmentRequestContextService::class)->forRoute($request);   // D169 STW.2 (D91)
         $student = Student::findOrFail($id);
-        $rows = Enrollment::with(['batch:id,name', 'program:id,name'])->where('student_id', $student->id)
+        $rows = Enrollment::with(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name'])->where('student_id', $student->id)
             ->orderByRaw("status = 'active' desc")->orderByDesc('enrolled_at')->orderByDesc('id')->get();
         // D169 (3): staff never see a fee override
         return response()->json(['success' => true, 'data' => $rows->map(fn ($e) => $staff ? collect($this->row($e))->except('fee_override')->all() : $this->row($e))->values()]);
@@ -36,7 +36,7 @@ class EnrollmentController extends Controller
     public function update(EnrollmentActionRequest $request, int $id)
     {
         $e = $this->enrollments->updateDetails(Enrollment::findOrFail($id), $request->validated());
-        return response()->json(['success' => true, 'data' => $this->row($e->load(['batch:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
+        return response()->json(['success' => true, 'data' => $this->row($e->load(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
     }
 
     /** D295 (4) PUT /batches/{id}/rolls - one transaction for the whole section */
@@ -53,7 +53,7 @@ class EnrollmentController extends Controller
         $cancel = $e->status === 'pending' && $request->input('status') === 'dropped';
         if ($e->status !== 'active' && !$cancel) throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
         $this->enrollments->end($e, $request->input('status'), $request->input('note'));
-        return response()->json(['success' => true, 'data' => $this->row($e->fresh(['batch:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
+        return response()->json(['success' => true, 'data' => $this->row($e->fresh(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name'])), 'message' => __('messages.saved')]);
     }
 
     public function transfer(EnrollmentActionRequest $request, int $id)
@@ -61,7 +61,7 @@ class EnrollmentController extends Controller
         $e = Enrollment::findOrFail($id);
         if ($e->status !== 'active') throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
         $new = $this->enrollments->transfer($e, Batch::findOrFail($request->input('batch_id')), array_filter(['roll_no' => $request->input('roll_no')], fn ($v) => $v !== null));
-        return response()->json(['success' => true, 'data' => $this->row($new->load(['batch:id,name', 'program:id,name'])), 'message' => __('messages.saved')], 201);
+        return response()->json(['success' => true, 'data' => $this->row($new->load(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name'])), 'message' => __('messages.saved')], 201);
     }
 
     private function row(Enrollment $e): array
@@ -69,6 +69,7 @@ class EnrollmentController extends Controller
         return ['id' => $e->id, 'student_id' => $e->student_id, 'batch' => $e->batch ? ['id' => $e->batch->id, 'name' => $e->batch->name] : null,
             'program' => $e->program ? ['id' => $e->program->id, 'name' => $e->program->name] : null, 'roll_no' => $e->roll_no,
             'fee_override' => $e->fee_override, 'optional_subject_id' => $e->optional_subject_id, 'is_primary' => (bool) $e->is_primary,
+            'label' => implode(' — ', array_values(array_filter([$e->program?->name, $e->batch?->group?->name, $e->batch?->name], fn ($v) => $v !== null && trim((string) $v) !== ''))),   // D296 (4)
             'status' => $e->status, 'enrolled_at' => $e->enrolled_at?->toDateString(), 'left_at' => $e->left_at?->toDateString(), 'note' => $e->note];
     }
 }

@@ -30,16 +30,20 @@ export default function BatchForm({ batch, onDone, onCancel }) {
   const teachers = useCrud('teachers', { enabled: hasTeachers })
   const { register, handleSubmit, control, watch, setError, formState: { errors, isSubmitting } } = useForm({
     defaultValues: batch?.id
-      ? { ...batch, teacher_id: batch.teacher_id ?? '', shift: batch.shift ?? '', subject_teachers: (batch.subject_teachers ?? []).map(r => ({ subject_id: String(r.subject_id), teacher_id: String(r.teacher_id), pay_type: r.pay_type ?? 'salary', pay_rate: r.pay_rate ?? '' })) }
+      ? { ...batch, group_id: batch.group_id ?? '', teacher_id: batch.teacher_id ?? '', shift: batch.shift ?? '', subject_teachers: (batch.subject_teachers ?? []).map(r => ({ subject_id: String(r.subject_id), teacher_id: String(r.teacher_id), pay_type: r.pay_type ?? 'salary', pay_rate: r.pay_rate ?? '' })) }
       : { status: 'running', max_capacity: 40, subject_teachers: [] },
   })
   const rows = useFieldArray({ control, name: 'subject_teachers' })
   const programId = watch('program_id')
+  const groupId = watch('group_id')
+  // D296 (3): a class with groups needs a group; the group list shows only there
+  const hasGroups = Boolean((programs.list.data ?? []).find(p => String(p.id) === String(programId))?.has_groups)
+  const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
   const subjects = useQuery({ queryKey: ['subjects', { program_id: programId }], queryFn: () => api.get('/subjects', { params: { program_id: programId } }).then(r => r.data.data), enabled: hasTeachers && Boolean(programId) })
 
   const onSubmit = async (v) => {
     const body = clean({
-      ...(usePrograms ? { program_id: v.program_id } : {}), name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), shift: v.shift, room: v.room, max_capacity: v.max_capacity,
+      ...(usePrograms ? { program_id: v.program_id } : {}), ...(hasGroups ? { group_id: v.group_id } : { group_id: null }), name: v.name ?? '', ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), shift: v.shift, room: v.room, max_capacity: v.max_capacity,
       monthly_fee: v.monthly_fee, start_date: v.start_date, end_date: v.end_date, status: v.status,
       ...(hasTeachers ? { teacher_id: v.teacher_id, subject_teachers: v.subject_teachers.filter(r => r.teacher_id !== '').map(r => ({ subject_id: Number(r.subject_id || 0), teacher_id: Number(r.teacher_id), ...(payOn ? { pay_type: r.pay_type || 'salary', pay_rate: r.pay_type && r.pay_type !== 'salary' ? (r.pay_rate || '0') : '0' } : {}) })) } : {}),
     })
@@ -59,7 +63,9 @@ export default function BatchForm({ batch, onDone, onCancel }) {
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
       {usePrograms && <Select label={term('program')} placeholder={t('academic.pick')} options={(programs.list.data ?? []).map(p => ({ value: p.id, label: p.name }))}
         error={errors.program_id?.message} {...register('program_id', { required: term('program') })} />}
-      <Input label={t('academic.name')} error={errors.name?.message} {...register('name', { required: t('academic.name') })} />
+      {hasGroups && <Select label={t('academic.group')} placeholder={t('academic.pick')} options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))}
+        error={errors.group_id?.message} {...register('group_id', { required: t('academic.group') })} />}
+      <Input label={t('academic.name')} hint={hasGroups ? t('academic.section_name_hint') : undefined} error={errors.name?.message} {...register('name', { required: hasGroups && groupId ? false : t('academic.name') })} />
       <AltNameInput register={register} error={errors.name_alt?.message} />
       {hasTeachers && <Select label={t('academic.class_teacher')} placeholder={t('academic.no_teacher')} options={teacherOptions} error={errors.teacher_id?.message} {...register('teacher_id')} />}
       <Select label={t('academic.shift')} placeholder={t('common.none')} options={SHIFTS.map(s => ({ value: s, label: t(`academic.shifts.${s}`) }))} {...register('shift')} />

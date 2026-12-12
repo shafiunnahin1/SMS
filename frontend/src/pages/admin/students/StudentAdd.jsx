@@ -20,6 +20,7 @@ import { useAuthStore } from '../../../store/authStore'
 import { useModules } from '../../../hooks/useModules'
 import AdmissionDiscounts from '../../../features/fees/AdmissionDiscounts'
 import { discountFields } from '../../../features/fees/discountFields'
+import { batchLabel } from '../../../lib/batchLabel'
 
 // POST /students: admission + first enrollment; the student ID is generated when left empty; the guardian phone makes the parent account.
 // D169 STW.3 `staff`: no guardian-consent boxes (staff record no consent), back to the staff list, and the batch picker only when the
@@ -55,7 +56,7 @@ export default function StudentAdd({ staff = false }) {
 
   if (batches.isPending) return <><PageHeader title={t('students.add')} /><Card><Loader type="form" fields={5} /></Card></>
   if (batches.isError && !staff) return <ErrorState onRetry={batches.refetch} />
-  const options = (batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))
+  const options = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
 
   return (
     <div>

@@ -26,6 +26,7 @@ import { toFormData, multipart } from '../../../features/students/formData'
 import { usePrint } from '../../../hooks/usePrint'
 import AdmissionForm from '../../../features/students/AdmissionForm'   // D294 SAF.1
 import DueBlockCard from '../../../features/fees/DueBlockCard'
+import { batchLabel } from '../../../lib/batchLabel'
 
 const GENDERS = ['male', 'female', 'other']
 const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date', 'board_reg_no', 'board_roll_no']
@@ -141,9 +142,9 @@ function Enrollments({ studentId, onChanged }) {
       if (e.response?.status === 422 && !e.response.data.errors) useUiStore.getState().addToast(e.response.data.message, 'error')
     }
   }
-  const batchOptions = (batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))
+  const batchOptions = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
   const columns = [
-    { key: 'batch', label: term('batch'), primary: true, render: r => <span dir="auto">{r.program?.name} — {r.batch?.name}</span> },
+    { key: 'batch', label: term('batch'), primary: true, render: r => <span dir="auto">{r.label ?? `${r.program?.name} — ${r.batch?.name}`}</span> },
     { key: 'roll_no', label: t('academic.roll'), numeric: true },
     { key: 'status', label: t('academic.status'), render: r => <span className="inline-flex gap-1"><StatusBadge status={r.status === 'active' ? 'active' : r.status} />{r.is_primary && <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary-soft text-primary-fg">{t('students.primary')}</span>}</span> },
     { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}</Ltr> : '—' },
