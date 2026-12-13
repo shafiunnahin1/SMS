@@ -63,7 +63,8 @@ class RollSetupTest extends TestCase
         $this->api('POST', $host, "$url/apply", $teacher, $p)->assertStatus(422)->assertJsonPath('error', 'roll_setup_missing');
 
         // annual 70%, half-yearly 30%: S-2 78, S-3 70, S-1 55; S-4 (no result) and the newcomer follow in admission order
-        $res = $this->api('PUT', $host, $url, $teacher, $p + ['weights' => [['exam_group_id' => $s['half']->id, 'percent' => 30], ['exam_group_id' => $s['final']->id, 'percent' => 70]]])->assertOk();
+        // (D317: that is the absent rule `last`; the default `zero` is RollRulesTest)
+        $res = $this->api('PUT', $host, $url, $teacher, $p + ['absent_rule' => 'last', 'weights' => [['exam_group_id' => $s['half']->id, 'percent' => 30], ['exam_group_id' => $s['final']->id, 'percent' => 70]]])->assertOk();
         $this->assertSame(['S-2', 'S-3', 'S-1', 'S-4', 'N-1'], array_column(array_column($res->json('data.rows'), 'student'), 'student_id'));
         $this->assertSame([78, 70, 55, null, null], array_map(fn ($v) => $v === null ? null : (int) round($v), array_column($res->json('data.rows'), 'score')));
         $this->assertNull(Tenancy::as($i, fn () => YearStudent::whereNotNull('roll_no')->first()), 'a preview writes nothing');

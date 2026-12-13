@@ -218,6 +218,9 @@ return [
     'GET api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'PUT api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/roll-setup/apply' => ['admin', 'teacher'],
+    'POST api/v1/academic/years/{id}/roll-setup/manual' => ['admin', 'teacher'],   // D317
+    'POST api/v1/academic/years/{id}/roll-setup/lock' => ['admin', 'teacher'],   // D317
+    'POST api/v1/academic/years/{id}/roll-setup/unlock' => ['admin', 'teacher'],   // D317
     'GET api/v1/academic/years/{id}/sections' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections/divide' => ['admin', 'teacher'],
