@@ -245,6 +245,10 @@ php artisan make:migration create_exam_groups_table
 php artisan make:migration create_exam_group_programs_table   # D297: created in the same migration file as exam_groups
 php artisan make:migration add_exam_group_id_to_exams_table  # exams.exam_group_id, start_time, end_time
 
+# Academic years (D300 AY.1-AY.2)
+php artisan make:migration place_sections_in_academic_years  # D300 AY.1: data placement, no schema change
+php artisan make:migration create_year_students_table
+
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table
 

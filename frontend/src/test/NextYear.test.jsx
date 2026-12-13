@@ -1,0 +1,36 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import i18n from '../i18n'
+import api from '../api/axios'
+import { useInstitutionStore } from '../store/institutionStore'
+import { useAuthStore } from '../store/authStore'
+import NextYear from '../pages/admin/academic/NextYear'
+
+vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
+const years = [{ id: 8, name: '2099', is_current: false, end_date: '2099-12-31' }, { id: 7, name: '2026', is_current: true, end_date: '2098-12-31' }]
+const rows = [{ id: 1, student: { id: 5, student_id: 'S-5', name: 'Rahim' }, program: { id: 2, name: 'Seven' }, group: null, source: 'promotion', roll_no: null, batch: null, status: 'waiting', now: { program: 'Six', batch: 'A', roll_no: 3 } }]
+
+// D300 AY.2: next year's students - list, promotion by the principal from a current-year section
+describe('next academic year (D300)', () => {
+  beforeEach(() => { vi.clearAllMocks(); i18n.changeLanguage('en'); useInstitutionStore.setState({ modules: [], roles: ['admin'], settings: {} }); useAuthStore.setState({ user: { role: 'admin' } }) })
+
+  it('lists the coming year and promotes picked students', async () => {
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data:
+      u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven', has_groups: false }] : u === '/academic/years/8/students' ? rows
+        : u === '/batches' ? [{ id: 4, name: 'A', program: { name: 'Six' } }] : u === '/batches/4/students' ? [{ student_id: 5, name: 'Rahim', roll_no: 3 }, { student_id: 6, name: 'Karim', roll_no: 4 }] : [] } }))
+    api.post.mockResolvedValue({ data: { data: { promoted: 1, skipped: [] } } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    expect(await screen.findByLabelText('Academic year')).toHaveValue('8')
+    expect((await screen.findAllByText('Rahim')).length).toBeGreaterThan(0)
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: '2' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Promote$/ }))
+    const from = await screen.findByLabelText(/Current year/)
+    await waitFor(() => expect(from.querySelectorAll('option').length).toBeGreaterThan(1))
+    fireEvent.change(from, { target: { value: '4' } })
+    fireEvent.click(await screen.findByText('Karim'))
+    fireEvent.click(screen.getByRole('button', { name: 'Promote 1' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/promote', { program_id: 2, group_id: null, student_ids: [6] }))
+  })
+})

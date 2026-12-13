@@ -345,6 +345,11 @@ return [
     'not_in_exam_group'    => 'This class is not in the exam group.',   // D297 EXG.1
     'no_academic_year'     => 'There is no academic year yet; create one first.',   // D300 AY.1
     'academic_year_exists' => 'The next academic year already exists.',   // D300 AY.1
+    'group_required' => 'Choose a group for this class.',   // D300 AY.2
+    'student_not_active' => 'The student is not active.',   // D300 AY.2
+    'already_in_year' => 'The student is already in this academic year.',   // D300 AY.2
+    'year_student_not_waiting' => 'Only a waiting place can be cancelled.',   // D300 AY.2
+    'academic_year_over' => 'This academic year is over.',   // D300 AY.2
     'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
 ];

@@ -234,7 +234,8 @@
   "visitor_logs",
   "vouchers",
   "voucher_lines",
-  "wallet_recharge_requests"
+  "wallet_recharge_requests",
+  "year_students"
  ],
  "json_with_ids": [
   "admission_draws.result",
@@ -1646,6 +1647,18 @@
     "decided_by": "users",
     "requested_by": "users",
     "user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "year_students": {
+   "refs": {
+    "academic_year_id": "academic_years",
+    "batch_id": "batches",
+    "created_by": "users",
+    "enrollment_id": "enrollments",
+    "group_id": "academic_groups",
+    "program_id": "programs",
+    "student_id": "students"
    },
    "polymorphic": []
   }

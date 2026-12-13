@@ -57,6 +57,7 @@ class CrossTenantRouteTest extends TestCase
             'PUT api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],      // D158 (3)
             'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],
             'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}"],   // D297 EXG.1
+            'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}"],   // D300 AY.2
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/mcq-import"],
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/submission"],   // D162
             'GET api/v1/hr/leaves/{leave}/substitution-slots' => ['admin', "hr/leaves/{$theirs['leave']}/substitution-slots"],   // D200 SUBL.5
@@ -127,7 +128,9 @@ class CrossTenantRouteTest extends TestCase
             $room = \App\Models\HostelRoom::create(['hostel_id' => $hostel->id, 'room_number' => '101', 'capacity' => 2]);
             $teacher = \App\Models\Teacher::create(['user_id' => \App\Models\User::where('institution_id', \App\Support\Tenancy::current()->id)->value('id'), 'employee_id' => "MT-{$slug}", 'status' => 'active']);   // D235 MTG.1
             $meeting = \App\Models\ParentMeeting::create(['student_id' => $student->id, 'teacher_id' => $teacher->id, 'subject' => 'Visit', 'proposed_date' => '2030-01-01', 'proposed_time' => '10:00']);
-            return ['student' => $student->id, 'exam' => $exam->id, 'subject' => ExamSubject::where('exam_id', $exam->id)->value('subject_id') ?? $subject->id, 'hostel' => $hostel->id, 'room' => $room->id, 'meeting' => $meeting->id];
+            $year = \App\Models\AcademicYear::create(['name' => '2099', 'start_date' => '2099-01-01', 'end_date' => '2099-12-31']);   // D300 AY.2
+            \App\Models\YearStudent::create(['academic_year_id' => $year->id, 'program_id' => \App\Models\Program::create(['name' => 'Y'])->id, 'student_id' => $student->id, 'source' => 'promotion', 'admitted_at' => '2099-01-01']);
+            return ['year' => $year->id, 'student' => $student->id, 'exam' => $exam->id, 'subject' => ExamSubject::where('exam_id', $exam->id)->value('subject_id') ?? $subject->id, 'hostel' => $hostel->id, 'room' => $room->id, 'meeting' => $meeting->id];
         });
         $users['parent'] = Tenancy::as($i, fn () => Student::find($ids['student'])->parents()->first());
         $users['parent']->forceFill(['must_change_password' => false])->save();

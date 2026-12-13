@@ -31,6 +31,7 @@ export const MENU = {
     { key: 'academic', label: 'ক্লাস ও পাঠদান', icon: 'Layers', children: [
       it('programs', '/admin/academic/programs', { term: 'programs' }, { hideWhen: s => s.use_programs === false }),
       it('batches',  '/admin/batches',           { term: 'batches' }, { module: 'enrollments', primary: true }),
+      it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'] }),   // D300 AY.2: school / college only (sections need years)
       it('subjects', '/admin/academic/subjects', 'বিষয়'),
       it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine' }),
       it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution' }),
@@ -345,7 +346,7 @@ export const MENU = {
 export function buildNav(role, { modules = [], settings = {}, roles = [], release = 'R1', features = {}, institutionType = null, staffKeys = [], featuresOff = [] } = {}, term = (k) => k, translate = (l) => l) {
   // D169: a staff item with staffKey shows only when the selected department holds that duty key (the API checks it again)
   const ok = (i) => (!i.staffKey || staffKeys.includes(i.staffKey)) && (!i.module || modules.includes(i.module)) && !(i.hideWhen && i.hideWhen(settings))
-    && shipped(i.since, release) && (!i.onlyType || i.onlyType === institutionType) && (!i.roleNeeds || roles.includes(i.roleNeeds)) && (!i.feature || Boolean(features[i.feature])) && (!i.teacherFeature || !featuresOff.includes(i.teacherFeature))   // D205 PERM.2
+    && shipped(i.since, release) && (!i.onlyType || i.onlyType === institutionType) && (!i.onlyTypes || i.onlyTypes.includes(institutionType)) && (!i.roleNeeds || roles.includes(i.roleNeeds)) && (!i.feature || Boolean(features[i.feature])) && (!i.teacherFeature || !featuresOff.includes(i.teacherFeature))   // D205 PERM.2
   const label = (l) => (l && typeof l === 'object' && l.term ? term(l.term) : translate(l))
   const map = (i) => ({ ...i, label: label(i.label), children: i.children?.filter(ok).map(map) })
   return (MENU[role] ?? []).filter(ok).map(map).filter((i) => !i.children || i.children.length)

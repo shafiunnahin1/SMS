@@ -1387,6 +1387,35 @@ CREATE TABLE enrollments (
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (batch_id) REFERENCES batches(id)
 );
+-- D300 AY.2: a student's place in a class of a coming academic year (admission or promotion); waits until the year switch,
+-- gets its roll (AY.3) and section (AY.4), then becomes the enrollment (AY.5). One place per student per year.
+CREATE TABLE year_students (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    source ENUM('admission','promotion') NOT NULL,
+    roll_no INT UNSIGNED NULL,
+    batch_id BIGINT UNSIGNED NULL,
+    enrollment_id BIGINT UNSIGNED NULL,
+    status ENUM('waiting','active','cancelled') NOT NULL DEFAULT 'waiting',
+    admitted_at DATE NOT NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_year_student (academic_year_id, student_id),
+    INDEX idx_year_students_class (institution_id, academic_year_id, program_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (batch_id) REFERENCES batches(id),
+    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id)
+);
+
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id, status);
 CREATE INDEX idx_attendance_batch_date ON attendances(institution_id, batch_id, date);

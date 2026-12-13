@@ -525,6 +525,7 @@
    "last_month": "Last month",
    "this_year": "This year"
   },
+  "next_year": {"title": "Next academic year's students", "roll": "Roll", "now": "Class now", "source": "How", "sources": {"admission": "Admission", "promotion": "Promotion"}, "cancel": "Cancel", "cancel_confirm": "Cancel {{name}}'s place next year?", "admit": "Admit", "promote": "Promote", "no_year": "No open academic year. Use 'Create next academic year' on the sections page.", "pick_class": "Choose a class to admit or promote.", "admit_into": "Admission into {{name}}: find the student and tap the name.", "new_student_hint": "For a brand-new student, add the student first, then find and admit here.", "promote_into": "Promotion into {{name}}: choose students from a current-year section.", "from_section": "Current year's {{unit}}", "all": "All", "none": "None", "promote_n": "Promote {{n}}", "promoted": "{{n}} promoted; {{skipped}} were already placed or skipped."},
   "academic": {
    "years": {"year": "Academic year", "current": "current", "next": "Create next academic year", "next_confirm": "Create the next academic year?", "next_hint": "The year after the latest one is created. Classes stay the same every year; make the new year's sections later, after the roll is set."},
    "group": "Group",
@@ -2167,6 +2168,7 @@
   "মডিউলের মূল্য": "Module prices",
   "কুপন": "Coupons",
   "নম্বর এন্ট্রি": "Mark entry",
+  "পরের শিক্ষাবর্ষ": "Next academic year",
   "পরীক্ষা তৈরি": "Make exams",
   "ফি ও পেমেন্ট": "Fees & payments",
   "ফলাফল": "Results",

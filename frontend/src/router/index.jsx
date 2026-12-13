@@ -38,6 +38,7 @@ const MyReferrals = lazy(() => import('../pages/leads/MyReferrals'))   // D203 R
 const AdmissionCycles = lazy(() => import('../pages/admission/AdmissionCycles'))   // D209 ACY.1
 const MemoSettings = lazy(() => import('../pages/admin/memo/MemoSettings'))   // D210 MEMO.1
 const PromotionTc = lazy(() => import('../pages/documents/PromotionTc'))   // D210 PTC.1
+const NextYear = lazy(() => import('../pages/admin/academic/NextYear'))   // D300 AY.2
 const Certificates = lazy(() => import('../pages/documents/Certificates'))   // D210 CERT.1
 const Letters = lazy(() => import('../pages/documents/Letters'))   // D210 LTR.1
 const Installments = lazy(() => import('../pages/fees/Installments'))   // D211 INST.2
@@ -312,6 +313,7 @@ export const tenantRoutes = [
     { path: 'payments', element: S(OnlinePayments) },   // D217 OPAY.3
     { path: 'settings/payments', element: S(PaymentSettings) },
     { path: 'academic/promotion', element: S(PromotionTc) },   // D210 PTC.1
+    { path: 'academic/next-year', element: S(NextYear) },   // D300 AY.2
     { path: 'certificates', element: S(Certificates) },   // D210 CERT.1
     { path: 'letters', element: S(Letters) },   // D210 LTR.1
     { path: 'homework', element: S(HomeworkTeacher) },   // D212 HW.2

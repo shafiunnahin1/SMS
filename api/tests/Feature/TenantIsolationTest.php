@@ -311,6 +311,7 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => null,
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => null,
             'DELETE api/v1/exams/{id}/subjects/{subjectId}' => null,   // D297: two ids - ExamGroupTest checks a foreign exam is a 404
+            'DELETE api/v1/academic/years/{id}/students/{studentId}' => null,   // D300 AY.2: two ids - CrossTenantRouteTest checks a foreign year is a 404
             'GET api/v1/batches/{id}/attendance-grants'   => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id),   // D169 STW.5
             'POST api/v1/batches/{id}/attendance-grants'  => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id),
             'DELETE api/v1/attendance-grants/{id}'        => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\StaffAttendanceGrant::create(['batch_id' => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id, 'user_id' => $other['admin']->id, 'granted_by' => $other['admin']->id])->id),
@@ -342,6 +343,9 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/batches/{id}'                      => fn (array $other) => $this->rowOf($other, Batch::class),
             'PUT api/v1/batches/{id}/rolls'                => fn (array $other) => $this->rowOf($other, Batch::class),   // D295
             'PUT api/v1/academic-groups/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AcademicGroup::create(['name' => 'G'.uniqid()])->id),   // D296
+            'GET api/v1/academic/years/{id}/students'      => fn (array $other) => $this->foreignYear($other),   // D300 AY.2
+            'POST api/v1/academic/years/{id}/students'     => fn (array $other) => $this->foreignYear($other),
+            'POST api/v1/academic/years/{id}/promote'      => fn (array $other) => $this->foreignYear($other),
             'DELETE api/v1/batches/{id}'                   => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/batches/{id}/students'             => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/subjects/{id}'                     => fn (array $other) => $this->seedSubject($other),
@@ -1107,5 +1111,11 @@ class TenantIsolationTest extends TestCase
             elseif (is_array($v)) array_push($ids, ...self::institutionIds($v));
         }
         return $ids;
+    }
+
+    /** D300 AY.2: an academic year of the other institution */
+    private function foreignYear(array $other): int
+    {
+        return Tenancy::as($other['institution'], fn () => \App\Models\AcademicYear::create(['name' => 'Y'.uniqid(), 'start_date' => '2027-01-01', 'end_date' => '2027-12-31'])->id);
     }
 }

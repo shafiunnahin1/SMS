@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { UserPlus, ArrowUpCircle, X } from 'lucide-react'
+import api from '../../../api/axios'
+import { useTerms } from '../../../hooks/useTerms'
+import { useUiStore } from '../../../store/uiStore'
+import { useAuthStore } from '../../../store/authStore'
+import PageHeader from '../../../components/PageHeader'
+import Card from '../../../components/Card'
+import Button from '../../../components/Button'
+import Loader from '../../../components/Loader'
+import { EmptyState, ErrorState } from '../../../components/StateViews'
+import List from '../../../ui/variants/List'
+import Modal from '../../../ui/variants/Modal'
+import { Input, Select } from '../../../components/FormField'
+import Ltr from '../../../components/bidi/Ltr'
+import { useYears } from '../../../features/academic/useYears'
+
+// D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
+// (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
+export default function NextYear() {
+  const { t } = useTranslation()
+  const term = useTerms()
+  const qc = useQueryClient()
+  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'
+  const years = useYears()
+  const today = new Date().toISOString().slice(0, 10)
+  const open = (years.data ?? []).filter(y => y.end_date >= today)
+  const [pickedYear, setYear] = useState(null)
+  const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
+  const [programId, setProgramId] = useState('')
+  const programs = useQuery({ queryKey: ['programs', {}], queryFn: () => api.get('/programs').then(r => r.data.data) })
+  const program = (programs.data ?? []).find(p => String(p.id) === String(programId))
+  const rows = useQuery({ queryKey: ['year-students', yearId, programId], enabled: Boolean(yearId),
+    queryFn: () => api.get(`/academic/years/${yearId}/students`, { params: { program_id: programId || undefined } }).then(r => r.data.data) })
+  const [dialog, setDialog] = useState(null)
+  const refresh = () => qc.invalidateQueries({ queryKey: ['year-students'] })
+
+  const cancel = (r) => useUiStore.getState().openConfirm({
+    title: t('next_year.cancel_confirm', { name: r.student.name }), type: 'danger', confirmLabel: t('next_year.cancel'),
+    onConfirm: async () => { try { await api.delete(`/academic/years/${yearId}/students/${r.student.id}`) } catch { /* the interceptor shows it */ } finally { refresh() } } })
+
+  const columns = [
+    { key: 'roll', label: t('next_year.roll'), render: r => <Ltr>{r.roll_no ?? '—'}</Ltr> },
+    { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.student.name} <span className="text-content-muted text-sm"><Ltr>{r.student.student_id}</Ltr></span></span> },
+    { key: 'class', label: term('program'), render: r => <span dir="auto">{r.program.name}{r.group ? ` · ${r.group.name}` : ''}</span> },
+    { key: 'now', label: t('next_year.now'), render: r => r.now ? <span dir="auto">{r.now.program} · {r.now.batch} · <Ltr>{r.now.roll_no ?? '—'}</Ltr></span> : '—' },
+    { key: 'source', label: t('next_year.source'), render: r => t(`next_year.sources.${r.source}`) },
+    ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => r.status === 'waiting' && (
+      <Button variant="ghost" onClick={() => cancel(r)} aria-label={`${t('next_year.cancel')} ${r.student.name}`}><X aria-hidden="true" className="h-4 w-4" /></Button>) }] : []),
+  ]
+
+  if (years.isPending) return <Loader />
+  if (years.isError) return <ErrorState onRetry={years.refetch} />
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title={t('next_year.title')} actions={yearId && programId ? <>
+        <Button variant="secondary" onClick={() => setDialog('admit')}><UserPlus aria-hidden="true" className="h-4 w-4" />{t('next_year.admit')}</Button>
+        {isAdmin && <Button onClick={() => setDialog('promote')}><ArrowUpCircle aria-hidden="true" className="h-4 w-4" />{t('next_year.promote')}</Button>}
+      </> : null} />
+      {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
+        <Card className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-3">
+            <Select label={t('academic.years.year')} value={yearId} onChange={e => setYear(e.target.value)} className="sm:w-48"
+              options={open.map(y => ({ value: String(y.id), label: y.is_current ? `${y.name} (${t('academic.years.current')})` : y.name }))} />
+            <Select label={term('program')} placeholder={t('common.all')} value={programId} onChange={e => setProgramId(e.target.value)} className="sm:w-56"
+              options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
+          </div>
+          {!programId && <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>}
+          <List columns={columns} rows={rows.data ?? []} loading={rows.isPending} error={rows.isError} onRetry={rows.refetch} />
+        </Card>)}
+      <Modal open={dialog === 'admit'} onClose={() => setDialog(null)} title={t('next_year.admit')}>
+        {dialog === 'admit' && <Admit yearId={yearId} program={program} onDone={() => { setDialog(null); refresh() }} />}
+      </Modal>
+      <Modal open={dialog === 'promote'} onClose={() => setDialog(null)} title={t('next_year.promote')}>
+        {dialog === 'promote' && <Promote yearId={yearId} program={program} onDone={() => { setDialog(null); refresh() }} />}
+      </Modal>
+    </div>
+  )
+}
+
+function GroupPick({ program, value, onChange }) {
+  const { t } = useTranslation()
+  const groups = useQuery({ queryKey: ['academic-groups'], enabled: Boolean(program?.has_groups), queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data) })
+  if (!program?.has_groups) return null
+  return <Select label={t('academic.group')} placeholder={t('academic.pick')} value={value} onChange={e => onChange(e.target.value)} options={(groups.data ?? []).map(g => ({ value: String(g.id), label: g.name }))} />
+}
+
+function Admit({ yearId, program, onDone }) {
+  const { t } = useTranslation()
+  const [q, setQ] = useState('')
+  const [groupId, setGroupId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const search = useQuery({ queryKey: ['students', 'find', q], enabled: q.length >= 2, queryFn: () => api.get('/students', { params: { q, per_page: 8 } }).then(r => r.data.data) })
+  const admit = async (s) => {
+    setBusy(true)
+    try { await api.post(`/academic/years/${yearId}/students`, { student_id: s.id, program_id: program.id, group_id: groupId || null }); useUiStore.getState().addToast(t('common.saved')); onDone() }
+    catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm" dir="auto">{t('next_year.admit_into', { name: program?.name })}</p>
+      <GroupPick program={program} value={groupId} onChange={setGroupId} />
+      <Input type="search" label={t('fees.find_student')} placeholder={t('students.search_hint')} value={q} onChange={e => setQ(e.target.value)} />
+      {q.length >= 2 && (search.isPending ? <Loader type="skeleton" rows={3} /> : search.isError ? <ErrorState onRetry={search.refetch} /> : !search.data.length ? <EmptyState /> : (
+        <ul className="flex flex-col gap-1">{search.data.map(s => (
+          <li key={s.id}><button type="button" disabled={busy || (program?.has_groups && !groupId)} onClick={() => admit(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2 disabled:opacity-50">
+            <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {s.batch?.name}</span></button></li>))}
+        </ul>))}
+      <p className="text-xs text-content-muted">{t('next_year.new_student_hint')}</p>
+    </div>
+  )
+}
+
+function Promote({ yearId, program, onDone }) {
+  const { t } = useTranslation()
+  const term = useTerms()
+  const years = useYears()
+  const current = (years.data ?? []).find(y => y.is_current)
+  const [batchId, setBatchId] = useState('')
+  const [groupId, setGroupId] = useState('')
+  const [picked, setPicked] = useState({})
+  const [busy, setBusy] = useState(false)
+  const batches = useQuery({ queryKey: ['batches', { academic_year_id: current?.id }], enabled: Boolean(current),
+    queryFn: () => api.get('/batches', { params: { academic_year_id: current.id } }).then(r => r.data.data) })
+  const students = useQuery({ queryKey: ['batch-students', batchId], enabled: Boolean(batchId), queryFn: () => api.get(`/batches/${batchId}/students`).then(r => r.data.data) })
+  const ids = Object.keys(picked).filter(k => picked[k]).map(Number)
+  const all = (on) => setPicked(Object.fromEntries((students.data ?? []).map(s => [s.student_id, on])))
+  const promote = async () => {
+    setBusy(true)
+    try {
+      const { data } = await api.post(`/academic/years/${yearId}/promote`, { program_id: program.id, group_id: groupId || null, student_ids: ids })
+      useUiStore.getState().addToast(t('next_year.promoted', { n: data.data.promoted, skipped: data.data.skipped.length }))
+      onDone()
+    } catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm" dir="auto">{t('next_year.promote_into', { name: program?.name })}</p>
+      <GroupPick program={program} value={groupId} onChange={setGroupId} />
+      <Select label={t('next_year.from_section', { unit: term('batch') })} placeholder={t('academic.pick')} value={batchId} onChange={e => { setBatchId(e.target.value); setPicked({}) }}
+        options={(batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} · ${b.name}` }))} />
+      {batchId && (students.isPending ? <Loader type="skeleton" rows={4} /> : students.isError ? <ErrorState onRetry={students.refetch} /> : !students.data.length ? <EmptyState /> : (
+        <div className="flex flex-col gap-1">
+          <div className="flex gap-2"><Button variant="ghost" onClick={() => all(true)}>{t('next_year.all')}</Button><Button variant="ghost" onClick={() => all(false)}>{t('next_year.none')}</Button></div>
+          {students.data.map(s => (
+            <label key={s.student_id} className="flex items-center gap-2 h-row">
+              <input type="checkbox" checked={Boolean(picked[s.student_id])} onChange={e => setPicked(p => ({ ...p, [s.student_id]: e.target.checked }))} />
+              <Ltr>{s.roll_no ?? '—'}</Ltr> <span dir="auto">{s.name}</span>
+            </label>))}
+        </div>))}
+      <Button onClick={promote} loading={busy} disabled={!ids.length || (program?.has_groups && !groupId)}>{t('next_year.promote_n', { n: ids.length })}</Button>
+    </div>
+  )
+}

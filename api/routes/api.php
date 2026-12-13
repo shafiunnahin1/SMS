@@ -323,6 +323,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/programs',                   [ProgramController::class, 'index']);
         Route::get('/academic-groups',            [\App\Http\Controllers\Academic\AcademicGroupController::class, 'index']);   // D296 (1)
         Route::get('/academic/years',             [\App\Http\Controllers\Academic\YearController::class, 'index']);   // D300 (1)
+        // D300 (2)(3) AY.2: places in a class of a coming year - list (teachers, staff), admission (staff), promotion and cancel (principal)
+        Route::get('/academic/years/{id}/students',   [\App\Http\Controllers\Academic\YearStudentController::class, 'index'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/students',  [\App\Http\Controllers\Academic\YearStudentController::class, 'store'])->whereNumber('id')->middleware('role:admin,institution_staff');
+        Route::post('/academic/years/{id}/promote',   [\App\Http\Controllers\Academic\YearStudentController::class, 'promote'])->whereNumber('id')->middleware('role:admin');
+        Route::delete('/academic/years/{id}/students/{studentId}', [\App\Http\Controllers\Academic\YearStudentController::class, 'destroy'])->whereNumber(['id', 'studentId'])->middleware('role:admin');
         Route::get('/teacher/batches',            [BatchController::class, 'mine'])->middleware('role:teacher,institution_staff');
         Route::get('/batches/{id}',               [BatchController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
         Route::get('/programs/{id}',              [ProgramController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
