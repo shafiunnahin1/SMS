@@ -29,7 +29,7 @@ class GuardianPhoneOptionalTest extends TestCase
     public function test_admission_without_a_number_then_the_number_added_later_links_the_parent(): void
     {
         [$i, $admin, $host, $batch] = $this->school();
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'No Phone Fixture', 'batch_id' => $batch->id])
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'No Phone Fixture', 'batch_id' => $batch->id])
             ->assertCreated()->assertJsonPath('data.guardian_phone', null)->json('data.id');
         Tenancy::as($i, function () use ($id) {
             $this->assertNull(Student::findOrFail($id)->guardian_phone);
@@ -37,7 +37,7 @@ class GuardianPhoneOptionalTest extends TestCase
             $this->assertSame(0, User::where('role', 'parent')->count());
         });
         // a number, when given, is still checked
-        $this->api('POST', $host, 'students', $admin, ['name' => 'Bad Phone Fixture', 'guardian_phone' => '12345', 'batch_id' => $batch->id])
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Bad Phone Fixture', 'guardian_phone' => '12345', 'batch_id' => $batch->id])
             ->assertStatus(422)->assertJsonValidationErrors('guardian_phone');
 
         $this->api('PUT', $host, "students/{$id}", $admin, ['guardian_phone' => '01711220001'])->assertOk()->assertJsonPath('data.guardian_phone', '01711220001');

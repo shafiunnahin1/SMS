@@ -8,8 +8,9 @@ import StudentProfile from '../pages/admin/students/StudentProfile'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn() }, bindAuthStore: () => {} }))
 
-const student = { id: 5, student_id: '2026000005', name: 'Rahim', guardian_phone: '01711000001', address: '', status: 'active', enrollments: [], consents: [] }
+const student = { id: 5, student_id: '2026000005', name: 'Rahim', guardian_phone: '01711000001', address: 'Old road', gender: 'male', religion: 'islam', status: 'active', enrollments: [], consents: [] }
 
+// D315 SF.2: the old one-line address shows only while it has a value (and no present address) - the fixture has one.
 // D160: a student's ID never changes - the profile shows it read-only and never sends it (the server answers 422 when it is sent)
 describe('student profile save (D160)', () => {
   it('saves the profile without the student ID', async () => {

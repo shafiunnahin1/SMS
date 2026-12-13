@@ -25,7 +25,7 @@ class SectionFourthSubjectTest extends TestCase
         });
         $admin = $this->makeUser($i, 'admin');
         $host = $this->hostOf($i);
-        $sid = $this->api('POST', $host, 'students', $admin, ['name' => 'Amin', 'batch_id' => $batch->id, 'roll_no' => 4])->assertCreated()->json('data.id');
+        $sid = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Amin', 'batch_id' => $batch->id, 'roll_no' => 4])->assertCreated()->json('data.id');
         $eid = $this->api('GET', $host, "students/{$sid}/enrollments", $admin)->json('data.0.id');
 
         $this->assertNull($this->api('GET', $host, "batches/{$batch->id}/students", $admin)->assertOk()->json('data.0.optional_subject_id'));

@@ -10,6 +10,7 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
+import { useAuthStore } from '../../../store/authStore'
 import WebAddressCard from '../../../features/landing/WebAddressCard'
 
 // /admin/settings/general (GET|PUT /admin/settings/general): fee proration, GPA, student portal, programs; D197 AAD.1 the dues block
@@ -20,14 +21,17 @@ export default function GeneralSettings() {
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   useEffect(() => {
     if (q.data) reset({ ...q.data, fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
-      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, block_message: q.data.fees.block_message ?? '' })
+      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, block_message: q.data.fees.block_message ?? '',
+      location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '' })
   }, [q.data, reset])
   const mode = watch('mode')
   const onSubmit = async (v) => {
     try {
       await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
-        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null } })
+        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null },
+        location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })
       useUiStore.getState().addToast(t('common.saved'))
+      useAuthStore.getState().updateUser({ institution_location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
       qc.invalidateQueries({ queryKey: ['settings', 'general'] })
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f.replace('fees.block_threshold.', ''), { message: m[0] })) }
   }
@@ -45,6 +49,12 @@ export default function GeneralSettings() {
           <p className="text-xs text-content-muted">{t('general_settings.roll_scope_hint')}</p>
         </div>
         <div className="grid gap-2">{box('use_gpa', t('general_settings.use_gpa'))}{box('student_portal', t('general_settings.student_portal'))}{box('use_programs', t('general_settings.use_programs'))}</div>
+      </Card>
+      <Card className="grid gap-3 sm:grid-cols-2" data-testid="student-area-settings">   {/* owner 2026-12-13 (SF.2) */}
+        <h2 className="font-semibold sm:col-span-2">{t('sf.location_title')}</h2>
+        <p className="text-sm text-content-muted sm:col-span-2">{t('sf.location_hint')}</p>
+        <Input label={t('saf.addr.upazila')} {...register('location_upazila')} />
+        <Input label={t('saf.addr.district')} {...register('location_district')} />
       </Card>
       <Card className="grid gap-3 sm:grid-cols-2" data-testid="due-block-settings">
         <h2 className="font-semibold sm:col-span-2">{t('due_block.settings_title')}</h2>

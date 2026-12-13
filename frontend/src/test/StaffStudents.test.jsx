@@ -50,6 +50,18 @@ describe('staff student view (D169 STW.2)', () => {
     expect(profile.textContent).not.toMatch(/fee|ফি/i)
   })
 
+  // D315 SF.2: with staff.student.update the staff profile's Edit opens the one student form, limited like a teacher's
+  it('edits through the one form only with the update key', async () => {
+    useStaffDepartmentStore.getState().select({ id: 1, name: 'Office' }, ['staff.student.index', 'staff.student.show', 'staff.student.update'])
+    api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/students' ? [student] : student } }))
+    at('/staff/students/5')
+    await screen.findByTestId('staff-student-profile')
+    fireEvent.click(document.querySelector('[data-action="edit-student"]'))
+    expect(await screen.findByTestId('student-form')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Admission date')).toBeNull()
+    expect(screen.queryByLabelText('Board roll')).toBeNull()
+  })
+
   it('the menu shows Students only when the selected department holds the key, in Bengali too', async () => {
     const paths = (keys) => buildNav('institution_staff', { modules: ['students', 'ai_assistant'], release: 'R3', staffKeys: keys }).map(i => i.path)
     expect(paths([])).not.toContain('/staff/students')

@@ -31,7 +31,7 @@ class StaffStudentViewTest extends TestCase
             $s->addMember($admin, $accounts->id, ['user_id' => $staff->id]);
             return [$office, $accounts];
         });
-        $student = $this->api('POST', $this->hostOf($i), 'students', $admin, ['name' => 'Rahim', 'guardian_phone' => '01711000001', 'date_of_birth' => '2012-03-04',
+        $student = $this->api('POST', $this->hostOf($i), 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Rahim', 'guardian_phone' => '01711000001', 'date_of_birth' => '2012-03-04',
             'address' => 'Dhaka', 'fee_override' => '500.00', 'batch_id' => $this->batch($i)])->assertCreated()->json('data');
         Tenancy::as($i, fn () => Student::whereKey($student['id'])->update(['blood_group' => 'A+', 'religion' => 'Islam']));
         return [$i, $staff, $office, $accounts, $student];
@@ -74,7 +74,7 @@ class StaffStudentViewTest extends TestCase
         $this->asStaff($i, $staff, $accounts->id, 'GET', "students/{$id}")->assertForbidden();
         $this->asStaff($i, $staff, null, 'GET', 'students')->assertForbidden();
         $other = $this->makeInstitution('stwview2', 'school');
-        $foreign = $this->api('POST', $this->hostOf($other), 'students', $this->makeUser($other, 'admin'), ['name' => 'Karim', 'guardian_phone' => '01711000002'])->assertCreated()->json('data.id');
+        $foreign = $this->api('POST', $this->hostOf($other), 'students', $this->makeUser($other, 'admin'), ['gender' => 'male', 'religion' => 'islam', 'name' => 'Karim', 'guardian_phone' => '01711000002'])->assertCreated()->json('data.id');
         $this->asStaff($i, $staff, $office->id, 'GET', "students/{$foreign}")->assertNotFound();
 
         // every other student route stays closed, even with the view keys

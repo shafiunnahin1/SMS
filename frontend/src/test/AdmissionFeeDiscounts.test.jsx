@@ -76,6 +76,8 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     fireEvent.change(box.querySelector('[name="validity-2"]'), { target: { value: 'until' } })
     fireEvent.change(box.querySelector('[name="until-2"]'), { target: { value: '2027-06-30' } })
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Karim' } })
+    fireEvent.change(screen.getByLabelText('Gender'), { target: { value: 'male' } })   // D315 (2): required
+    fireEvent.change(screen.getByLabelText('Religion'), { target: { value: 'islam' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.post).toHaveBeenCalled())
     const body = sent(api.post.mock.calls[0][1])

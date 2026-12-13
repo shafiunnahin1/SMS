@@ -27,7 +27,7 @@ class RollEditTest extends TestCase
 
     private function admit($host, $admin, string $name, int $batch, ?int $roll = null): array
     {
-        $id = $this->api('POST', $host, 'students', $admin, array_filter(['name' => $name, 'batch_id' => $batch, 'roll_no' => $roll]))->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, array_filter(['gender' => 'male', 'religion' => 'islam', 'name' => $name, 'batch_id' => $batch, 'roll_no' => $roll]))->assertCreated()->json('data.id');
         return [$id, $this->api('GET', $host, "students/{$id}/enrollments", $admin)->json('data.0.id')];
     }
 

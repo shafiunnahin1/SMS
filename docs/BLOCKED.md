@@ -399,3 +399,9 @@ Checked each entry against `docs/LOCKED-DECISIONS.md`, `docs/PROGRESS.md` `[x]` 
 - **State of the code:** nothing of custom domains exists yet (no `institution_domains` migration, no `/admin/domains` or `/super/domains` route, no domain job). D260 SAP.3 (`/super-admin/domains`) depends on that table and on `recheck`, so it waits too.
 - **Attempts:** none on code, by design (stop condition 2 and 4: spec conflict, protected files).
 - **Owner choice needed:** record D270 (draft: `owner/decision-D270-custom-domain-cloudflare-saas.md`), or edit it, or keep the Caddy spec. Also outside code: create the zone-scoped Cloudflare API token and store it on the server only.
+
+## 2026-12-13 — SF.1 (D315) guardian phone required vs D274
+- **What blocks:** D315 (2) lists the guardian phone as required (marked *), but D315 amends only D294 (1); D274 (owner, 2026-12-10) says the guardian phone is OPTIONAL when the institution admits a student (POST /students, imports) and may be added later. Making it required on the server reverses D274, which D315 does not name.
+- **Tried:** server rules required for gender, religion and guardian phone on POST /students: 41 existing tests fail (name-only admissions; GuardianPhoneOptionalTest asserts D274 directly).
+- **Need from owner:** (a) phone required everywhere (D274 ends; tests adapted), or (b) the form marks and asks for it, the server keeps it optional as D274 says (gender and religion required on the server).
+- **Resolved 2026-12-13 (owner):** "পাবলিক সাইটে বাধ্যতামুলক, কিন্তু প্রতিষ্ঠান নিজে ভর্তি করলে ফোন না দিলেও চলবে, পরে প্রোফাইলে যোগ করা যাবে" - D274 stays: the guardian phone is optional on POST /students and imports (required on the public admission form as before); gender and religion are required (D315 (2)).

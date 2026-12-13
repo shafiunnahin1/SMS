@@ -34,8 +34,12 @@ describe('staff admission (D169 STW.3)', () => {
     api.post.mockResolvedValue({ data: { data: { id: 5, student_id: '2026000005' } } })
     at('/staff/students/new')
     expect(await screen.findByTestId('staff-no-batch')).toBeInTheDocument()
-    expect(screen.queryByRole('checkbox')).toBeNull()   // no guardian-consent boxes
+    // no guardian-consent boxes (D315 SF.2: the one form's only box is "permanent address is the same")
+    expect(screen.queryByLabelText(/guardian signed the consent|SMS notifications/)).toBeNull()
+    expect(screen.getAllByRole('checkbox').map(c => c.name)).toEqual(['permanent_same'])
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Rahim' } })
+    fireEvent.change(screen.getByLabelText('Gender'), { target: { value: 'male' } })   // D315 (2): required
+    fireEvent.change(screen.getByLabelText('Religion'), { target: { value: 'islam' } })
     fireEvent.change(screen.getByLabelText('Guardian phone'), { target: { value: '01711000001' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.post).toHaveBeenCalled())

@@ -28,7 +28,7 @@ class GroupFilterTest extends TestCase
                 Batch::create(['program_id' => $p->id, 'group_id' => $g['humanities'], 'name' => '']), $g['science']];
         });
         foreach ([[$sciA, 2], [$sciB, 1], [$hum, 3]] as [$b, $n]) {
-            for ($k = 0; $k < $n; $k++) $this->api('POST', $host, 'students', $admin, ['name' => "S{$b->id}{$k}", 'batch_id' => $b->id])->assertCreated();
+            for ($k = 0; $k < $n; $k++) $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => "S{$b->id}{$k}", 'batch_id' => $b->id])->assertCreated();
         }
         $count = fn (array $q) => $this->api('GET', $host, 'students?' . http_build_query($q), $admin)->assertOk()->json('meta.total');
         $this->assertSame(6, $count(['program_id' => $p->id]), 'whole class');

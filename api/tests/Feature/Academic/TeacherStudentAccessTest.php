@@ -39,7 +39,7 @@ class TeacherStudentAccessTest extends TestCase
     public function test_a_teacher_fills_the_admission_form_of_any_student_but_never_status_or_class(): void
     {
         $s = $this->setUpSchool(); $h = $s['host']; $t = $s['karimUser'];
-        $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['address' => 'Road 1', 'date_of_birth' => '2012-01-05', 'name' => 'Mine Rahman'])
+        $this->api('PUT', $h, "students/{$s['mine']->id}", $t, ['address' => 'Road 1', 'date_of_birth' => '2012-01-05', 'name' => 'Mine Rahman', 'gender' => 'male', 'religion' => 'islam'])   // D315 (2): the first form save of an old student gives gender and religion
             ->assertOk()->assertJsonPath('data.address', 'Road 1');
         // another section's student: allowed now, with the form's other fields
         $this->api('PUT', $h, "students/{$s['sister']->id}", $t, ['father_name' => 'Z', 'father_occupation' => 'Farmer', 'father_monthly_income' => '15000.50'])
@@ -48,7 +48,7 @@ class TeacherStudentAccessTest extends TestCase
             $this->assertSame('Road 1', Student::find($s['mine']->id)->address);
             $logs = AuditLog::where('action', 'student.updated_by_teacher')->orderBy('id')->get();
             $this->assertCount(2, $logs);
-            $this->assertEqualsCanonicalizing(['address', 'date_of_birth', 'name'], $logs[0]->new_data['changed']);
+            $this->assertEqualsCanonicalizing(['address', 'date_of_birth', 'name', 'gender', 'religion'], $logs[0]->new_data['changed']);
             $this->assertEqualsCanonicalizing(['father_name', 'father_occupation', 'father_monthly_income'], $logs[1]->new_data['changed']);
             $this->assertStringNotContainsString('Road 1', json_encode($logs->pluck('new_data')), 'field names only, no values');
             $this->assertStringNotContainsString('15000', json_encode($logs->pluck('new_data')), 'no amounts in the audit');
@@ -66,7 +66,7 @@ class TeacherStudentAccessTest extends TestCase
     public function test_a_teacher_never_admits_or_deletes_and_the_admin_is_unchanged(): void
     {
         $s = $this->setUpSchool(); $h = $s['host']; $t = $s['karimUser'];
-        $this->api('POST', $h, 'students', $t, ['name' => 'New', 'guardian_phone' => '01711000009'])->assertForbidden();
+        $this->api('POST', $h, 'students', $t, ['gender' => 'male', 'religion' => 'islam', 'name' => 'New', 'guardian_phone' => '01711000009'])->assertForbidden();
         $this->api('DELETE', $h, "students/{$s['mine']->id}", $t)->assertForbidden();
         $this->api('PUT', $h, "students/{$s['sister']->id}", $s['admin'], ['father_name' => 'F', 'status' => 'active'])->assertOk();
         Tenancy::as($s['i'], fn () => $this->assertSame(0, AuditLog::where('action', 'student.updated_by_teacher')->count()));

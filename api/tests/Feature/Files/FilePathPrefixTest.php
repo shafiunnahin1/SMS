@@ -27,7 +27,7 @@ class FilePathPrefixTest extends TestCase
         $host = $this->hostOf($i);
         $batch = Tenancy::as($i, fn () => Batch::create(['program_id' => Program::create(['name' => 'P'])->id, 'name' => 'A']));
 
-        $sid = $this->api('POST', $host, 'students', $admin, ['name' => 'P', 'guardian_phone' => '01711115555', 'batch_id' => $batch->id,
+        $sid = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'P', 'guardian_phone' => '01711115555', 'batch_id' => $batch->id,
             'photo' => UploadedFile::fake()->image('x.jpg')])->assertCreated()->json('data.id');
         $this->api('PUT', $host, "students/{$sid}", $admin, ['photo' => UploadedFile::fake()->image('y.png')])->assertOk();
         $this->api('POST', $host, 'admin/theme/logo', $admin, ['logo' => UploadedFile::fake()->image('logo.png', 200, 200)])->assertOk();

@@ -38,6 +38,13 @@ class InstitutionSettings
         return ['alt_name_locale' => in_array($s['alt_name_locale'] ?? null, ['ar', 'en'], true) ? $s['alt_name_locale'] : null, 'name_alt' => $s['name_alt'] ?? null];
     }
 
+    /** owner 2026-12-13 (SF.2): the upazila / district the institution is in; a new admission's present address starts with them - NOT in general() */
+    public function location(Institution $i): array
+    {
+        $a = ($i->settings ?? [])['location'] ?? [];
+        return ['upazila' => $a['upazila'] ?? null, 'district' => $a['district'] ?? null];
+    }
+
     /** D214 MAD.4 (madrasa.md section 5): the grading preset, its rows and whether a range is still empty */
     public function grading(Institution $i): array
     {

@@ -20,9 +20,10 @@ class SectionReligionTest extends TestCase
         $admin = $this->makeUser($i, 'admin');
         $host = $this->hostOf($i);
         $batch = Tenancy::as($i, fn () => Batch::create(['program_id' => Program::create(['name' => '৮ম'])->id, 'name' => 'ক']));
-        $sid = $this->api('POST', $host, 'students', $admin, ['name' => 'Amin', 'batch_id' => $batch->id, 'roll_no' => 1])->assertCreated()->json('data.id');
+        $sid = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Amin', 'batch_id' => $batch->id, 'roll_no' => 1])->assertCreated()->json('data.id');
 
-        $this->assertNull($this->api('GET', $host, "batches/{$batch->id}/students", $admin)->assertOk()->json('data.0.religion'));
+        // D315 (2): religion is required at admission now, so the list shows the given one first
+        $this->assertSame('islam', $this->api('GET', $host, "batches/{$batch->id}/students", $admin)->assertOk()->json('data.0.religion'));
         $this->api('PUT', $host, "students/{$sid}", $admin, ['religion' => 'hindu'])->assertOk();
         $this->assertSame('hindu', $this->api('GET', $host, "batches/{$batch->id}/students", $admin)->json('data.0.religion'));
         $this->api('PUT', $host, "students/{$sid}", $admin, ['religion' => 'Hindu'])->assertStatus(422);

@@ -41,7 +41,9 @@ class StudentController extends Controller
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$s}%")->orWhere('name_alt', 'like', "%{$s}%"))))
             ->orderByDesc('id')->paginate((int) $request->input('per_page', 20));
 
-        return StudentResource::collection($page)->additional(['success' => true]);
+        // D315 (2): how many students still miss gender or religion (filled the next time their form is saved)
+        $missing = Student::where(fn ($w) => $w->whereNull('gender')->orWhere('gender', '')->orWhereNull('religion')->orWhere('religion', ''))->count();
+        return StudentResource::collection($page)->additional(['success' => true, 'missing_required' => $missing]);
     }
 
     public function store(StoreStudentRequest $request)
@@ -56,7 +58,7 @@ class StudentController extends Controller
         if (!empty($data['waivers']) && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
         $batch = isset($data['batch_id']) ? Batch::findOrFail($data['batch_id']) : null;
         $enrollment = array_filter(['roll_no' => $data['roll_no'] ?? null, 'fee_override' => $data['fee_override'] ?? null], fn ($v) => $v !== null);
-        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'waivers'])->all();
+        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'waivers', 'permanent_same'])->all();
         $student = \Illuminate\Support\Facades\DB::transaction(function () use ($profile, $batch, $enrollment, $data, $request) {
             $student = $this->students->create($profile, $batch, $enrollment);
             if ($request->hasFile('photo')) $student->forceFill(['photo' => StudentFiles::storePhoto($student, $request->file('photo'))])->save();
@@ -99,11 +101,11 @@ class StudentController extends Controller
     public function update(UpdateStudentRequest $request, int $id)
     {
         $student = Student::findOrFail($id);
-        $data = collect($request->validated())->except('photo')->all();
+        $data = collect($request->validated())->except(['photo', 'permanent_same'])->all();   // D315 (6): the tick is not stored
         $role = $request->user()->role;
         if ($role === 'teacher' || $role === 'institution_staff') {
             $this->staffContext($request);   // staff: staff.student.update in the selected department (D91)
-            $allowed = array_merge(self::FORM_FIELDS, \App\Support\StudentAdmissionForm::columns());
+            $allowed = array_merge(self::FORM_FIELDS, \App\Support\StudentAdmissionForm::columns(), ['permanent_same']);
             $extra = array_diff(array_keys($request->except(['_method'])), $allowed);
             if ($extra) throw new \App\Exceptions\BusinessException(__('errors.forbidden'), 'forbidden', 403);
             $before = $student->only(array_keys($data)) + ['name' => $student->user?->name, 'name_alt' => $student->user?->name_alt];
