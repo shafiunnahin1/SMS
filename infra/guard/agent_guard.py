@@ -128,6 +128,9 @@ R21_APPROVED.update({'FCS.2': ('D305', ['FCS.1', 'AY.2'])})
 R21_REQUIRED_TRAILERS.update({'AY.4': ['D300', 'D306']})
 # D307: publishing the new roll list
 R21_APPROVED.update({'AY.6': ('D307', ['AY.5'])})
+# D308: one subject in several groups
+R21_APPROVED.update({'SGRP.1': ('D308', ['AY.6'])})
+R21_TABLES.update({'SGRP.1': {'subject_groups': 'D308', 'subjects': 'D308'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
