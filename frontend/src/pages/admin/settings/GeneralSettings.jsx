@@ -25,7 +25,7 @@ export default function GeneralSettings() {
   const mode = watch('mode')
   const onSubmit = async (v) => {
     try {
-      await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs),
+      await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
         fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null } })
       useUiStore.getState().addToast(t('common.saved'))
       qc.invalidateQueries({ queryKey: ['settings', 'general'] })
@@ -40,6 +40,10 @@ export default function GeneralSettings() {
       <WebAddressCard />
       <Card className="grid gap-3 sm:grid-cols-2">
         <Select label={t('general_settings.fee_proration')} options={['none', 'half_after_15'].map(x => ({ value: x, label: t(`general_settings.proration.${x}`) }))} {...register('fee_proration')} />
+        <div className="flex flex-col gap-1">   {/* D296 GRP.5 */}
+          <Select label={t('general_settings.roll_scope')} options={['section', 'group'].map(x => ({ value: x, label: t(`general_settings.roll_scopes.${x}`) }))} {...register('roll_scope')} />
+          <p className="text-xs text-content-muted">{t('general_settings.roll_scope_hint')}</p>
+        </div>
         <div className="grid gap-2">{box('use_gpa', t('general_settings.use_gpa'))}{box('student_portal', t('general_settings.student_portal'))}{box('use_programs', t('general_settings.use_programs'))}</div>
       </Card>
       <Card className="grid gap-3 sm:grid-cols-2" data-testid="due-block-settings">

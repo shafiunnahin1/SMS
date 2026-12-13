@@ -17,6 +17,7 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'use_programs'   => ['sometimes', 'required', 'boolean'],
             'student_portal' => ['sometimes', 'required', 'boolean'],
             'use_gpa'        => ['sometimes', 'required', 'boolean'],
+            'roll_scope'     => ['sometimes', 'required', Rule::in(['section', 'group'])],   // D296 GRP.5
             'alt_name_locale' => ['sometimes', 'nullable', Rule::in(['ar', 'en'])],   // D214 MAD.3
             'name_alt'       => ['sometimes', 'nullable', 'string', 'max:150'],
             // D214 MAD.4: the grading preset; for `labelled` the ranges (may stay empty) and the labels of the preset's grade codes

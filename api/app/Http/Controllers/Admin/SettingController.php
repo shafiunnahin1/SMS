@@ -31,7 +31,7 @@ class SettingController extends Controller
     public function general()
     {
         $i = app('currentInstitution');
-        return response()->json(['success' => true, 'data' => $this->settings->general($i) + $this->settings->altName($i) + ['fees' => $this->settings->dueBlock($i), 'grading' => $this->settings->grading($i)]]);   // D197 AAD.1; D214 MAD.3
+        return response()->json(['success' => true, 'data' => $this->settings->general($i) + $this->settings->altName($i) + ['roll_scope' => $this->settings->rollScope($i), 'fees' => $this->settings->dueBlock($i), 'grading' => $this->settings->grading($i)]]);   // D197 AAD.1; D214 MAD.3
     }
 
     public function updateGeneral(UpdateGeneralSettingsRequest $request)
@@ -42,7 +42,7 @@ class SettingController extends Controller
         if (isset($v['fees'])) $v['fees'] = array_merge(($i->settings ?? [])['fees'] ?? [], $v['fees']);   // D197 AAD.1: other fee settings stay
         $this->settings->merge($i, $v);
         $i = $i->fresh();
-        return response()->json(['success' => true, 'data' => $this->settings->general($i) + $this->settings->altName($i) + ['fees' => $this->settings->dueBlock($i), 'grading' => $this->settings->grading($i)], 'message' => __('messages.saved')]);
+        return response()->json(['success' => true, 'data' => $this->settings->general($i) + $this->settings->altName($i) + ['roll_scope' => $this->settings->rollScope($i), 'fees' => $this->settings->dueBlock($i), 'grading' => $this->settings->grading($i)], 'message' => __('messages.saved')]);
     }
 
     public function language()
