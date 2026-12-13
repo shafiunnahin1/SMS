@@ -17,8 +17,9 @@ class FeeWaiverController extends Controller
 
     public function index(Request $request)
     {
-        $f = $request->validate(['status' => 'nullable|in:pending,approved,rejected', 'student_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100']);
-        $page = FeeWaiver::with(['student.user:id,name', 'category:id,name,frequency'])
+        $f = $request->validate(['status' => 'nullable|in:pending,approved,rejected', 'student_id' => 'nullable|integer', 'given_by' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100']);
+        $page = FeeWaiver::with(['student.user:id,name', 'category:id,name,frequency', 'giver:id,name'])
+            ->when($f['given_by'] ?? null, fn ($q, $g) => $q->where('requested_by', $g))   // D317 (H): the head teacher reviews by giver
             ->when($f['status'] ?? null, fn ($q, $s) => $q->where('status', $s))
             ->when($f['student_id'] ?? null, fn ($q, $s) => $q->where('student_id', $s))
             ->orderByRaw("status = 'pending' DESC")->orderByDesc('id')->paginate((int) ($f['per_page'] ?? 20));
@@ -27,8 +28,8 @@ class FeeWaiverController extends Controller
 
     public function store(FeeWaiverRequest $request)
     {
-        $w = $this->waivers->create($request->validated(), $request->user());
-        return (new FeeWaiverResource($w->load(['student.user:id,name', 'category:id,name,frequency'])))
+        $w = $this->waivers->create($request->validated(), $request->user(), self::department($request));
+        return (new FeeWaiverResource($w->load(['student.user:id,name', 'category:id,name,frequency', 'giver:id,name'])))
             ->additional(['success' => true, 'message' => __('messages.saved')])->response()->setStatusCode(201);
     }
 
@@ -51,8 +52,15 @@ class FeeWaiverController extends Controller
         return $this->show($this->waivers->end(FeeWaiver::findOrFail($id), $request->user()));
     }
 
+    /** the one numeric X-Department-Id a staff request carries (membership and the key are checked by mayGive) */
+    public static function department(Request $request): ?int
+    {
+        $v = $request->headers->all('x-department-id');
+        return count($v) === 1 && is_string($v[0]) && preg_match('/\A[0-9]{1,18}\z/', $v[0]) ? (int) $v[0] : null;
+    }
+
     private function show(FeeWaiver $w)
     {
-        return (new FeeWaiverResource($w->fresh(['student.user:id,name', 'category:id,name,frequency'])))->additional(['success' => true, 'message' => __('messages.saved')]);
+        return (new FeeWaiverResource($w->fresh(['student.user:id,name', 'category:id,name,frequency', 'giver:id,name'])))->additional(['success' => true, 'message' => __('messages.saved')]);
     }
 }

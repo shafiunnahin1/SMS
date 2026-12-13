@@ -66,11 +66,11 @@ class FeeWaiverTest extends TestCase
         $line = $this->dues($host, $admin, $half)['once'];
         $this->assertSame(['3000.00', '1500.00', '1500.00'], [$line['gross'], $line['discount'], $line['amount']]);
 
-        // only the principal gives a discount with the admission
+        // D317 (H): the accountant collects fees, so gives the discount directly; the giver is recorded
         $accountant = $this->makeUser($i, 'accountant');
-        $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $half, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1500', 'period' => 'once'])
-            ->assertCreated()->assertJsonPath('data.status', 'pending');
-        $this->assertSame('1500.00', $this->dues($host, $admin, $half)['once']['amount'], 'a request changes nothing');
+        $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $half, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1500', 'period' => 'once', 'reason' => 'Head teacher said yes'])
+            ->assertCreated()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.given_by.id', $accountant->id);
+        $this->assertArrayNotHasKey('once', $this->dues($host, $admin, $half), 'a direct discount applies at once');
     }
 
     public function test_a_request_changes_nothing_until_the_principal_decides(): void
@@ -78,19 +78,27 @@ class FeeWaiverTest extends TestCase
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
         $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Request Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
-        $accountant = $this->makeUser($i, 'accountant');
+        // D317 (H): a fee collector now gives directly, so the requester here is staff with only the index/request keys (no fee collection)
+        $asker = $this->makeUser($i, 'institution_staff');
+        $asker->forceFill(['must_change_password' => false])->save();
+        $desk = Tenancy::as($i, function () use ($admin, $asker) {
+            $s = app(DepartmentService::class);
+            $office = $s->create($admin, ['name' => 'Front desk']);
+            $m = $s->addMember($admin, $office->id, ['user_id' => $asker->id]);
+            $duty = $s->createDuty($admin, $office->id, ['code' => 'ASK', 'name' => 'Discount requests', 'permission_keys' => ['staff.fee_waiver.index', 'staff.fee_waiver.request']]);
+            $s->assignDuties($admin, $m->id, ['duty_ids' => [$duty->id]]);
+            return $office->id;
+        });
+        $ask = fn (string $method, string $path, array $body = []) => $this->asStaff($i, $asker, $desk, $method, $path, $body);
 
-        $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $id, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1000'])
+        $ask('POST', 'fees/waivers', ['student_id' => $id, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1000'])
             ->assertStatus(422)->assertJsonPath('error', 'waiver_period_required');
-        $req = $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $id, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1000', 'period' => 'once', 'reason' => 'Sibling'])
+        $req = $ask('POST', 'fees/waivers', ['student_id' => $id, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '1000', 'period' => 'once', 'reason' => 'Sibling'])
             ->assertCreated()->assertJsonPath('data.status', 'pending')->json('data.id');
         $this->assertSame('3000.00', $this->dues($host, $admin, $id)['once']['amount']);
-        // the counter takes the full amount: the accountant cannot discount there
-        $key = $this->dues($host, $admin, $id)['once']['key'];
-        $this->api('POST', $host, 'fees/collect', $accountant, ['student_id' => $id, 'payment_method' => 'cash', 'lines' => [['key' => $key, 'discount' => '1000']]])
-            ->assertStatus(403)->assertJsonPath('error', 'discount_needs_approval');
-        $this->api('PATCH', $host, "fees/waivers/{$req}/approve", $accountant, [])->assertStatus(403);
-        $this->assertSame([$req], array_column($this->api('GET', $host, 'fees/waivers?status=pending', $accountant)->assertOk()->json('data'), 'id'));
+        // a non-collector cannot decide its own request
+        $this->asStaff($i, $asker, $desk, 'PATCH', "fees/waivers/{$req}/approve")->assertStatus(403);
+        $this->assertSame([$req], array_column($ask('GET', 'fees/waivers?status=pending')->assertOk()->json('data'), 'id'));
 
         // the principal may lower it, never raise it
         $this->api('PATCH', $host, "fees/waivers/{$req}/approve", $admin, ['value' => '1200'])->assertStatus(422)->assertJsonPath('error', 'waiver_exceeds_request');
@@ -99,7 +107,7 @@ class FeeWaiverTest extends TestCase
         $this->api('PATCH', $host, "fees/waivers/{$req}/reject", $admin, ['rejection_reason' => 'Late'])->assertStatus(422)->assertJsonPath('error', 'waiver_not_pending');
 
         // a rejected request changes nothing either
-        $no = $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $id, 'fee_category_id' => $monthly->id, 'basis' => 'percent', 'value' => '50', 'validity' => 'always'])->json('data.id');
+        $no = $ask('POST', 'fees/waivers', ['student_id' => $id, 'fee_category_id' => $monthly->id, 'basis' => 'percent', 'value' => '50', 'validity' => 'always'])->json('data.id');
         $this->api('PATCH', $host, "fees/waivers/{$no}/reject", $admin, ['rejection_reason' => 'No reason given'])->assertOk()->assertJsonPath('data.status', 'rejected');
         $this->assertSame('1000.00', $this->dues($host, $admin, $id)['2026-12']['amount']);
         Tenancy::as($i, fn () => $this->assertSame(['fee_waiver.created', 'fee_waiver.approved', 'fee_waiver.created', 'fee_waiver.rejected'],
@@ -203,5 +211,53 @@ class FeeWaiverTest extends TestCase
         $body = fn ($sid) => ['student_id' => $sid, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '500', 'period' => 'once'];
         $this->asStaff($i, $teacher, $office, 'POST', 'fees/waivers', $body($own))->assertStatus(403)->assertJsonPath('error', 'own_matter');
         $this->asStaff($i, $teacher, $office, 'POST', 'fees/waivers', $body($other))->assertCreated()->assertJsonPath('data.status', 'pending');
+    }
+
+    // D317 (H) WVR.1: whoever may collect fees gives a discount directly (discounts page, counter); the giver is recorded and filterable
+    public function test_a_fee_collector_gives_a_discount_directly_and_the_list_filters_by_giver(): void
+    {
+        [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
+        Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
+        $accountant = $this->makeUser($i, 'accountant');
+        $a = $this->api('POST', $host, 'students', $admin, ['name' => 'Counter Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $a, 'fee_category_id' => $monthly->id, 'basis' => 'amount', 'value' => '100', 'period' => '2026-12'])
+            ->assertCreated()->assertJsonPath('data.status', 'approved');
+        $this->assertSame('900.00', $this->dues($host, $admin, $a)['2026-12']['amount'], 'the accountant discounts directly');
+        $key = $this->dues($host, $admin, $a)['once']['key'];
+        $this->api('POST', $host, 'fees/collect', $accountant, ['student_id' => $a, 'payment_method' => 'cash', 'lines' => [['key' => $key, 'discount' => '500']]])->assertCreated();
+        Tenancy::as($i, function () use ($a, $accountant) {
+            $p = FeePayment::where('student_id', $a)->where('month', 'once')->sole();
+            $this->assertSame(['3000.00', '500.00', '2500.00', 'paid'], [(string) $p->amount, (string) $p->discount, (string) $p->paid_amount, $p->status]);
+            $this->assertSame([$accountant->id], FeeWaiver::where('student_id', $a)->where('status', 'approved')->distinct()->pluck('requested_by')->all());
+            $this->assertSame(0, FeeWaiver::where('student_id', $a)->whereColumn('requested_by', '!=', 'approved_by')->count(), 'giver = approver');
+        });
+
+        // staff: with fee collection in the department, direct; with only the request key, a request
+        $b = $this->api('POST', $host, 'students', $admin, ['name' => 'Staff Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $staff = $this->makeUser($i, 'institution_staff');
+        $staff->forceFill(['must_change_password' => false])->save();
+        [$cash, $ask] = Tenancy::as($i, function () use ($admin, $staff) {
+            $s = app(DepartmentService::class);
+            $out = [];
+            foreach ([['Cash', ['staff.fee_waiver.index', 'staff.fee_waiver.request', 'staff.fee.collect']], ['Desk', ['staff.fee_waiver.request']]] as [$name, $keys]) {
+                $d = $s->create($admin, ['name' => $name]);
+                $m = $s->addMember($admin, $d->id, ['user_id' => $staff->id]);
+                $s->assignDuties($admin, $m->id, ['duty_ids' => [$s->createDuty($admin, $d->id, ['code' => strtoupper($name), 'name' => $name, 'permission_keys' => $keys])->id]]);
+                $out[] = $d->id;
+            }
+            return $out;
+        });
+        $body = ['student_id' => $b, 'fee_category_id' => $admission->id, 'basis' => 'amount', 'value' => '300', 'period' => 'once', 'reason' => 'Verbal yes from the head teacher'];
+        $this->asStaff($i, $staff, $ask, 'POST', 'fees/waivers', $body)->assertCreated()->assertJsonPath('data.status', 'pending');
+        $this->asStaff($i, $staff, $cash, 'POST', 'fees/waivers', $body)->assertCreated()->assertJsonPath('data.status', 'approved')
+            ->assertJsonPath('data.reason', 'Verbal yes from the head teacher');
+        $this->assertSame('2700.00', $this->dues($host, $admin, $b)['once']['amount']);
+
+        // the head teacher reviews by giver
+        $byStaff = $this->api('GET', $host, "fees/waivers?given_by={$staff->id}", $admin)->assertOk()->json('data');
+        $this->assertCount(2, $byStaff);
+        $this->assertSame([$staff->id], array_values(array_unique(array_column(array_column($byStaff, 'given_by'), 'id'))));
+        $this->assertCount(2, $this->api('GET', $host, "fees/waivers?given_by={$accountant->id}", $admin)->assertOk()->json('data'));
+        $this->assertCount(1, $this->api('GET', $host, "fees/waivers?given_by={$staff->id}&status=approved", $admin)->assertOk()->json('data'));
     }
 }

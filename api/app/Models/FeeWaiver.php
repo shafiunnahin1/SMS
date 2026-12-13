@@ -24,4 +24,5 @@ class FeeWaiver extends Model
 
     public function student()  { return $this->belongsTo(Student::class); }
     public function category() { return $this->belongsTo(FeeCategory::class, 'fee_category_id'); }
+    public function giver()    { return $this->belongsTo(User::class, 'requested_by'); }   // D317 (H) WVR.1
 }

@@ -203,14 +203,14 @@ class FeeService
             $paidAt = now();
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
-            // D275 ADF.3: an admin's counter discount becomes an approved discount of that one due, then the dues are read again
+            // D275 ADF.3 / D317 (H): a collector's counter discount becomes an approved discount of that one due, then the dues are read again
             $discounted = collect($lines)->filter(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0);
             foreach ($discounted as $l) {
                 $d = $dues[$l['key'] ?? ''] ?? throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
                 // a counter discount leaves something to collect; a full discount is given as a discount (POST /fees/waivers)
                 if (Money::toPaisa((string) $l['discount']) >= Money::toPaisa($d['amount'])) throw ValidationException::withMessages(['lines' => __('validation.lt.numeric', ['attribute' => 'discount', 'value' => $d['amount']])]);
                 app(\App\Services\Fees\FeeWaiverService::class)->create(['student_id' => $s->id, 'fee_category_id' => $d['fee_category_id'], 'basis' => 'amount',
-                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user());
+                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user(), null, true);   // D317 (H): FeeController::collect checked the collector
             }
             if ($discounted->isNotEmpty()) {
                 $before = $dues;
