@@ -136,6 +136,10 @@ class LoginController extends Controller
     {
         $pages = Tenancy::current() && in_array($user->role, \App\Support\AdminPages::ROLES, true)
             ? \App\Models\AdminPageGrant::where('user_id', $user->id)->pluck('page_key')->values()->all() : [];
-        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages];
+        // owner 2026-12-13 (SF.2): the institution's upazila / district, so whoever admits (admin, teacher, staff) starts the
+        // present address with it; /bootstrap's allow list stays as it is (public-website.md)
+        $location = Tenancy::current() && in_array($user->role, ['admin', 'teacher', 'accountant', 'institution_staff'], true)
+            ? app(\App\Services\InstitutionSettings::class)->location(Tenancy::current()) : null;
+        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'institution_location' => $location];
     }
 }

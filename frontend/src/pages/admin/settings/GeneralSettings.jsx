@@ -10,6 +10,7 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
+import { useAuthStore } from '../../../store/authStore'
 import WebAddressCard from '../../../features/landing/WebAddressCard'
 
 // /admin/settings/general (GET|PUT /admin/settings/general): fee proration, GPA, student portal, programs; D197 AAD.1 the dues block
@@ -30,6 +31,7 @@ export default function GeneralSettings() {
         fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null },
         location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })
       useUiStore.getState().addToast(t('common.saved'))
+      useAuthStore.getState().updateUser({ institution_location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
       qc.invalidateQueries({ queryKey: ['settings', 'general'] })
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f.replace('fees.block_threshold.', ''), { message: m[0] })) }
   }

@@ -16,7 +16,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import Button from '../../components/Button'
 import StudentAdd from '../admin/students/StudentAdd'
 import FeeCollect from '../admin/fees/FeeCollect'
-import AdmissionForm from '../../features/students/AdmissionForm'   // D294 SAF.1
+import StudentFormCard from '../../features/students/StudentFormCard'   // D315 SF.2: the one form
 import AttendanceTakePage from '../attendance/Take'
 
 // D169 STW.2: the staff student view - read only, the selected department's key (staff.student.index / .show), the full core
@@ -99,7 +99,7 @@ function Profile() {
           ))}
         </dl>
       </Card>
-      <AdmissionForm student={s} canEdit={canFill} onSaved={() => one.refetch()} />
+      <StudentFormCard student={s} canEdit={canFill} onSaved={() => one.refetch()} />
       <Card>
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>
         {(s.enrollments ?? []).length === 0 ? <EmptyState title={t('common.empty')} /> : (

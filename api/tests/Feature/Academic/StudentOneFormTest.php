@@ -44,5 +44,9 @@ class StudentOneFormTest extends TestCase
             ->assertJsonPath('data.location.upazila', 'বাঞ্ছারামপুর');
         $this->api('GET', $h, 'admin/settings/general', $s['admin'])->assertOk()->assertJsonPath('data.location.district', 'ব্রাহ্মণবাড়িয়া');
         $this->api('PUT', $h, 'admin/settings/general', $s['admin'], ['location' => ['union' => 'x']])->assertStatus(422);
+        // whoever admits gets it with the signed-in user (GET /auth/me); /bootstrap's allow list does not change
+        $this->api('GET', $h, 'auth/me', $s['admin'])->assertOk()->assertJsonPath('data.user.institution_location.upazila', 'বাঞ্ছারামপুর');
+        $this->api('GET', $h, 'auth/me', $s['karimUser'])->assertOk()->assertJsonPath('data.user.institution_location.district', 'ব্রাহ্মণবাড়িয়া');
+        $this->assertArrayNotHasKey('location', $this->api('GET', $h, 'bootstrap')->json('data.settings'));
     }
 }

@@ -38,43 +38,50 @@ describe('teacher student view (D287 TSA.1)', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/students', { params: { ...params, mine: undefined, page: 1 } }))
   })
 
-  // D294 SAF.1 replaces TSA.1's own-class rule: any student, the profile fields and the admission form
-  it('edits the profile fields of any student, another class too', async () => {
-    api.get.mockImplementation(() => Promise.resolve({ data: { data: student(3) } }))
-    api.post.mockResolvedValue({ data: {} })
+  // D294 SAF.1 replaces TSA.1's own-class rule: any student. D315 SF.2: the profile fields and the admission form are ONE form,
+  // limited for a teacher (no admission date, no board numbers); an edit sends a cleared box empty so the server clears it.
+  const teacherStudent = () => ({ ...student(3), gender: 'male', religion: 'islam' })
+  const openForm = async () => {
     at('/teacher/students/5')
     await screen.findByTestId('teacher-student-profile')
-    fireEvent.click(document.querySelector('[data-action="edit"]'))
-    fireEvent.change(screen.getByLabelText('Address'), { target: { value: 'Khulna' } })
+    fireEvent.click(document.querySelector('[data-action="edit-student"]'))
+  }
+
+  it('edits the profile fields of any student, another class too', async () => {
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: teacherStudent() } }))
+    api.post.mockResolvedValue({ data: {} })
+    await openForm()
+    fireEvent.change(screen.getByLabelText('Address'), { target: { value: 'Khulna' } })   // the old one-line address, shown while set
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(api.post).toHaveBeenCalled())
     const [url, fd] = api.post.mock.calls[0]
     expect(url).toBe('/students/5')
     expect(fd.get('address')).toBe('Khulna')
     expect(fd.get('_method')).toBe('PUT')
-    expect([...fd.keys()].sort()).toEqual(['_method', 'address', 'date_of_birth', 'guardian_phone', 'name'])
+    expect(fd.get('name')).toBe('Rahim')
+    expect(fd.get('guardian_phone')).toBe('01711000001')
+    expect(fd.get('date_of_birth')).toBe('2012-03-04')
+    for (const k of ['admission_date', 'board_reg_no', 'board_roll_no', 'student_id', 'status']) expect(fd.has(k)).toBe(false)   // admin-only
   })
 
-  it('fills the admission form; empty fields go as null and the siblings list is kept', async () => {
-    api.get.mockImplementation(() => Promise.resolve({ data: { data: student(3) } }))
-    api.put.mockResolvedValue({ data: { data: student(3) } })
-    at('/teacher/students/5')
-    await screen.findByTestId('admission-form')
-    fireEvent.click(document.querySelector('[data-action="edit-admission-form"]'))
+  it('fills the admission form; empty fields go empty and the siblings list is kept', async () => {
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: teacherStudent() } }))
+    api.post.mockResolvedValue({ data: {} })
+    await openForm()
     fireEvent.change(screen.getByLabelText("Father's occupation"), { target: { value: 'Farmer' } })
     fireEvent.change(screen.getByLabelText("Father's monthly income"), { target: { value: '15000' } })
-    fireEvent.change(screen.getAllByLabelText('District')[0], { target: { value: 'Cumilla' } })
+    fireEvent.change(screen.getAllByLabelText('District')[1], { target: { value: 'Cumilla' } })   // present first, then permanent
     fireEvent.click(document.querySelector('[data-action="add-elder"]'))
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Rafi' } })
-    fireEvent.click(document.querySelector('[data-action="save-admission-form"]'))
-    await waitFor(() => expect(api.put).toHaveBeenCalled())
-    const [url, body] = api.put.mock.calls[0]
+    fireEvent.change(screen.getAllByLabelText('Name').at(-1), { target: { value: 'Rafi' } })
+    fireEvent.click(document.querySelector('[data-action="save-student"]'))
+    await waitFor(() => expect(api.post).toHaveBeenCalled())
+    const [url, fd] = api.post.mock.calls[0]
     expect(url).toBe('/students/5')
-    expect(body.father_occupation).toBe('Farmer')
-    expect(body.father_monthly_income).toBe('15000')
-    expect(body.mother_occupation).toBeNull()
-    expect(body.permanent_address).toEqual({ district: 'Cumilla' })
-    expect(body.present_address).toBeNull()
-    expect(body.siblings).toEqual({ elder: [{ name: 'Rafi' }], younger: [] })
+    expect(fd.get('father_occupation')).toBe('Farmer')
+    expect(fd.get('father_monthly_income')).toBe('15000')
+    expect(fd.get('mother_occupation')).toBe('')
+    expect(fd.get('permanent_address[district]')).toBe('Cumilla')
+    expect(fd.get('present_address')).toBe('')
+    expect(fd.get('siblings[elder][0][name]')).toBe('Rafi')
   })
 })

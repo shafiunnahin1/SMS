@@ -8,8 +8,6 @@ import Button from '../../components/Button'
 import Check from '../academic/Check'
 import { RELIGIONS } from '../academic/religions'
 import { useInstitutionStore } from '../../store/institutionStore'
-import { useQuery } from '@tanstack/react-query'
-import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 
 // D315 SF.2: the ONE student form - the same sections for an admission and for an edit (StudentAdd, the profile).
@@ -65,7 +63,8 @@ function formBody(v) {
  * `student`: the stored student (edit) or undefined (admission). `extra(register, errors)`: the add page's own boxes (class/section, roll, ID,
  * discounts, consent), shown in the student section. `onSubmit(body, photo, setError)` saves.
  */
-export default function StudentForm({ student, extra = null, onSubmit, onCancel, submitting = false }) {
+// `limited` (a teacher or staff member, D294 (2)): no admission date or board numbers - the server keeps those for the admin
+export default function StudentForm({ student, extra = null, onSubmit, onCancel, submitting = false, limited = false }) {
   const { t } = useTranslation()
   const type = useInstitutionStore(s => s.institution?.institution_type)
   const edit = Boolean(student)
@@ -73,12 +72,9 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
   const { register, handleSubmit, setError, watch, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: formValues(student) })
   const elder = useFieldArray({ control, name: 'elder' })
   const younger = useFieldArray({ control, name: 'younger' })
-  // owner 2026-12-13: a new admission's present address starts with the institution's upazila / district (general settings;
-  // the admin reads them - for anyone else the boxes start empty). Only empty boxes are filled.
-  const admin = useAuthStore(st => st.user?.role) === 'admin'
-  const settings = useQuery({ queryKey: ['settings', 'general'], enabled: admin && !edit, staleTime: 5 * 60 * 1000, retry: false,
-    queryFn: () => api.get('/admin/settings/general').then(r => r.data.data) })
-  const area = settings.data?.location
+  // owner 2026-12-13: a new admission's present address starts with the institution's upazila / district (general settings,
+  // sent with the signed-in user to the admin, teachers and staff alike). Only empty boxes are filled; an edit is never prefilled.
+  const area = useAuthStore(st => st.user?.institution_location)
   useEffect(() => {
     if (edit || !area) return
     for (const k of ['upazila', 'district']) if (area[k] && !getValues(`present_address.${k}`)) setValue(`present_address.${k}`, area[k])
@@ -99,7 +95,7 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
   const showOldAddress = edit && !blank(student.address) && !clean(student.present_address)
   const type2 = type === 'coaching' || type === 'private_batch'
   // a box that is not shown is not sent, so a hidden stored value stays as it is (nothing is lost)
-  const hidden = body => { const b = { ...body }; if (!type2) delete b.studying_at; if (!showOldAddress) delete b.address; return b }
+  const hidden = body => { const b = { ...body }; if (!type2) delete b.studying_at; if (!showOldAddress) delete b.address; if (limited) { delete b.admission_date; delete b.board_reg_no; delete b.board_roll_no } return b }
   const nat = watch('nationality_choice')
   const gtype = watch('guardian_type')
   const studyGroups = STUDY_GROUPS.map(v => ({ value: v, label: t(`sf.group.${v}`) }))
@@ -141,7 +137,7 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
         <Select label={t('saf.f.nationality')} options={[{ value: BANGLADESHI, label: t('sf.bangladeshi') }, { value: 'other', label: t('sf.other_nationality') }]} {...register('nationality_choice')} />
         {nat === 'other' && input('nationality')}
         {type2 && input('studying_at')}
-        {input('admission_date', { type: 'date', ltr: true })}
+        {!limited && input('admission_date', { type: 'date', ltr: true })}
         {extra?.(register, errors)}
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t('students.photo')}</span>
@@ -174,7 +170,7 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
       {section('previous', <>
         {BOARD.map(k => <Input key={k} label={t(`saf.f.board.${k}`)} error={err(`board_results.${k}`)} {...register(`board_results.${k}`)} />)}
         {choice('study_group', studyGroups, t('sf.f.study_group'))}
-        {input('board_reg_no', { ltr: true })}{input('board_roll_no', { ltr: true })}
+        {!limited && <>{input('board_reg_no', { ltr: true })}{input('board_roll_no', { ltr: true })}</>}
         <Textarea className="sm:col-span-2" label={t('sf.f.desired_program')} error={err('desired_program')} rows={2} {...register('desired_program')} />
       </>)}
       {section('siblings', <>
