@@ -124,6 +124,8 @@ R21_APPROVED.update({'FCS.1': ('D304', ['RCP.2'])})
 R21_TABLES.update({'FCS.1': {'fee_structures': 'D304'}})
 # D305: admission fee for a place in the coming academic year
 R21_APPROVED.update({'FCS.2': ('D305', ['FCS.1', 'AY.2'])})
+# D306: every teacher makes the new sections (AY.4 also carries D306)
+R21_REQUIRED_TRAILERS.update({'AY.4': ['D300', 'D306']})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
