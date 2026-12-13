@@ -20,6 +20,10 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'roll_scope'     => ['sometimes', 'required', Rule::in(['section', 'group'])],   // D296 GRP.5
             'alt_name_locale' => ['sometimes', 'nullable', Rule::in(['ar', 'en'])],   // D214 MAD.3
             'name_alt'       => ['sometimes', 'nullable', 'string', 'max:150'],
+            // owner 2026-12-13 (SF.2): the upazila / district the institution is in; a new admission's present address starts with them
+            'location'          => ['sometimes', 'nullable', 'array:upazila,district'],
+            'location.upazila'  => ['nullable', 'string', 'max:100'],
+            'location.district' => ['nullable', 'string', 'max:100'],
             // D214 MAD.4: the grading preset; for `labelled` the ranges (may stay empty) and the labels of the preset's grade codes
             'grading'                => ['sometimes', 'array:preset,rows'],
             'grading.preset'         => ['required_with:grading', Rule::in(['bd_gpa', 'labelled'])],

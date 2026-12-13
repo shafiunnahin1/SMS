@@ -31,6 +31,7 @@ class StoreStudentRequest extends FormRequest
             'gender'         => 'required|in:male,female,other',   // D315 (2)
             'religion'       => ['required', Rule::in(\App\Support\Religion::KEYS)],   // D314 keys; D315 (2) required
             'date_of_birth'  => 'nullable|date|before:today',
+            'blood_group'    => 'nullable|string|max:5',   // D315 (1) SF.2: the one form sends it at admission too
             'address'        => 'nullable|string|max:500',
             'studying_at'    => 'nullable|string|max:150',
             'admission_date' => 'nullable|date',
@@ -51,6 +52,6 @@ class StoreStudentRequest extends FormRequest
             'waivers.*.period'          => ['nullable', 'string', 'regex:/^(once|\d{4}|\d{4}-(0[1-9]|1[0-2]))$/'],
             'waivers.*.validity'        => 'nullable|in:year,until,always',
             'waivers.*.valid_until'     => 'nullable|date_format:Y-m-d',
-        ];
+        ] + \App\Support\StudentAdmissionForm::rules();   // D315 (1) SF.2: the whole form at admission (D294 fields, all optional)
     }
 }

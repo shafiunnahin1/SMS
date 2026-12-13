@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import AltNameInput from '../../../features/altname/AltNameInput'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -16,7 +15,6 @@ import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
 import StatusBadge from '../../../components/StatusBadge'
-import FileUpload from '../../../components/FileUpload'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
@@ -25,13 +23,10 @@ import List from '../../../ui/variants/List'
 import Modal from '../../../ui/variants/Modal'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePrint } from '../../../hooks/usePrint'
-import AdmissionForm from '../../../features/students/AdmissionForm'   // D294 SAF.1
+import StudentForm from '../../../features/students/StudentForm'   // D315 SF.2
 import DueBlockCard from '../../../features/fees/DueBlockCard'
 import { batchLabel } from '../../../lib/batchLabel'
-import { RELIGIONS } from '../../../features/academic/religions'
 
-const GENDERS = ['male', 'female', 'other']
-const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date', 'board_reg_no', 'board_roll_no']
 
 // Step 4.2 /admin/students/:id - profile (edit, photo), enrollments (history, another batch, move, end), consents (paper)
 export default function StudentProfile() {
@@ -61,10 +56,9 @@ export default function StudentProfile() {
           {!s.anonymized_at && <Button variant="secondary" onClick={() => setErasing(true)} data-action="anonymize"><UserX aria-hidden="true" className="h-4 w-4" />{t('privacy.anonymize')}</Button>}
           <Button variant="secondary" onClick={remove}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button></>} />
       <Anonymize open={erasing} student={s} onClose={() => setErasing(false)} onDone={() => { setErasing(false); refresh() }} />
-      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'admission', label: t('saf.title') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
+      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
         value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
-      {tab === 'admission' && <AdmissionForm student={s} canEdit onSaved={refresh} />}
       {tab === 'enrollments' && <Enrollments studentId={id} onChanged={refresh} />}
       {tab === 'consents' && <Consents studentId={id} />}
       {tab === 'dues' && <DueBlockCard studentId={id} />}
@@ -72,48 +66,22 @@ export default function StudentProfile() {
   )
 }
 
+// D315 SF.2: the profile and the admission-form tab are ONE form; an edit sends empty boxes too, so a cleared box is cleared
 function ProfileForm({ student, onSaved }) {
   const { t } = useTranslation()
-  const [photo, setPhoto] = useState(null)
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: Object.fromEntries(PROFILE_FIELDS.map(f => [f, student[f] ?? ''])),
-  })
-  const onSubmit = async (v) => {
+  const onSubmit = async (body, photo, setError) => {
     try {
-      const { student_id: _fixed, ...profile } = v                 // D160: an ID never changes after it is given - the server refuses it
-      await api.post(`/students/${student.id}`, toFormData({ ...profile, photo }, 'put'), multipart)
+      await api.post(`/students/${student.id}`, toFormData({ ...body, photo: photo ?? undefined }, 'put', { keepEmpty: true }), multipart)   // D160: never the ID
       useUiStore.getState().addToast(t('common.saved'))
       onSaved()
     } catch (e) {
       Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f, { message: m[0] }))
     }
   }
-  const text = (f, extra = {}) => <Input key={f} label={t(`students.${f === 'student_id' ? 'student_id' : f}`)} error={errors[f]?.message} {...extra} {...register(f)} />
   return (
     <Card>
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
-        {text('name')}
-        <AltNameInput register={register} error={errors.name_alt?.message} />
-        {text('student_id', { ltr: true, readOnly: true })}
-        {text('guardian_phone', { ltr: true, inputMode: 'tel' })}
-        {text('father_name')}
-        {text('mother_name')}
-        <Select label={t('students.gender')} placeholder={t('academic.pick')} options={GENDERS.map(g => ({ value: g, label: t(`students.genders.${g}`) }))} {...register('gender')} />
-        {text('date_of_birth', { type: 'date', ltr: true })}
-        {text('blood_group', { ltr: true })}
-        <Select label={t('students.religion')} placeholder={t('academic.pick')} options={RELIGIONS.map(k => ({ value: k, label: t(`religions.${k}`) }))} error={errors.religion?.message} {...register('religion')} />
-        {text('studying_at')}
-        {text('admission_date', { type: 'date', ltr: true })}
-        {text('address')}
-        {text('board_reg_no', { ltr: true })}
-        {text('board_roll_no', { ltr: true })}
-        <div className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-sm font-medium">{t('students.photo')}</span>
-          <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
-          {errors.photo && <p className="text-xs text-red-600">{errors.photo.message}</p>}
-        </div>
-        <div className="sm:col-span-2 flex justify-end"><Button type="submit" loading={isSubmitting}>{t('common.save')}</Button></div>
-      </form>
+      <StudentForm student={student} onSubmit={onSubmit}
+        extra={() => <Input label={t('students.student_id')} ltr readOnly name="student_id" value={student.student_id ?? ''} />} />
     </Card>
   )
 }

@@ -54,6 +54,8 @@ export default function StudentList() {
           <Plus aria-hidden="true" className="h-4 w-4" />{t('students.add')}
         </Link></>} />
       <Card className="flex flex-col gap-3">
+        {query.data?.missing_required > 0 && <p role="status" className="rounded-token bg-primary-soft px-3 py-2 text-sm text-content" data-testid="missing-required">
+          {t('sf.missing', { count: query.data.missing_required })}</p>}
         <div className="grid gap-3 sm:grid-cols-4">
           <Input className="sm:col-span-4" type="search" placeholder={t('students.search_hint')} aria-label={t('common.search')} value={q} onChange={e => { setQ(e.target.value); setPage(1) }} />
           <Select aria-label={t('students.admission_incomplete')} value={admission} onChange={e => { setAdmission(e.target.value); setPage(1) }} data-testid="admission-filter"
