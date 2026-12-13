@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
+import PageGuide from '../../features/guide/PageGuide'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -88,6 +89,7 @@ export default function MarksEntry() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={<span dir="auto">{subject.name} — {exam.name}</span>} />
+      <PageGuide page="marks" />   {/* D317 GDE.1 */}
       <div className="flex flex-wrap gap-2 text-xs" data-testid="marks-summary">
         <span className="rounded-token bg-surface-muted px-2 py-1">{t('exams.full_marks')} <Ltr className="font-semibold">{Number(subject.full_marks)}</Ltr></span>
         <span className="rounded-token bg-surface-muted px-2 py-1">{t('exams.pass_marks')} <Ltr className="font-semibold">{Number(subject.pass_marks)}</Ltr></span>
