@@ -21,6 +21,7 @@ import BatchForm from '../../../features/academic/BatchForm'
 import AttendanceGrants from '../../../features/attendance/AttendanceGrants'
 import { useCrud } from '../../../features/academic/useCrud'
 import RollEditor from '../../../features/academic/RollEditor'
+import FourthSubjectEditor from '../../../features/academic/FourthSubjectEditor'
 
 // Step 4.1 /admin/batches/:id: details, teacher in charge and subject teachers, and the members (active enrollments)
 export default function BatchDetail() {
@@ -35,6 +36,7 @@ export default function BatchDetail() {
   const { remove } = useCrud('batches')
   const [editing, setEditing] = useState(false)
   const [rollMode, setRollMode] = useState(false)   // D295 (4)
+  const [fourthMode, setFourthMode] = useState(false)   // D310
   const batch = useQuery({ queryKey: ['batches', 'one', id], queryFn: () => api.get(`/batches/${id}`).then(r => r.data.data) })
   const members = useQuery({ queryKey: ['batches', 'students', id], queryFn: () => api.get(`/batches/${id}/students`).then(r => r.data.data) })
 
@@ -72,9 +74,14 @@ export default function BatchDetail() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h2 className="font-semibold">{t('academic.members', { unit: term('batch') })}</h2>
-          {!rollMode && (members.data ?? []).length > 0 && <Button variant="secondary" onClick={() => setRollMode(true)}>{t('rolls.edit_mode')}</Button>}
+          {!rollMode && !fourthMode && (members.data ?? []).length > 0 && <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setRollMode(true)}>{t('rolls.edit_mode')}</Button>
+            <Button variant="secondary" onClick={() => setFourthMode(true)}>{t('fourth.edit_mode')}</Button>
+          </div>}
         </div>
-        {rollMode ? <RollEditor batchId={b.id} members={members.data ?? []} onCancel={() => setRollMode(false)}
+        {fourthMode ? <FourthSubjectEditor batch={b} members={members.data ?? []} onCancel={() => setFourthMode(false)}
+          onDone={() => { setFourthMode(false); qc.invalidateQueries({ queryKey: ['batches', 'students', id] }); qc.invalidateQueries({ queryKey: ['students'] }) }} />
+        : rollMode ? <RollEditor batchId={b.id} members={members.data ?? []} onCancel={() => setRollMode(false)}
           onDone={() => { setRollMode(false); qc.invalidateQueries({ queryKey: ['batches', 'students', id] }); qc.invalidateQueries({ queryKey: ['students'] }) }} />
         : <List columns={[
           { key: 'roll_no', label: t('academic.roll'), numeric: true },

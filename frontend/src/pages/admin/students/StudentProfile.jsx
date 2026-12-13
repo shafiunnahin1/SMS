@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, UserX } from 'lucide-react'
 import api from '../../../api/axios'
+import { fourthOptions } from '../../../features/academic/FourthSubjectEditor'
 import { useTerms } from '../../../hooks/useTerms'
 import { useUiStore } from '../../../store/uiStore'
 import { fmtDate } from '../../../i18n/format'
@@ -129,7 +130,7 @@ function Enrollments({ studentId, onChanged }) {
   // D296 GRP.3: the 4th subject list = optional subjects of this class (common + this section's group)
   const editRow = action?.kind === 'edit' ? action.row : null
   const subjects = useQuery({ queryKey: ['subjects', 'optional', editRow?.program?.id, editRow?.group_id], enabled: Boolean(editRow),
-    queryFn: () => api.get('/subjects', { params: { program_id: editRow.program?.id, group_id: editRow.group_id || undefined } }).then(r => r.data.data.filter(s => s.is_optional)) })
+    queryFn: () => api.get('/subjects', { params: { program_id: editRow.program?.id, group_id: editRow.group_id || undefined } }).then(r => fourthOptions(r.data.data, editRow.group_id)) })   // D310: no group-only subject for a section without that group
   const done = () => { setAction(null); qc.invalidateQueries({ queryKey: ['students', 'enrollments', studentId] }); onChanged() }
   const submit = async (v) => {
     try {

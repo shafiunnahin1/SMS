@@ -77,7 +77,7 @@ class BatchController extends Controller
         $rows = Enrollment::with('student.user:id,name')->where('batch_id', $batch->id)->where('status', 'active')
             ->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->get()
             ->map(fn ($e) => ['enrollment_id' => $e->id, 'student_id' => $e->student_id, 'code' => $e->student?->student_id,
-                'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary,
+                'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary, 'optional_subject_id' => $e->optional_subject_id,   // D310
                 'guardian_phone' => $e->student?->guardian_phone, 'enrolled_at' => $e->enrolled_at?->toDateString()]);
         return response()->json(['success' => true, 'data' => $rows]);
     }
