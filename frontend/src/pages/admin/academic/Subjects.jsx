@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import AltNameInput, { useAltName } from '../../../features/altname/AltNameInput'
 import { useForm } from 'react-hook-form'
+import api from '../../../api/axios'
+import { useQuery } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { useTerms } from '../../../hooks/useTerms'
 import { useInstitutionStore } from '../../../store/institutionStore'
@@ -26,12 +28,16 @@ export default function Subjects() {
   const teachers = useCrud('teachers', { enabled: hasTeachers })
   const { list, save, remove } = useCrud('subjects', { params: programId ? { program_id: programId } : undefined })
   const [editing, setEditing] = useState(null)
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '' } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
+  const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
+  // D296 GRP.3: a subject of a class with groups may belong to one group (empty = every group)
+  const formProgram = watch('program_id')
+  const hasGroups = Boolean((programs.list.data ?? []).find(p => String(p.id) === String(formProgram))?.has_groups)
+  const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
+  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '', group_id: row.group_id ?? '' } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
   const alt = useAltName()   // D214 MAD.3
   const onSubmit = async (v) => {
     const body = clean({ program_id: v.program_id, name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), code: v.code, full_marks: v.full_marks, pass_marks: v.pass_marks,
-      is_optional: Boolean(v.is_optional), ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
+      is_optional: Boolean(v.is_optional), group_id: hasGroups && v.group_id ? Number(v.group_id) : null, ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
     if (await save(body, editing?.id, setError)) setEditing(null)
   }
   const programOptions = (programs.list.data ?? []).map(p => ({ value: p.id, label: p.name }))
@@ -59,6 +65,7 @@ export default function Subjects() {
           {hasTeachers && <Select label={t('academic.teacher')} placeholder={t('academic.no_teacher')} options={(teachers.list.data ?? []).map(x => ({ value: x.id, label: x.name }))} error={errors.teacher_id?.message} {...register('teacher_id')} />}
           <Input label={t('academic.full_marks')} ltr inputMode="numeric" error={errors.full_marks?.message} {...register('full_marks')} />
           <Input label={t('academic.pass_marks')} ltr inputMode="numeric" error={errors.pass_marks?.message} {...register('pass_marks')} />
+          {hasGroups && <Select label={t('academic.group')} placeholder={t('groups.all_groups')} options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))} error={errors.group_id?.message} {...register('group_id')} />}
           <Check label={t('academic.optional')} {...register('is_optional')} />
           <div className="sm:col-span-2 flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>{t('common.cancel')}</Button>

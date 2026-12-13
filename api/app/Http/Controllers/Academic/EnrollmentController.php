@@ -68,7 +68,7 @@ class EnrollmentController extends Controller
     {
         return ['id' => $e->id, 'student_id' => $e->student_id, 'batch' => $e->batch ? ['id' => $e->batch->id, 'name' => $e->batch->name] : null,
             'program' => $e->program ? ['id' => $e->program->id, 'name' => $e->program->name] : null, 'roll_no' => $e->roll_no,
-            'fee_override' => $e->fee_override, 'optional_subject_id' => $e->optional_subject_id, 'is_primary' => (bool) $e->is_primary,
+            'fee_override' => $e->fee_override, 'optional_subject_id' => $e->optional_subject_id, 'group_id' => $e->batch?->group_id, 'is_primary' => (bool) $e->is_primary,
             'label' => implode(' — ', array_values(array_filter([$e->program?->name, $e->batch?->group?->name, $e->batch?->name], fn ($v) => $v !== null && trim((string) $v) !== ''))),   // D296 (4)
             'status' => $e->status, 'enrolled_at' => $e->enrolled_at?->toDateString(), 'left_at' => $e->left_at?->toDateString(), 'note' => $e->note];
     }

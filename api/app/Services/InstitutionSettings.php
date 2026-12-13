@@ -25,6 +25,12 @@ class InstitutionSettings
         ];
     }
 
+    /** D296 GRP.5: rolls run per section (default) or as one sequence across every section of a group - NOT in general() (bootstrap list) */
+    public function rollScope(Institution $i): string
+    {
+        return (($i->settings ?? [])['roll_scope'] ?? 'section') === 'group' ? 'group' : 'section';
+    }
+
     /** D214 MAD.3 (madrasa.md section 3): second-language names - NOT part of general(), which feeds the bootstrap allow list */
     public function altName(Institution $i): array
     {

@@ -14,6 +14,7 @@ class Subject extends Model
     protected $fillable = [
         'institution_id',
         'program_id',
+        'group_id',   // D296 GRP.3
         'teacher_id',
         'name',
         'code',

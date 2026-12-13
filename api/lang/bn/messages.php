@@ -37,4 +37,5 @@ return [
     'group_required' => 'এই শ্রেণিতে গ্রুপ বাছাই করতে হবে',
     'group_not_allowed' => 'এই শ্রেণিতে গ্রুপ নেই',
     'section_name_taken' => 'এই শ্রেণি ও গ্রুপে এই নামে শাখা আগেই আছে',
+    'optional_subject_invalid' => 'এই শ্রেণি/গ্রুপের ৪র্থ বিষয় বেছে নিন',
 ];

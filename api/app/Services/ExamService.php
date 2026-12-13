@@ -72,7 +72,7 @@ class ExamService
 
     public function subjectsOf(Exam $exam): Collection
     {
-        return ExamSubject::where('exam_id', $exam->id)->with('subject:id,name,teacher_id,is_optional')->orderBy('sort_order')->orderBy('id')->get();
+        return ExamSubject::where('exam_id', $exam->id)->with('subject:id,name,teacher_id,is_optional,group_id')->orderBy('sort_order')->orderBy('id')->get();
     }
 
     /** null = every batch of the exam; [] = none; [ids] = only those batches (a batch subject teacher) */
@@ -93,6 +93,7 @@ class ExamService
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))
             ->when($batchIds !== null, fn ($q) => $q->whereIn('batch_id', $batchIds))
             ->when($es->subject?->is_optional, fn ($q) => $q->where('optional_subject_id', $es->subject_id))
+            ->when($es->subject?->group_id, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->where('group_id', $g)))   // D296 GRP.3: a group subject is sat by that group only
             ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])
             ->orderBy('batch_id')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
     }
@@ -117,6 +118,7 @@ class ExamService
         $results = Result::where('exam_id', $exam->id)->where('student_id', $student->id)->get()->keyBy('subject_id');
         $rows = $this->subjectsOf($exam)
             ->filter(fn ($es) => !$es->subject?->is_optional || (int) $enrollment?->optional_subject_id === $es->subject_id || $results->has($es->subject_id))
+            ->filter(fn ($es) => !$es->subject?->group_id || (int) $es->subject->group_id === (int) $enrollment?->batch?->group_id || $results->has($es->subject_id))   // D296 GRP.3
             ->map(function ($es) use ($results) {
                 $r = $results->get($es->subject_id);
                 return ['subject_id' => $es->subject_id, 'subject' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks,
@@ -151,18 +153,23 @@ class ExamService
      * their marks and the percentage over the sum of the exam subjects' full marks; ranked by percentage, a tie shares the rank (1, 1, 3).
      * A student with no marks yet is listed last without a rank.
      */
-    public function meritList(Exam $exam, ?int $batchId = null): array
+    public function meritList(Exam $exam, ?int $batchId = null, ?int $groupId = null): array
     {
-        $full = (float) ExamSubject::where('exam_id', $exam->id)->sum('full_marks');
+        // D296 GRP.4: a group subject counts only for that group, so the full marks are per group (the same for all without group subjects)
+        $subjects = ExamSubject::where('exam_id', $exam->id)->with('subject:id,group_id')->get();
+        $fullFor = fn (?int $g) => (float) $subjects->filter(fn ($es) => !$es->subject?->group_id || (int) $es->subject->group_id === (int) $g)->sum('full_marks');
+        $full = $fullFor($groupId);
         $sitters = Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))
-            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])->get()->unique('student_id');
+            ->when($groupId, fn ($q) => $q->whereHas('batch', fn ($b) => $b->where('group_id', $groupId)))   // D296 GRP.4: every section of one group together
+            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name,group_id', 'batch.group:id,name'])->get()->unique('student_id');
         $totals = Result::where('exam_id', $exam->id)->whereIn('student_id', $sitters->pluck('student_id'))
             ->selectRaw('student_id, SUM(COALESCE(marks_obtained, 0)) AS total, COUNT(*) AS n')->groupBy('student_id')->get()->keyBy('student_id');
-        $rows = $sitters->map(function ($e) use ($totals, $full) {
+        $rows = $sitters->map(function ($e) use ($totals, $fullFor) {
             $t = $totals->get($e->student_id);
+            $full = $fullFor($e->batch?->group_id);
             return ['student_id' => $e->student_id, 'code' => $e->student?->student_id, 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no,
-                'batch' => $e->batch?->name, 'total' => $t ? round((float) $t->total, 2) : null,
+                'batch' => $e->batch?->name, 'group' => $e->batch?->group?->name, 'total' => $t ? round((float) $t->total, 2) : null,
                 'percentage' => $t && $full > 0 ? round((float) $t->total / $full * 100, 2) : null, 'rank' => null];
         })->sortBy([fn ($a, $b) => ($b['percentage'] ?? -1) <=> ($a['percentage'] ?? -1), fn ($a, $b) => ((int) $a['roll_no']) <=> ((int) $b['roll_no'])])->values()->all();
         $rank = 0;

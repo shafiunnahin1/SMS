@@ -37,4 +37,5 @@ return [
     'group_required' => 'Pick a group for this class',
     'group_not_allowed' => 'This class has no groups',
     'section_name_taken' => 'This class and group already has a section with this name',
+    'optional_subject_invalid' => 'Pick a 4th subject of this class and group',
 ];

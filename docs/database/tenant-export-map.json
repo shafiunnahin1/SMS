@@ -419,6 +419,7 @@
   },
   "subjects": {
    "refs": {
+    "group_id": "academic_groups",
     "program_id": "programs",
     "teacher_id": "teachers"
    },

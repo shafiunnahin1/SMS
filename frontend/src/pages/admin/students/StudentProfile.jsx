@@ -126,7 +126,10 @@ function Enrollments({ studentId, onChanged }) {
   const [action, setAction] = useState(null)        // { kind: 'add' | 'transfer' | 'end', row? }
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
   const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : kind === 'edit' ? { roll_no: row.roll_no ?? '', optional_subject_id: row.optional_subject_id ?? '', note: row.note ?? '' } : {}); setAction({ kind, row }) }
-  const subjects = useQuery({ queryKey: ['subjects'], queryFn: () => api.get('/subjects').then(r => r.data.data), enabled: action?.kind === 'edit' })
+  // D296 GRP.3: the 4th subject list = optional subjects of this class (common + this section's group)
+  const editRow = action?.kind === 'edit' ? action.row : null
+  const subjects = useQuery({ queryKey: ['subjects', 'optional', editRow?.program?.id, editRow?.group_id], enabled: Boolean(editRow),
+    queryFn: () => api.get('/subjects', { params: { program_id: editRow.program?.id, group_id: editRow.group_id || undefined } }).then(r => r.data.data.filter(s => s.is_optional)) })
   const done = () => { setAction(null); qc.invalidateQueries({ queryKey: ['students', 'enrollments', studentId] }); onChanged() }
   const submit = async (v) => {
     try {

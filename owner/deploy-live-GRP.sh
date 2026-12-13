@@ -32,8 +32,8 @@ step "৩. কোন migration বাকি আছে"
 PENDING="$("${DC[@]}" run --rm --no-deps -T api php artisan migrate:status --pending 2>&1 || true)"
 echo "$PENDING"
 PENDING_LIST="$(echo "$PENDING" | grep -E '^ *[0-9]{4}_[0-9]{2}_[0-9]{2}_[0-9]{6}_' || true)"
-EXPECTED="2027_01_02_000001..000003 (academic_groups, has_groups, group_id)"
-OTHER="$(echo "$PENDING_LIST" | grep -vE '2026_12_31_000001_|2027_01_01_00000[1-4]_|2027_01_02_00000[1-3]_' || true)"
+EXPECTED="2027_01_02_000001..000003 + 2027_01_03_000001 (academic_groups, has_groups, group_id, subjects.group_id)"
+OTHER="$(echo "$PENDING_LIST" | grep -vE '2026_12_31_000001_|2027_01_01_00000[1-4]_|2027_01_02_00000[1-3]_|2027_01_03_000001_' || true)"
 if [ -n "$OTHER" ]; then
   echo
   echo "সতর্কতা: প্রত্যাশিত ৩টি ($EXPECTED) ছাড়া আরও migration বাকি দেখাচ্ছে।"

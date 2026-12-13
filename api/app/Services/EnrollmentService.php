@@ -29,6 +29,7 @@ class EnrollmentService
                 throw ValidationException::withMessages(['batch_id' => 'আগে বর্তমান ভর্তি শেষ করুন (transfer বা promotion ব্যবহার করুন)']);
             }
             Batch::whereKey($batch->id)->lockForUpdate()->first();   // D295 (3): one admission at a time per batch for the roll
+            if ($batch->group_id) \App\Models\AcademicGroup::whereKey($batch->group_id)->lockForUpdate()->first();   // D296 GRP.5: a group-wide roll sequence
             $count = Enrollment::where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->lockForUpdate()->count();
             if ($batch->max_capacity && $count >= $batch->max_capacity) {
                 throw ValidationException::withMessages(['batch_id' => "এই batch-এ সর্বোচ্চ {$batch->max_capacity} জন ভর্তি করা যাবে"]);
@@ -36,7 +37,7 @@ class EnrollmentService
 
             $roll = $data['roll_no'] ?? null;
             if ($roll !== null) $this->assertRollFree($batch->id, (int) $roll);
-            else $roll = (int) Enrollment::where('batch_id', $batch->id)->whereIn('status', ['active', 'pending'])->max('roll_no') + 1;   // D295 (3)
+            else $roll = (int) Enrollment::whereIn('batch_id', $this->rollBatchIds($batch->id))->whereIn('status', ['active', 'pending'])->max('roll_no') + 1;   // D295 (3), GRP.5
 
             $enrollment = Enrollment::create([
                 'student_id'          => $student->id,
@@ -85,6 +86,7 @@ class EnrollmentService
         if ($enrollment->status !== 'active') throw new \App\Exceptions\BusinessException('enrollment not active', 'enrollment_not_active', 422);
         return DB::transaction(function () use ($enrollment, $data) {
             $old = $enrollment->roll_no;
+            if (!empty($data['optional_subject_id'])) $this->assertOptionalSubject($enrollment, (int) $data['optional_subject_id']);
             if (array_key_exists('roll_no', $data) && $data['roll_no'] !== null && (int) $data['roll_no'] !== (int) $old) {
                 Batch::whereKey($enrollment->batch_id)->lockForUpdate()->first();
                 $this->assertRollFree($enrollment->batch_id, (int) $data['roll_no'], [$enrollment->id]);
@@ -134,6 +136,10 @@ class EnrollmentService
                 $final[$r['enrollment_id']] = $r['roll_no'];
             }
             $seen = [];
+            // D296 GRP.5: with one sequence across the group, the other sections' rolls are taken too
+            $others = Enrollment::with('student.user:id,name')->whereIn('batch_id', array_diff($this->rollBatchIds($batch->id), [$batch->id]))
+                ->whereIn('status', ['active', 'pending'])->whereNotNull('roll_no')->get();
+            foreach ($others as $o) { $current->put($o->id, $o); $seen[$o->roll_no] = $o->id; }
             foreach ($final as $id => $roll) {
                 if ($roll === null) continue;
                 if (isset($seen[$roll])) {
@@ -155,10 +161,21 @@ class EnrollmentService
         });
     }
 
-    /** D295 (2): two active/pending enrollments of one batch never share a roll; the error names who holds it */
+    /**
+     * D295 (2) / D296 GRP.5: the batches whose rolls form one sequence - the batch itself, or every section of its group when the
+     * institution chose 'one roll sequence across a group'.
+     */
+    private function rollBatchIds(int $batchId): array
+    {
+        $b = Batch::find($batchId, ['id', 'program_id', 'group_id']);
+        if (!$b?->group_id || app(\App\Services\InstitutionSettings::class)->rollScope(Tenancy::current()) !== 'group') return [$batchId];
+        return Batch::where('program_id', $b->program_id)->where('group_id', $b->group_id)->pluck('id')->map(fn ($v) => (int) $v)->all();
+    }
+
+    /** D295 (2): two active/pending enrollments of one batch (or group, GRP.5) never share a roll; the error names who holds it */
     private function assertRollFree(int $batchId, int $roll, array $exceptIds = []): void
     {
-        $holder = Enrollment::with('student.user:id,name')->where('batch_id', $batchId)->whereIn('status', ['active', 'pending'])
+        $holder = Enrollment::with('student.user:id,name')->whereIn('batch_id', $this->rollBatchIds($batchId))->whereIn('status', ['active', 'pending'])
             ->where('roll_no', $roll)->whereNotIn('id', $exceptIds)->first();
         if ($holder) {
             throw \Illuminate\Validation\ValidationException::withMessages(['roll_no' => __('messages.roll_taken', ['roll' => $roll, 'name' => $holder->student?->user?->name])]);
@@ -170,5 +187,15 @@ class EnrollmentService
     {
         if ((string) $old === (string) $e->roll_no) return;
         \App\Models\AuditLog::record('enrollment.roll_changed', $e, ['old_roll' => $old, 'new_roll' => $e->roll_no, 'batch_id' => $e->batch_id]);
+    }
+
+    /** D296 GRP.3: a 4th subject is an optional subject of this class, common or of this section's group */
+    private function assertOptionalSubject(Enrollment $e, int $subjectId): void
+    {
+        $s = \App\Models\Subject::find($subjectId);
+        $groupId = $e->batch()->value('group_id');
+        if (!$s || !$s->is_optional || (int) $s->program_id !== (int) $e->program_id || ($s->group_id && (int) $s->group_id !== (int) $groupId)) {
+            throw ValidationException::withMessages(['optional_subject_id' => __('messages.optional_subject_invalid')]);
+        }
     }
 }

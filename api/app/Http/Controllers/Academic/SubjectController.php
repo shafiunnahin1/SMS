@@ -24,9 +24,10 @@ class SubjectController extends Controller
             return StaffSubjectResource::collection($this->staffAcademic->listSubjects($request->user(), $departmentId, $filters))
                 ->additional(['success' => true]);
         }
-        $request->validate(['program_id' => 'nullable|integer']);
+        $request->validate(['program_id' => 'nullable|integer', 'group_id' => 'nullable|integer']);
         $subjects = Subject::with(['program:id,name', 'teacher.user:id,name'])
             ->when($request->input('program_id'), fn ($q, $p) => $q->where('program_id', $p))
+            ->when($request->input('group_id'), fn ($q, $g) => $q->where(fn ($w) => $w->whereNull('group_id')->orWhere('group_id', $g)))   // D296 GRP.3: the class's common subjects + this group's
             ->orderBy('program_id')->orderBy('name')->get();
         return SubjectResource::collection($subjects)->additional(['success' => true]);
     }

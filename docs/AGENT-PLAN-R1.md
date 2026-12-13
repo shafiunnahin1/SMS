@@ -595,6 +595,7 @@ CREATE TABLE subjects (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,               -- D296 GRP.3: one group's subject; NULL = every group of the class
     teacher_id BIGINT UNSIGNED,
     name VARCHAR(100) NOT NULL,
     code VARCHAR(20),
@@ -605,7 +606,8 @@ CREATE TABLE subjects (
     INDEX idx_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_subject_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
 );
 ALTER TABLE subjects ADD COLUMN name_alt VARCHAR(150) NULL;
 
