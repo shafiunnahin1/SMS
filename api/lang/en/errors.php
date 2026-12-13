@@ -353,6 +353,8 @@ return [
     'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',
     'roll_weights_invalid' => 'An exam group can be chosen only once.',
     'roll_weights_sum' => 'The percentages must add up to 100.',
+    'roll_not_set' => 'Set the rolls of this class first, then the sections.',
+    'section_not_of_class' => 'That section is not of this class or year.',
     'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
 ];

@@ -332,6 +332,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/academic/years/{id}/roll-setup',        [\App\Http\Controllers\Academic\RollSetupController::class, 'show'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::put('/academic/years/{id}/roll-setup',        [\App\Http\Controllers\Academic\RollSetupController::class, 'update'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/roll-setup/apply', [\App\Http\Controllers\Academic\RollSetupController::class, 'apply'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        // D300 (6), D306 AY.4: sections of a class in a coming year and dividing its students (every teacher, staff, principal)
+        Route::get('/academic/years/{id}/sections',           [\App\Http\Controllers\Academic\YearSectionController::class, 'index'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/sections',          [\App\Http\Controllers\Academic\YearSectionController::class, 'store'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/sections/divide',   [\App\Http\Controllers\Academic\YearSectionController::class, 'divide'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/sections/transfer', [\App\Http\Controllers\Academic\YearSectionController::class, 'transfer'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::get('/teacher/batches',            [BatchController::class, 'mine'])->middleware('role:teacher,institution_staff');
         Route::get('/batches/{id}',               [BatchController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
         Route::get('/programs/{id}',              [ProgramController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');

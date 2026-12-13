@@ -527,6 +527,7 @@
    "last_month": "Last month",
    "this_year": "This year"
   },
+  "year_sections": {"title": "Divide into sections", "rolls_first": "Set this class's rolls first (New rolls), then the sections.", "summary": "{{n}} students; {{left}} without a section", "new_names": "New section names (comma separated, e.g. A, B)", "create": "Create sections", "method": "How to divide", "methods": {"serial": "By roll ranges", "odd_even": "Odd / even roll", "gender": "Boys / girls"}, "from": "Roll from", "to": "Roll to", "odd": "Odd rolls", "even": "Even rolls", "male": "Boys", "female": "Girls", "divide": "Divide", "by_hand": "Pick and move by hand", "none": "No section", "move_to": "To section", "move": "Move {{n}}"},
   "roll_setup": {"title": "New rolls", "hint": "Choose exams of the previous year and give each a percentage (total 100). Rolls follow the merit of the whole class; newcomers from outside follow in admission order.", "exam": "Exam", "percent": "Percent", "add_exam": "Add exam", "sum": "Total {{n}}%", "save": "Save setup", "apply": "Set rolls", "apply_confirm": "Set the rolls from this list?", "applied": "Rolls are set. You can set them again if the setup or results change.", "new_roll": "New roll", "score": "Merit score", "newcomer": "Newcomer", "old_roll": "Old roll", "saved_roll": "Set roll"},
   "next_year": {"title": "Next academic year's students", "roll": "Roll", "now": "Class now", "source": "How", "sources": {"admission": "Admission", "promotion": "Promotion"}, "cancel": "Cancel", "cancel_confirm": "Cancel {{name}}'s place next year?", "admit": "Admit", "promote": "Promote", "no_year": "No open academic year. Use 'Create next academic year' on the sections page.", "pick_class": "Choose a class to admit or promote.", "admit_into": "Admission into {{name}}: find the student and tap the name.", "new_student_hint": "For a brand-new student, add the student first, then find and admit here.", "promote_into": "Promotion into {{name}}: choose students from a current-year section.", "from_section": "Current year's {{unit}}", "all": "All", "none": "None", "promote_n": "Promote {{n}}", "promoted": "{{n}} promoted; {{skipped}} were already placed or skipped."},
   "academic": {
@@ -2171,6 +2172,7 @@
   "মডিউলের মূল্য": "Module prices",
   "কুপন": "Coupons",
   "নম্বর এন্ট্রি": "Mark entry",
+  "নতুন শাখা ভাগ": "Divide into sections",
   "নতুন রোল তৈরি": "New rolls",
   "পরের শিক্ষাবর্ষ": "Next academic year",
   "পরীক্ষা তৈরি": "Make exams",
