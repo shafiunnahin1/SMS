@@ -187,7 +187,7 @@ export const MENU = {
     it('materials','/teacher/materials','শিক্ষা-উপকরণ', {icon:'Folder', since: 'R2' }),
     it('substitutions','/teacher/substitutions','বদলি ক্লাস',{icon:'Users',module:'substitution',teacherFeature:'substitution'}),   // D200 SUBL.5
     { key: 'exam-group', label: 'পরীক্ষা', icon: 'FileText', children: [   // D158 (1)
-      it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3: own classes / subjects
+      it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3, D298: every class
       it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true,teacherFeature:'marks'}),
       it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',teacherFeature:'question_bank'}),
       it('ai','/teacher/ai','AI সহকারী',{icon:'MessageCircle',module:'ai_assistant',teacherFeature:'ai_assistant'}),   // D164 AI-P1.3

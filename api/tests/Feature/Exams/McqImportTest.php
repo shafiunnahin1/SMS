@@ -58,13 +58,13 @@ class McqImportTest extends TestCase
         $this->assertEquals(['mcq' => 24], Tenancy::as($s['i'], fn () => Result::sole()->component_marks));
     }
 
-    public function test_no_mcq_part_published_exams_and_other_teachers_are_refused(): void
+    public function test_no_mcq_part_published_exams_and_any_teacher_may_preview(): void
     {
         $s = $this->school('mcqrefuse');
         $exam = $this->exam($s);
         $this->api('POST', $s['host'], "exams/{$exam}/subjects/{$s['bangla']->id}/mcq-import", $s['admin'], ['source' => 'json', 'rows' => [['roll' => '1', 'mcq' => 1]]])->assertStatus(422)->assertJsonPath('error', 'exam_no_mcq_part');
         $this->api('POST', $s['host'], "exams/{$exam}/subjects/{$s['physics']->id}/mcq-import", $s['admin'], ['source' => 'omr'])->assertStatus(422)->assertJsonPath('error', 'exam_no_paper');
-        $this->api('POST', $s['host'], "exams/{$exam}/subjects/{$s['physics']->id}/mcq-import", $s['otherUser'], ['source' => 'json', 'rows' => [['roll' => '1', 'mcq' => 1]]])->assertStatus(403);
+        $this->api('POST', $s['host'], "exams/{$exam}/subjects/{$s['physics']->id}/mcq-import", $s['otherUser'], ['source' => 'json', 'rows' => [['roll' => '1', 'mcq' => 1]]])->assertOk();   // D298: any teacher (preview, nothing saved)
     }
 
     // D159 (3): the permanent ID resolves the same roll in two sections; an unknown ID is shown, never matched by roll

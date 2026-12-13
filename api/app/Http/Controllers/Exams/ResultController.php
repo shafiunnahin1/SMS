@@ -187,6 +187,7 @@ class ResultController extends Controller
     /** Legacy roles keep ExamService::batchesFor; D101 department staff get only explicit active own subject assignments */
     private function batchesFor(Request $request, Exam $exam, int $subjectId): ?array
     {
+        if ($request->user()->role === 'teacher') return null;   // D298: a teacher enters marks for every subject and section
         if ($request->user()->role !== 'institution_staff') return $this->exams->batchesFor($request->user(), $exam, $subjectId);
         [$department, $permission] = $this->staffContext($request);
         return app(DepartmentAcademicReadService::class)->ownSubjectBatchIds($request->user(), $department, $permission, $subjectId, $exam->batch_id ? (int) $exam->batch_id : null);

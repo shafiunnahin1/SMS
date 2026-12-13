@@ -31,7 +31,7 @@ class ExamSubjectsTest extends TestCase
             'exam_date' => '2026-11-02', 'start_time' => '10:00', 'end_time' => '11:00', 'room' => '201']]])
             ->assertOk()->assertJsonPath('data.0.full_marks', '25.00')->assertJsonPath('data.0.start_time', '10:00');
         $this->api('PUT', $s['host'], "exams/{$id}", $s['admin'], ['name' => 'Test 1', 'exam_type' => 'weekly', 'academic_year' => 2026, 'program_id' => 99])->assertStatus(422);
-        $this->api('POST', $s['host'], 'exams', $s['karimUser'], ['name' => 'X', 'program_id' => $s['p']->id, 'exam_type' => 'term', 'academic_year' => 2026, 'subject_ids' => [$s['physics']->id]])->assertForbidden();   // D297 EXG.2: a teacher may build exams, but only for own subjects (Karim does not teach physics)
+        $this->api('POST', $s['host'], 'exams', $s['karimUser'], ['name' => 'X', 'program_id' => $s['p']->id, 'exam_type' => 'term', 'academic_year' => 2026, 'subject_ids' => [$s['physics']->id]])->assertCreated();   // D298 EXG.4: a teacher builds exams in every class and subject (Karim does not teach physics)
     }
 
     public function test_a_changed_scale_regrades_and_a_published_exam_is_closed(): void
@@ -62,7 +62,7 @@ class ExamSubjectsTest extends TestCase
         $this->assertSame(0, Tenancy::as($s['i'], fn () => ExamSubject::where('exam_id', $empty)->count()));
     }
 
-    public function test_a_teacher_enters_marks_only_for_their_own_subject(): void
+    public function test_a_teacher_enters_marks_for_every_subject_and_section(): void
     {
         $s = $this->school('exe');
         $id = $this->exam($s);
@@ -72,23 +72,24 @@ class ExamSubjectsTest extends TestCase
         // Karim is Bangla's subject teacher: every student of the exam
         $sheet = $this->api('GET', $s['host'], "exams/{$id}/subjects/{$s['bangla']->id}/entry", $karim)->assertOk();
         $this->assertSame(['Mine', 'Other', 'Sister'], collect($sheet->json('data.rows'))->pluck('name')->sort()->values()->all());
-        $this->api('GET', $s['host'], "exams/{$id}/subjects/{$s['physics']->id}/entry", $karim)->assertForbidden();
+        // D298 EXG.4: Physics is not Karim's subject, yet he may open and fill it; the list offers it too
+        $this->api('GET', $s['host'], "exams/{$id}/subjects/{$s['physics']->id}/entry", $karim)->assertOk();
         $this->api('POST', $s['host'], 'results/bulk', $karim, ['exam_id' => $id, 'subject_id' => $s['physics']->id,
-            'rows' => [['student_id' => $s['mine']->id, 'components' => ['written' => 60, 'mcq' => 20]]]])->assertForbidden();
-        $this->assertSame([], collect($this->api('GET', $s['host'], 'results', $karim)->json('data.0.subjects'))->where('name', 'পদার্থবিজ্ঞান')->all());
+            'rows' => [['student_id' => $s['mine']->id, 'components' => ['written' => 60, 'mcq' => 20]]]])->assertOk()->assertJsonPath('data.0.marks_obtained', '80.00');
+        $this->assertNotSame([], collect($this->api('GET', $s['host'], 'results', $karim)->json('data.0.subjects'))->where('name', 'পদার্থবিজ্ঞান')->all());
 
-        // the other teacher teaches Physics only in section B: only Sister
+        // a teacher assigned to section B only still sees every section's students (D298); a student outside the exam stays refused
         Tenancy::as($s['i'], fn () => BatchTeacher::create(['batch_id' => $s['b']->id, 'teacher_id' => Teacher::where('user_id', $other->id)->value('id'), 'subject_id' => $s['physics']->id]));
         $rows = $this->api('GET', $s['host'], "exams/{$id}/subjects/{$s['physics']->id}/entry", $other)->assertOk()->json('data.rows');
-        $this->assertSame(['Sister'], array_column($rows, 'name'));
+        $this->assertSame(['Mine', 'Other', 'Sister'], collect($rows)->pluck('name')->sort()->values()->all());
         $this->api('POST', $s['host'], 'results/bulk', $other, ['exam_id' => $id, 'subject_id' => $s['physics']->id,
-            'rows' => [['student_id' => $s['mine']->id, 'components' => ['written' => 60, 'mcq' => 20]]]])->assertStatus(422)->assertJsonPath('error', 'not_in_exam');
+            'rows' => [['student_id' => 999999, 'components' => ['written' => 60, 'mcq' => 20]]]])->assertStatus(422);
         $this->api('POST', $s['host'], 'results/bulk', $other, ['exam_id' => $id, 'subject_id' => $s['physics']->id,
             'rows' => [['student_id' => $s['sister']->id, 'components' => ['written' => 65, 'mcq' => 8]]]])
             ->assertOk()->assertJsonPath('data.0.marks_obtained', '73.00')->assertJsonPath('data.0.grade', 'F');   // MCQ under 10 fails
         $this->api('POST', $s['host'], 'results/bulk', $karim, ['exam_id' => $id, 'subject_id' => $s['bangla']->id,
             'rows' => [['student_id' => $s['other']->id, 'marks_obtained' => 101]]])->assertStatus(422);
-        $this->assertSame(1, Tenancy::as($s['i'], fn () => Result::count()));
+        $this->assertSame(2, Tenancy::as($s['i'], fn () => Result::count()));   // Mine (Karim, D298) and Sister in physics
 
         $foreign = $this->school('exe2');
         $foreignExam = $this->exam($foreign);

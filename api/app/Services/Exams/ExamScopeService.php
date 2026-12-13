@@ -3,30 +3,17 @@
 namespace App\Services\Exams;
 
 use App\Exceptions\BusinessException;
-use App\Models\{Batch, BatchTeacher, Exam, Subject, Teacher, User};
+use App\Models\{Exam, User};
 
-// D297 (4) EXG.2: who may build which exams. Admin and institution staff (their department permission, checked by the route
-// resolver): every class. A teacher: only the classes and subjects they teach - a subject they are the teacher of, or a
-// section they are assigned to (a subject of it, or subject 0 = every subject of that section's class).
+// D297 (4) EXG.2 / D298 EXG.4: who may build which exams. Admin, institution staff (department permission, checked by the
+// route resolver) and teachers: every class (D298 lifted D297's own-class limit for teachers).
 class ExamScopeService
 {
-    /** null = no limit; else ['programs' => int[], 'subjects' => int[]] */
+    /** null = no limit. D298 (owner, 2026-12-13): a teacher builds exams in every class, like admin and staff - so no limit for
+     *  anyone; the assert* helpers stay so a future limit has one place to live. */
     public function of(User $user): ?array
     {
-        if ($user->role !== 'teacher') return null;
-        $teacher = Teacher::where('user_id', $user->id)->first();
-        if (!$teacher) return ['programs' => [], 'subjects' => []];
-        $subjects = Subject::where('teacher_id', $teacher->id)->pluck('id')->map(fn ($v) => (int) $v)->all();
-        $rows = BatchTeacher::where('teacher_id', $teacher->id)->get(['batch_id', 'subject_id']);
-        $subjects = array_merge($subjects, $rows->where('subject_id', '>', 0)->pluck('subject_id')->map(fn ($v) => (int) $v)->all());
-        $wholeBatches = $rows->where('subject_id', 0)->pluck('batch_id')->all();
-        if ($wholeBatches) {
-            $programs = Batch::whereIn('id', $wholeBatches)->pluck('program_id')->all();
-            $subjects = array_merge($subjects, Subject::whereIn('program_id', $programs)->pluck('id')->map(fn ($v) => (int) $v)->all());
-        }
-        $subjects = array_values(array_unique($subjects));
-        $programs = Subject::whereIn('id', $subjects)->pluck('program_id')->map(fn ($v) => (int) $v)->unique()->values()->all();
-        return ['programs' => $programs, 'subjects' => $subjects];
+        return null;
     }
 
     public function assertProgram(?array $scope, int $programId): void

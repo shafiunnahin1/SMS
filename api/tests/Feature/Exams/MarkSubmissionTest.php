@@ -35,7 +35,7 @@ class MarkSubmissionTest extends TestCase
 
         $this->flow($s, $exam, $t, 'submit')->assertStatus(422)->assertJsonPath('error', 'marks_incomplete');   // Other has no mark yet
         $this->bulk($s, $exam, $t, [['student_id' => $s['other']->id, 'marks_obtained' => 50]])->assertOk();
-        $this->flow($s, $exam, $s['otherUser'], 'submit')->assertForbidden();                                   // not their subject
+        $this->api('GET', $s['host'], "exams/{$exam}/subjects/{$s['bangla']->id}/entry", $s['otherUser'])->assertOk();   // D298: any teacher may open and fill it
         $this->flow($s, $exam, $t, 'submit')->assertOk()->assertJsonPath('data.status', 'submitted');
         $this->assertSame(1, $s['admin']->fresh()->notifications()->count(), 'the head is told in-app');
 

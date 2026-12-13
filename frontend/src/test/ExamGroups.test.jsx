@@ -47,14 +47,14 @@ describe('exam groups (D297)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/exams', expect.objectContaining({ name: 'Weekly 02', program_id: 1, exam_group_id: 3, start_time: '10:00', subject_ids: [12] })))
   })
 
-  it('a teacher does not edit the group and does not pick subjects', async () => {
+  it('a teacher does not edit the group; the server adds every subject', async () => {
     useAuthStore.setState({ user: { role: 'teacher' } })
     api.get.mockResolvedValue({ data: { data: group } })
     at('/teacher/exams/groups/3', <ExamGroupDetail />, '/teacher/exams/groups/:id')
     expect(await screen.findByText('Weekly 01')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Edit group/ })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /New exam/ }))
-    expect(await screen.findByText(/The subjects you teach are added/)).toBeInTheDocument()
+    expect(await screen.findByText(/Every subject of the class is added/)).toBeInTheDocument()
     expect(api.get).not.toHaveBeenCalledWith('/subjects', expect.anything())
   })
 })
