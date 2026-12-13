@@ -19,6 +19,7 @@ import Tabs from '../../../ui/variants/Tabs'
 import SubjectsEditor from '../../../features/exams/SubjectsEditor'
 import PaperPicker from '../../../features/exams/PaperPicker'
 import { batchLabel } from '../../../lib/batchLabel'
+import { useExamBase } from '../../../features/exams/examBase'
 
 // Step 4.5 /admin/exams/:id: the subjects (schedule, full/pass marks, parts), the marks (per subject: open the entry sheet;
 // per student: the marksheet PDF) and publishing (then parents see it; bulk entry and the scale close).
@@ -28,6 +29,7 @@ export default function ExamDetail() {
   const term = useTerms()
   const qc = useQueryClient()
   const [tab, setTab] = useState('subjects')
+  const { base, isTeacher } = useExamBase()                               // D297 EXG.3: a teacher builds and enters marks; publishing, papers and merit stay admin
   const exam = useQuery({ queryKey: ['exams', 'one', id], queryFn: () => api.get(`/exams/${id}`).then(r => r.data.data) })
   const subjects = useQuery({ queryKey: ['exams', 'subjects', id], queryFn: () => api.get(`/exams/${id}/subjects`).then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['exams'] })
@@ -54,21 +56,25 @@ export default function ExamDetail() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={<span className="inline-flex items-center gap-2"><span dir="auto">{e.name}</span> <StatusBadge status={e.status} /></span>}
-        actions={!locked && <Button onClick={publish}><Send aria-hidden="true" className="h-4 w-4" />{t('exams.publish')}</Button>} />
-      {locked && <ResultSms examId={id} />}
-      <p className="text-sm text-content-muted" dir="auto">{e.program?.name}{e.batch ? ` — ${e.batch.name}` : ''} · {t(`exams.types.${e.exam_type}`)} · <Ltr>{e.academic_year}</Ltr></p>
-      <Tabs items={[{ key: 'subjects', label: t('exams.subjects') }, { key: 'papers', label: t('exam_paper.tab') }, { key: 'marks', label: t('exams.marks') }, { key: 'merit', label: t('merit.tab') }]} value={tab} onChange={setTab} label={e.name} />
+        actions={!locked && !isTeacher && <Button onClick={publish}><Send aria-hidden="true" className="h-4 w-4" />{t('exams.publish')}</Button>} />
+      {locked && !isTeacher && <ResultSms examId={id} />}
+      <p className="text-sm text-content-muted" dir="auto">
+        {e.group ? <><Link to={`${base}/groups/${e.group.id}`} className="underline">{e.group.name}</Link> · </> : <><Link to={`${base}/old`} className="underline">{t('exam_groups.old')}</Link> · </>}
+        {e.program?.name}{e.batch ? ` — ${e.batch.name}` : ''} · {e.group ? null : <>{t(`exams.types.${e.exam_type}`)} · </>}<Ltr>{e.academic_year}</Ltr>
+        {e.start_date ? <> · <Ltr>{e.start_date}</Ltr></> : null}{e.start_time ? <> · <Ltr>{e.start_time}{e.end_time ? `–${e.end_time}` : ''}</Ltr></> : null}
+      </p>
+      <Tabs items={[{ key: 'subjects', label: t('exams.subjects') }, ...(isTeacher ? [] : [{ key: 'papers', label: t('exam_paper.tab') }]), { key: 'marks', label: t('exams.marks') }, ...(isTeacher ? [] : [{ key: 'merit', label: t('merit.tab') }])]} value={tab} onChange={setTab} label={e.name} />
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
         : !subjects.data.length ? <EmptyState title={t('exams.no_subjects', { unit: term('program') })} />
-        : <Card><SubjectsEditor examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} /></Card>)}
+        : <Card><SubjectsEditor examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)} /></Card>)}
       {tab === 'papers' && <PaperLinks examId={id} subjects={subjects.data ?? []} locked={locked} onChanged={() => qc.invalidateQueries({ queryKey: ['exams', 'subjects', id] })} />}
       {tab === 'merit' && <MeritList examId={id} programId={e.program_id ?? e.program?.id} fixedBatch={e.batch_id ?? e.batch?.id} />}
-      {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} />}
+      {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />}
     </div>
   )
 }
 
-function MarksOverview({ examId, subjects, locked }) {
+function MarksOverview({ examId, subjects, locked, entryBase, teacher }) {
   const { t } = useTranslation()
   const { preview, loading } = usePrint()
   const grid = useQuery({ queryKey: ['results', examId], queryFn: () => api.get('/results', { params: { exam_id: examId } }).then(r => r.data.data) })
@@ -87,7 +93,7 @@ function MarksOverview({ examId, subjects, locked }) {
     <>
       {!locked && <Card className="flex flex-wrap gap-2" data-testid="entry-links">
         {subjects.map(s => (
-          <Link key={s.subject_id} to={`/admin/exams/${examId}/entry/${s.subject_id}`}
+          <Link key={s.subject_id} to={teacher ? `${entryBase}/${examId}/${s.subject_id}` : `${entryBase}/${examId}/entry/${s.subject_id}`}
             className="h-9 px-3 inline-flex items-center rounded-token text-sm [border:1px_solid_var(--line)] hover:bg-primary-soft">
             <span dir="auto">{t('exams.enter_marks', { subject: s.name })}</span>
             {s.submission && <span className={`ms-2 rounded-token px-1 text-xs ${s.submission.status === 'unlock_requested' ? 'bg-primary-soft font-semibold text-primary-fg' : 'bg-surface-muted'}`} data-status={s.submission.status}>{t(`marks_flow.status.${s.submission.status}`)}</span>}

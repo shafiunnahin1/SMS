@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Plus, Trash2 } from 'lucide-react'
 import api from '../../api/axios'
@@ -12,7 +13,8 @@ const KINDS = ['mcq', 'cq', 'short', 'practical']
 
 // The exam's subjects: schedule, full/pass marks and optional parts (e.g. written 70 + MCQ 30; the parts must add up to the full
 // marks - the API checks). Saving a new scale re-grades marks already entered (server side).
-export default function SubjectsEditor({ examId, subjects, locked, onSaved }) {
+// D297 EXG.3: a subject without marks can be taken out; the admin can add another subject of the class (programId set)
+export default function SubjectsEditor({ examId, subjects, locked, onSaved, programId = null }) {
   const { t } = useTranslation()
   const [rows, setRows] = useState(subjects)
   const [saving, setSaving] = useState(false)
@@ -38,12 +40,26 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved }) {
     } finally { setSaving(false) }
   }
   const err = (i, k) => errors[`subjects.${i}.${k}`]?.[0]
+  const classSubjects = useQuery({ queryKey: ['subjects', { program_id: programId }], enabled: Boolean(programId) && !locked,
+    queryFn: () => api.get('/subjects', { params: { program_id: programId } }).then(r => r.data.data) })
+  const missing = (classSubjects.data ?? []).filter(s => !rows.some(r => r.subject_id === s.id))
+  const addSubject = (id) => { const s = missing.find(x => String(x.id) === id); if (s) setRows(rs => [...rs, { subject_id: s.id, name: s.name, full_marks: s.full_marks ?? 100, pass_marks: s.pass_marks ?? 33, components: [] }]) }
+  const removeSubject = (r) => useUiStore.getState().openConfirm({
+    title: t('exams.remove_subject', { name: r.name }), type: 'danger', confirmLabel: t('common.delete'),
+    onConfirm: async () => {
+      if (!subjects.some(x => x.subject_id === r.subject_id)) { setRows(rs => rs.filter(x => x.subject_id !== r.subject_id)); return }   // not saved yet
+      try { await api.delete(`/exams/${examId}/subjects/${r.subject_id}`); useUiStore.getState().addToast(t('common.deleted')); onSaved() }
+      catch (e) { if (e.response?.data?.message) useUiStore.getState().addToast(e.response.data.message, 'error') }
+    },
+  })
 
   return (
     <div className="flex flex-col gap-3" data-testid="exam-subjects">
       {rows.map((r, i) => (
         <fieldset key={r.subject_id} disabled={locked} className="rounded-token [border:1px_solid_var(--line)] p-density grid gap-3 sm:grid-cols-6">
-          <legend className="px-1 font-semibold" dir="auto">{r.name}</legend>
+          <legend className="flex items-center gap-2 px-1 font-semibold"><span dir="auto">{r.name}</span>
+            {!locked && rows.length > 1 && <Button variant="ghost" aria-label={`${t('common.delete')} ${r.name}`} onClick={() => removeSubject(r)} data-action="remove-subject"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
+          </legend>
           <Input label={t('exams.full_marks')} ltr inputMode="decimal" value={r.full_marks ?? ''} error={err(i, 'full_marks')} onChange={e => set(i, 'full_marks', e.target.value)} />
           <Input label={t('exams.pass_marks')} ltr inputMode="decimal" value={r.pass_marks ?? ''} error={err(i, 'pass_marks')} onChange={e => set(i, 'pass_marks', e.target.value)} />
           <Input label={t('exams.date')} type="date" ltr value={r.exam_date ?? ''} onChange={e => set(i, 'exam_date', e.target.value)} />
@@ -76,6 +92,11 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved }) {
           </div>
         </fieldset>
       ))}
+      {!locked && missing.length > 0 && (
+        <label className="flex flex-col gap-1 text-sm sm:max-w-xs"><span>{t('exams.add_subject')}</span>
+          <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" value="" onChange={e => addSubject(e.target.value)} data-action="add-subject">
+            <option value="">—</option>{missing.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select></label>)}
       {!locked && <div className="flex justify-end"><Button onClick={save} loading={saving}>{t('common.save')}</Button></div>}
     </div>
   )
