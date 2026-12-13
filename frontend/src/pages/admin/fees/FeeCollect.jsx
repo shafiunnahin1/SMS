@@ -92,7 +92,7 @@ export default function FeeCollect() {
                   {lines.map(l => (
                     <tr key={l.key} className="border-b h-row">
                       <td><input type="checkbox" aria-label={`${l.category} ${l.period}`} checked={Boolean(picked[l.key])} onChange={e => setPicked(p => ({ ...p, [l.key]: e.target.checked }))} className="h-4 w-4 accent-[var(--color-primary)]" /></td>
-                      <td><bdi>{l.category}</bdi></td><td><bdi>{dues.data.batches?.[l.batch_id] ?? ''}</bdi></td><td><Ltr>{l.period}</Ltr></td>
+                      <td><bdi>{l.category}</bdi></td><td><bdi>{l.academic_year ? t('fees.next_year_place', { year: l.academic_year }) : (dues.data.batches?.[l.batch_id] ?? '')}</bdi></td><td><Ltr>{l.period}</Ltr></td>
                       <td className="text-end"><Ltr>{fmtMoney(l.amount, locale)}</Ltr>
                         {Number(l.discount) > 0 && <span className="block text-xs text-content-muted" data-testid="line-discount">{t('fees.gross')} <Ltr>{fmtMoney(l.gross, locale)}</Ltr> · {t('fees.discount')} <Ltr>{fmtMoney(l.discount, locale)}</Ltr></span>}</td>
                       {canDiscount && <td className="text-end">{picked[l.key] && <input aria-label={`${t('fees.discount')} ${l.category} ${l.period}`} dir="ltr" inputMode="decimal" value={discount[l.key] ?? ''}

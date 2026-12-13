@@ -84,6 +84,7 @@ class FeeService
         $transport = $categories->firstWhere('name', \App\Services\Transport\TransportService::FEE_CATEGORY);
         $hostel = $categories->firstWhere('name', \App\Services\Hostel\HostelService::FEE_CATEGORY);   // D233 HST.1: the same rule for the room fee
         $mess = $categories->firstWhere('name', \App\Services\Hostel\MessService::FEE_CATEGORY);   // D233 HST.3: closed mess bills
+        $placed = \App\Models\YearStudent::where('student_id', $s->id)->whereNotNull('enrollment_id')->get()->keyBy('enrollment_id');
         foreach ($enrollments->concat($pending) as $e) {
             $isPending = $e->status === 'pending';
             foreach ($categories as $c) {
@@ -95,6 +96,10 @@ class FeeService
                 if ($gross === null) continue;
                 foreach (($isPending && $c->frequency === 'yearly' ? [$e->enrolled_at->format('Y')] : $this->periodsFor($c, $e)) as $period) {
                     $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
+                    // D305 (5): admission fees paid for the place in this year (before it became this enrollment) settle the same due
+                    if ($c->completes_admission && ($ys = $placed[$e->id] ?? null)) {
+                        $paid = $paid->concat($this->placePayments($s, $c, $period, $ys));
+                    }
                     if ($paid->where('status', 'waived')->isNotEmpty()) continue;
                     // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
                     $g = Money::toPaisa($gross);
@@ -113,10 +118,59 @@ class FeeService
                 }
             }
         }
+        $lines = $lines->concat($this->placeDueLines($s, $categories->where('completes_admission', true)));
         if ($transport) $lines = $lines->concat(app(\App\Services\Transport\TransportService::class)->dueLines($s, $enrollments->first(), $transport))->values();
         if ($hostel) $lines = $lines->concat(app(\App\Services\Hostel\HostelService::class)->dueLines($s, $enrollments->first(), $hostel))->values();
         if ($mess) $lines = $lines->concat(app(\App\Services\Hostel\MessService::class)->dueLines($s, $enrollments->first(), $mess))->values();
         return $lines;
+    }
+
+    /** D305 FCS.2: admission fees of a waiting place in a coming academic year (no enrollment yet, so no batch and no monthly fee) */
+    private function placeDueLines(Student $s, Collection $categories): Collection
+    {
+        $lines = collect();
+        if ($categories->isEmpty()) return $lines;
+        $places = \App\Models\YearStudent::where('student_id', $s->id)->where('status', 'waiting')->whereNull('enrollment_id')
+            ->with('year')->orderBy('id')->get();
+        foreach ($places as $ys) {
+            if (!$ys->year || $ys->year->end_date->lt(today())) continue;
+            foreach ($categories as $c) {
+                $gross = $this->placeAmount($ys, $c);
+                if ($gross === null) continue;
+                $period = $c->frequency === 'once' ? 'once' : $ys->year->start_date->format('Y');
+                $paid = $this->placePayments($s, $c, $period, $ys);
+                if ($paid->where('status', 'waived')->isNotEmpty()) continue;
+                $g = Money::toPaisa($gross);
+                $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
+                $payable = $g - $disc - $paid->sum(fn ($p) => Money::toPaisa($p->paid_amount));
+                if ($payable <= 0) continue;
+                $lines->push([
+                    'key' => "y{$ys->id}:{$c->id}:{$period}", 'enrollment_id' => null, 'batch_id' => null,
+                    'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'academic_year' => $ys->year->name,
+                    'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($payable),
+                ]);
+            }
+        }
+        return $lines;
+    }
+
+    /** D305 (2): the class amount of that year (or every year), else the head's own amount; 0 or nothing for a program-specific head = not due */
+    private function placeAmount(\App\Models\YearStudent $ys, FeeCategory $c): ?string
+    {
+        $amount = FeeStructure::where('batch_id', 0)->where('program_id', $ys->program_id)->where('fee_category_id', $c->id)
+            ->whereIn('academic_year_id', array_unique([(int) $ys->academic_year_id, 0]))->orderByDesc('academic_year_id')->value('amount');
+        if ($amount === null) {
+            if ($c->applicable_to === 'program_specific') return null;
+            $amount = $c->amount;
+        }
+        return Money::toPaisa($amount) > 0 ? Money::format(Money::toPaisa($amount)) : null;
+    }
+
+    /** Payments made for a place (no enrollment) since it was given */
+    private function placePayments(Student $s, FeeCategory $c, string $period, \App\Models\YearStudent $ys): Collection
+    {
+        return FeePayment::where('student_id', $s->id)->whereNull('enrollment_id')->where('fee_category_id', $c->id)->where('month', $period)
+            ->where('paid_at', '>=', $ys->admitted_at->copy()->startOfDay())->get();
     }
 
     /** Counter collection: several dues -> ONE receipt. $lines = [['key' => ..., 'paid_amount' => ? (<= due)], ...] */
