@@ -33,4 +33,18 @@ describe('next academic year (D300)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Promote 1' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/promote', { program_id: 2, group_id: null, student_ids: [6] }))
   })
+
+  // D317 (C)(a): a paid place without promotion gets a special promotion with a reason
+  it('gives a special promotion with a reason', async () => {
+    const paid = [{ ...rows[0], source: 'admission', status: 'pending_paid', promoted_at: null, promotion_kind: null }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven' }] : u === '/academic/years/8/students' ? paid : [] } }))
+    api.post.mockResolvedValue({ data: { data: {} } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Special promotion' }))[0])
+    const save = screen.getByRole('button', { name: 'Give special promotion' })
+    expect(save).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Ill on exam day' } })
+    fireEvent.click(save)
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/students/5/special-promote', { reason: 'Ill on exam day' }))
+  })
 })

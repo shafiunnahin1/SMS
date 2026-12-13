@@ -103,6 +103,24 @@ class YearStudentService
         return $prev !== null && (int) $prev !== (int) $y->program_id;
     }
 
+    /** D317 (C)(a): a place that waits for its promotion is promoted on a written reason; it is marked special */
+    public function specialPromote(YearStudent $y, string $reason, ?int $actorId): YearStudent
+    {
+        if (!in_array($y->status, YearStudent::OPEN, true)) throw new BusinessException('not an open place', 'year_student_not_open', 422);
+        if ($y->promoted_at) throw new BusinessException('already promoted', 'already_promoted', 422);
+        $y->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'special', 'special_reason' => $reason]);
+        AuditLog::record('year_student.special_promotion', $y, ['promotion_kind' => 'special']);   // the reason stays on the row, not in the log
+        return $this->sync($y->refresh());
+    }
+
+    /** D317 (C)(b): the receipts paid for a place (to refund them through the refund page after a cancel) */
+    public function receipts(YearStudent $y): array
+    {
+        return \App\Models\FeePayment::where('student_id', $y->student_id)->whereNull('enrollment_id')->where('paid_at', '>=', $y->admitted_at->copy()->startOfDay())
+            ->whereIn('fee_category_id', \App\Models\FeeCategory::where('completes_admission', true)->pluck('id'))->where('paid_amount', '>', 0)
+            ->whereNotNull('receipt_no')->distinct()->orderBy('receipt_no')->pluck('receipt_no')->all();
+    }
+
     /** A place not yet in the new year can be taken back (the record stays, as cancelled) */
     public function cancel(YearStudent $row): void
     {
@@ -124,7 +142,7 @@ class YearStudentService
             'program' => ['id' => $y->program_id, 'name' => $y->program?->name], 'group' => $y->group ? ['id' => $y->group->id, 'name' => $y->group->name] : null,
             'source' => $y->source, 'roll_no' => $y->roll_no, 'batch' => $y->batch ? ['id' => $y->batch->id, 'name' => $y->batch->name] : null,
             'status' => $y->status, 'admitted_at' => $y->admitted_at?->toDateString(),
-            'promoted_at' => $y->promoted_at?->toDateTimeString(), 'promotion_kind' => $y->promotion_kind,   // D317
+            'promoted_at' => $y->promoted_at?->toDateTimeString(), 'promotion_kind' => $y->promotion_kind, 'special_reason' => $y->special_reason,   // D317
             'now' => $now ? ['program' => $now->batch?->program?->name, 'batch' => $now->batch?->name, 'roll_no' => $now->roll_no] : null,
         ];
     }

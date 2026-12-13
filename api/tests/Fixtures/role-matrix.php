@@ -213,6 +213,7 @@ return [
     'GET api/v1/academic/years/{id}/students' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/students' => ['admin'],
     'POST api/v1/academic/years/{id}/promote' => ['admin'],
+    'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin'],   // D317
     'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin'],
     'GET api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'PUT api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],

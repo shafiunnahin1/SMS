@@ -58,6 +58,7 @@ class CrossTenantRouteTest extends TestCase
             'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],
             'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}"],   // D297 EXG.1
             'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}"],   // D300 AY.2
+            'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}/special-promote"],   // D317 NYA.2
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/mcq-import"],
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/submission"],   // D162
             'GET api/v1/hr/leaves/{leave}/substitution-slots' => ['admin', "hr/leaves/{$theirs['leave']}/substitution-slots"],   // D200 SUBL.5
