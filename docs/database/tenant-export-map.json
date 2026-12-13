@@ -1683,6 +1683,7 @@
     "enrollment_id": "enrollments",
     "group_id": "academic_groups",
     "program_id": "programs",
+    "promoted_by": "users",
     "student_id": "students"
    },
    "polymorphic": []

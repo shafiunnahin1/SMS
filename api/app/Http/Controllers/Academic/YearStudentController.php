@@ -27,8 +27,8 @@ class YearStudentController extends Controller
     {
         $year = AcademicYear::findOrFail($id);   // another institution's year is a 404 before any validation
         $d = $request->validate(['student_id' => ['required', 'integer', $this->own('students')], 'program_id' => ['required', 'integer', $this->own('programs')],
-            'group_id' => ['nullable', 'integer', $this->own('academic_groups')]]);
-        $row = $this->places->place($year, $d['student_id'], $d['program_id'], $d['group_id'] ?? null, 'admission', $request->user()->id);
+            'group_id' => ['nullable', 'integer', $this->own('academic_groups')], 'source' => 'sometimes|in:admission,repeat']);   // D317: repeat = the same class again
+        $row = $this->places->place($year, $d['student_id'], $d['program_id'], $d['group_id'] ?? null, $d['source'] ?? 'admission', $request->user()->id);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->places->row($row)], 201);
     }
 

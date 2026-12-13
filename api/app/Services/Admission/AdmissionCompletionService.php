@@ -23,6 +23,9 @@ class AdmissionCompletionService
     /** Every pending enrollment of the student whose marked dues are all paid or discounted to 0 becomes active (same transaction as the caller) */
     public function completeSettled(Student $s): void
     {
+        // D317 NYA.1: a payment or a discount may confirm the student's place in a coming year
+        \App\Models\YearStudent::where('student_id', $s->id)->whereIn('status', \App\Models\YearStudent::OPEN)->with('year')->get()
+            ->each(fn ($y) => app(\App\Services\Academic\YearStudentService::class)->sync($y->setRelation('student', $s)));
         $pending = Enrollment::where('student_id', $s->id)->where('status', 'pending')->orderBy('id')->get();
         if ($pending->isEmpty()) return;
         $open = $this->fees->dueLines($s)->pluck('enrollment_id')->unique();

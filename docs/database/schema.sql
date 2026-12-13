@@ -1411,12 +1411,16 @@ CREATE TABLE year_students (
     program_id BIGINT UNSIGNED NOT NULL,
     group_id BIGINT UNSIGNED NULL,
     student_id BIGINT UNSIGNED NOT NULL,
-    source ENUM('admission','promotion') NOT NULL,
+    source ENUM('admission','promotion','repeat') NOT NULL,   -- D317: repeat = the same class again (pays, no promotion)
     roll_no INT UNSIGNED NULL,
     batch_id BIGINT UNSIGNED NULL,
     enrollment_id BIGINT UNSIGNED NULL,
-    status ENUM('waiting','active','cancelled') NOT NULL DEFAULT 'waiting',
+    status ENUM('waiting','pending_paid','promoted_awaiting_admission','confirmed','active','cancelled') NOT NULL DEFAULT 'waiting',   -- D317 NYA.1
     admitted_at DATE NOT NULL,
+    promoted_at TIMESTAMP NULL,                  -- D317: when the place was promoted (regular or special)
+    promoted_by BIGINT UNSIGNED NULL,
+    promotion_kind ENUM('regular','special') NULL,
+    special_reason VARCHAR(500) NULL,            -- D317 (C)(a): why a special promotion was given
     created_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
@@ -1428,7 +1432,8 @@ CREATE TABLE year_students (
     FOREIGN KEY (group_id) REFERENCES academic_groups(id),
     FOREIGN KEY (student_id) REFERENCES students(id),
     FOREIGN KEY (batch_id) REFERENCES batches(id),
-    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id)
+    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id),
+    FOREIGN KEY (promoted_by) REFERENCES users(id)   -- D317
 );
 -- D300 (5) AY.3: how a class of a coming year gets its rolls - exam groups of the previous year with a percentage each (sum 100);
 -- applying it writes year_students.roll_no. One setup per class per year.

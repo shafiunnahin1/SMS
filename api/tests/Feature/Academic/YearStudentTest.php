@@ -46,8 +46,9 @@ class YearStudentTest extends TestCase
         $this->api('POST', $host, "academic/years/{$y27->id}/students", $admin, ['student_id' => $students[2], 'program_id' => $seven->id])->assertCreated()
             ->assertJsonPath('data.source', 'admission')->assertJsonPath('data.status', 'waiting')->assertJsonPath('data.now.program', '৬ষ্ঠ');
         $this->api('POST', $host, "academic/years/{$y27->id}/students", $admin, ['student_id' => $students[2], 'program_id' => $six->id])->assertStatus(422)->assertJsonPath('error', 'already_in_year');
+        // D317: the two promoted are skipped; the admitted one (admission before promotion) is promoted on the same place
         $this->api('POST', $host, "academic/years/{$y27->id}/promote", $admin, ['program_id' => $seven->id, 'student_ids' => $students])
-            ->assertOk()->assertJsonPath('data.promoted', 0)->assertJsonCount(3, 'data.skipped');
+            ->assertOk()->assertJsonPath('data.promoted', 1)->assertJsonCount(2, 'data.skipped');
         // already studying in the current year: no second place in it
         $this->api('POST', $host, "academic/years/{$y26->id}/students", $admin, ['student_id' => $students[0], 'program_id' => $seven->id])->assertStatus(422)->assertJsonPath('error', 'already_in_year');
 

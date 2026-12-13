@@ -47,7 +47,7 @@ export default function NextYear() {
     { key: 'class', label: term('program'), render: r => <span dir="auto">{r.program.name}{r.group ? ` · ${r.group.name}` : ''}</span> },
     { key: 'now', label: t('next_year.now'), render: r => r.now ? <span dir="auto">{r.now.program} · {r.now.batch} · <Ltr>{r.now.roll_no ?? '—'}</Ltr></span> : '—' },
     { key: 'source', label: t('next_year.source'), render: r => t(`next_year.sources.${r.source}`) },
-    ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => r.status === 'waiting' && (
+    ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => ['waiting', 'pending_paid', 'promoted_awaiting_admission', 'confirmed'].includes(r.status) && (
       <Button variant="ghost" onClick={() => cancel(r)} aria-label={`${t('next_year.cancel')} ${r.student.name}`}><X aria-hidden="true" className="h-4 w-4" /></Button>) }] : []),
   ]
 

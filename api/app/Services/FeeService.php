@@ -130,7 +130,7 @@ class FeeService
     {
         $lines = collect();
         if ($categories->isEmpty()) return $lines;
-        $places = \App\Models\YearStudent::where('student_id', $s->id)->where('status', 'waiting')->whereNull('enrollment_id')
+        $places = \App\Models\YearStudent::where('student_id', $s->id)->whereIn('status', \App\Models\YearStudent::OPEN)->whereNull('enrollment_id')   // D317: every open state
             ->with('year')->orderBy('id')->get();
         foreach ($places as $ys) {
             if (!$ys->year || $ys->year->end_date->lt(today())) continue;
@@ -152,6 +152,27 @@ class FeeService
             }
         }
         return $lines;
+    }
+
+    /** D317 NYA.1: a place's admission payment - required (the class has an admission fee due), paid (any amount, or nothing left due), due left */
+    public function placeAdmission(\App\Models\YearStudent $ys): array
+    {
+        $s = $ys->student ?? Student::findOrFail($ys->student_id);
+        $year = $ys->year;
+        $required = false; $paid = false; $due = 0;
+        foreach (FeeCategory::where('completes_admission', true)->orderBy('id')->get() as $c) {
+            $gross = $this->placeAmount($ys, $c);
+            if ($gross === null || !$year) continue;
+            $required = true;
+            $period = $c->frequency === 'once' ? 'once' : $year->start_date->format('Y');
+            $pays = $this->placePayments($s, $c, $period, $ys);
+            if ($pays->where('status', 'waived')->isNotEmpty()) { $paid = true; continue; }
+            $got = $pays->sum(fn ($p) => Money::toPaisa($p->paid_amount));
+            $left = Money::toPaisa($gross) - Money::toPaisa($this->discountFor($s, $c, $gross, $period)) - $got;
+            if ($got > 0 || $left <= 0) $paid = true;
+            $due += max(0, $left);
+        }
+        return ['required' => $required, 'paid' => !$required || $paid, 'due' => Money::format($due)];
     }
 
     /** D305 (2): the class amount of that year (or every year), else the head's own amount; 0 or nothing for a program-specific head = not due */

@@ -33,9 +33,10 @@ class YearSwitchService
         }
         if (!$cur || $cur->start_date->gt(today())) return $out;
 
-        $places = YearStudent::where('academic_year_id', $cur->id)->where('status', 'waiting')->with('student')->orderBy('roll_no')->orderBy('id')->get();
+        app(YearStudentService::class)->syncYear($cur);   // D317 (D): only confirmed places become enrollments
+        $places = YearStudent::where('academic_year_id', $cur->id)->whereIn('status', YearStudent::OPEN)->with('student')->orderBy('roll_no')->orderBy('id')->get();
         foreach ($places as $p) {
-            if (!$p->batch_id) { $out['waiting']++; continue; }
+            if ($p->status !== 'confirmed' || !$p->batch_id) { $out['waiting']++; continue; }
             try {
                 DB::transaction(function () use ($p, $cur) {
                     $enrollments = app(EnrollmentService::class);

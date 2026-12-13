@@ -32,8 +32,8 @@ class YearSwitchTest extends TestCase
                 $st[$n] = Student::create(['student_id' => "S-$n", 'guardian_phone' => "0171111111$n"]);
                 app(EnrollmentService::class)->enroll($st[$n], $old, ['enrolled_at' => '2026-01-05']);
             }
-            YearStudent::create(['academic_year_id' => $y27->id, 'program_id' => $seven->id, 'student_id' => $st[1]->id, 'source' => 'promotion', 'admitted_at' => '2026-11-01', 'roll_no' => 7, 'batch_id' => $new->id]);
-            YearStudent::create(['academic_year_id' => $y27->id, 'program_id' => $seven->id, 'student_id' => $st[2]->id, 'source' => 'promotion', 'admitted_at' => '2026-11-01', 'roll_no' => 3]);
+            YearStudent::create(['academic_year_id' => $y27->id, 'program_id' => $seven->id, 'student_id' => $st[1]->id, 'source' => 'promotion', 'promoted_at' => '2026-11-01', 'admitted_at' => '2026-11-01', 'roll_no' => 7, 'batch_id' => $new->id]);
+            YearStudent::create(['academic_year_id' => $y27->id, 'program_id' => $seven->id, 'student_id' => $st[2]->id, 'source' => 'promotion', 'promoted_at' => '2026-11-01', 'admitted_at' => '2026-11-01', 'roll_no' => 3]);
             return compact('y26', 'y27', 'new', 'st');
         });
         Tenancy::as($coach, fn () => AcademicYear::create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'is_current' => true]));
