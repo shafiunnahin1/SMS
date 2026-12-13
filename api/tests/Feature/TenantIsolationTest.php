@@ -325,6 +325,10 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/parent/children/{id}/results'      => null,       // parent-only route (the admin is 403); ParentResultAccessTest: foreign child 404
             'PUT api/v1/fees/categories/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')
                 ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
+            'GET api/v1/fees/categories/{id}/class-amounts' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')
+                ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
+            'PUT api/v1/fees/categories/{id}/class-amounts' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')
+                ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
             'PUT api/v1/students/{id}'                     => fn (array $other) => $this->seedStudent($other),
             'DELETE api/v1/students/{id}'                  => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/students/{id}/consents'            => fn (array $other) => $this->seedStudent($other),

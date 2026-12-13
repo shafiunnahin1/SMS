@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
-import { Plus, Pencil } from 'lucide-react'
+import { Plus, Pencil, Layers } from 'lucide-react'
 import { useLocale } from '../../../ui/I18nProvider'
 import { useTerms } from '../../../hooks/useTerms'
 import { fmtMoney } from '../../../i18n/format'
@@ -14,6 +14,7 @@ import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useCrud, clean } from '../../../features/academic/useCrud'
 import Check from '../../../features/academic/Check'
+import ClassAmounts from '../../../features/fees/ClassAmounts'
 
 const FREQUENCIES = ['monthly', 'yearly', 'once']
 
@@ -25,6 +26,7 @@ export default function FeeCategories() {
   const term = useTerms()
   const { list, save } = useCrud('fees/categories')
   const [editing, setEditing] = useState(null)
+  const [perClass, setPerClass] = useState(null)   // D304 FCS.1
   const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm()
   const open = (row) => { reset(row?.id ? row : { frequency: 'monthly', applicable_to: 'all', completes_admission: false }); setEditing(row ?? {}) }
   // D275 ADF.4: only a one-time or yearly head can complete an admission (the API answers 422 completes_admission_frequency otherwise)
@@ -40,7 +42,10 @@ export default function FeeCategories() {
     { key: 'frequency', label: t('fees.frequency'), render: r => t(`fees.frequencies.${r.frequency}`) },
     { key: 'applicable_to', label: t('fees.applies_to'), render: r => t(`fees.applies.${r.applicable_to}`, { unit: term('program') }) },
     { key: 'actions', label: t('common.actions'), action: true, render: r => (
-      <Button variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.name}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
+      <span className="inline-flex gap-1">
+        <Button variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.name}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button variant="ghost" onClick={() => setPerClass(r)} aria-label={`${t('fees.class_amounts.title', { unit: term('program') })} ${r.name}`}><Layers aria-hidden="true" className="h-4 w-4" /></Button>
+      </span>
     ) },
   ]
   return (
@@ -67,6 +72,9 @@ export default function FeeCategories() {
             <Button type="submit" loading={isSubmitting}>{t('common.save')}</Button>
           </div>
         </form>
+      </Modal>
+      <Modal open={perClass !== null} onClose={() => setPerClass(null)} title={perClass ? `${t('fees.class_amounts.title', { unit: term('program') })}: ${perClass.name}` : ''}>
+        {perClass && <ClassAmounts category={perClass} />}
       </Modal>
     </div>
   )

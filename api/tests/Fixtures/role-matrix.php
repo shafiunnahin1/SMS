@@ -164,6 +164,8 @@ return [
     'GET api/v1/fees/categories' => ['admin'],
     'POST api/v1/fees/categories' => ['admin'],
     'PUT api/v1/fees/categories/{id}' => ['admin'],
+    'GET api/v1/fees/categories/{id}/class-amounts' => ['admin'],
+    'PUT api/v1/fees/categories/{id}/class-amounts' => ['admin'],
     'POST api/v1/fees/collect' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/dues' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/payments' => ['admin', 'institution_staff', 'accountant'],

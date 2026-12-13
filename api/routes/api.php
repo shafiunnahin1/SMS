@@ -704,6 +704,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('/fees/categories',            [FeeController::class, 'categories']);
                 Route::post('/fees/categories',           [FeeController::class, 'storeCategory']);
                 Route::put('/fees/categories/{id}',       [FeeController::class, 'updateCategory'])->whereNumber('id');
+                Route::get('/fees/categories/{id}/class-amounts', [\App\Http\Controllers\Fees\ClassAmountController::class, 'index'])->whereNumber('id');   // D304 FCS.1
+                Route::put('/fees/categories/{id}/class-amounts', [\App\Http\Controllers\Fees\ClassAmountController::class, 'update'])->whereNumber('id');
                 Route::get('/fees/report',                [FeeController::class, 'report']);
             });
             Route::get('/parent/fees',                    [FeeController::class, 'dues'])->middleware('role:parent');
