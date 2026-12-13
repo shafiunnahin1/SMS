@@ -18,10 +18,12 @@ class ExamController extends Controller
     public function index(Request $request)
     {
         $f = $request->validate(['program_id' => 'nullable|integer', 'academic_year' => 'nullable|integer', 'status' => 'nullable|in:upcoming,ongoing,completed,published']);
-        $exams = Exam::with(['program:id,name', 'batch:id,name'])->withCount('subjects')->withExists('results')
+        $f += $request->validate(['exam_group_id' => 'nullable|string']);   // D297: a group's id, or 'none' for the old exams
+        $exams = Exam::with(['program:id,name', 'batch:id,name', 'group:id,name'])->withCount('subjects')->withExists('results')
             ->when($f['program_id'] ?? null, fn ($q, $v) => $q->where('program_id', $v))
             ->when($f['academic_year'] ?? null, fn ($q, $v) => $q->where('academic_year', $v))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($f['exam_group_id'] ?? null, fn ($q, $v) => $v === 'none' ? $q->whereNull('exam_group_id') : $q->where('exam_group_id', (int) $v))
             ->orderByDesc('academic_year')->orderByDesc('id')->get();
         return ExamResource::collection($exams)->additional(['success' => true]);
     }
@@ -72,6 +74,13 @@ class ExamController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $rows->map(fn ($es) => $this->subjectRow($es))]);
     }
 
+    /** D297 (3) EXG.1: DELETE /exams/{id}/subjects/{subjectId} - only while the subject has no marks */
+    public function removeSubject(int $id, int $subjectId)
+    {
+        $this->exams->removeSubject(Exam::findOrFail($id), $subjectId);
+        return response()->json(['success' => true, 'message' => __('messages.deleted')]);
+    }
+
     /** D158 (3): link a final question paper to one exam subject (its mark parts follow the paper) */
     public function linkPaper(Request $request, int $id, int $subjectId, ExamPaperService $papers)
     {
@@ -119,7 +128,7 @@ class ExamController extends Controller
 
     private function load(Exam $exam): Exam
     {
-        return $exam->load(['program:id,name', 'batch:id,name'])->loadCount('subjects')->loadExists('results');
+        return $exam->load(['program:id,name', 'batch:id,name', 'group:id,name'])->loadCount('subjects')->loadExists('results');
     }
 
     private function subjectRow($es): array

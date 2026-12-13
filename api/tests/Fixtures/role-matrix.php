@@ -132,6 +132,12 @@ return [
     'POST api/v1/exams/{id}/publish' => ['admin'],
     'GET api/v1/exams/{id}/subjects' => ['admin'],
     'PUT api/v1/exams/{id}/subjects' => ['admin'],
+    'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin'],
+    'GET api/v1/exam-groups' => ['admin'],
+    'POST api/v1/exam-groups' => ['admin'],
+    'GET api/v1/exam-groups/{id}' => ['admin'],
+    'PUT api/v1/exam-groups/{id}' => ['admin'],
+    'DELETE api/v1/exam-groups/{id}' => ['admin'],
     'PUT api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin'],      // D158 (3)
     'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin'],
     'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', 'teacher'],   // D158 (5)(6)

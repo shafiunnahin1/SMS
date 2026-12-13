@@ -298,6 +298,9 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/exams/{id}/publish'               => fn (array $other) => $this->seedExam($other),
             'GET api/v1/exams/{id}/subjects'               => fn (array $other) => $this->seedExam($other),
             'PUT api/v1/exams/{id}/subjects'               => fn (array $other) => $this->seedExam($other),
+            'GET api/v1/exam-groups/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\ExamGroup::create(['name' => 'EG', 'academic_year' => 2026])->id),   // D297
+            'PUT api/v1/exam-groups/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\ExamGroup::create(['name' => 'EG', 'academic_year' => 2026])->id),   // D297
+            'DELETE api/v1/exam-groups/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\ExamGroup::create(['name' => 'EG', 'academic_year' => 2026])->id),   // D297
             'GET api/v1/exams/{id}/merit-list'             => fn (array $other) => $this->seedExam($other),   // D158 (2)
             'GET api/v1/exams/{id}/result-sms'             => fn (array $other) => $this->seedExam($other),   // D161 (2)
             'POST api/v1/exams/{id}/result-sms'            => fn (array $other) => $this->seedExam($other),
@@ -307,6 +310,7 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => null,
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => null,
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => null,
+            'DELETE api/v1/exams/{id}/subjects/{subjectId}' => null,   // D297: two ids - ExamGroupTest checks a foreign exam is a 404
             'GET api/v1/batches/{id}/attendance-grants'   => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id),   // D169 STW.5
             'POST api/v1/batches/{id}/attendance-grants'  => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id),
             'DELETE api/v1/attendance-grants/{id}'        => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\StaffAttendanceGrant::create(['batch_id' => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'G'])->id, 'user_id' => $other['admin']->id, 'granted_by' => $other['admin']->id])->id),

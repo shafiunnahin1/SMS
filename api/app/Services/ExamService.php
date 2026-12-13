@@ -17,13 +17,30 @@ class ExamService
     /** New exam + one exam_subjects row per subject of the program (full/pass from the subject) */
     public function create(array $data): Exam
     {
-        return DB::transaction(function () use ($data) {
-            $exam = Exam::create($data + ['status' => 'upcoming']);
-            Subject::where('program_id', $exam->program_id)->orderBy('id')->get()->values()->each(fn ($s, $i) => ExamSubject::create([
+        // D297 (2)(3): inside a group only one of its classes; only the chosen subjects (default all)
+        if (!empty($data['exam_group_id'])) app(\App\Services\Exams\ExamGroupService::class)->assertProgram((int) $data['exam_group_id'], (int) $data['program_id']);
+        $chosen = $data['subject_ids'] ?? null;
+        unset($data['subject_ids']);
+        return DB::transaction(function () use ($data, $chosen) {
+            $exam = Exam::create($data + ['status' => 'upcoming', 'exam_type' => 'term']);
+            Subject::where('program_id', $exam->program_id)->when($chosen, fn ($q) => $q->whereIn('id', $chosen))->orderBy('id')->get()->values()->each(fn ($s, $i) => ExamSubject::create([
                 'exam_id' => $exam->id, 'subject_id' => $s->id, 'full_marks' => $s->full_marks ?? 100, 'pass_marks' => $s->pass_marks ?? 33, 'sort_order' => $i,
             ]));
             return $exam;
         });
+    }
+
+    /** D297 (3) EXG.1: take a subject out of an exam while it has no marks; an exam keeps at least one subject */
+    public function removeSubject(Exam $exam, int $subjectId): void
+    {
+        $this->assertOpen($exam);
+        $es = ExamSubject::where('exam_id', $exam->id)->where('subject_id', $subjectId)->firstOrFail();
+        if (Result::where('exam_id', $exam->id)->where('subject_id', $subjectId)->exists()) throw new BusinessException('subject has marks', 'subject_has_marks', 422);
+        if (\App\Models\ExamPaper::where('exam_subject_id', $es->id)->exists() || \App\Models\ExamMarkSubmission::where('exam_subject_id', $es->id)->exists()) {
+            throw new BusinessException('subject has a paper or a submission', 'in_use', 422);
+        }
+        if (ExamSubject::where('exam_id', $exam->id)->count() <= 1) throw new BusinessException('last subject', 'last_exam_subject', 422);
+        $es->delete();
     }
 
     public function delete(Exam $exam): void

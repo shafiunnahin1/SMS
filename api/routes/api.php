@@ -877,6 +877,13 @@ Route::prefix('v1')->group(function () {
                 Route::post('/exams/{id}/publish',        [ExamController::class, 'publish'])->whereNumber('id');
                 Route::get('/exams/{id}/subjects',        [ExamController::class, 'subjects'])->whereNumber('id');
                 Route::put('/exams/{id}/subjects',        [ExamController::class, 'updateSubjects'])->whereNumber('id');
+                Route::delete('/exams/{id}/subjects/{subjectId}', [ExamController::class, 'removeSubject'])->whereNumber(['id', 'subjectId']);   // D297 (3)
+                // D297 (1) EXG.1: exam groups -> classes -> exams
+                Route::get('/exam-groups',                [\App\Http\Controllers\Exams\ExamGroupController::class, 'index']);
+                Route::post('/exam-groups',               [\App\Http\Controllers\Exams\ExamGroupController::class, 'store']);
+                Route::get('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'show'])->whereNumber('id');
+                Route::put('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'update'])->whereNumber('id');
+                Route::delete('/exam-groups/{id}',        [\App\Http\Controllers\Exams\ExamGroupController::class, 'destroy'])->whereNumber('id');
                 // D158 (3): an exam subject's linked question paper
                 Route::put('/exams/{id}/subjects/{subjectId}/paper',    [ExamController::class, 'linkPaper'])->whereNumber(['id', 'subjectId']);
                 Route::delete('/exams/{id}/subjects/{subjectId}/paper', [ExamController::class, 'unlinkPaper'])->whereNumber(['id', 'subjectId']);

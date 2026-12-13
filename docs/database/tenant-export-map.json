@@ -110,6 +110,8 @@
   "exam_questions",
   "exam_attempts",
   "exam_attempt_recordings",
+  "exam_groups",
+  "exam_group_programs",
   "exams",
   "exam_subjects",
   "exam_mark_submissions",
@@ -643,9 +645,21 @@
    },
    "polymorphic": []
   },
+  "exam_groups": {
+   "refs": {},
+   "polymorphic": []
+  },
+  "exam_group_programs": {
+   "refs": {
+    "exam_group_id": "exam_groups",
+    "program_id": "programs"
+   },
+   "polymorphic": []
+  },
   "exams": {
    "refs": {
     "batch_id": "batches",
+    "exam_group_id": "exam_groups",
     "program_id": "programs"
    },
    "polymorphic": []

@@ -1468,6 +1468,7 @@ php artisan test   # whole suite stays green
 CREATE TABLE exams (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
+    exam_group_id BIGINT UNSIGNED NULL,          -- D297: NULL = an old exam outside any group
     name VARCHAR(100) NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NULL,               -- R6: NULL = whole program; set = single batch test
@@ -1475,11 +1476,14 @@ CREATE TABLE exams (
     academic_year YEAR NOT NULL,
     start_date DATE,
     end_date DATE,
+    start_time TIME NULL,                        -- D297: the exam's own time
+    end_time TIME NULL,
     status ENUM('upcoming','ongoing','completed','published') DEFAULT 'upcoming',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_exams_sync (institution_id, updated_at),
-    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_group_id) REFERENCES exam_groups(id)
 );
 ALTER TABLE exams ADD COLUMN admit_card_available TINYINT(1) DEFAULT 0;
 ALTER TABLE exams ADD COLUMN admit_card_from DATE NULL;

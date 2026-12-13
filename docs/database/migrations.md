@@ -240,6 +240,11 @@ php artisan make:migration add_has_groups_to_programs_table
 php artisan make:migration add_group_id_to_batches_table
 php artisan make:migration add_group_id_to_subjects_table   # D296 GRP.3: group subjects
 
+# Exam groups (D297 EXG.1)
+php artisan make:migration create_exam_groups_table
+php artisan make:migration create_exam_group_programs_table   # D297: created in the same migration file as exam_groups
+php artisan make:migration add_exam_group_id_to_exams_table  # exams.exam_group_id, start_time, end_time
+
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table
 

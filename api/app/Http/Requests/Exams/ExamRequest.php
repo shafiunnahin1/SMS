@@ -18,9 +18,15 @@ class ExamRequest extends FormRequest
         $creating = $this->isMethod('post');
         return [
             'name'          => 'required|string|max:100',
+            // D297 (2)(3) EXG.1: the exam group (fixed after creation), the exam's own time and the subjects chosen at creation (default: all)
+            'exam_group_id' => $creating ? ['nullable', 'integer', Rule::exists('exam_groups', 'id')->where('institution_id', $tenant)] : 'prohibited',
+            'start_time'    => 'nullable|date_format:H:i',
+            'end_time'      => 'nullable|date_format:H:i|after:start_time',
+            'subject_ids'   => $creating ? 'sometimes|array|min:1|max:40' : 'prohibited',
+            'subject_ids.*' => ['integer', 'distinct', Rule::exists('subjects', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))],
             'program_id'    => $creating ? ['required', 'integer', Rule::exists('programs', 'id')->where('institution_id', $tenant)] : 'prohibited',
             'batch_id'      => $creating ? ['nullable', 'integer', Rule::exists('batches', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))] : 'prohibited',
-            'exam_type'     => 'required|in:term,class_test,weekly,model_test,admission',
+            'exam_type'     => 'sometimes|in:term,class_test,weekly,model_test,admission',
             'academic_year' => 'required|integer|min:2000|max:2100',
             'start_date'    => 'nullable|date',
             'end_date'      => 'nullable|date|after_or_equal:start_date',

@@ -340,4 +340,9 @@ return [
     'contact_taken'        => 'This phone / email belongs to another account in this institution.',   // D292 PRF.1
     'handover_contact_needed' => 'Give the new admin\'s phone or email.',   // D287 ADH.1
     'last_admin'           => 'You are the last active admin; create the new admin first.',   // D287 ADH.1
+    'exam_group_in_use'    => 'This exam group has exams, so it cannot be deleted.',   // D297 EXG.1
+    'exam_class_in_use'    => 'This class has exams in this group, so it cannot be removed.',   // D297 EXG.1
+    'not_in_exam_group'    => 'This class is not in the exam group.',   // D297 EXG.1
+    'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
+    'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
 ];

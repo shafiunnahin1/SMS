@@ -246,9 +246,34 @@ CREATE TABLE routines (
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
+-- D297: an exam group (1st term, half-yearly, annual, weekly ...; the name is free text) and the classes in it
+CREATE TABLE exam_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    academic_year YEAR NOT NULL,
+    note VARCHAR(255) NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_exam_groups_year (institution_id, academic_year),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
+CREATE TABLE exam_group_programs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_group_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    UNIQUE KEY uq_exam_group_program (exam_group_id, program_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_group_id) REFERENCES exam_groups(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id)
+);
+
 CREATE TABLE exams (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
+    exam_group_id BIGINT UNSIGNED NULL,          -- D297: NULL = an old exam outside any group
     name VARCHAR(100) NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NULL,               -- R6: NULL = whole program; set = single batch test
@@ -256,11 +281,14 @@ CREATE TABLE exams (
     academic_year YEAR NOT NULL,
     start_date DATE,
     end_date DATE,
+    start_time TIME NULL,                        -- D297: the exam's own time
+    end_time TIME NULL,
     status ENUM('upcoming','ongoing','completed','published') DEFAULT 'upcoming',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_exams_sync (institution_id, updated_at),
-    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_group_id) REFERENCES exam_groups(id)
 );
 
 CREATE TABLE results (

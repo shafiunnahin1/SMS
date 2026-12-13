@@ -56,6 +56,7 @@ class CrossTenantRouteTest extends TestCase
             'PUT api/v1/exams/{id}/seat-plan/{studentId}' => ['admin', "exams/{$theirs['exam']}/seat-plan/{$theirs['student']}"],   // D213 CAL.3
             'PUT api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],      // D158 (3)
             'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],
+            'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}"],   // D297 EXG.1
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/mcq-import"],
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/submission"],   // D162
             'GET api/v1/hr/leaves/{leave}/substitution-slots' => ['admin', "hr/leaves/{$theirs['leave']}/substitution-slots"],   // D200 SUBL.5
