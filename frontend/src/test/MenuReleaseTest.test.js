@@ -43,7 +43,8 @@ describe('MenuReleaseTest', () => {
 // a module that is off hides its items; salary items appear only for the roles that may use them.
 const R3_MODULES = [...R1_MODULES, 'question_bank', 'quiz', 'expenses', 'cashbook', 'hr_payroll', 'teacher_attendance', 'inventory', 'accounting', 'donations']
 const R3_PAGES = {
-  admin: ['/admin/fees/cashbook', '/admin/expenses', '/admin/inventory', '/admin/staff', '/admin/departments', '/admin/hr/staff', '/admin/hr/salary-components',
+  // D312 (6) DLG.5: /admin/departments (and the department mode page) left the admin menu; their routes and code stay
+  admin: ['/admin/fees/cashbook', '/admin/expenses', '/admin/inventory', '/admin/staff', '/admin/hr/staff', '/admin/hr/salary-components',
     '/admin/hr/revisions', '/admin/hr/increments', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave',
     '/admin/hr/attendance', '/admin/hr/reports', '/admin/accounting/vouchers', '/admin/accounting/accounts', '/admin/accounting/budgets', '/admin/accounting/bank',
     '/admin/accounting/reports', '/admin/donations/donors', '/admin/donations/funds', '/admin/donations/campaigns', '/admin/donations'],

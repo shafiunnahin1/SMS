@@ -30,6 +30,9 @@ class AdminPanelTest extends TestCase
         $karim->forceFill(['must_change_password' => false])->save();
         $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['subjects']])->assertOk();
         $body = ['program_id' => $s['p']->id, 'name' => 'Panel Maths', 'full_marks' => 100, 'pass_marks' => 33];
+        // D312 (5) DLG.5: the session tells the user their granted pages (the admin holds none)
+        $this->api('GET', $h, 'auth/me', $karim)->assertOk()->assertJsonPath('data.user.admin_pages', ['subjects']);
+        $this->api('GET', $h, 'auth/me', $s['admin'])->assertOk()->assertJsonPath('data.user.admin_pages', []);
 
         // without the header: the teacher's own rights only
         $this->api('POST', $h, 'subjects', $karim, $body)->assertForbidden();
