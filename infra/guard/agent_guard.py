@@ -111,6 +111,7 @@ R21_TABLES.update({'GRP.3': {'subjects': 'D296'}})
 # D297: exam groups (EXG.1 backend, EXG.2 roles, EXG.3 screens)
 R21_APPROVED.update({'EXG.1': ('D297', ['GRP.5']), 'EXG.2': ('D297', ['EXG.1']), 'EXG.3': ('D297', ['EXG.2'])})
 R21_TABLES.update({'EXG.1': {'exam_groups': 'D297', 'exam_group_programs': 'D297', 'exams': 'D297'}})
+R21_APPROVED.update({'EXG.4': ('D298', ['EXG.3'])})   # D298: teachers build exams and enter results in every class
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
