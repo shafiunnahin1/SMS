@@ -11,13 +11,14 @@ import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import { Input, Select } from '../../components/FormField'
 import { useCrud, clean } from './useCrud'
+import { useYears } from './useYears'
 
 const STATUSES = ['upcoming', 'running', 'completed', 'archived']
 const SHIFTS = ['morning', 'day', 'evening']
 
 // POST/PUT /batches. The program field exists only where the institution uses programs (a private batch gets its default one);
 // teacher fields only where the institution type has teachers. Subject teachers: one row per (subject, teacher); "all subjects" = 0.
-export default function BatchForm({ batch, onDone, onCancel }) {
+export default function BatchForm({ batch, yearId, onDone, onCancel }) {
   const { t } = useTranslation()
   const term = useTerms()
   const usePrograms = useInstitutionStore(s => s.settings?.use_programs) !== false
@@ -27,11 +28,12 @@ export default function BatchForm({ batch, onDone, onCancel }) {
   const alt = useAltName()   // D214 MAD.3
   const drawn = useRef(false)
   const programs = useCrud('programs', { enabled: usePrograms })
+  const years = useYears()   // D300 (1): a section belongs to an academic year
   const teachers = useCrud('teachers', { enabled: hasTeachers })
   const { register, handleSubmit, control, watch, setError, formState: { errors, isSubmitting } } = useForm({
     defaultValues: batch?.id
-      ? { ...batch, group_id: batch.group_id ?? '', teacher_id: batch.teacher_id ?? '', shift: batch.shift ?? '', subject_teachers: (batch.subject_teachers ?? []).map(r => ({ subject_id: String(r.subject_id), teacher_id: String(r.teacher_id), pay_type: r.pay_type ?? 'salary', pay_rate: r.pay_rate ?? '' })) }
-      : { status: 'running', max_capacity: 40, subject_teachers: [] },
+      ? { ...batch, academic_year_id: batch.academic_year_id ?? '', group_id: batch.group_id ?? '', teacher_id: batch.teacher_id ?? '', shift: batch.shift ?? '', subject_teachers: (batch.subject_teachers ?? []).map(r => ({ subject_id: String(r.subject_id), teacher_id: String(r.teacher_id), pay_type: r.pay_type ?? 'salary', pay_rate: r.pay_rate ?? '' })) }
+      : { status: 'running', max_capacity: 40, subject_teachers: [], academic_year_id: yearId ?? '' },
   })
   const rows = useFieldArray({ control, name: 'subject_teachers' })
   const programId = watch('program_id')
@@ -43,7 +45,7 @@ export default function BatchForm({ batch, onDone, onCancel }) {
 
   const onSubmit = async (v) => {
     const body = clean({
-      ...(usePrograms ? { program_id: v.program_id } : {}), ...(hasGroups ? { group_id: v.group_id } : { group_id: null }), name: v.name ?? '', ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), shift: v.shift, room: v.room, max_capacity: v.max_capacity,
+      ...(usePrograms ? { program_id: v.program_id } : {}), ...(hasGroups ? { group_id: v.group_id } : { group_id: null }), name: v.name ?? '', ...((years.data ?? []).length ? { academic_year_id: v.academic_year_id || null } : {}), ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), shift: v.shift, room: v.room, max_capacity: v.max_capacity,
       monthly_fee: v.monthly_fee, start_date: v.start_date, end_date: v.end_date, status: v.status,
       ...(hasTeachers ? { teacher_id: v.teacher_id, subject_teachers: v.subject_teachers.filter(r => r.teacher_id !== '').map(r => ({ subject_id: Number(r.subject_id || 0), teacher_id: Number(r.teacher_id), ...(payOn ? { pay_type: r.pay_type || 'salary', pay_rate: r.pay_type && r.pay_type !== 'salary' ? (r.pay_rate || '0') : '0' } : {}) })) } : {}),
     })
@@ -55,7 +57,7 @@ export default function BatchForm({ batch, onDone, onCancel }) {
 
   // A select keeps its saved value only if its options are there when it first draws: wait for the lists (otherwise the course and the
   // subject teachers look empty and saving would drop them - found in the D223 browser check)
-  const ready = (!usePrograms || programs.list.data) && (!hasTeachers || (teachers.list.data && (!programId || subjects.data)))
+  const ready = years.data && (!usePrograms || programs.list.data) && (!hasTeachers || (teachers.list.data && (!programId || subjects.data)))
   if (ready && !drawn.current) drawn.current = true   // once drawn it stays (a course change refetches the subjects)
   if (batch?.id && !drawn.current) return <Loader />
 
@@ -63,6 +65,8 @@ export default function BatchForm({ batch, onDone, onCancel }) {
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
       {usePrograms && <Select label={term('program')} placeholder={t('academic.pick')} options={(programs.list.data ?? []).map(p => ({ value: p.id, label: p.name }))}
         error={errors.program_id?.message} {...register('program_id', { required: term('program') })} />}
+      {(years.data ?? []).length > 0 && <Select label={t('academic.years.year')} placeholder={t('common.none')} options={years.data.map(y => ({ value: String(y.id), label: y.name }))}
+        error={errors.academic_year_id?.message} {...register('academic_year_id')} />}
       {hasGroups && <Select label={t('academic.group')} placeholder={t('academic.pick')} options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))}
         error={errors.group_id?.message} {...register('group_id', { required: t('academic.group') })} />}
       <Input label={t('academic.name')} hint={hasGroups ? t('academic.section_name_hint') : undefined} error={errors.name?.message} {...register('name', { required: hasGroups && groupId ? false : t('academic.name') })} />

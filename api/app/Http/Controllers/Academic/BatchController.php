@@ -20,21 +20,24 @@ class BatchController extends Controller
 
     public function index(Request $request)
     {
-        $input = $request->validate(['program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'status' => 'nullable|in:upcoming,running,completed,archived,all']);
+        $input = $request->validate(['program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'status' => 'nullable|in:upcoming,running,completed,archived,all', 'academic_year_id' => ['nullable', 'regex:/^(\d+|none)$/']]);
         if ($request->user()->role === 'institution_staff') {
             return StaffBatchResource::collection($this->staffAcademic->listBatches($request->user(), $this->contexts->forRoute($request), $input))
                 ->additional(['success' => true]);
         }
         $status = $request->input('status');
-        $batches = Batch::with(['program:id,name', 'group:id,name', 'teacher.user:id,name'])->withCount('activeEnrollments')
+        $year = $request->input('academic_year_id');
+        $batches = Batch::with(['program:id,name', 'group:id,name', 'teacher.user:id,name', 'academicYear:id,name'])->withCount('activeEnrollments')
             ->when($request->input('program_id'), fn ($q, $p) => $q->where('program_id', $p))
             ->when($request->input('group_id'), fn ($q, $g) => $q->where('group_id', $g))   // D296 (4): class -> group -> section
+            ->when($year, fn ($q) => $year === 'none' ? $q->whereNull('academic_year_id') : $q->where('academic_year_id', (int) $year))   // D300 (1)
             ->when($status !== 'all', fn ($q) => $status ? $q->where('status', $status) : $q->whereIn('status', ['upcoming', 'running']))
             ->orderBy('program_id')->orderBy('name')->get()
             ->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
                 'monthly_fee' => $b->monthly_fee, 'max_capacity' => $b->max_capacity, 'status' => $b->status, 'shift' => $b->shift,
                 'teacher' => $b->teacher ? ['id' => $b->teacher->id, 'name' => $b->teacher->user?->name] : null,
-                'students_count' => $b->active_enrollments_count]);
+                'students_count' => $b->active_enrollments_count,
+                'academic_year' => $b->academicYear ? ['id' => $b->academicYear->id, 'name' => $b->academicYear->name] : null]);
 
         return response()->json(['success' => true, 'data' => $batches]);
     }

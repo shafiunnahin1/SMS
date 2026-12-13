@@ -27,7 +27,7 @@ class AcademicGroupService
      * D296 (3): a section of a class with groups needs a group; a class without groups refuses one;
      * the same section name twice in one class + group is refused.
      */
-    public function assertSection(Program $program, ?int $groupId, ?string $name, ?int $exceptBatchId = null, bool $requireGroup = true): void
+    public function assertSection(Program $program, ?int $groupId, ?string $name, ?int $exceptBatchId = null, bool $requireGroup = true, ?int $yearId = null): void
     {
         if (!$program->has_groups && $groupId) {
             throw ValidationException::withMessages(['group_id' => __('messages.group_not_allowed')]);
@@ -38,7 +38,8 @@ class AcademicGroupService
         $name = trim((string) $name);
         $dup = Batch::where('program_id', $program->id)
             ->when($groupId, fn ($q) => $q->where('group_id', $groupId), fn ($q) => $q->whereNull('group_id'))
-            ->where('name', $name)->when($exceptBatchId, fn ($q) => $q->whereKeyNot($exceptBatchId))->exists();
+            ->where('name', $name)->where('academic_year_id', $yearId)   // D300 (1): the same section name may come back next year
+            ->when($exceptBatchId, fn ($q) => $q->whereKeyNot($exceptBatchId))->exists();
         if ($dup) throw ValidationException::withMessages(['name' => __('messages.section_name_taken')]);
         if ($name === '' && !$groupId) throw ValidationException::withMessages(['name' => __('validation.required', ['attribute' => 'name'])]);
     }

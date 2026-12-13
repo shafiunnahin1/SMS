@@ -29,17 +29,22 @@ class AcademicStructureService
     {
         return app(\App\Services\Substitution\InstitutionLock::class)->run(function () use ($data, $batch) {   // D200 SUBL.2
             if (!$batch && empty($data['program_id'])) $data['program_id'] = $this->defaultProgram()->id;
+            // D300 (1): a new school / college section belongs to the current academic year unless one is chosen
+            if (!$batch && empty($data['academic_year_id']) && in_array(\App\Support\Tenancy::current()->institution_type, \App\Services\Academic\YearService::YEAR_TYPES, true)) {
+                $data['academic_year_id'] = \App\Models\AcademicYear::where('is_current', true)->value('id');
+            }
             $subjectTeachers = $data['subject_teachers'] ?? null;
             unset($data['subject_teachers']);
 
             // D296 (3): group required / refused by the class, no duplicate section name in one class + group
-            if (!$batch || array_key_exists('program_id', $data) || array_key_exists('group_id', $data) || array_key_exists('name', $data)) {
+            if (!$batch || array_key_exists('program_id', $data) || array_key_exists('group_id', $data) || array_key_exists('name', $data) || array_key_exists('academic_year_id', $data)) {
                 $program = \App\Models\Program::findOrFail($data['program_id'] ?? $batch->program_id);
                 $groupId = array_key_exists('group_id', $data) ? ($data['group_id'] ?: null) : $batch?->group_id;
                 if (array_key_exists('name', $data)) $data['name'] = trim((string) $data['name']);
                 // an old section of a class with groups may still be edited before it gets its group (D296 (6))
                 $mustHaveGroup = !$batch || array_key_exists('group_id', $data) || array_key_exists('program_id', $data);
-                app(\App\Services\Academic\AcademicGroupService::class)->assertSection($program, $groupId, $data['name'] ?? $batch?->name, $batch?->id, $mustHaveGroup);
+                app(\App\Services\Academic\AcademicGroupService::class)->assertSection($program, $groupId, $data['name'] ?? $batch?->name, $batch?->id, $mustHaveGroup,
+                    array_key_exists('academic_year_id', $data) ? ($data['academic_year_id'] ?: null) : $batch?->academic_year_id);
             }
             $batch ??= new Batch();
             $batch->fill($data)->save();

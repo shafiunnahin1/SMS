@@ -206,6 +206,8 @@ return [
     'GET api/v1/academic-groups' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
     'POST api/v1/academic-groups' => ['admin'],
     'PUT api/v1/academic-groups/{id}' => ['admin'],
+    'GET api/v1/academic/years' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
+    'POST api/v1/academic/years/next' => ['admin'],
     'GET api/v1/programs/{id}' => ['admin'],
     'PUT api/v1/programs/{id}' => ['admin'],
     'DELETE api/v1/programs/{id}' => ['admin'],

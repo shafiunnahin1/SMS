@@ -322,6 +322,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/batches',                    [BatchController::class, 'index']);   // Step 4.1 (also the admission form's list)
         Route::get('/programs',                   [ProgramController::class, 'index']);
         Route::get('/academic-groups',            [\App\Http\Controllers\Academic\AcademicGroupController::class, 'index']);   // D296 (1)
+        Route::get('/academic/years',             [\App\Http\Controllers\Academic\YearController::class, 'index']);   // D300 (1)
         Route::get('/teacher/batches',            [BatchController::class, 'mine'])->middleware('role:teacher,institution_staff');
         Route::get('/batches/{id}',               [BatchController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
         Route::get('/programs/{id}',              [ProgramController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
@@ -431,6 +432,7 @@ Route::prefix('v1')->group(function () {
             Route::put('/programs/{id}',                  [ProgramController::class, 'update'])->whereNumber('id');
             Route::delete('/programs/{id}',               [ProgramController::class, 'destroy'])->whereNumber('id');
             Route::post('/academic-groups',               [\App\Http\Controllers\Academic\AcademicGroupController::class, 'store']);   // D296 (1)
+            Route::post('/academic/years/next',           [\App\Http\Controllers\Academic\YearController::class, 'next']);   // D300 (1)
             Route::put('/academic-groups/{id}',           [\App\Http\Controllers\Academic\AcademicGroupController::class, 'update'])->whereNumber('id');
             Route::post('/batches',                       [BatchController::class, 'store']);
             Route::put('/batches/{id}',                   [BatchController::class, 'update'])->whereNumber('id');

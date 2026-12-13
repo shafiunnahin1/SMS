@@ -343,6 +343,8 @@ return [
     'exam_group_in_use'    => 'This exam group has exams, so it cannot be deleted.',   // D297 EXG.1
     'exam_class_in_use'    => 'This class has exams in this group, so it cannot be removed.',   // D297 EXG.1
     'not_in_exam_group'    => 'This class is not in the exam group.',   // D297 EXG.1
+    'no_academic_year'     => 'There is no academic year yet; create one first.',   // D300 AY.1
+    'academic_year_exists' => 'The next academic year already exists.',   // D300 AY.1
     'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
 ];
