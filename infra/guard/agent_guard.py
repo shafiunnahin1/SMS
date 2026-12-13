@@ -106,6 +106,8 @@ R21_APPROVED.update({'ROL.1': ('D295', ['SAF.1'])})
 # D296: class -> group -> section (GRP.1 backend, GRP.2 screens)
 R21_APPROVED.update({'GRP.1': ('D296', ['ROL.1']), 'GRP.2': ('D296', ['GRP.1'])})
 R21_TABLES.update({'GRP.1': {'academic_groups': 'D296', 'programs': 'D296', 'batches': 'D296'}})
+R21_APPROVED.update({'GRP.3': ('D296', ['GRP.2']), 'GRP.4': ('D296', ['GRP.3']), 'GRP.5': ('D296', ['GRP.4'])})   # D296 later steps: group subjects, group reports, group roll sequence
+R21_TABLES.update({'GRP.3': {'subjects': 'D296'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
