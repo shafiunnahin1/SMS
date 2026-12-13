@@ -59,4 +59,30 @@ describe('access per person (D205 PERM.3)', () => {
     fireEvent.click(screen.getAllByText('Add')[1])
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/departments/4/members', { user_id: 21 }))
   })
+
+  // D312 DLG.4: the admin menu groups and pages with their menu names; a group tick, all pages, save
+  it('ticks admin pages for a person (D312 DLG.4)', async () => {
+    const grants = { groups: { registration: ['students', 'teachers'], reports: ['reports'] },
+      people: [{ user_id: 11, name: 'Karim', role: 'teacher', pages: ['teachers'] }, { user_id: 31, name: 'Rina', role: 'accountant', pages: [] }] }
+    api.get.mockImplementation((u) => (u === '/admin/page-grants' ? Promise.resolve({ data: { data: grants } }) : routes(u)))
+    at()
+    const who = await screen.findByLabelText('Teacher or staff member')
+    await waitFor(() => expect(who.querySelectorAll('option')).toHaveLength(4))   // placeholder, Karim, Office, Rina (accountant)
+    fireEvent.change(who, { target: { value: '31' } })
+    const card = await screen.findByTestId('page-grants')
+    expect(card).toHaveTextContent('Admin pages this person may work on')
+    expect(screen.queryByTestId('access-teacher')).toBeNull()
+    const boxes = card.querySelectorAll('input[type="checkbox"]')   // all, group, 2 pages, group, 1 page
+    expect(boxes).toHaveLength(6)
+    fireEvent.click(boxes[1])   // the registration group
+    fireEvent.click(screen.getByRole('button', { name: 'Save pages' }))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/users/31/page-grants', { pages: ['students', 'teachers'] }))
+    fireEvent.change(who, { target: { value: '11' } })
+    const card2 = await screen.findByTestId('page-grants')
+    const b2 = card2.querySelectorAll('input[type="checkbox"]')
+    expect(b2[3]).toBeChecked()   // Karim already holds "teachers"
+    fireEvent.click(b2[0])   // all pages
+    fireEvent.click(screen.getByRole('button', { name: 'Save pages' }))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/users/11/page-grants', { pages: ['students', 'teachers', 'reports'] }))
+  })
 })
