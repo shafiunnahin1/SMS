@@ -94,11 +94,12 @@ class ExamController extends Controller
     public function meritList(Request $request, int $id, \App\Services\PdfService $pdf)
     {
         $exam = Exam::with('program:id,name')->findOrFail($id);
-        $f = $request->validate(['batch_id' => 'nullable|integer', 'format' => 'nullable|in:json,pdf']);
+        $f = $request->validate(['batch_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'format' => 'nullable|in:json,pdf']);
         $batchId = isset($f['batch_id']) ? (int) $f['batch_id'] : null;
-        $merit = $this->exams->meritList($exam, $batchId);
+        $groupId = isset($f['group_id']) ? (int) $f['group_id'] : null;   // D296 GRP.4: class + group
+        $merit = $this->exams->meritList($exam, $batchId, $groupId);
         if (($f['format'] ?? null) !== 'pdf') return response()->json(['success' => true, 'data' => $merit]);
-        $batchName = $batchId ? \App\Models\Batch::whereKey($batchId)->value('name') : $exam->batch?->name;
+        $batchName = $batchId ? \App\Models\Batch::whereKey($batchId)->value('name') : ($groupId ? \App\Models\AcademicGroup::whereKey($groupId)->value('name') : $exam->batch?->name);
         return response($pdf->render('pdf.merit-list', ['exam' => $exam, 'merit' => $merit, 'batchName' => $batchName]), 200, [
             'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="merit-list-' . $exam->id . '.pdf"',
         ]);

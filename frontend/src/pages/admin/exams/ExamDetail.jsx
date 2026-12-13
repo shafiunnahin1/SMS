@@ -18,6 +18,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import Tabs from '../../../ui/variants/Tabs'
 import SubjectsEditor from '../../../features/exams/SubjectsEditor'
 import PaperPicker from '../../../features/exams/PaperPicker'
+import { batchLabel } from '../../../lib/batchLabel'
 
 // Step 4.5 /admin/exams/:id: the subjects (schedule, full/pass marks, parts), the marks (per subject: open the entry sheet;
 // per student: the marksheet PDF) and publishing (then parents see it; bulk entry and the scale close).
@@ -143,10 +144,14 @@ function MeritList({ examId, programId, fixedBatch }) {
   const { t } = useTranslation()
   const term = useTerms()
   const [batch, setBatch] = useState('')
+  const [group, setGroup] = useState('')   // D296 GRP.4: every section of one group together
   const { preview, loading } = usePrint()                              // D161 (1): the same list as a PDF
   const batches = useQuery({ queryKey: ['batches', { program_id: programId }], enabled: Boolean(programId) && !fixedBatch,
     queryFn: () => api.get('/batches', { params: { program_id: programId } }).then(r => r.data.data) })
-  const merit = useQuery({ queryKey: ['merit', examId, batch], queryFn: () => api.get(`/exams/${examId}/merit-list`, { params: batch ? { batch_id: batch } : {} }).then(r => r.data.data) })
+  const groupIds = [...new Set((batches.data ?? []).map(b => b.group?.id).filter(Boolean))]
+  const groupList = groupIds.map(id => (batches.data ?? []).find(b => b.group?.id === id).group)
+  const params = batch ? { batch_id: batch } : group ? { group_id: group } : {}
+  const merit = useQuery({ queryKey: ['merit', examId, batch, group], queryFn: () => api.get(`/exams/${examId}/merit-list`, { params }).then(r => r.data.data) })
   const columns = [
     { key: 'rank', label: t('merit.rank'), numeric: true, render: r => (r.rank ? <Ltr>{r.rank}</Ltr> : '—') },
     { key: 'name', label: t('students.name'), render: r => <span><bdi>{r.name}</bdi> <span className="text-xs text-content-muted"><Ltr>{r.code}</Ltr></span></span> },
@@ -160,10 +165,13 @@ function MeritList({ examId, programId, fixedBatch }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         {!fixedBatch && <label className="flex flex-col gap-1 text-sm"><span className="text-content-muted">{term('batch')}</span>
           <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" value={batch} onChange={e => setBatch(e.target.value)} name="merit_batch">
-            <option value="">{t('merit.all')}</option>{(batches.data ?? []).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>}
+            <option value="">{t('merit.all')}</option>{(batches.data ?? []).filter(b => !group || String(b.group?.id) === group).map(b => <option key={b.id} value={b.id}>{batchLabel(b, { withProgram: false })}</option>)}</select></label>}
+        {!fixedBatch && groupList.length > 0 && <label className="flex flex-col gap-1 text-sm"><span className="text-content-muted">{t('academic.group')}</span>
+          <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" value={group} onChange={e => { setGroup(e.target.value); setBatch('') }} name="merit_group">
+            <option value="">{t('merit.all')}</option>{groupList.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>}
         <span className="flex items-center gap-3">
           {merit.data && <span className="rounded-token bg-surface-muted px-2 py-1 text-xs">{t('exams.full_marks')} <Ltr className="font-semibold">{Number(merit.data.full_marks)}</Ltr></span>}
-          <Button variant="secondary" loading={loading} onClick={() => preview(`/exams/${examId}/merit-list`, { format: 'pdf', ...(batch ? { batch_id: batch } : {}) })} data-action="merit-pdf">
+          <Button variant="secondary" loading={loading} onClick={() => preview(`/exams/${examId}/merit-list`, { format: 'pdf', ...params })} data-action="merit-pdf">
             <FileDown aria-hidden="true" className="h-4 w-4" />PDF</Button>
         </span>
       </div>
