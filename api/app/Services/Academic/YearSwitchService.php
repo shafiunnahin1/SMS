@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Services\Academic;
+
+use App\Models\{AcademicYear, Batch, Enrollment, YearStudent};
+use App\Services\EnrollmentService;
+use App\Support\Tenancy;
+use Illuminate\Support\Facades\DB;
+
+// D300 (4) AY.5: after the current academic year's end date the next year becomes current by itself; every waiting place of
+// the current year that has its section becomes the enrollment (with its roll), and the student's earlier enrollment ends as
+// "promoted". A place without a section keeps waiting and is taken on a later day, once its section is set.
+class YearSwitchService
+{
+    /** One institution (inside Tenancy::as / each). Returns [switched, enrolled, waiting, failed] */
+    public function run(): array
+    {
+        $out = ['switched' => false, 'enrolled' => 0, 'waiting' => 0, 'failed' => 0];
+        if (!in_array(Tenancy::current()->institution_type, YearService::YEAR_TYPES, true)) return $out;
+
+        $cur = AcademicYear::where('is_current', true)->first();
+        if ($cur && $cur->end_date->lt(today())) {
+            $next = AcademicYear::where('start_date', '>', $cur->start_date)->orderBy('start_date')->first();
+            if ($next) {
+                DB::transaction(function () use ($cur, $next) {
+                    $cur->update(['is_current' => false]);
+                    $next->update(['is_current' => true]);
+                });
+                $cur = $next;
+                $out['switched'] = true;
+            }
+        }
+        if (!$cur || $cur->start_date->gt(today())) return $out;
+
+        $places = YearStudent::where('academic_year_id', $cur->id)->where('status', 'waiting')->with('student')->orderBy('roll_no')->orderBy('id')->get();
+        foreach ($places as $p) {
+            if (!$p->batch_id) { $out['waiting']++; continue; }
+            try {
+                DB::transaction(function () use ($p, $cur) {
+                    $enrollments = app(EnrollmentService::class);
+                    $old = Enrollment::where('student_id', $p->student_id)->whereIn('status', ['active', 'pending'])
+                        ->where(fn ($q) => $q->where('academic_year_id', '!=', $cur->id)->orWhereNull('academic_year_id'))->get();
+                    foreach ($old as $e) $enrollments->end($e, 'promoted', 'D300 year switch');
+                    $e = $enrollments->enroll($p->student, Batch::findOrFail($p->batch_id), ['roll_no' => $p->roll_no, 'academic_year_id' => $cur->id,
+                        'enrolled_at' => $cur->start_date->toDateString()]);
+                    $p->update(['status' => 'active', 'enrollment_id' => $e->id]);
+                });
+                $out['enrolled']++;
+            } catch (\Illuminate\Validation\ValidationException|\App\Exceptions\BusinessException $e) {
+                $out['failed']++;   // e.g. a full section or a roll already taken; the place keeps waiting for a person to fix it
+            }
+        }
+        return $out;
+    }
+}
