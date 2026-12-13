@@ -118,6 +118,7 @@ R21_APPROVED.update({'AY.1': ('D300', ['EXG.5']), 'AY.2': ('D300', ['AY.1']), 'A
 R21_TABLES.update({'AY.1': {'academic_years': 'D300', 'batches': 'D300'}, 'AY.2': {'year_students': 'D300', 'enrollments': 'D300'}, 'AY.3': {'roll_setups': 'D300', 'year_students': 'D300'}, 'AY.4': {'year_students': 'D300', 'batches': 'D300'}, 'AY.5': {'year_students': 'D300', 'enrollments': 'D300', 'academic_years': 'D300'}})
 # D301: fee receipt layout after the owner's sample (two copies)
 R21_APPROVED.update({'RCP.1': ('D302', ['EXG.5'])})   # D302 changes D301: A5, colour or black-and-white
+R21_APPROVED.update({'RCP.2': ('D303', ['RCP.1'])})   # D303: A4, each copy a full A5 half
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
