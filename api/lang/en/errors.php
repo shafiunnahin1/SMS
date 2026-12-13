@@ -350,6 +350,9 @@ return [
     'already_in_year' => 'The student is already in this academic year.',   // D300 AY.2
     'year_student_not_waiting' => 'Only a waiting place can be cancelled.',   // D300 AY.2
     'academic_year_over' => 'This academic year is over.',   // D300 AY.2
+    'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',
+    'roll_weights_invalid' => 'An exam group can be chosen only once.',
+    'roll_weights_sum' => 'The percentages must add up to 100.',
     'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
 ];

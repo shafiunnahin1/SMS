@@ -350,6 +350,9 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/academic/years/{id}/students'      => fn (array $other) => $this->foreignYear($other),   // D300 AY.2
             'POST api/v1/academic/years/{id}/students'     => fn (array $other) => $this->foreignYear($other),
             'POST api/v1/academic/years/{id}/promote'      => fn (array $other) => $this->foreignYear($other),
+            'GET api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),   // D300 AY.3
+            'PUT api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),
+            'POST api/v1/academic/years/{id}/roll-setup/apply' => fn (array $other) => $this->foreignYear($other),
             'DELETE api/v1/batches/{id}'                   => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/batches/{id}/students'             => fn (array $other) => $this->rowOf($other, Batch::class),
             'GET api/v1/subjects/{id}'                     => fn (array $other) => $this->seedSubject($other),

@@ -1415,6 +1415,24 @@ CREATE TABLE year_students (
     FOREIGN KEY (batch_id) REFERENCES batches(id),
     FOREIGN KEY (enrollment_id) REFERENCES enrollments(id)
 );
+-- D300 (5) AY.3: how a class of a coming year gets its rolls - exam groups of the previous year with a percentage each (sum 100);
+-- applying it writes year_students.roll_no. One setup per class per year.
+CREATE TABLE roll_setups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    weights JSON NOT NULL,                       -- [{"exam_group_id":1,"percent":40},{"exam_group_id":2,"percent":60}]
+    applied_at TIMESTAMP NULL,
+    updated_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_roll_setup (academic_year_id, program_id),
+    INDEX idx_roll_setups_year (institution_id, academic_year_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id)
+);
 
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id, status);

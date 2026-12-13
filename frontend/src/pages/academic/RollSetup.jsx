@@ -1,0 +1,94 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, X } from 'lucide-react'
+import api from '../../api/axios'
+import { useTerms } from '../../hooks/useTerms'
+import { useUiStore } from '../../store/uiStore'
+import PageHeader from '../../components/PageHeader'
+import Card from '../../components/Card'
+import Button from '../../components/Button'
+import Loader from '../../components/Loader'
+import { EmptyState, ErrorState } from '../../components/StateViews'
+import List from '../../ui/variants/List'
+import { Input, Select } from '../../components/FormField'
+import Ltr from '../../components/bidi/Ltr'
+import { useYears } from '../../features/academic/useYears'
+
+// D300 (5) AY.3: rolls of a class in a coming year - exam groups of the previous year with a percentage each (sum 100);
+// the whole class by merit, newcomers after them in admission order. Teachers and all staff; before or after the year starts.
+export default function RollSetup() {
+  const { t } = useTranslation()
+  const term = useTerms()
+  const qc = useQueryClient()
+  const years = useYears()
+  const today = new Date().toISOString().slice(0, 10)
+  const open = (years.data ?? []).filter(y => y.end_date >= today)
+  const [pickedYear, setYear] = useState(null)
+  const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
+  const [programId, setProgramId] = useState('')
+  const programs = useQuery({ queryKey: ['programs', {}], queryFn: () => api.get('/programs').then(r => r.data.data) })
+  const key = ['roll-setup', yearId, programId]
+  const setup = useQuery({ queryKey: key, enabled: Boolean(yearId && programId),
+    queryFn: () => api.get(`/academic/years/${yearId}/roll-setup`, { params: { program_id: programId } }).then(r => r.data.data) })
+  const [draft, setDraft] = useState(null)   // null = the saved weights
+  const weights = draft ?? (setup.data?.weights ?? []).map(w => ({ exam_group_id: String(w.exam_group_id), percent: String(w.percent) }))
+  const sum = weights.reduce((a, w) => a + (parseInt(w.percent, 10) || 0), 0)
+  const [busy, setBusy] = useState(false)
+  const edit = (i, k, v) => setDraft(weights.map((w, j) => (j === i ? { ...w, [k]: v } : w)))
+
+  const call = async (fn) => {
+    setBusy(true)
+    try { const r = await fn(); qc.setQueryData(key, r.data.data); setDraft(null); useUiStore.getState().addToast(t('common.saved')) }
+    catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  const save = () => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
+    weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })) }))
+  const apply = () => useUiStore.getState().openConfirm({ title: t('roll_setup.apply_confirm'), confirmLabel: t('roll_setup.apply'),
+    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/apply`, { program_id: Number(programId) })) })
+
+  const groups = setup.data?.exam_groups ?? []
+  const columns = [
+    { key: 'roll', label: t('roll_setup.new_roll'), render: r => <Ltr>{r.roll_no}</Ltr> },
+    { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.student.name} <span className="text-content-muted text-sm"><Ltr>{r.student.student_id}</Ltr></span></span> },
+    { key: 'score', label: t('roll_setup.score'), render: r => r.score === null ? <span className="text-content-muted">{t('roll_setup.newcomer')}</span> : <Ltr>{r.score}</Ltr> },
+    { key: 'old', label: t('roll_setup.old_roll'), render: r => <Ltr>{r.old_roll ?? '—'}</Ltr> },
+    { key: 'cur', label: t('roll_setup.saved_roll'), render: r => <Ltr>{r.current_roll ?? '—'}</Ltr> },
+  ]
+
+  if (years.isPending) return <Loader />
+  if (years.isError) return <ErrorState onRetry={years.refetch} />
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title={t('roll_setup.title')} />
+      {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
+        <Card className="flex flex-col gap-3">
+          <div className="flex flex-wrap gap-3">
+            <Select label={t('academic.years.year')} value={yearId} onChange={e => { setYear(e.target.value); setDraft(null) }} className="sm:w-48"
+              options={open.map(y => ({ value: String(y.id), label: y.is_current ? `${y.name} (${t('academic.years.current')})` : y.name }))} />
+            <Select label={term('program')} placeholder={t('common.select')} value={programId} onChange={e => { setProgramId(e.target.value); setDraft(null) }} className="sm:w-56"
+              options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
+          </div>
+          {!programId ? <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>
+            : setup.isPending ? <Loader type="skeleton" rows={4} /> : setup.isError ? <ErrorState onRetry={setup.refetch} /> : <>
+              <p className="text-sm text-content-muted">{t('roll_setup.hint')}</p>
+              {weights.map((w, i) => (
+                <div key={i} className="flex flex-wrap items-end gap-2">
+                  <Select label={t('roll_setup.exam')} value={w.exam_group_id} onChange={e => edit(i, 'exam_group_id', e.target.value)} className="sm:w-64" placeholder={t('common.select')}
+                    options={groups.map(g => ({ value: String(g.id), label: `${g.name} (${g.academic_year})` }))} />
+                  <Input label={t('roll_setup.percent')} ltr inputMode="numeric" value={w.percent} onChange={e => edit(i, 'percent', e.target.value)} className="sm:w-28" />
+                  <Button variant="ghost" onClick={() => setDraft(weights.filter((_, j) => j !== i))} aria-label={t('common.delete')}><X aria-hidden="true" className="h-4 w-4" /></Button>
+                </div>))}
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={() => setDraft([...weights, { exam_group_id: '', percent: '' }])}><Plus aria-hidden="true" className="h-4 w-4" />{t('roll_setup.add_exam')}</Button>
+                <span className={sum === 100 ? 'text-sm' : 'text-sm text-danger'} data-testid="percent-sum">{t('roll_setup.sum', { n: sum })}</span>
+                <Button onClick={save} loading={busy} disabled={sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
+                <Button variant="secondary" onClick={apply} disabled={busy || draft !== null || !(setup.data.weights ?? []).length}>{t('roll_setup.apply')}</Button>
+              </div>
+              {setup.data.applied_at && <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>}
+              <List columns={columns} rows={setup.data.rows} />
+            </>}
+        </Card>)}
+    </div>
+  )
+}

@@ -194,6 +194,7 @@
   "report_card_summaries",
   "results",
   "risk_flags",
+  "roll_setups",
   "vehicles",
   "transport_routes",
   "route_stops",
@@ -1348,6 +1349,14 @@
     "acknowledged_by": "users",
     "batch_id": "batches",
     "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "roll_setups": {
+   "refs": {
+    "academic_year_id": "academic_years",
+    "program_id": "programs",
+    "updated_by": "users"
    },
    "polymorphic": []
   },

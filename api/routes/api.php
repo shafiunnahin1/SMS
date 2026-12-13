@@ -328,6 +328,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/academic/years/{id}/students',  [\App\Http\Controllers\Academic\YearStudentController::class, 'store'])->whereNumber('id')->middleware('role:admin,institution_staff');
         Route::post('/academic/years/{id}/promote',   [\App\Http\Controllers\Academic\YearStudentController::class, 'promote'])->whereNumber('id')->middleware('role:admin');
         Route::delete('/academic/years/{id}/students/{studentId}', [\App\Http\Controllers\Academic\YearStudentController::class, 'destroy'])->whereNumber(['id', 'studentId'])->middleware('role:admin');
+        // D300 (5) AY.3: roll setup of a class in a coming year (teachers and all staff)
+        Route::get('/academic/years/{id}/roll-setup',        [\App\Http\Controllers\Academic\RollSetupController::class, 'show'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::put('/academic/years/{id}/roll-setup',        [\App\Http\Controllers\Academic\RollSetupController::class, 'update'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/roll-setup/apply', [\App\Http\Controllers\Academic\RollSetupController::class, 'apply'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::get('/teacher/batches',            [BatchController::class, 'mine'])->middleware('role:teacher,institution_staff');
         Route::get('/batches/{id}',               [BatchController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');
         Route::get('/programs/{id}',              [ProgramController::class, 'show'])->whereNumber('id')->middleware('role:admin,institution_staff');

@@ -32,6 +32,7 @@ export const MENU = {
       it('programs', '/admin/academic/programs', { term: 'programs' }, { hideWhen: s => s.use_programs === false }),
       it('batches',  '/admin/batches',           { term: 'batches' }, { module: 'enrollments', primary: true }),
       it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'] }),   // D300 AY.2: school / college only (sections need years)
+      it('roll-setup', '/admin/academic/roll-setup', 'নতুন রোল তৈরি', { onlyTypes: ['school', 'college'] }),   // D300 AY.3
       it('subjects', '/admin/academic/subjects', 'বিষয়'),
       it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine' }),
       it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution' }),
@@ -188,6 +189,7 @@ export const MENU = {
     it('materials','/teacher/materials','শিক্ষা-উপকরণ', {icon:'Folder', since: 'R2' }),
     it('substitutions','/teacher/substitutions','বদলি ক্লাস',{icon:'Users',module:'substitution',teacherFeature:'substitution'}),   // D200 SUBL.5
     { key: 'exam-group', label: 'পরীক্ষা', icon: 'FileText', children: [   // D158 (1)
+      it('roll-setup','/teacher/roll-setup','নতুন রোল তৈরি',{icon:'ListChecks',onlyTypes:['school','college']}),   // D300 AY.3: teachers set rolls too
       it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3, D298: every class
       it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true,teacherFeature:'marks'}),
       it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',teacherFeature:'question_bank'}),

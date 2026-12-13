@@ -1,0 +1,16 @@
+<?php
+
+namespace App\Models;
+
+use App\Traits\BelongsToInstitution;
+use Illuminate\Database\Eloquent\Model;
+
+// D300 (5) AY.3: exam groups of the previous year with a percentage each; the merit of the whole class gives the rolls
+class RollSetup extends Model
+{
+    use BelongsToInstitution;
+
+    protected $fillable = ['institution_id', 'academic_year_id', 'program_id', 'weights', 'applied_at', 'updated_by'];
+
+    protected $casts = ['weights' => 'array', 'applied_at' => 'datetime'];
+}
