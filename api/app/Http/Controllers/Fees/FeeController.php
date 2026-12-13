@@ -56,7 +56,7 @@ class FeeController extends Controller
         // QR: the institution's primaryUrl() (custom-domain.md) -> the parent's fee page, where this receipt is listed
         $url = app(DomainService::class)->primaryUrl(Tenancy::current()) . '/parent/fees?receipt=' . rawurlencode($receipt['receipt_no']);
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
-        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw'], 'a5', 'landscape'), 200, [
+        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw'], 'a4', 'landscape'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $receipt['receipt_no'] . '.pdf"',
         ]);

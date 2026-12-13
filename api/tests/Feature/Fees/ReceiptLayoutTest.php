@@ -63,7 +63,7 @@ class ReceiptLayoutTest extends TestCase
             }
         };
         app(\App\Http\Controllers\Fees\FeeController::class)->receipt(request(), $r['id'], $fake);
-        $this->assertSame(['a5', 'landscape'], $fake->paper);
+        $this->assertSame(['a4', 'landscape'], $fake->paper);
         $html = $fake->html;
         $colour = app(\App\Services\ThemeService::class)->getTheme($i)['primary_color'];
         $this->assertStringContainsString($colour, $html, 'colour by default');
