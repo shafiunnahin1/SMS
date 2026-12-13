@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, X } from 'lucide-react'
+import { Plus, X, FileDown, Send } from 'lucide-react'
 import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
@@ -14,6 +14,7 @@ import List from '../../ui/variants/List'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import { useYears } from '../../features/academic/useYears'
+import { usePrint } from '../../hooks/usePrint'
 
 // D300 (5) AY.3: rolls of a class in a coming year - exam groups of the previous year with a percentage each (sum 100);
 // the whole class by merit, newcomers after them in admission order. Teachers and all staff; before or after the year starts.
@@ -35,6 +36,13 @@ export default function RollSetup() {
   const weights = draft ?? (setup.data?.weights ?? []).map(w => ({ exam_group_id: String(w.exam_group_id), percent: String(w.percent) }))
   const sum = weights.reduce((a, w) => a + (parseInt(w.percent, 10) || 0), 0)
   const [busy, setBusy] = useState(false)
+  const { preview, loading: printing } = usePrint()   // D307 AY.6
+  const publish = () => useUiStore.getState().openConfirm({ title: t('roll_setup.publish_confirm'), confirmLabel: t('roll_setup.publish'),
+    onConfirm: async () => {
+      setBusy(true)
+      try { const r = await api.post(`/academic/years/${yearId}/roll-list/publish`, { program_id: Number(programId) }); useUiStore.getState().addToast(t('roll_setup.published', r.data.data)) }
+      catch { /* the interceptor shows it */ } finally { setBusy(false) }
+    } })
   const edit = (i, k, v) => setDraft(weights.map((w, j) => (j === i ? { ...w, [k]: v } : w)))
 
   const call = async (fn) => {
@@ -85,7 +93,11 @@ export default function RollSetup() {
                 <Button onClick={save} loading={busy} disabled={sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
                 <Button variant="secondary" onClick={apply} disabled={busy || draft !== null || !(setup.data.weights ?? []).length}>{t('roll_setup.apply')}</Button>
               </div>
-              {setup.data.applied_at && <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>}
+              {setup.data.applied_at && <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>
+                <Button variant="secondary" loading={printing} onClick={() => preview(`/academic/years/${yearId}/roll-list`, { program_id: programId, format: 'pdf' })}><FileDown aria-hidden="true" className="h-4 w-4" />PDF</Button>
+                <Button onClick={publish} loading={busy}><Send aria-hidden="true" className="h-4 w-4" />{t('roll_setup.publish')}</Button>
+              </div>}
               <List columns={columns} rows={setup.data.rows} />
             </>}
         </Card>)}

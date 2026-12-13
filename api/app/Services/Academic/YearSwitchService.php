@@ -26,6 +26,7 @@ class YearSwitchService
                     $cur->update(['is_current' => false]);
                     $next->update(['is_current' => true]);
                 });
+                \Illuminate\Support\Facades\Cache::forget('current_year:' . Tenancy::current()->id);   // AcademicYearMiddleware caches the current year
                 $cur = $next;
                 $out['switched'] = true;
             }

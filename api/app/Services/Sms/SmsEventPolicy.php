@@ -19,6 +19,7 @@ class SmsEventPolicy
         'homework_new' => 'auto',   // D212 HW.1
         'holiday_new' => 'off',     // D213 CAL.1
         'risk_parent_notice' => 'off',   // D216 RISK.2
+        'roll_published' => 'auto',   // D307 AY.6
     ];
 
     /** events whose SMS is part of a transaction the person is told about (receipts, pay changes): sent even without a marketing consent */

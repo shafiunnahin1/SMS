@@ -221,6 +221,8 @@ return [
     'POST api/v1/academic/years/{id}/sections' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections/divide' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections/transfer' => ['admin', 'teacher'],
+    'GET api/v1/academic/years/{id}/roll-list' => ['admin', 'teacher'],
+    'POST api/v1/academic/years/{id}/roll-list/publish' => ['admin', 'teacher'],
     'GET api/v1/programs/{id}' => ['admin'],
     'PUT api/v1/programs/{id}' => ['admin'],
     'DELETE api/v1/programs/{id}' => ['admin'],

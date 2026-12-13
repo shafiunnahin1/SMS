@@ -44,4 +44,17 @@ describe('roll setup (D300 AY.3)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Set rolls' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-setup/apply', { program_id: 7 }))
   })
+  it('publishes an applied roll list', async () => {
+    const applied = { ...SETUP, weights: [{ exam_group_id: 1, percent: 100 }], applied_at: '2026-11-10T10:00:00Z' }
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? [{ id: 9, name: '2027', start_date: '2099-01-01', end_date: '2099-12-31', is_current: false }]
+      : u === '/programs' ? [{ id: 7, name: 'Seven' }] : applied } }))
+    api.post.mockResolvedValue({ data: { data: { students: 1, notified: 2, sms: 1 } } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><RollSetup /></MemoryRouter></QueryClientProvider>)
+    const cls = (await screen.findAllByRole('combobox'))[1]
+    await screen.findByRole('option', { name: 'Seven' })
+    fireEvent.change(cls, { target: { value: '7' } })
+    expect(await screen.findByRole('button', { name: 'PDF' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Publish (app and SMS)' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-list/publish', { program_id: 7 }))
+  })
 })
