@@ -19,6 +19,9 @@ import RowActions from '../../../features/academic/RowActions'
 import { useCrud, clean } from '../../../features/academic/useCrud'
 
 // Step 4.1 /admin/academic/subjects: each subject belongs to one program; its teacher is optional
+// D308: every ticked group; group_id keeps the single group for older readers (null for none or several)
+const groupBody = (ids) => ({ group_ids: ids, group_id: ids.length === 1 ? ids[0] : null })
+
 export default function Subjects() {
   const { t } = useTranslation()
   const term = useTerms()
@@ -29,15 +32,15 @@ export default function Subjects() {
   const { list, save, remove } = useCrud('subjects', { params: programId ? { program_id: programId } : undefined })
   const [editing, setEditing] = useState(null)
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
-  // D296 GRP.3: a subject of a class with groups may belong to one group (empty = every group)
+  // D296 GRP.3, D308: a subject of a class with groups may belong to one or more groups (none ticked = every group)
   const formProgram = watch('program_id')
   const hasGroups = Boolean((programs.list.data ?? []).find(p => String(p.id) === String(formProgram))?.has_groups)
   const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
-  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '', group_id: row.group_id ?? '' } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
+  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '', group_ids: (row.group_ids ?? (row.group_id ? [row.group_id] : [])).map(String) } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
   const alt = useAltName()   // D214 MAD.3
   const onSubmit = async (v) => {
     const body = clean({ program_id: v.program_id, name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), code: v.code, full_marks: v.full_marks, pass_marks: v.pass_marks,
-      is_optional: Boolean(v.is_optional), group_id: hasGroups && v.group_id ? Number(v.group_id) : null, ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
+      is_optional: Boolean(v.is_optional), ...groupBody(hasGroups ? [].concat(v.group_ids || []).filter(x => typeof x === 'string').map(Number) : []), ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
     if (await save(body, editing?.id, setError)) setEditing(null)
   }
   const programOptions = (programs.list.data ?? []).map(p => ({ value: p.id, label: p.name }))
@@ -65,7 +68,13 @@ export default function Subjects() {
           {hasTeachers && <Select label={t('academic.teacher')} placeholder={t('academic.no_teacher')} options={(teachers.list.data ?? []).map(x => ({ value: x.id, label: x.name }))} error={errors.teacher_id?.message} {...register('teacher_id')} />}
           <Input label={t('academic.full_marks')} ltr inputMode="numeric" error={errors.full_marks?.message} {...register('full_marks')} />
           <Input label={t('academic.pass_marks')} ltr inputMode="numeric" error={errors.pass_marks?.message} {...register('pass_marks')} />
-          {hasGroups && <Select label={t('academic.group')} placeholder={t('groups.all_groups')} options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))} error={errors.group_id?.message} {...register('group_id')} />}
+          {hasGroups && <fieldset className="sm:col-span-2 flex flex-col gap-1">
+            <legend className="text-sm text-content-muted">{t('academic.group')}</legend>
+            <p className="text-xs text-content-muted">{t('groups.subject_groups_hint')}</p>
+            <div className="flex flex-wrap gap-3">{(groups.data ?? []).map(g => (
+              <label key={g.id} className="flex items-center gap-2 text-sm"><input type="checkbox" value={String(g.id)} {...register('group_ids')} /><span dir="auto">{g.name}</span></label>))}</div>
+            {errors.group_ids?.message && <p className="text-sm text-danger">{errors.group_ids.message}</p>}
+          </fieldset>}
           <Check label={t('academic.optional')} {...register('is_optional')} />
           <div className="sm:col-span-2 flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>{t('common.cancel')}</Button>

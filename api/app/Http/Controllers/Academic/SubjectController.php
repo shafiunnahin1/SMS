@@ -25,17 +25,21 @@ class SubjectController extends Controller
                 ->additional(['success' => true]);
         }
         $request->validate(['program_id' => 'nullable|integer', 'group_id' => 'nullable|integer']);
-        $subjects = Subject::with(['program:id,name', 'teacher.user:id,name'])
+        $subjects = Subject::with(['program:id,name', 'teacher.user:id,name', 'groupLinks'])
             ->when($request->input('program_id'), fn ($q, $p) => $q->where('program_id', $p))
-            ->when($request->input('group_id'), fn ($q, $g) => $q->where(fn ($w) => $w->whereNull('group_id')->orWhere('group_id', $g)))   // D296 GRP.3: the class's common subjects + this group's
+            ->when($request->input('group_id'), fn ($q, $g) => $q->where(fn ($w) => $w->where(fn ($n) => $n->whereDoesntHave('groupLinks')->where(fn ($c) => $c->whereNull('group_id')->orWhere('group_id', $g)))->orWhereHas('groupLinks', fn ($l) => $l->where('group_id', $g))))   // D296 GRP.3, D308: the class's common subjects + this group's
             ->orderBy('program_id')->orderBy('name')->get();
         return SubjectResource::collection($subjects)->additional(['success' => true]);
     }
 
     public function store(SubjectRequest $request)
     {
-        $subject = Subject::create($request->validated());
-        return (new SubjectResource($subject->load(['program:id,name', 'teacher.user:id,name'])))
+        $subject = \Illuminate\Support\Facades\DB::transaction(function () use ($request) {
+            $subject = Subject::create(collect($request->validated())->except('group_ids')->all());
+            $subject->syncGroups($request->groupIds() ?? []);   // D308
+            return $subject;
+        });
+        return (new SubjectResource($subject->load(['program:id,name', 'teacher.user:id,name', 'groupLinks'])))
             ->additional(['success' => true, 'message' => __('messages.saved')])->response()->setStatusCode(201);
     }
 
@@ -45,7 +49,7 @@ class SubjectController extends Controller
             return (new StaffSubjectResource($this->staffAcademic->showSubject($request->user(), $this->contexts->forRoute($request), $id)))
                 ->additional(['success' => true]);
         }
-        return (new SubjectResource(Subject::with(['program:id,name', 'teacher.user:id,name'])->findOrFail($id)))->additional(['success' => true]);
+        return (new SubjectResource(Subject::with(['program:id,name', 'teacher.user:id,name', 'groupLinks'])->findOrFail($id)))->additional(['success' => true]);
     }
 
     public function update(SubjectRequest $request, int $id)
@@ -53,14 +57,15 @@ class SubjectController extends Controller
         // D200 SUBL.2: institution lock; moving a subject to another program invalidates the cover slots of its routine periods
         $subject = app(\App\Services\Substitution\InstitutionLock::class)->run(function () use ($request, $id) {
             $subject = Subject::findOrFail($id);
-            $subject->fill($request->validated());
+            $subject->fill(collect($request->validated())->except('group_ids')->all());
             if ($subject->isDirty('program_id')) {
                 app(\App\Services\Substitution\SlotInvalidator::class)->sourceChanged(\App\Models\Routine::where('subject_id', $subject->id)->pluck('id')->all(), 'routine_changed', 'subject', $subject->id);
             }
             $subject->save();
+            if (($ids = $request->groupIds()) !== null) $subject->syncGroups($ids);   // D308
             return $subject;
         });
-        return (new SubjectResource($subject->load(['program:id,name', 'teacher.user:id,name'])))->additional(['success' => true, 'message' => __('messages.saved')]);
+        return (new SubjectResource($subject->load(['program:id,name', 'teacher.user:id,name', 'groupLinks'])))->additional(['success' => true, 'message' => __('messages.saved')]);
     }
 
     public function destroy(int $id)

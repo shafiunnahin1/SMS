@@ -249,6 +249,7 @@ php artisan make:migration add_exam_group_id_to_exams_table  # exams.exam_group_
 php artisan make:migration place_sections_in_academic_years  # D300 AY.1: data placement, no schema change
 php artisan make:migration create_year_students_table
 php artisan make:migration create_roll_setups_table   # D300 AY.3
+php artisan make:migration create_subject_groups_table   # D308 SGRP.1 (copies subjects.group_id)
 
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table

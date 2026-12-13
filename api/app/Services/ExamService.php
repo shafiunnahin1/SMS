@@ -89,7 +89,7 @@ class ExamService
 
     public function subjectsOf(Exam $exam): Collection
     {
-        return ExamSubject::where('exam_id', $exam->id)->with('subject:id,name,teacher_id,is_optional,group_id')->orderBy('sort_order')->orderBy('id')->get();
+        return ExamSubject::where('exam_id', $exam->id)->with(['subject:id,name,teacher_id,is_optional,group_id', 'subject.groupLinks'])->orderBy('sort_order')->orderBy('id')->get();
     }
 
     /** null = every batch of the exam; [] = none; [ids] = only those batches (a batch subject teacher) */
@@ -110,7 +110,7 @@ class ExamService
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))
             ->when($batchIds !== null, fn ($q) => $q->whereIn('batch_id', $batchIds))
             ->when($es->subject?->is_optional, fn ($q) => $q->where('optional_subject_id', $es->subject_id))
-            ->when($es->subject?->group_id, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->where('group_id', $g)))   // D296 GRP.3: a group subject is sat by that group only
+            ->when($es->subject?->groupIds() ?: null, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->whereIn('group_id', $g)))   // D296 GRP.3, D308: a group subject is sat by its groups only
             ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])
             ->orderBy('batch_id')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
     }
@@ -135,7 +135,7 @@ class ExamService
         $results = Result::where('exam_id', $exam->id)->where('student_id', $student->id)->get()->keyBy('subject_id');
         $rows = $this->subjectsOf($exam)
             ->filter(fn ($es) => !$es->subject?->is_optional || (int) $enrollment?->optional_subject_id === $es->subject_id || $results->has($es->subject_id))
-            ->filter(fn ($es) => !$es->subject?->group_id || (int) $es->subject->group_id === (int) $enrollment?->batch?->group_id || $results->has($es->subject_id))   // D296 GRP.3
+            ->filter(fn ($es) => !$es->subject || $es->subject->forGroup($enrollment?->batch?->group_id ? (int) $enrollment->batch->group_id : null) || $results->has($es->subject_id))   // D296 GRP.3, D308
             ->map(function ($es) use ($results) {
                 $r = $results->get($es->subject_id);
                 return ['subject_id' => $es->subject_id, 'subject' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks,
@@ -173,8 +173,8 @@ class ExamService
     public function meritList(Exam $exam, ?int $batchId = null, ?int $groupId = null): array
     {
         // D296 GRP.4: a group subject counts only for that group, so the full marks are per group (the same for all without group subjects)
-        $subjects = ExamSubject::where('exam_id', $exam->id)->with('subject:id,group_id')->get();
-        $fullFor = fn (?int $g) => (float) $subjects->filter(fn ($es) => !$es->subject?->group_id || (int) $es->subject->group_id === (int) $g)->sum('full_marks');
+        $subjects = ExamSubject::where('exam_id', $exam->id)->with(['subject:id,group_id', 'subject.groupLinks'])->get();
+        $fullFor = fn (?int $g) => (float) $subjects->filter(fn ($es) => !$es->subject || $es->subject->forGroup($g))->sum('full_marks');   // D308
         $full = $fullFor($groupId);
         $sitters = Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))

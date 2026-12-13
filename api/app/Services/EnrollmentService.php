@@ -194,7 +194,7 @@ class EnrollmentService
     {
         $s = \App\Models\Subject::find($subjectId);
         $groupId = $e->batch()->value('group_id');
-        if (!$s || !$s->is_optional || (int) $s->program_id !== (int) $e->program_id || ($s->group_id && (int) $s->group_id !== (int) $groupId)) {
+        if (!$s || !$s->is_optional || (int) $s->program_id !== (int) $e->program_id || !$s->forGroup($groupId ? (int) $groupId : null)) {   // D308
             throw ValidationException::withMessages(['optional_subject_id' => __('messages.optional_subject_invalid')]);
         }
     }

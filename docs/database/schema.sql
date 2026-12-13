@@ -230,6 +230,20 @@ CREATE TABLE subjects (
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (group_id) REFERENCES academic_groups(id)
 );
+-- D308 SGRP.1: the groups of a subject (one subject may be in several groups); no row = common to every group.
+-- subjects.group_id stays and keeps the single group when a subject has exactly one (else NULL).
+CREATE TABLE subject_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    subject_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NOT NULL,
+    UNIQUE KEY uq_subject_group (subject_id, group_id),
+    INDEX idx_subject_groups_group (institution_id, group_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (subject_id) REFERENCES subjects(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
+);
+
 
 CREATE TABLE routines (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

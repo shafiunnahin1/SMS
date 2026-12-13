@@ -217,6 +217,7 @@
   "student_health_records",
   "student_leave_requests",
   "student_transport",
+  "subject_groups",
   "substitutions",
   "syllabus_coverage",
   "sync_conflicts",
@@ -1510,6 +1511,13 @@
     "route_id": "transport_routes",
     "stop_id": "route_stops",
     "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "subject_groups": {
+   "refs": {
+    "group_id": "academic_groups",
+    "subject_id": "subjects"
    },
    "polymorphic": []
   },
