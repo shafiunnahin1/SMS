@@ -1531,6 +1531,22 @@ CREATE TABLE teacher_feature_overrides (
     UNIQUE KEY uq_teacher_feature (institution_id, user_id, feature_key)
 );
 
+-- D312: the admin menu pages (keys of frontend/src/nav/menu.js admin) a teacher / accountant / staff member may work on as admin.
+-- The real admin sets them on /admin/access; a request with X-Admin-Panel on a granted page's route is handled as admin.
+CREATE TABLE admin_page_grants (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    page_key VARCHAR(40) NOT NULL,
+    granted_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (granted_by) REFERENCES users(id),
+    UNIQUE KEY uq_admin_page_grant (institution_id, user_id, page_key)
+);
+
 -- D210: memo (smarak) numbers - Secretariat Instructions 2024, 22 digits in 8 dot-separated parts MM.DD.GGGG.SSS.BBB.TT.NNNN.YY,
 -- then '.' and the issue (jari) number. The institution's own codes live in institutions.settings.memo. One file per document kind and
 -- year (file_serial per subject code and year from 0001); every issued document takes the next issue_no. Never reused or deleted.

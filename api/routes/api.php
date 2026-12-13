@@ -391,6 +391,9 @@ Route::prefix('v1')->group(function () {
             Route::put('/admin/teacher-features',             [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'updateInstitution']);
             Route::get('/admin/users/{id}/teacher-features',  [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'user'])->whereNumber('id');
             Route::put('/admin/users/{id}/teacher-features',  [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'updateUser'])->whereNumber('id');
+            // D312 DLG.1: admin page grants (real admin only)
+            Route::get('/admin/page-grants',                  [\App\Http\Controllers\Admin\PageGrantController::class, 'index']);
+            Route::put('/admin/users/{id}/page-grants',       [\App\Http\Controllers\Admin\PageGrantController::class, 'update'])->whereNumber('id');
             // D207 MODE.1: the D101 staff department mode switch
             Route::get('/admin/staff-mode',                   [\App\Http\Controllers\Admin\StaffModeController::class, 'show']);
             Route::post('/admin/staff-mode/reviews',          [\App\Http\Controllers\Admin\StaffModeController::class, 'review']);

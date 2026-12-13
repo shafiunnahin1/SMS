@@ -59,9 +59,10 @@
  "order": [
   "academic_groups",
   "academic_years",
+  "users",
+  "admin_page_grants",
   "programs",
   "admission_cycles",
-  "users",
   "teachers",
   "batches",
   "students",
@@ -286,6 +287,17 @@
    "refs": {},
    "polymorphic": []
   },
+  "users": {
+   "refs": {},
+   "polymorphic": []
+  },
+  "admin_page_grants": {
+   "refs": {
+    "granted_by": "users",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
   "programs": {
    "refs": {
     "qb_class_level_id": "qb_class_levels"
@@ -297,10 +309,6 @@
     "academic_year_id": "academic_years",
     "program_id": "programs"
    },
-   "polymorphic": []
-  },
-  "users": {
-   "refs": {},
    "polymorphic": []
   },
   "teachers": {

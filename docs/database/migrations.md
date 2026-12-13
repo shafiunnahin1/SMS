@@ -250,6 +250,7 @@ php artisan make:migration place_sections_in_academic_years  # D300 AY.1: data p
 php artisan make:migration create_year_students_table
 php artisan make:migration create_roll_setups_table   # D300 AY.3
 php artisan make:migration create_subject_groups_table   # D308 SGRP.1 (copies subjects.group_id)
+php artisan make:migration create_admin_page_grants_table   # D312 DLG.1: admin menu pages granted to a teacher / accountant / staff member
 
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table

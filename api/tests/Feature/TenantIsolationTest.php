@@ -73,6 +73,7 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/admin/site/testimonials/{id}' => fn (array $other) => $this->seedSiteTestimonial($other),
             'GET api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.1
             'PUT api/v1/admin/users/{id}/teacher-features' => fn (array $other) => $this->seedTeacherUser($other),
+            'PUT api/v1/admin/users/{id}/page-grants' => fn (array $other) => $this->seedTeacherUser($other),   // D312 DLG.1
             'GET api/v1/admin/users/{id}/access' => fn (array $other) => $this->seedTeacherUser($other),   // D205 PERM.3
             'POST api/v1/sms-logs/{id}/send' => fn (array $other) => $this->seedPendingSms($other),   // D208 SMSC.3
             'GET api/v1/admission/cycles/{id}' => fn (array $other) => $this->seedCycle($other),   // D209 ACY.1

@@ -34,7 +34,7 @@ PENDING="$("${DC[@]}" run --rm --no-deps -T api php artisan migrate:status --pen
 echo "$PENDING"
 PENDING_LIST="$(echo "$PENDING" | grep -E '^ *[0-9]{4}_[0-9]{2}_[0-9]{2}_[0-9]{6}_' || true)"
 EXPECTED="2027_01_05_000001-000003 (শাখা চলতি শিক্ষাবর্ষে, year_students, roll_setups)"
-OTHER="$(echo "$PENDING_LIST" | grep -vE '2026_12_31_000001_|2027_01_01_00000[1-4]_|2027_01_02_00000[1-3]_|2027_01_03_000001_|2027_01_04_00000[12]_|2027_01_05_00000[1-4]_' || true)"
+OTHER="$(echo "$PENDING_LIST" | grep -vE '2026_12_31_000001_|2027_01_01_00000[1-4]_|2027_01_02_00000[1-3]_|2027_01_03_000001_|2027_01_04_00000[12]_|2027_01_05_00000[1-4]_|2027_01_06_000001_' || true)"
 if [ -n "$OTHER" ]; then
   echo
   echo "সতর্কতা: প্রত্যাশিত ($EXPECTED) ছাড়া আরও migration বাকি দেখাচ্ছে।"
