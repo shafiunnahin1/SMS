@@ -25,7 +25,7 @@ class UpdateStudentRequest extends FormRequest
             'gender'         => 'nullable|in:male,female,other',
             'date_of_birth'  => 'nullable|date|before:today',
             'blood_group'    => 'nullable|string|max:5',
-            'religion'       => 'nullable|string|max:30',
+            'religion'       => ['nullable', Rule::in(\App\Support\Religion::KEYS)],   // D314
             'address'        => 'nullable|string|max:500',
             'studying_at'    => 'nullable|string|max:150',
             'board_reg_no'   => 'nullable|string|max:30',   // D295 (6): class 9-10 board registration

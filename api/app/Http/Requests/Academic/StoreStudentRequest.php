@@ -23,6 +23,7 @@ class StoreStudentRequest extends FormRequest
             'father_name'    => 'nullable|string|max:100',
             'mother_name'    => 'nullable|string|max:100',
             'gender'         => 'nullable|in:male,female,other',
+            'religion'       => ['nullable', Rule::in(\App\Support\Religion::KEYS)],   // D314
             'date_of_birth'  => 'nullable|date|before:today',
             'address'        => 'nullable|string|max:500',
             'studying_at'    => 'nullable|string|max:150',

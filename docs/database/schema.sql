@@ -173,7 +173,7 @@ CREATE TABLE students (
     date_of_birth DATE,
     gender ENUM('male','female','other'),
     blood_group VARCHAR(5),
-    religion VARCHAR(30),
+    religion VARCHAR(30),                        -- D314: islam/hindu/buddhist/christian/other (old free text left as it was)
     father_name VARCHAR(100),
     mother_name VARCHAR(100),
     guardian_phone VARCHAR(20) NULL,             -- D274: optional when the institution admits; added later on the profile
@@ -223,6 +223,7 @@ CREATE TABLE subjects (
     full_marks INT DEFAULT 100,
     pass_marks INT DEFAULT 33,
     is_optional TINYINT(1) DEFAULT 0,            -- R6: optional / 4th subject (see docs/modules/college.md)
+    religion VARCHAR(20) NULL,                   -- D314 REL.1: islam/hindu/buddhist/christian = taken only by students of that religion; NULL = ordinary
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_subject_tenant_identity (id, institution_id),

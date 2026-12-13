@@ -89,7 +89,7 @@ class ExamService
 
     public function subjectsOf(Exam $exam): Collection
     {
-        return ExamSubject::where('exam_id', $exam->id)->with(['subject:id,name,teacher_id,is_optional,group_id', 'subject.groupLinks'])->orderBy('sort_order')->orderBy('id')->get();
+        return ExamSubject::where('exam_id', $exam->id)->with(['subject:id,name,teacher_id,is_optional,group_id,religion', 'subject.groupLinks'])->orderBy('sort_order')->orderBy('id')->get();
     }
 
     /** null = every batch of the exam; [] = none; [ids] = only those batches (a batch subject teacher) */
@@ -106,13 +106,26 @@ class ExamService
     /** Active enrollments that sit this exam subject (an optional subject: only who chose it), roll order */
     public function sitters(Exam $exam, ExamSubject $es, ?array $batchIds = null): Collection
     {
+        return $this->sittersQuery($exam, $es, $batchIds)
+            ->when($es->subject?->religion, fn ($q, $rel) => $q->whereHas('student', fn ($s) => $s->where('religion', $rel)))   // D314: a religion subject is sat by that religion only
+            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])
+            ->orderBy('batch_id')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
+    }
+
+    /** D314: of a religion subject, how many would sit it but have no religion set (0 for any other subject) */
+    public function religionUnset(Exam $exam, ExamSubject $es, ?array $batchIds = null): int
+    {
+        if (!$es->subject?->religion) return 0;
+        return $this->sittersQuery($exam, $es, $batchIds)->whereHas('student', fn ($s) => $s->where(fn ($w) => $w->whereNull('religion')->orWhereNotIn('religion', \App\Support\Religion::KEYS)))->count();
+    }
+
+    private function sittersQuery(Exam $exam, ExamSubject $es, ?array $batchIds)
+    {
         return Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))
             ->when($batchIds !== null, fn ($q) => $q->whereIn('batch_id', $batchIds))
             ->when($es->subject?->is_optional, fn ($q) => $q->where('optional_subject_id', $es->subject_id))
-            ->when($es->subject?->groupIds() ?: null, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->whereIn('group_id', $g)))   // D296 GRP.3, D308: a group subject is sat by its groups only
-            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name'])
-            ->orderBy('batch_id')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
+            ->when($es->subject?->groupIds() ?: null, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->whereIn('group_id', $g)));   // D296 GRP.3, D308: a group subject is sat by its groups only
     }
 
     /** Save a subject's marks for students who sit it (and, for a teacher, are in their batches) */
@@ -130,12 +143,14 @@ class ExamService
     /** A student's numbers for one exam: per subject + total, percentage, pass, GPA (only with settings.use_gpa) */
     public function sheet(Exam $exam, Student $student, bool $useGpa): array
     {
+        $religion = $student->religion;
         $enrollment = Enrollment::where('student_id', $student->id)->where('program_id', $exam->program_id)
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->orderByRaw("status = 'active' DESC")->latest('id')->first();
         $results = Result::where('exam_id', $exam->id)->where('student_id', $student->id)->get()->keyBy('subject_id');
         $rows = $this->subjectsOf($exam)
             ->filter(fn ($es) => !$es->subject?->is_optional || (int) $enrollment?->optional_subject_id === $es->subject_id || $results->has($es->subject_id))
             ->filter(fn ($es) => !$es->subject || $es->subject->forGroup($enrollment?->batch?->group_id ? (int) $enrollment->batch->group_id : null) || $results->has($es->subject_id))   // D296 GRP.3, D308
+            ->filter(fn ($es) => !$es->subject || \App\Support\Religion::takes($es->subject->religion, $religion) || $results->has($es->subject_id))   // D314
             ->map(function ($es) use ($results) {
                 $r = $results->get($es->subject_id);
                 return ['subject_id' => $es->subject_id, 'subject' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks,
@@ -173,18 +188,19 @@ class ExamService
     public function meritList(Exam $exam, ?int $batchId = null, ?int $groupId = null): array
     {
         // D296 GRP.4: a group subject counts only for that group, so the full marks are per group (the same for all without group subjects)
-        $subjects = ExamSubject::where('exam_id', $exam->id)->with(['subject:id,group_id', 'subject.groupLinks'])->get();
-        $fullFor = fn (?int $g) => (float) $subjects->filter(fn ($es) => !$es->subject || $es->subject->forGroup($g))->sum('full_marks');   // D308
-        $full = $fullFor($groupId);
+        $subjects = ExamSubject::where('exam_id', $exam->id)->with(['subject:id,group_id,religion', 'subject.groupLinks'])->get();
+        // D314: a religion subject counts only for its religion (one of them per student), so the full marks follow the student's religion
+        $fullFor = fn (?int $g, ?string $rel) => (float) $subjects->filter(fn ($es) => !$es->subject || ($es->subject->forGroup($g) && \App\Support\Religion::takes($es->subject->religion, $rel)))->sum('full_marks');   // D308
+        $full = $fullFor($groupId, $subjects->first(fn ($es) => $es->subject?->religion)?->subject->religion);   // the header: one religion subject, as every student takes one
         $sitters = Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
             ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))
             ->when($groupId, fn ($q) => $q->whereHas('batch', fn ($b) => $b->where('group_id', $groupId)))   // D296 GRP.4: every section of one group together
-            ->with(['student:id,student_id,user_id', 'student.user:id,name', 'batch:id,name,group_id', 'batch.group:id,name'])->get()->unique('student_id');
+            ->with(['student:id,student_id,user_id,religion', 'student.user:id,name', 'batch:id,name,group_id', 'batch.group:id,name'])->get()->unique('student_id');
         $totals = Result::where('exam_id', $exam->id)->whereIn('student_id', $sitters->pluck('student_id'))
             ->selectRaw('student_id, SUM(COALESCE(marks_obtained, 0)) AS total, COUNT(*) AS n')->groupBy('student_id')->get()->keyBy('student_id');
         $rows = $sitters->map(function ($e) use ($totals, $fullFor) {
             $t = $totals->get($e->student_id);
-            $full = $fullFor($e->batch?->group_id);
+            $full = $fullFor($e->batch?->group_id, $e->student?->religion);
             return ['student_id' => $e->student_id, 'code' => $e->student?->student_id, 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no,
                 'batch' => $e->batch?->name, 'group' => $e->batch?->group?->name, 'total' => $t ? round((float) $t->total, 2) : null,
                 'percentage' => $t && $full > 0 ? round((float) $t->total / $full * 100, 2) : null, 'rank' => null];

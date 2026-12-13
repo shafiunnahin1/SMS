@@ -24,6 +24,7 @@ class SubjectRequest extends FormRequest
             'full_marks'  => 'sometimes|integer|min:1|max:1000',
             'pass_marks'  => 'sometimes|integer|min:0|lte:full_marks',
             'is_optional' => 'sometimes|boolean',
+            'religion'    => ['nullable', Rule::in(\App\Support\Religion::SUBJECT_KEYS)],   // D314: NULL = an ordinary subject
             'group_id'    => ['nullable', 'integer', Rule::exists('academic_groups', 'id')->where('institution_id', $inst)],   // D296 GRP.3: NULL = every group
             'group_ids'   => 'sometimes|array|max:20',   // D308: several groups; [] = every group
             'group_ids.*' => ['integer', 'distinct', Rule::exists('academic_groups', 'id')->where('institution_id', $inst)],
