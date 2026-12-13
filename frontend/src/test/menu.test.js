@@ -59,5 +59,6 @@ it('D285 (5) MNU.1: the admin menu is grouped Registration, Attendance, Class, E
   // a module the institution has not bought is hidden (its API answers 403 module_disabled)
   const k = keys(buildNav('admin', { ...all, modules: all.modules.filter(m => m !== 'hr_payroll') }))
   expect(k).not.toContain('hr.hr-payroll')
-  expect(k).toContain('hr.staff-accounts')
+  expect(k).toContain('registration.staff-accounts')   // D311 MNU.3: moved from the Staff group
+  expect(keys(buildNav('admin', all))).toContain('registration.hr-staff')
 })
