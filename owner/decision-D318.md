@@ -1,0 +1,37 @@
+# D318 — খসড়া: ভর্তি ফর্মে বোর্ডের ফল, কৃতী শিক্ষার্থী, ভর্তিযোগ্য ছোট ভাই-বোন, ঠিকানা দিয়ে খোঁজা (মালিকের অনুমোদনের জন্য)
+
+মালিক ২০২৬-১২-১৩ চ্যাটে যা চেয়েছেন, তা এখানে এক জায়গায় লেখা। নিচের প্রশ্নগুলোর উত্তর পেলে সারিটি চূড়ান্ত হবে। তারপর মালিক এটি `docs/LOCKED-DECISIONS.md`-এ যোগ করবেন, এবং তার পরেই কাজ শুরু হবে।
+
+## সংক্ষেপে (বাংলায়)
+
+1. **ভর্তি ফর্মের বোর্ড ফল:**
+   - পঞ্চম ও অষ্টম শ্রেণির বোর্ড ফলের ঘর আর থাকবে না, কারণ এখন সেখানে বৃত্তি পরীক্ষা হয়।
+   - এসএসসির ফল শুধু কলেজের ফর্মে থাকবে, স্কুলের ফর্মে নয়।
+   - আগে কিছু লেখা থাকলে তা মোছা হবে না।
+2. **কৃতী শিক্ষার্থী:**
+   - নিজস্ব মেনু থাকবে।
+   - পঞ্চম ও অষ্টম শ্রেণির বৃত্তির ফল লেখা যাবে, যেমন ট্যালেন্টপুল বা সাধারণ।
+   - এসএসসি ও এইচএসসির ফল পয়েন্ট (যেমন ৫.০০) আর গ্রেড (যেমন A+) আকারে লেখা যাবে।
+   - এগুলো পাবলিক হোম পেজে দেখাবে।
+   - D286-এর নিয়ম বহাল থাকবে: অভিভাবকের সম্মতি লাগবে, আর রোল, ফোন বা ঠিকানা কখনো দেখাবে না।
+3. **ভাই-বোন থেকে ভর্তিযোগ্য শিক্ষার্থী:**
+   - ছোট ভাই-বোনের জন্মতারিখ, পড়লে শ্রেণি, আর প্রতিষ্ঠান লেখা যাবে।
+   - **বয়স ৪ বছর পূর্ণ হলে:** পরের ১ থেকে ২ বছর ড্যাশবোর্ডের "আসন্ন / ভর্তিযোগ্য শিক্ষার্থী" তালিকায় দেখাবে।
+   - **অন্য স্কুলে পঞ্চম শ্রেণিতে পড়লে, অথবা বয়স ১০–১২ হলে:** "সামনের বছর ষষ্ঠ শ্রেণিতে ভর্তি" রিমাইন্ডার দেখাবে।
+   - **ভর্তি হয়ে গেলে:** রিমাইন্ডার বন্ধ হবে, আর বড় ভাই-বোনের অভিভাবক নিজে থেকেই নতুন শিক্ষার্থীর অভিভাবক হয়ে যাবেন।
+4. **ঠিকানা দিয়ে খোঁজা:**
+   - ছাত্র-তালিকায় পাঁচটি ধাপে বাছাই: জেলা > উপজেলা > ইউনিয়ন > গ্রাম > মহল্লা।
+   - প্রতিটি ড্রপডাউনে একটি লেখার ঘর থাকবে। লিখলে তালিকা ছোট হয়ে আসবে।
+   - তালিকায় শুধু সেই নামগুলো থাকবে, যেগুলো ছাত্রদের বর্তমান ঠিকানায় আছে।
+
+## সারি (প্রস্তাব)
+
+| D318 | Admission-form board results, achievers with scholarship / SSC-HSC results, upcoming students from younger siblings, address filter (owner, 2026-12-13; amends D294 board_results, extends D286 achievers and D315) | (1) The admission form drops the class 5 and class 8 board-result boxes (scholarship exams replaced them); the SSC result box shows only for colleges. Stored values are kept, not deleted. (2) An "Achievers" menu: scholarship results for class 5 and class 8 (kind: talentpool / general), and SSC / HSC results as GPA (0.00-5.00, two decimals) plus grade (A+ … F). Shown on the public home page under D286's rules (guardian consent, no roll / phone / address; can be hidden or removed). (3) Younger siblings get a date of birth, a class if studying, and an institution, all inside the existing `siblings` JSON. The admin dashboard lists "upcoming students": a sibling aged 4 or more stays listed for up to 2 years; a sibling in class 5 elsewhere, or aged 10-12, gets a reminder for class 6 admission next year. Admitting the sibling (marked as from that list) ends the reminder, and the elder student's parent account is linked to the new student. (4) The student list filters by present address: district > upazila > union > village > area, each a searchable dropdown filled from the values already stored (no fixed list of places). Columns / migrations: (2) needs result columns on `site_achievers` (new migration); (1), (3) and (4) need none. |
+
+## উত্তর চাই
+
+1. বৃত্তির ফলের ধরন কী কী হবে? শুধু "ট্যালেন্টপুল" আর "সাধারণ", নাকি আরও কিছু আছে?
+2. কৃতী শিক্ষার্থী কি নিজের প্রতিষ্ঠানের ছাত্রদের মধ্য থেকে বেছে নেওয়া হবে, নাকি হাতে নাম লেখা যাবে, নাকি দুটোই? সাবেক ছাত্রও কি এতে থাকবে?
+3. "১ থেকে ২ বছর": ৪ বছর পূর্ণ হওয়ার পর কত মাস পর্যন্ত তালিকায় দেখাবে? ২৪ মাস ধরে নিচ্ছি।
+4. রিমাইন্ডার কাকে দেখাবে? শুধু প্রধানকে, নাকি অভিভাবককেও? আর শুধু ড্যাশবোর্ডে দেখাবে, নাকি SMS-ও যাবে? SMS-এ টাকা খরচ হয়, তাই এখন শুধু ড্যাশবোর্ড ধরে নিচ্ছি।
+5. ঠিকানা-ফিল্টার কি শুধু বর্তমান ঠিকানা দিয়ে, নাকি স্থায়ী ঠিকানা দিয়েও খোঁজা যাবে?
