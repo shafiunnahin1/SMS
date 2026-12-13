@@ -8,7 +8,9 @@
   @page { margin: 0; }
   body { font-size: 13px; }
   .copies { display: flex; gap: 0; height: 210mm; }
-  .copy { flex: 1; min-width: 0; border: 3px double {{ $ink }}; padding: 12px 14px; margin: 6mm; box-sizing: border-box; display: flex; flex-direction: column; }
+  .copy { position: relative; flex: 1; min-width: 0; border: 3px double {{ $ink }}; padding: 12px 14px; margin: 6mm; box-sizing: border-box; display: flex; flex-direction: column; }
+  .watermark { position: absolute; top: 50%; left: 50%; width: 55%; transform: translate(-50%, -40%); opacity: 0.07; }
+  .watermark img { width: 100%; }
   .cutline { border-inline-start: 1px dashed #888888; }
   .head { text-align: center; }
   .head img { height: 40px; }
@@ -36,6 +38,7 @@
 @foreach (['office', 'student'] as $copy)
   @if ($copy === 'student')<div class="cutline"></div>@endif
   <div class="copy">
+    @if (!empty($logo))<div class="watermark"><img src="{{ $logo }}" alt=""></div>@endif{{-- the logo, faint, behind the copy (as on the owner's sample) --}}
     <div class="copy-label">{{ __('pdf.receipt.copy_' . $copy) }}</div>
     <div class="head">
       @if (!empty($logo))<img src="{{ $logo }}" alt="">@endif
