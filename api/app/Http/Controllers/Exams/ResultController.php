@@ -55,7 +55,8 @@ class ResultController extends Controller
         return response()->json(['success' => true, 'data' => [
             'exam' => ['id' => $exam->id, 'name' => $exam->name, 'status' => $exam->status],
             'submission' => app(MarkSubmissionService::class)->stateOf($es),   // D162
-            'subject' => ['subject_id' => $es->subject_id, 'name' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks, 'components' => $es->components],
+            'subject' => ['subject_id' => $es->subject_id, 'name' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks, 'components' => $es->components,
+                'religion' => $es->subject?->religion, 'religion_unset' => $this->exams->religionUnset($exam, $es, $batchIds)],   // D314
             'rows' => $this->exams->sitters($exam, $es, $batchIds)->map(fn ($e) => ['student_id' => $e->student_id, 'code' => $e->student?->student_id,
                 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no, 'batch' => $e->batch?->name, 'result' => $this->resultRow($saved->get($e->student_id))])->values(),
         ]]);

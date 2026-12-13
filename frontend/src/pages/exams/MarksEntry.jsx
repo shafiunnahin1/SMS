@@ -93,6 +93,7 @@ export default function MarksEntry() {
         <span className="rounded-token bg-surface-muted px-2 py-1">{t('exams.pass_marks')} <Ltr className="font-semibold">{Number(subject.pass_marks)}</Ltr></span>
         {parts.map(p => <span key={p.key} className="rounded-token bg-primary-soft px-2 py-1">{p.label} <Ltr className="font-semibold">{Number(p.full)}</Ltr></span>)}
       </div>
+      {subject.religion_unset > 0 && <Card><p className="text-sm" data-testid="religion-unset">{t('religions.unset', { count: subject.religion_unset })}</p></Card>}   {/* D314 */}
       {published && <Card><p className="text-sm">{t(correcting ? 'exams.correct_hint' : 'exams.locked_hint')}</p></Card>}
       {!published && sub.entry_deadline && <p className="text-sm" data-testid="entry-deadline">{t('exams.entry_deadline')}: <Ltr>{sub.entry_deadline}</Ltr>{sub.overdue && <strong> · {t('exams.overdue')}</strong>}{sub.late && <> · {t('exams.late_submit')}</>}</p>}   {/* D197 AAD.6 */}
       {!published && <SubmissionBar examId={examId} subjectId={subjectId} state={sub} isAdmin={role === 'admin'}

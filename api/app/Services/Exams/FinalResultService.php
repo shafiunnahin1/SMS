@@ -3,7 +3,7 @@
 namespace App\Services\Exams;
 
 use App\Exceptions\BusinessException;
-use App\Models\{Enrollment, ExamSubject, FinalResult, Result, ResultSheet, Subject};
+use App\Models\{Batch, Enrollment, ExamSubject, FinalResult, Result, ResultSheet, Student, Subject};
 use App\Services\InstitutionSettings;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
@@ -26,11 +26,13 @@ class FinalResultService
         $students = $this->students($sheet);
         $subjectsOf = ExamSubject::whereIn('exam_id', $examIds)->get(['exam_id', 'subject_id'])->groupBy('exam_id')->map(fn ($r) => $r->pluck('subject_id')->all());
         $subjectIds = array_values(array_unique(array_merge(...array_values($subjectsOf->all() ?: [[]]))));
-        $subjects = Subject::whereIn('id', $subjectIds)->orderBy('id')->get(['id', 'name', 'full_marks'])->keyBy('id');
-        $res = [];
+        $subjects = Subject::with('groupLinks')->whereIn('id', $subjectIds)->orderBy('id')->get(['id', 'name', 'full_marks', 'group_id', 'is_optional', 'religion'])->keyBy('id');
+        $res = []; $hasResult = [];
         foreach (Result::whereIn('exam_id', $examIds)->whereIn('student_id', array_keys($students))->get(['exam_id', 'student_id', 'subject_id', 'percentage', 'is_absent', 'is_pass']) as $r) {
             $res[$r->exam_id][$r->student_id][$r->subject_id] = $r;
+            $hasResult[$r->student_id][$r->subject_id] = true;
         }
+        $takes = $this->takes($sheet, $students);
         $scale = \App\Support\GradingScale::rowsOrFail();   // D214 MAD.4
         $useGpa = (bool) ($rule['use_gpa'] ?? app(InstitutionSettings::class)->general(Tenancy::current())['use_gpa']);
         $passPct = (float) $rule['pass_percent'];
@@ -39,6 +41,7 @@ class FinalResultService
         foreach ($students as $sid => $batchId) {
             $details = [];
             foreach ($subjects as $b) {
+                if (!isset($hasResult[$sid][$b->id]) && !$takes($sid, $b)) continue;   // D314: another religion's, another group's (D308) or another's 4th subject
                 $num = 0.0; $den = 0.0; $parts = []; $everyExamPass = true;
                 foreach ($comps as $ci => $c) {
                     $exams = array_values(array_filter($c['exams'], fn ($e) => in_array($b->id, $subjectsOf[$e] ?? [], true)));
@@ -102,6 +105,21 @@ class FinalResultService
         return Enrollment::where('program_id', $sheet->program_id)->when($sheet->batch_id, fn ($q) => $q->where('batch_id', $sheet->batch_id))
             ->where(fn ($q) => $q->where('status', 'active')->when($sheet->academic_year_id, fn ($w) => $w->orWhere(fn ($y) => $y->whereIn('status', ['completed', 'promoted'])->where('academic_year_id', $sheet->academic_year_id))))
             ->orderBy('id')->get(['student_id', 'batch_id'])->unique('student_id')->mapWithKeys(fn ($e) => [$e->student_id => $e->batch_id])->all();
+    }
+
+    /** D314: does student s take subject b (group D308, religion D314, an optional subject only for who chose it) */
+    private function takes(ResultSheet $sheet, array $students): \Closure
+    {
+        $optional = Enrollment::where('program_id', $sheet->program_id)->whereIn('student_id', array_keys($students))->orderBy('id')->get(['student_id', 'batch_id', 'optional_subject_id'])
+            ->filter(fn ($e) => (int) $e->batch_id === (int) $students[$e->student_id])->mapWithKeys(fn ($e) => [$e->student_id => $e->optional_subject_id ? (int) $e->optional_subject_id : null])->all();
+        $groups = Batch::whereIn('id', array_values(array_filter($students)))->pluck('group_id', 'id')->all();
+        $religions = Student::whereIn('id', array_keys($students))->pluck('religion', 'id')->all();
+        return function (int $sid, Subject $b) use ($students, $optional, $groups, $religions): bool {
+            $g = $groups[$students[$sid]] ?? null;
+            if (!$b->forGroup($g ? (int) $g : null)) return false;
+            if (!\App\Support\Religion::takes($b->religion, $religions[$sid] ?? null)) return false;
+            return !$b->is_optional || ($optional[$sid] ?? null) === (int) $b->id;
+        };
     }
 
     private function rank(array &$rows, ?int $batch, string $key): void

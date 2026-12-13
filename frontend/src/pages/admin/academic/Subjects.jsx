@@ -13,6 +13,7 @@ import Button from '../../../components/Button'
 import List from '../../../ui/variants/List'
 import Modal from '../../../ui/variants/Modal'
 import { Input, Select } from '../../../components/FormField'
+import { SUBJECT_RELIGIONS } from '../../../features/academic/religions'
 import Ltr from '../../../components/bidi/Ltr'
 import Check from '../../../features/academic/Check'
 import RowActions from '../../../features/academic/RowActions'
@@ -36,11 +37,11 @@ export default function Subjects() {
   const formProgram = watch('program_id')
   const hasGroups = Boolean((programs.list.data ?? []).find(p => String(p.id) === String(formProgram))?.has_groups)
   const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups || (programs.list.data ?? []).some(p => p.has_groups) })   // D309: also names the groups on the cards
-  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '', group_ids: (row.group_ids ?? (row.group_id ? [row.group_id] : [])).map(String) } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
+  const open = (row) => { reset(row?.id ? { ...row, teacher_id: row.teacher_id ?? '', religion: row.religion ?? '', group_ids: (row.group_ids ?? (row.group_id ? [row.group_id] : [])).map(String) } : { program_id: programId, full_marks: 100, pass_marks: 33 }); setEditing(row ?? {}) }
   const alt = useAltName()   // D214 MAD.3
   const onSubmit = async (v) => {
     const body = clean({ program_id: v.program_id, name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), code: v.code, full_marks: v.full_marks, pass_marks: v.pass_marks,
-      is_optional: Boolean(v.is_optional), ...groupBody(hasGroups ? [].concat(v.group_ids || []).filter(x => typeof x === 'string').map(Number) : []), ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
+      is_optional: Boolean(v.is_optional), religion: v.religion || null, ...groupBody(hasGroups ? [].concat(v.group_ids || []).filter(x => typeof x === 'string').map(Number) : []), ...(hasTeachers ? { teacher_id: v.teacher_id } : {}) })
     if (await save(body, editing?.id, setError)) setEditing(null)
   }
   const programOptions = (programs.list.data ?? []).map(p => ({ value: p.id, label: p.name }))
@@ -50,7 +51,7 @@ export default function Subjects() {
     if (!ids.length) return t('groups.all_groups')
     return ids.map(id => (groups.data ?? []).find(g => g.id === id)?.name ?? `#${id}`).join(', ')
   }
-  const details = (r) => [r.program?.name, r.code ? `${t('academic.code')}: ${r.code}` : null, `${t('academic.group')}: ${groupNames(r)}`, r.is_optional ? t('academic.optional') : null].filter(Boolean)
+  const details = (r) => [r.program?.name, r.code ? `${t('academic.code')}: ${r.code}` : null, `${t('academic.group')}: ${groupNames(r)}`, r.is_optional ? t('academic.optional') : null, r.religion ? t('religions.subject_of', { religion: t(`religions.${r.religion}`) }) : null].filter(Boolean)
   const columns = [
     { key: 'name', label: t('academic.name'), primary: true, render: r => (
       <span className="flex flex-col gap-1">
@@ -89,6 +90,10 @@ export default function Subjects() {
             {errors.group_ids?.message && <p className="text-sm text-danger">{errors.group_ids.message}</p>}
           </fieldset>}
           <Check label={t('academic.optional')} {...register('is_optional')} />
+          <div className="flex flex-col gap-1">
+            <Select label={t('religions.subject')} placeholder={t('religions.subject_none')} options={SUBJECT_RELIGIONS.map(k => ({ value: k, label: t(`religions.${k}`) }))} error={errors.religion?.message} {...register('religion')} />
+            <p className="text-xs text-content-muted">{t('religions.subject_hint')}</p>
+          </div>
           <div className="sm:col-span-2 flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setEditing(null)}>{t('common.cancel')}</Button>
             <Button type="submit" loading={isSubmitting}>{t('common.save')}</Button>

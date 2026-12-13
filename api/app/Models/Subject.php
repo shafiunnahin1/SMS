@@ -21,6 +21,7 @@ class Subject extends Model
         'full_marks',
         'pass_marks',
         'is_optional',
+        'religion',   // D314
         'name_alt',
     ];
 

@@ -85,7 +85,7 @@ function Profile() {
     ['students.student_id', <Ltr key="i">{s.student_id}</Ltr>], ['students.guardian_phone', <Ltr key="p">{s.guardian_phone}</Ltr>],
     ['students.father_name', s.father_name], ['students.mother_name', s.mother_name], ['students.gender', s.gender],
     ['students.date_of_birth', s.date_of_birth && <Ltr key="d">{s.date_of_birth}</Ltr>], ['students.address', s.address],
-    ['students.blood_group', s.blood_group && <Ltr key="b">{s.blood_group}</Ltr>], ['students.religion', s.religion],
+    ['students.blood_group', s.blood_group && <Ltr key="b">{s.blood_group}</Ltr>], ['students.religion', s.religion && t(`religions.${s.religion}`, { defaultValue: s.religion })],
     ['students.studying_at', s.studying_at], ['students.admission_date', s.admission_date && <Ltr key="a">{s.admission_date}</Ltr>],
   ]
   return (

@@ -28,6 +28,7 @@ import { usePrint } from '../../../hooks/usePrint'
 import AdmissionForm from '../../../features/students/AdmissionForm'   // D294 SAF.1
 import DueBlockCard from '../../../features/fees/DueBlockCard'
 import { batchLabel } from '../../../lib/batchLabel'
+import { RELIGIONS } from '../../../features/academic/religions'
 
 const GENDERS = ['male', 'female', 'other']
 const PROFILE_FIELDS = ['name', 'name_alt', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date', 'board_reg_no', 'board_roll_no']
@@ -100,7 +101,7 @@ function ProfileForm({ student, onSaved }) {
         <Select label={t('students.gender')} placeholder={t('academic.pick')} options={GENDERS.map(g => ({ value: g, label: t(`students.genders.${g}`) }))} {...register('gender')} />
         {text('date_of_birth', { type: 'date', ltr: true })}
         {text('blood_group', { ltr: true })}
-        {text('religion')}
+        <Select label={t('students.religion')} placeholder={t('academic.pick')} options={RELIGIONS.map(k => ({ value: k, label: t(`religions.${k}`) }))} error={errors.religion?.message} {...register('religion')} />
         {text('studying_at')}
         {text('admission_date', { type: 'date', ltr: true })}
         {text('address')}
