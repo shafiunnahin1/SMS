@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 // D297 (1)(2) EXG.1: exam groups -> their classes -> each class's exams; exams without a group are "old exams"
 class ExamGroupController extends Controller
 {
-    public function __construct(private ExamGroupService $groups) {}
+    public function __construct(private ExamGroupService $groups, private \App\Services\Exams\ExamScopeService $scope) {}
 
     public function index(Request $request)
     {
@@ -26,14 +26,17 @@ class ExamGroupController extends Controller
 
     public function store(ExamGroupRequest $request)
     {
-        $g = $this->groups->save(null, $request->validated());
+        $data = $request->validated();
+        if ($sc = $this->scope->of($request->user())) foreach ($data['program_ids'] ?? [] as $pid) $this->scope->assertProgram($sc, (int) $pid);   // D297 EXG.2
+        $g = $this->groups->save(null, $data);
         return response()->json(['success' => true, 'data' => $this->row($g->load('programs:id,name')->loadCount('exams')), 'message' => __('messages.saved')], 201);
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
         $g = ExamGroup::with('programs:id,name')->withCount('exams')->findOrFail($id);
-        $exams = Exam::where('exam_group_id', $g->id)->with(['program:id,name', 'batch:id,name'])->withCount('subjects')->withExists('results')
+        $sc = $this->scope->of($request->user());                                // D297 EXG.2: a teacher sees the group's exams of own classes
+        $exams = Exam::where('exam_group_id', $g->id)->when($sc, fn ($q) => $q->whereIn('program_id', $sc['programs']))->with(['program:id,name', 'batch:id,name'])->withCount('subjects')->withExists('results')
             ->orderBy('start_date')->orderBy('start_time')->orderBy('id')->get();
         return response()->json(['success' => true, 'data' => $this->row($g) + ['exams' => ExamResource::collection($exams)->resolve()]]);
     }

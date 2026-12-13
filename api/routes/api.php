@@ -868,20 +868,23 @@ Route::prefix('v1')->group(function () {
 
         // ── Exams & results (Step 4.5) ──
         Route::middleware('module:exams')->group(function () {
-            Route::middleware('role:admin')->group(function () {
+            // D297 (4) EXG.2: building exams - admin and staff for every class, a teacher for own classes / subjects (ExamScopeService)
+            Route::middleware('role:admin,teacher')->group(function () {
                 Route::get('/exams',                      [ExamController::class, 'index']);
                 Route::post('/exams',                     [ExamController::class, 'store']);
                 Route::get('/exams/{id}',                 [ExamController::class, 'show'])->whereNumber('id');
                 Route::put('/exams/{id}',                 [ExamController::class, 'update'])->whereNumber('id');
-                Route::delete('/exams/{id}',              [ExamController::class, 'destroy'])->whereNumber('id');
-                Route::post('/exams/{id}/publish',        [ExamController::class, 'publish'])->whereNumber('id');
                 Route::get('/exams/{id}/subjects',        [ExamController::class, 'subjects'])->whereNumber('id');
                 Route::put('/exams/{id}/subjects',        [ExamController::class, 'updateSubjects'])->whereNumber('id');
                 Route::delete('/exams/{id}/subjects/{subjectId}', [ExamController::class, 'removeSubject'])->whereNumber(['id', 'subjectId']);   // D297 (3)
-                // D297 (1) EXG.1: exam groups -> classes -> exams
                 Route::get('/exam-groups',                [\App\Http\Controllers\Exams\ExamGroupController::class, 'index']);
                 Route::post('/exam-groups',               [\App\Http\Controllers\Exams\ExamGroupController::class, 'store']);
                 Route::get('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'show'])->whereNumber('id');
+            });
+            Route::middleware('role:admin')->group(function () {
+                Route::delete('/exams/{id}',              [ExamController::class, 'destroy'])->whereNumber('id');
+                Route::post('/exams/{id}/publish',        [ExamController::class, 'publish'])->whereNumber('id');
+                // D297 (1) EXG.1: exam groups -> classes -> exams
                 Route::put('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'update'])->whereNumber('id');
                 Route::delete('/exam-groups/{id}',        [\App\Http\Controllers\Exams\ExamGroupController::class, 'destroy'])->whereNumber('id');
                 // D158 (3): an exam subject's linked question paper

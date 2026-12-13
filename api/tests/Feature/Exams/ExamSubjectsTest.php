@@ -31,7 +31,7 @@ class ExamSubjectsTest extends TestCase
             'exam_date' => '2026-11-02', 'start_time' => '10:00', 'end_time' => '11:00', 'room' => '201']]])
             ->assertOk()->assertJsonPath('data.0.full_marks', '25.00')->assertJsonPath('data.0.start_time', '10:00');
         $this->api('PUT', $s['host'], "exams/{$id}", $s['admin'], ['name' => 'Test 1', 'exam_type' => 'weekly', 'academic_year' => 2026, 'program_id' => 99])->assertStatus(422);
-        $this->api('POST', $s['host'], 'exams', $s['karimUser'], ['name' => 'X', 'program_id' => $s['p']->id, 'exam_type' => 'term', 'academic_year' => 2026])->assertForbidden();
+        $this->api('POST', $s['host'], 'exams', $s['karimUser'], ['name' => 'X', 'program_id' => $s['p']->id, 'exam_type' => 'term', 'academic_year' => 2026, 'subject_ids' => [$s['physics']->id]])->assertForbidden();   // D297 EXG.2: a teacher may build exams, but only for own subjects (Karim does not teach physics)
     }
 
     public function test_a_changed_scale_regrades_and_a_published_exam_is_closed(): void

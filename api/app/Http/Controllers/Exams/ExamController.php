@@ -13,7 +13,14 @@ use Illuminate\Http\Request;
 // Step 4.5 (admin): exams of a program or a single batch; their subjects (schedule, full/pass marks, parts); publish
 class ExamController extends Controller
 {
-    public function __construct(private ExamService $exams) {}
+    public function __construct(private ExamService $exams, private \App\Services\Exams\ExamScopeService $scope) {}
+
+    /** D297 (4) EXG.2: a teacher only for the classes / subjects they teach; admin and staff for all */
+    private function own(Request $request, Exam $exam): Exam
+    {
+        $this->scope->assertExam($this->scope->of($request->user()), $exam);
+        return $exam;
+    }
 
     public function index(Request $request)
     {
@@ -23,6 +30,7 @@ class ExamController extends Controller
             ->when($f['program_id'] ?? null, fn ($q, $v) => $q->where('program_id', $v))
             ->when($f['academic_year'] ?? null, fn ($q, $v) => $q->where('academic_year', $v))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($this->scope->of($request->user()), fn ($q, $sc) => $q->whereIn('program_id', $sc['programs']))   // D297 EXG.2
             ->when($f['exam_group_id'] ?? null, fn ($q, $v) => $v === 'none' ? $q->whereNull('exam_group_id') : $q->where('exam_group_id', (int) $v))
             ->orderByDesc('academic_year')->orderByDesc('id')->get();
         return ExamResource::collection($exams)->additional(['success' => true]);
@@ -30,18 +38,24 @@ class ExamController extends Controller
 
     public function store(ExamRequest $request)
     {
-        $exam = $this->exams->create($request->validated());
+        $data = $request->validated();
+        if ($sc = $this->scope->of($request->user())) {                          // D297 EXG.2: a teacher's own class, own subjects only
+            $this->scope->assertProgram($sc, (int) $data['program_id']);
+            if (isset($data['subject_ids'])) $this->scope->assertSubjects($sc, $data['subject_ids']);
+            else $data['subject_ids'] = \App\Models\Subject::where('program_id', $data['program_id'])->whereIn('id', $sc['subjects'])->pluck('id')->all();
+        }
+        $exam = $this->exams->create($data);
         return (new ExamResource($this->load($exam)))->additional(['success' => true, 'message' => __('messages.saved')])->response()->setStatusCode(201);
     }
 
-    public function show(int $id)
+    public function show(Request $request, int $id)
     {
-        return (new ExamResource($this->load(Exam::findOrFail($id))))->additional(['success' => true]);
+        return (new ExamResource($this->load($this->own($request, Exam::findOrFail($id)))))->additional(['success' => true]);
     }
 
-    public function update(int $id)
+    public function update(Request $request, int $id)
     {
-        $exam = Exam::findOrFail($id);                          // another tenant's id is a 404 before the input is checked
+        $exam = $this->own($request, Exam::findOrFail($id));    // another tenant's id is a 404 before the input is checked
         $exam->update(app(ExamRequest::class)->validated());
         return (new ExamResource($this->load($exam)))->additional(['success' => true, 'message' => __('messages.saved')]);
     }
@@ -59,25 +73,29 @@ class ExamController extends Controller
         return (new ExamResource($this->load($this->exams->publish($exam))))->additional(['success' => true, 'message' => __('messages.saved'), 'unsubmitted' => $unsubmitted]);
     }
 
-    public function subjects(int $id)
+    public function subjects(Request $request, int $id)
     {
-        $exam = Exam::findOrFail($id);
+        $exam = $this->own($request, Exam::findOrFail($id));
         $links = app(ExamPaperService::class)->linksOf($exam);
         $flow = app(\App\Services\Exams\MarkSubmissionService::class);
         return response()->json(['success' => true, 'data' => $this->exams->subjectsOf($exam)->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es)])]);
     }
 
-    public function updateSubjects(int $id)
+    public function updateSubjects(Request $request, int $id)
     {
-        $exam = Exam::findOrFail($id);
-        $rows = $this->exams->updateSubjects($exam, app(ExamSubjectsRequest::class)->validated()['subjects']);
+        $exam = $this->own($request, Exam::findOrFail($id));
+        $rows = app(ExamSubjectsRequest::class)->validated()['subjects'];
+        $this->scope->assertSubjects($this->scope->of($request->user()), array_column($rows, 'subject_id'));   // D297 EXG.2
+        $rows = $this->exams->updateSubjects($exam, $rows);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $rows->map(fn ($es) => $this->subjectRow($es))]);
     }
 
     /** D297 (3) EXG.1: DELETE /exams/{id}/subjects/{subjectId} - only while the subject has no marks */
-    public function removeSubject(int $id, int $subjectId)
+    public function removeSubject(Request $request, int $id, int $subjectId)
     {
-        $this->exams->removeSubject(Exam::findOrFail($id), $subjectId);
+        $exam = $this->own($request, Exam::findOrFail($id));
+        $this->scope->assertSubjects($this->scope->of($request->user()), [$subjectId]);
+        $this->exams->removeSubject($exam, $subjectId);
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 
@@ -87,7 +105,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);                                           // another institution's exam is 404 before any validation
         $data = $request->validate(['qb_paper_id' => 'required|integer', 'qb_subject_id' => 'nullable|integer']);   // D159 (1): one block of a multi-subject paper
         $papers->link($exam, $subjectId, (int) $data['qb_paper_id'], isset($data['qb_subject_id']) ? (int) $data['qb_subject_id'] : null, $request->user());
-        return $this->subjects($id);
+        return $this->subjects($request, $id);
     }
 
     /** ?link_id= removes that one link (D159 (2): a subject may have several); without it every link of the subject */
@@ -96,7 +114,7 @@ class ExamController extends Controller
         $exam = Exam::findOrFail($id);
         $linkId = $request->validate(['link_id' => 'nullable|integer'])['link_id'] ?? null;
         $papers->unlink($exam, $subjectId, $linkId ? (int) $linkId : null);
-        return $this->subjects($id);
+        return $this->subjects($request, $id);
     }
 
     /** GET /exams/{id}/merit-list?batch_id=&format=pdf - rank, student, total, percentage; a tie shares the rank; D161 (1): as a PDF */
