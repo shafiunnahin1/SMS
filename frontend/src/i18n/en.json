@@ -339,6 +339,7 @@
    "collected": "Collected — receipt {{no}}",
    "receipt": "Receipt",
    "open_pdf": "Receipt PDF",
+   "open_pdf_bw": "Black-and-white receipt",
    "method": "Method",
    "cash": "Cash",
    "selected_total": "Selected total",

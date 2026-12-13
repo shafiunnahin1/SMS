@@ -120,7 +120,10 @@ export default function FeeCollect() {
             <p className="font-semibold">{t('fees.receipt')} <Ltr>{receipt.receipt_no}</Ltr></p>
             <p className="text-sm text-content-muted">{receipt.lines.length} × · {t('common.total')} <Ltr>{fmtMoney(receipt.total, locale)}</Ltr></p>
           </div>
-          <Button variant="secondary" onClick={() => pdf.open(receipt.id)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf')}</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => pdf.open(receipt.id)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf')}</Button>
+            <Button variant="ghost" onClick={() => pdf.open(receipt.id, true)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf_bw')}</Button>
+          </div>
         </Card>
       )}
     </div>

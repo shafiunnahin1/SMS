@@ -339,6 +339,7 @@
    "collected": "আদায় সম্পন্ন — রসিদ {{no}}",
    "receipt": "রসিদ",
    "open_pdf": "রসিদ PDF",
+   "open_pdf_bw": "সাদা-কালো রসিদ",
    "method": "পদ্ধতি",
    "cash": "নগদ",
    "selected_total": "নির্বাচিত মোট",

@@ -6,6 +6,7 @@ return [
     'receipt' => [
         'title' => 'Money Receipt', 'no' => 'Receipt No', 'date' => 'Date', 'student' => 'Student', 'method' => 'Method',
         'item' => 'Description', 'period' => 'Period', 'paid' => 'Paid (BDT)', 'total' => 'Total',
+        'roll' => 'Roll No', 'sl' => 'No.', 'in_words' => 'In words', 'collector' => 'Collector\'s signature', 'copy_office' => 'Office copy', 'copy_student' => 'Student copy',   // D301
         'methods' => ['cash' => 'Cash', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'card' => 'Card', 'bank_transfer' => 'Bank transfer', 'cheque' => 'Cheque'],
     ],
     'admit' => ['title' => 'Admit card', 'student' => 'Student', 'id' => 'ID', 'roll' => 'Roll', 'class' => 'Class/Course', 'subject' => 'Subject', 'datetime' => 'Date & time', 'room' => 'Room', 'center' => 'Exam centre', 'head' => 'Head of institution'],

@@ -56,7 +56,7 @@ class FeeController extends Controller
         // QR: the institution's primaryUrl() (custom-domain.md) -> the parent's fee page, where this receipt is listed
         $url = app(DomainService::class)->primaryUrl(Tenancy::current()) . '/parent/fees?receipt=' . rawurlencode($receipt['receipt_no']);
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
-        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url], 'a5'), 200, [
+        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw'], 'a5', 'landscape'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $receipt['receipt_no'] . '.pdf"',
         ]);
@@ -145,8 +145,11 @@ class FeeController extends Controller
 
     private function receiptData(string $receiptNo): array
     {
-        $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name'])->orderBy('line_no')->get();
+        $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
         $first = $lines->first();
+        // D301: class, section and roll of the receipt's first line with an enrollment; the collector's name for the signature line
+        $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment;
+        $total = Money::format($lines->sum(fn ($l) => Money::toPaisa($l->paid_amount)));
         $original = $first->reverses_id ? FeePayment::findOrFail($first->reverses_id)->receipt_no : null;
         $refunded = Money::format(-Money::toPaisa(FeePayment::whereIn('reverses_id', $lines->pluck('id'))->sum('paid_amount')));
         return [
@@ -157,7 +160,10 @@ class FeeController extends Controller
                 'line_no' => $l->line_no, 'category' => $l->feeCategory?->name, 'batch' => $l->batch?->name, 'period' => $l->month,
                 'amount' => $l->amount, 'discount' => $l->discount, 'paid_amount' => $l->paid_amount, 'status' => $l->status,
             ])->values(),
-            'total' => Money::format($lines->sum(fn ($l) => Money::toPaisa($l->paid_amount))),
+            'total' => $total,
+            'class' => $enr?->batch?->program?->name, 'section' => $enr?->batch?->name, 'roll' => $enr?->roll_no,
+            'collector' => $first->collected_by ? \App\Models\User::whereKey($first->collected_by)->value('name') : null,
+            'total_words' => \App\Support\AmountInWords::taka($total, app()->getLocale()),
         ];
     }
 }
