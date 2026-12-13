@@ -136,6 +136,7 @@ R21_APPROVED.update({'SGRP.3': ('D310', ['SGRP.2'])})
 R21_APPROVED.update({'MNU.3': ('D311', ['SGRP.3'])})   # D311 names MNU.2, taken by D285; same task as MNU.3
 R21_APPROVED.update({'DLG.1': ('D312', ['MNU.3']), 'DLG.2': ('D312', ['DLG.1']), 'DLG.3': ('D312', ['DLG.2']), 'DLG.4': ('D312', ['DLG.3']), 'DLG.5': ('D312', ['DLG.4'])})
 R21_TABLES.update({'DLG.1': {'admin_page_grants': 'D312'}})
+R21_APPROVED.update({'MNU.4': ('D313', ['DLG.1'])})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
