@@ -67,7 +67,7 @@ class ResultSmsTest extends TestCase
         $this->assertStringContainsString('90', $c->message);
         $this->assertStringContainsString('দুঃখিত', $c->message);
         $this->assertCount(3, $gateway->sent);
-        $this->api('POST', $s['host'], $url, $s['karimUser'])->assertForbidden();
+        $this->api('POST', $s['host'], $url, $s['parent'])->assertForbidden();   // D299: teachers send result SMS; a parent does not
     }
 
     public function test_staff_never_switch_on_sms_a_guardian_switched_off(): void

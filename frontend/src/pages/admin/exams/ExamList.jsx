@@ -18,7 +18,7 @@ export default function ExamList() {
   const { t } = useTranslation()
   const term = useTerms()
   const navigate = useNavigate()
-  const { base, isTeacher } = useExamBase()
+  const { base } = useExamBase()
   const { list, remove } = useCrud('exams', { params: { exam_group_id: 'none' } })
   const columns = [
     { key: 'name', label: t('exams.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
@@ -26,7 +26,7 @@ export default function ExamList() {
     { key: 'exam_type', label: t('exams.type'), render: r => t(`exams.types.${r.exam_type}`) },
     { key: 'academic_year', label: t('exams.year'), render: r => <Ltr>{r.academic_year}</Ltr> },
     { key: 'status', label: t('academic.status'), render: r => <StatusBadge status={r.status} /> },
-    ...(isTeacher ? [] : [{ key: 'actions', label: t('common.actions'), action: true, render: r => <RowActions name={r.name} onDelete={r.has_results ? null : () => remove(r)} /> }]),
+    { key: 'actions', label: t('common.actions'), action: true, render: r => <RowActions name={r.name} onDelete={r.has_results ? null : () => remove(r)} /> },
   ]
   return (
     <div>

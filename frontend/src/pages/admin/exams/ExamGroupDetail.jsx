@@ -24,7 +24,7 @@ import { GroupForm } from './ExamGroups'
 export default function ExamGroupDetail() {
   const { id } = useParams()
   const { t } = useTranslation()
-  const { base, isTeacher } = useExamBase()
+  const { base } = useExamBase()   // D299: a teacher edits and deletes groups too
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [editing, setEditing] = useState(false)
@@ -46,7 +46,7 @@ export default function ExamGroupDetail() {
   })
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={<span dir="auto">{g.name}</span>} actions={!isTeacher && (
+      <PageHeader title={<span dir="auto">{g.name}</span>} actions={(
         <span className="flex gap-2">
           <Button variant="secondary" onClick={() => setEditing(true)} data-action="edit-group"><Pencil aria-hidden="true" className="h-4 w-4" />{t('exam_groups.edit')}</Button>
           {g.exams_count === 0 && <Button variant="ghost" onClick={remove} aria-label={`${t('common.delete')} ${g.name}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}

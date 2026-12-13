@@ -881,7 +881,8 @@ Route::prefix('v1')->group(function () {
                 Route::post('/exam-groups',               [\App\Http\Controllers\Exams\ExamGroupController::class, 'store']);
                 Route::get('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'show'])->whereNumber('id');
             });
-            Route::middleware('role:admin')->group(function () {
+            // D299 EXG.5: deleting / publishing, group edit, papers, merit list and result SMS - teachers too
+            Route::middleware('role:admin,teacher')->group(function () {
                 Route::delete('/exams/{id}',              [ExamController::class, 'destroy'])->whereNumber('id');
                 Route::post('/exams/{id}/publish',        [ExamController::class, 'publish'])->whereNumber('id');
                 // D297 (1) EXG.1: exam groups -> classes -> exams

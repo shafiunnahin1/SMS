@@ -43,7 +43,7 @@ class ExamPaperLinkTest extends TestCase
 
         $other = $this->school('exampaper3');
         $this->api('PUT', $s['host'], $url, $s['admin'], ['qb_paper_id' => $this->paper($other)])->assertNotFound();
-        $this->api('PUT', $s['host'], $url, $s['karimUser'], ['qb_paper_id' => $this->paper($s)])->assertForbidden();
+        $this->api('PUT', $s['host'], $url, $s['parent'], ['qb_paper_id' => $this->paper($s)])->assertForbidden();   // D299: teachers may link papers; a parent may not
 
         Tenancy::as($s['i'], fn () => Result::create(['exam_id' => $exam, 'student_id' => $s['mine']->id, 'subject_id' => $s['physics']->id, 'marks_obtained' => 50]));
         $this->api('PUT', $s['host'], $url, $s['admin'], ['qb_paper_id' => $this->paper($s)])->assertStatus(422)->assertJsonPath('error', 'exam_paper_has_marks');

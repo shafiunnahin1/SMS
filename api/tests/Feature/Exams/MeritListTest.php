@@ -33,7 +33,7 @@ class MeritListTest extends TestCase
 
         $onlyB = $this->api('GET', $s['host'], "exams/{$exam}/merit-list?batch_id={$s['b']->id}", $s['admin'])->assertOk()->json('data.rows');
         $this->assertSame([$s['sister']->id], array_column($onlyB, 'student_id'));
-        $this->api('GET', $s['host'], "exams/{$exam}/merit-list", $s['karimUser'])->assertForbidden();
+        $this->api('GET', $s['host'], "exams/{$exam}/merit-list", $s['parent'])->assertForbidden();   // D299: teachers see the merit list; a parent does not
     }
 
     // D161 (1): the same list as a PDF - ranks, IDs, totals, the batch name
