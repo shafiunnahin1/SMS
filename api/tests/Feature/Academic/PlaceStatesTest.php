@@ -78,6 +78,7 @@ class PlaceStatesTest extends TestCase
         // the list shows the state and the promotion
         $rows = collect($this->api('GET', $host, "academic/years/{$y}/students", $admin)->json('data'))->keyBy(fn ($r) => $r['student']['id']);
         $this->assertSame(['confirmed', 'regular'], [$rows[$s['st'][2]->id]['status'], $rows[$s['st'][2]->id]['promotion_kind']]);
+        $this->assertSame(['900.00', '700.00', '950.00'], [$rows[$s['st'][2]->id]['due'], $rows[$s['st'][1]->id]['due'], $rows[$s['st'][3]->id]['due']]);   // NYA.3 (E)
     }
 
     public function test_the_year_switch_takes_confirmed_places_only(): void

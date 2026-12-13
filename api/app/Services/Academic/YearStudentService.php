@@ -143,6 +143,7 @@ class YearStudentService
             'source' => $y->source, 'roll_no' => $y->roll_no, 'batch' => $y->batch ? ['id' => $y->batch->id, 'name' => $y->batch->name] : null,
             'status' => $y->status, 'admitted_at' => $y->admitted_at?->toDateString(),
             'promoted_at' => $y->promoted_at?->toDateTimeString(), 'promotion_kind' => $y->promotion_kind, 'special_reason' => $y->special_reason,   // D317
+            'due' => in_array($y->status, YearStudent::OPEN, true) ? app(\App\Services\FeeService::class)->placeAdmission($y)['due'] : '0.00',   // D317 (E): admission fee still due
             'now' => $now ? ['program' => $now->batch?->program?->name, 'batch' => $now->batch?->name, 'roll_no' => $now->roll_no] : null,
         ];
     }

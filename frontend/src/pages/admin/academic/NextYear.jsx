@@ -30,6 +30,8 @@ export default function NextYear() {
   const [pickedYear, setYear] = useState(null)
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
   const [programId, setProgramId] = useState('')
+  const [state, setState] = useState('')   // D317 (E) filters
+  const [onlyDue, setOnlyDue] = useState(false)
   const programs = useQuery({ queryKey: ['programs', {}], queryFn: () => api.get('/programs').then(r => r.data.data) })
   const program = (programs.data ?? []).find(p => String(p.id) === String(programId))
   const rows = useQuery({ queryKey: ['year-students', yearId, programId], enabled: Boolean(yearId),
@@ -53,6 +55,8 @@ export default function NextYear() {
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.student.name} <span className="text-content-muted text-sm"><Ltr>{r.student.student_id}</Ltr></span></span> },
     { key: 'class', label: term('program'), render: r => <span dir="auto">{r.program.name}{r.group ? ` · ${r.group.name}` : ''}</span> },
     { key: 'now', label: t('next_year.now'), render: r => r.now ? <span dir="auto">{r.now.program} · {r.now.batch} · <Ltr>{r.now.roll_no ?? '—'}</Ltr></span> : '—' },
+    { key: 'status', label: t('next_year.status'), render: r => t(`next_year.states.${r.status}`) },   // D317 (E)
+    { key: 'due', label: t('next_year.due'), numeric: true, render: r => Number(r.due) > 0 ? <Ltr>{r.due}</Ltr> : '—' },
     { key: 'source', label: t('next_year.source'), render: r => <>{t(`next_year.sources.${r.source}`)}{r.promotion_kind === 'special' && <span className="text-xs text-content-muted"> · {t('next_year.special_mark')}</span>}</> },
     ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => OPEN.includes(r.status) && (<span className="flex gap-1">
       {!r.promoted_at && r.source !== 'repeat' && <Button variant="ghost" onClick={() => setSpecial(r)}>{t('next_year.special')}</Button>}   {/* D317 (C)(a) */}
@@ -74,9 +78,12 @@ export default function NextYear() {
               options={open.map(y => ({ value: String(y.id), label: y.is_current ? `${y.name} (${t('academic.years.current')})` : y.name }))} />
             <Select label={term('program')} placeholder={t('common.all')} value={programId} onChange={e => setProgramId(e.target.value)} className="sm:w-56"
               options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
+            <Select label={t('next_year.status')} placeholder={t('next_year.all_states')} value={state} onChange={e => setState(e.target.value)} className="sm:w-56"
+              options={['waiting', 'pending_paid', 'promoted_awaiting_admission', 'confirmed'].map(k => ({ value: k, label: t(`next_year.states.${k}`) }))} />
+            <label className="flex items-center gap-2 text-sm self-end pb-2"><input type="checkbox" checked={onlyDue} onChange={e => setOnlyDue(e.target.checked)} />{t('next_year.has_due')}</label>
           </div>
           {!programId && <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>}
-          <List columns={columns} rows={rows.data ?? []} loading={rows.isPending} error={rows.isError} onRetry={rows.refetch} />
+          <List columns={columns} rows={(rows.data ?? []).filter(r => (!state || r.status === state) && (!onlyDue || Number(r.due) > 0))} loading={rows.isPending} error={rows.isError} onRetry={rows.refetch} />
         </Card>)}
       <Modal open={dialog === 'admit'} onClose={() => setDialog(null)} title={t('next_year.admit')}>
         {dialog === 'admit' && <Admit yearId={yearId} program={program} onDone={() => { setDialog(null); refresh() }} />}
