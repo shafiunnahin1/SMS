@@ -75,7 +75,7 @@ class BranchSessionTest extends TestCase
         // D250 MB.3: "who am I" works in the branch (the screens need it); the same token on the head office host does not
         $this->assertSame($branch->id, $this->as($bh, $token, 'GET', 'auth/me')->assertOk()->json('data.institution.id'));
         $this->as($this->hostOf($head), $token, 'GET', 'auth/me')->assertStatus(403);
-        $this->as($bh, $token, 'POST', 'students', ['name' => 'B3', 'guardian_phone' => '01711000012'])->assertSuccessful();
+        $this->as($bh, $token, 'POST', 'students', ['gender' => 'male', 'religion' => 'islam', 'name' => 'B3', 'guardian_phone' => '01711000012'])->assertSuccessful();
         $this->assertSame(3, Tenancy::as($branch, fn () => Student::count()));
         $this->assertSame(1, Tenancy::as($head, fn () => Student::count()));
         $this->assertSame($head->id, $admin->fresh()->institution_id);                       // never moved, never added to the branch

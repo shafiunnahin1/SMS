@@ -46,7 +46,7 @@ class StaffAdmissionTest extends TestCase
     public function test_staff_admit_directly_without_consent_or_fee_override(): void
     {
         [$i, , $staff, $office, , $batch] = $this->setUpStaff();
-        $body = ['name' => 'Rahim', 'guardian_phone' => '01711000001', 'batch_id' => $batch->id, 'roll_no' => 7, 'consent_data' => true, 'consent_sms' => true];
+        $body = ['gender' => 'male', 'religion' => 'islam', 'name' => 'Rahim', 'guardian_phone' => '01711000001', 'batch_id' => $batch->id, 'roll_no' => 7, 'consent_data' => true, 'consent_sms' => true];
         $created = $this->asStaff($i, $staff, $office->id, 'POST', 'students', $body)->assertCreated()->json('data');
         $this->assertSame('Rahim', $created['name']);
         $this->assertStringNotContainsString('fee_override', json_encode($created));
@@ -58,7 +58,7 @@ class StaffAdmissionTest extends TestCase
 
         // a fee override is refused and creates nothing
         $count = Tenancy::as($i, fn () => Student::count());
-        $this->asStaff($i, $staff, $office->id, 'POST', 'students', ['name' => 'Karim', 'guardian_phone' => '01711000002', 'batch_id' => $batch->id, 'fee_override' => '500.00'])->assertForbidden();
+        $this->asStaff($i, $staff, $office->id, 'POST', 'students', ['gender' => 'male', 'religion' => 'islam', 'name' => 'Karim', 'guardian_phone' => '01711000002', 'batch_id' => $batch->id, 'fee_override' => '500.00'])->assertForbidden();
         $this->assertSame($count, Tenancy::as($i, fn () => Student::count()));
     }
 
@@ -77,7 +77,7 @@ class StaffAdmissionTest extends TestCase
     public function test_the_head_still_records_consent_and_a_fee_override(): void
     {
         [$i, $admin, , , , $batch] = $this->setUpStaff();
-        $created = $this->api('POST', $this->hostOf($i), 'students', $admin, ['name' => 'Head', 'guardian_phone' => '01711000003', 'batch_id' => $batch->id,
+        $created = $this->api('POST', $this->hostOf($i), 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Head', 'guardian_phone' => '01711000003', 'batch_id' => $batch->id,
             'fee_override' => '500.00', 'consent_data' => true])->assertCreated()->json('data');
         $this->assertSame('500.00', $created['enrollments'][0]['fee_override']);
         $this->assertSame(1, Tenancy::as($i, fn () => Consent::where('student_id', $created['id'])->count()));

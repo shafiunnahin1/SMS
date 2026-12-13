@@ -47,7 +47,7 @@ class FeeWaiverTest extends TestCase
     {
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         // free admission: 100% on the admission fee and on the monthly fee, always
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Free Fixture', 'batch_id' => $batch->id, 'waivers' => [
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Free Fixture', 'batch_id' => $batch->id, 'waivers' => [
             ['fee_category_id' => $admission->id, 'basis' => 'percent', 'value' => '100'],
             ['fee_category_id' => $monthly->id, 'basis' => 'percent', 'value' => '100', 'validity' => 'always'],
         ]])->assertCreated()->assertJsonPath('data.admission_complete', true)->json('data.id');
@@ -61,7 +61,7 @@ class FeeWaiverTest extends TestCase
         $this->assertSame([], $this->dues($host, $admin, $id), 'nothing to pay');
 
         // half the admission fee: still incomplete, 1500 to pay
-        $half = $this->api('POST', $host, 'students', $admin, ['name' => 'Half Fixture', 'batch_id' => $batch->id, 'waivers' => [
+        $half = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Half Fixture', 'batch_id' => $batch->id, 'waivers' => [
             ['fee_category_id' => $admission->id, 'basis' => 'percent', 'value' => '50']]])->assertCreated()->assertJsonPath('data.admission_complete', false)->json('data.id');
         $line = $this->dues($host, $admin, $half)['once'];
         $this->assertSame(['3000.00', '1500.00', '1500.00'], [$line['gross'], $line['discount'], $line['amount']]);
@@ -77,7 +77,7 @@ class FeeWaiverTest extends TestCase
     {
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Request Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Request Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         // D317 (H): a fee collector now gives directly, so the requester here is staff with only the index/request keys (no fee collection)
         $asker = $this->makeUser($i, 'institution_staff');
         $asker->forceFill(['must_change_password' => false])->save();
@@ -118,7 +118,7 @@ class FeeWaiverTest extends TestCase
     {
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Month Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Month Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $this->api('POST', $host, 'fees/waivers', $admin, ['student_id' => $id, 'fee_category_id' => $monthly->id, 'basis' => 'percent', 'value' => '33.33',
             'validity' => 'until', 'valid_until' => '2027-01-31'])->assertCreated()->assertJsonPath('data.status', 'approved');
         $this->assertSame(['333.30', '666.70'], [$this->dues($host, $admin, $id)['2026-12']['discount'], $this->dues($host, $admin, $id)['2026-12']['amount']], 'percent of the gross, half up');
@@ -143,7 +143,7 @@ class FeeWaiverTest extends TestCase
     {
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Cap Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Cap Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         foreach ([['amount', '700'], ['percent', '60']] as [$basis, $value]) {
             $this->api('POST', $host, 'fees/waivers', $admin, ['student_id' => $id, 'fee_category_id' => $monthly->id, 'basis' => $basis, 'value' => $value, 'period' => '2026-12'])->assertCreated();
         }
@@ -165,7 +165,7 @@ class FeeWaiverTest extends TestCase
     public function test_staff_with_the_request_key_only_ask(): void
     {
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Staff Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Staff Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $staff = $this->makeUser($i, 'institution_staff');
         $staff->forceFill(['must_change_password' => false])->save();
         [$withKey, $withoutKey] = Tenancy::as($i, function () use ($admin, $staff) {
@@ -197,8 +197,8 @@ class FeeWaiverTest extends TestCase
         $teacher = $this->makeUser($i, 'teacher');
         $teacher->forceFill(['must_change_password' => false, 'phone' => '01711440001'])->save();
         // the teacher admits their own child with their own number (no parent account is made for a staff number)
-        $own = $this->api('POST', $host, 'students', $admin, ['name' => 'Own Child Fixture', 'guardian_phone' => '01711440001', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
-        $other = $this->api('POST', $host, 'students', $admin, ['name' => 'Other Child Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $own = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Own Child Fixture', 'guardian_phone' => '01711440001', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $other = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Other Child Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $office = Tenancy::as($i, function () use ($admin, $teacher) {
             \App\Models\Teacher::create(['user_id' => $teacher->id, 'employee_id' => 'ADF3-T1']);
             $s = app(DepartmentService::class);
@@ -219,7 +219,7 @@ class FeeWaiverTest extends TestCase
         [$i, $admin, $host, $batch, $admission, $monthly] = $this->school();
         Tenancy::as($i, fn () => FeeCategory::whereKey($admission->id)->update(['completes_admission' => false]));
         $accountant = $this->makeUser($i, 'accountant');
-        $a = $this->api('POST', $host, 'students', $admin, ['name' => 'Counter Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $a = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Counter Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $this->api('POST', $host, 'fees/waivers', $accountant, ['student_id' => $a, 'fee_category_id' => $monthly->id, 'basis' => 'amount', 'value' => '100', 'period' => '2026-12'])
             ->assertCreated()->assertJsonPath('data.status', 'approved');
         $this->assertSame('900.00', $this->dues($host, $admin, $a)['2026-12']['amount'], 'the accountant discounts directly');
@@ -233,7 +233,7 @@ class FeeWaiverTest extends TestCase
         });
 
         // staff: with fee collection in the department, direct; with only the request key, a request
-        $b = $this->api('POST', $host, 'students', $admin, ['name' => 'Staff Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $b = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Staff Fixture', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $staff = $this->makeUser($i, 'institution_staff');
         $staff->forceFill(['must_change_password' => false])->save();
         [$cash, $ask] = Tenancy::as($i, function () use ($admin, $staff) {

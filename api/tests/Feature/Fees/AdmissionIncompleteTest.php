@@ -39,7 +39,7 @@ class AdmissionIncompleteTest extends TestCase
         $this->api('POST', $host, 'fees/categories', $admin, ['name' => 'Bad', 'amount' => '10', 'frequency' => 'monthly', 'completes_admission' => true])
             ->assertStatus(422)->assertJsonPath('error', 'completes_admission_frequency');
 
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Pending Fixture', 'guardian_phone' => '01711330001', 'batch_id' => $batch->id])
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Pending Fixture', 'guardian_phone' => '01711330001', 'batch_id' => $batch->id])
             ->assertCreated()->assertJsonPath('data.admission_complete', false)->json('data.id');
         $student = Tenancy::as($i, fn () => Student::with('user')->findOrFail($id));
         $this->assertSame('pending', Tenancy::as($i, fn () => Enrollment::where('student_id', $id)->value('status')));
@@ -84,7 +84,7 @@ class AdmissionIncompleteTest extends TestCase
     public function test_no_amount_for_the_class_or_no_marked_fee_completes_at_once(): void
     {
         [$i, $admin, $host, $batch, $other] = $this->school();
-        $this->api('POST', $host, 'students', $admin, ['name' => 'Free Fixture', 'batch_id' => $batch->id])
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Free Fixture', 'batch_id' => $batch->id])
             ->assertCreated()->assertJsonPath('data.admission_complete', true);
 
         // a session fee (yearly) only for Class 7: Class 6 is not held back, Class 7 is, and owes this year's session fee
@@ -92,8 +92,8 @@ class AdmissionIncompleteTest extends TestCase
             $c = FeeCategory::create(['name' => 'Session fee', 'amount' => '0', 'frequency' => 'yearly', 'applicable_to' => 'program_specific', 'completes_admission' => true]);
             \App\Models\FeeStructure::create(['program_id' => $other->program_id, 'batch_id' => 0, 'academic_year_id' => 0, 'fee_category_id' => $c->id, 'amount' => '1500.00']);
         });
-        $this->api('POST', $host, 'students', $admin, ['name' => 'Six Fixture', 'batch_id' => $batch->id])->assertCreated()->assertJsonPath('data.admission_complete', true);
-        $seven = $this->api('POST', $host, 'students', $admin, ['name' => 'Seven Fixture', 'batch_id' => $other->id])
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Six Fixture', 'batch_id' => $batch->id])->assertCreated()->assertJsonPath('data.admission_complete', true);
+        $seven = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Seven Fixture', 'batch_id' => $other->id])
             ->assertCreated()->assertJsonPath('data.admission_complete', false)->json('data.id');
         $this->assertSame(['2026'], array_column($this->api('GET', $host, "fees/dues?student_id={$seven}", $admin)->json('data.lines'), 'period'));
 

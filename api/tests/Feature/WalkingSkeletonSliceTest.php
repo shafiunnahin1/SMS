@@ -36,7 +36,7 @@ class WalkingSkeletonSliceTest extends TestCase
 
     private function admit(Institution $inst, User $admin, Batch $batch, string $name, string $phone = '01711111111'): array
     {
-        return $this->api('POST', $this->hostOf($inst), 'students', $admin, ['name' => $name, 'guardian_phone' => $phone, 'father_name' => "বাবা {$name}", 'batch_id' => $batch->id])
+        return $this->api('POST', $this->hostOf($inst), 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => $name, 'guardian_phone' => $phone, 'father_name' => "বাবা {$name}", 'batch_id' => $batch->id])
             ->assertCreated()->json('data');
     }
 
@@ -54,7 +54,7 @@ class WalkingSkeletonSliceTest extends TestCase
 
         $this->api('POST', $host, 'enrollments', $admin, ['student_id' => $s['id'], 'batch_id' => $b->id])->assertStatus(422);
         $this->api('GET', $host, 'students?q=রাহিম', $admin)->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.student_id', $s['student_id']);
-        $this->api('POST', $host, 'students', $admin, ['name' => 'x', 'guardian_phone' => '123'])->assertStatus(422);
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'x', 'guardian_phone' => '123'])->assertStatus(422);
     }
 
     public function test_coaching_student_in_two_batches_pays_two_dues_on_one_receipt_and_gets_a_pdf(): void

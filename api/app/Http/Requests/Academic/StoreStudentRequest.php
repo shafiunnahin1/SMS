@@ -11,6 +11,12 @@ class StoreStudentRequest extends FormRequest
 {
     public function authorize(): bool { return true; }
 
+    /** D315 (5)(6) SF.1: Bangla digits become English digits; a ticked "permanent address is the same" copies the present address */
+    protected function prepareForValidation(): void
+    {
+        $this->merge(\App\Support\Digits::studentInput($this->all()));
+    }
+
     public function rules(): array
     {
         $inst = Tenancy::current()->id;
@@ -18,12 +24,12 @@ class StoreStudentRequest extends FormRequest
             'name'           => 'required|string|max:100',
             'name_alt'       => 'nullable|string|max:150',   // D214 MAD.3
             'student_id'     => ['nullable', 'string', 'regex:/^[0-9]{10}$/', Rule::unique('students', 'student_id')],   // D160: 10 digits, unique in the whole system
-            'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],   // D274: optional, can be added later on the profile
+            'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],   // D274 kept (owner 2026-12-13): optional when the institution admits
             'guardian_email' => 'nullable|email|max:150',
             'father_name'    => 'nullable|string|max:100',
             'mother_name'    => 'nullable|string|max:100',
-            'gender'         => 'nullable|in:male,female,other',
-            'religion'       => ['nullable', Rule::in(\App\Support\Religion::KEYS)],   // D314
+            'gender'         => 'required|in:male,female,other',   // D315 (2)
+            'religion'       => ['required', Rule::in(\App\Support\Religion::KEYS)],   // D314 keys; D315 (2) required
             'date_of_birth'  => 'nullable|date|before:today',
             'address'        => 'nullable|string|max:500',
             'studying_at'    => 'nullable|string|max:150',
@@ -33,6 +39,7 @@ class StoreStudentRequest extends FormRequest
             'fee_override'   => 'nullable|numeric|min:0|max:9999999',
             'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
             // privacy-and-consent.md section 3: the admission form's guardian consent (method `paper`, recorded by this admin)
+            'permanent_same' => 'sometimes|boolean',   // D315 (6): copied in prepareForValidation, not stored
             'consent_data'   => 'sometimes|boolean',
             'consent_sms'    => 'sometimes|boolean',
             'consent_guardian_name' => 'nullable|string|max:100',

@@ -26,7 +26,7 @@ class StudentListFilterTest extends TestCase
             return [Batch::create(['program_id' => $nine->id, 'name' => 'Science']), Batch::create(['program_id' => $nine->id, 'name' => 'Arts']), Batch::create(['program_id' => $ten->id, 'name' => 'A'])];
         });
         foreach ([['Fixture Sci', $nineSci], ['Fixture Arts', $nineArts], ['Fixture Ten', $tenA]] as [$name, $batch]) {
-            $this->api('POST', $host, 'students', $admin, ['name' => $name, 'batch_id' => $batch->id])->assertCreated();
+            $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => $name, 'batch_id' => $batch->id])->assertCreated();
         }
 
         $names = fn (string $qs) => collect($this->api('GET', $host, "students?{$qs}", $admin)->assertOk()->json('data'))->pluck('name')->sort()->values()->all();

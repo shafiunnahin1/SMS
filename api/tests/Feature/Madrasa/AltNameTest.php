@@ -24,7 +24,7 @@ class AltNameTest extends TestCase
         $admin = $s['admin'];
 
         // the forms keep the second name
-        $st = $this->api('POST', $h, 'students', $admin, ['name' => 'আব্দুল্লাহ', 'name_alt' => 'عبد الله', 'guardian_phone' => '01711000009'])->assertCreated()->json('data');
+        $st = $this->api('POST', $h, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'আব্দুল্লাহ', 'name_alt' => 'عبد الله', 'guardian_phone' => '01711000009'])->assertCreated()->json('data');
         $this->assertSame('عبد الله', $st['name_alt']);
         $this->api('PUT', $h, "students/{$st['id']}", $admin, ['name_alt' => 'عبد الله بن عمر'])->assertOk()->assertJsonPath('data.name_alt', 'عبد الله بن عمر');
         $this->api('PUT', $h, "students/{$st['id']}", $admin, ['name_alt' => str_repeat('ع', 151)])->assertStatus(422);

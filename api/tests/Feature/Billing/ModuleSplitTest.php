@@ -28,7 +28,7 @@ class ModuleSplitTest extends TestCase
         Tenancy::as($i, fn () => InstitutionModuleSubscription::where('module_key', 'student_reg')->update(['trial_ends_at' => now()->subDays(10)]));
         $this->assertSame('read_only', $svc->state($i, 'enrollments'));
         $this->api('GET', $host, 'students', $admin)->assertOk();   // reads still pass, nothing deleted
-        $this->api('POST', $host, 'students', $admin, ['name_bn' => 'ক'])->assertStatus(402)->assertJsonPath('error', 'module_read_only');
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name_bn' => 'ক'])->assertStatus(402)->assertJsonPath('error', 'module_read_only');
     }
 
     public function test_billable_keys_free_modules_and_companions(): void

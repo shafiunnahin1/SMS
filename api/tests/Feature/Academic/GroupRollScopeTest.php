@@ -27,7 +27,7 @@ class GroupRollScopeTest extends TestCase
                 Batch::create(['program_id' => $p->id, 'group_id' => $g['science'], 'name' => 'B']),
                 Batch::create(['program_id' => $p->id, 'group_id' => $g['humanities'], 'name' => ''])];
         });
-        $admit = fn ($batch, $extra = []) => $this->api('POST', $host, 'students', $admin, ['name' => 'S' . uniqid(), 'batch_id' => $batch->id] + $extra);
+        $admit = fn ($batch, $extra = []) => $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'S' . uniqid(), 'batch_id' => $batch->id] + $extra);
         $roll = fn ($res) => Tenancy::as($i, fn () => Student::find($res->assertCreated()->json('data.id'))->roll_no);
 
         $this->assertSame(1, $roll($admit($a)));

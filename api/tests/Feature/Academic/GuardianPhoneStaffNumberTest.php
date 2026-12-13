@@ -30,7 +30,7 @@ class GuardianPhoneStaffNumberTest extends TestCase
         $teacher = $this->makeUser($i, 'teacher');
         $teacher->forceFill(['phone' => '01711550001'])->save();
 
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Teacher Child Fixture', 'guardian_phone' => '01711550001', 'batch_id' => $batch->id])
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Teacher Child Fixture', 'guardian_phone' => '01711550001', 'batch_id' => $batch->id])
             ->assertCreated()->assertJsonPath('data.guardian_phone', '01711550001')->json('data.id');
         Tenancy::as($i, function () use ($id, $teacher) {
             $this->assertSame(0, ParentStudent::where('student_id', $id)->count(), 'no parent account for a staff number');
@@ -39,7 +39,7 @@ class GuardianPhoneStaffNumberTest extends TestCase
         });
 
         // a second child of the same teacher too, and the import path takes the same rule (StudentService::create)
-        $this->api('POST', $host, 'students', $admin, ['name' => 'Second Child Fixture', 'guardian_phone' => '01711550001', 'batch_id' => $batch->id])->assertCreated();
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Second Child Fixture', 'guardian_phone' => '01711550001', 'batch_id' => $batch->id])->assertCreated();
     }
 
     public function test_changing_a_number_to_a_staff_number_or_a_deleted_login_never_fails(): void
@@ -51,14 +51,14 @@ class GuardianPhoneStaffNumberTest extends TestCase
         $gone->forceFill(['phone' => '01711550003'])->save();
         $gone->delete();   // a deleted login still holds its number
 
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'Change Fixture', 'guardian_phone' => '01711550004', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Change Fixture', 'guardian_phone' => '01711550004', 'batch_id' => $batch->id])->assertCreated()->json('data.id');
         $this->assertSame(1, Tenancy::as($i, fn () => ParentStudent::where('student_id', $id)->count()));
 
         // the guardian number becomes a staff member's: the old parent loses the child, no new account, no error
         $this->api('PUT', $host, "students/{$id}", $admin, ['guardian_phone' => '01711550002'])->assertOk()->assertJsonPath('data.guardian_phone', '01711550002');
         $this->assertSame(0, Tenancy::as($i, fn () => ParentStudent::where('student_id', $id)->count()));
 
-        $this->api('POST', $host, 'students', $admin, ['name' => 'Deleted Login Fixture', 'guardian_phone' => '01711550003', 'batch_id' => $batch->id])->assertCreated();
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Deleted Login Fixture', 'guardian_phone' => '01711550003', 'batch_id' => $batch->id])->assertCreated();
         $this->assertSame(1, Tenancy::as($i, fn () => User::where('role', 'parent')->count()), 'only the first parent account; the deleted one is not brought back');
     }
 }
