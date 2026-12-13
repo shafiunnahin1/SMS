@@ -113,6 +113,9 @@ R21_APPROVED.update({'EXG.1': ('D297', ['GRP.5']), 'EXG.2': ('D297', ['EXG.1']),
 R21_TABLES.update({'EXG.1': {'exam_groups': 'D297', 'exam_group_programs': 'D297', 'exams': 'D297'}})
 R21_APPROVED.update({'EXG.4': ('D298', ['EXG.3'])})   # D298: teachers build exams and enter results in every class
 R21_APPROVED.update({'EXG.5': ('D299', ['EXG.4'])})   # D299: teachers do every exam task, result SMS included
+# D300: academic years, next-year admission and promotion, roll from exams, sections after roll, year switch
+R21_APPROVED.update({'AY.1': ('D300', ['EXG.5']), 'AY.2': ('D300', ['AY.1']), 'AY.3': ('D300', ['AY.2']), 'AY.4': ('D300', ['AY.3']), 'AY.5': ('D300', ['AY.4'])})
+R21_TABLES.update({'AY.1': {'academic_years': 'D300', 'batches': 'D300'}, 'AY.2': {'year_students': 'D300', 'enrollments': 'D300'}, 'AY.3': {'roll_setups': 'D300', 'year_students': 'D300'}, 'AY.4': {'year_students': 'D300', 'batches': 'D300'}, 'AY.5': {'year_students': 'D300', 'enrollments': 'D300', 'academic_years': 'D300'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
 # D290: purchase plan (modules once, storage rent) in the price files (PRC.4)
