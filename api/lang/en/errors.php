@@ -8,6 +8,7 @@ return [
     'forbidden'             => 'You do not have permission to do this.',
     'feature_off'           => 'Your institution has switched this off for you.',
     'own_matter'            => 'In department work you cannot act on your own matters.',
+    'page_not_granted'      => 'This admin page is not given to you. Ask the head teacher.',   // D312 DLG.3
     'sms_event_off'         => 'This kind of SMS is switched off in the institution settings.',
     'admission_cycle_closed' => 'Applications for this program are closed right now.',
     'cycle_wrong_state'      => 'This step is not allowed at this stage of the admission cycle.',
