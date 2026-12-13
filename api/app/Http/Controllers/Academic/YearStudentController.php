@@ -27,8 +27,8 @@ class YearStudentController extends Controller
     {
         $year = AcademicYear::findOrFail($id);   // another institution's year is a 404 before any validation
         $d = $request->validate(['student_id' => ['required', 'integer', $this->own('students')], 'program_id' => ['required', 'integer', $this->own('programs')],
-            'group_id' => ['nullable', 'integer', $this->own('academic_groups')]]);
-        $row = $this->places->place($year, $d['student_id'], $d['program_id'], $d['group_id'] ?? null, 'admission', $request->user()->id);
+            'group_id' => ['nullable', 'integer', $this->own('academic_groups')], 'source' => 'sometimes|in:admission,repeat']);   // D317: repeat = the same class again
+        $row = $this->places->place($year, $d['student_id'], $d['program_id'], $d['group_id'] ?? null, $d['source'] ?? 'admission', $request->user()->id);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->places->row($row)], 201);
     }
 
@@ -42,11 +42,20 @@ class YearStudentController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $out]);
     }
 
-    /** DELETE /academic/years/{id}/students/{studentId} - take back a student's waiting place */
+    /** DELETE /academic/years/{id}/students/{studentId} - take back a student's place; D317 (C)(b): answers the receipts to refund */
     public function destroy(int $id, int $studentId)
     {
-        $this->places->cancel(YearStudent::where('academic_year_id', AcademicYear::findOrFail($id)->id)->where('student_id', $studentId)->firstOrFail());
-        return response()->json(['success' => true, 'message' => __('messages.saved')]);
+        $row = YearStudent::where('academic_year_id', AcademicYear::findOrFail($id)->id)->where('student_id', $studentId)->firstOrFail();
+        $this->places->cancel($row);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['receipts' => $this->places->receipts($row)]]);
+    }
+
+    /** D317 (C)(a): POST /academic/years/{id}/students/{studentId}/special-promote {reason} */
+    public function specialPromote(Request $request, int $id, int $studentId)
+    {
+        $row = YearStudent::where('academic_year_id', AcademicYear::findOrFail($id)->id)->where('student_id', $studentId)->firstOrFail();
+        $d = $request->validate(['reason' => 'required|string|min:3|max:500']);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->places->row($this->places->specialPromote($row, $d['reason'], $request->user()->id))]);
     }
 
     private function own(string $table)

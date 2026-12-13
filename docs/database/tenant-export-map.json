@@ -1364,6 +1364,7 @@
   "roll_setups": {
    "refs": {
     "academic_year_id": "academic_years",
+    "locked_by": "users",
     "program_id": "programs",
     "updated_by": "users"
    },
@@ -1683,6 +1684,7 @@
     "enrollment_id": "enrollments",
     "group_id": "academic_groups",
     "program_id": "programs",
+    "promoted_by": "users",
     "student_id": "students"
    },
    "polymorphic": []

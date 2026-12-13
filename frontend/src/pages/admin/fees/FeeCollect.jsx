@@ -36,7 +36,7 @@ export default function FeeCollect() {
   const [saving, setSaving] = useState(false)
   const [receipt, setReceipt] = useState(null)
   const [discount, setDiscount] = useState({})
-  const canDiscount = useAuthStore(s => s.user?.role) === 'admin'
+  const canDiscount = true   // D317 (H): whoever collects fees on this page may give a discount at the counter
   const paisa = (v) => Math.round(Number(v || 0) * 100)
 
   const search = useQuery({ queryKey: ['students', 'find', q], enabled: q.length >= 2,

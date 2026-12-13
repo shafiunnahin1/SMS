@@ -33,4 +33,36 @@ describe('next academic year (D300)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Promote 1' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/promote', { program_id: 2, group_id: null, student_ids: [6] }))
   })
+
+  // D317 (C)(a): a paid place without promotion gets a special promotion with a reason
+  it('gives a special promotion with a reason', async () => {
+    const paid = [{ ...rows[0], source: 'admission', status: 'pending_paid', promoted_at: null, promotion_kind: null }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven' }] : u === '/academic/years/8/students' ? paid : [] } }))
+    api.post.mockResolvedValue({ data: { data: {} } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Special promotion' }))[0])
+    const save = screen.getByRole('button', { name: 'Give special promotion' })
+    expect(save).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Reason'), { target: { value: 'Ill on exam day' } })
+    fireEvent.click(save)
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/students/5/special-promote', { reason: 'Ill on exam day' }))
+  })
+
+  // D317 (E): each row's state and due, with filters
+  it('shows states and dues and filters them', async () => {
+    const list = [{ ...rows[0], status: 'confirmed', due: '900.00' }, { ...rows[0], id: 2, student: { id: 6, student_id: 'S-6', name: 'Karim' }, status: 'promoted_awaiting_admission', due: '0.00' },
+      { ...rows[0], id: 3, student: { id: 7, student_id: 'S-7', name: 'Salma' }, status: 'pending_paid', due: '0.00' }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven' }] : u === '/academic/years/8/students' ? list : [] } }))
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    expect((await screen.findAllByText('Karim')).length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Promoted, admission due').length).toBeGreaterThan(1)
+    expect(document.body.textContent).toContain('900.00')
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: 'pending_paid' } })
+    expect(screen.queryAllByText('Karim')).toHaveLength(0)
+    expect(screen.getAllByText('Salma').length).toBeGreaterThan(0)
+    fireEvent.change(screen.getByLabelText('State'), { target: { value: '' } })
+    fireEvent.click(screen.getByLabelText('Only those with a due'))
+    expect(screen.queryAllByText('Salma')).toHaveLength(0)
+    expect(screen.getAllByText('Rahim').length).toBeGreaterThan(0)
+  })
 })

@@ -12,6 +12,7 @@ class YearStudentService
 {
     public function list(AcademicYear $year, ?int $programId): array
     {
+        $this->syncYear($year, $programId);   // D317: payments and refunds since the last look
         return YearStudent::where('academic_year_id', $year->id)->where('status', '!=', 'cancelled')
             ->when($programId, fn ($q) => $q->where('program_id', $programId))
             ->with(['student.user:id,name', 'program:id,name', 'group:id,name', 'batch:id,name'])
@@ -35,12 +36,21 @@ class YearStudentService
 
         return DB::transaction(function () use ($year, $student, $program, $groupId, $source, $actorId) {
             $row = YearStudent::where('academic_year_id', $year->id)->where('student_id', $student->id)->lockForUpdate()->first();
+            // D317 (A): a student admitted (paid) before the promotion is promoted on the same place
+            if ($row && $source === 'promotion' && in_array($row->status, YearStudent::OPEN, true) && !$row->promoted_at) {
+                if ((int) $row->program_id !== $program->id) throw new BusinessException('placed in another class', 'already_in_year', 422);
+                $row->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'regular']);
+                AuditLog::record('year_student.promotion', $row);
+                return $this->sync($row->refresh());
+            }
             if ($row && $row->status !== 'cancelled') throw new BusinessException('already placed', 'already_in_year', 422);
             $data = ['program_id' => $program->id, 'group_id' => $groupId, 'source' => $source, 'roll_no' => null, 'batch_id' => null,
-                'enrollment_id' => null, 'status' => 'waiting', 'admitted_at' => today()->toDateString(), 'created_by' => $actorId];
+                'enrollment_id' => null, 'status' => 'waiting', 'admitted_at' => today()->toDateString(), 'created_by' => $actorId,
+                'promoted_at' => $source === 'promotion' ? now() : null, 'promoted_by' => $source === 'promotion' ? $actorId : null,
+                'promotion_kind' => $source === 'promotion' ? 'regular' : null, 'special_reason' => null];
             $row ? $row->update($data) : $row = YearStudent::create($data + ['academic_year_id' => $year->id, 'student_id' => $student->id]);
             AuditLog::record('year_student.' . $source, $row);
-            return $row->refresh();
+            return $this->sync($row->refresh());
         });
     }
 
@@ -61,10 +71,60 @@ class YearStudentService
         return ['promoted' => count($done), 'skipped' => $skipped];
     }
 
-    /** A waiting place can be taken back (the record stays, as cancelled) */
+    /**
+     * D317 (A): the state of an open place - confirmed once it has its promotion (when it needs one) and its admission payment
+     * (when the class has an admission fee), in either order. A repeat or a newcomer needs no promotion.
+     */
+    public function sync(YearStudent $y): YearStudent
+    {
+        if (!in_array($y->status, YearStudent::OPEN, true)) return $y;
+        $promoted = !$this->needsPromotion($y) || $y->promoted_at !== null;
+        $fee = app(\App\Services\FeeService::class)->placeAdmission($y);
+        $state = $promoted && $fee['paid'] ? 'confirmed' : ($fee['required'] && $fee['paid'] ? 'pending_paid' : ($y->promoted_at ? 'promoted_awaiting_admission' : 'waiting'));
+        if ($state !== $y->status) {
+            $y->update(['status' => $state]);
+            if (auth()->id()) AuditLog::record('year_student.state', $y, ['status' => $state]);   // the nightly switch has no user
+        }
+        return $y;
+    }
+
+    public function syncYear(AcademicYear $year, ?int $programId = null): void
+    {
+        YearStudent::where('academic_year_id', $year->id)->whereIn('status', YearStudent::OPEN)->when($programId, fn ($q) => $q->where('program_id', $programId))
+            ->with(['student', 'year'])->orderBy('id')->get()->each(fn ($y) => $this->sync($y));
+    }
+
+    /** D317: a student who studied here in an earlier year and now moves to another class needs a promotion; a repeat or a newcomer does not */
+    public function needsPromotion(YearStudent $y): bool
+    {
+        if ($y->source === 'repeat') return false;
+        $prev = Enrollment::where('student_id', $y->student_id)->whereIn('status', ['active', 'pending', 'completed', 'promoted'])
+            ->where(fn ($q) => $q->where('academic_year_id', '!=', $y->academic_year_id)->orWhereNull('academic_year_id'))->orderByDesc('id')->value('program_id');
+        return $prev !== null && (int) $prev !== (int) $y->program_id;
+    }
+
+    /** D317 (C)(a): a place that waits for its promotion is promoted on a written reason; it is marked special */
+    public function specialPromote(YearStudent $y, string $reason, ?int $actorId): YearStudent
+    {
+        if (!in_array($y->status, YearStudent::OPEN, true)) throw new BusinessException('not an open place', 'year_student_not_open', 422);
+        if ($y->promoted_at) throw new BusinessException('already promoted', 'already_promoted', 422);
+        $y->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'special', 'special_reason' => $reason]);
+        AuditLog::record('year_student.special_promotion', $y, ['promotion_kind' => 'special']);   // the reason stays on the row, not in the log
+        return $this->sync($y->refresh());
+    }
+
+    /** D317 (C)(b): the receipts paid for a place (to refund them through the refund page after a cancel) */
+    public function receipts(YearStudent $y): array
+    {
+        return \App\Models\FeePayment::where('student_id', $y->student_id)->whereNull('enrollment_id')->where('paid_at', '>=', $y->admitted_at->copy()->startOfDay())
+            ->whereIn('fee_category_id', \App\Models\FeeCategory::where('completes_admission', true)->pluck('id'))->where('paid_amount', '>', 0)
+            ->whereNotNull('receipt_no')->distinct()->orderBy('receipt_no')->pluck('receipt_no')->all();
+    }
+
+    /** A place not yet in the new year can be taken back (the record stays, as cancelled) */
     public function cancel(YearStudent $row): void
     {
-        if ($row->status !== 'waiting') throw new BusinessException('not waiting', 'year_student_not_waiting', 422);
+        if (!in_array($row->status, YearStudent::OPEN, true)) throw new BusinessException('not waiting', 'year_student_not_waiting', 422);
         $row->update(['status' => 'cancelled']);
         AuditLog::record('year_student.cancelled', $row);
     }
@@ -82,6 +142,8 @@ class YearStudentService
             'program' => ['id' => $y->program_id, 'name' => $y->program?->name], 'group' => $y->group ? ['id' => $y->group->id, 'name' => $y->group->name] : null,
             'source' => $y->source, 'roll_no' => $y->roll_no, 'batch' => $y->batch ? ['id' => $y->batch->id, 'name' => $y->batch->name] : null,
             'status' => $y->status, 'admitted_at' => $y->admitted_at?->toDateString(),
+            'promoted_at' => $y->promoted_at?->toDateTimeString(), 'promotion_kind' => $y->promotion_kind, 'special_reason' => $y->special_reason,   // D317
+            'due' => in_array($y->status, YearStudent::OPEN, true) ? app(\App\Services\FeeService::class)->placeAdmission($y)['due'] : '0.00',   // D317 (E): admission fee still due
             'now' => $now ? ['program' => $now->batch?->program?->name, 'batch' => $now->batch?->name, 'roll_no' => $now->roll_no] : null,
         ];
     }

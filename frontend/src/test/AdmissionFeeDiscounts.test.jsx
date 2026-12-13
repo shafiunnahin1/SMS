@@ -94,7 +94,7 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     expect(api.get).not.toHaveBeenCalledWith('/fees/categories')
   })
 
-  it('the principal discounts a line at the counter; the accountant has no discount field', async () => {
+  it('the principal and the accountant discount a line at the counter (D317 H)', async () => {
     api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/students' ? [STUDENT] : DUES } }))
     api.post.mockResolvedValue({ data: { data: { id: 9, receipt_no: 'R-1', total: '1500.00', lines: [] } } })
     const view = at(<FeeCollect />)
@@ -112,7 +112,9 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'C-1' } })
     fireEvent.click(await screen.findByRole('button', { name: /Rahim/ }))
     fireEvent.click(await screen.findByLabelText('Admission fee once'))
-    expect(screen.queryByTestId('discount-input')).toBeNull()
+    fireEvent.change(screen.getByTestId('discount-input'), { target: { value: '300' } })
+    fireEvent.click(screen.getByTestId('collect'))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', { student_id: 5, payment_method: 'cash', lines: [{ key: '9:1:once', discount: '300' }] }))
   })
 
   it('the principal approves a request with a lower value, rejects with a reason and ends a running discount', async () => {
@@ -143,13 +145,13 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/fees/waivers', { params: { status: 'pending', page: 1 } }))
   })
 
-  it('the accountant requests a discount on a due, for every month of a validity; no decision buttons', async () => {
+  it('the accountant gives a discount on a due, for every month of a validity; no decision buttons (D317 H)', async () => {
     asRole('accountant')
     api.get.mockImplementation((u) => Promise.resolve({ data: u === '/fees/waivers' ? { data: [], meta: { current_page: 1, last_page: 1 } } : { data: u === '/students' ? [STUDENT] : DUES } }))
     api.post.mockResolvedValue({ data: { data: {} } })
     at(<FeeWaivers />)
     expect(await screen.findByText('No discounts or requests')).toBeInTheDocument()
-    fireEvent.click(screen.getByText('Request a discount'))
+    fireEvent.click(screen.getByText('New discount'))
     const form = screen.getByTestId('waiver-form')
     fireEvent.change(within(form).getByRole('searchbox'), { target: { value: 'C-1' } })
     fireEvent.click(await within(form).findByRole('button', { name: /Rahim/ }))
@@ -193,5 +195,17 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     fireEvent.click(form.querySelector('[data-action="save"]'))
     await waitFor(() => expect(api.post).toHaveBeenCalled())
     expect(api.post.mock.calls[0][1]).not.toHaveProperty('application_fee')
+  })
+
+  // D317 (H) WVR.1: the list shows who gave each discount and filters by giver
+  it('shows the giver and filters the list by giver', async () => {
+    const row = { id: 1, student: { id: 5, student_id: 'C-1', name: 'Rahim' }, fee_category: { id: 2, name: 'Tuition', frequency: 'monthly' }, basis: 'amount', value: '100.00',
+      period: '2026-12', status: 'approved', running: true, reason: 'Head teacher said yes', given_by: { id: 44, name: 'Karim Accounts' } }
+    api.get.mockImplementation(() => Promise.resolve({ data: { data: [row], meta: { current_page: 1, last_page: 1 } } }))
+    at(<FeeWaivers />)
+    expect((await screen.findAllByText('Karim Accounts')).length).toBeGreaterThan(0)
+    await screen.findByRole('option', { name: 'Karim Accounts' })
+    fireEvent.change(screen.getByTestId('giver-filter'), { target: { value: '44' } })
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/fees/waivers', { params: { status: undefined, given_by: '44', page: 1 } }))
   })
 })

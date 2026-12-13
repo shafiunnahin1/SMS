@@ -213,10 +213,14 @@ return [
     'GET api/v1/academic/years/{id}/students' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/students' => ['admin'],
     'POST api/v1/academic/years/{id}/promote' => ['admin'],
+    'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin'],   // D317
     'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin'],
     'GET api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'PUT api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/roll-setup/apply' => ['admin', 'teacher'],
+    'POST api/v1/academic/years/{id}/roll-setup/manual' => ['admin', 'teacher'],   // D317
+    'POST api/v1/academic/years/{id}/roll-setup/lock' => ['admin', 'teacher'],   // D317
+    'POST api/v1/academic/years/{id}/roll-setup/unlock' => ['admin', 'teacher'],   // D317
     'GET api/v1/academic/years/{id}/sections' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/sections/divide' => ['admin', 'teacher'],

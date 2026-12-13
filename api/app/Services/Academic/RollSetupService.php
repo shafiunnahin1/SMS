@@ -20,18 +20,22 @@ class RollSetupService
             'program_id' => $programId,
             'weights' => $setup?->weights ?? [],
             'applied_at' => $setup?->applied_at?->toIso8601String(),
+            'absent_rule' => $setup?->absent_rule ?? 'zero', 'tie_rule' => $setup?->tie_rule ?? 'old_roll',   // D317 RSU.1
+            'locked_at' => $setup?->locked_at?->toIso8601String(),
             // exam groups of the previous year first (then older ones), newest first
             'exam_groups' => ExamGroup::where('academic_year', '<=', $prev)->orderByDesc('academic_year')->orderBy('id')->get(['id', 'name', 'academic_year'])
                 ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'academic_year' => $g->academic_year])->values()->all(),
-            'rows' => $this->rank($year, $programId, $setup?->weights ?? []),
+            'rows' => $this->rank($year, $programId, $setup?->weights ?? [], $setup?->absent_rule ?? 'zero', $setup?->tie_rule ?? 'old_roll'),
         ];
     }
 
-    public function save(AcademicYear $year, int $programId, array $weights, ?int $actorId): array
+    public function save(AcademicYear $year, int $programId, array $weights, ?int $actorId, ?string $absentRule = null, ?string $tieRule = null): array
     {
         Program::findOrFail($programId);
+        $this->assertUnlocked($year, $programId);
         $weights = $this->check($weights);
-        $setup = RollSetup::updateOrCreate(['academic_year_id' => $year->id, 'program_id' => $programId], ['weights' => $weights, 'updated_by' => $actorId]);
+        $setup = RollSetup::updateOrCreate(['academic_year_id' => $year->id, 'program_id' => $programId], ['weights' => $weights, 'updated_by' => $actorId]
+            + array_filter(['absent_rule' => $absentRule, 'tie_rule' => $tieRule]));
         AuditLog::record('roll_setup.saved', $setup);
         return $this->show($year, $programId);
     }
@@ -41,14 +45,51 @@ class RollSetupService
     {
         $setup = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
         if (!$setup || !$setup->weights) throw new BusinessException('no roll setup', 'roll_setup_missing', 422);
+        $this->assertUnlocked($year, $programId);
         DB::transaction(function () use ($year, $programId, $setup, $actorId) {
-            foreach ($this->rank($year, $programId, $setup->weights) as $r) {
-                YearStudent::whereKey($r['id'])->update(['roll_no' => $r['roll_no']]);
+            foreach ($this->rank($year, $programId, $setup->weights, $setup->absent_rule, $setup->tie_rule) as $r) {
+                if (!$r['manual']) YearStudent::whereKey($r['id'])->update(['roll_no' => $r['roll_no']]);   // a hand-set roll is already on the place
             }
             $setup->update(['applied_at' => now(), 'updated_by' => $actorId]);
         });
         AuditLog::record('roll_setup.applied', $setup);
         return $this->show($year, $programId);
+    }
+
+    /** D317 (F)(1): rolls set by hand before applying - [{id: place id, roll_no: int|null (null = back to the computed one)}] */
+    public function manual(AcademicYear $year, int $programId, array $rows, ?int $actorId): array
+    {
+        $this->assertUnlocked($year, $programId);
+        DB::transaction(function () use ($year, $programId, $rows) {
+            $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->lockForUpdate()->get()->keyBy('id');
+            foreach ($rows as $row) {
+                $y = $places->get((int) $row['id']) ?? throw new BusinessException('not a place of this class', 'roll_place_unknown', 422);
+                $roll = $row['roll_no'] === null ? null : (int) $row['roll_no'];
+                $y->roll_manual = $roll !== null;
+                if ($roll !== null) $y->roll_no = $roll;
+            }
+            $taken = $places->filter(fn ($y) => $y->roll_manual)->pluck('roll_no');
+            if ($taken->count() !== $taken->unique()->count()) throw new BusinessException('two students cannot share a roll', 'roll_taken', 422);
+            foreach ($places as $y) if ($y->isDirty()) { $y->save(); AuditLog::record('roll_setup.manual', $y, ['roll_manual' => $y->roll_manual]); }
+        });
+        return $this->show($year, $programId);
+    }
+
+    /** D317 (F)(2): finalise - recompute, apply and hand edits change nothing until it is unlocked */
+    public function lock(AcademicYear $year, int $programId, bool $locked, ?int $actorId): array
+    {
+        $setup = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
+        if (!$setup || !$setup->applied_at) throw new BusinessException('apply the rolls first', 'roll_setup_not_applied', 422);
+        $setup->update($locked ? ['locked_at' => now(), 'locked_by' => $actorId] : ['locked_at' => null, 'locked_by' => null]);
+        AuditLog::record($locked ? 'roll_setup.locked' : 'roll_setup.unlocked', $setup);
+        return $this->show($year, $programId);
+    }
+
+    private function assertUnlocked(AcademicYear $year, int $programId): void
+    {
+        if (RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->whereNotNull('locked_at')->exists()) {
+            throw new BusinessException('the rolls are final', 'roll_setup_locked', 422);
+        }
     }
 
     /** At least one exam group, each once, whole percentages adding up to 100 */
@@ -61,38 +102,75 @@ class RollSetupService
         return array_map(fn ($w) => ['exam_group_id' => (int) $w['exam_group_id'], 'percent' => (int) $w['percent']], $weights);
     }
 
-    /** Merit of the whole class, then newcomers in admission order; rolls 1..n */
-    public function rank(AcademicYear $year, int $programId, array $weights): array
+    /**
+     * D317 (F): merit of the returning students (absent rule: a missed exam group counts 0, or such a student goes after the ranked),
+     * equal marks by the tie rule; then newcomers (no enrollment here in an earlier year) in admission order. Hand-set rolls stay
+     * and the others take the free numbers in that order.
+     */
+    public function rank(AcademicYear $year, int $programId, array $weights, string $absentRule = 'zero', string $tieRule = 'old_roll'): array
     {
         $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
             ->with(['student.user:id,name', 'group:id,name'])->orderBy('admitted_at')->orderBy('id')->get();
         $ids = $places->pluck('student_id')->all();
+        $zero = $absentRule === 'zero';
         $pct = [];   // [exam_group_id][student_id] => average percentage
-        foreach ($weights as $w) $pct[$w['exam_group_id']] = $this->groupPercent((int) $w['exam_group_id'], $ids);
-        $oldRoll = Enrollment::whereIn('student_id', $ids)->whereIn('status', ['active', 'completed', 'promoted'])->orderByDesc('id')->get(['student_id', 'roll_no'])
-            ->unique('student_id')->pluck('roll_no', 'student_id');
+        foreach ($weights as $w) $pct[$w['exam_group_id']] = $this->groupPercent((int) $w['exam_group_id'], $ids, $zero);
+        $earlier = Enrollment::whereIn('student_id', $ids)->whereIn('status', ['active', 'pending', 'completed', 'promoted'])
+            ->where(fn ($q) => $q->where('academic_year_id', '!=', $year->id)->orWhereNull('academic_year_id'))->orderByDesc('id')->get(['student_id', 'roll_no'])->unique('student_id');
+        $oldRoll = $earlier->pluck('roll_no', 'student_id');
+        $returning = array_flip($earlier->pluck('student_id')->all());
+        $last = $tieRule === 'last_exam_then_old_roll' ? $this->lastExamPercent(array_column($weights, 'exam_group_id'), $ids) : [];
 
-        $rows = $places->map(function (YearStudent $y) use ($weights, $pct, $oldRoll) {
-            $score = 0.0; $sat = false;
+        $rows = $places->map(function (YearStudent $y) use ($weights, $pct, $oldRoll, $returning, $zero, $last) {
+            $score = 0.0; $sat = false; $missed = false;
             foreach ($weights as $w) {
                 $p = $pct[$w['exam_group_id']][$y->student_id] ?? null;
-                if ($p === null) continue;
+                if ($p === null) { $missed = true; continue; }
                 $sat = true;
                 $score += $p * $w['percent'] / 100;
             }
+            $new = !isset($returning[$y->student_id]);
+            $ranked = !$new && $weights && ($zero || $sat);
             return ['id' => $y->id, 'student' => ['id' => $y->student_id, 'student_id' => $y->student?->student_id, 'name' => $y->student?->user?->name],
-                'group' => $y->group?->name, 'source' => $y->source, 'score' => $sat ? round($score, 2) : null, 'old_roll' => $oldRoll[$y->student_id] ?? null,
-                'current_roll' => $y->roll_no, 'roll_no' => null];
+                'group' => $y->group?->name, 'source' => $y->source, 'score' => $ranked ? round($score, 2) : null, 'old_roll' => $oldRoll[$y->student_id] ?? null,
+                'newcomer' => $new, 'missed' => !$new && $missed, 'last_exam' => $last[$y->student_id] ?? 0.0,
+                'manual' => (bool) $y->roll_manual, 'current_roll' => $y->roll_no, 'roll_no' => $y->roll_manual ? $y->roll_no : null];
         });
-        $merit = $rows->filter(fn ($r) => $r['score'] !== null)
-            ->sort(fn ($a, $b) => [$b['score'], $a['old_roll'] ?? PHP_INT_MAX, $a['student']['id']] <=> [$a['score'], $b['old_roll'] ?? PHP_INT_MAX, $b['student']['id']]);
-        $out = $merit->concat($rows->filter(fn ($r) => $r['score'] === null))->values()->all();   // newcomers keep admission order
-        foreach ($out as $i => &$r) $r['roll_no'] = $i + 1;
+        $key = fn ($r) => $tieRule === 'last_exam_then_old_roll' ? [-$r['score'], -$r['last_exam'], $r['old_roll'] ?? PHP_INT_MAX, $r['student']['id']]
+            : [-$r['score'], $r['old_roll'] ?? PHP_INT_MAX, $r['student']['id']];
+        $merit = $rows->filter(fn ($r) => $r['score'] !== null)->sort(fn ($a, $b) => $key($a) <=> $key($b));
+        $unranked = $rows->filter(fn ($r) => $r['score'] === null && !$r['newcomer']);   // the absent rule `last`
+        $out = $merit->concat($unranked)->concat($rows->filter(fn ($r) => $r['newcomer']))->values()->all();   // newcomers keep admission order
+        $taken = array_flip(array_filter(array_map(fn ($r) => $r['manual'] ? $r['roll_no'] : null, $out)));
+        $n = 1;
+        foreach ($out as &$r) {
+            if ($r['manual']) continue;
+            while (isset($taken[$n])) $n++;
+            $r['roll_no'] = $n++;
+        }
+        unset($r);
+        usort($out, fn ($a, $b) => $a['roll_no'] <=> $b['roll_no']);
+        return array_map(function ($r) { unset($r['last_exam']); return $r; }, $out);
+    }
+
+    /** D317 tie rule: each student's percentage in the latest exam (by date, then id) of the chosen groups that the class sat */
+    private function lastExamPercent(array $groupIds, array $studentIds): array
+    {
+        if (!$groupIds || !$studentIds) return [];
+        $exam = Exam::whereIn('exam_group_id', $groupIds)->whereIn('id', Result::whereIn('student_id', $studentIds)->select('exam_id'))
+            ->orderByDesc('start_date')->orderByDesc('id')->first();
+        if (!$exam) return [];
+        $full = ExamSubject::where('exam_id', $exam->id)->pluck('full_marks', 'subject_id');
+        $out = [];
+        foreach (Result::where('exam_id', $exam->id)->whereIn('student_id', $studentIds)->get(['student_id', 'subject_id', 'marks_obtained'])->groupBy('student_id') as $sid => $rs) {
+            $f = $rs->sum(fn ($r) => (float) ($full[$r->subject_id] ?? 0));
+            $out[$sid] = $f > 0 ? $rs->sum(fn ($r) => (float) ($r->marks_obtained ?? 0)) / $f * 100 : 0.0;
+        }
         return $out;
     }
 
     /** A student's average percentage over the exams of one group they have results in */
-    private function groupPercent(int $groupId, array $studentIds): array
+    private function groupPercent(int $groupId, array $studentIds, bool $zero = false): array
     {
         if (!$studentIds) return [];
         $examIds = Exam::where('exam_group_id', $groupId)->pluck('id');
@@ -105,10 +183,12 @@ class RollSetupService
             $per[$r->student_id][$r->exam_id][1] = ($per[$r->student_id][$r->exam_id][1] ?? 0) + (float) $f->full_marks;
         }
         $out = [];
+        $sat = count(array_unique(array_merge(...array_map('array_keys', array_values($per) ?: [[]]))));   // the group's exams this class sat
         foreach ($per as $sid => $exams) {
             $ps = array_map(fn ($e) => $e[1] > 0 ? $e[0] / $e[1] * 100 : 0, array_values($exams));
-            $out[$sid] = array_sum($ps) / count($ps);
+            $out[$sid] = array_sum($ps) / ($zero ? max(1, $sat) : count($ps));   // D317: an exam the student missed counts 0
         }
+        if ($zero && $per) foreach ($studentIds as $sid) $out[$sid] ??= 0.0;   // missed the whole group: 0 (only newcomers are left out, by rank())
         return $out;
     }
 }

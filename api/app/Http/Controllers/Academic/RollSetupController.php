@@ -27,8 +27,10 @@ class RollSetupController extends Controller
     {
         $year = AcademicYear::findOrFail($id);
         $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')], 'weights' => 'required|array|min:1|max:20',
-            'weights.*.exam_group_id' => ['required', 'integer', $this->own('exam_groups')], 'weights.*.percent' => 'required|integer|min:1|max:100']);
-        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->rolls->save($year, (int) $d['program_id'], $d['weights'], $request->user()->id)]);
+            'weights.*.exam_group_id' => ['required', 'integer', $this->own('exam_groups')], 'weights.*.percent' => 'required|integer|min:1|max:100',
+            'absent_rule' => 'sometimes|in:zero,last', 'tie_rule' => 'sometimes|in:old_roll,last_exam_then_old_roll']);   // D317
+        return response()->json(['success' => true, 'message' => __('messages.saved'),
+            'data' => $this->rolls->save($year, (int) $d['program_id'], $d['weights'], $request->user()->id, $d['absent_rule'] ?? null, $d['tie_rule'] ?? null)]);
     }
 
     /** POST /academic/years/{id}/roll-setup/apply - {program_id}: writes the rolls */
@@ -37,6 +39,34 @@ class RollSetupController extends Controller
         $year = AcademicYear::findOrFail($id);
         $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')]]);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->rolls->apply($year, (int) $d['program_id'], $request->user()->id)]);
+    }
+
+    /** D317 RSU.1: POST /academic/years/{id}/roll-setup/manual - {program_id, rows: [{id, roll_no|null}]} */
+    public function manual(Request $request, int $id)
+    {
+        $year = AcademicYear::findOrFail($id);
+        $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')], 'rows' => 'required|array|min:1|max:2000',
+            'rows.*.id' => 'required|integer|distinct', 'rows.*.roll_no' => 'present|nullable|integer|min:1|max:99999']);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->rolls->manual($year, (int) $d['program_id'], $d['rows'], $request->user()->id)]);
+    }
+
+    /** D317 RSU.1: POST /academic/years/{id}/roll-setup/lock - {program_id} */
+    public function lock(Request $request, int $id)
+    {
+        return $this->setLock($request, $id, true);
+    }
+
+    /** D317 RSU.1: POST /academic/years/{id}/roll-setup/unlock - {program_id} (anyone with the page, owner 2026-12-13) */
+    public function unlock(Request $request, int $id)
+    {
+        return $this->setLock($request, $id, false);
+    }
+
+    private function setLock(Request $request, int $id, bool $locked)
+    {
+        $year = AcademicYear::findOrFail($id);
+        $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')]]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->rolls->lock($year, (int) $d['program_id'], $locked, $request->user()->id)]);
     }
 
     private function own(string $table)

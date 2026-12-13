@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, X, FileDown, Send } from 'lucide-react'
+import { Plus, X, FileDown, Send, Lock, Unlock } from 'lucide-react'
 import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
+import PageGuide from '../../features/guide/PageGuide'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -17,7 +18,7 @@ import { useYears } from '../../features/academic/useYears'
 import { usePrint } from '../../hooks/usePrint'
 
 // D300 (5) AY.3: rolls of a class in a coming year - exam groups of the previous year with a percentage each (sum 100);
-// the whole class by merit, newcomers after them in admission order. Teachers and all staff; before or after the year starts.
+// the whole class by merit, newcomers after them in admission order. D317 RSU.1: absent/tie rules, hand rolls, finalise. Teachers and all staff; before or after the year starts.
 export default function RollSetup() {
   const { t } = useTranslation()
   const term = useTerms()
@@ -34,6 +35,11 @@ export default function RollSetup() {
     queryFn: () => api.get(`/academic/years/${yearId}/roll-setup`, { params: { program_id: programId } }).then(r => r.data.data) })
   const [draft, setDraft] = useState(null)   // null = the saved weights
   const weights = draft ?? (setup.data?.weights ?? []).map(w => ({ exam_group_id: String(w.exam_group_id), percent: String(w.percent) }))
+  const [rules, setRules] = useState(null)   // D317 RSU.1: null = the saved rules
+  const absentRule = rules?.absent_rule ?? setup.data?.absent_rule ?? 'zero'
+  const tieRule = rules?.tie_rule ?? setup.data?.tie_rule ?? 'old_roll'
+  const [hand, setHand] = useState({})   // place id -> typed roll
+  const locked = Boolean(setup.data?.locked_at)
   const sum = weights.reduce((a, w) => a + (parseInt(w.percent, 10) || 0), 0)
   const [busy, setBusy] = useState(false)
   const { preview, loading: printing } = usePrint()   // D307 AY.6
@@ -47,21 +53,30 @@ export default function RollSetup() {
 
   const call = async (fn) => {
     setBusy(true)
-    try { const r = await fn(); qc.setQueryData(key, r.data.data); setDraft(null); useUiStore.getState().addToast(t('common.saved')) }
+    try { const r = await fn(); qc.setQueryData(key, r.data.data); setDraft(null); setRules(null); setHand({}); useUiStore.getState().addToast(t('common.saved')) }
     catch { /* the interceptor shows it */ } finally { setBusy(false) }
   }
   const save = () => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
-    weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })) }))
+    weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), ...(rules ?? {}) }))
+  const saveManual = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/manual`, { program_id: Number(programId),
+    rows: Object.entries(hand).map(([id, v]) => ({ id: Number(id), roll_no: v === '' ? null : Number(v) })) }))
+  const lock = () => useUiStore.getState().openConfirm({ title: t('roll_setup.lock_confirm'), confirmLabel: t('roll_setup.lock'),
+    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/lock`, { program_id: Number(programId) })) })
+  const unlock = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/unlock`, { program_id: Number(programId) }))
+  const absentLabel = { zero: t('roll_setup.absent_zero'), last: t('roll_setup.absent_last') }
+  const tieLabel = { old_roll: t('roll_setup.tie_old_roll'), last_exam_then_old_roll: t('roll_setup.tie_last_exam') }
   const apply = () => useUiStore.getState().openConfirm({ title: t('roll_setup.apply_confirm'), confirmLabel: t('roll_setup.apply'),
     onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/apply`, { program_id: Number(programId) })) })
 
   const groups = setup.data?.exam_groups ?? []
   const columns = [
-    { key: 'roll', label: t('roll_setup.new_roll'), render: r => <Ltr>{r.roll_no}</Ltr> },
+    { key: 'roll', label: t('roll_setup.new_roll'), render: r => <span><Ltr>{r.roll_no}</Ltr>{r.manual && <span className="text-content-muted text-sm"> ({t('roll_setup.manual')})</span>}</span> },
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.student.name} <span className="text-content-muted text-sm"><Ltr>{r.student.student_id}</Ltr></span></span> },
-    { key: 'score', label: t('roll_setup.score'), render: r => r.score === null ? <span className="text-content-muted">{t('roll_setup.newcomer')}</span> : <Ltr>{r.score}</Ltr> },
+    { key: 'score', label: t('roll_setup.score'), render: r => r.score === null ? <span className="text-content-muted">{t(r.missed ? 'roll_setup.missed' : 'roll_setup.newcomer')}</span> : <span><Ltr>{r.score}</Ltr>{r.missed && <span className="text-content-muted text-sm"> ({t('roll_setup.missed')})</span>}</span> },
     { key: 'old', label: t('roll_setup.old_roll'), render: r => <Ltr>{r.old_roll ?? '—'}</Ltr> },
     { key: 'cur', label: t('roll_setup.saved_roll'), render: r => <Ltr>{r.current_roll ?? '—'}</Ltr> },
+    { key: 'hand', label: t('roll_setup.manual_roll'), render: r => <Input aria-label={`${t('roll_setup.manual_roll')} ${r.student.name}`} ltr inputMode="numeric" className="w-20" disabled={locked}
+      value={hand[r.id] ?? (r.manual ? String(r.roll_no) : '')} onChange={e => setHand({ ...hand, [r.id]: e.target.value })} /> },
   ]
 
   if (years.isPending) return <Loader />
@@ -69,6 +84,7 @@ export default function RollSetup() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('roll_setup.title')} />
+      <PageGuide page="roll_setup" />   {/* D317 GDE.1 */}
       {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-3">
@@ -80,6 +96,14 @@ export default function RollSetup() {
           {!programId ? <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>
             : setup.isPending ? <Loader type="skeleton" rows={4} /> : setup.isError ? <ErrorState onRetry={setup.refetch} /> : <>
               <p className="text-sm text-content-muted">{t('roll_setup.hint')}</p>
+              <div className="flex flex-wrap gap-3">
+                <Select label={t('roll_setup.absent_rule')} value={absentRule} disabled={locked} onChange={e => setRules({ absent_rule: absentRule, tie_rule: tieRule, absent_rule: e.target.value })} className="sm:w-64"
+                  options={Object.entries(absentLabel).map(([value, label]) => ({ value, label }))} />
+                <Select label={t('roll_setup.tie_rule')} value={tieRule} disabled={locked} onChange={e => setRules({ absent_rule: absentRule, tie_rule: e.target.value })} className="sm:w-64"
+                  options={Object.entries(tieLabel).map(([value, label]) => ({ value, label }))} />
+              </div>
+              <p className="text-sm" data-testid="rules-now">{t('roll_setup.rules_now', { absent: absentLabel[setup.data.absent_rule ?? 'zero'], tie: tieLabel[setup.data.tie_rule ?? 'old_roll'] })}</p>
+              {locked && <p className="text-sm text-danger">{t('roll_setup.locked')}</p>}
               {weights.map((w, i) => (
                 <div key={i} className="flex flex-wrap items-end gap-2">
                   <Select label={t('roll_setup.exam')} value={w.exam_group_id} onChange={e => edit(i, 'exam_group_id', e.target.value)} className="sm:w-64" placeholder={t('common.select')}
@@ -90,8 +114,8 @@ export default function RollSetup() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="secondary" onClick={() => setDraft([...weights, { exam_group_id: '', percent: '' }])}><Plus aria-hidden="true" className="h-4 w-4" />{t('roll_setup.add_exam')}</Button>
                 <span className={sum === 100 ? 'text-sm' : 'text-sm text-danger'} data-testid="percent-sum">{t('roll_setup.sum', { n: sum })}</span>
-                <Button onClick={save} loading={busy} disabled={sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
-                <Button variant="secondary" onClick={apply} disabled={busy || draft !== null || !(setup.data.weights ?? []).length}>{t('roll_setup.apply')}</Button>
+                <Button onClick={save} loading={busy} disabled={locked || sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
+                <Button variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || !(setup.data.weights ?? []).length}>{t('roll_setup.apply')}</Button>
               </div>
               {setup.data.applied_at && <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>
@@ -99,6 +123,12 @@ export default function RollSetup() {
                 <Button onClick={publish} loading={busy}><Send aria-hidden="true" className="h-4 w-4" />{t('roll_setup.publish')}</Button>
               </div>}
               <List columns={columns} rows={setup.data.rows} />
+              <p className="text-sm text-content-muted">{t('roll_setup.manual_hint')}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={saveManual} loading={busy} disabled={locked || !Object.keys(hand).length}>{t('roll_setup.save_manual')}</Button>
+                {locked ? <Button variant="secondary" onClick={unlock} loading={busy}><Unlock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.unlock')}</Button>
+                  : setup.data.applied_at && <Button onClick={lock} loading={busy}><Lock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.lock')}</Button>}
+              </div>
             </>}
         </Card>)}
     </div>

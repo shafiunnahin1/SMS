@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowUp, FileText, Folder } from 'lucide-react'
 import { useCrud } from '../../../features/academic/useCrud'
 import PageHeader from '../../../components/PageHeader'
+import PageGuide from '../../../features/guide/PageGuide'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import StatusBadge from '../../../components/StatusBadge'
@@ -46,6 +47,7 @@ export default function ResultsWorkspace() {
   return (
     <div className="flex flex-col gap-4" data-testid="results-workspace">
       <PageHeader title={t('results_ws.title')} />
+      <PageGuide page="results" />   {/* D317 GDE.1 */}
       <Card className="flex flex-wrap items-center gap-2" aria-label={t('results_ws.breadcrumb')} data-testid="results-breadcrumb">
         <button type="button" className="rounded-token px-2 py-1 text-primary-fg hover:bg-primary-soft" onClick={() => go({})}>{t('results_ws.title')}</button>
         {year && <span className="inline-flex items-center gap-2"><DirIcon icon="next" className="h-4 w-4 text-content-muted" />

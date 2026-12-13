@@ -1411,12 +1411,17 @@ CREATE TABLE year_students (
     program_id BIGINT UNSIGNED NOT NULL,
     group_id BIGINT UNSIGNED NULL,
     student_id BIGINT UNSIGNED NOT NULL,
-    source ENUM('admission','promotion') NOT NULL,
+    source ENUM('admission','promotion','repeat') NOT NULL,   -- D317: repeat = the same class again (pays, no promotion)
     roll_no INT UNSIGNED NULL,
+    roll_manual TINYINT(1) NOT NULL DEFAULT 0,   -- D317 RSU.1: set by hand on the roll page; kept by recompute and apply
     batch_id BIGINT UNSIGNED NULL,
     enrollment_id BIGINT UNSIGNED NULL,
-    status ENUM('waiting','active','cancelled') NOT NULL DEFAULT 'waiting',
+    status ENUM('waiting','pending_paid','promoted_awaiting_admission','confirmed','active','cancelled') NOT NULL DEFAULT 'waiting',   -- D317 NYA.1
     admitted_at DATE NOT NULL,
+    promoted_at TIMESTAMP NULL,                  -- D317: when the place was promoted (regular or special)
+    promoted_by BIGINT UNSIGNED NULL,
+    promotion_kind ENUM('regular','special') NULL,
+    special_reason VARCHAR(500) NULL,            -- D317 (C)(a): why a special promotion was given
     created_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
@@ -1428,7 +1433,8 @@ CREATE TABLE year_students (
     FOREIGN KEY (group_id) REFERENCES academic_groups(id),
     FOREIGN KEY (student_id) REFERENCES students(id),
     FOREIGN KEY (batch_id) REFERENCES batches(id),
-    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id)
+    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id),
+    FOREIGN KEY (promoted_by) REFERENCES users(id)   -- D317
 );
 -- D300 (5) AY.3: how a class of a coming year gets its rolls - exam groups of the previous year with a percentage each (sum 100);
 -- applying it writes year_students.roll_no. One setup per class per year.
@@ -1438,7 +1444,11 @@ CREATE TABLE roll_setups (
     academic_year_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     weights JSON NOT NULL,                       -- [{"exam_group_id":1,"percent":40},{"exam_group_id":2,"percent":60}]
+    absent_rule ENUM('zero','last') NOT NULL DEFAULT 'zero',   -- D317 RSU.1: a missed exam group counts 0, or the student goes after the ranked
+    tie_rule ENUM('old_roll','last_exam_then_old_roll') NOT NULL DEFAULT 'old_roll',   -- D317: who goes first on equal marks
     applied_at TIMESTAMP NULL,
+    locked_at TIMESTAMP NULL,                    -- D317: finalised; recompute and apply change nothing until unlocked
+    locked_by BIGINT UNSIGNED NULL,
     updated_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
@@ -1446,7 +1456,8 @@ CREATE TABLE roll_setups (
     INDEX idx_roll_setups_year (institution_id, academic_year_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (locked_by) REFERENCES users(id)   -- D317
 );
 
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);

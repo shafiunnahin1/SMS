@@ -8,6 +8,7 @@ import api from '../../../api/axios'
 import { useUiStore } from '../../../store/uiStore'
 import { useTerms } from '../../../hooks/useTerms'
 import PageHeader from '../../../components/PageHeader'
+import PageGuide from '../../../features/guide/PageGuide'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
@@ -28,6 +29,7 @@ export default function ExamGroups() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('exam_groups.title')} actions={<Button onClick={() => setAdding(true)} data-action="add-group"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add')}</Button>} />
+      <PageGuide page="exams" />   {/* D317 GDE.1 */}
       <p className="text-sm text-content-muted">{t('exam_groups.hint')}</p>
       {groups.isPending ? <Loader type="cards" /> : groups.isError ? <ErrorState onRetry={groups.refetch} /> : (
         <>

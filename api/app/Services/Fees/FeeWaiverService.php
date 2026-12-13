@@ -16,9 +16,16 @@ use Illuminate\Validation\ValidationException;
 class FeeWaiverService
 {
     /** $d: student_id, fee_category_id, basis (amount|percent), value, period?, validity? (year|until|always), valid_until?, reason? */
-    public function create(array $d, User $by): FeeWaiver
+    /** D317 (H) WVR.1: whoever may collect fees gives a discount directly - admin, accountant, or staff with staff.fee.collect in the selected department */
+    public function mayGive(User $by, ?int $departmentId): bool
     {
-        return DB::transaction(function () use ($d, $by) {
+        if (in_array($by->role, ['admin', 'accountant'], true)) return true;
+        return $departmentId !== null && $departmentId > 0 && app(\App\Services\DepartmentDutyPermissionService::class)->has($by, $departmentId, 'staff.fee.collect');
+    }
+
+    public function create(array $d, User $by, ?int $departmentId = null, bool $checked = false): FeeWaiver
+    {
+        return DB::transaction(function () use ($d, $by, $departmentId, $checked) {
             $student = Student::findOrFail($d['student_id']);
             $c = FeeCategory::findOrFail($d['fee_category_id']);
             $period = $d['period'] ?? null;
@@ -36,7 +43,7 @@ class FeeWaiverService
                 };
                 if ($until !== null && Carbon::parse($until)->lt(today())) throw ValidationException::withMessages(['valid_until' => __('validation.after_or_equal', ['attribute' => 'valid_until', 'date' => today()->toDateString()])]);
             }
-            $direct = $by->role === 'admin';
+            $direct = $checked || $this->mayGive($by, $departmentId);   // $checked: the counter, whose caller already checked mayGive   // D317 (H): no head-teacher step for a collector; others still request
             $w = FeeWaiver::create($this->value($d['basis'], (string) $d['value']) + [
                 'student_id' => $student->id, 'fee_category_id' => $c->id, 'reason' => $d['reason'] ?? null, 'period' => $period,
                 'valid_from' => $from, 'valid_until' => $until, 'requested_by' => $by->id,

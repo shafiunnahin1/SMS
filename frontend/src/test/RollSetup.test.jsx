@@ -57,4 +57,38 @@ describe('roll setup (D300 AY.3)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Publish (app and SMS)' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-list/publish', { program_id: 7 }))
   })
+
+  // D317 RSU.1: rule selects, the rule sentence, a hand roll, finalise and unlock
+  it('saves rules and hand rolls, then finalises and unlocks', async () => {
+    const applied = { ...SETUP, weights: [{ exam_group_id: 1, percent: 100 }], applied_at: '2026-11-10T10:00:00Z', absent_rule: 'zero', tie_rule: 'old_roll', locked_at: null,
+      rows: [{ id: 1, student: { id: 5, student_id: 'S-1', name: 'Rahim' }, score: 40, missed: true, newcomer: false, manual: false, old_roll: 3, current_roll: 1, roll_no: 1 }] }
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? [{ id: 9, name: '2027', start_date: '2099-01-01', end_date: '2099-12-31', is_current: false }]
+      : u === '/programs' ? [{ id: 7, name: 'Seven' }] : applied } }))
+    api.put.mockResolvedValue({ data: { data: { ...applied, absent_rule: 'last' } } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><RollSetup /></MemoryRouter></QueryClientProvider>)
+    const cls = (await screen.findAllByRole('combobox'))[1]
+    await screen.findByRole('option', { name: 'Seven' })
+    fireEvent.change(cls, { target: { value: '7' } })
+    expect(await screen.findByTestId('rules-now')).toHaveTextContent('missed exam - Count it as 0; equal scores - Old roll decides')
+    expect(screen.getAllByText('(Missed an exam)').length).toBeGreaterThan(0)
+    fireEvent.change(screen.getByLabelText('If an exam was missed'), { target: { value: 'last' } })
+    expect(screen.getByRole('button', { name: 'Set rolls' })).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Save setup' }))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/academic/years/9/roll-setup', { program_id: 7, weights: [{ exam_group_id: 1, percent: 100 }], absent_rule: 'last', tie_rule: 'old_roll' }))
+    expect(await screen.findByTestId('rules-now')).toHaveTextContent('Put the student after the ranked ones')
+    api.post.mockResolvedValueOnce({ data: { data: { ...applied, rows: [{ ...applied.rows[0], manual: true, roll_no: 4, current_roll: 4 }] } } })
+    fireEvent.change(screen.getAllByLabelText('Roll by hand Rahim')[0], { target: { value: '4' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save hand rolls' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-setup/manual', { program_id: 7, rows: [{ id: 1, roll_no: 4 }] }))
+    expect((await screen.findAllByText('(Set by hand)')).length).toBeGreaterThan(0)
+    api.post.mockResolvedValueOnce({ data: { data: { ...applied, locked_at: '2026-11-11T10:00:00Z' } } })
+    fireEvent.click(screen.getByRole('button', { name: 'Finalise' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-setup/lock', { program_id: 7 }))
+    expect(await screen.findByText('Rolls are final. Unlock to change them.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save setup' })).toBeDisabled()
+    expect(screen.getAllByLabelText('Roll by hand Rahim')[0]).toBeDisabled()
+    api.post.mockResolvedValueOnce({ data: { data: applied } })
+    fireEvent.click(screen.getByRole('button', { name: 'Unlock' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-setup/unlock', { program_id: 7 }))
+  })
 })

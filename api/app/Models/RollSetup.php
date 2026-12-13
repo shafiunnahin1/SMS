@@ -10,7 +10,7 @@ class RollSetup extends Model
 {
     use BelongsToInstitution;
 
-    protected $fillable = ['institution_id', 'academic_year_id', 'program_id', 'weights', 'applied_at', 'updated_by'];
+    protected $fillable = ['institution_id', 'academic_year_id', 'program_id', 'weights', 'applied_at', 'updated_by', 'absent_rule', 'tie_rule', 'locked_at', 'locked_by'];   // D317
 
-    protected $casts = ['weights' => 'array', 'applied_at' => 'datetime'];
+    protected $casts = ['weights' => 'array', 'applied_at' => 'datetime', 'locked_at' => 'datetime'];
 }

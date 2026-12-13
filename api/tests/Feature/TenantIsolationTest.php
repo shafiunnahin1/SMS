@@ -351,9 +351,13 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/academic/years/{id}/students'      => fn (array $other) => $this->foreignYear($other),   // D300 AY.2
             'POST api/v1/academic/years/{id}/students'     => fn (array $other) => $this->foreignYear($other),
             'POST api/v1/academic/years/{id}/promote'      => fn (array $other) => $this->foreignYear($other),
+            'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => null,   // D317: two ids - CrossTenantRouteTest checks a foreign year is a 404
             'GET api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),   // D300 AY.3
             'PUT api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),
             'POST api/v1/academic/years/{id}/roll-setup/apply' => fn (array $other) => $this->foreignYear($other),
+            'POST api/v1/academic/years/{id}/roll-setup/manual' => fn (array $other) => $this->foreignYear($other),   // D317
+            'POST api/v1/academic/years/{id}/roll-setup/lock' => fn (array $other) => $this->foreignYear($other),   // D317
+            'POST api/v1/academic/years/{id}/roll-setup/unlock' => fn (array $other) => $this->foreignYear($other),   // D317
             'GET api/v1/academic/years/{id}/sections' => fn (array $other) => $this->foreignYear($other),   // D306 AY.4
             'POST api/v1/academic/years/{id}/sections' => fn (array $other) => $this->foreignYear($other),   // D306 AY.4
             'POST api/v1/academic/years/{id}/sections/divide' => fn (array $other) => $this->foreignYear($other),   // D306 AY.4

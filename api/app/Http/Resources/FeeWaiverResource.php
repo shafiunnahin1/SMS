@@ -25,6 +25,7 @@ class FeeWaiverResource extends JsonResource
             'rejection_reason' => $this->rejection_reason,
             'requested_by' => $this->requested_by,
             'approved_by' => $this->approved_by,
+            'given_by' => $this->whenLoaded('giver', fn () => $this->giver ? ['id' => $this->giver->id, 'name' => $this->giver->name] : null),   // D317 (H)
             'approved_at' => $this->approved_at?->toIso8601String(),
             'closed_at' => $this->closed_at?->toIso8601String(),
             'created_at' => $this->created_at?->toIso8601String(),

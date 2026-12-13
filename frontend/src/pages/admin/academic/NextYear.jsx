@@ -7,6 +7,7 @@ import { useTerms } from '../../../hooks/useTerms'
 import { useUiStore } from '../../../store/uiStore'
 import { useAuthStore } from '../../../store/authStore'
 import PageHeader from '../../../components/PageHeader'
+import PageGuide from '../../../features/guide/PageGuide'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
@@ -30,25 +31,37 @@ export default function NextYear() {
   const [pickedYear, setYear] = useState(null)
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
   const [programId, setProgramId] = useState('')
+  const [state, setState] = useState('')   // D317 (E) filters
+  const [onlyDue, setOnlyDue] = useState(false)
   const programs = useQuery({ queryKey: ['programs', {}], queryFn: () => api.get('/programs').then(r => r.data.data) })
   const program = (programs.data ?? []).find(p => String(p.id) === String(programId))
   const rows = useQuery({ queryKey: ['year-students', yearId, programId], enabled: Boolean(yearId),
     queryFn: () => api.get(`/academic/years/${yearId}/students`, { params: { program_id: programId || undefined } }).then(r => r.data.data) })
   const [dialog, setDialog] = useState(null)
+  const [special, setSpecial] = useState(null)   // D317 (C)(a)
   const refresh = () => qc.invalidateQueries({ queryKey: ['year-students'] })
 
   const cancel = (r) => useUiStore.getState().openConfirm({
     title: t('next_year.cancel_confirm', { name: r.student.name }), type: 'danger', confirmLabel: t('next_year.cancel'),
-    onConfirm: async () => { try { await api.delete(`/academic/years/${yearId}/students/${r.student.id}`) } catch { /* the interceptor shows it */ } finally { refresh() } } })
+    onConfirm: async () => {
+      try {
+        const receipts = (await api.delete(`/academic/years/${yearId}/students/${r.student.id}`)).data?.data?.receipts ?? []
+        if (receipts.length) useUiStore.getState().addToast(t('next_year.refund_hint', { receipts: receipts.join(', ') }))   // D317 (C)(b)
+      } catch { /* the interceptor shows it */ } finally { refresh() }
+    } })
+  const OPEN = ['waiting', 'pending_paid', 'promoted_awaiting_admission', 'confirmed']
 
   const columns = [
     { key: 'roll', label: t('next_year.roll'), render: r => <Ltr>{r.roll_no ?? '—'}</Ltr> },
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.student.name} <span className="text-content-muted text-sm"><Ltr>{r.student.student_id}</Ltr></span></span> },
     { key: 'class', label: term('program'), render: r => <span dir="auto">{r.program.name}{r.group ? ` · ${r.group.name}` : ''}</span> },
     { key: 'now', label: t('next_year.now'), render: r => r.now ? <span dir="auto">{r.now.program} · {r.now.batch} · <Ltr>{r.now.roll_no ?? '—'}</Ltr></span> : '—' },
-    { key: 'source', label: t('next_year.source'), render: r => t(`next_year.sources.${r.source}`) },
-    ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => r.status === 'waiting' && (
-      <Button variant="ghost" onClick={() => cancel(r)} aria-label={`${t('next_year.cancel')} ${r.student.name}`}><X aria-hidden="true" className="h-4 w-4" /></Button>) }] : []),
+    { key: 'status', label: t('next_year.status'), render: r => t(`next_year.states.${r.status}`) },   // D317 (E)
+    { key: 'due', label: t('next_year.due'), numeric: true, render: r => Number(r.due) > 0 ? <Ltr>{r.due}</Ltr> : '—' },
+    { key: 'source', label: t('next_year.source'), render: r => <>{t(`next_year.sources.${r.source}`)}{r.promotion_kind === 'special' && <span className="text-xs text-content-muted"> · {t('next_year.special_mark')}</span>}</> },
+    ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => OPEN.includes(r.status) && (<span className="flex gap-1">
+      {!r.promoted_at && r.source !== 'repeat' && <Button variant="ghost" onClick={() => setSpecial(r)}>{t('next_year.special')}</Button>}   {/* D317 (C)(a) */}
+      <Button variant="ghost" onClick={() => cancel(r)} aria-label={`${t('next_year.cancel')} ${r.student.name}`}><X aria-hidden="true" className="h-4 w-4" /></Button></span>) }] : []),
   ]
 
   if (years.isPending) return <Loader />
@@ -59,6 +72,7 @@ export default function NextYear() {
         <Button variant="secondary" onClick={() => setDialog('admit')}><UserPlus aria-hidden="true" className="h-4 w-4" />{t('next_year.admit')}</Button>
         {isAdmin && <Button onClick={() => setDialog('promote')}><ArrowUpCircle aria-hidden="true" className="h-4 w-4" />{t('next_year.promote')}</Button>}
       </> : null} />
+      <PageGuide page="next_year" />   {/* D317 GDE.1 */}
       {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-3">
@@ -66,12 +80,18 @@ export default function NextYear() {
               options={open.map(y => ({ value: String(y.id), label: y.is_current ? `${y.name} (${t('academic.years.current')})` : y.name }))} />
             <Select label={term('program')} placeholder={t('common.all')} value={programId} onChange={e => setProgramId(e.target.value)} className="sm:w-56"
               options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
+            <Select label={t('next_year.status')} placeholder={t('next_year.all_states')} value={state} onChange={e => setState(e.target.value)} className="sm:w-56"
+              options={['waiting', 'pending_paid', 'promoted_awaiting_admission', 'confirmed'].map(k => ({ value: k, label: t(`next_year.states.${k}`) }))} />
+            <label className="flex items-center gap-2 text-sm self-end pb-2"><input type="checkbox" checked={onlyDue} onChange={e => setOnlyDue(e.target.checked)} />{t('next_year.has_due')}</label>
           </div>
           {!programId && <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>}
-          <List columns={columns} rows={rows.data ?? []} loading={rows.isPending} error={rows.isError} onRetry={rows.refetch} />
+          <List columns={columns} rows={(rows.data ?? []).filter(r => (!state || r.status === state) && (!onlyDue || Number(r.due) > 0))} loading={rows.isPending} error={rows.isError} onRetry={rows.refetch} />
         </Card>)}
       <Modal open={dialog === 'admit'} onClose={() => setDialog(null)} title={t('next_year.admit')}>
         {dialog === 'admit' && <Admit yearId={yearId} program={program} onDone={() => { setDialog(null); refresh() }} />}
+      </Modal>
+      <Modal open={Boolean(special)} onClose={() => setSpecial(null)} title={t('next_year.special')}>
+        {special && <SpecialPromotion yearId={yearId} row={special} onDone={() => { setSpecial(null); refresh() }} />}
       </Modal>
       <Modal open={dialog === 'promote'} onClose={() => setDialog(null)} title={t('next_year.promote')}>
         {dialog === 'promote' && <Promote yearId={yearId} program={program} onDone={() => { setDialog(null); refresh() }} />}
@@ -151,6 +171,28 @@ function Promote({ yearId, program, onDone }) {
             </label>))}
         </div>))}
       <Button onClick={promote} loading={busy} disabled={!ids.length || (program?.has_groups && !groupId)}>{t('next_year.promote_n', { n: ids.length })}</Button>
+    </div>
+  )
+}
+
+// D317 (C)(a): a special promotion needs a written reason
+function SpecialPromotion({ yearId, row, onDone }) {
+  const { t } = useTranslation()
+  const [reason, setReason] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const save = async () => {
+    setBusy(true); setError(null)
+    try { await api.post(`/academic/years/${yearId}/students/${row.student.id}/special-promote`, { reason }); onDone() }
+    catch (e) { setError(e.response?.data?.errors?.reason?.[0] ?? e.response?.data?.message ?? '') }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-sm" dir="auto">{row.student.name}</p>
+      <p className="text-xs text-content-muted">{t('next_year.special_hint')}</p>
+      <Input label={t('next_year.special_reason')} value={reason} onChange={e => setReason(e.target.value)} error={error} />
+      <div className="flex justify-end"><Button onClick={save} loading={busy} disabled={reason.trim().length < 3}>{t('next_year.special_save')}</Button></div>
     </div>
   )
 }

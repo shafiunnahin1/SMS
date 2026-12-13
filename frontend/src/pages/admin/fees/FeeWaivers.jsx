@@ -34,12 +34,20 @@ export default function FeeWaivers({ canRequest = true }) {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const toast = useUiStore.getState().addToast
-  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'
+  const role = useAuthStore(s => s.user?.role)
+  const isAdmin = role === 'admin'
+  const gives = isAdmin || role === 'accountant'   // D317 (H): a fee collector gives directly
   const [status, setStatus] = useState('')
+  const [giver, setGiver] = useState('')   // D317 (H): the head teacher reviews by giver
+  const [givers, setGivers] = useState({})
   const [page, setPage] = useState(1)
   const [form, setForm] = useState(null)      // { mode: 'new' | 'approve' | 'reject', row? }
-  const list = useQuery({ queryKey: ['fees/waivers', status, page], placeholderData: (p) => p,
-    queryFn: () => api.get('/fees/waivers', { params: { status: status || undefined, page } }).then(r => r.data) })
+  const list = useQuery({ queryKey: ['fees/waivers', status, giver, page], placeholderData: (p) => p,
+    queryFn: () => api.get('/fees/waivers', { params: { status: status || undefined, given_by: giver || undefined, page } }).then(r => {
+      const seen = Object.fromEntries((r.data.data ?? []).filter(w => w.given_by).map(w => [String(w.given_by.id), w.given_by.name]))
+      setGivers(g => ({ ...g, ...seen }))
+      return r.data
+    }) })
 
   const send = async (method, url, body) => {
     try {
@@ -60,6 +68,7 @@ export default function FeeWaivers({ canRequest = true }) {
     { key: 'student', label: t('fees.waivers.student'), primary: true, render: r => <span><bdi>{r.student?.name}</bdi> <span className="text-xs text-content-muted"><Ltr>{r.student?.student_id}</Ltr></span></span> },
     { key: 'category', label: t('fees.waivers.category'), render: r => <bdi>{r.fee_category?.name}</bdi> },
     { key: 'value', label: t('fees.waivers.value'), numeric: true, render: shown },
+    { key: 'given_by', label: t('fees.waivers.given_by'), render: r => <bdi>{r.given_by?.name ?? '—'}</bdi> },
     { key: 'period', label: t('fees.waivers.period'), render: span },
     { key: 'status', label: t('fees.waivers.status'), render: r => <span className="inline-flex flex-wrap items-center gap-1"><StatusBadge status={r.status} />
       {r.status === 'approved' && <span className="text-xs text-content-muted">{t(r.running ? 'fees.waivers.running' : 'fees.waivers.ended')}</span>}</span> },
@@ -74,15 +83,17 @@ export default function FeeWaivers({ canRequest = true }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('fees.waivers.title')} subtitle={t('fees.waivers.intro')}
-        actions={canRequest && <Button onClick={() => setForm({ mode: 'new' })} data-action="new"><Plus aria-hidden="true" className="h-4 w-4" />{t(isAdmin ? 'fees.waivers.new' : 'fees.waivers.request')}</Button>} />
+        actions={canRequest && <Button onClick={() => setForm({ mode: 'new' })} data-action="new"><Plus aria-hidden="true" className="h-4 w-4" />{t(gives ? 'fees.waivers.new' : 'fees.waivers.request')}</Button>} />
       <Card className="flex flex-col gap-3">
         <Select label={t('fees.waivers.status')} value={status} onChange={e => { setStatus(e.target.value); setPage(1) }} className="sm:w-60" data-testid="status-filter"
           options={[{ value: '', label: t('fees.waivers.all') }, ...STATUSES.map(s => ({ value: s, label: t(`fees.waivers.statuses.${s}`) }))]} />
+        <Select label={t('fees.waivers.given_by')} value={giver} onChange={e => { setGiver(e.target.value); setPage(1) }} className="sm:w-60" data-testid="giver-filter"
+          options={[{ value: '', label: t('fees.waivers.all') }, ...Object.entries(givers).map(([value, label]) => ({ value, label }))]} />
         {list.isSuccess && !list.data.data.length ? <EmptyState title={t('fees.waivers.none')} /> : (
           <List columns={columns} rows={list.data?.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch}
             pagination={meta ? { page: meta.current_page, last: meta.last_page, onChange: setPage } : null} />)}
       </Card>
-      {form?.mode === 'new' && <RequestModal isAdmin={isAdmin} onClose={() => setForm(null)} onSubmit={(b) => send('post', '/fees/waivers', b)} />}
+      {form?.mode === 'new' && <RequestModal isAdmin={gives} onClose={() => setForm(null)} onSubmit={(b) => send('post', '/fees/waivers', b)} />}
       {form?.mode === 'approve' && <DecideModal title={t('fees.waivers.approve')} field="value" label={t('fees.waivers.approve_value')} ltr
         onClose={() => setForm(null)} onSubmit={(v) => send('patch', `/fees/waivers/${form.row.id}/approve`, v ? { value: v } : {})} />}
       {form?.mode === 'reject' && <DecideModal title={t('fees.waivers.reject')} field="rejection_reason" label={t('fees.waivers.rejection_reason')} required

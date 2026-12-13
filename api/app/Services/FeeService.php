@@ -130,7 +130,7 @@ class FeeService
     {
         $lines = collect();
         if ($categories->isEmpty()) return $lines;
-        $places = \App\Models\YearStudent::where('student_id', $s->id)->where('status', 'waiting')->whereNull('enrollment_id')
+        $places = \App\Models\YearStudent::where('student_id', $s->id)->whereIn('status', \App\Models\YearStudent::OPEN)->whereNull('enrollment_id')   // D317: every open state
             ->with('year')->orderBy('id')->get();
         foreach ($places as $ys) {
             if (!$ys->year || $ys->year->end_date->lt(today())) continue;
@@ -152,6 +152,27 @@ class FeeService
             }
         }
         return $lines;
+    }
+
+    /** D317 NYA.1: a place's admission payment - required (the class has an admission fee due), paid (any amount, or nothing left due), due left */
+    public function placeAdmission(\App\Models\YearStudent $ys): array
+    {
+        $s = $ys->student ?? Student::findOrFail($ys->student_id);
+        $year = $ys->year;
+        $required = false; $paid = false; $due = 0;
+        foreach (FeeCategory::where('completes_admission', true)->orderBy('id')->get() as $c) {
+            $gross = $this->placeAmount($ys, $c);
+            if ($gross === null || !$year) continue;
+            $required = true;
+            $period = $c->frequency === 'once' ? 'once' : $year->start_date->format('Y');
+            $pays = $this->placePayments($s, $c, $period, $ys);
+            if ($pays->where('status', 'waived')->isNotEmpty()) { $paid = true; continue; }
+            $got = $pays->sum(fn ($p) => Money::toPaisa($p->paid_amount));
+            $left = Money::toPaisa($gross) - Money::toPaisa($this->discountFor($s, $c, $gross, $period)) - $got;
+            if ($got > 0 || $left <= 0) $paid = true;
+            $due += max(0, $left);
+        }
+        return ['required' => $required, 'paid' => !$required || $paid, 'due' => Money::format($due)];
     }
 
     /** D305 (2): the class amount of that year (or every year), else the head's own amount; 0 or nothing for a program-specific head = not due */
@@ -182,14 +203,14 @@ class FeeService
             $paidAt = now();
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
-            // D275 ADF.3: an admin's counter discount becomes an approved discount of that one due, then the dues are read again
+            // D275 ADF.3 / D317 (H): a collector's counter discount becomes an approved discount of that one due, then the dues are read again
             $discounted = collect($lines)->filter(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0);
             foreach ($discounted as $l) {
                 $d = $dues[$l['key'] ?? ''] ?? throw ValidationException::withMessages(['lines' => __('errors.due_not_applicable')]);
                 // a counter discount leaves something to collect; a full discount is given as a discount (POST /fees/waivers)
                 if (Money::toPaisa((string) $l['discount']) >= Money::toPaisa($d['amount'])) throw ValidationException::withMessages(['lines' => __('validation.lt.numeric', ['attribute' => 'discount', 'value' => $d['amount']])]);
                 app(\App\Services\Fees\FeeWaiverService::class)->create(['student_id' => $s->id, 'fee_category_id' => $d['fee_category_id'], 'basis' => 'amount',
-                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user());
+                    'value' => (string) $l['discount'], 'period' => $d['period'], 'reason' => 'counter'], auth()->user(), null, true);   // D317 (H): FeeController::collect checked the collector
             }
             if ($discounted->isNotEmpty()) {
                 $before = $dues;

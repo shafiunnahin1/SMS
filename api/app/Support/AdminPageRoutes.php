@@ -48,7 +48,7 @@ final class AdminPageRoutes
 
         // class and teaching
         ['* academic/years/{id}/roll-*', ['roll-setup']], ['* academic/years/{id}/sections*', ['year-sections']],
-        ['GET academic/years/{id}/students', ['next-year', 'roll-setup', 'year-sections']], ['POST academic/years/{id}/promote', ['next-year', 'promotion']],
+        ['GET academic/years/{id}/students', ['next-year', 'roll-setup', 'year-sections']], ['POST academic/years/{id}/promote', ['next-year', 'promotion']], ['POST academic/years/{id}/students/{studentId}/special-promote', ['next-year', 'promotion']],
         ['* academic/years/*', ['next-year']], ['* academic-years*', ['next-year']], ['* academic-groups*', ['programs']], ['* programs*', ['programs']],
         ['* batches*', ['batches']], ['* subjects*', ['subjects']], ['* routines*', ['routine']], ['* routine-blocks*', ['routine']],
         ['* holidays*', ['calendar']], ['* syllabus*', ['syllabus']], ['* lesson-plans*', ['syllabus']], ['* homework*', ['homework']],
