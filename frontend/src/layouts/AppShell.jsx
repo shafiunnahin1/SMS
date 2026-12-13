@@ -1,7 +1,8 @@
 import { useTeacherDepartments } from '../hooks/useTeacherDepartments'
 import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
 import { Suspense, useMemo } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { inPanel, panelNav, grantedPaths, allowedPath } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
 import { buildNav } from '../nav/menu'
 import { navLabel } from '../i18n'
@@ -11,7 +12,7 @@ import { useTerms } from '../hooks/useTerms'
 import { useLocale } from '../ui/I18nProvider'
 import Loader from '../components/Loader'
 import { useMediaQuery } from '../hooks/useMediaQuery'
-import { PLATFORM_ROLES } from '../router/roleHome'
+import { PLATFORM_ROLES, ROLE_HOME } from '../router/roleHome'
 import { useStaffDepartmentStore } from '../store/staffDepartmentStore'
 import { StaffDepartmentBar } from '../features/staff/StaffDepartment'
 import { useRestoreStaffDepartment } from '../hooks/useRestoreStaffDepartment'
@@ -29,6 +30,8 @@ export default function AppShell() {
   const { member: teacherInDepartments } = useTeacherDepartments()   // D206 TDM.4
   useRestoreStaffDepartment(user.role === 'institution_staff' || Boolean(teacherInDepartments))   // D232 STW.6: a reload keeps the tab's department
 
+  const pages = useMemo(() => user.admin_pages ?? [], [user.admin_pages])   // D312 DLG.5
+  const panel = inPanel(user.role, location.pathname)
   const narrow = useMediaQuery('(max-width: 1023px)')
   // THEMING.md edge cases: Super Admin (and the D65 writers - no institution theme) always gets the default; students and parents below 1024px always get the app-like tab bar
   const key = PLATFORM_ROLES.includes(user.role) ? DEFAULT_LAYOUT
@@ -38,13 +41,16 @@ export default function AppShell() {
     () => {
       const opts = { modules, settings, roles, release: release?.id, features: { ...(plan?.features ?? {}), ...(features ?? {}) }, institutionType: institution?.institution_type, staffKeys, featuresOff }
       const tr = (label) => navLabel(label, locale)
-      const base = buildNav(user.role, opts, term, tr)
+      // D312 (5) DLG.5: inside the admin panel, the admin menu cut to the granted pages, and the way back to their own pages
+      if (panel) return [...panelNav(buildNav('admin', opts, term, tr), pages), { key: 'my-pages', path: ROLE_HOME[user.role], label: tr('আমার পাতা'), icon: 'UserRound' }]
+      const own = buildNav(user.role, opts, term, tr)
+      const base = pages.length && grantedPaths(pages).length ? [...own, { key: 'admin-panel', path: grantedPaths(pages)[0], label: tr('অ্যাডমিন প্যানেল'), icon: 'ShieldCheck' }] : own
       // D206 TDM.4: a teacher who is a department member gets the department pages as one more group (the duty keys decide each item)
       if (user.role !== 'teacher' || !teacherInDepartments) return base
       const work = buildNav('institution_staff', opts, term, tr).filter(i => i.path === '/staff/departments' || i.staffKey)
       return [...base, { key: 'department-work', label: tr('বিভাগের কাজ'), icon: 'Building2', children: work }]
     },
-    [user.role, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments],
+    [user.role, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments, panel, pages],
   )
 
   return (
@@ -52,7 +58,8 @@ export default function AppShell() {
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
         {(user.role === 'institution_staff' || (teacherInDepartments && location.pathname.startsWith('/staff/'))) && <StaffDepartmentBar />}
-        <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>
+        {panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
+          : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}
       </Layout>
     </Suspense>
   )

@@ -102,7 +102,7 @@ class LoginController extends Controller
         $user = $request->user();
         $institution = Tenancy::current();
         return response()->json(['success' => true, 'data' => [
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'institution' => $institution ? $institution->only(['id', 'name', 'slug', 'institution_type', 'status']) : null,
         ]]);
     }
@@ -126,8 +126,16 @@ class LoginController extends Controller
         return response()->json(['success' => true, 'data' => [
             'token' => $web ? null : $token,
             'token_type' => $web ? 'session' : 'Bearer',
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'must_change_password' => (bool) $user->must_change_password,
         ]]);
+    }
+
+    /** the user, plus (D312 (5) DLG.5) the admin menu pages granted to a teacher / accountant / staff member - their "Admin panel" */
+    private static function userData(User $user, Request $request): array
+    {
+        $pages = Tenancy::current() && in_array($user->role, \App\Support\AdminPages::ROLES, true)
+            ? \App\Models\AdminPageGrant::where('user_id', $user->id)->pluck('page_key')->values()->all() : [];
+        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages];
     }
 }

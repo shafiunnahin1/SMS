@@ -11,6 +11,8 @@ export default function ProtectedRoute({ children, role }) {
   if (!checked) return <Loader type="page" fullScreen />
   if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />
   if (user?.must_change_password && location.pathname !== '/change-password') return <Navigate to="/change-password" replace />
-  if (role && !(Array.isArray(role) ? role : [role]).includes(userRole)) return <Navigate to={ROLE_HOME[userRole] ?? '/login'} replace />
+  // D312 (5) DLG.5: the admin area also admits a teacher / accountant / staff member with granted admin pages (AppShell keeps them to those)
+  const panel = role === 'admin' && userRole !== 'admin' && (user?.admin_pages ?? []).length > 0
+  if (role && !panel && !(Array.isArray(role) ? role : [role]).includes(userRole)) return <Navigate to={ROLE_HOME[userRole] ?? '/login'} replace />
   return children
 }

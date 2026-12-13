@@ -298,7 +298,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['tenant', 'locale', 'throttle:activation-verify'])->post('/auth/activate', [\App\Http\Controllers\Auth\AccountActivationController::class, 'store']);
 
     // ─── 3. Tenant host only ───────────────────────────────────
-    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class])->group(function () {   // D205 PERM.1: teacher feature switches
+    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class])->group(function () {   // D205 PERM.1: teacher feature switches
         Route::get('/teacher/features', [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'mine'])->middleware('role:teacher');
         // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin; contact changes need an OTP to the new address
         Route::middleware(['role:admin,teacher,institution_staff'])->group(function () {

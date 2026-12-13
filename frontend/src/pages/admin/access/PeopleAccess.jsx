@@ -9,6 +9,7 @@ import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
+import PageGrants from '../../../features/access/PageGrants'
 
 const FEATURES = ['attendance', 'period_attendance', 'marks', 'question_bank', 'ai_assistant', 'student_leave', 'substitution', 'referrals', 'salary', 'own_leave', 'notices']
 const list = (r) => (Array.isArray(r.data.data) ? r.data.data : r.data.data?.data ?? [])
@@ -24,10 +25,13 @@ export default function PeopleAccess() {
   const all = useQuery({ queryKey: ['teacher-features-institution'], queryFn: () => api.get('/admin/teacher-features').then(r => r.data.data) })
   const teachers = useQuery({ queryKey: ['teachers', 'access'], queryFn: () => api.get('/teachers', { params: { per_page: 100 } }).then(list) })
   const staff = useQuery({ queryKey: ['admin-staff', 'access'], queryFn: () => api.get('/admin/staff', { params: { per_page: 100 } }).then(list) })
+  const grants = useQuery({ queryKey: ['page-grants'], queryFn: () => api.get('/admin/page-grants').then(r => r.data.data) })   // D312 DLG.4
   const people = [...(teachers.data ?? []).filter(x => x.user_id).map(x => ({ value: String(x.user_id), label: `${x.name} · ${t('access.teacher')}` })),
-    ...(staff.data ?? []).map(x => ({ value: String(x.id), label: `${x.name} · ${t('access.staff')}` }))]
+    ...(staff.data ?? []).map(x => ({ value: String(x.id), label: `${x.name} · ${t('access.staff')}` })),
+    ...(grants.data?.people ?? []).filter(x => x.role === 'accountant').map(x => ({ value: String(x.user_id), label: `${x.name} · ${t('access.accountant')}` }))]
+  const grantee = (grants.data?.people ?? []).find(x => String(x.user_id) === person)
   const one = useQuery({ queryKey: ['user-access', person], enabled: Boolean(person), queryFn: () => api.get(`/admin/users/${person}/access`).then(r => r.data.data) })
-  const reload = () => { qc.invalidateQueries({ queryKey: ['user-access'] }); qc.invalidateQueries({ queryKey: ['teacher-features-institution'] }) }
+  const reload = () => { qc.invalidateQueries({ queryKey: ['user-access'] }); qc.invalidateQueries({ queryKey: ['page-grants'] }); qc.invalidateQueries({ queryKey: ['teacher-features-institution'] }) }
   const run = async (fn) => { try { await fn(); toast(t('common.saved')); reload() } catch { /* the interceptor shows it */ } }
 
   const toggleAll = (key) => {
@@ -54,7 +58,8 @@ export default function PeopleAccess() {
       <div className="max-w-md">
         <Select label={t('access.person')} placeholder={t('access.pick')} value={person} onChange={e => setPerson(e.target.value)} options={people} />
       </div>
-      {!person ? <EmptyState title={t('access.pick_hint')} /> : one.isPending ? <Loader type="cards" count={1} /> : one.isError ? <ErrorState onRetry={one.refetch} />
+      {grantee && grants.data && <PageGrants key={person} groups={grants.data.groups} person={grantee} run={run} />}
+      {!person ? <EmptyState title={t('access.pick_hint')} /> : grantee?.role === 'accountant' ? null : one.isPending ? <Loader type="cards" count={1} /> : one.isError ? <ErrorState onRetry={one.refetch} />
         : one.data.role === 'teacher' ? <><TeacherAccess d={one.data} run={run} /><StaffAccess d={one.data} run={run} /></> : <StaffAccess d={one.data} run={run} />}   {/* D206 TDM.4: a teacher's departments too */}
     </div>
   )

@@ -25,7 +25,10 @@ api.interceptors.request.use((config) => {
   const role = authStore?.getState().role
   // D206 TDM.4: a teacher sends it only from the department pages (/staff/...), so their own teacher pages stay teacher work
   const departmentPage = role === 'teacher' && typeof window !== 'undefined' && window.location.pathname.startsWith('/staff/')
-  if (department && (role === 'institution_staff' || departmentPage)) config.headers['X-Department-Id'] = String(department.id)
+  // D312 (5) DLG.5: inside the admin panel a granted teacher / accountant / staff member asks to be handled as admin
+  const panel = role && role !== 'admin' && typeof window !== 'undefined' && window.location.pathname.startsWith('/admin/')
+  if (panel) config.headers['X-Admin-Panel'] = '1'
+  else if (department && (role === 'institution_staff' || departmentPage)) config.headers['X-Department-Id'] = String(department.id)
   return config
 })
 

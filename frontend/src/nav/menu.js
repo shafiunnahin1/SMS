@@ -90,10 +90,8 @@ export const MENU = {
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},
     { key: 'hr', label: 'কর্মচারী ও বেতন', icon: 'Briefcase', children: [
-      it('departments', '/admin/departments', 'বিভাগ ও দায়িত্ব', { since: 'R3', department_admin: true }),
       it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3' }),   // D205 PERM.3
       it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3' }),   // D287 ADH.1
-      it('staff-mode', '/admin/staff-mode', 'বিভাগ-মোড', { since: 'R3' }),   // D207 MODE.1
       it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll' }),
       it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll' }),
       it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll' }),
