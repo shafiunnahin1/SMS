@@ -15,8 +15,11 @@ final class AdminPanel
     public const ATTRIBUTE = 'admin_panel_user_id';
     public const ROLES = ['teacher', 'accountant', 'institution_staff'];
 
-    /** null: nothing to do; true: handle as admin; false: refuse */
-    public static function decide(Request $request, ?User $user): ?bool
+    public const VIEW_ONLY = 'view_only';
+
+    /** null: nothing to do; true: handle as admin; false: refuse; VIEW_ONLY: the page is granted to view only and this is a write
+     *  (D322 (2) ACC.1) */
+    public static function decide(Request $request, ?User $user): bool|string|null
     {
         if (!$user || $request->header('X-Admin-Panel') !== '1' || !in_array($user->role, self::ROLES, true) || !$user->is_active) return null;
         $route = $request->route();
@@ -27,9 +30,13 @@ final class AdminPanel
         }
         if (!in_array('admin', $roles, true)) return null;   // not an admin route: their own rights only
         $target = AdminPageRoutes::resolve($request->method(), preg_replace('#^api/v1/#', '', $route->uri()));
-        $ok = $target === AdminPageRoutes::LOOKUP
-            || (is_array($target) && AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', $target)->exists());
-        if ($ok) return true;
+        if ($target === AdminPageRoutes::LOOKUP) return true;
+        $access = is_array($target) ? AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', $target)->pluck('access')->all() : [];
+        // D322 (2): a read needs any grant; a write needs an edit grant
+        $read = in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
+        if ($access && ($read || in_array('edit', $access, true))) return true;
+        if ($access && in_array($user->role, $roles, true)) return null;   // their own role already writes here
+        if ($access) return self::VIEW_ONLY;
         // a route their own role already opens stays theirs (no more rights than before); anything else is refused
         return in_array($user->role, $roles, true) ? null : false;
     }

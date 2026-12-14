@@ -10,5 +10,5 @@ class AdminPageGrant extends Model
 {
     use BelongsToInstitution;
 
-    protected $fillable = ['institution_id', 'user_id', 'page_key', 'granted_by'];
+    protected $fillable = ['institution_id', 'user_id', 'page_key', 'access', 'granted_by'];   // D322 ACC.1: access view / edit
 }

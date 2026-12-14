@@ -13,6 +13,9 @@ class AdminPanelSwitch
     {
         $user = $request->user();
         $decision = AdminPanel::decide($request, $user);
+        if ($decision === AdminPanel::VIEW_ONLY) {   // D322 (2) ACC.1
+            return response()->json(['success' => false, 'error' => 'page_view_only', 'message' => __('errors.page_view_only')], 403);
+        }
         if ($decision === false) {
             return response()->json(['success' => false, 'error' => 'page_not_granted', 'message' => __('errors.page_not_granted')], 403);
         }

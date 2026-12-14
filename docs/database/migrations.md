@@ -251,6 +251,7 @@ php artisan make:migration create_year_students_table
 php artisan make:migration create_roll_setups_table   # D300 AY.3
 php artisan make:migration create_subject_groups_table   # D308 SGRP.1 (copies subjects.group_id)
 php artisan make:migration create_admin_page_grants_table   # D312 DLG.1: admin menu pages granted to a teacher / accountant / staff member
+php artisan make:migration add_access_to_admin_page_grants_table   # D322 ACC.1: view / edit per granted page (default edit)
 php artisan make:migration add_religion_to_subjects_table   # D314 REL.1: subjects.religion (a religion subject); students.religion free text mapped to keys
 php artisan make:migration add_admission_states_to_year_students_table   # D317 NYA.1: place states, repeat source, promotion fields
 

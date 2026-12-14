@@ -1578,6 +1578,7 @@ CREATE TABLE admin_page_grants (
     institution_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     page_key VARCHAR(40) NOT NULL,
+    access ENUM('view','edit') NOT NULL DEFAULT 'edit',   -- D322 (2): view = GET only; edit = full (old grants read as edit)
     granted_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,

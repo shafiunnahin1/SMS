@@ -19,23 +19,28 @@ class PageGrantController extends Controller
         $grants = AdminPageGrant::orderBy('page_key')->get()->groupBy('user_id');
         $people = User::inTenant()->whereIn('role', AdminPages::ROLES)->where('is_active', true)->orderBy('name')->get(['id', 'name', 'role'])
             ->map(fn (User $u) => ['user_id' => $u->id, 'name' => $u->name, 'role' => $u->role,
-                'pages' => array_values(array_intersect(AdminPages::keys(), ($grants[$u->id] ?? collect())->pluck('page_key')->all()))]);
+                'pages' => array_values(array_intersect(AdminPages::keys(), ($grants[$u->id] ?? collect())->pluck('page_key')->all())),
+                // D322 ACC.1: view / edit per granted page
+                'access' => (object) ($grants[$u->id] ?? collect())->filter(fn ($g) => in_array($g->page_key, AdminPages::keys(), true))->pluck('access', 'page_key')->all()]);
         return response()->json(['success' => true, 'data' => ['groups' => AdminPages::GROUPS, 'people' => $people]]);
     }
 
-    /** PUT /admin/users/{id}/page-grants { pages: [...] } - replaces the person's pages */
+    /** PUT /admin/users/{id}/page-grants { pages: [...], access?: {page: view|edit} } - replaces the person's pages; a page
+     *  without an access is edit (D322 ACC.1) */
     public function update(Request $request, int $id)
     {
         $u = User::inTenant()->whereIn('role', AdminPages::ROLES)->where('is_active', true)->findOrFail($id);
-        $v = $request->validate(['pages' => 'present|array|max:200', 'pages.*' => ['string', 'distinct', Rule::in(AdminPages::keys())]]);
+        $v = $request->validate(['pages' => 'present|array|max:200', 'pages.*' => ['string', 'distinct', Rule::in(AdminPages::keys())],
+            'access' => 'sometimes|array|max:200', 'access.*' => [Rule::in(['view', 'edit'])]]);
         $new = array_values(array_intersect(AdminPages::keys(), $v['pages']));
-        $old = AdminPageGrant::where('user_id', $u->id)->pluck('page_key')->all();
-        $old = array_values(array_intersect(AdminPages::keys(), $old));
-        DB::transaction(function () use ($u, $new, $request) {
+        $want = collect($new)->mapWithKeys(fn ($k) => [$k => ($v['access'] ?? [])[$k] ?? 'edit'])->all();
+        $was = AdminPageGrant::where('user_id', $u->id)->whereIn('page_key', AdminPages::keys())->orderBy('page_key')->pluck('access', 'page_key')->all();
+        DB::transaction(function () use ($u, $new, $want, $request) {
             AdminPageGrant::where('user_id', $u->id)->whereNotIn('page_key', $new ?: [''])->delete();
-            foreach ($new as $key) AdminPageGrant::firstOrCreate(['user_id' => $u->id, 'page_key' => $key], ['granted_by' => $request->user()->id]);
+            foreach ($want as $key => $access) AdminPageGrant::updateOrCreate(['user_id' => $u->id, 'page_key' => $key], ['access' => $access, 'granted_by' => $request->user()->id]);
         });
-        if ($old !== $new) AuditLog::record('admin_page_grants.user', $u, ['from' => $old, 'to' => $new]);
-        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['user_id' => $u->id, 'pages' => $new]]);
+        ksort($want);
+        if ($was !== $want) AuditLog::record('admin_page_grants.user', $u, ['from' => $was, 'to' => $want]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['user_id' => $u->id, 'pages' => $new, 'access' => (object) $want]]);
     }
 }
