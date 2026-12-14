@@ -30,17 +30,15 @@ describe('teacher department mode on screen (D206 TDM.4)', () => {
     expect(header()).toBe('7')                                 // staff: always, as before
   })
 
-  it('the access screen shows a teacher\'s departments under their switches', async () => {
-    const teacher = { user_id: 11, name: 'Karim', role: 'teacher', is_active: true, teacher: { features: [], institution_off: [], overrides: {}, off: [] },
-      memberships: [{ id: 5, department_id: 3, department: 'Front office', status: 'active', duties: [{ id: 8, code: 'LEADS', name: 'Leads desk', permission_keys: ['staff.lead.read'] }] }] }
-    api.get.mockImplementation((url) => Promise.resolve({ data: url === '/admin/teacher-features' ? { data: { features: [], off: [] } }
-      : url === '/teachers' ? { data: [{ id: 1, user_id: 11, name: 'Karim' }] } : url === '/admin/users/11/access' ? { data: teacher }
-      : url === '/admin/departments' ? { data: [{ id: 3, name: 'Front office', status: 'active' }] } : { data: [] } }))
+  // D322 ACC.2: departments are no longer set on the access screen; it shows the page levels instead
+  it('the access screen no longer shows a teacher\'s departments (D322 ACC.2)', async () => {
+    api.get.mockImplementation((url) => Promise.resolve({ data: url === '/teachers' ? { data: [{ id: 1, user_id: 11, name: 'Karim' }] }
+      : url === '/admin/page-grants' ? { data: { groups: { reports: ['reports'] }, people: [{ user_id: 11, name: 'Karim', role: 'teacher', pages: [], access: {} }] } } : { data: [] } }))
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><PeopleAccess /></MemoryRouter></QueryClientProvider>)
     const who = await screen.findByLabelText('Teacher or staff member')
     await waitFor(() => expect(who.querySelectorAll('option')).toHaveLength(2))
     fireEvent.change(who, { target: { value: '11' } })
-    expect(await screen.findByTestId('access-teacher')).toBeInTheDocument()
-    expect(screen.getByTestId('access-staff')).toHaveTextContent('Leads desk')
+    expect(await screen.findByTestId('page-grants')).toBeInTheDocument()
+    expect(screen.queryByTestId('access-staff')).toBeNull()
   })
 })
