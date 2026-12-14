@@ -9,3 +9,6 @@
   body.printing-receipt .receipt-sheet, body.printing-receipt .receipt-sheet * { visibility: visible; }
   body.printing-receipt .receipt-sheet { position: absolute; top: 0; inset-inline-start: 0; width: 100%; border: 0; }
 }
+
+/* D322 ACC.3: a page ticked "view" hides add / edit / delete (the server refuses them anyway: 403 page_view_only) */
+[data-readonly] [data-write] { display: none !important; }

@@ -19,3 +19,23 @@ export const allowedPath = (pages, pathname) => grantedPaths(pages).some(p => pa
 export const panelNav = (nav, pages = []) => nav
   .map(i => (i.children ? { ...i, children: i.children.filter(c => joined(pages).includes(c.key)) } : i))
   .filter(i => (i.children ? i.children.length > 0 : joined(pages).includes(i.key)))
+
+// D322 ACC.3: one menu for a teacher / accountant / staff member - their own-work pages, then the admin pages ticked for them
+/** the granted page key this admin path belongs to (null when none) */
+export const pageKeyOf = (pages = [], pathname = '') => {
+  const hit = ITEMS.filter(i => joined(pages).includes(i.key)).find(i => pathname === i.path || pathname.startsWith(i.path + '/'))
+  return hit?.key ?? null
+}
+
+/** 'view' or 'edit' for a ticked page (an old grant, or one without a level, is edit); null when not ticked */
+export const accessOf = (pages = [], access = {}, key) => {
+  if (!key) return null
+  const k = key === 'exams' && !pages.includes('exams') ? 'results' : key
+  return pages.includes(k) ? (access?.[k] ?? 'edit') : null
+}
+
+/** own-work menu then the ticked admin pages (their keys prefixed so they never clash with own items) */
+export const unifiedNav = (own, adminNav, pages = []) => {
+  const pre = (i) => ({ ...i, key: `admin:${i.key}`, ...(i.children ? { children: i.children.map(pre) } : {}) })
+  return [...own, ...panelNav(adminNav, pages).map(pre)]
+}
