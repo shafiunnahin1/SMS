@@ -27,7 +27,7 @@ final class FeeStructureRowImporter extends RowImporter
         if (!empty($data['batch']) && !$batch) return $this->result('error', __('errors.import_unknown', ['field' => 'batch', 'value' => $data['batch']]), $data);
         $cat = $this->find->category($data['fee_category']);
         if (!$cat) return $this->result('error', __('errors.import_unknown', ['field' => 'fee_category', 'value' => $data['fee_category']]), $data);
-        $key = ['program_id' => $program->id, 'batch_id' => $batch?->id ?? 0, 'fee_category_id' => $cat->id, 'academic_year_id' => 0];
+        $key = ['program_id' => $program->id, 'batch_id' => $batch?->id ?? 0, 'fee_category_id' => $cat->id, 'academic_year_id' => 0, 'gender' => 'all'];   // D324: an imported amount is for everyone
         if ($dup = $this->duplicate(implode('|', $key), $data)) return $dup;
         if (FeeStructure::where($key)->exists()) return $this->result('skipped', __('errors.import_exists'), $data);
         return $this->result('ok', null, $data + ['_key' => $key]);

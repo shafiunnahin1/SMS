@@ -345,7 +345,7 @@
    "open_pdf": "Receipt PDF",
    "open_pdf_bw": "Black-and-white receipt",
    "next_year_place": "Admission for {{year}}",
-   "class_amounts": {"title": "Amount per {{unit}}", "hint": "Each {{unit}} has its own amount. Tick several and give them one amount. Without one, the head's general amount ({{amount}}) applies; 0 means the head does not apply to that {{unit}}.", "every_year": "Every year", "default": "General amount", "amount_for": "Amount for the {{n}} ticked (BDT)", "apply": "Set amount"},
+   "class_amounts": {"title": "Amount per {{unit}}", "hint": "Each {{unit}} has its own amount. Tick several and give them one amount. Without one, the head's general amount ({{amount}}) applies; 0 means the head does not apply to that {{unit}}.", "every_year": "Every year", "default": "General amount", "amount_for": "Amount for the {{n}} ticked (BDT)", "for_whom": "For", "g_all": "Everyone", "g_male": "Boys", "g_female": "Girls", "apply": "Set amount"},
    "method": "Method",
    "cash": "Cash",
    "selected_total": "Selected total",

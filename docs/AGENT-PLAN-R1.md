@@ -1374,9 +1374,10 @@ CREATE TABLE fee_structures (
     fee_category_id BIGINT UNSIGNED NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     academic_year_id BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- 0 = not tied to a year (coaching)
+    gender ENUM('all','male','female') NOT NULL DEFAULT 'all',   -- D324 FEE.1: a class amount for boys or girls only; 'all' = everyone
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_fee_structures_sync (institution_id, updated_at),
-    UNIQUE KEY unique_fee_structure (program_id, batch_id, fee_category_id, academic_year_id),
+    UNIQUE KEY unique_fee_structure_gender (program_id, batch_id, fee_category_id, academic_year_id, gender),
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (fee_category_id) REFERENCES fee_categories(id)
 );

@@ -23,7 +23,10 @@ class FeeService
         $isTuition = $c->frequency === 'monthly';
         // fee_structures rows are per academic year (0 = any year): the enrollment's year beats the year-less row
         $year = (int) ($e->academic_year_id ?? 0);
-        $byYear = fn ($q) => $q->whereIn('academic_year_id', array_unique([$year, 0]))->orderByDesc('academic_year_id');
+        // D324 FEE.1: the student's own gender row beats the `all` row of the same year
+        $g = self::genderOf($e->student);
+        $byYear = fn ($q) => $q->whereIn('academic_year_id', array_unique([$year, 0]))->whereIn('gender', array_unique([$g, 'all']))
+            ->orderByDesc('academic_year_id')->orderByRaw("gender = 'all'");
 
         $amount = ($isTuition ? $e->fee_override : null)
             ?? ($isTuition ? $e->batch->monthly_fee : null)
@@ -35,6 +38,12 @@ class FeeService
             $amount = $c->amount;
         }
         return Money::toPaisa($amount) > 0 ? Money::format(Money::toPaisa($amount)) : null;
+    }
+
+    /** D324 FEE.1: `male` / `female` picks a gender amount; anything else (other, not given) pays the `all` amount */
+    public static function genderOf(?Student $s): string
+    {
+        return in_array($s?->gender, ['male', 'female'], true) ? $s->gender : 'all';
     }
 
     /** Monthly tuition of an enrollment (the institution's first monthly category) */
@@ -178,8 +187,10 @@ class FeeService
     /** D305 (2): the class amount of that year (or every year), else the head's own amount; 0 or nothing for a program-specific head = not due */
     private function placeAmount(\App\Models\YearStudent $ys, FeeCategory $c): ?string
     {
+        $g = self::genderOf($ys->student);
         $amount = FeeStructure::where('batch_id', 0)->where('program_id', $ys->program_id)->where('fee_category_id', $c->id)
-            ->whereIn('academic_year_id', array_unique([(int) $ys->academic_year_id, 0]))->orderByDesc('academic_year_id')->value('amount');
+            ->whereIn('academic_year_id', array_unique([(int) $ys->academic_year_id, 0]))->whereIn('gender', array_unique([$g, 'all']))
+            ->orderByDesc('academic_year_id')->orderByRaw("gender = 'all'")->value('amount');
         if ($amount === null) {
             if ($c->applicable_to === 'program_specific') return null;
             $amount = $c->amount;
