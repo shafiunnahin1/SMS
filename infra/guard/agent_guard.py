@@ -147,6 +147,9 @@ R21_APPROVED.update({'AFM.1': ('D318', ['SF.2']), 'ACH.1': ('D318', ['AFM.1']), 
 R21_TABLES.update({'ACH.1': {'site_achievers': 'D318'}})
 # D319: nginx relative redirects, /ips-live/ on the central host only
 R21_APPROVED.update({'NGX.1': ('D319', ['AFL.1'])})
+# D320: automatic renewal from the wallet, D288 prices into module_prices
+R21_APPROVED.update({'BIL.1': ('D320', ['NGX.1']), 'BIL.2': ('D320', ['BIL.1']), 'BIL.3': ('D320', ['BIL.2'])})
+R21_TABLES.update({'BIL.1': {'institutions': 'D320'}})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
