@@ -39,3 +39,48 @@ export const unifiedNav = (own, adminNav, pages = []) => {
   const pre = (i) => ({ ...i, key: `admin:${i.key}`, ...(i.children ? { children: i.children.map(pre) } : {}) })
   return [...own, ...panelNav(adminNav, pages).map(pre)]
 }
+
+// D322 ACC.4: own work that now sits in an admin page's "mine" view (owner-approved mapping, owner/acc-mine-mapping.md).
+// own path -> admin page key. More own pages may share one admin page (exams: create + marks).
+export const MINE = {
+  teacher: {
+    '/teacher/students': 'students', '/teacher/attendance': 'attendance', '/teacher/periods': 'period-att', '/teacher/leave/students': 'student-leave',
+    '/teacher/device-cards': 'devices', '/teacher/batches': 'batches', '/teacher/routine': 'routine', '/teacher/calendar': 'calendar',
+    '/teacher/homework': 'homework', '/teacher/syllabus': 'syllabus', '/teacher/online-class': 'online-class', '/teacher/materials': 'study-materials',
+    '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections',
+    '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
+    '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
+  },
+}
+
+const ADMIN_PATH = Object.fromEntries(ITEMS.map(i => [i.key, i.path]))
+const longest = (paths, pathname) => paths.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0]
+
+/** where the "mine | all" switch points on this path: { key, mine, all } (null when the page has no both sides for this person) */
+export const mineAllAt = (role, pages = [], pathname = '') => {
+  const mine = MINE[role] ?? {}
+  const own = longest(Object.keys(mine), pathname)
+  const ticked = (k) => joined(pages).includes(k)
+  if (own) { const key = mine[own]; return ticked(key) ? { key, mine: own, all: ADMIN_PATH[key], scope: 'mine' } : null }
+  const key = pageKeyOf(pages, pathname)
+  const back = key && Object.keys(mine).find(p => mine[p] === key)
+  return back ? { key, mine: back, all: ADMIN_PATH[key], scope: 'all' } : null
+}
+
+/** D322 ACC.4: the admin menu for a teacher / accountant / staff member - own pages without an admin twin first, then the admin
+ *  groups holding the mapped own pages ("mine", at their own address) and the ticked pages */
+export const mergedNav = (own, adminNav, pages = [], role) => {
+  const mine = MINE[role] ?? {}
+  const flat = own.flatMap(i => i.children ?? [i])
+  const byKey = {}
+  for (const i of flat) if (mine[i.path]) (byKey[mine[i.path]] ??= []).push(i)
+  const keep = (items) => items.map(i => (i.children ? { ...i, children: keep(i.children) } : i)).filter(i => (i.children ? i.children.length : !mine[i.path]))
+  const mapChild = (c) => {
+    const mineItems = byKey[c.key] ?? []
+    if (!mineItems.length) return joined(pages).includes(c.key) ? [{ ...c, key: `admin:${c.key}` }] : []
+    return [{ ...c, key: `admin:${c.key}`, path: mineItems[0].path }, ...mineItems.slice(1).map(o => ({ ...o, key: `mine:${o.key}` }))]
+  }
+  const admin = adminNav.map(g => (g.children ? { ...g, key: `admin:${g.key}`, children: g.children.flatMap(mapChild) } : mapChild(g)[0]))
+    .filter(g => g && (g.children ? g.children.length : true))
+  return [...keep(own), ...admin]
+}

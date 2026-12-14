@@ -3,7 +3,8 @@ import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
 import { Suspense, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { inPanel, grantedPaths, allowedPath, unifiedNav, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
+import { MineAllLinks } from '../features/admin-panel/MineAll'
+import { inPanel, grantedPaths, allowedPath, mergedNav, mineAllAt, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
 import { buildNav } from '../nav/menu'
 import { navLabel } from '../i18n'
@@ -47,7 +48,7 @@ export default function AppShell() {
       const tr = (label) => navLabel(label, locale)
       const own = buildNav(user.role, opts, term, tr)
       // D322 ACC.3 (amends D312 DLG.5): one menu everywhere - own-work pages, then the admin pages ticked for this person
-      const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : unifiedNav(own, buildNav('admin', opts, term, tr), pages)
+      const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
       // D206 TDM.4: a teacher who is a department member gets the department pages as one more group (the duty keys decide each item)
       if (user.role !== 'teacher' || !teacherInDepartments) return base
       const work = buildNav('institution_staff', opts, term, tr).filter(i => i.path === '/staff/departments' || i.staffKey)
@@ -61,6 +62,7 @@ export default function AppShell() {
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
         {(user.role === 'institution_staff' || (teacherInDepartments && location.pathname.startsWith('/staff/'))) && <StaffDepartmentBar />}
+        {(() => { const at = mineAllAt(user.role, pages, location.pathname); return at && <MineAllLinks at={at} /> })()}   {/* D322 ACC.4 */}
         {panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>
           : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}

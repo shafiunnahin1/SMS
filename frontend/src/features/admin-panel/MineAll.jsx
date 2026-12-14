@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../../store/authStore'
 
@@ -25,5 +25,18 @@ export default function MineAllSwitch({ pageKey }) {
           className={`px-3 h-9 text-sm ${scope === s ? 'bg-primary text-on-primary' : 'bg-surface text-content'}`}>{t(`access.scope.${s}`)}</button>
       ))}
     </div>
+  )
+}
+
+// D322 ACC.4: the shell's switch between an own page ("mine", its own address) and the ticked admin page ("all")
+export function MineAllLinks({ at }) {
+  const { t } = useTranslation()
+  return (
+    <nav aria-label={t('access.scope.label')} className="mb-3 inline-flex rounded-token [border:1px_solid_var(--line)] overflow-hidden" data-testid="mine-all">
+      {['mine', 'all'].map(s => (
+        <Link key={s} to={at[s]} aria-current={at.scope === s ? 'page' : undefined}
+          className={`px-3 h-9 inline-flex items-center text-sm ${at.scope === s ? 'bg-primary text-on-primary' : 'bg-surface text-content'}`}>{t(`access.scope.${s}`)}</Link>
+      ))}
+    </nav>
   )
 }
