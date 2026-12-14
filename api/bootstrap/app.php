@@ -25,6 +25,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // D51: requests from our own SPA (same host) get a session + CSRF check (Sanctum stateful); SessionBearer then uses the
         // session's token. Requests without a matching Referer/Origin (mobile, API clients, tests) stay stateless Bearer requests.
         $middleware->statefulApi();
+        // An API guest gets the 401 envelope (exceptions below), never a redirect to a `login` route that does not exist (that was a 500)
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);          // security-checklist.md: HSTS, nosniff, no framing
         $middleware->throttleApi();                                                   // API 300/min per user (owner, 2026-10-11): the `api` limiter in AppServiceProvider
         $middleware->appendToGroup('api', \App\Http\Middleware\SessionBearer::class);
