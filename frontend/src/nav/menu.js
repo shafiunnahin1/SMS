@@ -125,6 +125,7 @@ export const MENU = {
       it('ai-help','/admin/ai-help','AI নির্দেশনা', { icon: 'LifeBuoy', module: 'ai_assistant' }),   // D166 AI-Q4 part 2
     ]},
     it('reports', '/admin/reports', 'রিপোর্ট', { icon: 'BarChart3', module: 'reports' }),
+    it('achievers', '/admin/achievers', 'কৃতী শিক্ষার্থী', { icon: 'Trophy', module: 'public_site', since: 'R3' }),   // D318 ACH.2
     { key: 'settings', label: 'সেটিংস', icon: 'Settings', children: [
       it('general',   '/admin/settings/general',   'সাধারণ'),
       it('branches',  '/admin/settings/branches',  'শাখা/ক্যাম্পাস', { module: 'multi_branch' }),

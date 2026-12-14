@@ -1,3 +1,4 @@
+import { achieverText } from '../../features/achievers/achieverText'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -105,7 +106,7 @@ export function PublicAchievers() {
         <Card key={a.id} className="flex flex-col items-center gap-2 text-center">
           <Photo url={a.photo_url} name={a.name} />
           <p className="font-semibold" dir="auto">{a.name}</p>
-          <p className="text-sm" dir="auto">{a.achievement}</p>
+          <p className="text-sm" dir="auto">{achieverText(a, t)}</p>
           <Ltr className="text-sm text-content-muted">{a.year}</Ltr>
         </Card>
       )}

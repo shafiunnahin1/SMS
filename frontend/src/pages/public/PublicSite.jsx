@@ -1,3 +1,4 @@
+import { achieverText } from '../../features/achievers/achieverText'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -130,8 +131,32 @@ export function PublicHome() {
           <Link to="/notices" className="text-sm underline">{t('public_site.all_notices')}</Link>
         </Card>
       )}
+      <HomeAchievers />
       <Contact c={s.contact} />
     </PublicLayout>
+  )
+}
+
+// D318 ACH.2: the latest achievers (scholarships, SSC / HSC results) on the public home page; nothing shows while there are none
+function HomeAchievers() {
+  const { t } = useTranslation()
+  const q = useQuery({ queryKey: ['public', 'achievers'], retry: false, queryFn: () => api.get('/public/achievers').then(r => r.data.data) })
+  const rows = (q.data ?? []).slice(0, 6)
+  if (!rows.length) return null
+  return (
+    <section className="flex flex-col gap-3" data-testid="public-home-achievers">
+      <h2 className="text-lg font-semibold">{t('site_people.achievers')}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {rows.map(a => (
+          <Card key={a.id} className="flex items-center gap-3">
+            {a.photo_url && <img src={a.photo_url} alt={a.name} className="h-12 w-12 rounded-full object-cover" />}
+            <div className="min-w-0"><p className="font-semibold" dir="auto">{a.name}</p>
+              <p className="text-sm" dir="auto">{achieverText(a, t)} · <Ltr>{a.year}</Ltr></p></div>
+          </Card>
+        ))}
+      </div>
+      <Link to="/achievers" className="text-sm underline">{t('ach.see_all')}</Link>
+    </section>
   )
 }
 
