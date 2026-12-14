@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 // Never a student, user, fee or result. Cache `public_site:{institution_id}` 300 s, forgotten on every change that shows here.
 class PublicSiteService
 {
+    public const DESIGNS = ['classic', 'modern', 'campus'];   // D326 WEBD.1, D327 WEBD.2: classic is the default
     public const CONTACT = ['phone', 'email', 'address', 'map_url', 'facebook_url', 'whatsapp'];
 
     public function settings(Institution $i): array
@@ -28,7 +29,7 @@ class PublicSiteService
             'contact' => array_map(fn ($k) => (string) ($contact[$k] ?? ''), array_combine(self::CONTACT, self::CONTACT)),
             'seo' => ['title' => (string) ($s['seo']['title'] ?? ''), 'description' => (string) ($s['seo']['description'] ?? '')],
             'alert_sms' => (bool) ($s['alert_sms'] ?? false),
-            'home_design' => ($s['home_design'] ?? '') === 'modern' ? 'modern' : 'classic',   // D326 WEBD.1
+            'home_design' => in_array($s['home_design'] ?? '', self::DESIGNS, true) ? $s['home_design'] : 'classic',   // D326 WEBD.1, D327
         ];
     }
 

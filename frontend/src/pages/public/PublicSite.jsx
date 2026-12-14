@@ -18,6 +18,7 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import PoweredBy from '../../layouts/parts/PoweredBy'
 import ModernHome from '../../features/public-site/ModernHome'
+import CampusHome from '../../features/public-site/CampusHome'
 import AdmissionTransparency from './AdmissionTransparency'
 import AdmissionStatusCheck from './AdmissionStatusCheck'
 
@@ -98,6 +99,7 @@ export function PublicHome() {
   if (site.isError) return <PublicLayout><ErrorState onRetry={site.refetch} /></PublicLayout>
   const d = site.data, s = d.settings
   if (s.home_design === 'modern') return <PublicLayout><ModernHome site={d} /></PublicLayout>   // D326 WEBD.1
+  if (s.home_design === 'campus') return <PublicLayout><CampusHome site={d} /></PublicLayout>   // D327 WEBD.2
   return (
     <PublicLayout>
       {s.hero_url && <img src={s.hero_url} alt="" className="w-full max-h-80 object-cover rounded-token" data-testid="public-hero-image" />}

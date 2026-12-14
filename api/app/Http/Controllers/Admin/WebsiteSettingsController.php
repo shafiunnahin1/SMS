@@ -28,7 +28,7 @@ class WebsiteSettingsController extends Controller
         $v = $request->validate([
             'enabled' => 'sometimes|boolean', 'show_programs' => 'sometimes|boolean', 'show_notices' => 'sometimes|boolean',
             'admission_open' => 'sometimes|boolean', 'alert_sms' => 'sometimes|boolean',
-            'home_design' => 'sometimes|in:classic,modern',   // D326 WEBD.1
+            'home_design' => 'sometimes|in:'.implode(',', \App\Services\PublicSite\PublicSiteService::DESIGNS),   // D326 WEBD.1, D327 WEBD.2
             'headline' => 'nullable|string|max:150', 'tagline' => 'nullable|string|max:200', 'about' => 'nullable|string|max:1500',
             'admission_message' => 'nullable|string|max:300',
             'contact' => 'sometimes|array',

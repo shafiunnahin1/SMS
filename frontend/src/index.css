@@ -19,6 +19,7 @@
 .site-tilt { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .25s ease; transform-style: preserve-3d; }
 .site-card { transition: transform .25s ease; }
 .site-card:hover { transform: translateY(-4px); }
+.site-campus-frame { border-radius: 1.5rem; border-start-end-radius: 6rem; border-end-start-radius: 6rem; }   /* D327 WEBD.2: the curved hero frame */
 .site-ticker-inner { animation: site-ticker 28s linear infinite; }
 @keyframes site-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 [dir="rtl"] .site-ticker-inner { animation-direction: reverse; }

@@ -57,7 +57,7 @@ function GeneralSettings() {
     const text = (k) => f[k] || null
     try {
       const r = await api.put('/admin/settings/website', {
-        enabled: Boolean(f.enabled), admission_open: Boolean(f.admission_open), show_programs: Boolean(f.show_programs), show_notices: Boolean(f.show_notices), alert_sms: Boolean(f.alert_sms), home_design: f.home_design === 'modern' ? 'modern' : 'classic',
+        enabled: Boolean(f.enabled), admission_open: Boolean(f.admission_open), show_programs: Boolean(f.show_programs), show_notices: Boolean(f.show_notices), alert_sms: Boolean(f.alert_sms), home_design: DESIGNS.includes(f.home_design) ? f.home_design : 'classic',
         headline: text('headline'), tagline: text('tagline'), about: text('about'), admission_message: text('admission_message'),
         contact: Object.fromEntries(CONTACT.map(k => [k, f.contact?.[k] || null])), seo: { title: f.seo?.title || null, description: f.seo?.description || null },
       })
@@ -101,7 +101,7 @@ function GeneralSettings() {
           <span className="text-content-muted">{t('website.enabled_hint')}</span>
           {q.data.site_url && <span className="break-all text-content"><Ltr>{q.data.site_url}</Ltr></span>}
         </>)}
-        <Select label={t('website.home_design')} hint={t('website.home_design_hint')} options={['classic', 'modern'].map(v => ({ value: v, label: t(`website.home_designs.${v}`) }))} {...register('home_design')} data-testid="home-design" />
+        <Select label={t('website.home_design')} hint={t('website.home_design_hint')} options={DESIGNS.map(v => ({ value: v, label: t(`website.home_designs.${v}`) }))} {...register('home_design')} data-testid="home-design" />
         <div className="grid gap-3 sm:grid-cols-2">{box('show_programs', t('website.show_programs', { programs: term('programs') }))}{box('show_notices', t('website.show_notices'))}</div>
       </Section>
 
@@ -162,6 +162,8 @@ function GeneralSettings() {
 }
 
 // D286 (5) WEB.3: the website page has tabs - the general settings above, then the people shown on the site
+const DESIGNS = ['classic', 'modern', 'campus']   // D326 WEBD.1, D327 WEBD.2
+
 export default function WebsiteSettings() {
   const { t } = useTranslation()
   const [tab, setTab] = useState('general')
