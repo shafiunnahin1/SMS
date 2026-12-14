@@ -150,6 +150,8 @@ R21_APPROVED.update({'NGX.1': ('D319', ['AFL.1'])})
 # D320: automatic renewal from the wallet, D288 prices into module_prices
 R21_APPROVED.update({'BIL.1': ('D320', ['NGX.1']), 'BIL.2': ('D320', ['BIL.1']), 'BIL.3': ('D320', ['BIL.2'])})
 R21_TABLES.update({'BIL.1': {'institutions': 'D320'}})
+# D321: SMS has no monthly module price
+R21_APPROVED.update({'PRC.6': ('D321', ['BIL.2'])})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
