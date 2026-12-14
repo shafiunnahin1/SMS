@@ -72,7 +72,7 @@ function Promote() {
                 <input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" checked={chosen.includes(r.id)} name={`s-${r.id}`}
                   onChange={e => setChosen(c => e.target.checked ? [...c, r.id] : c.filter(x => x !== r.id))} />
                 {r.name} <span className="text-content-muted"><Ltr>{r.student_id}</Ltr></span></label>
-                {monthly.data && chosen.includes(r.id) && <div className="mt-1 max-w-xs"><Input label={t('app.fees.own_fee.label')} ltr inputMode="decimal" name={`fee-${r.id}`} data-testid="own-fee"
+                {monthly.data && chosen.includes(r.id) && <div className="mt-1 max-w-xs"><Input label={t('fees.own_fee.label')} ltr inputMode="decimal" name={`fee-${r.id}`} data-testid="own-fee"
                   value={fees[r.id] ?? classAmountFor(monthly.data, r.gender) ?? ''} onChange={e => setFees(f => ({ ...f, [r.id]: e.target.value }))} /></div>}</li>
             ))}
           </ul>

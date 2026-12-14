@@ -95,7 +95,7 @@ function Enrollments({ studentId, onChanged }) {
   const batches = useQuery({ queryKey: ['batches', {}], queryFn: () => api.get('/batches').then(r => r.data.data) })
   const [action, setAction] = useState(null)        // { kind: 'add' | 'transfer' | 'end', row? }
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : kind === 'edit' ? { roll_no: row.roll_no ?? '', optional_subject_id: row.optional_subject_id ?? '', note: row.note ?? '' } : {}); setAction({ kind, row }) }
+  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : kind === 'edit' ? { roll_no: row.roll_no ?? '', fee_override: row.fee_override ?? '', optional_subject_id: row.optional_subject_id ?? '', note: row.note ?? '' } : {}); setAction({ kind, row }) }
   // D296 GRP.3: the 4th subject list = optional subjects of this class (common + this section's group)
   const editRow = action?.kind === 'edit' ? action.row : null
   const subjects = useQuery({ queryKey: ['subjects', 'optional', editRow?.program?.id, editRow?.group_id], enabled: Boolean(editRow),
@@ -106,7 +106,8 @@ function Enrollments({ studentId, onChanged }) {
       if (action.kind === 'add') await api.post('/enrollments', { student_id: Number(studentId), batch_id: v.batch_id, roll_no: v.roll_no || null })
       if (action.kind === 'transfer') await api.post(`/enrollments/${action.row.id}/transfer`, { batch_id: v.batch_id, roll_no: v.roll_no || null })
       // D295: roll, 4th subject and note; a class change stays a transfer
-      if (action.kind === 'edit') await api.put(`/enrollments/${action.row.id}`, { roll_no: v.roll_no === '' ? null : Number(v.roll_no), optional_subject_id: v.optional_subject_id ? Number(v.optional_subject_id) : null, note: v.note || null })
+      if (action.kind === 'edit') await api.put(`/enrollments/${action.row.id}`, { roll_no: v.roll_no === '' ? null : Number(v.roll_no), optional_subject_id: v.optional_subject_id ? Number(v.optional_subject_id) : null, note: v.note || null,
+        fee_override: v.fee_override === '' || v.fee_override == null ? null : String(v.fee_override).trim() })   // D324 FEE.3: empty = the class amount
       if (action.kind === 'end') await api.post(`/enrollments/${action.row.id}/end`, { status: v.status })
       useUiStore.getState().addToast(t('common.saved'))
       done()
@@ -120,7 +121,10 @@ function Enrollments({ studentId, onChanged }) {
     { key: 'batch', label: term('batch'), primary: true, render: r => <span dir="auto">{r.label ?? `${r.program?.name} — ${r.batch?.name}`}</span> },
     { key: 'roll_no', label: t('academic.roll'), numeric: true },
     { key: 'status', label: t('academic.status'), render: r => <span className="inline-flex gap-1"><StatusBadge status={r.status === 'active' ? 'active' : r.status} />{r.is_primary && <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary-soft text-primary-fg">{t('students.primary')}</span>}</span> },
-    { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}</Ltr> : '—' },
+    // D324 FEE.3: the monthly fee history (own fee or the class amount) per class/section
+    { key: 'monthly_fee', label: t('fees.own_fee.label'), numeric: true, render: r => r.monthly_fee == null ? '—' : <span className="inline-flex items-center gap-1" data-testid="monthly-fee">
+      <Ltr>{r.monthly_fee}</Ltr><span className="text-xs text-content-muted">{t(r.monthly_fee_own ? 'fees.own_fee.own' : 'fees.own_fee.from_class')}</span></span> },
+    { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}{r.left_at ? ` – ${fmtDate(r.left_at, locale)}` : ''}</Ltr> : '—' },
     { key: 'actions', label: t('common.actions'), action: true, render: r => r.status === 'active' && (
       <span className="inline-flex gap-1" onClick={e => e.stopPropagation()}>
         <Button variant="ghost" onClick={() => open('edit', r)}>{t('common.edit')}</Button>
@@ -138,6 +142,7 @@ function Enrollments({ studentId, onChanged }) {
             ? <>
                 <Input label={t('academic.roll')} ltr inputMode="numeric" error={errors.roll_no?.message} {...register('roll_no', { pattern: { value: /^[1-9][0-9]*$/, message: t('rolls.positive') } })} />
                 <Select label={t('rolls.optional_subject')} placeholder={t('academic.pick')} options={(subjects.data ?? []).map(s => ({ value: s.id, label: s.name }))} error={errors.optional_subject_id?.message} {...register('optional_subject_id')} />
+                <Input label={t('fees.own_fee.label')} ltr inputMode="decimal" hint={t('fees.own_fee.empty_class')} error={errors.fee_override?.message} {...register('fee_override')} />
                 <Input label={t('rolls.note')} error={errors.note?.message} {...register('note')} />
               </>
             : action?.kind === 'end'

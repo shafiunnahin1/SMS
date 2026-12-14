@@ -49,6 +49,17 @@ class OwnMonthlyFeeTest extends TestCase
         $this->assertSame('650.50', $monthly($s['mine']->id));
         $this->assertSame('900.00', $monthly($s['other']->id));
 
+        // the profile's history: each class/section with what it charged (own fee or the class amount); staff never see it
+        $hist = collect($this->api('GET', $h, "students/{$s['mine']->id}/enrollments", $admin)->assertOk()->json('data'))->keyBy('status');
+        $this->assertSame(['650.50', true], [$hist['active']['monthly_fee'], $hist['active']['monthly_fee_own']]);
+        $this->assertSame(['500.00', false], [$hist['promoted']['monthly_fee'], $hist['promoted']['monthly_fee_own']]);
+        // changing it later from the profile, and back to the class amount
+        $eid = $hist['active']['id'];
+        $this->api('PUT', $h, "enrollments/{$eid}", $admin, ['fee_override' => '600'])->assertOk();
+        $this->assertSame('600.00', $monthly($s['mine']->id));
+        $this->api('PUT', $h, "enrollments/{$eid}", $admin, ['fee_override' => null])->assertOk();
+        $this->assertSame('900.00', $monthly($s['mine']->id));
+
         // another institution's section is not found
         $o = $this->school('fee3other');
         $this->api('GET', $o['host'], "batches/{$next->id}", $o['admin'])->assertNotFound();

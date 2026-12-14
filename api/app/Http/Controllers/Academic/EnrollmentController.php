@@ -27,10 +27,14 @@ class EnrollmentController extends Controller
         $staff = $request->user()?->role === 'institution_staff';
         if ($staff) app(\App\Services\DepartmentRequestContextService::class)->forRoute($request);   // D169 STW.2 (D91)
         $student = Student::findOrFail($id);
-        $rows = Enrollment::with(['batch:id,name,group_id', 'batch.group:id,name', 'program:id,name'])->where('student_id', $student->id)
+        $rows = Enrollment::with(['batch:id,name,group_id,program_id,academic_year_id,monthly_fee', 'batch.group:id,name', 'program:id,name'])->where('student_id', $student->id)
             ->orderByRaw("status = 'active' desc")->orderByDesc('enrolled_at')->orderByDesc('id')->get();
-        // D169 (3): staff never see a fee override
-        return response()->json(['success' => true, 'data' => $rows->map(fn ($e) => $staff ? collect($this->row($e))->except('fee_override')->all() : $this->row($e))->values()]);
+        // D169 (3): staff never see a fee override (nor the monthly fee history)
+        if ($staff) return response()->json(['success' => true, 'data' => $rows->map(fn ($e) => collect($this->row($e))->except('fee_override')->all())->values()]);
+        // D324 FEE.3: the monthly fee history - what each class/section charged this student (own fee or the class amount)
+        $fees = app(\App\Services\FeeService::class);
+        return response()->json(['success' => true, 'data' => $rows->map(fn ($e) => $this->row($e) + ['monthly_fee' => $fees->resolveMonthlyAmount($e->setRelation('student', $student)),
+            'monthly_fee_own' => $e->fee_override !== null])->values()]);
     }
 
     public function update(EnrollmentActionRequest $request, int $id)

@@ -38,6 +38,7 @@ describe('own monthly fee at admission and promotion (D324 FEE.3)', () => {
     fireEvent.change(unit, { target: { value: '2' } })
     fireEvent.change(screen.getByLabelText('Gender'), { target: { value: 'female' } })
     const box = await screen.findByTestId('own-fee')
+    expect(screen.getByLabelText('Monthly fee')).toBe(box)   // the label is translated
     await waitFor(() => expect(box).toHaveValue('850.00'))
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Mim' } })
     fireEvent.change(screen.getByLabelText('Religion'), { target: { value: 'islam' } })

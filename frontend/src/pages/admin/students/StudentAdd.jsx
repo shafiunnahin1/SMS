@@ -78,8 +78,8 @@ export default function StudentAdd({ staff = false }) {
       : <Select label={term('batch')} placeholder={t('students.select_unit')} options={options} error={admissionErrors.batch_id} name="batch_id" value={admission.batch_id} onChange={e => { setFee(null); field('batch_id')(e) }} />}
     <Input label={t('students.roll')} ltr inputMode="numeric" error={admissionErrors.roll_no} name="roll_no" value={admission.roll_no} onChange={field('roll_no')} />
     <Input label={t('students.student_id')} ltr hint={t('students.auto_id')} error={admissionErrors.student_id} name="student_id" value={admission.student_id} onChange={field('student_id')} />
-    {ownFee && admission.batch_id && <Input label={t('app.fees.own_fee.label')} ltr inputMode="decimal" name="fee_override" data-testid="own-fee"
-      hint={classAmount !== null ? t('app.fees.own_fee.class_amount', { amount: classAmount }) : t('app.fees.own_fee.hint')} error={admissionErrors.fee_override}
+    {ownFee && admission.batch_id && <Input label={t('fees.own_fee.label')} ltr inputMode="decimal" name="fee_override" data-testid="own-fee"
+      hint={classAmount !== null ? t('fees.own_fee.class_amount', { amount: classAmount }) : t('fees.own_fee.hint')} error={admissionErrors.fee_override}
       value={fee ?? classAmount ?? ''} onChange={e => setFee(e.target.value)} />}
     {canDiscount && <div className="sm:col-span-2"><AdmissionDiscounts value={discounts} onChange={setDiscounts} errors={{ waivers: discountError }} /></div>}
     {!staff && <fieldset className="sm:col-span-2 flex flex-col gap-1">
