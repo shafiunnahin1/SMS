@@ -23,8 +23,11 @@
 .site-ticker-inner { animation: site-ticker 28s linear infinite; }
 @keyframes site-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 [dir="rtl"] .site-ticker-inner { animation-direction: reverse; }
+.site-float { animation: site-float 5s ease-in-out infinite; }   /* D327 WEBD.5: the floating hero cards */
+@keyframes site-float { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) {
   .site-tilt { transform: none !important; transition: none; }
   .site-card, .site-card:hover { transition: none; transform: none; }
   .site-ticker-inner { animation: none; }
+  .site-float { animation: none; }
 }

@@ -21,6 +21,7 @@ import ModernHome from '../../features/public-site/ModernHome'
 import CampusHome from '../../features/public-site/CampusHome'
 import AtlasHome from '../../features/public-site/AtlasHome'
 import DiscoverHome from '../../features/public-site/DiscoverHome'
+import GlossyHome from '../../features/public-site/GlossyHome'
 import AdmissionTransparency from './AdmissionTransparency'
 import AdmissionStatusCheck from './AdmissionStatusCheck'
 
@@ -104,6 +105,7 @@ export function PublicHome() {
   if (s.home_design === 'campus') return <PublicLayout><CampusHome site={d} /></PublicLayout>   // D327 WEBD.2
   if (s.home_design === 'atlas') return <PublicLayout><AtlasHome site={d} /></PublicLayout>   // D327 WEBD.3
   if (s.home_design === 'discover') return <PublicLayout><DiscoverHome site={d} /></PublicLayout>   // D327 WEBD.4
+  if (s.home_design === 'glossy') return <PublicLayout><GlossyHome site={d} /></PublicLayout>   // D327 WEBD.5
   return (
     <PublicLayout>
       {s.hero_url && <img src={s.hero_url} alt="" className="w-full max-h-80 object-cover rounded-token" data-testid="public-hero-image" />}

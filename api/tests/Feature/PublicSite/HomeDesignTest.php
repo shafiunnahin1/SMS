@@ -24,6 +24,9 @@ class HomeDesignTest extends TestCase
         $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['home_design' => 'modern'])->assertOk()->assertJsonPath('data.home_design', 'modern');
         $this->api('GET', $s['host'], 'public/site')->assertJsonPath('data.settings.home_design', 'modern');
         $this->api('GET', $o['host'], 'public/site')->assertJsonPath('data.settings.home_design', 'classic');
+        // D327 WEBD.5: the glossy design
+        $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['home_design' => 'glossy'])->assertOk()->assertJsonPath('data.home_design', 'glossy');
+        $this->api('GET', $s['host'], 'public/site')->assertJsonPath('data.settings.home_design', 'glossy');
         // D327 WEBD.4: the discover design
         $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['home_design' => 'discover'])->assertOk()->assertJsonPath('data.home_design', 'discover');
         $this->api('GET', $s['host'], 'public/site')->assertJsonPath('data.settings.home_design', 'discover');
