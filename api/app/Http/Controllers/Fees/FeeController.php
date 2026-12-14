@@ -129,7 +129,7 @@ class FeeController extends Controller
     public function payments(Request $request)
     {
         $f = $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
-            'payment_method' => 'nullable|string|max:30', 'student_id' => 'nullable|integer']);
+            'payment_method' => 'nullable|string|max:30', 'student_id' => 'nullable|integer', 'q' => 'nullable|string|max:60']);
         $page = $this->fees->receipts($f);
         return response()->json(['success' => true, 'data' => collect($page->items())->map(fn ($r) => [
             'id' => (int) $r->id, 'receipt_no' => $r->receipt_no, 'paid_at' => $r->paid_at ? \Illuminate\Support\Carbon::parse($r->paid_at)->toIso8601String() : null,

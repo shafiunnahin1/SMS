@@ -430,6 +430,10 @@ class FeeService
             ->when($f['to'] ?? null, fn ($q, $d) => $q->where('paid_at', '<=', $d . ' 23:59:59'))
             ->when($f['payment_method'] ?? null, fn ($q, $m) => $q->where('payment_method', $m))
             ->when($f['student_id'] ?? null, fn ($q, $s) => $q->where('student_id', $s))
+            // D325 RCT.2: search by receipt no, or the student's ID or name
+            ->when($f['q'] ?? null, fn ($q, $t) => $q->where(fn ($w) => $w->where('receipt_no', 'like', '%' . addcslashes($t, '%_\\') . '%')
+                ->orWhereIn('student_id', Student::query()->where('student_id', 'like', '%' . addcslashes($t, '%_\\') . '%')
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', '%' . addcslashes($t, '%_\\') . '%'))->select('id'))))
             ->groupBy('receipt_no', 'student_id', 'payment_method')
             ->orderByDesc('paid_at')->orderByDesc('receipt_no')
             ->with('student.user:id,name')

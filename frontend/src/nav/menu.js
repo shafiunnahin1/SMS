@@ -62,6 +62,7 @@ export const MENU = {
     { key: 'fees', label: 'ফি ও হিসাব', icon: 'Wallet', children: [
       it('collect',     '/admin/fees/collect',     'ফি আদায়', { module: 'fees', primary: true }),
       it('dues',        '/admin/fees/dues',        'বকেয়া', { module: 'fees' }),
+      it('receipts',    '/admin/fees/receipts',    'রসিদ', { icon: 'Receipt', module: 'fees' }),   // D325 RCT.2
       it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment' }),   // D211 INST.2
       it('categories',  '/admin/fees/categories',  'ফি-র খাত', { module: 'fees' }),
       it('waivers',     '/admin/fees/waivers',     'ছাড় ও মওকুফ', { module: 'fees', since: 'R2' }),   // D275 ADF.4: the page

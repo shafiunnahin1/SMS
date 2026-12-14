@@ -70,7 +70,9 @@ final class AdminPageRoutes
 
         // fees and accounts
         ['* fees/categories*', ['categories']], ['* fees/dues', ['dues']], ['* fees/report', ['collect', 'dues']],
-        ['* fees/installments*', ['installments']], ['* fees/waivers*', ['waivers']], ['* fees/*', ['collect']],
+        ['* fees/installments*', ['installments']], ['* fees/waivers*', ['waivers']],
+        ['GET fees/payments', ['collect', 'receipts']], ['GET fees/receipt/{id}', ['collect', 'receipts']],   // D325 RCT.2: the receipts page
+        ['* fees/*', ['collect']],
         ['* admin/payments*', ['online']], ['* fee-refunds*', ['refunds']], ['* scholarships*', ['scholarships']], ['* expenses*', ['expenses']],
         ['* cashbook*', ['cashbook']], ['* teacher-payouts*', ['payouts', 'teacher_payouts']],
         ['* accounting/vouchers*', ['acc-vouchers']], ['* accounting/budgets*', ['acc-budgets']], ['* accounting/bank-reconciliation/*', ['acc-bank']],

@@ -145,6 +145,7 @@ const StudentResults = lazy(() => import('../pages/student/Portal').then(m => ({
 const StudentFees = lazy(() => import('../pages/student/Portal').then(m => ({ default: m.StudentFees })))
 const StudentAttendance = lazy(() => import('../pages/student/Portal').then(m => ({ default: m.StudentAttendance })))
 const FeeLedger   = lazy(() => import('../pages/admin/fees/FeeLedger'))
+const FeeReceipts = lazy(() => import('../pages/admin/fees/FeeReceipts'))   // D325 RCT.2
 const ExamList    = lazy(() => import('../pages/admin/exams/ExamList'))
 const ExamGroupDetail = lazy(() => import('../pages/admin/exams/ExamGroupDetail'))
 const ExamDetail  = lazy(() => import('../pages/admin/exams/ExamDetail'))
@@ -326,6 +327,7 @@ export const tenantRoutes = [
     { path: 'fees/installments', element: S(Installments) },   // D211 INST.2
     { path: 'memo-register', element: S(MemoRegister) },
     { path: 'fees/dues', element: S(FeeLedger) },
+    { path: 'fees/receipts', element: S(FeeReceipts) },   // D325 RCT.2
     { path: 'sms', element: S(SmsCenter) },
     { path: 'wallet', element: S(WalletRecharge) },   // D218 WAL.1
     { path: 'subscription', element: S(Subscription) },   // D187 SUB.3
@@ -364,6 +366,7 @@ export const tenantRoutes = [
     { path: 'ai', element: S(AiChat) },   // D166 AI-Q4: the help guide
     { path: 'fees/collect', element: S(FeeCollect) },
     { path: 'fees/dues', element: S(FeeLedger) },
+    { path: 'fees/receipts', element: S(FeeReceipts) },   // D325 RCT.2
     { path: 'fees/waivers', element: S(FeeWaivers) },   // D275 ADF.4: list and requests
     { path: 'reports', element: S(Reports) },
     { path: 'cashbook', element: S(CashBook) }, { path: 'refunds', element: S(Refunds) }, { path: 'expenses', element: S(Expenses) }, { path: 'inventory', element: S(Inventory) },
