@@ -160,6 +160,9 @@ R21_TABLES.update({'FEE.1': {'fee_structures': 'D324'}, 'FEE.2': {'fee_receipt_c
 # D322: person page view/edit, own menu, portal settings, departments removed
 R21_APPROVED.update({'ACC.1': ('D322', ['EXM.1']), 'ACC.2': ('D322', ['ACC.1']), 'ACC.3': ('D322', ['ACC.2']), 'ACC.4': ('D322', ['ACC.3']), 'ACC.5': ('D322', ['ACC.4']), 'ACC.6': ('D322', ['ACC.5']), 'ACC.7': ('D322', ['ACC.6']), 'ACC.8': ('D322', ['ACC.7']), 'ACC.9': ('D322', ['ACC.8'])})
 R21_TABLES.update({'ACC.1': {'admin_page_grants': 'D322'}, 'ACC.7': {'portal_page_settings': 'D322'}})
+# D325: receipt A5, receipts page, cancel and correct
+R21_APPROVED.update({'RCT.1': ('D325', ['ACC.9']), 'RCT.2': ('D325', ['RCT.1']), 'RCT.3': ('D325', ['RCT.2']), 'RCT.4': ('D325', ['RCT.3'])})
+R21_TABLES.update({'RCT.3': {'fee_receipt_cancellations': 'D325'}, 'RCT.4': {'fee_payments': 'D325'}})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
