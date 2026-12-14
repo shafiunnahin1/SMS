@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../../api/axios'
 import { useTerms } from '../../../hooks/useTerms'
@@ -39,14 +39,20 @@ export default function StudentAdd({ staff = false }) {
   const [discountError, setDiscountError] = useState(null)
   const [admission, setAdmission] = useState(staff ? { batch_id: '', roll_no: '', student_id: '' } : { batch_id: '', roll_no: '', student_id: '', consent_data: true, consent_sms: true })
   const [admissionErrors, setAdmissionErrors] = useState({})
+  // D318 UPC.1: "Admit" on a dashboard sibling reminder opens this page with ?sibling_of=<elder>&sib=<row>; the form starts with the
+  // family's details (the same guardian phone links the same parent account) and the reminder turns off once saved
+  const [params] = useSearchParams()
+  const siblingOf = params.get('sibling_of'); const sibIndex = params.get('sib')
+  const upcoming = useQuery({ queryKey: ['upcoming-siblings'], enabled: Boolean(siblingOf), queryFn: () => api.get('/students/upcoming-siblings').then(r => r.data.data) })
+  const sibling = siblingOf ? (upcoming.data ?? []).find(r => String(r.elder_id) === siblingOf && String(r.index) === sibIndex) : null
 
   const onSubmit = async (body, photo, setError) => {
     try {
       setDiscountError(null)
-      const { data } = await api.post('/students', toFormData({ ...body, ...admission, photo, ...(canDiscount ? discountFields(discounts) : {}) }), multipart)
+      const { data } = await api.post('/students', toFormData({ ...body, ...admission, ...(sibling ? { sibling_of: sibling.elder_id, sibling_index: sibling.index } : {}), photo, ...(canDiscount ? discountFields(discounts) : {}) }), multipart)
       useUiStore.getState().addToast(data.data.admission_complete === false
         ? t('students.admission_incomplete_saved', { id: data.data.student_id }) : t('students.admitted', { id: data.data.student_id }), data.data.admission_complete === false ? 'warning' : undefined)
-      qc.invalidateQueries({ queryKey: ['students'] }); qc.invalidateQueries({ queryKey: ['staff-students'] })
+      qc.invalidateQueries({ queryKey: ['students'] }); qc.invalidateQueries({ queryKey: ['staff-students'] }); qc.invalidateQueries({ queryKey: ['upcoming-siblings'] })
       navigate(back)
     } catch (e) {
       Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => (f.startsWith('waivers') ? setDiscountError(m[0])
@@ -54,7 +60,7 @@ export default function StudentAdd({ staff = false }) {
     }
   }
 
-  if (batches.isPending) return <><PageHeader title={t('students.add')} /><Card><Loader type="form" fields={5} /></Card></>
+  if (batches.isPending || (siblingOf && upcoming.isPending)) return <><PageHeader title={t('students.add')} /><Card><Loader type="form" fields={5} /></Card></>
   if (batches.isError && !staff) return <ErrorState onRetry={batches.refetch} />
   const options = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
 
@@ -76,7 +82,7 @@ export default function StudentAdd({ staff = false }) {
   return (
     <div>
       <PageHeader title={t('students.add')} />
-      <Card><StudentForm extra={extra} onSubmit={onSubmit} onCancel={() => navigate(back)} /></Card>
+      <Card><StudentForm key={sibling ? 'sib' : 'new'} initial={sibling?.prefill ?? undefined} extra={extra} onSubmit={onSubmit} onCancel={() => navigate(back)} /></Card>
     </div>
   )
 }

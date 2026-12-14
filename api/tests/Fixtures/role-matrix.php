@@ -244,6 +244,7 @@ return [
     'DELETE api/v1/attendance-grants/{id}' => ['admin', 'teacher'],
     'GET api/v1/staff/attendance-batches' => ['institution_staff'],
     'GET api/v1/students/{id}' => ['admin', 'institution_staff', 'teacher'],   // D287 TSA.1
+    'GET api/v1/students/upcoming-siblings' => ['admin', 'institution_staff', 'teacher', 'accountant'],   // D318 UPC.1: every institution user's reminders
     'PUT api/v1/students/{id}' => ['admin', 'teacher', 'institution_staff'],   // D294 SAF.1: the admission form, any student; staff with the key
     'DELETE api/v1/students/{id}' => ['admin'],
     'POST api/v1/students/{id}/anonymize' => ['admin'],

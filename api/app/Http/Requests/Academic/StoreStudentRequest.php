@@ -22,6 +22,8 @@ class StoreStudentRequest extends FormRequest
         $inst = Tenancy::current()->id;
         return [
             'name'           => 'required|string|max:100',
+            'sibling_of'     => 'nullable|integer',                 // D318 UPC.1: admitting an elder student's younger sibling
+            'sibling_index'  => 'nullable|integer|min:0|max:14|required_with:sibling_of',
             'name_alt'       => 'nullable|string|max:150',   // D214 MAD.3
             'student_id'     => ['nullable', 'string', 'regex:/^[0-9]{10}$/', Rule::unique('students', 'student_id')],   // D160: 10 digits, unique in the whole system
             'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],   // D274 kept (owner 2026-12-13): optional when the institution admits

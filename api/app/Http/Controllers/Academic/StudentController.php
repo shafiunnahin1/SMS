@@ -58,7 +58,7 @@ class StudentController extends Controller
         if (!empty($data['waivers']) && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
         $batch = isset($data['batch_id']) ? Batch::findOrFail($data['batch_id']) : null;
         $enrollment = array_filter(['roll_no' => $data['roll_no'] ?? null, 'fee_override' => $data['fee_override'] ?? null], fn ($v) => $v !== null);
-        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'waivers', 'permanent_same'])->all();
+        $profile = collect($data)->except(['batch_id', 'roll_no', 'fee_override', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'waivers', 'permanent_same', 'sibling_of', 'sibling_index'])->all();
         $student = \Illuminate\Support\Facades\DB::transaction(function () use ($profile, $batch, $enrollment, $data, $request) {
             $student = $this->students->create($profile, $batch, $enrollment);
             if ($request->hasFile('photo')) $student->forceFill(['photo' => StudentFiles::storePhoto($student, $request->file('photo'))])->save();
@@ -73,10 +73,18 @@ class StudentController extends Controller
                 $w['period'] ??= ['once' => 'once', 'yearly' => today()->format('Y')][$c->frequency] ?? null;
                 app(\App\Services\Fees\FeeWaiverService::class)->create($w + ['student_id' => $student->id], $request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request));
             }
+            // D318 UPC.1: the elder's younger-sibling row is marked admitted, so its reminder turns off
+            if (isset($data['sibling_of'])) app(\App\Services\UpcomingSiblingService::class)->markAdmitted(Student::findOrFail($data['sibling_of']), (int) $data['sibling_index'], $student);
             return $student->fresh();
         });
 
         return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.admitted')])->response()->setStatusCode(201);
+    }
+
+    /** D318 UPC.1: younger siblings to admit (age 4-5) and class-6 reminders (class 5 elsewhere, or age 10-12), for every institution user */
+    public function upcomingSiblings()
+    {
+        return response()->json(['success' => true, 'data' => app(\App\Services\UpcomingSiblingService::class)->list()]);
     }
 
     public function show(Request $request, int $id)

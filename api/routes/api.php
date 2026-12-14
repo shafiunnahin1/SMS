@@ -354,6 +354,8 @@ Route::prefix('v1')->group(function () {
         // ── Institution Admin ─────────────────────────────────
         // D169 STW.2: the student view (read only) - the head, and staff whose SELECTED department holds the key (D91, checked in the controller)
         // D287 TSA.1: a teacher views every student too (the list opens on their own classes with `mine=1`)
+        // D318 UPC.1: the younger-sibling admission reminders show on every institution user's dashboard (no SMS)
+        Route::get('/students/upcoming-siblings',     [StudentController::class, 'upcomingSiblings'])->middleware(['role:admin,institution_staff,teacher,accountant', 'module:students']);
         Route::middleware(['role:admin,institution_staff,teacher', 'module:students'])->group(function () {
             Route::get('/students',                   [StudentController::class, 'index']);
             Route::get('/students/{id}',              [StudentController::class, 'show'])->whereNumber('id');
