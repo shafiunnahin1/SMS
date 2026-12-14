@@ -46,6 +46,21 @@ describe('module subscriptions (D187)', () => {
     vi.unstubAllGlobals()
   })
 
+  it('shows the next automatic renewal and switches it off (D320 BIL.3)', async () => {
+    let on = true
+    api.get.mockImplementation(url => Promise.resolve({ data: { data: url === '/subscription/modules'
+      ? { modules: [mod('fees', { state: 'active', billing_cycle: 'monthly', current_period_end: '2026-12-02T10:00:00+06:00' })], grace_days: 7, coupon: null,
+          auto_renew: on, next_renewal: on ? { on: '2026-11-29', period_end: '2026-12-02T10:00:00+06:00', total: '400.00', modules: ['fees'] } : null }
+      : [] } }))
+    api.put.mockImplementation(() => { on = false; return Promise.resolve({ data: { data: { auto_renew: false } } }) })
+    const { container } = wrap(<Subscription />)
+    expect((await screen.findByTestId('next-renewal')).textContent).toMatch(/400|৪০০/)
+    fireEvent.click(container.querySelector('[data-action="auto-renew"]'))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/subscription/auto-renew', { auto_renew: false }))
+    await waitFor(() => expect(screen.queryByTestId('next-renewal')).toBeNull())
+    expect(screen.getByTestId('auto-renew').textContent).toMatch(/Off|বন্ধ/)
+  })
+
   it('redeems a coupon and shows a running one', async () => {
     let coupon = null
     api.get.mockImplementation(url => Promise.resolve({ data: { data: url === '/subscription/modules' ? { modules: [mod('expenses')], grace_days: 7, coupon } : [] } }))

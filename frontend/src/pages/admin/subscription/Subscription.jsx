@@ -88,6 +88,7 @@ export default function Subscription() {
     <div className="flex flex-col gap-4" data-testid="subscription">
       <PageHeader title={t('subscription.title')} />
       <p className="text-sm text-content-muted">{t('subscription.free_note')} {t('subscription.grace_note', { n: d.grace_days })}</p>
+      <Renewal on={d.auto_renew} next={d.next_renewal} name={name} onDone={refresh} />
       <Coupon running={d.coupon} onDone={refresh} />
       <Card>
         <List columns={cols} rows={d.modules.map(m => ({ ...m, id: m.module_key }))} empty={<EmptyState />} />
@@ -132,6 +133,28 @@ function Bill({ quote, name, busy, onPay }) {
       </dl>
       {quote.total !== '0.00' && <p className="text-sm text-content-muted" data-testid="wallet-hint">{t('subscription.wallet_hint')} <a className="underline" href="/admin/wallet">{t('subscription.wallet_link')}</a></p>}
       <div><Button onClick={onPay} loading={busy} data-action="pay">{t(quote.total === '0.00' ? 'subscription.pay_free' : 'subscription.pay')}</Button></div>
+    </Card>
+  )
+}
+
+// D320 BIL.3: automatic renewal from the wallet, on by default; the admin switches it off or on and sees the next renewal
+function Renewal({ on, next, name, onDone }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const [busy, setBusy] = useState(false)
+  const flip = async () => {
+    setBusy(true)
+    try { await api.put('/subscription/auto-renew', { auto_renew: !on }); useUiStore.getState().addToast(t('common.saved'), 'success'); onDone() }
+    catch (e) { useUiStore.getState().addToast(e.response?.data?.message ?? t('subscription.auto_renew.title'), 'error') } finally { setBusy(false) }
+  }
+  return (
+    <Card className="flex flex-col gap-2" data-testid="auto-renew">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold">{t('subscription.auto_renew.title')}: {t(on ? 'subscription.auto_renew.on' : 'subscription.auto_renew.off')}</span>
+        <Button variant="secondary" onClick={flip} loading={busy} data-action="auto-renew">{t(on ? 'subscription.auto_renew.turn_off' : 'subscription.auto_renew.turn_on')}</Button>
+      </div>
+      <p className="text-sm text-content-muted">{t(on ? 'subscription.auto_renew.on_note' : 'subscription.auto_renew.off_note')}</p>
+      {on && next && <p className="text-sm" data-testid="next-renewal">{t('subscription.auto_renew.next', { date: fmtDate(next.on, locale), amount: fmtMoney(next.total, locale), list: next.modules.map(name).join(', ') })}</p>}
     </Card>
   )
 }

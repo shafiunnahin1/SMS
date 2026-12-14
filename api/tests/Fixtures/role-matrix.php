@@ -529,6 +529,7 @@ return [
     'POST api/v1/subscription/coupon' => ['admin'],
     'POST api/v1/subscription/modules/cancel' => ['admin'],
     'POST api/v1/subscription/modules/resume' => ['admin'],
+    'PUT api/v1/subscription/auto-renew' => ['admin'],
     'GET api/v1/subscription/invoices' => ['admin'],
     'GET api/v1/super/ai-report' => ['super_admin'],
     'GET api/v1/super/ai-help-articles' => ['super_admin'],                         // D166 AI-Q4 part 2

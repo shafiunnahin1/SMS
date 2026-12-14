@@ -30,8 +30,19 @@ class SubscriptionController extends Controller
         }
         $c = $this->billing->runningCoupon();
         return response()->json(['success' => true, 'data' => ['modules' => $modules, 'grace_days' => (int) config('subscriptions.grace_days'),
+            'auto_renew' => (bool) $i->auto_renew, 'next_renewal' => app(\App\Services\Billing\SubscriptionRenewalService::class)->next($i),   // D320 BIL.3
             'coupon' => $c ? ['code' => $c->coupon->code, 'percent' => $c->coupon->value, 'modules' => $c->coupon->applies_to_modules,
                 'until' => $c->created_at->copy()->addMonthsNoOverflow((int) $c->coupon->discount_months)->toIso8601String()] : null]]);
+    }
+
+    /** D320 BIL.3: PUT /subscription/auto-renew {auto_renew: bool} - switch the automatic renewal from the wallet on or off */
+    public function autoRenew(Request $request)
+    {
+        $on = $request->validate(['auto_renew' => 'required|boolean'])['auto_renew'];
+        $i = Tenancy::current();
+        $i->forceFill(['auto_renew' => (bool) $on])->save();
+        \App\Models\AuditLog::record('subscription.auto_renew', $i, ['auto_renew' => (bool) $on]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['auto_renew' => (bool) $on]]);
     }
 
     private function items(Request $request): array

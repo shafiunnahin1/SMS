@@ -118,4 +118,22 @@ class SubscriptionRenewalTest extends TestCase
         $this->artisan('subscriptions:refresh')->assertSuccessful();
         $this->assertSame('600.00', (string) $i->fresh()->sms_balance);
     }
+
+    public function test_admin_sees_the_next_renewal_and_switches_it_off(): void
+    {
+        [$i, $admin] = $this->school('renew-page', '1000.00');
+        $host = $this->hostOf($i);
+        $d = $this->api('GET', $host, 'subscription/modules', $admin)->assertOk()->json('data');
+        $this->assertTrue($d['auto_renew']);
+        $this->assertSame(['2026-11-29', '400.00'], [$d['next_renewal']['on'], $d['next_renewal']['total']]);   // trial ends 12-02, 3 days before
+        $this->assertEqualsCanonicalizing(['expenses', 'cashbook'], array_values(array_intersect($d['next_renewal']['modules'], ['expenses', 'cashbook'])));
+
+        $this->api('PUT', $host, 'subscription/auto-renew', $admin, ['auto_renew' => 'maybe'])->assertStatus(422);
+        $this->api('PUT', $host, 'subscription/auto-renew', $this->makeUser($i, 'teacher'), ['auto_renew' => false])->assertStatus(403);
+        $this->api('PUT', $host, 'subscription/auto-renew', $admin, ['auto_renew' => false])->assertOk()->assertJsonPath('data.auto_renew', false);
+        $this->assertFalse($i->fresh()->auto_renew);
+        $this->assertFalse($this->api('GET', $host, 'subscription/modules', $admin)->json('data.auto_renew'));
+        [$other] = $this->school('renew-page-2', '0.00');
+        $this->assertTrue($other->fresh()->auto_renew);                               // another institution keeps its own switch
+    }
 }

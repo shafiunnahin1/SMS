@@ -59,6 +59,28 @@ class SubscriptionRenewalService
         }
     }
 
+    /** D320 BIL.3: the next automatic renewal - the day it is tried, the modules ending first and their price now - or null */
+    public function next(Institution $institution, ?CarbonImmutable $now = null): ?array
+    {
+        $now ??= CarbonImmutable::now();
+        $ends = [];
+        foreach ($this->entitlements->all($institution) as $key => $s) {
+            if ($s->status === 'cancelled' || $s->cancel_at_period_end || ($institution->enabled_modules[$key] ?? null) !== null) continue;
+            $end = $s->current_period_end ?? $s->trial_ends_at;
+            if ($end === null || CarbonImmutable::parse($end)->addDays((int) config('subscriptions.grace_days', 7))->lessThan($now)) continue;
+            $ends[$key] = [CarbonImmutable::parse($end), $s->billing_cycle ?: 'monthly'];
+        }
+        if (!$ends) return null;
+        $first = min(array_map(fn ($e) => $e[0], $ends));
+        $items = [];
+        foreach ($ends as $key => [$end, $cycle]) if ($end->lessThanOrEqualTo($first->endOfDay())) $items[] = ['module_key' => $key, 'billing_cycle' => $cycle];
+        $quote = $this->quoteDropping($institution, $items, $now);
+        if ($quote === null || Money::toPaisa($quote['total']) === 0) return null;
+        $on = $first->subDays((int) config('subscriptions.renew_days_before', 3));
+        return ['on' => ($on->lessThan($now) ? $now : $on)->toDateString(), 'period_end' => $first->toIso8601String(), 'total' => $quote['total'],
+            'modules' => array_column($quote['lines'], 'module_key')];
+    }
+
     /** A module whose companion is neither due nor paid cannot be priced; it is left out (it follows grace / read-only as before) */
     private function quoteDropping(Institution $institution, array $items, CarbonImmutable $now): ?array
     {

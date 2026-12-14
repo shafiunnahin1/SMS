@@ -871,6 +871,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/modules/cancel',                [\App\Http\Controllers\Billing\SubscriptionController::class, 'cancel']);
             Route::post('/modules/resume',                [\App\Http\Controllers\Billing\SubscriptionController::class, 'resume']);
             Route::get('/invoices',                       [\App\Http\Controllers\Billing\SubscriptionController::class, 'invoices']);
+            Route::put('/auto-renew',                     [\App\Http\Controllers\Billing\SubscriptionController::class, 'autoRenew']);   // D320 BIL.3
         });
 
         // ── D193 NTC.1: notice board - every reader lists / opens / acknowledges the notices meant for them; the admin writes them ──
