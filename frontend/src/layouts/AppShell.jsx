@@ -1,4 +1,3 @@
-import { useTeacherDepartments } from '../hooks/useTeacherDepartments'
 import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
 import { Suspense, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
@@ -16,8 +15,6 @@ import Loader from '../components/Loader'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { PLATFORM_ROLES, ROLE_HOME } from '../router/roleHome'
 import { useStaffDepartmentStore } from '../store/staffDepartmentStore'
-import { StaffDepartmentBar } from '../features/staff/StaffDepartment'
-import { useRestoreStaffDepartment } from '../hooks/useRestoreStaffDepartment'
 import BranchSessionBanner from '../features/branches/BranchSessionBanner'
 
 // docs/THEMING.md "layouts/AppShell.jsx": ONE shell for every role; the layout comes from theme.layout_key; pages never know it
@@ -29,8 +26,6 @@ export default function AppShell() {
   const { locale } = useLocale()
   const staffKeys = useStaffDepartmentStore(s => s.permissions)   // D169: the staff menu follows the selected department
   const { off: featuresOff } = useTeacherFeatures()                  // D205 PERM.2: a teacher's switched-off features leave the menu
-  const { member: teacherInDepartments } = useTeacherDepartments()   // D206 TDM.4
-  useRestoreStaffDepartment(user.role === 'institution_staff' || Boolean(teacherInDepartments))   // D232 STW.6: a reload keeps the tab's department
 
   const pages = useMemo(() => user.admin_pages ?? [], [user.admin_pages])   // D312 DLG.5
   const panel = inPanel(user.role, location.pathname)
@@ -50,22 +45,20 @@ export default function AppShell() {
       const tr = (label) => navLabel(label, locale)
       // D322 ACC.7: a student / parent portal page the institution switched off leaves the menu (the server refuses it too)
       const off = Object.entries(user.portal_pages ?? {}).filter(([, m]) => m === 'off').map(([k]) => k)
-      const own = buildNav(user.role, opts, term, tr).map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
+      const own = buildNav(user.role, opts, term, tr).filter(i => user.role !== 'institution_staff' || i.key === 'profile').map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
       // D322 ACC.3 (amends D312 DLG.5): one menu everywhere - own-work pages, then the admin pages ticked for this person
       const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
-      // D206 TDM.4: a teacher who is a department member gets the department pages as one more group (the duty keys decide each item)
-      if (user.role !== 'teacher' || !teacherInDepartments) return base
-      const work = buildNav('institution_staff', opts, term, tr).filter(i => i.path === '/staff/departments' || i.staffKey)
-      return [...base, { key: 'department-work', label: tr('বিভাগের কাজ'), icon: 'Building2', children: work }]
+      // D322 ACC.9: departments left the site (their duties became page ticks): no department pages for a teacher, and a staff
+      // member's own menu is their profile; their work is the admin pages ticked for them
+      return base
     },
-    [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments, pages],
+    [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, pages],
   )
 
   return (
     <Suspense fallback={<Loader type="page" fullScreen />}>
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
-        {(user.role === 'institution_staff' || (teacherInDepartments && location.pathname.startsWith('/staff/'))) && <StaffDepartmentBar />}
         {(() => { const at = mineAllAt(user.role, pages, location.pathname); return at && <MineAllLinks at={at} /> })()}   {/* D322 ACC.4 */}
         {panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>

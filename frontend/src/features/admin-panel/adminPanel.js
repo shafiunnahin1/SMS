@@ -66,15 +66,8 @@ export const MINE = {
     '/accountant/hr/adjustments': 'hr-adjustments', '/accountant/hr/revisions': 'hr-revisions', '/accountant/inventory': 'inventory',
     '/accountant/ai': 'ai', '/accountant/reports': 'reports', '/accountant/analytics': 'analytics',
   },
-  institution_staff: {
-    '/staff/fees/collect': 'collect', '/staff/fees/waivers': 'waivers',
-    // ACC.6
-    '/staff/students': 'students', '/staff/leads': 'leads', '/staff/referrals': 'leads', '/staff/device-cards': 'devices', '/staff/alumni': 'alumni',
-    '/staff/attendance': 'attendance', '/staff/substitutions': 'substitution', '/staff/lesson-plans': 'syllabus', '/staff/online-class': 'online-class',
-    '/staff/quiz': 'quiz', '/staff/scholarships': 'scholarships', '/staff/events': 'events', '/staff/meetings': 'meetings', '/staff/training': 'cpd',
-    '/staff/library': 'library', '/staff/transport': 'transport', '/staff/hostel': 'hostel', '/staff/visitors': 'visitors', '/staff/behavior': 'behavior',
-    '/staff/health': 'health', '/staff/ai': 'ai',
-  },
+  // D322 ACC.9: a staff member's own pages needed a department; with departments gone their work is the ticked admin pages
+  institution_staff: {},
 }
 
 const ADMIN_PATH = Object.fromEntries(ITEMS.map(i => [i.key, i.path]))

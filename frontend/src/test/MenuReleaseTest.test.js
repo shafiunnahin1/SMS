@@ -48,7 +48,7 @@ const R3_PAGES = {
     '/admin/hr/revisions', '/admin/hr/increments', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave',
     '/admin/hr/attendance', '/admin/hr/reports', '/admin/accounting/vouchers', '/admin/accounting/accounts', '/admin/accounting/budgets', '/admin/accounting/bank',
     '/admin/accounting/reports', '/admin/donations/donors', '/admin/donations/funds', '/admin/donations/campaigns', '/admin/donations'],
-  institution_staff: ['/staff/departments', '/staff/profile'],
+  institution_staff: ['/staff/profile'],   // D322 ACC.9: "my department" left the site
 }
 const builtPaths = tenantRoutes.flatMap(r => (r.children ?? []).filter(c => c.path !== '*' && !c.placeholder).map(c => `${r.path}/${c.path}`))
 const r3Nav = (role, modules = R3_MODULES) => buildNav(role, { modules, settings: { use_programs: true }, roles: ['admin', 'teacher', 'parent', 'accountant', 'institution_staff'], release: 'R3' })

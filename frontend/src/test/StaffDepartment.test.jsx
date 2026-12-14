@@ -75,6 +75,7 @@ describe('staff department context (D169 STW.1)', () => {
     wrap(<StaffDepartmentBar />)
     expect(screen.getByTestId('staff-department-bar')).toHaveTextContent('কোনো বিভাগ বাছাই হয়নি')
     const paths = (keys) => buildNav('institution_staff', { modules: ['ai_assistant'], release: 'R3', staffKeys: keys }).map(i => i.path)
-    expect(paths([])).toContain('/staff/departments')
+    expect(paths([])).not.toContain('/staff/departments')   // D322 ACC.9: departments left the site
+    expect(paths([])).toContain('/staff/profile')
   })
 })
