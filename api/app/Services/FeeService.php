@@ -53,6 +53,19 @@ class FeeService
         return $tuition ? $this->resolveAmount($e, $tuition) : null;
     }
 
+    /** D324 FEE.3: the class amount of a section's monthly fee for everyone / boys / girls (no student's own fee), to fill
+     *  "মাসিক বেতন" on the admission and promotion forms */
+    public function classMonthly(Batch $b): array
+    {
+        $out = [];
+        foreach (['all', 'male', 'female'] as $g) {
+            $e = new Enrollment(['batch_id' => $b->id, 'program_id' => $b->program_id, 'academic_year_id' => $b->academic_year_id]);
+            $e->setRelation('batch', $b)->setRelation('student', new Student(['gender' => $g === 'all' ? null : $g]));
+            $out[$g] = $this->resolveMonthlyAmount($e);
+        }
+        return $out;
+    }
+
     private ?\App\Services\Scholarship\ScholarshipService $scholarships = null;
 
     /** D236 SCH.1: a percentage scholarship lowers one month of the tuition. D275 ADF.3: plus every approved, running discount of

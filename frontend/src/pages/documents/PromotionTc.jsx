@@ -15,6 +15,8 @@ import StatusBadge from '../../components/StatusBadge'
 import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { useModules } from '../../hooks/useModules'
+import { useClassMonthly, classAmountFor, ownFeeValue } from '../../features/fees/ownFee'
 
 // D210 PTC.1 /admin/academic/promotion: (1) promote - pick the students of a batch (those who failed are simply left out) and the
 // target batch; (2) TC - find a student, issue the transfer certificate (TC number + memo number), print it, or cancel one.
@@ -38,14 +40,19 @@ function Promote() {
   const [to, setTo] = useState('')
   const [chosen, setChosen] = useState([])
   const [busy, setBusy] = useState(false)
+  // D324 FEE.3: each chosen student's "মাসিক বেতন" in the new section starts as its class amount; a changed one is that student's own fee
+  const { has } = useModules()
+  const monthly = useClassMonthly(to, has('fees'))
+  const [fees, setFees] = useState({})
   const students = useQuery({ queryKey: ['students', 'batch', from], enabled: !!from, queryFn: () => api.get('/students', { params: { batch_id: from, per_page: 100 } }).then(r => r.data.data) })
   const opts = (batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} ${b.name}`.trim() }))
   const run = async () => {
     setBusy(true)
     try {
-      const r = await api.post('/students/promote', { student_ids: chosen, to_batch_id: Number(to) })
+      const own = Object.fromEntries(rows.filter(r => chosen.includes(r.id)).map(r => [r.id, ownFeeValue(fees[r.id], classAmountFor(monthly.data, r.gender))]).filter(([, v]) => v !== undefined))
+      const r = await api.post('/students/promote', { student_ids: chosen, to_batch_id: Number(to), ...(Object.keys(own).length ? { fee_overrides: own } : {}) })
       useUiStore.getState().addToast(t('ptc.promoted', { n: r.data.data.promoted, skipped: r.data.data.skipped.length }))
-      setChosen([]); students.refetch()
+      setChosen([]); setFees({}); students.refetch()
     } catch { /* the interceptor shows the error */ } finally { setBusy(false) }
   }
   const rows = students.data ?? []
@@ -53,7 +60,7 @@ function Promote() {
     <Card className="flex flex-col gap-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <Select label={t('ptc.from', { batch: term('batch') })} placeholder="—" value={from} onChange={e => { setFrom(e.target.value); setChosen([]) }} name="from" options={opts} />
-        <Select label={t('ptc.to', { batch: term('batch') })} placeholder="—" value={to} onChange={e => setTo(e.target.value)} name="to" options={opts.filter(o => o.value !== from)} />
+        <Select label={t('ptc.to', { batch: term('batch') })} placeholder="—" value={to} onChange={e => { setTo(e.target.value); setFees({}) }} name="to" options={opts.filter(o => o.value !== from)} />
       </div>
       {!from ? <p className="text-sm text-content-muted">{t('ptc.pick_from')}</p> : students.isPending ? <Loader type="skeleton" rows={4} /> : students.isError ? <ErrorState onRetry={students.refetch} /> : !rows.length ? <EmptyState title={t('ptc.no_students')} /> : (
         <>
@@ -64,7 +71,9 @@ function Promote() {
               <li key={r.id} className="py-2"><label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" checked={chosen.includes(r.id)} name={`s-${r.id}`}
                   onChange={e => setChosen(c => e.target.checked ? [...c, r.id] : c.filter(x => x !== r.id))} />
-                {r.name} <span className="text-content-muted"><Ltr>{r.student_id}</Ltr></span></label></li>
+                {r.name} <span className="text-content-muted"><Ltr>{r.student_id}</Ltr></span></label>
+                {monthly.data && chosen.includes(r.id) && <div className="mt-1 max-w-xs"><Input label={t('app.fees.own_fee.label')} ltr inputMode="decimal" name={`fee-${r.id}`} data-testid="own-fee"
+                  value={fees[r.id] ?? classAmountFor(monthly.data, r.gender) ?? ''} onChange={e => setFees(f => ({ ...f, [r.id]: e.target.value }))} /></div>}</li>
             ))}
           </ul>
           <div><Button onClick={run} loading={busy} disabled={!chosen.length || !to} data-action="promote">{t('ptc.promote_n', { n: chosen.length })}</Button></div>

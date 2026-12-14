@@ -55,7 +55,9 @@ class BatchController extends Controller
             return (new StaffBatchResource($this->staffAcademic->showBatch($request->user(), $this->contexts->forRoute($request), $id)))
                 ->additional(['success' => true]);
         }
-        return (new BatchResource(Batch::with(self::DETAIL)->withCount('activeEnrollments')->findOrFail($id)))->additional(['success' => true]);
+        $batch = Batch::with(self::DETAIL)->withCount('activeEnrollments')->findOrFail($id);
+        // D324 FEE.3: the class's monthly fee fills "মাসিক বেতন" on the admission and promotion forms
+        return (new BatchResource($batch))->additional(['success' => true, 'monthly_amounts' => app(\App\Services\FeeService::class)->classMonthly($batch)]);
     }
 
     public function update(BatchRequest $request, int $id)

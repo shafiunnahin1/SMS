@@ -18,8 +18,9 @@ import { useModules } from '../../../hooks/useModules'
 import AdmissionDiscounts from '../../../features/fees/AdmissionDiscounts'
 import { discountFields } from '../../../features/fees/discountFields'
 import { batchLabel } from '../../../lib/batchLabel'
+import { useClassMonthly, classAmountFor, ownFeeValue } from '../../../features/fees/ownFee'
 
-const ADMISSION = ['batch_id', 'roll_no', 'student_id']
+const ADMISSION = ['batch_id', 'roll_no', 'student_id', 'fee_override']
 
 // POST /students: admission + first enrollment; the student ID is generated when left empty; the guardian phone makes the parent account.
 // D169 STW.3 `staff`: no guardian-consent boxes (staff record no consent), back to the staff list, and the batch picker only when the
@@ -39,6 +40,11 @@ export default function StudentAdd({ staff = false }) {
   const [discountError, setDiscountError] = useState(null)
   const [admission, setAdmission] = useState(staff ? { batch_id: '', roll_no: '', student_id: '' } : { batch_id: '', roll_no: '', student_id: '', consent_data: true, consent_sms: true })
   const [admissionErrors, setAdmissionErrors] = useState({})
+  // D324 FEE.3: "মাসিক বেতন" starts as the class amount (boys / girls by the chosen gender); a different amount is this student's own
+  // fee. Never for staff (D169 (3)).
+  const ownFee = !staff && has('fees')
+  const [fee, setFee] = useState(null)   // null = not typed: shows the class amount
+  const monthly = useClassMonthly(admission.batch_id, ownFee)
   // D318 UPC.1: "Admit" on a dashboard sibling reminder opens this page with ?sibling_of=<elder>&sib=<row>; the form starts with the
   // family's details (the same guardian phone links the same parent account) and the reminder turns off once saved
   const [params] = useSearchParams()
@@ -49,7 +55,8 @@ export default function StudentAdd({ staff = false }) {
   const onSubmit = async (body, photo, setError) => {
     try {
       setDiscountError(null)
-      const { data } = await api.post('/students', toFormData({ ...body, ...admission, ...(sibling ? { sibling_of: sibling.elder_id, sibling_index: sibling.index } : {}), photo, ...(canDiscount ? discountFields(discounts) : {}) }), multipart)
+      const own = ownFee ? ownFeeValue(fee, classAmountFor(monthly.data, body.gender)) : undefined
+      const { data } = await api.post('/students', toFormData({ ...body, ...admission, ...(own !== undefined ? { fee_override: own } : {}), ...(sibling ? { sibling_of: sibling.elder_id, sibling_index: sibling.index } : {}), photo, ...(canDiscount ? discountFields(discounts) : {}) }), multipart)
       useUiStore.getState().addToast(data.data.admission_complete === false
         ? t('students.admission_incomplete_saved', { id: data.data.student_id }) : t('students.admitted', { id: data.data.student_id }), data.data.admission_complete === false ? 'warning' : undefined)
       qc.invalidateQueries({ queryKey: ['students'] }); qc.invalidateQueries({ queryKey: ['staff-students'] }); qc.invalidateQueries({ queryKey: ['upcoming-siblings'] })
@@ -66,18 +73,21 @@ export default function StudentAdd({ staff = false }) {
 
   const field = k => e => setAdmission(a => ({ ...a, [k]: e.target.value }))
   // the add page's own boxes inside the one form's student section (D315 (2): the class/section stays marked as now)
-  const extra = () => <>
+  const extra = (register, errors, watch) => { const classAmount = classAmountFor(monthly.data, watch?.('gender')); return <>
     {batches.isError ? <p className="text-sm text-content-muted sm:col-span-2" data-testid="staff-no-batch">{t('staff_context.batch_later', { unit: term('batch') })}</p>
-      : <Select label={term('batch')} placeholder={t('students.select_unit')} options={options} error={admissionErrors.batch_id} name="batch_id" value={admission.batch_id} onChange={field('batch_id')} />}
+      : <Select label={term('batch')} placeholder={t('students.select_unit')} options={options} error={admissionErrors.batch_id} name="batch_id" value={admission.batch_id} onChange={e => { setFee(null); field('batch_id')(e) }} />}
     <Input label={t('students.roll')} ltr inputMode="numeric" error={admissionErrors.roll_no} name="roll_no" value={admission.roll_no} onChange={field('roll_no')} />
     <Input label={t('students.student_id')} ltr hint={t('students.auto_id')} error={admissionErrors.student_id} name="student_id" value={admission.student_id} onChange={field('student_id')} />
+    {ownFee && admission.batch_id && <Input label={t('app.fees.own_fee.label')} ltr inputMode="decimal" name="fee_override" data-testid="own-fee"
+      hint={classAmount !== null ? t('app.fees.own_fee.class_amount', { amount: classAmount }) : t('app.fees.own_fee.hint')} error={admissionErrors.fee_override}
+      value={fee ?? classAmount ?? ''} onChange={e => setFee(e.target.value)} />}
     {canDiscount && <div className="sm:col-span-2"><AdmissionDiscounts value={discounts} onChange={setDiscounts} errors={{ waivers: discountError }} /></div>}
     {!staff && <fieldset className="sm:col-span-2 flex flex-col gap-1">
       <legend className="text-sm font-medium mb-1">{t('students.consent_title')}</legend>
       <Check label={t('students.consent_data')} checked={admission.consent_data} onChange={e => setAdmission(a => ({ ...a, consent_data: e.target.checked }))} />
       <Check label={t('students.consent_sms')} checked={admission.consent_sms} onChange={e => setAdmission(a => ({ ...a, consent_sms: e.target.checked }))} />
     </fieldset>}
-  </>
+  </> }
 
   return (
     <div>

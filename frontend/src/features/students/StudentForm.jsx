@@ -60,7 +60,7 @@ function formBody(v) {
 }
 
 /**
- * `student`: the stored student (edit) or undefined (admission). `extra(register, errors)`: the add page's own boxes (class/section, roll, ID,
+ * `student`: the stored student (edit) or undefined (admission). `extra(register, errors, watch)`: the add page's own boxes (class/section, roll, ID,
  * discounts, consent), shown in the student section. `onSubmit(body, photo, setError)` saves.
  */
 // `limited` (a teacher or staff member, D294 (2)): no admission date or board numbers - the server keeps those for the admin
@@ -145,7 +145,7 @@ export default function StudentForm({ student, initial, extra = null, onSubmit, 
         {nat === 'other' && input('nationality')}
         {type2 && input('studying_at')}
         {!limited && input('admission_date', { type: 'date', ltr: true })}
-        {extra?.(register, errors)}
+        {extra?.(register, errors, watch)}
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t('students.photo')}</span>
           <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
