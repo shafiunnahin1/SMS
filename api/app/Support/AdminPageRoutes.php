@@ -16,7 +16,8 @@ final class AdminPageRoutes
         // real admin only (D312 (4))
         ['* admin/departments*', self::PRINCIPAL], ['* admin/department-memberships*', self::PRINCIPAL],
         ['* admin/domains*', self::PRINCIPAL], ['* admin/domain-purchases*', self::PRINCIPAL], ['* admin/exports*', self::PRINCIPAL],
-        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/staff-mode*', self::PRINCIPAL],
+        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL],   // D322 ACC.7
+        ['* admin/staff-mode*', self::PRINCIPAL],
         ['* admin/staff*', self::PRINCIPAL], ['* admin/teacher-features*', self::PRINCIPAL], ['* admin/users/*', self::PRINCIPAL],
         ['* admin/settings/payments*', self::PRINCIPAL], ['* subscription/*', self::PRINCIPAL], ['* wallet/*', self::PRINCIPAL],
         ['* audit-logs*', self::PRINCIPAL], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],

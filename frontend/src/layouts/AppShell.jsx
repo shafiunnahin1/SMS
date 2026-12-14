@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { MineAllLinks } from '../features/admin-panel/MineAll'
 import { inPanel, grantedPaths, allowedPath, mergedNav, mineAllAt, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
-import { buildNav } from '../nav/menu'
+import { buildNav, MENU } from '../nav/menu'
 import { navLabel } from '../i18n'
 import { useAuthStore } from '../store/authStore'
 import { useInstitutionStore } from '../store/institutionStore'
@@ -36,7 +36,9 @@ export default function AppShell() {
   const panel = inPanel(user.role, location.pathname)
   const { t } = useTranslation()
   // D322 ACC.3: a page ticked "view" shows a note and hides add / edit / delete
-  const viewOnly = panel && accessOf(pages, user.admin_page_access, pageKeyOf(pages, location.pathname)) === 'view'
+  const portalKey = ['student', 'parent'].includes(user.role) ? (MENU[user.role] ?? []).flatMap(i => i.children ?? [i]).find(i => i.path && location.pathname.startsWith(i.path))?.key : null
+  const viewOnly = (panel && accessOf(pages, user.admin_page_access, pageKeyOf(pages, location.pathname)) === 'view')
+    || (portalKey && user.portal_pages?.[portalKey] === 'view')   // D322 ACC.7: a portal page set to view only
   const narrow = useMediaQuery('(max-width: 1023px)')
   // THEMING.md edge cases: Super Admin (and the D65 writers - no institution theme) always gets the default; students and parents below 1024px always get the app-like tab bar
   const key = PLATFORM_ROLES.includes(user.role) ? DEFAULT_LAYOUT
@@ -46,7 +48,9 @@ export default function AppShell() {
     () => {
       const opts = { modules, settings, roles, release: release?.id, features: { ...(plan?.features ?? {}), ...(features ?? {}) }, institutionType: institution?.institution_type, staffKeys, featuresOff }
       const tr = (label) => navLabel(label, locale)
-      const own = buildNav(user.role, opts, term, tr)
+      // D322 ACC.7: a student / parent portal page the institution switched off leaves the menu (the server refuses it too)
+      const off = Object.entries(user.portal_pages ?? {}).filter(([, m]) => m === 'off').map(([k]) => k)
+      const own = buildNav(user.role, opts, term, tr).map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
       // D322 ACC.3 (amends D312 DLG.5): one menu everywhere - own-work pages, then the admin pages ticked for this person
       const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
       // D206 TDM.4: a teacher who is a department member gets the department pages as one more group (the duty keys decide each item)
@@ -54,7 +58,7 @@ export default function AppShell() {
       const work = buildNav('institution_staff', opts, term, tr).filter(i => i.path === '/staff/departments' || i.staffKey)
       return [...base, { key: 'department-work', label: tr('বিভাগের কাজ'), icon: 'Building2', children: work }]
     },
-    [user.role, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments, pages],
+    [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, teacherInDepartments, pages],
   )
 
   return (

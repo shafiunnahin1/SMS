@@ -141,6 +141,9 @@ class LoginController extends Controller
         // present address with it; /bootstrap's allow list stays as it is (public-website.md)
         $location = Tenancy::current() && in_array($user->role, ['admin', 'teacher', 'accountant', 'institution_staff'], true)
             ? app(\App\Services\InstitutionSettings::class)->location(Tenancy::current()) : null;
-        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'admin_page_access' => (object) $grants, 'institution_location' => $location];   // D322 ACC.1: view / edit per page
+        // D322 ACC.7: a student / parent sees which portal pages the institution set off or view only
+        $portal = Tenancy::current() && in_array($user->role, ['student', 'parent'], true) ? \App\Support\PortalPages::settings($user->role) : [];
+        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'admin_page_access' => (object) $grants, 'institution_location' => $location,
+            'portal_pages' => (object) $portal];   // D322 ACC.1: view / edit per page
     }
 }

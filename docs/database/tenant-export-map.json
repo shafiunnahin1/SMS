@@ -177,6 +177,7 @@
   "routines",
   "period_attendances",
   "person_credentials",
+  "portal_page_settings",
   "presence_networks",
   "presence_events",
   "presence_gaps",
@@ -1212,6 +1213,12 @@
      }
     }
    ]
+  },
+  "portal_page_settings": {
+   "refs": {
+    "updated_by": "users"
+   },
+   "polymorphic": []
   },
   "presence_networks": {
    "refs": {

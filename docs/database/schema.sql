@@ -1588,6 +1588,21 @@ CREATE TABLE admin_page_grants (
     UNIQUE KEY uq_admin_page_grant (institution_id, user_id, page_key)
 );
 
+-- D322 (6) ACC.7: student / parent portal pages for the whole institution; no row = respond (as before)
+CREATE TABLE portal_page_settings (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    portal ENUM('student','parent') NOT NULL,
+    page_key VARCHAR(40) NOT NULL,
+    mode ENUM('off','view','respond') NOT NULL DEFAULT 'respond',
+    updated_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (updated_by) REFERENCES users(id),
+    UNIQUE KEY uq_portal_page_setting (institution_id, portal, page_key)
+);
+
 -- D210: memo (smarak) numbers - Secretariat Instructions 2024, 22 digits in 8 dot-separated parts MM.DD.GGGG.SSS.BBB.TT.NNNN.YY,
 -- then '.' and the issue (jari) number. The institution's own codes live in institutions.settings.memo. One file per document kind and
 -- year (file_serial per subject code and year from 0001); every issued document takes the next issue_no. Never reused or deleted.

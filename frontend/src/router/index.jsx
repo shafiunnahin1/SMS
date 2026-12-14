@@ -44,6 +44,7 @@ const YearSections = lazy(() => import('../pages/academic/YearSections'))   // D
 const Certificates = lazy(() => import('../pages/documents/Certificates'))   // D210 CERT.1
 const Letters = lazy(() => import('../pages/documents/Letters'))   // D210 LTR.1
 const Installments = lazy(() => import('../pages/fees/Installments'))   // D211 INST.2
+const PortalSettings = lazy(() => import('../pages/admin/settings/PortalSettings'))   // D322 ACC.7
 const CalendarAdmin = lazy(() => import('../pages/calendar/CalendarAdmin'))   // D213 CAL.1
 const CalendarView = lazy(() => import('../pages/calendar/CalendarView'))   // D213 CAL.2
 const Hifz = lazy(() => import('../pages/hifz/Hifz'))   // D214 MAD.1
@@ -283,6 +284,7 @@ export const tenantRoutes = [
     { path: 'exams/admit-cards', element: S(AdmitCards) }, { path: 'exams/result-sheets', element: S(ResultSheets) }, { path: 'leave/students', element: S(StudentLeaves) }, { path: 'students/id-cards', element: S(IdCards) },
     { path: 'academic/routine', element: S(RoutineBuilder) },
     { path: 'academic/calendar', element: S(CalendarAdmin) },   // D213 CAL.1
+    { path: 'settings/student-portal', element: S(PortalSettings, { portal: 'student' }) }, { path: 'settings/parent-portal', element: S(PortalSettings, { portal: 'parent' }) },   // D322 ACC.7
     { path: 'academic/syllabus', element: S(SyllabusAdmin) },   // D224 SYL.3
     { path: 'library', element: S(Library) },   // D227 LIB.2
     { path: 'transport', element: S(Transport) },   // D229 TRN.2

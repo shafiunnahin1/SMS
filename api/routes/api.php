@@ -301,7 +301,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['tenant', 'locale', 'throttle:activation-verify'])->post('/auth/activate', [\App\Http\Controllers\Auth\AccountActivationController::class, 'store']);
 
     // ─── 3. Tenant host only ───────────────────────────────────
-    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class])->group(function () {   // D205 PERM.1: teacher feature switches
+    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class, \App\Http\Middleware\PortalPageGate::class])->group(function () {   // D205 PERM.1: teacher feature switches; D322 ACC.7: portal pages
         Route::get('/teacher/features', [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'mine'])->middleware('role:teacher');
         // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin; contact changes need an OTP to the new address
         Route::middleware(['role:admin,teacher,institution_staff'])->group(function () {
@@ -404,6 +404,11 @@ Route::prefix('v1')->group(function () {
             // D312 DLG.1: admin page grants (real admin only)
             Route::get('/admin/page-grants',                  [\App\Http\Controllers\Admin\PageGrantController::class, 'index']);
             Route::put('/admin/users/{id}/page-grants',       [\App\Http\Controllers\Admin\PageGrantController::class, 'update'])->whereNumber('id');
+            // D322 ACC.7: student / parent portal pages (real admin only)
+            Route::get('/admin/portal-pages/student',          [\App\Http\Controllers\Admin\PortalPageController::class, 'show'])->defaults('portal', 'student');
+            Route::get('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'show'])->defaults('portal', 'parent');
+            Route::put('/admin/portal-pages/student',          [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'student');
+            Route::put('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'parent');
             // D207 MODE.1: the D101 staff department mode switch
             Route::get('/admin/staff-mode',                   [\App\Http\Controllers\Admin\StaffModeController::class, 'show']);
             Route::post('/admin/staff-mode/reviews',          [\App\Http\Controllers\Admin\StaffModeController::class, 'review']);

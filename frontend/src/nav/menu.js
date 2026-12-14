@@ -137,6 +137,8 @@ export const MENU = {
       it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3' }),   // D214 MAD.1
       it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3' }),
       it('terms',     '/admin/settings/terminology','শব্দ-কোষ'),
+      it('student-portal','/admin/settings/student-portal','শিক্ষার্থী পোর্টাল', { icon: 'GraduationCap' }),   // D322 ACC.7
+      it('parent-portal', '/admin/settings/parent-portal', 'অভিভাবক পোর্টাল', { icon: 'Users' }),
       it('imports',  '/admin/settings/imports',  'ডেটা আমদানি (পুরনো সিস্টেম থেকে)', { module: 'data_migration' }),
       it('exports',  '/admin/settings/exports',  'এক্সপোর্ট / ব্যাকআপ', { since: 'R1.1' }),
       it('support',  '/admin/support',           'সাপোর্ট', { icon: 'LifeBuoy', module: 'support' }),

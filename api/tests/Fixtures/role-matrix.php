@@ -349,6 +349,10 @@ return [
     'PUT api/v1/admin/users/{id}/teacher-features' => ['admin'],
     'GET api/v1/admin/page-grants' => ['admin'],   // D312 DLG.1
     'PUT api/v1/admin/users/{id}/page-grants' => ['admin'],
+    'GET api/v1/admin/portal-pages/student' => ['admin'],   // D322 ACC.7
+    'GET api/v1/admin/portal-pages/parent' => ['admin'],
+    'PUT api/v1/admin/portal-pages/student' => ['admin'],
+    'PUT api/v1/admin/portal-pages/parent' => ['admin'],
     'GET api/v1/teacher/features' => ['teacher'],
     'GET api/v1/admin/users/{id}/access' => ['admin'],   // D205 PERM.3
     'GET api/v1/admin/staff-mode' => ['admin'],   // D207 MODE.1
