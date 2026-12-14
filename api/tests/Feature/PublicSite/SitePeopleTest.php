@@ -99,14 +99,19 @@ class SitePeopleTest extends TestCase
         $host = $this->hostOf($i);
         $admin = $this->makeUser($i, 'admin');
         $student = Tenancy::as($i, fn () => Student::create(['student_id' => 'S-77', 'guardian_phone' => '01711111111', 'name_bn' => 'রাফি']));
-        $this->api('POST', $host, 'admin/site/achievers', $admin, ['name' => 'Rafi', 'achievement' => 'GPA 5 in SSC', 'year' => 2026])->assertStatus(422)
-            ->assertJsonValidationErrors(['consent_confirmed', 'consent_guardian']);
+        // D318 (owner): the guardian's consent is no longer required to publish; without one no consent is recorded
+        $noConsent = $this->api('POST', $host, 'admin/site/achievers', $admin, ['name' => 'Rafi', 'achievement' => 'GPA 5 in SSC', 'year' => 2026, 'student_id' => $student->id])
+            ->assertCreated()->json('data');
+        $this->assertNull($noConsent['consent_guardian']);
+        $this->assertFalse(Tenancy::as($i, fn () => Consent::where('student_id', $student->id)->exists()));
+        $this->api('DELETE', $host, "admin/site/achievers/{$noConsent['id']}", $admin)->assertOk();
         $a = $this->api('POST', $host, 'admin/site/achievers', $admin, ['name' => 'Rafi', 'achievement' => 'GPA 5 in SSC', 'year' => 2026, 'student_id' => $student->id,
             'consent_confirmed' => true, 'consent_guardian' => 'Father of Rafi'])->assertCreated()->json('data');
         $this->assertSame('granted', Tenancy::as($i, fn () => Consent::where('student_id', $student->id)->where('type', 'photo')->value('status')));
 
         $rows = $this->api('GET', $host, 'public/achievers')->assertOk()->json('data');
-        $this->assertSame([['id' => $a['id'], 'name' => 'Rafi', 'achievement' => 'GPA 5 in SSC', 'year' => 2026, 'photo_url' => null]], $rows);
+        $this->assertSame([['id' => $a['id'], 'name' => 'Rafi', 'achievement' => 'GPA 5 in SSC', 'exam' => null, 'scholarship_kind' => null, 'gpa' => null, 'grade' => null,
+            'year' => 2026, 'photo_url' => null]], $rows);   // D318 adds the result fields (empty for a free-text achievement)
         foreach (['S-77', '01711111111', 'student_id', 'Father of Rafi'] as $leak) $this->assertStringNotContainsString($leak, $this->api('GET', $host, 'public/achievers')->getContent());
 
         $this->api('DELETE', $host, "admin/site/achievers/{$a['id']}", $admin)->assertOk();
