@@ -119,6 +119,15 @@ class SubscriptionRenewalTest extends TestCase
         $this->assertSame('600.00', (string) $i->fresh()->sms_balance);
     }
 
+    public function test_a_failing_next_renewal_preview_does_not_break_the_subscription_page(): void
+    {
+        [$i, $admin] = $this->school('renew-preview-fails', '0.00');
+        $this->mock(\App\Services\Billing\SubscriptionRenewalService::class, fn ($m) => $m->shouldReceive('next')->andThrow(new \RuntimeException('preview broke')));
+        $d = $this->api('GET', $this->hostOf($i), 'subscription/modules', $admin)->assertOk()->json('data');
+        $this->assertNull($d['next_renewal']);
+        $this->assertNotEmpty($d['modules']);
+    }
+
     public function test_admin_sees_the_next_renewal_and_switches_it_off(): void
     {
         [$i, $admin] = $this->school('renew-page', '1000.00');

@@ -30,7 +30,7 @@ class SubscriptionController extends Controller
         }
         $c = $this->billing->runningCoupon();
         return response()->json(['success' => true, 'data' => ['modules' => $modules, 'grace_days' => (int) config('subscriptions.grace_days'),
-            'auto_renew' => (bool) $i->auto_renew, 'next_renewal' => app(\App\Services\Billing\SubscriptionRenewalService::class)->next($i),   // D320 BIL.3
+            'auto_renew' => (bool) $i->auto_renew, 'next_renewal' => $this->nextRenewal($i),   // D320 BIL.3
             'coupon' => $c ? ['code' => $c->coupon->code, 'percent' => $c->coupon->value, 'modules' => $c->coupon->applies_to_modules,
                 'until' => $c->created_at->copy()->addMonthsNoOverflow((int) $c->coupon->discount_months)->toIso8601String()] : null]]);
     }
@@ -109,5 +109,16 @@ class SubscriptionController extends Controller
             'amount' => $v->amount, 'discount' => $v->discount, 'tax' => $v->tax, 'total' => $v->total, 'issued_at' => $v->issued_at?->toIso8601String(),
             'lines' => ($lines[$v->id] ?? collect())->map(fn ($l) => $l->only(['module_key', 'billing_cycle', 'days', 'unit_price', 'amount', 'discount'])
                 + ['period_start' => $l->period_start->toDateString(), 'period_end' => $l->period_end->toDateString()])->values()])->values()]);
+    }
+
+    /** D320 BIL.3: the next-renewal line is only a preview; a failure there is reported and must not break the subscription page */
+    private function nextRenewal($institution): ?array
+    {
+        try {
+            return app(\App\Services\Billing\SubscriptionRenewalService::class)->next($institution);
+        } catch (\Throwable $e) {
+            report($e);
+            return null;
+        }
     }
 }
