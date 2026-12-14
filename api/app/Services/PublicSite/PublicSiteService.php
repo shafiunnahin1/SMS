@@ -28,6 +28,7 @@ class PublicSiteService
             'contact' => array_map(fn ($k) => (string) ($contact[$k] ?? ''), array_combine(self::CONTACT, self::CONTACT)),
             'seo' => ['title' => (string) ($s['seo']['title'] ?? ''), 'description' => (string) ($s['seo']['description'] ?? '')],
             'alert_sms' => (bool) ($s['alert_sms'] ?? false),
+            'home_design' => ($s['home_design'] ?? '') === 'modern' ? 'modern' : 'classic',   // D326 WEBD.1
         ];
     }
 
@@ -61,7 +62,7 @@ class PublicSiteService
                 'logo_url' => $i->logo_path ? Storage::disk('public')->url($i->logo_path) : null,
                 'settings' => ['headline' => $s['headline'], 'tagline' => $s['tagline'], 'about' => $s['about'], 'hero_url' => $this->heroUrl($s['hero_image_path']),
                     'admission_open' => $s['admission_open'], 'admission_message' => $s['admission_message'], 'contact' => $s['contact'],
-                    'show_programs' => $s['show_programs'], 'show_notices' => $s['show_notices']],
+                    'show_programs' => $s['show_programs'], 'show_notices' => $s['show_notices'], 'home_design' => $s['home_design']],
                 'programs' => $programs, 'notices' => $notices,
             ];
         });
