@@ -957,6 +957,21 @@ CREATE INDEX idx_import_logs_institution ON student_import_logs(institution_id, 
 -- =============================================
 
 -- Fee Installment
+-- D324 FEE.2: an unpaid balance of an earlier receipt carried into a new receipt (the earlier receipt is then closed; its rows stay, D32)
+CREATE TABLE fee_receipt_carries (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    from_receipt_no VARCHAR(50) NOT NULL,
+    to_receipt_no VARCHAR(50) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_fee_receipt_carries_from (institution_id, from_receipt_no),
+    INDEX idx_fee_receipt_carries_to (institution_id, to_receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
 CREATE TABLE fee_installment_plans (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,

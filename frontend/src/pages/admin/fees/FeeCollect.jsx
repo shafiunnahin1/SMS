@@ -19,11 +19,35 @@ import { useAuthStore } from '../../../store/authStore'
 
 // Counter collection (Step 4.4; walking-skeleton slice): find a student -> the server's dues -> tick lines -> ONE receipt -> PDF.
 // Amounts are always the server's (GET /fees/dues); the client only picks which dues.
-// D275 ADF.4: the principal (admin) may give a discount on a picked line (saved by the server as an approved discount); a line
-// already discounted shows its fee and discount. The accountant's counter has no discount field (they request one instead).
+// D275 ADF.4: a line already discounted shows its fee and discount.
+// D324 FEE.2: rows - an earlier receipt's balance first, then the monthly fee (months together in one row or apart, remembered on
+// this device), then each other fee; tick rows, ONE "জমা" and ONE "ছাড়" box, the balance shows live. The server spreads the paid
+// amount oldest first and keeps the balance on the receipt; the next receipt carries it.
 const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
+const MONTHS_VIEW = 'sms.fees.months_view'   // a screen preference only (never a token)
+const savedView = () => { try { return window.localStorage.getItem(MONTHS_VIEW) === 'apart' ? 'apart' : 'together' } catch { return 'together' } }
 
-export default function FeeCollect() {
+// the counter's rows from the server's due lines (amounts are always the server's)
+export function counterRows(lines, view, t) {
+  const rows = []
+  const byReceipt = new Map(), byMonthly = new Map()
+  for (const l of lines) {
+    if (l.receipt_no) { if (!byReceipt.has(l.receipt_no)) byReceipt.set(l.receipt_no, []); byReceipt.get(l.receipt_no).push(l) }
+  }
+  for (const [no, ls] of byReceipt) rows.push({ id: `r:${no}`, kind: 'previous', label: t('fees.counter.previous_due', { no }), lines: ls })
+  for (const l of lines) {
+    if (l.receipt_no) continue
+    if (l.frequency === 'monthly' && view === 'together') {
+      const k = `m:${l.fee_category_id}:${l.batch_id ?? ''}`
+      if (!byMonthly.has(k)) { byMonthly.set(k, { id: k, kind: 'months', label: l.category, lines: [] }); rows.push(byMonthly.get(k)) }
+      byMonthly.get(k).lines.push(l)
+    } else rows.push({ id: l.key, kind: 'line', label: l.category, lines: [l] })
+  }
+  return rows.map(r => ({ ...r, amount: r.lines.reduce((a, l) => a + Math.round(Number(l.amount) * 100), 0) / 100 }))
+}
+
+// `byKey`: the D169 STW.4 staff counter names dues only (never an amount): no paid / discount boxes, every ticked due paid in full
+export default function FeeCollect({ byKey = false }) {
   const { t } = useTranslation()
   const term = useTerms()
   const { locale } = useLocale()
@@ -35,8 +59,10 @@ export default function FeeCollect() {
   const [method, setMethod] = useState('cash')
   const [saving, setSaving] = useState(false)
   const [receipt, setReceipt] = useState(null)
-  const [discount, setDiscount] = useState({})
-  const canDiscount = true   // D317 (H): whoever collects fees on this page may give a discount at the counter
+  const [discount, setDiscount] = useState('')
+  const [paid, setPaid] = useState('')
+  const [view, setView] = useState(savedView)
+  const canDiscount = !byKey   // D317 (H): whoever collects fees on this page may give a discount at the counter (the server checks it)
   const paisa = (v) => Math.round(Number(v || 0) * 100)
 
   const search = useQuery({ queryKey: ['students', 'find', q], enabled: q.length >= 2,
@@ -45,15 +71,23 @@ export default function FeeCollect() {
     queryFn: () => api.get('/fees/dues', { params: { student_id: student.id } }).then(r => r.data.data) })
 
   const lines = dues.data?.lines ?? []
-  const selected = lines.filter(l => picked[l.key])
-  const total = useMemo(() => selected.reduce((s, l) => s + Math.max(0, paisa(l.amount) - (canDiscount ? paisa(discount[l.key]) : 0)), 0) / 100, [selected, discount, canDiscount])
+  const rows = useMemo(() => counterRows(lines, view, t), [lines, view, t])
+  const selected = rows.filter(r => picked[r.id])
+  const total = paisa(selected.reduce((a, r) => a + r.amount, 0))
+  const off = canDiscount ? paisa(discount) : 0
+  const pay = paid === '' ? Math.max(0, total - off) : paisa(paid)   // "জমা" starts as everything after the discount
+  const left = total - pay - off
+  const bad = !byKey && (left < 0 || pay < 0 || off < 0 || pay + off <= 0)
 
-  const choose = (s) => { setStudent(s); setPicked({}); setDiscount({}); setReceipt(null); setQ('') }
+  const switchView = (v) => { setView(v); setPicked({}); try { window.localStorage.setItem(MONTHS_VIEW, v) } catch { /* private mode: not remembered */ } }
+  const choose = (s) => { setStudent(s); setPicked({}); setDiscount(''); setPaid(''); setReceipt(null); setQ('') }
   const collect = async () => {
     setSaving(true)
     try {
-      const { data } = await api.post('/fees/collect', { student_id: student.id, payment_method: method, lines: selected.map(l => (canDiscount && paisa(discount[l.key]) > 0 ? { key: l.key, discount: discount[l.key] } : { key: l.key })) })
-      setReceipt(data.data); setPicked({}); setDiscount({})
+      const keys = selected.flatMap(r => r.lines.map(l => l.key))
+      const { data } = await api.post('/fees/collect', byKey ? { student_id: student.id, payment_method: method, lines: keys.map(key => ({ key })) }
+        : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}) })
+      setReceipt(data.data); setPicked({}); setDiscount(''); setPaid('')
       useUiStore.getState().addToast(t('fees.collected', { no: data.data.receipt_no }))
       qc.invalidateQueries({ queryKey: ['dues', student.id] })
     } catch { /* toast from the interceptor; validation keeps the selection */ } finally { setSaving(false) }
@@ -83,30 +117,38 @@ export default function FeeCollect() {
           </div>
           {dues.isPending ? <Loader type="skeleton" rows={4} /> : dues.isError ? <ErrorState onRetry={dues.refetch} /> : !lines.length ? <EmptyState title={t('fees.no_dues')} /> : (
             <>
+              <div className="flex items-center gap-2 text-sm" role="group" aria-label={t('fees.counter.months_view')}>
+                <span className="text-content-muted">{t('fees.counter.months_view')}:</span>
+                {['together', 'apart'].map(v => <Button key={v} variant={view === v ? 'secondary' : 'ghost'} onClick={() => switchView(v)} aria-pressed={view === v} data-view={v}>{t(`fees.counter.${v}`)}</Button>)}
+              </div>
               <table className="w-full text-sm">
                 <thead><tr className="border-b text-content-muted">
                   <th className="w-10" /><th className="text-start py-2">{t('fees.category')}</th><th className="text-start">{term('batch')}</th>
-                  <th className="text-start">{t('fees.period')}</th><th className="text-end">{t('fees.amount')}</th>
-                  {canDiscount && <th className="text-end w-32">{t('fees.discount')}</th>}</tr></thead>
+                  <th className="text-start">{t('fees.period')}</th><th className="text-end">{t('fees.amount')}</th></tr></thead>
                 <tbody>
-                  {lines.map(l => (
-                    <tr key={l.key} className="border-b h-row">
-                      <td><input type="checkbox" aria-label={`${l.category} ${l.period}`} checked={Boolean(picked[l.key])} onChange={e => setPicked(p => ({ ...p, [l.key]: e.target.checked }))} className="h-4 w-4 accent-[var(--color-primary)]" /></td>
-                      <td><bdi>{l.category}</bdi></td><td><bdi>{l.academic_year ? t('fees.next_year_place', { year: l.academic_year }) : (dues.data.batches?.[l.batch_id] ?? '')}</bdi></td><td><Ltr>{l.period}</Ltr></td>
-                      <td className="text-end"><Ltr>{fmtMoney(l.amount, locale)}</Ltr>
-                        {Number(l.discount) > 0 && <span className="block text-xs text-content-muted" data-testid="line-discount">{t('fees.gross')} <Ltr>{fmtMoney(l.gross, locale)}</Ltr> · {t('fees.discount')} <Ltr>{fmtMoney(l.discount, locale)}</Ltr></span>}</td>
-                      {canDiscount && <td className="text-end">{picked[l.key] && <input aria-label={`${t('fees.discount')} ${l.category} ${l.period}`} dir="ltr" inputMode="decimal" value={discount[l.key] ?? ''}
-                        onChange={e => setDiscount(d => ({ ...d, [l.key]: e.target.value }))} className="w-28 h-8 rounded-token bg-surface text-content px-2 text-end [border:1px_solid_var(--line)]" data-testid="discount-input" />}</td>}
-                    </tr>
-                  ))}
+                  {rows.map(r => { const l = r.lines[0]; return (
+                    <tr key={r.id} className="border-b h-row" data-row={r.kind}>
+                      <td><input type="checkbox" aria-label={r.kind === 'line' ? `${l.category} ${l.period}` : r.label} checked={Boolean(picked[r.id])} onChange={e => setPicked(p => ({ ...p, [r.id]: e.target.checked }))} className="h-4 w-4 accent-[var(--color-primary)]" /></td>
+                      <td><bdi>{r.kind === 'previous' ? <Ltr>{r.label}</Ltr> : r.label}</bdi></td>
+                      <td><bdi>{l.academic_year ? t('fees.next_year_place', { year: l.academic_year }) : (dues.data.batches?.[l.batch_id] ?? '')}</bdi></td>
+                      <td><Ltr>{r.lines.map(x => x.period).join(', ')}</Ltr></td>
+                      <td className="text-end"><Ltr>{fmtMoney(r.amount, locale)}</Ltr>
+                        {r.kind === 'line' && Number(l.discount) > 0 && <span className="block text-xs text-content-muted" data-testid="line-discount">{t('fees.gross')} <Ltr>{fmtMoney(l.gross, locale)}</Ltr> · {t('fees.discount')} <Ltr>{fmtMoney(l.discount, locale)}</Ltr></span>}</td>
+                    </tr>) })}
                 </tbody>
               </table>
+              <div className="flex flex-wrap items-end gap-3" data-testid="counter-totals">
+                <span className="text-sm">{t('fees.counter.dues_total')}: <strong><Ltr>{fmtMoney(total / 100, locale)}</Ltr></strong></span>
+                {canDiscount && <Input label={t('fees.counter.discount_box')} ltr inputMode="decimal" value={discount} onChange={e => setDiscount(e.target.value)} disabled={!selected.length} className="sm:w-36" data-testid="discount-input" />}
+                {!byKey && <Input label={t('fees.counter.paid')} ltr inputMode="decimal" value={paid === '' && selected.length ? (pay / 100).toFixed(2) : paid} onChange={e => setPaid(e.target.value)} disabled={!selected.length} className="sm:w-36" data-testid="paid-input" />}
+                {!byKey && <span className="text-sm" data-testid="balance">{t('fees.counter.balance')}: <strong><Ltr>{fmtMoney(Math.max(0, left) / 100, locale)}</Ltr></strong></span>}
+              </div>
+              {selected.length > 0 && left < 0 && <p className="text-sm text-danger" role="alert">{t('fees.counter.too_much')}</p>}
               {canDiscount && <p className="text-xs text-content-muted">{t('fees.discount_admin_hint')}</p>}
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <Select label={t('fees.method')} value={method} onChange={e => setMethod(e.target.value)} options={METHODS.map(m => ({ value: m, label: t(`fees.methods.${m}`) }))} className="w-48" />
                 <div className="flex items-center gap-3">
-                  <span className="text-sm">{t('fees.selected_total')}: <strong><Ltr>{fmtMoney(total, locale)}</Ltr></strong></span>
-                  <Button onClick={collect} loading={saving} disabled={!selected.length} data-testid="collect">{t('fees.pay')}</Button>
+                  <Button onClick={collect} loading={saving} disabled={!selected.length || bad} data-testid="collect">{t('fees.pay')}</Button>
                 </div>
               </div>
             </>
@@ -118,7 +160,8 @@ export default function FeeCollect() {
         <Card className="flex flex-wrap items-center justify-between gap-3" data-testid="receipt-card">
           <div>
             <p className="font-semibold">{t('fees.receipt')} <Ltr>{receipt.receipt_no}</Ltr></p>
-            <p className="text-sm text-content-muted">{receipt.lines.length} × · {t('common.total')} <Ltr>{fmtMoney(receipt.total, locale)}</Ltr></p>
+            <p className="text-sm text-content-muted">{receipt.lines.length} × · {t('common.total')} <Ltr>{fmtMoney(receipt.total, locale)}</Ltr>
+              {receipt.balance !== undefined && Number(receipt.balance) > 0 && <> · {t('fees.counter.balance')} <Ltr>{fmtMoney(receipt.balance, locale)}</Ltr></>}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => pdf.open(receipt.id)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf')}</Button>

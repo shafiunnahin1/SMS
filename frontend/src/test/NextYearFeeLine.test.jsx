@@ -31,6 +31,6 @@ describe('coming-year admission fee at the counter (D305)', () => {
     expect(await screen.findByText('Admission for 2027')).toBeInTheDocument()
     fireEvent.click(screen.getByLabelText('Admission fee once'))
     fireEvent.click(screen.getByTestId('collect'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', expect.objectContaining({ student_id: 5, lines: [{ key: 'y3:1:once' }] })))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', expect.objectContaining({ student_id: 5, keys: ['y3:1:once'] })))   // D324 FEE.2: ticked dues by key
   })
 })

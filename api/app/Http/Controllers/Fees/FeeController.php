@@ -38,6 +38,14 @@ class FeeController extends Controller
     public function collect(CollectFeeRequest $request)
     {
         $data = $request->validated();
+        if (isset($data['keys'])) {   // D324 FEE.2: ticked dues, one paid and one discount amount
+            $off = (string) ($data['discount'] ?? '0');
+            if (Money::toPaisa($off) > 0 && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
+                throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
+            }
+            $rows = $this->fees->collectTotals(Student::findOrFail($data['student_id']), $data['keys'], (string) $data['paid'], $off, $data['payment_method']);
+            return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($rows->first()->receipt_no)], 201);
+        }
         // D275 ADF.3 as amended by D317 (H): whoever may collect gives a discount at the counter; the payment row records the collector
         if (collect($data['lines'])->contains(fn ($l) => Money::toPaisa((string) ($l['discount'] ?? '0')) > 0)
             && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
@@ -144,6 +152,33 @@ class FeeController extends Controller
         return $student;
     }
 
+    /** D324 FEE.2: what the receipt's dues came to, the discount, what is left, and where an earlier / later balance went */
+    private function receiptBalance(int $studentId, string $receiptNo, $lines): array
+    {
+        $left = 0; $owed = 0; $off = 0;
+        foreach ($lines as $l) {
+            if ($l->status === 'reversed') continue;
+            $same = FeePayment::where('student_id', $studentId)->where('fee_category_id', $l->fee_category_id)->where('month', $l->month)->where('enrollment_id', $l->enrollment_id);
+            // everything paid on this due up to and including this line (reversal lines are negative, D32)
+            $paidSoFar = Money::toPaisa((string) (clone $same)->where('id', '<=', $l->id)->sum('paid_amount'));
+            $lineLeft = $l->status === 'waived' ? 0 : max(0, Money::toPaisa((string) $l->amount) - Money::toPaisa((string) $l->discount) - $paidSoFar);
+            // the discount given on THIS receipt: the line's discount less what the due's previous line already carried
+            $before = (clone $same)->where('id', '<', $l->id)->where('status', '!=', 'reversed')->orderByDesc('id')->value('discount');
+            $given = max(0, Money::toPaisa((string) $l->discount) - ($before === null ? 0 : Money::toPaisa((string) $before)));
+            $left += $lineLeft;
+            $owed += $lineLeft + Money::toPaisa((string) $l->paid_amount) + $given;
+            $off += $given;
+        }
+        $to = \App\Models\FeeReceiptCarry::where('from_receipt_no', $receiptNo)->orderBy('id')->value('to_receipt_no');
+        return [
+            'dues_total' => Money::format($owed), 'discount_total' => Money::format($off),
+            'balance' => Money::format($to ? 0 : $left), 'balance_left' => Money::format($left),
+            'carried_to' => $to,
+            'carried_from' => \App\Models\FeeReceiptCarry::where('to_receipt_no', $receiptNo)->orderBy('id')->get(['from_receipt_no', 'amount'])
+                ->map(fn ($c) => ['receipt_no' => $c->from_receipt_no, 'amount' => Money::format(Money::toPaisa((string) $c->amount))])->values(),
+        ];
+    }
+
     private function receiptData(string $receiptNo): array
     {
         $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
@@ -162,6 +197,7 @@ class FeeController extends Controller
                 'amount' => $l->amount, 'discount' => $l->discount, 'paid_amount' => $l->paid_amount, 'status' => $l->status,
             ])->values(),
             'total' => $total,
+            ...$this->receiptBalance($first->student_id, $receiptNo, $lines),
             'class' => $enr?->batch?->program?->name, 'section' => $enr?->batch?->name, 'roll' => $enr?->roll_no,
             'collector' => $first->collected_by ? \App\Models\User::whereKey($first->collected_by)->value('name') : null,
             'total_words' => \App\Support\AmountInWords::taka($total, app()->getLocale()),

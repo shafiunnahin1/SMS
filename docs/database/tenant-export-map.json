@@ -128,6 +128,7 @@
   "online_payments",
   "fee_payments",
   "fee_installments",
+  "fee_receipt_carries",
   "fee_refunds",
   "fee_structures",
   "fee_waivers",
@@ -788,6 +789,12 @@
    "refs": {
     "payment_id": "fee_payments",
     "plan_id": "fee_installment_plans"
+   },
+   "polymorphic": []
+  },
+  "fee_receipt_carries": {
+   "refs": {
+    "student_id": "students"
    },
    "polymorphic": []
   },

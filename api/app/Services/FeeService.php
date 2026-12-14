@@ -121,8 +121,9 @@ class FeeService
 
                     $lines->push([
                         'key' => "{$e->id}:{$c->id}:{$period}", 'enrollment_id' => $e->id, 'batch_id' => $e->batch_id,
-                        'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period,
+                        'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'frequency' => $c->frequency,
                         'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($payable),
+                        'receipt_no' => self::lastReceipt($paid),   // D324 FEE.2: the balance of this earlier receipt
                     ]);
                 }
             }
@@ -155,8 +156,9 @@ class FeeService
                 if ($payable <= 0) continue;
                 $lines->push([
                     'key' => "y{$ys->id}:{$c->id}:{$period}", 'enrollment_id' => null, 'batch_id' => null,
-                    'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'academic_year' => $ys->year->name,
+                    'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'academic_year' => $ys->year->name, 'frequency' => $c->frequency,
                     'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($payable),
+                    'receipt_no' => self::lastReceipt($paid),
                 ]);
             }
         }
@@ -255,6 +257,93 @@ class FeeService
             app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => $total, 'receipt' => $receipt], $locale), auth()->id(), true);   // D208
             return $rows;
         });
+    }
+
+    /** D324 FEE.2: the newest receipt that touched a due (null = nothing paid on it yet) */
+    private static function lastReceipt(Collection $paid): ?string
+    {
+        return $paid->sortByDesc('id')->first()?->receipt_no;
+    }
+
+    /**
+     * D324 FEE.2: counter collection by totals. The ticked dues ($keys), ONE "জমা" amount and ONE "ছাড়" amount: paid + discount
+     * never above the ticked total. The paid amount fills the dues oldest first (a balance of an earlier receipt, then the oldest
+     * period); the discount then lowers what is left, oldest first. Every ticked due becomes a line of ONE new receipt (a due left
+     * unpaid keeps its balance on it), and each earlier receipt whose balance came in is closed by a carry record. Nothing old is edited (D32).
+     */
+    public function collectTotals(Student $s, array $keys, string $paidAmount, string $discountAmount, string $method = 'cash'): Collection
+    {
+        return DB::transaction(function () use ($s, $keys, $paidAmount, $discountAmount, $method) {
+            $cashbook = app(CashBookService::class);
+            $cashbook->lockInstitution();
+            $paidAt = now();
+            $cashbook->assertCashWrite($paidAt->toDateString(), $method);
+            $dues = $this->dueLines($s)->keyBy('key');
+            $picked = collect(array_values(array_unique($keys)))->map(fn ($k) => $dues[$k] ?? throw ValidationException::withMessages(['keys' => __('errors.due_not_applicable')]));
+            $picked = self::oldestFirst($picked);
+            $total = $picked->sum(fn ($d) => Money::toPaisa($d['amount']));
+            $pay = Money::toPaisa($paidAmount); $off = Money::toPaisa($discountAmount);
+            if ($pay < 0 || $off < 0 || $pay + $off <= 0) throw ValidationException::withMessages(['paid' => __('errors.amount_positive')]);
+            if ($pay + $off > $total) throw ValidationException::withMessages(['paid' => __('validation.lte.numeric', ['attribute' => 'paid + discount', 'value' => Money::format($total)])]);
+
+            // oldest first: the payment, then the discount on what is left
+            $plan = [];
+            foreach ($picked as $d) {
+                $due = Money::toPaisa($d['amount']);
+                $p = min($pay, $due); $pay -= $p;
+                $plan[$d['key']] = ['paid' => $p, 'off' => 0, 'due' => $due];
+            }
+            foreach ($picked as $d) {
+                if (!isset($d['frequency'])) continue;   // transport / hostel / mess dues are not lowered by a fee discount
+                $left = $plan[$d['key']]['due'] - $plan[$d['key']]['paid'];
+                $o = min($off, $left); $off -= $o;
+                $plan[$d['key']]['off'] = $o;
+            }
+            if ($off > 0) throw ValidationException::withMessages(['discount' => __('errors.due_not_applicable')]);
+            // the discount is an approved discount of that one due (as the counter's D275 ADF.3 discount), recorded before the lines
+            foreach ($picked as $d) {
+                if ($plan[$d['key']]['off'] <= 0) continue;
+                app(\App\Services\Fees\FeeWaiverService::class)->create(['student_id' => $s->id, 'fee_category_id' => $d['fee_category_id'], 'basis' => 'amount',
+                    'value' => Money::format($plan[$d['key']]['off']), 'period' => $d['period'], 'reason' => 'counter'], auth()->user(), null, true);
+            }
+
+            $receipt = $this->nextReceiptNo();
+            $carries = [];
+            $n = 0;
+            $rows = $picked->map(function ($d) use ($s, $plan, $method, $receipt, $paidAt, &$n, &$carries) {
+                $x = $plan[$d['key']];
+                $left = $x['due'] - $x['paid'] - $x['off'];
+                if ($d['receipt_no'] ?? null) $carries[$d['receipt_no']] = ($carries[$d['receipt_no']] ?? 0) + $x['due'];
+                return FeePayment::create([
+                    'student_id' => $s->id, 'enrollment_id' => $d['enrollment_id'], 'batch_id' => $d['batch_id'],
+                    'fee_category_id' => $d['fee_category_id'], 'amount' => $d['gross'],
+                    'discount' => Money::format(Money::toPaisa($d['discount']) + $x['off']),
+                    'paid_amount' => Money::format($x['paid']), 'month' => $d['period'], 'payment_method' => $method,
+                    'receipt_no' => $receipt, 'line_no' => ++$n, 'paid_at' => $paidAt, 'collected_by' => auth()->id(),
+                    // a due fully discounted with nothing paid is settled as waived; anything left keeps the line partial
+                    'status' => $left > 0 ? 'partial' : ($x['paid'] > 0 ? 'paid' : 'waived'),
+                ]);
+            })->values();
+            foreach ($carries as $from => $amount) {
+                \App\Models\FeeReceiptCarry::create(['student_id' => $s->id, 'from_receipt_no' => $from, 'to_receipt_no' => $receipt, 'amount' => Money::format($amount)]);
+            }
+            app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($s);   // D275 ADF.2: any amount paid completes it
+            $got = $rows->sum(fn ($r) => Money::toPaisa($r->paid_amount));
+            if ($got > 0) {
+                $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
+                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => Money::format($got), 'receipt' => $receipt], $locale), auth()->id(), true);   // D208
+            }
+            return $rows;
+        });
+    }
+
+    /** D324 FEE.2 (owner): a balance of an earlier receipt first (oldest receipt), then the months oldest first, then the other fees, then the order the dues came in */
+    public static function oldestFirst(Collection $dues): Collection
+    {
+        $rank = fn ($d) => [($d['receipt_no'] ?? null) ? 0 : 1, (string) ($d['receipt_no'] ?? ''), ($d['frequency'] ?? null) === 'monthly' ? 0 : 1, (string) $d['period']];
+        return $dues->values()->map(fn ($d, $i) => [$d, $i])->sort(function ($a, $b) use ($rank) {
+            return [$rank($a[0]), $a[1]] <=> [$rank($b[0]), $b[1]];
+        })->map(fn ($x) => $x[0])->values();
     }
 
     /** D217 OPAY.1: the chosen dues of THIS student as payment items; every key must be one of the student's unpaid dues */

@@ -59,7 +59,7 @@ export function StaffStudentAdd() {
 
 /** D169 STW.4: fee collection by staff - the counter page, with every key it uses held in the selected department */
 export function StaffFeeCollect() {
-  return <RequireDepartment permission={['staff.student.index', 'staff.fee.dues', 'staff.fee.collect', 'staff.fee.receipt']}><FeeCollect /></RequireDepartment>
+  return <RequireDepartment permission={['staff.student.index', 'staff.fee.dues', 'staff.fee.collect', 'staff.fee.receipt']}><FeeCollect byKey /></RequireDepartment>
 }
 
 /** D169 STW.5: attendance by staff - granted batches (and own batches as a teacher, D101), with the selected department's keys */

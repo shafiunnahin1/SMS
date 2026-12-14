@@ -106,7 +106,8 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     fireEvent.click(screen.getByLabelText('Admission fee once'))
     fireEvent.change(screen.getByTestId('discount-input'), { target: { value: '500' } })
     fireEvent.click(screen.getByTestId('collect'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', { student_id: 5, payment_method: 'cash', lines: [{ key: '9:1:once', discount: '500' }] }))
+    // D324 FEE.2: one discount and one paid amount over the ticked dues (paid starts as the total after the discount)
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', { student_id: 5, payment_method: 'cash', keys: ['9:1:once'], paid: '1500.00', discount: '500' }))
     view.unmount()
 
     asRole('accountant')
@@ -116,7 +117,7 @@ describe('admission fee and discounts (D275 ADF.4)', () => {
     fireEvent.click(await screen.findByLabelText('Admission fee once'))
     fireEvent.change(screen.getByTestId('discount-input'), { target: { value: '300' } })
     fireEvent.click(screen.getByTestId('collect'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', { student_id: 5, payment_method: 'cash', lines: [{ key: '9:1:once', discount: '300' }] }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/collect', { student_id: 5, payment_method: 'cash', keys: ['9:1:once'], paid: '1700.00', discount: '300' }))
   })
 
   it('the principal approves a request with a lower value, rejects with a reason and ends a running discount', async () => {
