@@ -154,6 +154,9 @@ R21_TABLES.update({'BIL.1': {'institutions': 'D320'}})
 R21_APPROVED.update({'PRC.6': ('D321', ['BIL.2'])})
 # D323: one exams page as folders
 R21_APPROVED.update({'EXM.1': ('D323', ['BIL.3'])})
+# D324: fee counter, boy/girl amounts, receipt carry, receipt QR
+R21_APPROVED.update({'FEE.1': ('D324', ['EXM.1']), 'FEE.2': ('D324', ['FEE.1']), 'FEE.3': ('D324', ['FEE.2']), 'FEE.4': ('D324', ['FEE.3'])})
+R21_TABLES.update({'FEE.1': {'fee_structures': 'D324'}, 'FEE.2': {'fee_receipt_carries': 'D324'}, 'FEE.4': {'fee_receipt_links': 'D324'}})
 # D322: person page view/edit, own menu, portal settings, departments removed
 R21_APPROVED.update({'ACC.1': ('D322', ['EXM.1']), 'ACC.2': ('D322', ['ACC.1']), 'ACC.3': ('D322', ['ACC.2']), 'ACC.4': ('D322', ['ACC.3']), 'ACC.5': ('D322', ['ACC.4']), 'ACC.6': ('D322', ['ACC.5']), 'ACC.7': ('D322', ['ACC.6']), 'ACC.8': ('D322', ['ACC.7']), 'ACC.9': ('D322', ['ACC.8'])})
 R21_TABLES.update({'ACC.1': {'admin_page_grants': 'D322'}, 'ACC.7': {'portal_page_settings': 'D322'}})
