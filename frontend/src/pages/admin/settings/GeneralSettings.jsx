@@ -22,7 +22,7 @@ export default function GeneralSettings() {
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   useEffect(() => {
     if (q.data) reset({ ...q.data, fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
-      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, receipt_footer: q.data.fees.receipt_footer ?? '', block_message: q.data.fees.block_message ?? '',
+      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, receipt_footer: q.data.fees.receipt_footer ?? '', receipt_footer_en: q.data.fees.receipt_footer_en ?? '', block_message: q.data.fees.block_message ?? '',
       location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '',
       contact_address_bn: q.data.contact?.address_bn ?? '', contact_address_en: q.data.contact?.address_en ?? '', contact_email: q.data.contact?.email ?? '',
       contact_phone0: q.data.contact?.phones?.[0] ?? '', contact_phone1: q.data.contact?.phones?.[1] ?? '', contact_phone2: q.data.contact?.phones?.[2] ?? '' })
@@ -31,7 +31,7 @@ export default function GeneralSettings() {
   const onSubmit = async (v) => {
     try {
       await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
-        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page), receipt_footer: v.receipt_footer?.trim() || null } : {}) },
+        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page), receipt_footer: v.receipt_footer?.trim() || null, receipt_footer_en: v.receipt_footer_en?.trim() || null } : {}) },
         location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null },
         contact: { address_bn: v.contact_address_bn?.trim() || null, address_en: v.contact_address_en?.trim() || null, email: v.contact_email?.trim() || null,   // D328 CONT.1
           phones: [v.contact_phone0, v.contact_phone1, v.contact_phone2].map(x => x?.trim()).filter(Boolean) } })
@@ -76,6 +76,7 @@ export default function GeneralSettings() {
         {box('block_result', t('due_block.block_result'))}
         {hasReceiptPage && box('receipt_page', t('fees.receipt_view.page_setting'))}
         {hasReceiptPage && <Input className="sm:col-span-2" maxLength={200} label={t('fees.receipt_view.footer_setting')} error={errors['fees.receipt_footer']?.message} {...register('receipt_footer')} />}
+        {hasReceiptPage && <Input className="sm:col-span-2" maxLength={200} label={t('fees.receipt_view.footer_en_setting')} error={errors['fees.receipt_footer_en']?.message} {...register('receipt_footer_en')} />}   {/* D328 RCT.5 */}
         <Select label={t('due_block.mode')} options={['amount', 'months', 'any'].map(x => ({ value: x, label: t(`due_block.modes.${x}`) }))} {...register('mode')} />
         {mode !== 'any' && <Input ltr inputMode="decimal" label={t(mode === 'months' ? 'due_block.months_value' : 'due_block.amount_value')} error={errors.value?.message} {...register('value')} />}
         <Input className="sm:col-span-2" label={t('due_block.message')} hint={t('due_block.message_hint')} {...register('block_message')} />

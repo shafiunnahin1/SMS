@@ -83,7 +83,7 @@ class FeeController extends Controller
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
         // D325 RCT.1: one A5 portrait copy by default; ?copies=2 = "with office copy": one A4 landscape page, office + student halves (D303)
         $two = $request->query('copies') === '2';
-        $footer = trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? ''));
+        $footer = $this->receiptFooter();
         return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw',
             'copies' => $two ? ['office', 'student'] : ['single'], 'footer' => $footer, 'contact' => app(\App\Services\InstitutionSettings::class)->contactFor(Tenancy::current())], $two ? 'a4' : 'a5', $two ? 'landscape' : 'portrait'), 200, [
             'Content-Type' => 'application/pdf',
@@ -209,13 +209,31 @@ class FeeController extends Controller
         return ['name' => $i->name, 'address' => $c['address'], 'phone' => implode(', ', $c['phones']) ?: null, 'phones' => $c['phones'], 'email' => $c['email'], 'logo' => $pdf->logoDataUri($i->logo_path)];
     }
 
+    /** D328 RCT.5: the student's enrollment in the academic year of the payment date (the latest such), when no line carries one */
+    private function receiptEnrollment(FeePayment $p): ?\App\Models\Enrollment
+    {
+        if (!$p->student_id || !$p->paid_at) return null;
+        $day = \Illuminate\Support\Carbon::parse($p->paid_at)->toDateString();
+        $years = \App\Models\AcademicYear::whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->pluck('id');
+        return $years->isEmpty() ? null : \App\Models\Enrollment::where('student_id', $p->student_id)->whereIn('academic_year_id', $years)
+            ->with('batch.program:id,name')->orderByDesc('id')->first();
+    }
+
+    /** D328 RCT.5: the slogan in the user's language, falling back to the other one */
+    private function receiptFooter(): string
+    {
+        $f = (Tenancy::current()->settings ?? [])['fees'] ?? [];
+        $bn = trim((string) ($f['receipt_footer'] ?? '')); $en = trim((string) ($f['receipt_footer_en'] ?? ''));
+        return app()->getLocale() === 'en' ? ($en ?: $bn) : ($bn ?: $en);
+    }
+
     /** one receipt (all its lines); also the QR page's (D324 FEE.4) */
     public function receiptData(string $receiptNo): array
     {
         $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
         $first = $lines->first();
         // D301: class, section and roll of the receipt's first line with an enrollment; the collector's name for the signature line
-        $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment;
+        $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment ?? $this->receiptEnrollment($first);   // D328 RCT.5: else the payment year's
         $total = Money::format($lines->sum(fn ($l) => Money::toPaisa($l->paid_amount)));
         $original = $first->reverses_id ? FeePayment::findOrFail($first->reverses_id)->receipt_no : null;
         $refunded = Money::format(-Money::toPaisa(FeePayment::whereIn('reverses_id', $lines->pluck('id'))->sum('paid_amount')));
@@ -237,7 +255,7 @@ class FeeController extends Controller
                 ? ['reason' => $c->reason, 'reversal_receipt_no' => $c->reversal_receipt_no, 'new_receipt_no' => $c->new_receipt_no, 'at' => $c->created_at?->toIso8601String()] : null,
             'next_due_date' => $first->next_due_date ? \Illuminate\Support\Carbon::parse($first->next_due_date)->toDateString() : null,   // D325 RCT.4
             'corrects' => \App\Models\FeeReceiptCancellation::where('new_receipt_no', $receiptNo)->value('receipt_no'),
-            'footer' => trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? '')),   // D325 RCT.1
+            'footer' => $this->receiptFooter(),   // D325 RCT.1; D328 RCT.5: in the user's language
         ];
     }
 

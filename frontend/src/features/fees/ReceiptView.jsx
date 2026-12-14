@@ -3,8 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { QRCodeSVG } from 'qrcode.react'
 import { FileDown, Printer, Share2, Image as ImageIcon } from 'lucide-react'
 import { useTerms } from '../../hooks/useTerms'
-import { useLocale } from '../../ui/I18nProvider'
-import { fmtDate, fmtMoney } from '../../i18n/format'
+import { fmtDate, fmtMoney, fmtNumber } from '../../i18n/format'
 import { useUiStore } from '../../store/uiStore'
 import Button from '../../components/Button'
 import Ltr from '../../components/bidi/Ltr'
@@ -14,14 +13,15 @@ import { downloadReceiptJpg, shareReceiptJpg } from './receiptImage'
 // student, class, roll, receipt no, date; the lines; total due, discount, paid, balance; the signature line. Print, PDF (`onPdf`, signed
 // in only), JPG download and JPG share. The QR page (/r/:code) shows this same view without the PDF button.
 export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const term = useTerms()
-  const { locale } = useLocale()
+  const locale = i18n.language === 'en' ? 'en' : 'bn'   // D328 RCT.5: the receipt follows the language of its texts
+  const bnd = (v) => (locale === 'bn' ? String(v).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(v))   // D328 RCT.5 (D210): Bangla digits on a Bangla receipt
   const ref = useRef(null)
   const [busy, setBusy] = useState(false)
   const [copies, setCopies] = useState(1)   // D325: default without the office copy
   const inst = receipt.institution ?? {}
-  const money = (v) => <Ltr>{fmtMoney(v, locale)}</Ltr>
+  const money = (v) => <Ltr>{bnd(fmtMoney(v, locale))}</Ltr>
   const discount = Number(receipt.discount_total ?? 0) > 0
   const left = Number(receipt.balance_left ?? 0) > 0
   const run = (fn) => async () => {
@@ -36,56 +36,76 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
     window.addEventListener('afterprint', done)
     window.print()
   }
-  // D325 RCT.1: after the owner's sample - a fixed A5 width (so the JPG keeps the page's size), logo + name/address/phone + QR on top;
-  // student, class, roll, receipt no, date; a ruled table (no, item, amount) whose last rows are the totals (no overlap in the JPG);
-  // next due date, signature, the footer line from general settings. "With office copy" shows two labelled halves (D303).
+  // D328 RCT.5: the owner's receipt design (owner/receipt-design-D328.html) in theme tokens - a top rule; logo, large name, address,
+  // phones and email, the QR; the title band; student, receipt no, date, class, roll; the fee table; amount in words beside total /
+  // paid / due; payment method and collector; two signatures; one footer line of the name and slogan. A full A5 height; the whole
+  // receipt in the user's language (numbers and dates too). "With office copy" shows two labelled halves (D303).
+  const num = (v) => (v === null || v === undefined || v === '' ? '—' : /^\d+$/.test(String(v)) ? bnd(fmtNumber(Number(v), locale)) : v)
   const sheet = (copy) => (
-    <div key={copy} className="receipt-sheet flex w-[148mm] shrink-0 flex-col border border-content bg-surface text-sm text-content" data-testid="receipt-view" data-copy={copy}>
-      <div className="flex items-start gap-3 border-b border-content p-3">
-        <div className="h-14 w-14 shrink-0">{inst.logo && <img src={inst.logo} alt="" className="h-14 w-14 object-contain" />}</div>
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-bold text-primary-fg" dir="auto">{inst.name}</p>
-          {inst.address && <p className="text-xs" dir="auto">{inst.address}</p>}
-          {(inst.phone || inst.email) && <p className="text-xs"><Ltr>{[inst.phone, inst.email].filter(Boolean).join(' · ')}</Ltr></p>}
+    <div key={copy} className="receipt-sheet relative flex min-h-[210mm] w-[148mm] shrink-0 flex-col border border-line bg-surface text-sm text-content" data-testid="receipt-view" data-copy={copy}>
+      <div className="absolute inset-x-0 top-0 h-1.5 bg-primary" aria-hidden="true" />
+      <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 border-b border-line px-5 pb-4 pt-6">
+        <div className="grid h-16 w-16 place-items-center rounded-full border-2 border-primary p-1">
+          {inst.logo ? <img src={inst.logo} alt="" className="h-full w-full rounded-full object-contain" /> : <span className="h-full w-full rounded-full border border-primary-soft" />}
         </div>
-        <div className="shrink-0 rounded-token border border-content p-1" data-testid="receipt-qr">{receipt.qr_url && <QRCodeSVG value={receipt.qr_url} size={64} />}</div>
+        <div className="min-w-0">
+          <p className="text-xl font-bold leading-tight text-primary-fg" dir="auto">{inst.name}</p>
+          {inst.address && <p className="mt-1 text-xs text-content-muted" dir="auto">{inst.address}</p>}
+          {(inst.phone || inst.email) && <p className="text-xs text-content-muted"><Ltr>{[inst.phone, inst.email].filter(Boolean).join(' · ')}</Ltr></p>}
+        </div>
+        <div className="shrink-0 border border-line p-1" data-testid="receipt-qr">{receipt.qr_url && <QRCodeSVG value={receipt.qr_url} size={64} />}</div>
       </div>
-      <div className="flex items-center justify-between px-3 pt-2">
-        <span className="rounded-token bg-primary px-3 py-0.5 text-xs font-medium text-on-primary">{t('fees.receipt_view.title')}</span>
+      <div className="mx-5 mt-4 flex min-h-11 items-center justify-between gap-2 border-s-4 border-primary bg-primary-soft px-3 py-1.5">
+        <h2 className="text-base font-bold text-primary-fg">{t('fees.receipt_view.title')}</h2>
         {receipt.cancellation && <span className="rounded-token border border-danger px-2 text-xs font-semibold text-danger" data-testid="receipt-cancelled">
           {receipt.cancellation.new_receipt_no ? t('fees.receipt_view.corrected', { no: receipt.cancellation.new_receipt_no }) : t('fees.receipt_view.cancelled')}</span>}
         {copy !== 'single' && <span className="text-xs text-content-muted" data-testid="receipt-copy-label">{t(`fees.receipt_view.copy_${copy}`)}</span>}
       </div>
-      {receipt.corrects && <p className="px-3 pt-1 text-xs" data-testid="receipt-corrects">{t('fees.receipt_view.corrects', { no: receipt.corrects })}</p>}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-content px-3 py-2">
-        <p className="col-span-2"><span className="text-content-muted">{t('fees.receipt_view.student')}: </span><span className="font-semibold" dir="auto">{receipt.student?.name}</span> (<Ltr>{receipt.student?.student_id}</Ltr>)</p>
-        <p><span className="text-content-muted">{t('fees.receipt_view.no')}: </span><span className="font-semibold"><Ltr>{receipt.receipt_no}</Ltr></span></p>
-        <p><span className="text-content-muted">{t('fees.receipt_view.date')}: </span>{receipt.paid_at ? fmtDate(receipt.paid_at, locale) : '—'}</p>
-        <p><span className="text-content-muted">{term('program')}: </span><span dir="auto">{receipt.class ?? '—'}{receipt.section ? ` · ${receipt.section}` : ''}</span></p>
-        <p><span className="text-content-muted">{t('fees.receipt_view.roll')}: </span>{receipt.roll ?? '—'}</p>
+      {receipt.corrects && <p className="px-5 pt-1 text-xs" data-testid="receipt-corrects">{t('fees.receipt_view.corrects', { no: receipt.corrects })}</p>}
+      <div className="border-b border-line px-5 py-3">
+        <p className="mb-2"><span className="text-content-muted">{t('fees.receipt_view.student')}: </span><span className="text-base font-semibold" dir="auto">{receipt.student?.name}</span>
+          <span className="ms-2 text-content-muted">{t('fees.receipt_view.student_id')}: </span><Ltr>{receipt.student?.student_id ? bnd(receipt.student.student_id) : ''}</Ltr></p>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
+          <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.no')}: </span><Ltr>{receipt.receipt_no}</Ltr></p>
+          <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.date')}: </span>{receipt.paid_at ? bnd(fmtDate(receipt.paid_at, locale)) : '—'}</p>
+          <p><span className="font-semibold text-content-muted">{term('program')}: </span><span dir="auto">{receipt.class ?? '—'}{receipt.section ? ` · ${receipt.section}` : ''}</span></p>
+          <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.roll')}: </span>{num(receipt.roll)}</p>
+        </div>
       </div>
-      <table className="mx-3 mt-2 border-collapse text-sm" data-testid="receipt-totals">
-        <thead><tr className="bg-primary text-on-primary"><th className="border border-content p-1 text-start">{t('fees.receipt_view.sl')}</th><th className="border border-content p-1 text-start">{t('fees.receipt_view.item')}</th><th className="border border-content p-1 text-end">{t('fees.receipt_view.paid')}</th></tr></thead>
-        <tbody>
-          {(receipt.lines ?? []).map(l => (
-            <tr key={l.line_no}><td className="border border-content p-1">{l.line_no}</td><td className="border border-content p-1" dir="auto">{l.category}{l.period && l.period !== 'once' ? ` (${l.period})` : ''}</td><td className="whitespace-nowrap border border-content p-1 text-end">{money(l.paid_amount)}</td></tr>
-          ))}
-          {discount && row(t('fees.receipt_view.dues_total'), money(receipt.dues_total))}
-          {discount && row(t('fees.receipt_view.discount'), money(receipt.discount_total))}
-          {row(t('fees.receipt_view.total_paid'), money(receipt.total), 'font-semibold')}
-          {left && row(t('fees.receipt_view.balance'), <>{money(receipt.balance)}{receipt.carried_to && <> ({t('fees.receipt_view.carried_to')} <Ltr>{receipt.carried_to}</Ltr>)</>}</>, '', 'receipt-balance')}
-        </tbody>
-      </table>
-      <div className="px-3 pt-2 text-xs">
-        {receipt.total_words && <p>{t('fees.receipt_view.in_words')}: {receipt.total_words}</p>}
-        {receipt.next_due_date && <p data-testid="receipt-next-due">{t('fees.receipt_view.next_due')}: <span className="font-semibold">{fmtDate(receipt.next_due_date, locale)}</span></p>}
+      <div className="px-5 pt-4">
+        <table className="w-full table-fixed border-collapse border border-line text-xs">
+          <thead><tr className="bg-surface-muted"><th className="w-10 border border-line p-2 text-center">{t('fees.receipt_view.sl')}</th><th className="border border-line p-2 text-start">{t('fees.receipt_view.item')}</th><th className="w-28 border border-line p-2 text-end">{t('fees.receipt_view.paid')}</th></tr></thead>
+          <tbody>
+            {(receipt.lines ?? []).map(l => (
+              <tr key={l.line_no}><td className="border border-line p-2 text-center text-content-muted">{num(l.line_no)}</td><td className="border border-line p-2" dir="auto">{l.category}{l.period && l.period !== 'once' ? ` (${bnd(l.period)})` : ''}</td><td className="whitespace-nowrap border border-line p-2 text-end">{money(l.paid_amount)}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <div className="mt-8 flex justify-end px-3 pb-2"><div className="min-w-[9rem] border-t border-content pt-1 text-center text-xs">{receipt.collector && <span className="block">{receipt.collector}</span>}{t('fees.receipt_view.signature')}</div></div>
-      {receipt.footer && <p className="border-t border-content px-3 py-1 text-center text-xs" dir="auto" data-testid="receipt-footer">{receipt.footer}</p>}
+      <div className="grid grid-cols-[1fr_13rem] items-start gap-4 px-5 pt-3">
+        <p className="py-2 text-xs">{receipt.total_words && <><span className="font-semibold">{t('fees.receipt_view.in_words')}:</span> {receipt.total_words}</>}</p>
+        <table className="w-full border-collapse text-xs" data-testid="receipt-totals">
+          <tbody>
+            {(discount || left) && row(t('fees.receipt_view.dues_total'), money(receipt.dues_total), 'font-bold')}
+            {discount && row(t('fees.receipt_view.discount'), money(receipt.discount_total))}
+            {row(t('fees.receipt_view.total_paid'), money(receipt.total))}
+            {left && row(t('fees.receipt_view.balance'), <>{money(receipt.balance)}{receipt.carried_to && <> ({t('fees.receipt_view.carried_to')} <Ltr>{receipt.carried_to}</Ltr>)</>}</>, 'font-bold', 'receipt-balance')}
+          </tbody>
+        </table>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-3 text-xs text-content-muted">
+        <span>{t('fees.receipt_view.method')}: {receipt.payment_method ? t(`fees.methods.${receipt.payment_method}`, { defaultValue: receipt.payment_method }) : '—'}</span>
+      </div>
+      {receipt.next_due_date && <p className="px-5 pt-1 text-xs" data-testid="receipt-next-due">{t('fees.receipt_view.next_due')}: <span className="font-semibold">{bnd(fmtDate(receipt.next_due_date, locale))}</span></p>}
+      <div className="mx-5 mt-auto flex min-h-32 items-end justify-between gap-6 pb-4">
+        <div className="w-40 border-t border-content-muted pt-1 text-center text-xs">{t('fees.receipt_view.payer_signature')}<small className="block text-content-muted">{t('fees.receipt_view.payer_hint')}</small></div>
+        <div className="w-40 border-t border-content-muted pt-1 text-center text-xs">{t('fees.receipt_view.signature')}{receipt.collector && <small className="block text-content-muted" dir="auto">{receipt.collector}</small>}</div>
+      </div>
+      {receipt.footer && <p className="flex min-h-9 items-center justify-center border-t border-line bg-surface-muted px-4 py-1 text-center text-xs text-content-muted" dir="auto" data-testid="receipt-footer">{`${inst.name ?? ''} · ${receipt.footer}`}</p>}
     </div>
   )
   const row = (label, value, cls = '', testid) => (
-    <tr className={cls} data-testid={testid}><td colSpan={2} className="border border-content p-1 text-end">{label}</td><td className="whitespace-nowrap border border-content p-1 text-end">{value}</td></tr>
+    <tr className={`border-y border-line ${cls}`} data-testid={testid}><td className="p-1.5 text-end">{label}</td><td className="whitespace-nowrap p-1.5 text-end">{value}</td></tr>
   )
   return (
     <div className="flex flex-col gap-3">

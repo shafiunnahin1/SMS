@@ -114,7 +114,7 @@ class InstitutionSettings
             'block_threshold' => ['mode' => $mode, 'value' => $mode === 'any' ? null : (string) ($t['value'] ?? ($mode === 'months' ? '1' : '1000'))],
             'block_message' => ($f['block_message'] ?? null) ?: null,
             'receipt_page' => (bool) ($f['receipt_page'] ?? true),
-            'receipt_footer' => (string) ($f['receipt_footer'] ?? '')];   // D325 RCT.1: the receipt's footer line   // D324 FEE.4: the receipt's QR page (default on)
+            'receipt_footer' => (string) ($f['receipt_footer'] ?? ''), 'receipt_footer_en' => (string) ($f['receipt_footer_en'] ?? '')];   // D328 RCT.5: the slogan in English   // D325 RCT.1: the receipt's footer line   // D324 FEE.4: the receipt's QR page (default on)
     }
 
     public function language(Institution $i): array

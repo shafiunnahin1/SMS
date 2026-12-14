@@ -4,9 +4,9 @@
 
 return [
     'receipt' => [
-        'title' => 'Money Receipt', 'no' => 'Receipt No', 'date' => 'Date', 'student' => 'Student', 'method' => 'Method',
-        'item' => 'Description', 'period' => 'Period', 'paid' => 'Paid (BDT)', 'total' => 'Total',
-        'roll' => 'Roll No', 'sl' => 'No.', 'in_words' => 'In words', 'collector' => 'Collector\'s signature', 'next_due' => 'Next due date', 'copy_office' => 'Office copy', 'copy_student' => 'Student copy', 'dues_total' => 'Total due', 'discount' => 'Discount', 'balance' => 'Balance', 'carried_to' => 'carried to receipt :no',   // D301
+        'title' => 'Tuition / Fee Receipt', 'no' => 'Receipt No', 'date' => 'Date', 'student' => 'Student', 'method' => 'Payment method',
+        'item' => 'Fee / Description', 'period' => 'Period', 'paid' => 'Taka (৳)', 'total' => 'Paid',
+        'roll' => 'Roll No', 'sl' => 'No.', 'in_words' => 'In words', 'collector' => 'Collector\'s signature', 'next_due' => 'Next due date', 'copy_office' => 'Office copy', 'copy_student' => 'Student copy', 'dues_total' => 'Total due', 'payer_signature' => 'Depositor\'s signature', 'payer_hint' => 'Guardian / student', 'student_id' => 'ID', 'discount' => 'Discount', 'balance' => 'Balance', 'carried_to' => 'carried to receipt :no',   // D301
         'methods' => ['cash' => 'Cash', 'bkash' => 'bKash', 'nagad' => 'Nagad', 'card' => 'Card', 'bank_transfer' => 'Bank transfer', 'cheque' => 'Cheque'],
     ],
     'admit' => ['title' => 'Admit card', 'student' => 'Student', 'id' => 'ID', 'roll' => 'Roll', 'class' => 'Class/Course', 'subject' => 'Subject', 'datetime' => 'Date & time', 'room' => 'Room', 'center' => 'Exam centre', 'head' => 'Head of institution'],
