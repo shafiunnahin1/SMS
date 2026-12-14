@@ -145,6 +145,8 @@ R21_APPROVED.update({'NYA.1': ('D317', ['REL.2']), 'NYA.2': ('D317', ['NYA.1']),
 # D318: board boxes, achievers, upcoming students, address filter
 R21_APPROVED.update({'AFM.1': ('D318', ['SF.2']), 'ACH.1': ('D318', ['AFM.1']), 'ACH.2': ('D318', ['ACH.1']), 'UPC.1': ('D318', ['ACH.2']), 'AFL.1': ('D318', ['UPC.1'])})
 R21_TABLES.update({'ACH.1': {'site_achievers': 'D318'}})
+# D319: nginx relative redirects, /ips-live/ on the central host only
+R21_APPROVED.update({'NGX.1': ('D319', ['AFL.1'])})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
