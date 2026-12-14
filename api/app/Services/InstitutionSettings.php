@@ -94,7 +94,8 @@ class InstitutionSettings
         return ['block_admit_card' => (bool) ($f['block_admit_card'] ?? false), 'block_result' => (bool) ($f['block_result'] ?? false),
             'block_threshold' => ['mode' => $mode, 'value' => $mode === 'any' ? null : (string) ($t['value'] ?? ($mode === 'months' ? '1' : '1000'))],
             'block_message' => ($f['block_message'] ?? null) ?: null,
-            'receipt_page' => (bool) ($f['receipt_page'] ?? true)];   // D324 FEE.4: the receipt's QR page (default on)
+            'receipt_page' => (bool) ($f['receipt_page'] ?? true),
+            'receipt_footer' => (string) ($f['receipt_footer'] ?? '')];   // D325 RCT.1: the receipt's footer line   // D324 FEE.4: the receipt's QR page (default on)
     }
 
     public function language(Institution $i): array

@@ -67,7 +67,11 @@ class FeeController extends Controller
         if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $receipt + ['qr_url' => $url, 'institution' => $this->receiptInstitution($pdf)]]);
 
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
-        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw'], 'a4', 'landscape'), 200, [
+        // D325 RCT.1: one A5 portrait copy by default; ?copies=2 = "with office copy": one A4 landscape page, office + student halves (D303)
+        $two = $request->query('copies') === '2';
+        $footer = trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? ''));
+        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw',
+            'copies' => $two ? ['office', 'student'] : ['single'], 'footer' => $footer], $two ? 'a4' : 'a5', $two ? 'landscape' : 'portrait'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $receipt['receipt_no'] . '.pdf"',
         ]);
@@ -211,6 +215,7 @@ class FeeController extends Controller
             'class' => $enr?->batch?->program?->name, 'section' => $enr?->batch?->name, 'roll' => $enr?->roll_no,
             'collector' => $first->collected_by ? \App\Models\User::whereKey($first->collected_by)->value('name') : null,
             'total_words' => \App\Support\AmountInWords::taka($total, app()->getLocale()),
+            'footer' => trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? '')),   // D325 RCT.1
         ];
     }
 }

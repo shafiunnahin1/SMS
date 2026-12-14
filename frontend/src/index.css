@@ -6,8 +6,8 @@
 /* D324 FEE.4: "Print" on a receipt prints only the receipt (the body carries .printing-receipt while the print dialog is open) */
 @media print {
   body.printing-receipt * { visibility: hidden; }
-  body.printing-receipt .receipt-sheet, body.printing-receipt .receipt-sheet * { visibility: visible; }
-  body.printing-receipt .receipt-sheet { position: absolute; top: 0; inset-inline-start: 0; width: 100%; border: 0; }
+  body.printing-receipt .receipt-print, body.printing-receipt .receipt-print * { visibility: visible; }
+  body.printing-receipt .receipt-print { position: absolute; top: 0; inset-inline-start: 0; }
 }
 
 /* D322 ACC.3: a page ticked "view" hides add / edit / delete (the server refuses them anyway: 403 page_view_only) */

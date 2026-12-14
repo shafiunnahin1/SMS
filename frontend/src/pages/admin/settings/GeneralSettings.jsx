@@ -22,14 +22,14 @@ export default function GeneralSettings() {
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   useEffect(() => {
     if (q.data) reset({ ...q.data, fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
-      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, block_message: q.data.fees.block_message ?? '',
+      block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, receipt_footer: q.data.fees.receipt_footer ?? '', block_message: q.data.fees.block_message ?? '',
       location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '' })
   }, [q.data, reset])
   const mode = watch('mode')
   const onSubmit = async (v) => {
     try {
       await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
-        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page) } : {}) },
+        fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page), receipt_footer: v.receipt_footer?.trim() || null } : {}) },
         location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })
       useUiStore.getState().addToast(t('common.saved'))
       useAuthStore.getState().updateUser({ institution_location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
@@ -63,6 +63,7 @@ export default function GeneralSettings() {
         {box('block_admit_card', t('due_block.block_admit_card'))}
         {box('block_result', t('due_block.block_result'))}
         {hasReceiptPage && box('receipt_page', t('fees.receipt_view.page_setting'))}
+        {hasReceiptPage && <Input className="sm:col-span-2" maxLength={200} label={t('fees.receipt_view.footer_setting')} error={errors['fees.receipt_footer']?.message} {...register('receipt_footer')} />}
         <Select label={t('due_block.mode')} options={['amount', 'months', 'any'].map(x => ({ value: x, label: t(`due_block.modes.${x}`) }))} {...register('mode')} />
         {mode !== 'any' && <Input ltr inputMode="decimal" label={t(mode === 'months' ? 'due_block.months_value' : 'due_block.amount_value')} error={errors.value?.message} {...register('value')} />}
         <Input className="sm:col-span-2" label={t('due_block.message')} hint={t('due_block.message_hint')} {...register('block_message')} />

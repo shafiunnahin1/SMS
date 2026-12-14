@@ -168,12 +168,12 @@ export default function FeeCollect({ byKey = false }) {
               {receipt.balance !== undefined && Number(receipt.balance) > 0 && <> · {t('fees.counter.balance')} <Ltr>{fmtMoney(receipt.balance, locale)}</Ltr></>}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" onClick={() => pdf.open(receipt.id)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf')}</Button>
-            <Button variant="ghost" onClick={() => pdf.open(receipt.id, true)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf_bw')}</Button>
+            <Button variant="secondary" onClick={() => pdf.open(receipt.id, false, 1, receipt.receipt_no)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf')}</Button>
+            <Button variant="ghost" onClick={() => pdf.open(receipt.id, true, 1, receipt.receipt_no)} loading={pdf.loading}><FileDown aria-hidden="true" className="h-4 w-4" />{t('fees.open_pdf_bw')}</Button>
           </div>
         </Card>
       )}
-      {receipt && !byKey && full.data && <Card><ReceiptView receipt={full.data} onPdf={() => pdf.open(receipt.id)} pdfLoading={pdf.loading} /></Card>}
+      {receipt && !byKey && full.data && <Card><ReceiptView receipt={full.data} onPdf={(copies) => pdf.open(receipt.id, false, copies, receipt.receipt_no)} pdfLoading={pdf.loading} /></Card>}
     </div>
   )
 }

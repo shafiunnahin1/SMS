@@ -62,7 +62,17 @@ class ReceiptLayoutTest extends TestCase
                 return '%PDF';
             }
         };
+        // D325 RCT.1: one A5 portrait copy by default, no copy labels; the footer line from general settings
+        $i->forceFill(['settings' => ['fees' => ['receipt_footer' => 'শিক্ষাই আলো']]])->save();
+        $this->bindTenant($i->fresh());
         app(\App\Http\Controllers\Fees\FeeController::class)->receipt(request(), $r['id'], $fake);
+        $this->assertSame(['a5', 'portrait'], $fake->paper);
+        $this->assertSame(1, substr_count($fake->html, $r['receipt_no'] . '</strong>'), 'one copy');
+        $this->assertStringNotContainsString(e(__('pdf.receipt.copy_office')), $fake->html);
+        $this->assertStringContainsString('শিক্ষাই আলো', $fake->html);
+
+        // "with office copy" (?copies=2): A4 landscape, two A5 halves with labels (D303)
+        app(\App\Http\Controllers\Fees\FeeController::class)->receipt(\Illuminate\Http\Request::create('/', 'GET', ['copies' => '2']), $r['id'], $fake);
         $this->assertSame(['a4', 'landscape'], $fake->paper);
         $html = $fake->html;
         $colour = app(\App\Services\ThemeService::class)->getTheme($i)['primary_color'];
@@ -73,7 +83,7 @@ class ReceiptLayoutTest extends TestCase
         }
 
         // D302 (2): black-and-white on request - the institution's colour is gone
-        app(\App\Http\Controllers\Fees\FeeController::class)->receipt(\Illuminate\Http\Request::create('/', 'GET', ['print' => 'bw']), $r['id'], $fake);
+        app(\App\Http\Controllers\Fees\FeeController::class)->receipt(\Illuminate\Http\Request::create('/', 'GET', ['print' => 'bw', 'copies' => '2']), $r['id'], $fake);
         $this->assertStringNotContainsString($colour, $fake->html);
         $this->assertSame(2, substr_count($fake->html, $r['receipt_no'] . '</strong>'));
     }

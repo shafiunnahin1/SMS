@@ -33,8 +33,9 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'grading.rows.*.label'   => ['nullable', 'array:bn,en,ar'],
             'grading.rows.*.label.*' => ['nullable', 'string', 'max:40'],
             // D197 AAD.1: the dues block (academics-advanced.md section 2)
-            'fees'                          => ['sometimes', 'array:block_admit_card,block_result,block_threshold,block_message,receipt_page'],
-            'fees.receipt_page'             => ['sometimes', 'boolean'],   // D324 FEE.4: the receipt's QR page on / off
+            'fees'                          => ['sometimes', 'array:block_admit_card,block_result,block_threshold,block_message,receipt_page,receipt_footer'],
+            'fees.receipt_page'             => ['sometimes', 'boolean'],
+            'fees.receipt_footer'           => ['sometimes', 'nullable', 'string', 'max:200'],   // D325 RCT.1   // D324 FEE.4: the receipt's QR page on / off
             'fees.block_admit_card'         => ['required_with:fees', 'boolean'],
             'fees.block_result'             => ['required_with:fees', 'boolean'],
             'fees.block_threshold'          => ['required_with:fees', 'array:mode,value'],

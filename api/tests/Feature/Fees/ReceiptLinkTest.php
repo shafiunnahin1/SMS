@@ -71,6 +71,11 @@ class ReceiptLinkTest extends TestCase
         $this->api('PUT', $host, 'admin/settings/general', $admin, ['fees' => ['receipt_page' => true] + $fees])->assertOk();
         $this->api('GET', $host, "public/fee-receipts/{$code}")->assertOk();
 
+        // D325 RCT.1: the receipt's footer line, set in general settings (at most 200 characters), comes with the receipt
+        $this->api('PUT', $host, 'admin/settings/general', $admin, ['fees' => ['receipt_footer' => str_repeat('x', 201)] + $fees])->assertStatus(422);
+        $this->api('PUT', $host, 'admin/settings/general', $admin, ['fees' => ['receipt_footer' => 'Fixture slogan'] + $fees])->assertOk()->assertJsonPath('data.fees.receipt_footer', 'Fixture slogan');
+        $this->assertSame('Fixture slogan', $this->api('GET', $host, "fees/receipt/{$r['id']}?format=json", $admin)->json('data.footer'));
+
         // the receipt's own rows are never touched by a link (D32); the other institution keeps its own
         Tenancy::as($i, fn () => $this->assertSame([['500.00', 'partial']], FeePayment::where('receipt_no', $r['receipt_no'])->get(['paid_amount', 'status'])->map(fn ($p) => [(string) $p->paid_amount, $p->status])->all()));
         Tenancy::as($j, fn () => $this->assertSame(0, FeeReceiptLink::count()));
