@@ -37,7 +37,7 @@ class ModulePriceLoadTest extends TestCase
         $this->assertSame($after, ModulePrice::count());                               // again: nothing changes
 
         $total = 0;
-        foreach (SubscriptionsLoadPrices::paidModules() as $k) $total += (float) ($cur[$k]->monthly_price ?? 0);
-        $this->assertSame(4960.0, $total);   // D288's 5,000 less the usage-billed SMS module (40), which stays outside module bills
+        foreach (SubscriptionsLoadPrices::paidModules() as $k) $total += \App\Support\Money::toPaisa((string) ($cur[$k]->monthly_price ?? '0'));
+        $this->assertSame(496000, $total);   // paisa: D288's 5,000 less the usage-billed SMS module (40), which stays outside module bills
     }
 }
