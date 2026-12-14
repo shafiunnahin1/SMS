@@ -11,4 +11,10 @@ return [
     'invoice_body' => 'Invoice :number: ৳:total paid.',
     'grace_title' => 'Subscription period ended',
     'grace_body' => 'The :module module period has ended. Pay from the wallet within :days days or it becomes read-only.',
+    // D320 BIL.1
+    'renew_short_title' => 'Automatic renewal could not be paid',
+    'renew_short_body' => 'The wallet holds ৳:balance but the renewal needs ৳:total. Top up the wallet; the renewal is tried again every day.',
+    'renew_remind_title' => 'Subscription renews soon',
+    'renew_remind_body' => 'In :days days ৳:total will be taken from the wallet to renew your modules. Wallet balance: ৳:balance.',
+    'renew_remind_off_body' => 'Your modules\' period ends in :days days (renewal ৳:total). Automatic renewal is off: pay from the wallet before the period ends.',
 ];

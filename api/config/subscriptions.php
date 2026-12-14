@@ -6,6 +6,8 @@
 return [
     'trial_days' => 30,
     'grace_days' => 7,
+    'renew_days_before' => 3,    // D320 (2): due modules renew from the wallet this many days before their period ends
+    'remind_days_before' => 7,   // D320 (4): admins are reminded this many days before
     // D285 (2): free for every institution and always on - the paper/list modules and the foundation (modules.csv price 0 or
     // base_included=yes). SMS stays billed by usage only (D187 (4); owner 2026-12-12: no monthly SMS charge).
     // students/enrollments are no longer free: they follow the billed `student_reg` (D285 (1), see `aliases`).

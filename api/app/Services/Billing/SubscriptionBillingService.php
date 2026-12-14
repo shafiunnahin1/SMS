@@ -3,7 +3,7 @@
 namespace App\Services\Billing;
 
 use App\Exceptions\BusinessException;
-use App\Models\{AuditLog, Coupon, CouponRedemption, Institution, InstitutionModuleSubscription, ModulePrice, Payment, SubscriptionInvoice, SubscriptionInvoiceLine};
+use App\Models\{AuditLog, SmsCreditTransaction, Coupon, CouponRedemption, Institution, InstitutionModuleSubscription, ModulePrice, Payment, SubscriptionInvoice, SubscriptionInvoiceLine};
 use App\Support\{Money, Tenancy};
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +112,23 @@ class SubscriptionBillingService
         }));
     }
 
+    /** D218 WAL.2 / D320: take the whole quote from the central wallet in one transaction (never below zero, else 422
+     *  `wallet_insufficient`) and record the bill. $by is null for the daily automatic renewal. */
+    public function payFromWallet(Institution $i, array $quote, string $ref, ?int $by): ?SubscriptionInvoice
+    {
+        $total = Money::toPaisa($quote['total']);
+        return DB::transaction(function () use ($i, $quote, $ref, $total, $by) {
+            $locked = Institution::whereKey($i->id)->lockForUpdate()->first();
+            $balance = Money::toPaisa((string) $locked->sms_balance);
+            if ($total > $balance) throw new BusinessException('the wallet balance is not enough', 'wallet_insufficient', 422, ['balance' => Money::format($balance), 'total' => $quote['total']]);
+            if ($total > 0) {
+                $locked->forceFill(['sms_balance' => Money::format($balance - $total)])->save();
+                Tenancy::as($i, fn () => SmsCreditTransaction::create(['type' => 'subscription', 'amount' => Money::format(-$total), 'balance_after' => Money::format($balance - $total), 'reference' => 'INV-' . $ref, 'created_by' => $by]));
+            }
+            return $this->complete($i, $ref, $quote, $total > 0 ? 'wallet' : 'coupon', null, $by);
+        });
+    }
+
     /** Record a paid (or fully discounted) bill: payment, invoice, lines, coupon use, and each module's new period - once per ref */
     public function complete(Institution $institution, string $ref, array $quote, string $method, ?string $trxId, ?int $by): ?SubscriptionInvoice
     {
@@ -136,7 +153,8 @@ class SubscriptionBillingService
             foreach (\App\Models\User::where('role', 'admin')->get() as $admin) {
                 $admin->notify(new \App\Notifications\GeneralNotification(__('wallet.invoice_title'), __('wallet.invoice_body', ['number' => $invoice->invoice_number, 'total' => $quote['total']]), 'subscription_invoice', ['invoice_id' => $invoice->id]));
             }
-            AuditLog::create(['institution_id' => $institution->id, 'user_id' => $by, 'action' => 'subscription.paid', 'model' => 'SubscriptionInvoice',
+            // D320: the daily automatic renewal has no actor and audit_logs.user_id is NOT NULL - its trail is the payment, invoice and ledger rows
+            if ($by !== null) AuditLog::create(['institution_id' => $institution->id, 'user_id' => $by, 'action' => 'subscription.paid', 'model' => 'SubscriptionInvoice',
                 'model_id' => $invoice->id, 'new_data' => ['modules' => array_column($quote['lines'], 'module_key'), 'gateway' => $method], 'ip_address' => request()->ip()]);
             return $invoice;
         }));
