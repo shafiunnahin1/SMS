@@ -93,7 +93,8 @@ class InstitutionSettings
         $mode = in_array($t['mode'] ?? null, ['amount', 'months', 'any'], true) ? $t['mode'] : 'amount';
         return ['block_admit_card' => (bool) ($f['block_admit_card'] ?? false), 'block_result' => (bool) ($f['block_result'] ?? false),
             'block_threshold' => ['mode' => $mode, 'value' => $mode === 'any' ? null : (string) ($t['value'] ?? ($mode === 'months' ? '1' : '1000'))],
-            'block_message' => ($f['block_message'] ?? null) ?: null];
+            'block_message' => ($f['block_message'] ?? null) ?: null,
+            'receipt_page' => (bool) ($f['receipt_page'] ?? true)];   // D324 FEE.4: the receipt's QR page (default on)
     }
 
     public function language(Institution $i): array

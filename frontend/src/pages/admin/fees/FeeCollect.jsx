@@ -8,6 +8,7 @@ import { useLocale } from '../../../ui/I18nProvider'
 import { useUiStore } from '../../../store/uiStore'
 import { fmtMoney } from '../../../i18n/format'
 import { useReceiptPdf } from '../../../features/fees/useReceiptPdf'
+import ReceiptView from '../../../features/fees/ReceiptView'
 import PageHeader from '../../../components/PageHeader'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
@@ -70,6 +71,9 @@ export default function FeeCollect({ byKey = false }) {
   const dues = useQuery({ queryKey: ['dues', student?.id], enabled: Boolean(student),
     queryFn: () => api.get('/fees/dues', { params: { student_id: student.id } }).then(r => r.data.data) })
 
+  // D324 FEE.4: the new receipt in its own design (logo, QR, totals) with print / PDF / JPG / share; not on the staff counter (D169)
+  const full = useQuery({ queryKey: ['fee-receipt', receipt?.id], enabled: Boolean(receipt) && !byKey,
+    queryFn: () => api.get(`/fees/receipt/${receipt.id}`, { params: { format: 'json' } }).then(r => r.data.data) })
   const lines = dues.data?.lines ?? []
   const rows = useMemo(() => counterRows(lines, view, t), [lines, view, t])
   const selected = rows.filter(r => picked[r.id])
@@ -169,6 +173,7 @@ export default function FeeCollect({ byKey = false }) {
           </div>
         </Card>
       )}
+      {receipt && !byKey && full.data && <Card><ReceiptView receipt={full.data} onPdf={() => pdf.open(receipt.id)} pdfLoading={pdf.loading} /></Card>}
     </div>
   )
 }

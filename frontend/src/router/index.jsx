@@ -117,6 +117,7 @@ const HomeworkTeacher = lazy(() => import('../pages/homework/HomeworkTeacher')) 
 const HomeworkStudent = lazy(() => import('../pages/homework/HomeworkStudent'))
 const HomeworkParent = lazy(() => import('../pages/homework/HomeworkParent'))
 const VerifyDocument = lazy(() => import('../pages/public/VerifyDocument'))
+const FeeReceiptPage = lazy(() => import('../pages/public/FeeReceiptPage'))   // D324 FEE.4
 const MemoRegister = lazy(() => import('../pages/admin/memo/MemoRegister'))
 const MyCovers = lazy(() => import('../pages/substitution/MyCovers'))
 const PeriodReport = lazy(() => import('../pages/attendance/PeriodReport'))
@@ -409,6 +410,7 @@ export const tenantRoutes = [
   { path: '/achievers', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAchievers /></PublicGate></Suspense> },
   { path: '/testimonials', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicTestimonials /></PublicGate></Suspense> },   // D286 WEB.2: people on the public site
   { path: '/verify/:code', element: <Suspense fallback={<Loader type="page" />}><PublicGate><VerifyDocument /></PublicGate></Suspense> },   // D210 CERT.1: the QR on a certificate / TC
+  { path: '/r/:code', element: <Suspense fallback={<Loader type="page" />}><FeeReceiptPage /></Suspense> },   // D324 FEE.4: a receipt's QR page (no login, not indexed)
   { path: '/', element: S(PublicRoot) },   // D202 PUB.3: the public home while the site is on, otherwise /login
   { path: '*', element: <Navigate to="/login" replace /> },
 ]

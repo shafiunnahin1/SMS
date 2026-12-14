@@ -104,6 +104,7 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/fees/installments/{id}' => fn (array $other) => $this->seedInstallmentPlan($other),   // D211 INST.1
             'PUT api/v1/fees/installments/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeInstallment::where('plan_id', $this->seedInstallmentPlan($other))->value('id')),
             'POST api/v1/letters/{id}/cancel' => fn (array $other) => $this->seedLetter($other),
+            'GET api/v1/public/fee-receipts/{code}' => null,   // D324 FEE.4: not a row id - CrossTenantRouteTest::NOT_ROW_IDS, ReceiptLinkTest
             'GET api/v1/public/verify/{code}' => null,   // D210 CERT.1: not a row id - CrossTenantRouteTest::NOT_ROW_IDS, CertificateTest
             'GET api/v1/certificates/{id}/pdf' => fn (array $other) => $this->seedCertificate($other),
             'POST api/v1/certificates/{id}/cancel' => fn (array $other) => $this->seedCertificate($other),

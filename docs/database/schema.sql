@@ -972,6 +972,17 @@ CREATE TABLE fee_receipt_carries (
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
 
+CREATE TABLE fee_receipt_links (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    receipt_no VARCHAR(50) NOT NULL,
+    code VARCHAR(64) NOT NULL,                     -- D324 FEE.4: long random code in the receipt's QR link (never the receipt no)
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_fee_receipt_link_code (institution_id, code),
+    UNIQUE KEY unique_fee_receipt_link_receipt (institution_id, receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
 CREATE TABLE fee_installment_plans (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,

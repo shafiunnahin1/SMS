@@ -289,6 +289,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/admission/cycle/{id}/transparency', [\App\Http\Controllers\Admission\AdmissionListController::class, 'transparency'])->whereNumber('id')->middleware('module:admission_cycle');   // D209 ACY.3
     });
 
+    // D324 FEE.4: a receipt's QR page - view only, no login, a long random code, never indexed; 404 when switched off
+    Route::middleware(['tenant', 'locale', 'module:fees', 'throttle:verify-code'])->get('/public/fee-receipts/{code}', [\App\Http\Controllers\Public\PublicFeeReceiptController::class, 'show'])->where('code', '[A-Za-z0-9]{48}');
+
     // D249 ADV.1: signed punches from an attendance device on its institution's host - no login; the HMAC is the credential (attendance-devices.md section 3)
     Route::middleware(['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'])->post('/device/punches', [\App\Http\Controllers\Devices\DevicePunchIngestController::class, 'store']);
 

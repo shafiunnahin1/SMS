@@ -45,6 +45,7 @@
       <div class="name">{{ $institution?->name }}</div>
       @if ($altInst = \App\Support\AltName::institution())<div class="alt" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
       @if ($institution?->address)<div class="addr">{{ $institution->address }}</div>@endif
+      @if ($institution?->phone)<div class="addr" dir="ltr">{{ $institution->phone }}</div>@endif{{-- D324 FEE.4 --}}
       <div class="badge">{{ ($receipt['is_refund'] ?? false) ? __('refund.receipt_title') : __('pdf.receipt.title') }}</div>
     </div>
     @if(!empty($receipt['original_receipt_no']))<p>{{ __('refund.original_receipt') }}: {{ $receipt['original_receipt_no'] }}</p>@endif
@@ -65,7 +66,14 @@
       @foreach ($receipt['lines'] as $l)
         <tr><td>{{ $l['line_no'] }}</td><td>{{ $l['category'] }}@if ($l['period']) ({{ $l['period'] }})@endif</td><td class="num">{{ $l['paid_amount'] }}</td></tr>
       @endforeach
+      @if (\App\Support\Money::toPaisa($receipt['discount_total'] ?? '0') > 0)
+      <tr><td colspan="2" class="num">{{ __('pdf.receipt.dues_total') }}</td><td class="num">{{ $receipt['dues_total'] }}</td></tr>
+      <tr><td colspan="2" class="num">{{ __('pdf.receipt.discount') }}</td><td class="num">{{ $receipt['discount_total'] }}</td></tr>
+      @endif
       <tr class="total"><td colspan="2" class="num">{{ __('pdf.receipt.total') }}</td><td class="num">{{ $receipt['total'] }}</td></tr>
+      @if (\App\Support\Money::toPaisa($receipt['balance_left'] ?? '0') > 0){{-- D324 FEE.4: what is still due; carried to a newer receipt = 0 with its no --}}
+      <tr><td colspan="2" class="num">{{ __('pdf.receipt.balance') }}</td><td class="num">{{ $receipt['balance'] }}@if (!empty($receipt['carried_to'])) ({{ __('pdf.receipt.carried_to', ['no' => $receipt['carried_to']]) }})@endif</td></tr>
+      @endif
       </tbody>
     </table>
     <div class="words">{{ __('pdf.receipt.in_words') }}: <span>{{ $receipt['total_words'] ?? '' }}</span></div>

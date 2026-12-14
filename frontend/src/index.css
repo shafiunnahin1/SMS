@@ -2,3 +2,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* D324 FEE.4: "Print" on a receipt prints only the receipt (the body carries .printing-receipt while the print dialog is open) */
+@media print {
+  body.printing-receipt * { visibility: hidden; }
+  body.printing-receipt .receipt-sheet, body.printing-receipt .receipt-sheet * { visibility: visible; }
+  body.printing-receipt .receipt-sheet { position: absolute; top: 0; inset-inline-start: 0; width: 100%; border: 0; }
+}

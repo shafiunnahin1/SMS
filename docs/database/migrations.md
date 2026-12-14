@@ -478,9 +478,10 @@ php artisan make:migration create_transport_trips_table
 php artisan make:migration create_transport_boardings_table
 php artisan make:migration add_driver_user_id_to_vehicles_table      # + users.role driver (ENUM change in a new migration, G6)
 
-# Fee counter (D324): boy/girl class amounts (FEE.1), an earlier receipt's balance carried to a new receipt (FEE.2)
+# Fee counter (D324): boy/girl class amounts (FEE.1), an earlier receipt's balance carried to a new receipt (FEE.2), the receipt's QR link (FEE.4)
 php artisan make:migration add_gender_to_fee_structures_table
 php artisan make:migration create_fee_receipt_carries_table
+php artisan make:migration create_fee_receipt_links_table
 ```
 `vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
 

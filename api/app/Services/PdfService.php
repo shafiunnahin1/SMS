@@ -230,7 +230,8 @@ JS;
         }
     }
 
-    private function logoDataUri(?string $path): ?string
+    /** D324 FEE.4: also the receipt screen / QR page logo */
+    public function logoDataUri(?string $path): ?string
     {
         if (!$path || !Storage::disk('public')->exists($path)) return null;
         $mime = Storage::disk('public')->mimeType($path) ?: 'image/png';

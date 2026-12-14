@@ -60,10 +60,12 @@ class FeeController extends Controller
     public function receipt(Request $request, int $id, PdfService $pdf)
     {
         $receipt = $this->receiptData(FeePayment::findOrFail($id)->receipt_no);
-        if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $receipt]);
+        // D324 FEE.4: the QR opens the same receipt, view only, at its unguessable link; while that page is switched off, the parent's
+        // fee page (where this receipt is listed), as before
+        $url = app(\App\Services\FeeReceiptLinkService::class)->urlFor($receipt['receipt_no'])
+            ?? app(DomainService::class)->primaryUrl(Tenancy::current()) . '/parent/fees?receipt=' . rawurlencode($receipt['receipt_no']);
+        if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $receipt + ['qr_url' => $url, 'institution' => $this->receiptInstitution($pdf)]]);
 
-        // QR: the institution's primaryUrl() (custom-domain.md) -> the parent's fee page, where this receipt is listed
-        $url = app(DomainService::class)->primaryUrl(Tenancy::current()) . '/parent/fees?receipt=' . rawurlencode($receipt['receipt_no']);
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
         return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw'], 'a4', 'landscape'), 200, [
             'Content-Type' => 'application/pdf',
@@ -179,7 +181,15 @@ class FeeController extends Controller
         ];
     }
 
-    private function receiptData(string $receiptNo): array
+    /** D324 FEE.4: the receipt's head - name, address, phone and the logo (data URI, so a JPG copy carries it) */
+    public function receiptInstitution(PdfService $pdf): array
+    {
+        $i = Tenancy::current();
+        return ['name' => $i->name, 'address' => $i->address, 'phone' => $i->phone, 'logo' => $pdf->logoDataUri($i->logo_path)];
+    }
+
+    /** one receipt (all its lines); also the QR page's (D324 FEE.4) */
+    public function receiptData(string $receiptNo): array
     {
         $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
         $first = $lines->first();

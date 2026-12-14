@@ -129,6 +129,7 @@
   "fee_payments",
   "fee_installments",
   "fee_receipt_carries",
+  "fee_receipt_links",
   "fee_refunds",
   "fee_structures",
   "fee_waivers",
@@ -796,6 +797,10 @@
    "refs": {
     "student_id": "students"
    },
+   "polymorphic": []
+  },
+  "fee_receipt_links": {
+   "refs": {},
    "polymorphic": []
   },
   "fee_refunds": {
