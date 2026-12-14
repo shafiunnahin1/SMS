@@ -69,7 +69,7 @@ class CounterTotalsTest extends TestCase
         $this->assertSame(['0.00', '800.00', $r2['receipt_no']], [$again['balance'], $again['balance_left'], $again['carried_to']]);
         $this->assertSame(['500.00', 'partial'], Tenancy::as($i, fn () => [(string) FeePayment::where('receipt_no', $r1['receipt_no'])->value('paid_amount'), FeePayment::where('receipt_no', $r1['receipt_no'])->value('status')]));
         $this->assertSame(1, Tenancy::as($i, fn () => FeeReceiptCarry::count()));
-        $this->assertSame('750.00', number_format($dues()->sum(fn ($d) => (float) $d['amount']), 2, '.', ''));
+        $this->assertSame('750.00', \App\Support\Money::format($dues()->sum(fn ($d) => \App\Support\Money::toPaisa($d['amount']))));
     }
 
     public function test_a_due_fully_discounted_is_settled_and_a_discount_needs_the_right(): void
