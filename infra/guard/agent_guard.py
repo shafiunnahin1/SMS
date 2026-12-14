@@ -165,6 +165,8 @@ R21_APPROVED.update({'RCT.1': ('D325', ['ACC.9']), 'RCT.2': ('D325', ['RCT.1']),
 R21_TABLES.update({'RCT.3': {'fee_receipt_cancellations': 'D325'}, 'RCT.4': {'fee_payments': 'D325'}})
 # D326: public website home page, choosable modern design
 R21_APPROVED.update({'WEBD.1': ('D326', ['RCT.4'])})
+# D327: more home page designs, chosen in the admin panel
+R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2']), 'WEBD.4': ('D327', ['WEBD.3']), 'WEBD.5': ('D327', ['WEBD.4']), 'WEBD.6': ('D327', ['WEBD.5'])})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
