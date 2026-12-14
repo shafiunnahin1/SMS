@@ -38,6 +38,19 @@ class FeeController extends Controller
     public function collect(CollectFeeRequest $request)
     {
         $data = $request->validated();
+        if (empty($data['corrects'])) return $this->collectNow($request, $data);
+        // D325 RCT.3: correct = the cancelled receipt's new receipt, linked once ("corrected: new receipt no ...")
+        return \Illuminate\Support\Facades\DB::transaction(function () use ($request, $data) {
+            $svc = app(\App\Services\FeeReceiptCancelService::class);
+            $row = $svc->correctable($data['corrects'], (int) $data['student_id']);
+            $no = $this->collectNow($request, $data)->getData(true)['data']['receipt_no'];
+            $svc->link($row, $no);
+            return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($no)], 201);
+        });
+    }
+
+    private function collectNow(CollectFeeRequest $request, array $data)
+    {
         if (isset($data['keys'])) {   // D324 FEE.2: ticked dues, one paid and one discount amount
             $off = (string) ($data['discount'] ?? '0');
             if (Money::toPaisa($off) > 0 && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
@@ -131,10 +144,12 @@ class FeeController extends Controller
         $f = $request->validate(['from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
             'payment_method' => 'nullable|string|max:30', 'student_id' => 'nullable|integer', 'q' => 'nullable|string|max:60']);
         $page = $this->fees->receipts($f);
+        $cancelled = \App\Models\FeeReceiptCancellation::whereIn('receipt_no', collect($page->items())->pluck('receipt_no'))->pluck('receipt_no')->all();
         return response()->json(['success' => true, 'data' => collect($page->items())->map(fn ($r) => [
             'id' => (int) $r->id, 'receipt_no' => $r->receipt_no, 'paid_at' => $r->paid_at ? \Illuminate\Support\Carbon::parse($r->paid_at)->toIso8601String() : null,
             'payment_method' => $r->payment_method, 'total' => Money::format(Money::toPaisa((string) $r->total)), 'lines' => (int) $r->line_count,
             'student' => ['id' => $r->student_id, 'student_id' => $r->student?->student_id, 'name' => $r->student?->user?->name],
+            'cancelled' => in_array($r->receipt_no, $cancelled, true),   // D325 RCT.3
         ])->values(), 'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(), 'total' => $page->total()]]);
     }
 
@@ -215,7 +230,19 @@ class FeeController extends Controller
             'class' => $enr?->batch?->program?->name, 'section' => $enr?->batch?->name, 'roll' => $enr?->roll_no,
             'collector' => $first->collected_by ? \App\Models\User::whereKey($first->collected_by)->value('name') : null,
             'total_words' => \App\Support\AmountInWords::taka($total, app()->getLocale()),
+            // D325 RCT.3: cancelled (with the reason and, when corrected, the new receipt) / the receipt this one corrects
+            'cancellation' => ($c = \App\Models\FeeReceiptCancellation::where('receipt_no', $receiptNo)->first())
+                ? ['reason' => $c->reason, 'reversal_receipt_no' => $c->reversal_receipt_no, 'new_receipt_no' => $c->new_receipt_no, 'at' => $c->created_at?->toIso8601String()] : null,
+            'corrects' => \App\Models\FeeReceiptCancellation::where('new_receipt_no', $receiptNo)->value('receipt_no'),
             'footer' => trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? '')),   // D325 RCT.1
         ];
+    }
+
+    /** D325 RCT.3 POST /fees/receipts/cancel {receipt_no, reason}: the admin, or a person with the receipts page to edit */
+    public function cancelReceipt(Request $request)
+    {
+        $data = $request->validate(['receipt_no' => 'required|string|max:50', 'reason' => 'required|string|min:3|max:500']);
+        $row = app(\App\Services\FeeReceiptCancelService::class)->cancel($data['receipt_no'], trim($data['reason']), $request->user());
+        return response()->json(['success' => true, 'data' => $this->receiptData($row->receipt_no)]);
     }
 }

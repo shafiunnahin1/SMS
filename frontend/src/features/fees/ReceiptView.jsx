@@ -52,8 +52,11 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
       </div>
       <div className="flex items-center justify-between px-3 pt-2">
         <span className="rounded-token bg-primary px-3 py-0.5 text-xs font-medium text-on-primary">{t('fees.receipt_view.title')}</span>
+        {receipt.cancellation && <span className="rounded-token border border-danger px-2 text-xs font-semibold text-danger" data-testid="receipt-cancelled">
+          {receipt.cancellation.new_receipt_no ? t('fees.receipt_view.corrected', { no: receipt.cancellation.new_receipt_no }) : t('fees.receipt_view.cancelled')}</span>}
         {copy !== 'single' && <span className="text-xs text-content-muted" data-testid="receipt-copy-label">{t(`fees.receipt_view.copy_${copy}`)}</span>}
       </div>
+      {receipt.corrects && <p className="px-3 pt-1 text-xs" data-testid="receipt-corrects">{t('fees.receipt_view.corrects', { no: receipt.corrects })}</p>}
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 border-b border-content px-3 py-2">
         <p className="col-span-2"><span className="text-content-muted">{t('fees.receipt_view.student')}: </span><span className="font-semibold" dir="auto">{receipt.student?.name}</span> (<Ltr>{receipt.student?.student_id}</Ltr>)</p>
         <p><span className="text-content-muted">{t('fees.receipt_view.no')}: </span><span className="font-semibold"><Ltr>{receipt.receipt_no}</Ltr></span></p>

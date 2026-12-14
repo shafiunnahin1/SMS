@@ -361,4 +361,10 @@ return [
     'section_not_of_class' => 'That section is not of this class or year.',
     'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
+    'receipt_already_cancelled' => 'This receipt is already cancelled.',   // D325 RCT.3
+    'receipt_refunded' => 'Money from this receipt was refunded, so it cannot be cancelled.',   // D325 RCT.3
+    'receipt_online' => 'This receipt was paid online, so it cannot be cancelled here.',   // D325 RCT.3
+    'receipt_carried_paid' => 'The balance of this receipt went to a later receipt that is fully paid, so it cannot be cancelled.',   // D325 RCT.3
+    'receipt_not_cancellable' => 'A refund or cancellation receipt cannot be cancelled.',   // D325 RCT.3
+    'receipt_not_correctable' => 'That receipt is not a cancelled receipt of this student waiting for a correction.',   // D325 RCT.3
 ];

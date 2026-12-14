@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
 import { FileDown } from 'lucide-react'
 import api from '../../../api/axios'
 import { useTerms } from '../../../hooks/useTerms'
@@ -55,7 +56,10 @@ export default function FeeCollect({ byKey = false }) {
   const qc = useQueryClient()
   const pdf = useReceiptPdf()
   const [q, setQ] = useState('')
-  const [student, setStudent] = useState(null)
+  // D325 RCT.3: "correct" on the receipts page cancels the receipt and opens this counter for the same student; the new receipt names it
+  const from = useLocation().state ?? {}
+  const [corrects, setCorrects] = useState(from.corrects ?? null)
+  const [student, setStudent] = useState(from.student ?? null)
   const [picked, setPicked] = useState({})
   const [method, setMethod] = useState('cash')
   const [saving, setSaving] = useState(false)
@@ -84,14 +88,14 @@ export default function FeeCollect({ byKey = false }) {
   const bad = !byKey && (left < 0 || pay < 0 || off < 0 || pay + off <= 0)
 
   const switchView = (v) => { setView(v); setPicked({}); try { window.localStorage.setItem(MONTHS_VIEW, v) } catch { /* private mode: not remembered */ } }
-  const choose = (s) => { setStudent(s); setPicked({}); setDiscount(''); setPaid(''); setReceipt(null); setQ('') }
+  const choose = (s) => { setStudent(s); setCorrects(null); setPicked({}); setDiscount(''); setPaid(''); setReceipt(null); setQ('') }
   const collect = async () => {
     setSaving(true)
     try {
       const keys = selected.flatMap(r => r.lines.map(l => l.key))
       const { data } = await api.post('/fees/collect', byKey ? { student_id: student.id, payment_method: method, lines: keys.map(key => ({ key })) }
-        : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}) })
-      setReceipt(data.data); setPicked({}); setDiscount(''); setPaid('')
+        : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}), ...(corrects ? { corrects } : {}) })
+      setReceipt(data.data); setCorrects(null); setPicked({}); setDiscount(''); setPaid('')
       useUiStore.getState().addToast(t('fees.collected', { no: data.data.receipt_no }))
       qc.invalidateQueries({ queryKey: ['dues', student.id] })
     } catch { /* toast from the interceptor; validation keeps the selection */ } finally { setSaving(false) }
@@ -116,6 +120,7 @@ export default function FeeCollect({ byKey = false }) {
       {student && (
         <Card className="flex flex-col gap-3" data-testid="dues-card">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
+            {corrects && <p className="text-sm font-semibold text-danger" data-testid="correcting">{t('fees.receipts_page.correcting', { no: corrects })}</p>}
             <h2 className="font-semibold" dir="auto">{student.name} <span className="text-sm text-content-muted"><Ltr>{student.student_id}</Ltr></span></h2>
             <span className="text-sm text-content-muted">{t('fees.dues')}: <Ltr>{dues.data ? fmtMoney(dues.data.total, locale) : '…'}</Ltr></span>
           </div>

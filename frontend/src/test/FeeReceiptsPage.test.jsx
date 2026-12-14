@@ -28,3 +28,23 @@ describe('receipts page (D325 RCT.2)', () => {
     expect(screen.getByText('PDF')).toBeInTheDocument()
   })
 })
+
+describe('cancel and correct (D325 RCT.3)', () => {
+  beforeEach(() => { i18n.changeLanguage('en'); api.get.mockReset(); api.post.mockReset() })
+  it('cancels with a reason and marks a cancelled receipt', async () => {
+    let cancelled = false
+    api.get.mockImplementation((url) => Promise.resolve({ data: url === '/fees/payments'
+      ? { data: [{ ...ROW, cancelled }], meta: { current_page: 1, last_page: 1 } }
+      : { data: { ...FULL, cancellation: cancelled ? { reason: 'Fixture', new_receipt_no: null } : null } } }))
+    api.post.mockImplementation(() => { cancelled = true; return Promise.resolve({ data: { data: {} } }) })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><FeeReceipts /></MemoryRouter></QueryClientProvider>)
+    fireEvent.click((await screen.findAllByLabelText('Open R-2026-0005'))[0])
+    await screen.findByTestId('receipt-cancel')
+    expect(screen.getByText('Cancel receipt')).toBeDisabled()   // a reason is required
+    fireEvent.change(screen.getByLabelText('Reason for cancelling / correcting'), { target: { value: 'Wrong amount' } })
+    fireEvent.click(screen.getByText('Cancel receipt'))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/fees/receipts/cancel', { receipt_no: 'R-2026-0005', reason: 'Wrong amount' }))
+    expect(await screen.findByTestId('receipt-cancelled')).toHaveTextContent('Cancelled')
+    expect(screen.queryByTestId('receipt-cancel')).toBeNull()
+  })
+})

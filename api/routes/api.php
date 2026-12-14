@@ -720,6 +720,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('/fees/receipt/{id}',          [FeeController::class, 'receipt'])->whereNumber('id');
                 Route::get('/fees/payments',              [FeeController::class, 'payments']);
             });
+            // D325 RCT.3: cancel a receipt - the admin; a person with the receipts page to edit through the admin panel
+            Route::post('/fees/receipts/cancel', [FeeController::class, 'cancelReceipt'])->middleware('role:admin');
             // D275 ADF.3: discounts - the admin gives; accountant / staff (staff.fee_waiver.*, D206 teachers in department mode) list and request
             Route::middleware('role:admin,accountant,institution_staff')->group(function () {
                 Route::get('/fees/waivers',               [\App\Http\Controllers\Fees\FeeWaiverController::class, 'index']);

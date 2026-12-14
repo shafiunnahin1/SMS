@@ -169,6 +169,7 @@ return [
     'POST api/v1/fees/collect' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/dues' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/payments' => ['admin', 'institution_staff', 'accountant'],
+    'POST api/v1/fees/receipts/cancel' => ['admin'],   // D325 RCT.3
     'GET api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],   // D275 ADF.3: staff with staff.fee_waiver.index
     'POST api/v1/fees/waivers' => ['admin', 'institution_staff', 'accountant'],  // D275 ADF.3: staff with staff.fee_waiver.request (a request only)
     'GET api/v1/admin/domains' => ['admin'],   // D270 CDM.1 (feature custom_domain)

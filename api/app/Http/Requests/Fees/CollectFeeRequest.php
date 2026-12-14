@@ -25,6 +25,7 @@ class CollectFeeRequest extends FormRequest
             'lines.*.key'         => ['required', 'string', 'distinct', 'regex:/^y?\d+:\d+:(?:\d{4}-\d{2}|\d{4}|once)$/'],
             'lines.*.paid_amount' => 'nullable|numeric|min:0.01|max:9999999',
             'lines.*.discount'    => 'nullable|numeric|min:0|max:999999',   // D275 ADF.3: the principal (admin) only (FeeController::collect)
+            'corrects'            => 'nullable|string|max:50',   // D325 RCT.3: the cancelled receipt this new one corrects
             'payment_method'      => 'required|in:cash,bkash,nagad,card,bank_transfer,cheque',   // fees-advanced.md list; online gateways use their own flow
         ];
     }

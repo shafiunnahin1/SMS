@@ -972,6 +972,21 @@ CREATE TABLE fee_receipt_carries (
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
 
+-- D325 RCT.3: a cancelled or corrected receipt; the lines are taken back by a reversal receipt (D32), new_receipt_no = the corrected one
+CREATE TABLE fee_receipt_cancellations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    receipt_no VARCHAR(50) NOT NULL,
+    reversal_receipt_no VARCHAR(50) NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    new_receipt_no VARCHAR(50) NULL,
+    cancelled_by BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_fee_receipt_cancellation (institution_id, receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (cancelled_by) REFERENCES users(id)
+);
+
 CREATE TABLE fee_receipt_links (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,

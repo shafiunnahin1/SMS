@@ -485,6 +485,9 @@ php artisan make:migration add_driver_user_id_to_vehicles_table      # + users.r
 php artisan make:migration add_gender_to_fee_structures_table
 php artisan make:migration create_fee_receipt_carries_table
 php artisan make:migration create_fee_receipt_links_table
+
+# D325 RCT.3: a cancelled / corrected receipt (purge before fee_payments)
+php artisan make:migration create_fee_receipt_cancellations_table
 ```
 `vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
 
