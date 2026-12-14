@@ -8,7 +8,7 @@ def rw(p, f):
     assert t != s, p; io.open(p, 'w', encoding='utf-8', newline='').write(t)
 step = sys.argv[1]
 if step == 'decision':
-    row = '| D327 | Public home page: a third design, "campus", after the owner\'s second sample (owner, 2026-12-14; amends D326 (1)) | Owner approved (2026-12-14). (1) The home page design has three values: classic (today\'s, the default), modern (the first sample, D326) and campus (the second sample ips-landing-concept-2.html); the same setting `settings.public_site.home_design`; no new table or column. (2) The campus design, a bright editorial layout in the sample\'s order: hero (headline, tagline, the admission button only while admission is open, a teachers button) beside the hero picture in a curved frame; an introduction (the institution\'s about text when set); a learning journey of four steps (curiosity, practice, confidence, potential); useful links (admission, notices, teachers); news (the latest notices, on a dark band); a gallery (the hero picture and photos of teachers who agreed to be shown, D286); one school, many people (links to teachers, founders and committee, achievers and former staff); one published parent comment when there is one; a closing call to action. (3) Everything else in D326 stands (no three.js, outside CDN or Google Fonts; colours from the theme; the institution\'s own texts and pictures; motion off for reduced-motion users). (4) Tests: the three values are saved, an unknown value is 422; campus shows its sections; no admission button while admission is closed; no comment section without a comment; another institution unchanged. (5) Task WEBD.2 after WEBD.1. |' + '\n'
+    row = '| D327 | Public home page: several designs chosen in the admin panel, after all the owner\'s samples (owner, 2026-12-14; amends D326 (1)) | Owner approved (2026-12-14). (1) Six home page designs in the same setting `settings.public_site.home_design`, no new table or column: classic (today\'s, the default), modern (sample 1, D326), campus (ips-landing-concept-2.html), atlas (ips-landing-concept-3.html), discover (ips-landing-concept-4.html), glossy (islamia-school-landing-page-v2.html). (2) Chosen in the admin website settings, each with a name and a one-line description. (3) All texts and pictures load dynamically from the institution\'s own data (headline, tagline, about, hero, logo, contact incl. map and Facebook links, programs, notices, consenting teachers, founders, committee, achievers, approved parent comments, D286); a section without data is hidden; never made-up figures, sample pictures or fake comments. (4) Each design follows its sample\'s layout and section order, except: no demo login form (a link to the real login), the admission button goes to the real form and only while admission is open, no Google Maps iframe (a link only). (5) Everything else in D326 stands (no three.js, outside CDN or Google Fonts; theme colours; reduced motion; bn and en). (6) Tests per task: the values are saved and an unknown one is 422; the chosen design shows its sections; no admission button while closed; empty sections hidden; another institution unchanged. (7) Tasks in order: WEBD.2 campus, WEBD.3 atlas, WEBD.4 discover, WEBD.5 glossy. |' + '\n'
     def f(s):
         assert '| D327 |' not in s, 'D327 exists already'
         last = max(m.start() for m in re.finditer(r'^\| D3(1[0-9]|2[0-6]) \|', s, re.M))
@@ -19,15 +19,15 @@ elif step == 'guard':
     def f(s):
         anchor = "R21_APPROVED.update({'WEBD.1'"
         i = s.index(anchor); j = s.index('\n', i) + 1
-        return s[:j] + ("# D327: a third home page design, campus\n"
-            "R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1'])})\n") + s[j:]
+        return s[:j] + ("# D327: more home page designs, chosen in the admin panel\n"
+            "R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2']), 'WEBD.4': ('D327', ['WEBD.3']), 'WEBD.5': ('D327', ['WEBD.4'])})\n") + s[j:]
     rw('infra/guard/agent_guard.py', f)
 '@
 $f = Join-Path $env:TEMP "d327.py"
 [IO.File]::WriteAllText($f, $py, (New-Object Text.UTF8Encoding $false))
 python $f decision; if ($LASTEXITCODE) { throw "decision" }
 git add docs/LOCKED-DECISIONS.md
-git commit -m "decision: D327 home page campus design" -m "Change-Request: D327"
+git commit -m "decision: D327 home page designs chosen in admin" -m "Change-Request: D327"
 python $f guard; if ($LASTEXITCODE) { throw "guard" }
 git add infra/guard/agent_guard.py
 git commit -m "guard: D327 WEBD.2" -m "Change-Request: D327"
