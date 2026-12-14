@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useMutation } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
+import { useInstitutionStore } from '../../store/institutionStore'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Ltr from '../../components/bidi/Ltr'
@@ -40,6 +41,7 @@ const toBody = f => {
 
 export default function AdmissionForm({ student, canEdit = false, onSaved }) {
   const { t } = useTranslation()
+  const type = useInstitutionStore(st => st.institution?.institution_type)
   const [form, setForm] = useState(null)
   const [errors, setErrors] = useState({})
   const save = useMutation({
@@ -68,7 +70,7 @@ export default function AdmissionForm({ student, canEdit = false, onSaved }) {
       ...['name_en', 'phone', 'study_group'].map(k => [k, val(k, student[k])]),
       ['marital_status', student.marital_status ? t(`saf.marital.${student.marital_status}`) : '—'],
       ['nationality', val('nationality', student.nationality)],
-      ...BOARD.map(k => [`board.${k}`, val(k, student.board_results?.[k])]),
+      ...BOARD.filter(k => (k === 'ssc' && type === 'college') || !blank(student.board_results?.[k])).map(k => [`board.${k}`, val(k, student.board_results?.[k])]),   // D318 (1)
       ...['father_name_en', 'father_phone', 'father_occupation', 'father_monthly_income', 'mother_name_en', 'mother_phone', 'mother_occupation', 'mother_monthly_income'].map(k => [k, val(k, student[k])]),
       ['guardian_type', student.guardian_type ? t(`saf.guardian.${student.guardian_type}`) : '—'],
       ...['guardian_name', 'guardian_relation'].map(k => [k, val(k, student[k])]),
@@ -103,7 +105,7 @@ export default function AdmissionForm({ student, canEdit = false, onSaved }) {
           <Select label={t('saf.f.marital_status')} placeholder={t('academic.pick')} value={form.marital_status} onChange={set('marital_status')} error={err('marital_status')}
             options={['unmarried', 'married'].map(v => ({ value: v, label: t(`saf.marital.${v}`) }))} />
           {input('nationality')}
-          {BOARD.map(k => <Input key={k} label={t(`saf.f.board.${k}`)} value={form.board_results[k]} onChange={setIn('board_results', k)} error={err(`board_results.${k}`)} />)}
+          {BOARD.filter(k => (k === 'ssc' && type === 'college') || !blank(student.board_results?.[k])).map(k => <Input key={k} label={t(`saf.f.board.${k}`)} value={form.board_results[k]} onChange={setIn('board_results', k)} error={err(`board_results.${k}`)} />)}
         </>)}
         {section(t('saf.sec.father'), <>{input('father_name_en')}{input('father_phone', { inputMode: 'tel' })}{input('father_occupation')}{input('father_monthly_income', { inputMode: 'decimal' })}</>)}
         {section(t('saf.sec.mother'), <>{input('mother_name_en')}{input('mother_phone', { inputMode: 'tel' })}{input('mother_occupation')}{input('mother_monthly_income', { inputMode: 'decimal' })}</>)}

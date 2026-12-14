@@ -220,7 +220,7 @@
    "hello": "Welcome, {{name}}",
    "leads_title": "Admission applications", "leads_follow_up": "Follow-ups due today", "leads_website": "New website applications, last 7 days", "students": "Active students",
    "teachers": "Teachers",
-   "sms_balance": "SMS credit",
+   "sms_balance": "Wallet balance",
    "attendance_today": "Attendance today",
    "sections_hint": "By {{program}}", "group": "Group: {{name}}", "groups": {"science": "Science", "humanities": "Humanities", "business": "Business"}, "group_hint": "Active students", "branches": "Institution branches", "branches_hint": "Branches / campuses",
    "batches_taken": "Attendance taken ({{unit}})",

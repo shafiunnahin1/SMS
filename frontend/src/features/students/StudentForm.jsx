@@ -94,6 +94,9 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
     <legend className="mb-1 text-base font-semibold">{t(`sf.sec.${key}`)}</legend>{children}</fieldset>
   const showOldAddress = edit && !blank(student.address) && !clean(student.present_address)
   const type2 = type === 'coaching' || type === 'private_batch'
+  // D318 (1): class 5 / 8 board boxes are gone (scholarship exams replaced them); SSC only for a college. A stored value still shows
+  // (and is sent back unchanged), so nothing is lost.
+  const showBoard = k => (k === 'ssc' && type === 'college') || !blank(student?.board_results?.[k])
   // a box that is not shown is not sent, so a hidden stored value stays as it is (nothing is lost)
   const hidden = body => { const b = { ...body }; if (!type2) delete b.studying_at; if (!showOldAddress) delete b.address; if (limited) { delete b.admission_date; delete b.board_reg_no; delete b.board_roll_no } return b }
   const nat = watch('nationality_choice')
@@ -168,7 +171,7 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
         {showOldAddress && input('address', { hint: t('sf.old_address') })}
       </>)}
       {section('previous', <>
-        {BOARD.map(k => <Input key={k} label={t(`saf.f.board.${k}`)} error={err(`board_results.${k}`)} {...register(`board_results.${k}`)} />)}
+        {BOARD.filter(showBoard).map(k => <Input key={k} label={t(`saf.f.board.${k}`)} error={err(`board_results.${k}`)} {...register(`board_results.${k}`)} />)}
         {choice('study_group', studyGroups, t('sf.f.study_group'))}
         {!limited && <>{input('board_reg_no', { ltr: true })}{input('board_roll_no', { ltr: true })}</>}
         <Textarea className="sm:col-span-2" label={t('sf.f.desired_program')} error={err('desired_program')} rows={2} {...register('desired_program')} />
