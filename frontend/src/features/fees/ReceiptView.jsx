@@ -46,7 +46,7 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
         <div className="min-w-0 flex-1">
           <p className="text-lg font-bold text-primary-fg" dir="auto">{inst.name}</p>
           {inst.address && <p className="text-xs" dir="auto">{inst.address}</p>}
-          {inst.phone && <p className="text-xs"><Ltr>{inst.phone}</Ltr></p>}
+          {(inst.phone || inst.email) && <p className="text-xs"><Ltr>{[inst.phone, inst.email].filter(Boolean).join(' · ')}</Ltr></p>}
         </div>
         <div className="shrink-0 rounded-token border border-content p-1" data-testid="receipt-qr">{receipt.qr_url && <QRCodeSVG value={receipt.qr_url} size={64} />}</div>
       </div>

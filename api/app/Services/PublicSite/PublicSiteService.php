@@ -33,6 +33,15 @@ class PublicSiteService
         ];
     }
 
+    /** D328 CONT.1: address, phone and email come from the general settings (bn and en address; phones joined); facebook, map and whatsapp stay here */
+    public function contact(Institution $i, array $site): array
+    {
+        $set = app(InstitutionSettings::class);
+        $bn = $set->contactFor($i, 'bn'); $en = $set->contactFor($i, 'en');
+        return ['phone' => implode(', ', $bn['phones']), 'phones' => $bn['phones'], 'email' => (string) $bn['email'], 'address' => (string) $bn['address'], 'address_en' => (string) $en['address'],
+            'map_url' => $site['map_url'], 'facebook_url' => $site['facebook_url'], 'whatsapp' => $site['whatsapp']];
+    }
+
     /** the site is shown: module on (the route middleware) and switched on by the institution */
     public function open(Institution $i): bool
     {
@@ -62,7 +71,7 @@ class PublicSiteService
                 'name' => $i->name, 'institution_type' => $i->institution_type,
                 'logo_url' => $i->logo_path ? Storage::disk('public')->url($i->logo_path) : null,
                 'settings' => ['headline' => $s['headline'], 'tagline' => $s['tagline'], 'about' => $s['about'], 'hero_url' => $this->heroUrl($s['hero_image_path']),
-                    'admission_open' => $s['admission_open'], 'admission_message' => $s['admission_message'], 'contact' => $s['contact'],
+                    'admission_open' => $s['admission_open'], 'admission_message' => $s['admission_message'], 'contact' => $this->contact($i, $s['contact']),
                     'show_programs' => $s['show_programs'], 'show_notices' => $s['show_notices'], 'home_design' => $s['home_design']],
                 'programs' => $programs, 'notices' => $notices,
             ];

@@ -85,7 +85,7 @@ class FeeController extends Controller
         $two = $request->query('copies') === '2';
         $footer = trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? ''));
         return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw',
-            'copies' => $two ? ['office', 'student'] : ['single'], 'footer' => $footer], $two ? 'a4' : 'a5', $two ? 'landscape' : 'portrait'), 200, [
+            'copies' => $two ? ['office', 'student'] : ['single'], 'footer' => $footer, 'contact' => app(\App\Services\InstitutionSettings::class)->contactFor(Tenancy::current())], $two ? 'a4' : 'a5', $two ? 'landscape' : 'portrait'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $receipt['receipt_no'] . '.pdf"',
         ]);
@@ -205,7 +205,8 @@ class FeeController extends Controller
     public function receiptInstitution(PdfService $pdf): array
     {
         $i = Tenancy::current();
-        return ['name' => $i->name, 'address' => $i->address, 'phone' => $i->phone, 'logo' => $pdf->logoDataUri($i->logo_path)];
+        $c = app(\App\Services\InstitutionSettings::class)->contactFor($i);   // D328 CONT.1
+        return ['name' => $i->name, 'address' => $c['address'], 'phone' => implode(', ', $c['phones']) ?: null, 'phones' => $c['phones'], 'email' => $c['email'], 'logo' => $pdf->logoDataUri($i->logo_path)];
     }
 
     /** one receipt (all its lines); also the QR page's (D324 FEE.4) */

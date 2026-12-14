@@ -24,6 +24,13 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'location'          => ['sometimes', 'nullable', 'array:upazila,district'],
             'location.upazila'  => ['nullable', 'string', 'max:100'],
             'location.district' => ['nullable', 'string', 'max:100'],
+            // D328 CONT.1: the institution's address (bn / en), up to three phones and an email
+            'contact'            => ['sometimes', 'array:address_bn,address_en,phones,email'],
+            'contact.address_bn' => ['nullable', 'string', 'max:255'],
+            'contact.address_en' => ['nullable', 'string', 'max:255'],
+            'contact.phones'     => ['nullable', 'array', 'max:3'],
+            'contact.phones.*'   => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{4,19}$/'],
+            'contact.email'      => ['nullable', 'email', 'max:150'],
             // D214 MAD.4: the grading preset; for `labelled` the ranges (may stay empty) and the labels of the preset's grade codes
             'grading'                => ['sometimes', 'array:preset,rows'],
             'grading.preset'         => ['required_with:grading', Rule::in(['bd_gpa', 'labelled'])],

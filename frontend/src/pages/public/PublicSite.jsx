@@ -101,7 +101,8 @@ export function PublicHome() {
   const site = useSite()
   if (site.isPending) return <PublicLayout><Loader type="cards" count={3} /></PublicLayout>
   if (site.isError) return <PublicLayout><ErrorState onRetry={site.refetch} /></PublicLayout>
-  const d = site.data, s = d.settings
+  const raw = site.data, en = locale === 'en' && raw.settings.contact?.address_en   // D328 CONT.1: the English address
+  const d = en ? { ...raw, settings: { ...raw.settings, contact: { ...raw.settings.contact, address: raw.settings.contact.address_en } } } : raw, s = d.settings
   if (s.home_design === 'modern') return <PublicLayout><ModernHome site={d} /></PublicLayout>   // D326 WEBD.1
   if (s.home_design === 'campus') return <PublicLayout><CampusHome site={d} /></PublicLayout>   // D327 WEBD.2
   if (s.home_design === 'atlas') return <PublicLayout><AtlasHome site={d} /></PublicLayout>   // D327 WEBD.3

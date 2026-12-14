@@ -18,6 +18,7 @@ import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
 import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search } from 'lucide-react'
 
 const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'facebook_url']
+const SITE_CONTACT = ['whatsapp', 'map_url', 'facebook_url']   // D328 CONT.1: address, phone and email live in the general settings
 
 // D202 PUB.3 (docs/modules/public-website.md "Admin UI"): /admin/settings/website - switch the public site on or off, its texts
 // (with a character count), hero image, contact, admission open/closed and its message, the Google preview (SEO), the new-application
@@ -134,7 +135,7 @@ function GeneralSettings() {
 
       <Section id="ws-contact" icon={Phone} title={t('website.contact')} hint={t('website.sec_contact_hint')}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {CONTACT.map(k => <Input key={k} className={k === 'address' ? 'sm:col-span-2' : ''} ltr={k !== 'address'} label={t(`website.c_${k}`)}
+          {SITE_CONTACT.map(k => <Input key={k} ltr label={t(`website.c_${k}`)}
             placeholder={k.endsWith('_url') ? 'https://' : undefined} error={errors.contact?.[k]?.message} {...register(`contact.${k}`)} />)}
         </div>
       </Section>

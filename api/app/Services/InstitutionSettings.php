@@ -45,6 +45,25 @@ class InstitutionSettings
         return ['upazila' => $a['upazila'] ?? null, 'district' => $a['district'] ?? null];
     }
 
+    /** D328 CONT.1: the institution's address (bn / en), up to three phones and an email, as stored - NOT in general() (bootstrap list) */
+    public function contact(Institution $i): array
+    {
+        $c = ($i->settings ?? [])['contact'] ?? [];
+        return ['address_bn' => ($c['address_bn'] ?? null) ?: null, 'address_en' => ($c['address_en'] ?? null) ?: null,
+            'phones' => array_values(array_filter(array_map('strval', (array) ($c['phones'] ?? [])), 'strlen')), 'email' => ($c['email'] ?? null) ?: null];
+    }
+
+    /** D328 CONT.1: the contact every page shows, in a language; a field left empty falls back to the old website contact, then the institution row */
+    public function contactFor(Institution $i, ?string $locale = null): array
+    {
+        $c = $this->contact($i);
+        $old = (($i->settings ?? [])['public_site'] ?? [])['contact'] ?? [];
+        $address = ($locale ?? app()->getLocale()) === 'en' ? ($c['address_en'] ?: $c['address_bn']) : ($c['address_bn'] ?: $c['address_en']);
+        $phones = $c['phones'] ?: array_values(array_filter([trim((string) ($old['phone'] ?? '')) ?: trim((string) $i->phone)], 'strlen'));
+        return ['address' => $address ?: ((trim((string) ($old['address'] ?? '')) ?: trim((string) $i->address)) ?: null),
+            'phones' => $phones, 'email' => $c['email'] ?: ((trim((string) ($old['email'] ?? '')) ?: trim((string) $i->email)) ?: null)];
+    }
+
     /** D214 MAD.4 (madrasa.md section 5): the grading preset, its rows and whether a range is still empty */
     public function grading(Institution $i): array
     {

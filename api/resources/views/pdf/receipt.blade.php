@@ -49,8 +49,8 @@
       <div class="who">
         <div class="name">{{ $institution?->name }}</div>
         @if ($altInst = \App\Support\AltName::institution())<div class="alt" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
-        @if ($institution?->address)<div class="addr">{{ $institution->address }}</div>@endif
-        @if ($institution?->phone)<div class="addr" dir="ltr">{{ $institution->phone }}</div>@endif
+        @if (!empty($contact['address']))<div class="addr">{{ $contact['address'] }}</div>@endif   {{-- D328 CONT.1 --}}
+        @if (!empty($contact['phones']) || !empty($contact['email']))<div class="addr" dir="ltr">{{ implode(', ', $contact['phones'] ?? []) }}@if (!empty($contact['phones']) && !empty($contact['email'])) · @endif{{ $contact['email'] ?? '' }}</div>@endif
       </div>
       @isset($qr)<div class="qr"><img src="{{ $qr }}" width="64" height="64" alt="QR"></div>@endisset
     </div>
