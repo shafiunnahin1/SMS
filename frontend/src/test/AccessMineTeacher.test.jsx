@@ -24,8 +24,8 @@ describe('teacher mine views (D322 ACC.4)', () => {
   })
 
   it('a ticked page without own work is added at its admin address', () => {
-    const nav = mergedNav(MENU.teacher, MENU.admin, ['leads'], 'teacher')
-    expect(flat(nav).find(i => i.key === 'admin:leads').path).toBe('/admin/leads')
+    const nav = mergedNav(MENU.teacher, MENU.admin, ['visitors'], 'teacher')
+    expect(flat(nav).find(i => i.key === 'admin:visitors').path).toBe('/admin/visitors')
   })
 
   it('the mine | all switch appears only when the page is ticked, on both sides', () => {
@@ -33,7 +33,7 @@ describe('teacher mine views (D322 ACC.4)', () => {
     expect(mineAllAt('teacher', ['attendance'], '/teacher/attendance')).toEqual({ key: 'attendance', mine: '/teacher/attendance', all: '/admin/attendance', scope: 'mine' })
     expect(mineAllAt('teacher', ['attendance'], '/admin/attendance')).toMatchObject({ mine: '/teacher/attendance', scope: 'all' })
     expect(mineAllAt('teacher', ['exams'], '/teacher/marks/5/7')).toMatchObject({ key: 'exams', all: '/admin/exams' })
-    expect(mineAllAt('teacher', ['leads'], '/admin/leads')).toBeNull()   // no own work there
+    expect(mineAllAt('teacher', ['visitors'], '/admin/visitors')).toBeNull()   // no own work there
   })
 
   it('every mapped admin page exists', () => {

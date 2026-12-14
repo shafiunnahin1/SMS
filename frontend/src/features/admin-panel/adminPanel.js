@@ -52,6 +52,10 @@ export const MINE = {
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
     // ACC.5: money (salary is in a never-grantable page, so it has only "mine")
     '/teacher/salary': 'hr-payroll', '/teacher/payouts': 'teacher_payouts', '/accountant/library': 'library',
+    // ACC.6: the rest
+    '/teacher/referrals': 'leads', '/teacher/messages': 'notices', '/notices': 'notices', '/teacher/meetings': 'meetings', '/teacher/leave': 'leave',
+    '/teacher/training': 'cpd', '/teacher/hifz': 'hifz', '/teacher/behavior': 'behavior', '/teacher/health': 'health', '/teacher/risk': 'risk',
+    '/teacher/analytics': 'analytics',
   },
   // D322 ACC.5: money
   accountant: {
@@ -64,6 +68,12 @@ export const MINE = {
   },
   institution_staff: {
     '/staff/fees/collect': 'collect', '/staff/fees/waivers': 'waivers',
+    // ACC.6
+    '/staff/students': 'students', '/staff/leads': 'leads', '/staff/referrals': 'leads', '/staff/device-cards': 'devices', '/staff/alumni': 'alumni',
+    '/staff/attendance': 'attendance', '/staff/substitutions': 'substitution', '/staff/lesson-plans': 'syllabus', '/staff/online-class': 'online-class',
+    '/staff/quiz': 'quiz', '/staff/scholarships': 'scholarships', '/staff/events': 'events', '/staff/meetings': 'meetings', '/staff/training': 'cpd',
+    '/staff/library': 'library', '/staff/transport': 'transport', '/staff/hostel': 'hostel', '/staff/visitors': 'visitors', '/staff/behavior': 'behavior',
+    '/staff/health': 'health', '/staff/ai': 'ai',
   },
 }
 
