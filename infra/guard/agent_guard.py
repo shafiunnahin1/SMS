@@ -152,6 +152,8 @@ R21_APPROVED.update({'BIL.1': ('D320', ['NGX.1']), 'BIL.2': ('D320', ['BIL.1']),
 R21_TABLES.update({'BIL.1': {'institutions': 'D320'}})
 # D321: SMS has no monthly module price
 R21_APPROVED.update({'PRC.6': ('D321', ['BIL.2'])})
+# D323: one exams page as folders
+R21_APPROVED.update({'EXM.1': ('D323', ['BIL.3'])})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
