@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 // Never a student, user, fee or result. Cache `public_site:{institution_id}` 300 s, forgotten on every change that shows here.
 class PublicSiteService
 {
-    public const DESIGNS = ['classic', 'modern', 'campus'];   // D326 WEBD.1, D327 WEBD.2: classic is the default
+    public const DESIGNS = ['classic', 'modern', 'campus', 'atlas'];   // D326 WEBD.1, D327 WEBD.2-3: classic is the default
     public const CONTACT = ['phone', 'email', 'address', 'map_url', 'facebook_url', 'whatsapp'];
 
     public function settings(Institution $i): array

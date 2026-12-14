@@ -162,7 +162,7 @@ function GeneralSettings() {
 }
 
 // D286 (5) WEB.3: the website page has tabs - the general settings above, then the people shown on the site
-const DESIGNS = ['classic', 'modern', 'campus']   // D326 WEBD.1, D327 WEBD.2
+const DESIGNS = ['classic', 'modern', 'campus', 'atlas']   // D326 WEBD.1, D327 WEBD.2-3
 
 export default function WebsiteSettings() {
   const { t } = useTranslation()
