@@ -50,6 +50,20 @@ export const MINE = {
     '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections',
     '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
+    // ACC.5: money (salary is in a never-grantable page, so it has only "mine")
+    '/teacher/salary': 'hr-payroll', '/teacher/payouts': 'teacher_payouts', '/accountant/library': 'library',
+  },
+  // D322 ACC.5: money
+  accountant: {
+    '/accountant/admission': 'admission', '/accountant/fees/collect': 'collect', '/accountant/fees/dues': 'dues', '/accountant/fees/waivers': 'waivers',
+    '/accountant/fees/installments': 'installments', '/accountant/payments': 'online', '/accountant/refunds': 'refunds', '/accountant/expenses': 'expenses',
+    '/accountant/cashbook': 'cashbook', '/accountant/teacher-payouts': 'teacher_payouts', '/accountant/accounting': 'acc-vouchers',
+    '/accountant/donations': 'don-list', '/accountant/hr/payroll': 'hr-payroll', '/accountant/hr/advances': 'hr-advances',
+    '/accountant/hr/adjustments': 'hr-adjustments', '/accountant/hr/revisions': 'hr-revisions', '/accountant/inventory': 'inventory',
+    '/accountant/ai': 'ai', '/accountant/reports': 'reports', '/accountant/analytics': 'analytics',
+  },
+  institution_staff: {
+    '/staff/fees/collect': 'collect', '/staff/fees/waivers': 'waivers',
   },
 }
 
