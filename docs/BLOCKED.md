@@ -405,3 +405,7 @@ Checked each entry against `docs/LOCKED-DECISIONS.md`, `docs/PROGRESS.md` `[x]` 
 - **Tried:** server rules required for gender, religion and guardian phone on POST /students: 41 existing tests fail (name-only admissions; GuardianPhoneOptionalTest asserts D274 directly).
 - **Need from owner:** (a) phone required everywhere (D274 ends; tests adapted), or (b) the form marks and asks for it, the server keeps it optional as D274 says (gender and religion required on the server).
 - **Resolved 2026-12-13 (owner):** "পাবলিক সাইটে বাধ্যতামুলক, কিন্তু প্রতিষ্ঠান নিজে ভর্তি করলে ফোন না দিলেও চলবে, পরে প্রোফাইলে যোগ করা যাবে" - D274 stays: the guardian phone is optional on POST /students and imports (required on the public admission form as before); gender and religion are required (D315 (2)).
+
+## 2026-12-14 · EXM.1 · verify.py: decision number D322 missing
+- `python3 -B infra/spec-verify/verify.py .` fails "decisions D1..D323 all present": D321 and D323 are in `docs/LOCKED-DECISIONS.md`, D322 (person page / admin page grants) is still the owner draft `owner/decision-D322-access-page-draft.md`, waiting for answers [ক] and [খ].
+- Not an agent fix (protected file, owner's decision). Needed from the owner: approve D322 (its script adds the row), after which verify passes again.

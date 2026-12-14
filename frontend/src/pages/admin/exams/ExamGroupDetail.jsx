@@ -40,7 +40,7 @@ export default function ExamGroupDetail() {
       try {
         await api.delete(`/exam-groups/${g.id}`)
         qc.invalidateQueries({ queryKey: ['exam-groups'] })
-        navigate(base)
+        navigate(`${base}?year=${g.academic_year}`)
       } catch (e) { if (e.response?.status === 422) useUiStore.getState().addToast(e.response.data.message, 'error') }
     },
   })
@@ -51,7 +51,7 @@ export default function ExamGroupDetail() {
           <Button variant="secondary" onClick={() => setEditing(true)} data-action="edit-group"><Pencil aria-hidden="true" className="h-4 w-4" />{t('exam_groups.edit')}</Button>
           {g.exams_count === 0 && <Button variant="ghost" onClick={remove} aria-label={`${t('common.delete')} ${g.name}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
         </span>)} />
-      <p className="text-sm text-content-muted"><Link to={base} className="underline">{t('exam_groups.title')}</Link> · <Ltr>{g.academic_year}</Ltr>{g.note ? <> · <span dir="auto">{g.note}</span></> : null}</p>
+      <p className="text-sm text-content-muted"><Link to={base} className="underline">{t('exam_groups.title_merged')}</Link> · <Link to={`${base}?year=${g.academic_year}`} className="underline"><Ltr>{g.academic_year}</Ltr></Link>{g.note ? <> · <span dir="auto">{g.note}</span></> : null}</p>
       {!g.programs.length && <EmptyState title={t('exam_groups.no_classes')} />}
       {g.programs.map(p => {
         const exams = g.exams.filter(e => e.program?.id === p.id)

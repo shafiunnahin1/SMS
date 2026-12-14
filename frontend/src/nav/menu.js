@@ -48,7 +48,6 @@ export const MENU = {
     ]},
     // D158 (1): one "পরীক্ষা" group (like the fee group) - every exam/result item and every question-bank item
     { key: 'exam-group', label: 'পরীক্ষা ও ফলাফল', icon: 'FileText', children: [
-      it('results',  '/admin/exams/results', 'ফলাফল', { icon: 'Trophy', module: 'exams' }),
       it('exams',      '/admin/exams',      'পরীক্ষা ও ফলাফল', { icon: 'FileText', module: 'exams' }),
       it('question-bank','/admin/question-bank','প্রশ্নব্যাংক', { icon: 'Library', module: 'question_bank' }),
       it('ai','/admin/ai','AI সহকারী', { icon: 'MessageCircle', module: 'ai_assistant' }),   // D164 AI-P1.3
