@@ -163,6 +163,8 @@ R21_TABLES.update({'ACC.1': {'admin_page_grants': 'D322'}, 'ACC.7': {'portal_pag
 # D325: receipt A5, receipts page, cancel and correct
 R21_APPROVED.update({'RCT.1': ('D325', ['ACC.9']), 'RCT.2': ('D325', ['RCT.1']), 'RCT.3': ('D325', ['RCT.2']), 'RCT.4': ('D325', ['RCT.3'])})
 R21_TABLES.update({'RCT.3': {'fee_receipt_cancellations': 'D325'}, 'RCT.4': {'fee_payments': 'D325'}})
+# D326: public website home page, choosable modern design
+R21_APPROVED.update({'WEBD.1': ('D326', ['RCT.4'])})
 R21_TABLES.update({'NYA.1': {'year_students': 'D317'}, 'RSU.1': {'roll_setups': 'D317', 'year_students': 'D317'}})
 # D289: brochure PDF on the central landing page (PUBDOC.1)
 R21_APPROVED.update({'PUBDOC.1': ('D289', ['PRC.3'])})
