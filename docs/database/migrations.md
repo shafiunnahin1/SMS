@@ -488,6 +488,8 @@ php artisan make:migration create_fee_receipt_links_table
 
 # D325 RCT.3: a cancelled / corrected receipt (purge before fee_payments)
 php artisan make:migration create_fee_receipt_cancellations_table
+# D325 RCT.4: the next due date printed on a receipt with a balance left
+php artisan make:migration add_next_due_date_to_fee_payments_table
 ```
 `vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
 

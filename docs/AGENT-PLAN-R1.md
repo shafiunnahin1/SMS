@@ -1401,6 +1401,7 @@ CREATE TABLE fee_payments (
     paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     collected_by BIGINT UNSIGNED,
     status ENUM('paid','partial','waived','reversed') DEFAULT 'paid',   -- R10: 'reversed' = a reversing line (negative paid_amount, reverses_id set); original rows are never edited (D32)
+    next_due_date DATE NULL,                     -- D325 RCT.4: with a balance left, the date the rest is due (NULL = any time); same on every line of the receipt
     UNIQUE KEY unique_receipt_line (institution_id, receipt_no, line_no),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );

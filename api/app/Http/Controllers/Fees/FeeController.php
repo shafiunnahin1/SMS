@@ -56,7 +56,8 @@ class FeeController extends Controller
             if (Money::toPaisa($off) > 0 && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
                 throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
             }
-            $rows = $this->fees->collectTotals(Student::findOrFail($data['student_id']), $data['keys'], (string) $data['paid'], $off, $data['payment_method']);
+            $rows = $this->fees->collectTotals(Student::findOrFail($data['student_id']), $data['keys'], (string) $data['paid'], $off, $data['payment_method'],
+                ['paid_on' => $data['paid_on'] ?? null, 'next_due_date' => $data['next_due_date'] ?? null]);
             return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($rows->first()->receipt_no)], 201);
         }
         // D275 ADF.3 as amended by D317 (H): whoever may collect gives a discount at the counter; the payment row records the collector
@@ -64,7 +65,7 @@ class FeeController extends Controller
             && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
             throw new \App\Exceptions\BusinessException('a discount needs the principal', 'discount_needs_approval', 403);
         }
-        $rows = $this->fees->collect(Student::findOrFail($data['student_id']), $data['lines'], $data['payment_method']);
+        $rows = $this->fees->collect(Student::findOrFail($data['student_id']), $data['lines'], $data['payment_method'], ['paid_on' => $data['paid_on'] ?? null]);
 
         return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($rows->first()->receipt_no)], 201);
     }
@@ -233,6 +234,7 @@ class FeeController extends Controller
             // D325 RCT.3: cancelled (with the reason and, when corrected, the new receipt) / the receipt this one corrects
             'cancellation' => ($c = \App\Models\FeeReceiptCancellation::where('receipt_no', $receiptNo)->first())
                 ? ['reason' => $c->reason, 'reversal_receipt_no' => $c->reversal_receipt_no, 'new_receipt_no' => $c->new_receipt_no, 'at' => $c->created_at?->toIso8601String()] : null,
+            'next_due_date' => $first->next_due_date ? \Illuminate\Support\Carbon::parse($first->next_due_date)->toDateString() : null,   // D325 RCT.4
             'corrects' => \App\Models\FeeReceiptCancellation::where('new_receipt_no', $receiptNo)->value('receipt_no'),
             'footer' => trim((string) (((Tenancy::current()->settings ?? [])['fees'] ?? [])['receipt_footer'] ?? '')),   // D325 RCT.1
         ];

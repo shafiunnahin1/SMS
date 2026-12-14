@@ -367,4 +367,5 @@ return [
     'receipt_carried_paid' => 'The balance of this receipt went to a later receipt that is fully paid, so it cannot be cancelled.',   // D325 RCT.3
     'receipt_not_cancellable' => 'A refund or cancellation receipt cannot be cancelled.',   // D325 RCT.3
     'receipt_not_correctable' => 'That receipt is not a cancelled receipt of this student waiting for a correction.',   // D325 RCT.3
+    'next_due_after_payment' => 'The next due date must be after the payment date.',   // D325 RCT.4
 ];

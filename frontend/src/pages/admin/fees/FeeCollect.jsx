@@ -62,6 +62,11 @@ export default function FeeCollect({ byKey = false }) {
   const [student, setStudent] = useState(from.student ?? null)
   const [picked, setPicked] = useState({})
   const [method, setMethod] = useState('cash')
+  // D325 RCT.4: the payment date (today by default; a past day for a receipt written offline) and, with a balance left, the next due date
+  const today = new Date().toLocaleDateString('en-CA')
+  const [paidOn, setPaidOn] = useState(today)
+  const [dueMode, setDueMode] = useState('any')
+  const [nextDue, setNextDue] = useState('')
   const [saving, setSaving] = useState(false)
   const [receipt, setReceipt] = useState(null)
   const [discount, setDiscount] = useState('')
@@ -94,8 +99,9 @@ export default function FeeCollect({ byKey = false }) {
     try {
       const keys = selected.flatMap(r => r.lines.map(l => l.key))
       const { data } = await api.post('/fees/collect', byKey ? { student_id: student.id, payment_method: method, lines: keys.map(key => ({ key })) }
-        : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}), ...(corrects ? { corrects } : {}) })
-      setReceipt(data.data); setCorrects(null); setPicked({}); setDiscount(''); setPaid('')
+        : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}), ...(corrects ? { corrects } : {}),
+            ...(paidOn && paidOn !== today ? { paid_on: paidOn } : {}), ...(left > 0 && dueMode === 'by' && nextDue ? { next_due_date: nextDue } : {}) })
+      setReceipt(data.data); setCorrects(null); setPaidOn(today); setDueMode('any'); setNextDue(''); setPicked({}); setDiscount(''); setPaid('')
       useUiStore.getState().addToast(t('fees.collected', { no: data.data.receipt_no }))
       qc.invalidateQueries({ queryKey: ['dues', student.id] })
     } catch { /* toast from the interceptor; validation keeps the selection */ } finally { setSaving(false) }
@@ -152,9 +158,20 @@ export default function FeeCollect({ byKey = false }) {
                 {!byKey && <Input label={t('fees.counter.paid')} ltr inputMode="decimal" value={paid === '' && selected.length ? (pay / 100).toFixed(2) : paid} onChange={e => setPaid(e.target.value)} disabled={!selected.length} className="sm:w-36" data-testid="paid-input" />}
                 {!byKey && <span className="text-sm" data-testid="balance">{t('fees.counter.balance')}: <strong><Ltr>{fmtMoney(Math.max(0, left) / 100, locale)}</Ltr></strong></span>}
               </div>
+              {!byKey && selected.length > 0 && left > 0 && (
+                <div className="flex flex-wrap items-end gap-3" data-testid="next-due">
+                  <fieldset className="flex flex-wrap items-center gap-3 text-sm"><legend className="mb-1 text-sm">{t('fees.counter.next_due')}</legend>
+                    {['any', 'by'].map(m => (
+                      <label key={m} className="flex items-center gap-1"><input type="radio" name="next-due" checked={dueMode === m} onChange={() => setDueMode(m)} />{t(`fees.counter.next_due_${m}`)}</label>
+                    ))}
+                  </fieldset>
+                  {dueMode === 'by' && <Input type="date" ltr label={t('fees.counter.next_due_date')} min={paidOn || today} value={nextDue} onChange={e => setNextDue(e.target.value)} className="sm:w-44" data-testid="next-due-date" />}
+                </div>
+              )}
               {selected.length > 0 && left < 0 && <p className="text-sm text-danger" role="alert">{t('fees.counter.too_much')}</p>}
               {canDiscount && <p className="text-xs text-content-muted">{t('fees.discount_admin_hint')}</p>}
               <div className="flex flex-wrap items-end justify-between gap-3">
+                {!byKey && <Input type="date" ltr label={t('fees.counter.paid_on')} max={today} value={paidOn} onChange={e => setPaidOn(e.target.value)} className="sm:w-44" data-testid="paid-on" />}
                 <Select label={t('fees.method')} value={method} onChange={e => setMethod(e.target.value)} options={METHODS.map(m => ({ value: m, label: t(`fees.methods.${m}`) }))} className="w-48" />
                 <div className="flex items-center gap-3">
                   <Button onClick={collect} loading={saving} disabled={!selected.length || bad} data-testid="collect">{t('fees.pay')}</Button>

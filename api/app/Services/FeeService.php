@@ -221,12 +221,21 @@ class FeeService
     }
 
     /** Counter collection: several dues -> ONE receipt. $lines = [['key' => ..., 'paid_amount' => ? (<= due)], ...] */
-    public function collect(Student $s, array $lines, string $method = 'cash'): Collection
+    /** D325 RCT.4: the payment date (default today; a past day for receipts written offline; never a future or closed day) */
+    private function paidAt(?string $paidOn): \Illuminate\Support\Carbon
     {
-        return DB::transaction(function () use ($s, $lines, $method) {
+        if (!$paidOn || $paidOn === now()->toDateString()) return now();
+        if ($paidOn > now()->toDateString()) throw ValidationException::withMessages(['paid_on' => __('errors.cashbook_future')]);
+        if (app(CashBookService::class)->latest($paidOn)?->status === 'closed') throw ValidationException::withMessages(['paid_on' => __('errors.day_closed')]);
+        return \Illuminate\Support\Carbon::parse($paidOn)->setTimeFrom(now());
+    }
+
+    public function collect(Student $s, array $lines, string $method = 'cash', array $opts = []): Collection
+    {
+        return DB::transaction(function () use ($s, $lines, $method, $opts) {
             $cashbook = app(CashBookService::class);
             $cashbook->lockInstitution();
-            $paidAt = now();
+            $paidAt = $this->paidAt($opts['paid_on'] ?? null);
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
             // D275 ADF.3 / D317 (H): a collector's counter discount becomes an approved discount of that one due, then the dues are read again
@@ -284,12 +293,12 @@ class FeeService
      * period); the discount then lowers what is left, oldest first. Every ticked due becomes a line of ONE new receipt (a due left
      * unpaid keeps its balance on it), and each earlier receipt whose balance came in is closed by a carry record. Nothing old is edited (D32).
      */
-    public function collectTotals(Student $s, array $keys, string $paidAmount, string $discountAmount, string $method = 'cash'): Collection
+    public function collectTotals(Student $s, array $keys, string $paidAmount, string $discountAmount, string $method = 'cash', array $opts = []): Collection
     {
-        return DB::transaction(function () use ($s, $keys, $paidAmount, $discountAmount, $method) {
+        return DB::transaction(function () use ($s, $keys, $paidAmount, $discountAmount, $method, $opts) {
             $cashbook = app(CashBookService::class);
             $cashbook->lockInstitution();
-            $paidAt = now();
+            $paidAt = $this->paidAt($opts['paid_on'] ?? null);
             $cashbook->assertCashWrite($paidAt->toDateString(), $method);
             $dues = $this->dueLines($s)->keyBy('key');
             $picked = collect(array_values(array_unique($keys)))->map(fn ($k) => $dues[$k] ?? throw ValidationException::withMessages(['keys' => __('errors.due_not_applicable')]));
@@ -323,7 +332,11 @@ class FeeService
             $receipt = $this->nextReceiptNo();
             $carries = [];
             $n = 0;
-            $rows = $picked->map(function ($d) use ($s, $plan, $method, $receipt, $paidAt, &$n, &$carries) {
+            // D325 RCT.4: the next due date only when a balance is left (null = any time), after the payment date; the same on every line
+            $anyLeft = $picked->contains(fn ($d) => $plan[$d['key']]['due'] - $plan[$d['key']]['paid'] - $plan[$d['key']]['off'] > 0);
+            $next = $anyLeft ? ($opts['next_due_date'] ?? null) : null;
+            if ($next && $next <= $paidAt->toDateString()) throw ValidationException::withMessages(['next_due_date' => __('errors.next_due_after_payment')]);
+            $rows = $picked->map(function ($d) use ($s, $plan, $method, $receipt, $paidAt, $next, &$n, &$carries) {
                 $x = $plan[$d['key']];
                 $left = $x['due'] - $x['paid'] - $x['off'];
                 if ($d['receipt_no'] ?? null) $carries[$d['receipt_no']] = ($carries[$d['receipt_no']] ?? 0) + $x['due'];
@@ -332,7 +345,7 @@ class FeeService
                     'fee_category_id' => $d['fee_category_id'], 'amount' => $d['gross'],
                     'discount' => Money::format(Money::toPaisa($d['discount']) + $x['off']),
                     'paid_amount' => Money::format($x['paid']), 'month' => $d['period'], 'payment_method' => $method,
-                    'receipt_no' => $receipt, 'line_no' => ++$n, 'paid_at' => $paidAt, 'collected_by' => auth()->id(),
+                    'receipt_no' => $receipt, 'line_no' => ++$n, 'paid_at' => $paidAt, 'collected_by' => auth()->id(), 'next_due_date' => $next,
                     // a due fully discounted with nothing paid is settled as waived; anything left keeps the line partial
                     'status' => $left > 0 ? 'partial' : ($x['paid'] > 0 ? 'paid' : 'waived'),
                 ]);
