@@ -33,10 +33,13 @@ final class StudentAdmissionForm
             'siblings_total' => ['nullable', 'integer', 'min:0', 'max:30'],
             'siblings' => ['nullable', 'array:elder,younger'],
             'siblings.*' => ['nullable', 'array', 'max:15'],
-            'siblings.*.*' => ['array:name,detail,institution'],
+            'siblings.*.*' => ['array:name,detail,institution,dob,class,admitted_student_id'],   // D318 UPC.1: a sibling's birth date and class
             'siblings.*.*.name' => ['nullable', 'string', 'max:100'],
             'siblings.*.*.detail' => ['nullable', 'string', 'max:100'],
             'siblings.*.*.institution' => ['nullable', 'string', 'max:150'],
+            'siblings.*.*.dob' => ['nullable', 'date', 'before_or_equal:today'],
+            'siblings.*.*.class' => ['nullable', 'string', 'max:30'],
+            'siblings.*.*.admitted_student_id' => ['nullable', 'integer'],
             'desired_program' => ['nullable', 'string', 'max:1000'],
         ];
         foreach (['permanent_address', 'present_address'] as $a) {

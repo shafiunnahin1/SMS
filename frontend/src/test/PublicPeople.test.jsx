@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
 import { useInstitutionStore } from '../store/institutionStore'
+import { PublicHome } from '../pages/public/PublicSite'
 import { PublicTeachers, PublicFormerStaff, PublicAchievers, PublicTestimonials } from '../pages/public/PublicPeople'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn() }, bindAuthStore: () => {} }))
@@ -53,5 +54,26 @@ describe('public people pages (D286)', () => {
     api.get.mockImplementation((u) => (u === '/public/site' ? Promise.resolve({ data: { data: site } }) : Promise.reject({ response: { status: 404 } })))
     at(PublicAchievers)
     expect(await screen.findByText('Nothing has been published yet')).toBeInTheDocument()
+  })
+
+  // D318 ACH.2: scholarship and SSC/HSC results on the achievers page and the latest ones on the public home page
+  it('achievers show scholarship kinds and GPA; the home page shows the latest with a link to all', async () => {
+    const rows = [{ id: 1, name: 'Rafi', achievement: null, exam: 'scholarship_class5', scholarship_kind: 'talentpool', gpa: null, grade: null, year: 2026, photo_url: null },
+      { id: 2, name: 'Mitu', achievement: null, exam: 'ssc', scholarship_kind: null, gpa: '5.00', grade: 'A+', year: 2026, photo_url: null }]
+    serve(() => rows)
+    at(PublicAchievers)
+    const list = await screen.findByTestId('public-achievers')
+    expect(list).toHaveTextContent('Class 5 scholarship · Talentpool')
+    expect(list).toHaveTextContent('SSC · GPA 5.00 (A+)')
+    expect(list).not.toHaveTextContent('roll')
+  })
+
+  it('the public home page lists the latest achievers', async () => {
+    serve((u) => (u === '/public/achievers' ? [{ id: 2, name: 'Mitu', exam: 'hsc', gpa: '4.80', grade: 'A', year: 2026, photo_url: null }] : []))
+    at(PublicHome)
+    const box = await screen.findByTestId('public-home-achievers')
+    expect(box).toHaveTextContent('Mitu')
+    expect(box).toHaveTextContent('HSC · GPA 4.80 (A)')
+    expect(screen.getByRole('link', { name: 'All achievers' })).toHaveAttribute('href', '/achievers')
   })
 })

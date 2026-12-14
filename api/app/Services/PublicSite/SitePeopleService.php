@@ -44,7 +44,8 @@ class SitePeopleService
     public function achievers(): array
     {
         return SiteAchiever::where('is_public', true)->orderByDesc('year')->orderBy('sort_order')->orderBy('id')->limit(500)->get()
-            ->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'achievement' => $a->achievement, 'year' => $a->year, 'photo_url' => PublicImage::url($a->photo_path)])
+            ->map(fn ($a) => ['id' => $a->id, 'name' => $a->name, 'achievement' => $a->achievement, 'exam' => $a->exam,   // D318: results, never roll / phone / address
+                'scholarship_kind' => $a->scholarship_kind, 'gpa' => $a->gpa, 'grade' => $a->grade, 'year' => $a->year, 'photo_url' => PublicImage::url($a->photo_path)])
             ->values()->all();
     }
 

@@ -10,6 +10,7 @@ import PageHeader from '../../../components/PageHeader'
 import Card from '../../../components/Card'
 import List from '../../../ui/variants/List'
 import { Input, Select } from '../../../components/FormField'
+import AddressFilter from '../../../features/students/AddressFilter'   // D318 AFL.1
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
 import { batchLabel } from '../../../lib/batchLabel'
@@ -25,15 +26,16 @@ export default function StudentList() {
   const [admission, setAdmission] = useState('')   // D275 ADF.4: 'incomplete' lists the admissions waiting for their fee
   const [programId, setProgramId] = useState('')   // owner 2026-12-10: filter by class and section
   const [batchId, setBatchId] = useState('')
+  const [addr, setAddr] = useState({})   // D318 AFL.1: the present-address filter
   const [groupId, setGroupId] = useState('')   // D296 (4): only for a class with groups
   const programs = useQuery({ queryKey: ['programs'], queryFn: () => api.get('/programs').then(r => r.data.data) })
   const hasGroups = Boolean((programs.data ?? []).find(p => String(p.id) === programId)?.has_groups)
   const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
   const batches = useQuery({ queryKey: ['batches', { program_id: programId, group_id: groupId }], queryFn: () => api.get('/batches', { params: { program_id: programId || undefined, group_id: groupId || undefined } }).then(r => r.data.data) })
   const query = useQuery({
-    queryKey: ['students', q, page, admission, programId, groupId, batchId],
+    queryKey: ['students', q, page, admission, programId, groupId, batchId, addr],
     queryFn: () => api.get('/students', { params: { q: q || undefined, page, admission: admission || undefined,
-      program_id: programId || undefined, group_id: groupId || undefined, batch_id: batchId || undefined } }).then(r => r.data),
+      program_id: programId || undefined, group_id: groupId || undefined, batch_id: batchId || undefined, addr: Object.keys(addr).length ? addr : undefined } }).then(r => r.data),
     placeholderData: (prev) => prev,
   })
   const columns = [
@@ -66,6 +68,7 @@ export default function StudentList() {
             options={[{ value: '', label: `${t('academic.group')}: ${t('common.all')}` }, ...(groups.data ?? []).map(g => ({ value: String(g.id), label: g.name }))]} />}
           <Select aria-label={term('batch')} value={batchId} onChange={e => { setBatchId(e.target.value); setPage(1) }} data-testid="batch-filter"
             options={[{ value: '', label: `${term('batch')}: ${t('common.all')}` }, ...(batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b, { withProgram: !programId }) }))]} />
+          <AddressFilter value={addr} onChange={a => { setAddr(a); setPage(1) }} />
         </div>
         <List columns={columns} rows={query.data?.data ?? []} onRowClick={r => navigate(`/admin/students/${r.id}`)} loading={query.isPending} error={query.isError} onRetry={query.refetch}
           pagination={query.data?.meta ? { page: query.data.meta.current_page, last: query.data.meta.last_page, onChange: setPage } : null} />

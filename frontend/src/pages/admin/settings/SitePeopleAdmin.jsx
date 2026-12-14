@@ -11,6 +11,7 @@ import StatusBadge from '../../../components/StatusBadge'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Input, Select, Textarea } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
+import { achieverText, KINDS } from '../../../features/achievers/achieverText'
 
 // D286 WEB.3: the admin's people pages under /admin/settings/website - teachers on the site (only with the teacher's consent), founders /
 // committee / former staff (consent confirmed), successful students (only with the guardian's written photo and publishing consent;
@@ -100,45 +101,94 @@ function PeoplePanel() {
   )
 }
 
-function AchieversPanel() {
+// D286 (3) as amended by D318 ACH.2: an achiever is picked from the students (current or former) or typed in; a free-text
+// achievement, or a scholarship (talentpool / general / a kind typed in) or an SSC / HSC GPA and grade. No consent is required
+// (owner); a guardian's written consent can still be noted. Public: name, result, year and photo only.
+const EXAMS = ['scholarship_class5', 'scholarship_class8', 'ssc', 'hsc']
+const GRADES = ['A+', 'A', 'A-', 'B', 'C', 'D', 'F']
+
+function StudentPick({ value, onPick }) {
+  const { t } = useTranslation()
+  const [q, setQ] = useState('')
+  const found = useQuery({ queryKey: ['students', 'pick', q], enabled: q.trim().length >= 2,
+    queryFn: () => api.get('/students', { params: { q: q.trim(), per_page: 8 } }).then(r => r.data.data) })
+  if (value) return <p className="flex flex-wrap items-center gap-2 text-sm" data-testid="achiever-picked"><span dir="auto">{t('ach.picked', { name: value.name })}</span>
+    <Button type="button" variant="ghost" onClick={() => onPick(null)}>{t('ach.clear_pick')}</Button></p>
+  return (
+    <div className="flex flex-col gap-1">
+      <Input label={t('ach.pick_student')} type="search" value={q} onChange={e => setQ(e.target.value)} hint={t('ach.or_type')} />
+      {(found.data ?? []).length > 0 && <ul className="flex flex-col rounded-token [border:1px_solid_var(--line)]" data-testid="achiever-student-results">
+        {found.data.map(st => <li key={st.id}><button type="button" className="w-full px-3 py-2 text-start text-sm hover:bg-surface-muted"
+          onClick={() => { onPick({ id: st.id, name: st.name }); setQ('') }}><span dir="auto">{st.name}</span> <Ltr className="text-content-muted">{st.student_id}</Ltr></button></li>)}
+      </ul>}
+    </div>
+  )
+}
+
+export function AchieversPanel() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const key = ['admin', 'site', 'achievers']
   const q = useQuery({ queryKey: key, queryFn: () => api.get('/admin/site/achievers').then(r => r.data.data) })
-  const empty = { name: '', achievement: '', year: String(new Date().getFullYear()), consent_guardian: '', consent: false }
+  const empty = { name: '', achievement: '', year: String(new Date().getFullYear()), exam: '', kind: 'talentpool', kind_typed: '', gpa: '', grade: '', consent_guardian: '' }
   const [f, setF] = useState(empty)
+  const [student, setStudent] = useState(null)
   const [photo, setPhoto] = useState(null)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(null)
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const remove = useRemove('/admin/site/achievers', key)
+  const scholarship = f.exam.startsWith('scholarship_')
+  const publicExam = f.exam === 'ssc' || f.exam === 'hsc'
+  const ready = f.name.trim() && (f.exam ? (scholarship ? (f.kind !== 'other' || f.kind_typed.trim()) : f.gpa && f.grade) : f.achievement.trim())
   const save = async (e) => {
     e.preventDefault(); setErr(null)
-    if (!f.consent || !f.consent_guardian.trim()) { setErr(t('site_admin.guardian_consent_needed')); return }
     const body = new FormData()
-    for (const k of ['name', 'achievement', 'year', 'consent_guardian']) body.append(k, f[k])
-    body.append('consent_confirmed', '1')
+    body.append('name', f.name.trim()); body.append('year', f.year)
+    if (student) body.append('student_id', student.id)
+    if (!f.exam) body.append('achievement', f.achievement.trim())
+    else {
+      body.append('exam', f.exam)
+      if (scholarship) body.append('scholarship_kind', f.kind === 'other' ? f.kind_typed.trim() : f.kind)
+      if (publicExam) { body.append('gpa', f.gpa); body.append('grade', f.grade) }
+    }
+    if (f.consent_guardian.trim()) { body.append('consent_guardian', f.consent_guardian.trim()); body.append('consent_confirmed', '1') }
     if (photo) body.append('photo', photo)
     setBusy(true)
-    try { await api.post('/admin/site/achievers', body); setF(empty); setPhoto(null); qc.invalidateQueries({ queryKey: key }); toast(t('site_admin.saved')) }
+    try { await api.post('/admin/site/achievers', body); setF(empty); setStudent(null); setPhoto(null); qc.invalidateQueries({ queryKey: key }); toast(t('site_admin.saved')) }
     catch (x) { setErr(errorOf(x) ?? t('site_admin.save_error')) } finally { setBusy(false) }
+  }
+  const toggle = async (a) => {
+    const body = new FormData(); body.append('is_public', a.is_public ? '0' : '1')
+    try { await api.post(`/admin/site/achievers/${a.id}`, body); qc.invalidateQueries({ queryKey: key }) } catch (x) { toast(errorOf(x) ?? t('site_admin.save_error'), 'error') }
   }
   return (
     <div className="flex flex-col gap-4" data-testid="site-achievers-admin">
       <Card>
         <form onSubmit={save} className="flex flex-col gap-3" noValidate>
           <h2 className="font-semibold">{t('site_admin.add_achiever')}</h2>
-          <p className="text-sm text-content-muted">{t('site_admin.achiever_hint')}</p>
+          <p className="text-sm text-content-muted">{t('ach.hint')}</p>
+          <StudentPick value={student} onPick={st => { setStudent(st); if (st) setF(x => ({ ...x, name: st.name })) }} />
           <div className="grid gap-3 sm:grid-cols-3">
             <Input label={t('site_admin.name')} value={f.name} onChange={set('name')} maxLength={100} />
-            <Input label={t('site_admin.achievement')} value={f.achievement} onChange={set('achievement')} maxLength={200} />
+            <Select label={t('ach.type')} value={f.exam} onChange={set('exam')} data-testid="achiever-exam"
+              options={[{ value: '', label: t('ach.type_other') }, ...EXAMS.map(x => ({ value: x, label: t(`ach.exam.${x}`) }))]} />
             <Input label={t('site_admin.year')} type="number" ltr value={f.year} onChange={set('year')} />
           </div>
+          {!f.exam && <Input label={t('site_admin.achievement')} value={f.achievement} onChange={set('achievement')} maxLength={200} />}
+          {scholarship && <div className="grid gap-3 sm:grid-cols-2">
+            <Select label={t('ach.kind_label')} value={f.kind} onChange={set('kind')}
+              options={[...KINDS.map(k => ({ value: k, label: t(`ach.kind.${k}`) })), { value: 'other', label: t('ach.kind_other') }]} />
+            {f.kind === 'other' && <Input label={t('ach.kind_typed')} value={f.kind_typed} onChange={set('kind_typed')} maxLength={50} />}
+          </div>}
+          {publicExam && <div className="grid gap-3 sm:grid-cols-2">
+            <Input label={t('ach.gpa')} ltr inputMode="decimal" placeholder="5.00" value={f.gpa} onChange={set('gpa')} />
+            <Select label={t('ach.grade')} placeholder={t('academic.pick')} value={f.grade} onChange={set('grade')} options={GRADES.map(g => ({ value: g, label: g }))} />
+          </div>}
           <label className="flex flex-col gap-1 text-sm">{t('site_admin.photo')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
-          <Input label={t('site_admin.consent_guardian')} value={f.consent_guardian} onChange={set('consent_guardian')} maxLength={100} />
-          <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-1" />{t('site_admin.guardian_consent')}</label>
-          {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
-          <div><Button type="submit" loading={busy} disabled={!f.name || !f.achievement}>{t('site_admin.add')}</Button></div>
+          <Input label={t('ach.consent_optional')} value={f.consent_guardian} onChange={set('consent_guardian')} maxLength={100} />
+          {err && <p className="text-sm text-danger" role="alert">{err}</p>}
+          <div><Button type="submit" loading={busy} disabled={!ready}>{t('site_admin.add')}</Button></div>
         </form>
       </Card>
       <Card>
@@ -146,9 +196,10 @@ function AchieversPanel() {
           <li key={a.id} className="flex flex-wrap items-center gap-3 py-2">
             <Thumb url={a.photo_url} name={a.name} />
             <div className="min-w-0 flex-1">
-              <p className="font-medium" dir="auto">{a.name}</p>
-              <p className="text-sm text-content-muted" dir="auto">{a.achievement} · <Ltr>{a.year}</Ltr></p>
+              <p className="font-medium" dir="auto">{a.name}{!a.is_public && <span className="text-sm text-content-muted"> · {t('ach.hidden')}</span>}</p>
+              <p className="text-sm text-content-muted" dir="auto">{achieverText(a, t)} · <Ltr>{a.year}</Ltr></p>
             </div>
+            <Button variant="secondary" onClick={() => toggle(a)} data-action="toggle-achiever">{a.is_public ? t('site_admin.hide') : t('site_admin.show')}</Button>
             <Button variant="danger" onClick={() => remove(a)}>{t('site_admin.remove')}</Button>
           </li>
         )}</List>

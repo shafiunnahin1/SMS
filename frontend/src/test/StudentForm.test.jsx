@@ -57,4 +57,24 @@ describe('the one student form (D315 SF.2)', () => {
     const fd = toFormData({ present_address: { village: 'Rampur' }, siblings: { elder: [{ name: 'Karim' }] }, phone: null }, 'put', { keepEmpty: true })
     expect(Object.fromEntries(fd.entries())).toEqual({ 'present_address[village]': 'Rampur', 'siblings[elder][0][name]': 'Karim', phone: '', _method: 'PUT' })
   })
+
+  // D318 (1): no class 5 / 8 board boxes; SSC only for a college; a stored old value still shows and goes back unchanged
+  it('shows the board boxes by institution type and keeps a stored one', async () => {
+    const { unmount } = render(<StudentForm onSubmit={() => {}} />)   // a school
+    expect(screen.queryByLabelText(/class 5|class 8|SSC/i)).toBeNull()
+    unmount()
+    useInstitutionStore.setState({ institution: { institution_type: 'college' } })
+    const { unmount: u2 } = render(<StudentForm onSubmit={() => {}} />)
+    expect(screen.getByLabelText(/SSC/)).toBeInTheDocument()
+    expect(screen.queryByLabelText(/class 5|class 8/i)).toBeNull()
+    u2()
+    useInstitutionStore.setState({ institution: { institution_type: 'school' } })
+    const onSubmit = vi.fn()
+    render(<StudentForm onSubmit={onSubmit} student={{ id: 1, name: 'Rahim', gender: 'male', religion: 'islam', board_results: { class5: 'A+' } }} />)
+    expect(screen.getByLabelText(/class 5/i)).toHaveValue('A+')
+    expect(screen.queryByLabelText(/SSC/)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+    expect(onSubmit.mock.calls[0][0].board_results).toEqual({ class5: 'A+' })
+  })
 })

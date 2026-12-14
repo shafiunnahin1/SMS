@@ -64,12 +64,12 @@ function formBody(v) {
  * discounts, consent), shown in the student section. `onSubmit(body, photo, setError)` saves.
  */
 // `limited` (a teacher or staff member, D294 (2)): no admission date or board numbers - the server keeps those for the admin
-export default function StudentForm({ student, extra = null, onSubmit, onCancel, submitting = false, limited = false }) {
+export default function StudentForm({ student, initial, extra = null, onSubmit, onCancel, submitting = false, limited = false }) {
   const { t } = useTranslation()
   const type = useInstitutionStore(s => s.institution?.institution_type)
   const edit = Boolean(student)
   const [photo, setPhoto] = useState(null)
-  const { register, handleSubmit, setError, watch, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: formValues(student) })
+  const { register, handleSubmit, setError, watch, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: formValues(student ?? initial) })   // D318 UPC.1: `initial` starts a sibling's admission with the family's details
   const elder = useFieldArray({ control, name: 'elder' })
   const younger = useFieldArray({ control, name: 'younger' })
   // owner 2026-12-13: a new admission's present address starts with the institution's upazila / district (general settings,
@@ -94,6 +94,9 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
     <legend className="mb-1 text-base font-semibold">{t(`sf.sec.${key}`)}</legend>{children}</fieldset>
   const showOldAddress = edit && !blank(student.address) && !clean(student.present_address)
   const type2 = type === 'coaching' || type === 'private_batch'
+  // D318 (1): class 5 / 8 board boxes are gone (scholarship exams replaced them); SSC only for a college. A stored value still shows
+  // (and is sent back unchanged), so nothing is lost.
+  const showBoard = k => (k === 'ssc' && type === 'college') || !blank(student?.board_results?.[k])
   // a box that is not shown is not sent, so a hidden stored value stays as it is (nothing is lost)
   const hidden = body => { const b = { ...body }; if (!type2) delete b.studying_at; if (!showOldAddress) delete b.address; if (limited) { delete b.admission_date; delete b.board_reg_no; delete b.board_roll_no } return b }
   const nat = watch('nationality_choice')
@@ -112,10 +115,14 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
           <Input label={t('saf.sib.name')} {...register(`${side}.${i}.name`)} />
           <Input label={t(`saf.sib.detail_${side}`)} {...register(`${side}.${i}.detail`)} />
           <Input label={t('saf.sib.institution')} {...register(`${side}.${i}.institution`)} />
+          {side === 'younger' && <>   {/* D318 UPC.1: the birth date and class feed the dashboard's admission reminders */}
+            <Input label={t('upc.dob')} type="date" ltr error={err(`younger.${i}.dob`)} {...register(`younger.${i}.dob`)} />
+            <Input label={t('upc.class_label')} hint={t('upc.class_hint')} {...register(`younger.${i}.class`)} />
+          </>}
           <Button type="button" variant="ghost" onClick={() => arr.remove(i)}>{t('saf.sib.remove')}</Button>
         </div>
       ))}
-      <div><Button type="button" variant="secondary" onClick={() => arr.append({ name: '', detail: '', institution: '' })} data-action={`add-${side}`}>{t('saf.sib.add')}</Button></div>
+      <div><Button type="button" variant="secondary" onClick={() => arr.append(side === 'younger' ? { name: '', detail: '', institution: '', dob: '', class: '' } : { name: '', detail: '', institution: '' })} data-action={`add-${side}`}>{t('saf.sib.add')}</Button></div>
     </div>
   )
 
@@ -168,7 +175,7 @@ export default function StudentForm({ student, extra = null, onSubmit, onCancel,
         {showOldAddress && input('address', { hint: t('sf.old_address') })}
       </>)}
       {section('previous', <>
-        {BOARD.map(k => <Input key={k} label={t(`saf.f.board.${k}`)} error={err(`board_results.${k}`)} {...register(`board_results.${k}`)} />)}
+        {BOARD.filter(showBoard).map(k => <Input key={k} label={t(`saf.f.board.${k}`)} error={err(`board_results.${k}`)} {...register(`board_results.${k}`)} />)}
         {choice('study_group', studyGroups, t('sf.f.study_group'))}
         {!limited && <>{input('board_reg_no', { ltr: true })}{input('board_roll_no', { ltr: true })}</>}
         <Textarea className="sm:col-span-2" label={t('sf.f.desired_program')} error={err('desired_program')} rows={2} {...register('desired_program')} />

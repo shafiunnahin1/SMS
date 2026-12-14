@@ -4732,12 +4732,16 @@ CREATE TABLE site_achievers (
     institution_id BIGINT UNSIGNED NOT NULL,
     student_id BIGINT UNSIGNED NULL,
     name VARCHAR(100) NOT NULL,
-    achievement VARCHAR(200) NOT NULL,
+    achievement VARCHAR(200) NULL,
+    exam ENUM('scholarship_class5','scholarship_class8','ssc','hsc') NULL,   -- D318 ACH.1: a result (NULL = a free-text achievement)
+    scholarship_kind VARCHAR(50) NULL,   -- D318: talentpool / general, or a kind the institution types in
+    gpa DECIMAL(3,2) NULL,   -- D318: SSC / HSC point, 0.00-5.00
+    grade VARCHAR(5) NULL,   -- D318: SSC / HSC grade (A+ ... F)
     year SMALLINT UNSIGNED NOT NULL,
     photo_path VARCHAR(255) NULL,
-    consent_guardian VARCHAR(100) NOT NULL,
+    consent_guardian VARCHAR(100) NULL,   -- D318: consent no longer required to publish (owner)
     recorded_by BIGINT UNSIGNED NOT NULL,
-    consent_at TIMESTAMP NOT NULL,
+    consent_at TIMESTAMP NULL,
     sort_order INT UNSIGNED NOT NULL DEFAULT 0,
     is_public TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP NULL,

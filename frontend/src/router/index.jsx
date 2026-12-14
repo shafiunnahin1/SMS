@@ -131,6 +131,7 @@ const SuperExports = lazy(() => import('../pages/export/SuperExports'))
 const StaffMode = lazy(() => import('../pages/admin/access/StaffMode'))   // D207 MODE.1
 const PeopleAccess = lazy(() => import('../pages/admin/access/PeopleAccess'))   // D205 PERM.3
 const WebsiteSettings = lazy(() => import('../pages/admin/settings/WebsiteSettings'))   // D202 PUB.3
+const Achievers = lazy(() => import('../pages/admin/Achievers'))   // D318 ACH.2
 const DomainSettings = lazy(() => import('../pages/admin/settings/DomainSettings'))   // D270 CDM.2
 const PublicSite = import('../pages/public/PublicSite')
 const PublicRoot = lazy(() => PublicSite.then(m => ({ default: m.PublicRoot })))
@@ -299,6 +300,7 @@ export const tenantRoutes = [
     { path: 'settings/exports', element: S(DataExport) },
     { path: 'settings/general', element: S(GeneralSettings) },
     { path: 'settings/website', element: S(WebsiteSettings) },   // D202 PUB.3
+    { path: 'achievers', element: S(Achievers) },   // D318 ACH.2
     { path: 'settings/domain', element: S(DomainSettings) },   // D270 CDM.2
     { path: 'access', element: S(PeopleAccess) },   // D205 PERM.3
     { path: 'staff-mode', element: S(StaffMode) },   // D207 MODE.1
