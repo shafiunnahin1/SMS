@@ -23,6 +23,10 @@
 .site-ticker-inner { animation: site-ticker 28s linear infinite; }
 @keyframes site-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 [dir="rtl"] .site-ticker-inner { animation-direction: reverse; }
+.site-bright-sky { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 85%, transparent), transparent 70%); }   /* D327 WEBD.6: the soft sky */
+.site-bright-photo { mask-image: linear-gradient(to right, transparent, black 45%); -webkit-mask-image: linear-gradient(to right, transparent, black 45%); opacity: .9; }
+[dir="rtl"] .site-bright-photo { mask-image: linear-gradient(to left, transparent, black 45%); -webkit-mask-image: linear-gradient(to left, transparent, black 45%); }
+.site-bright-top { border-end-start-radius: 50% 1.5rem; border-end-end-radius: 50% 1.5rem; }   /* the curved card top */
 .site-float { animation: site-float 5s ease-in-out infinite; }   /* D327 WEBD.5: the floating hero cards */
 @keyframes site-float { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) {
