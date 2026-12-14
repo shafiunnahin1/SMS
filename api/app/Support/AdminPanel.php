@@ -31,7 +31,8 @@ final class AdminPanel
         if (!in_array('admin', $roles, true)) return null;   // not an admin route: their own rights only
         $target = AdminPageRoutes::resolve($request->method(), preg_replace('#^api/v1/#', '', $route->uri()));
         if ($target === AdminPageRoutes::LOOKUP) return true;
-        $access = is_array($target) ? AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', $target)->pluck('access')->all() : [];
+        if (is_array($target)) $target = array_values(array_intersect($target, AdminPages::keys()));   // D322 ACC.8: never-grantable pages ignore old grants
+        $access = is_array($target) && $target ? AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', $target)->pluck('access')->all() : [];
         // D322 (2): a read needs any grant; a write needs an edit grant
         $read = in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
         if ($access && ($read || in_array('edit', $access, true))) return true;

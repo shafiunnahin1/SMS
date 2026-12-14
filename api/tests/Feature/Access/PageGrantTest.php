@@ -36,7 +36,7 @@ class PageGrantTest extends TestCase
         $this->assertSame(['subjects', 'collect'], collect($this->api('GET', $h, 'admin/page-grants', $s['admin'])->json('data.people'))->firstWhere('user_id', $karim->id)['pages']);
 
         // never grantable, unknown, duplicate
-        foreach (['subscription', 'people-access', 'handover', 'exports', 'domain', 'staff-accounts', 'dashboard', 'nonsense'] as $bad) {
+        foreach (['subscription', 'people-access', 'handover', 'domain', 'staff-accounts', 'dashboard', 'nonsense', 'hr-payroll', 'hr-pf', 'hr-revisions', 'sms-sender', 'imports', 'student-portal', 'parent-portal', 'wallet', 'payments'] as $bad) {   // D322 ACC.8
             $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => [$bad]])->assertStatus(422);
         }
         $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['subjects', 'subjects']])->assertStatus(422);

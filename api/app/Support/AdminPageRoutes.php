@@ -7,6 +7,7 @@ namespace App\Support;
 // to PRINCIPAL (the real admin only). First matching rule wins, so specific rules come first. A route no rule matches is
 // principal-only (fails closed); a test lists every admin route and requires it to match a rule here.
 // Pattern: 'METHOD path' after api/v1/, METHOD `*` = any; a `{...}` segment matches one segment; a trailing `*` matches the rest.
+// D322 ACC.8: payroll / PF / revisions, SMS sender and imports are real admin only (never grantable).
 final class AdminPageRoutes
 {
     public const LOOKUP = 'lookup';
@@ -15,7 +16,8 @@ final class AdminPageRoutes
     public const RULES = [
         // real admin only (D312 (4))
         ['* admin/departments*', self::PRINCIPAL], ['* admin/department-memberships*', self::PRINCIPAL],
-        ['* admin/domains*', self::PRINCIPAL], ['* admin/domain-purchases*', self::PRINCIPAL], ['* admin/exports*', self::PRINCIPAL],
+        ['* admin/domains*', self::PRINCIPAL], ['* admin/domain-purchases*', self::PRINCIPAL], ['* admin/exports*', ['exports']],   // D322 ACC.8: grantable
+       
         ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL],   // D322 ACC.7
         ['* admin/staff-mode*', self::PRINCIPAL],
         ['* admin/staff*', self::PRINCIPAL], ['* admin/teacher-features*', self::PRINCIPAL], ['* admin/users/*', self::PRINCIPAL],
@@ -81,8 +83,8 @@ final class AdminPageRoutes
         // staff and salary
         ['* hr/leaves/{leave}/substitution-slots*', ['substitution']], ['* hr/substitution-slots', ['substitution']],
         ['* hr/leave-types*', ['leave']], ['* hr/leaves*', ['leave']], ['* hr/adjustments*', ['hr-adjustments']], ['* hr/advances*', ['hr-advances']],
-        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],
-        ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/increment-batches*', ['hr-increments']],
+        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', self::PRINCIPAL], ['* hr/final-settlement/*', self::PRINCIPAL],
+        ['* hr/pf/*', self::PRINCIPAL], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', self::PRINCIPAL], ['* hr/increment-batches*', ['hr-increments']],
         ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
         ['* teacher-attendance', ['t-att']], ['* training-programs*', ['cpd']], ['* teacher-trainings/*', ['cpd']],
 
@@ -98,9 +100,9 @@ final class AdminPageRoutes
         // settings
         ['* admin/settings/general', ['general']], ['* admin/settings/language', ['general']], ['* admin/settings/calendar', ['general']],
         ['* settings', ['general']], ['* admin/settings/hifz', ['madrasa']], ['* admin/settings/memo', ['memo']],
-        ['* admin/settings/sms-events', ['sms']], ['* admin/settings/sms-sender', ['sms-sender']], ['* admin/settings/terminology', ['terms']],
-        ['* admin/settings/website*', ['website']], ['* admin/site/*', ['website']], ['* admin/theme*', ['appearance']],
-        ['* branches*', ['branches']], ['* memo-register*', ['memo-register']], ['* imports*', ['imports']], ['* support/*', ['support']],
+        ['* admin/settings/sms-events', ['sms']], ['* admin/settings/sms-sender', self::PRINCIPAL], ['* admin/settings/terminology', ['terms']],
+        ['* admin/settings/website*', ['website']], ['* admin/site/achievers*', ['achievers']], ['* admin/site/*', ['website']], ['* admin/theme*', ['appearance']],
+        ['* branches*', ['branches']], ['* memo-register*', ['memo-register']], ['* imports*', self::PRINCIPAL], ['* support/*', ['support']],
     ];
 
     /** LOOKUP, PRINCIPAL, a list of page keys, or null (no rule: principal-only) for a request method and a path after api/v1/ */
