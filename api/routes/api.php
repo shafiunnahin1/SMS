@@ -358,6 +358,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/students/upcoming-siblings',     [StudentController::class, 'upcomingSiblings'])->middleware(['role:admin,institution_staff,teacher,accountant', 'module:students']);
         Route::middleware(['role:admin,institution_staff,teacher', 'module:students'])->group(function () {
             Route::get('/students',                   [StudentController::class, 'index']);
+            Route::get('/students/address-options',   [StudentController::class, 'addressOptions']);   // D318 AFL.1
             Route::get('/students/{id}',              [StudentController::class, 'show'])->whereNumber('id');
         });
         Route::post('/students',                      [StudentController::class, 'store'])->middleware(['role:admin,institution_staff', 'module:students']);   // D169 STW.3: staff admit directly (no consent, no fee override)

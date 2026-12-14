@@ -1254,9 +1254,10 @@ final class DepartmentRouteCatalog
     ];
 
     /** D281 CDM.3: buying a domain through Cloudflare Registrar (the principal's alone) and its Super Admin setting and list. */
-    /** D318: the younger-sibling admission reminders (every institution user's dashboard) */
+    /** D318: the younger-sibling admission reminders (every institution user's dashboard) and the student list's address options */
     public const D318 = [
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/students/upcoming-siblings', 'action' => 'App\\Http\\Controllers\\Academic\\StudentController@upcomingSiblings', 'current_roles' => ['admin', 'institution_staff', 'teacher', 'accountant'], 'preserve_nonstaff_roles' => ['admin', 'teacher', 'accountant'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:students'], 'selector_variants' => [], 'resource_scope' => 'D318 UPC.1 tenant; read only; every institution user sees the admission reminders (no department key)', 'approval' => 'D318', 'staff_mode' => 'active_identity_self', 'permission_options' => []],
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/students/address-options', 'action' => 'App\\Http\\Controllers\\Academic\\StudentController@addressOptions', 'current_roles' => ['admin', 'institution_staff', 'teacher'], 'preserve_nonstaff_roles' => ['admin', 'teacher'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:students'], 'selector_variants' => [], 'resource_scope' => 'D318 AFL.1 tenant; read only; the stored present-address values; staff need the student-list key in the SELECTED department (D91)', 'approval' => 'D318', 'staff_mode' => 'exact_duty_permission', 'permission_options' => ['staff.student.index']],
     ];
 
     public const D281 = [

@@ -24,7 +24,7 @@ class StudentController extends Controller
     public function index(Request $request)
     {
         $this->staffContext($request);   // D169 STW.2: staff only with the key in the selected department (D91)
-        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete', 'mine' => 'nullable|boolean']);
+        $request->validate(['q' => 'nullable|string|max:50', 'batch_id' => 'nullable|integer', 'program_id' => 'nullable|integer', 'group_id' => 'nullable|integer', 'per_page' => 'nullable|integer|min:1|max:100', 'admission' => 'nullable|in:incomplete', 'mine' => 'nullable|boolean'] + self::addressRules());
         // D287 TSA.1: `mine=1` narrows a teacher's list to their own classes/sections (the screen's default; any filter may be chosen)
         $mine = $request->boolean('mine') && $request->user()->role === 'teacher' ? $this->ownBatchIds($request) : null;
         $page = Student::with(['user:id,name,name_alt', 'program:id,name', 'batch:id,name,academic_year_id', 'batch.academicYear:id,name'])
@@ -32,6 +32,7 @@ class StudentController extends Controller
             ->withExists(['enrollments as admission_pending' => fn ($q) => $q->where('status', 'pending'), 'enrollments as admission_active' => fn ($q) => $q->where('status', 'active')])
             ->when($request->input('batch_id'), fn ($q, $b) => $q->inBatch((int) $b))
             ->when($request->input('program_id'), fn ($q, $p) => $q->inProgram((int) $p))
+            ->tap(fn ($q) => self::byAddress($q, $request->input('addr', [])))   // D318 AFL.1: the present address, district > ... > area
             ->when($request->input('group_id'), fn ($q, $g) => $q->inGroup((int) $g))   // D296 (4): class -> group -> section   // owner 2026-12-10: filter the list by class too
             // D275 ADF.2: students whose admission waits for its fee (a pending enrollment and no active one)
             ->when($request->input('admission') === 'incomplete', fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->where('status', 'pending'))
@@ -79,6 +80,32 @@ class StudentController extends Controller
         });
 
         return (new StudentResource($student->load(self::DETAIL)))->additional(['success' => true, 'message' => __('messages.admitted')])->response()->setStatusCode(201);
+    }
+
+    /** D318 AFL.1: the present-address levels, widest first */
+    public const ADDRESS_LEVELS = ['district', 'upazila', 'union', 'village', 'area'];
+
+    private static function addressRules(): array
+    {
+        return ['addr' => 'nullable|array:' . implode(',', self::ADDRESS_LEVELS)] + array_fill_keys(array_map(fn ($l) => "addr.$l", self::ADDRESS_LEVELS), 'nullable|string|max:100');
+    }
+
+    private static function byAddress($query, array $addr): void
+    {
+        foreach (self::ADDRESS_LEVELS as $level) if (filled($addr[$level] ?? null)) $query->where("present_address->$level", $addr[$level]);
+    }
+
+    /** D318 AFL.1: the stored values of one present-address level (under the levels already picked), for the searchable dropdowns */
+    public function addressOptions(Request $request)
+    {
+        $this->staffContext($request);   // staff: staff.student.index in the selected department (D91), as the list
+        $request->validate(['level' => 'required|in:' . implode(',', self::ADDRESS_LEVELS)] + self::addressRules());
+        $level = $request->input('level');
+        $parents = array_slice(self::ADDRESS_LEVELS, 0, array_search($level, self::ADDRESS_LEVELS, true));
+        $query = Student::whereNotNull("present_address->$level");
+        self::byAddress($query, array_intersect_key($request->input('addr', []), array_flip($parents)));
+        $values = $query->pluck('present_address')->map(fn ($a) => trim((string) ($a[$level] ?? '')))->filter()->unique()->sort(\SORT_STRING)->values();
+        return response()->json(['success' => true, 'data' => $values]);
     }
 
     /** D318 UPC.1: younger siblings to admit (age 4-5) and class-6 reminders (class 5 elsewhere, or age 10-12), for every institution user */
