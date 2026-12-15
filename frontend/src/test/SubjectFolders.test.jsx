@@ -22,7 +22,7 @@ const props = { examId: 3, subjects, locked: false, onSaved: () => {}, entryLink
 describe('exam subject folders (D338 EXF.1)', () => {
   beforeEach(() => {
     i18n.changeLanguage('en')
-    api.get.mockReset(); api.put.mockReset(); api.delete.mockReset()
+    api.get.mockReset(); api.put.mockReset(); api.delete.mockReset(); api.delete.mockResolvedValue({ data: { data: { kinds: ['Oral'] } } })
     api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/exams/part-kinds' ? { kinds: ['Oral', 'Project'] } : [] } }))
   })
 
