@@ -169,6 +169,8 @@ R21_APPROVED.update({'WEBD.1': ('D326', ['RCT.4'])})
 R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2']), 'WEBD.4': ('D327', ['WEBD.3']), 'WEBD.5': ('D327', ['WEBD.4']), 'WEBD.6': ('D327', ['WEBD.5'])})
 # D328: institution contact in the general settings; a new receipt look
 R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'])})
+# D335: every admission uses the full form
+R21_APPROVED.update({'FAF.1': ('D335', ['NYA.5']), 'FAF.2': ('D335', ['FAF.1'])})
 # D334: NYA.5 one-section classes at the year switch
 R21_APPROVED.update({'NYA.5': ('D334', ['NYA.4'])})
 # D333: NYA.4 may add students.referred_by and year_students.admitted_direct
