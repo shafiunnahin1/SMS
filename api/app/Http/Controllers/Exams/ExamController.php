@@ -78,7 +78,20 @@ class ExamController extends Controller
         $exam = $this->own($request, Exam::findOrFail($id));
         $links = app(ExamPaperService::class)->linksOf($exam);
         $flow = app(\App\Services\Exams\MarkSubmissionService::class);
-        return response()->json(['success' => true, 'data' => $this->exams->subjectsOf($exam)->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es)])]);
+        return response()->json(['success' => true, 'data' => $this->exams->subjectsOf($exam)->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es),
+            'progress' => $this->exams->progressOf($exam, $es)])]);   // D338 (1)
+    }
+
+    /** D338 (4) EXF.1: GET /exams/part-kinds - the institution's own question kinds; DELETE with {name} takes one off the list */
+    public function partKinds(Request $request, \App\Services\InstitutionSettings $settings)
+    {
+        $i = \App\Support\Tenancy::current();
+        if ($request->isMethod('delete')) {
+            $f = $request->validate(['name' => 'required|string|max:50']);
+            $settings->forgetPartKind($i, $f['name']);
+            $i->refresh();
+        }
+        return response()->json(['success' => true, 'data' => ['kinds' => $settings->partKinds($i)]]);
     }
 
     public function updateSubjects(Request $request, int $id)

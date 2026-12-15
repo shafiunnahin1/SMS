@@ -16,12 +16,12 @@ import DataTable from '../../../components/DataTable'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import Ltr from '../../../components/bidi/Ltr'
 import Tabs from '../../../ui/variants/Tabs'
-import SubjectsEditor from '../../../features/exams/SubjectsEditor'
+import SubjectFolders from '../../../features/exams/SubjectFolders'
 import PaperPicker from '../../../features/exams/PaperPicker'
 import { batchLabel } from '../../../lib/batchLabel'
 import { useExamBase } from '../../../features/exams/examBase'
 
-// Step 4.5 /admin/exams/:id: the subjects (schedule, full/pass marks, parts), the marks (per subject: open the entry sheet;
+// Step 4.5 /admin/exams/:id: the subjects (D338 EXF.1: folder cards with a ⋮ menu for kinds, schedule, paper, teacher, remove), the marks (per subject: open the entry sheet;
 // per student: the marksheet PDF) and publishing (then parents see it; bulk entry and the scale close).
 export default function ExamDetail() {
   const { id } = useParams()
@@ -29,7 +29,7 @@ export default function ExamDetail() {
   const term = useTerms()
   const qc = useQueryClient()
   const [tab, setTab] = useState('subjects')
-  const { base, isTeacher } = useExamBase()                               // D299: a teacher does every exam task; only the mark-entry links differ
+  const { base, isTeacher, isAdmin } = useExamBase()                               // D299: a teacher does every exam task; only the mark-entry links differ
   const exam = useQuery({ queryKey: ['exams', 'one', id], queryFn: () => api.get(`/exams/${id}`).then(r => r.data.data) })
   const subjects = useQuery({ queryKey: ['exams', 'subjects', id], queryFn: () => api.get(`/exams/${id}/subjects`).then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['exams'] })
@@ -66,7 +66,8 @@ export default function ExamDetail() {
       <Tabs items={[{ key: 'subjects', label: t('exams.subjects') }, { key: 'papers', label: t('exam_paper.tab') }, { key: 'marks', label: t('exams.marks') }, { key: 'merit', label: t('merit.tab') }]} value={tab} onChange={setTab} label={e.name} />
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
         : !subjects.data.length ? <EmptyState title={t('exams.no_subjects', { unit: term('program') })} />
-        : <Card><SubjectsEditor examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)} /></Card>)}
+        : <SubjectFolders examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)}
+            entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && isAdmin} />)}
       {tab === 'papers' && <PaperLinks examId={id} subjects={subjects.data ?? []} locked={locked} onChanged={() => qc.invalidateQueries({ queryKey: ['exams', 'subjects', id] })} />}
       {tab === 'merit' && <MeritList examId={id} programId={e.program_id ?? e.program?.id} fixedBatch={e.batch_id ?? e.batch?.id} />}
       {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />}

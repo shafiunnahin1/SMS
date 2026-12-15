@@ -45,6 +45,39 @@ class InstitutionSettings
         return ['union' => $a['union'] ?? null, 'upazila' => $a['upazila'] ?? null, 'district' => $a['district'] ?? null];   // owner 2026-12-15: the union too
     }
 
+    /** D338 EXF.1: the question kinds an institution wrote itself (up to 30 names), offered again next time - NOT in general() */
+    public const PART_KINDS_MAX = 30;
+
+    public function partKinds(Institution $i): array
+    {
+        return array_values(array_filter(array_map('strval', (array) (($i->settings ?? [])['exam_part_kinds'] ?? [])), 'strlen'));
+    }
+
+    /** Remember new names (the newest last; the oldest drop out beyond 30); a name already there stays where it is */
+    public function rememberPartKinds(Institution $i, array $names): void
+    {
+        $list = $this->partKinds($i);
+        foreach ($names as $n) {
+            $n = trim((string) $n);
+            if ($n !== '' && !in_array($n, $list, true)) $list[] = $n;
+        }
+        $this->savePartKinds($i, array_slice($list, -self::PART_KINDS_MAX));
+    }
+
+    /** D338 (4): a name leaves the list only; subjects that used it keep their parts and marks */
+    public function forgetPartKind(Institution $i, string $name): void
+    {
+        $this->savePartKinds($i, array_values(array_filter($this->partKinds($i), fn ($n) => $n !== $name)));
+    }
+
+    private function savePartKinds(Institution $i, array $list): void
+    {
+        $settings = $i->settings ?? [];
+        if (($settings['exam_part_kinds'] ?? []) === $list) return;
+        $settings['exam_part_kinds'] = $list;
+        $i->forceFill(['settings' => $settings])->save();
+    }
+
     /** D328 CONT.1: the institution's address (bn / en), up to three phones and an email, as stored - NOT in general() (bootstrap list) */
     public function contact(Institution $i): array
     {

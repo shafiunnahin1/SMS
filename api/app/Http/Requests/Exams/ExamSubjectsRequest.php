@@ -22,8 +22,8 @@ class ExamSubjectsRequest extends FormRequest
             'subjects.*.room'         => 'nullable|string|max:50',
             'subjects.*.entry_deadline' => 'nullable|date_format:Y-m-d H:i',   // D197 AAD.6
             'subjects.*.sort_order'   => 'nullable|integer|min:0|max:255',
-            'subjects.*.components'          => 'nullable|array|max:5',
-            'subjects.*.components.*.key'    => 'required|alpha_dash|max:20',
+            'subjects.*.components'          => 'nullable|array',   // D338 (3): no limit on the parts of a subject
+            'subjects.*.components.*.key'    => 'required|alpha_dash|max:20|distinct',
             'subjects.*.components.*.label'  => 'required|string|max:50',
             'subjects.*.components.*.full'   => 'required|numeric|min:1|max:1000',
             'subjects.*.components.*.pass'   => 'required|numeric|min:0|lte:subjects.*.components.*.full',

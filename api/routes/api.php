@@ -921,6 +921,7 @@ Route::prefix('v1')->group(function () {
                 Route::get('/exams/{id}',                 [ExamController::class, 'show'])->whereNumber('id');
                 Route::put('/exams/{id}',                 [ExamController::class, 'update'])->whereNumber('id');
                 Route::get('/exams/{id}/subjects',        [ExamController::class, 'subjects'])->whereNumber('id');
+                Route::match(['get', 'delete'], '/exams/part-kinds', [ExamController::class, 'partKinds']);   // D338 (4) EXF.1
                 Route::put('/exams/{id}/subjects',        [ExamController::class, 'updateSubjects'])->whereNumber('id');
                 Route::delete('/exams/{id}/subjects/{subjectId}', [ExamController::class, 'removeSubject'])->whereNumber(['id', 'subjectId']);   // D297 (3)
                 Route::get('/exam-groups',                [\App\Http\Controllers\Exams\ExamGroupController::class, 'index']);

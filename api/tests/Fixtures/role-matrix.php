@@ -132,6 +132,8 @@ return [
     'POST api/v1/exams/{id}/publish' => ['admin', 'teacher'],
     'GET api/v1/exams/{id}/subjects' => ['admin', 'teacher'],
     'PUT api/v1/exams/{id}/subjects' => ['admin', 'teacher'],
+    'GET api/v1/exams/part-kinds' => ['admin', 'teacher'],   // D338 EXF.1
+    'DELETE api/v1/exams/part-kinds' => ['admin', 'teacher'],
     'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin', 'teacher'],
     'GET api/v1/exam-groups' => ['admin', 'teacher'],
     'POST api/v1/exam-groups' => ['admin', 'teacher'],

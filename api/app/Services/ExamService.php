@@ -60,12 +60,16 @@ class ExamService
         return $exam;
     }
 
+    /** D338 (3): the question kinds every institution has; any other part is the institution's own kind */
+    public const PART_KINDS = ['mcq', 'short', 'knowledge', 'comprehension', 'application', 'higher', 'cq', 'practical'];
+
     /** Edit the exam's subjects (schedule, full/pass marks, components). A changed scale re-grades the marks already saved. */
     public function updateSubjects(Exam $exam, array $rows): Collection
     {
         $this->assertOpen($exam);
         $allowed = Subject::where('program_id', $exam->program_id)->pluck('id')->all();
-        return DB::transaction(function () use ($exam, $rows, $allowed) {
+        $own = collect($rows)->flatMap(fn ($r) => $r['components'] ?? [])->reject(fn ($c) => in_array($c['key'], self::PART_KINDS, true))->pluck('label')->all();
+        $out = DB::transaction(function () use ($exam, $rows, $allowed) {
             foreach ($rows as $i => $r) {
                 if (!in_array((int) $r['subject_id'], $allowed, true)) throw new BusinessException('subject not in program', 'not_in_program', 422);
                 $components = !empty($r['components']) ? array_values($r['components']) : null;
@@ -80,11 +84,14 @@ class ExamService
                 ]);
                 if (array_key_exists('entry_deadline', $r)) $es->entry_deadline = $r['entry_deadline'];   // D197 AAD.6: kept when a client does not send it
                 $rescale = $es->exists && $es->isDirty(['full_marks', 'pass_marks', 'components']);
+                if ($rescale && $components) $this->assertSplittable($exam, $es);
                 $es->save();
                 if ($rescale) $this->regrade($exam, $es);
             }
             return $this->subjectsOf($exam);
         });
+        if ($own) app(InstitutionSettings::class)->rememberPartKinds(\App\Support\Tenancy::current(), $own);   // D338 (4): only once saved
+        return $out;
     }
 
     public function subjectsOf(Exam $exam): Collection
@@ -172,6 +179,24 @@ class ExamService
                 'gpa' => $useGpa && ($complete || $failed) ? $this->results->gpa($results->toBase()->only($rows->pluck('subject_id')->all())->values()) : null],
             'use_gpa' => $useGpa,
         ];
+    }
+
+    /** D338 (5): marks saved as one number cannot be split into new parts - refused rather than counted as 0 */
+    private function assertSplittable(Exam $exam, ExamSubject $es): void
+    {
+        $whole = Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->whereNull('component_marks')
+            ->where('is_absent', false)->whereNotNull('marks_obtained')->exists();
+        if ($whole) throw new BusinessException('marks were saved without parts', 'parts_after_marks', 422);
+    }
+
+    /** D338 (1): how many who sit a subject have a mark (or absent) saved, of how many */
+    public function progressOf(Exam $exam, ExamSubject $es): array
+    {
+        $ids = $this->sittersQuery($exam, $es, null)
+            ->when($es->subject?->religion, fn ($q, $rel) => $q->whereHas('student', fn ($s) => $s->where('religion', $rel)))
+            ->pluck('student_id')->unique();
+        $done = Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->whereIn('student_id', $ids)->count();
+        return ['entered' => $done, 'total' => $ids->count()];
     }
 
     private function regrade(Exam $exam, ExamSubject $es): void
