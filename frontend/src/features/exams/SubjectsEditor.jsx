@@ -58,6 +58,7 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved, prog
   const own = ownKinds.data ?? []
   const showMarks = mode !== 'schedule'
   const showTime = mode !== 'kinds'
+  const compact = mode !== 'all'      // the narrow ⋮ menu dialog: fewer columns, the part's fields get room
   const classSubjects = useQuery({ queryKey: ['subjects', { program_id: programId }], enabled: Boolean(programId) && !locked,
     queryFn: () => api.get('/subjects', { params: { program_id: programId } }).then(r => r.data.data) })
   const missing = (classSubjects.data ?? []).filter(s => !rows.some(r => r.subject_id === s.id))
@@ -74,7 +75,7 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved, prog
   return (
     <div className="flex flex-col gap-3" data-testid="exam-subject-edit">
       {rows.map((r, i) => (
-        <fieldset key={r.subject_id} disabled={locked} className="rounded-token [border:1px_solid_var(--line)] p-density grid gap-3 sm:grid-cols-6">
+        <fieldset key={r.subject_id} disabled={locked} className={`rounded-token [border:1px_solid_var(--line)] p-density grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-6'}`}>
           <legend className="flex items-center gap-2 px-1 font-semibold"><span dir="auto">{r.name}</span>
             {!locked && rows.length > 1 && <Button variant="ghost" aria-label={`${t('common.delete')} ${r.name}`} onClick={() => removeSubject(r)} data-action="remove-subject"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
           </legend>
@@ -89,10 +90,10 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved, prog
           <Input label={t('exams.room')} value={r.room ?? ''} onChange={e => set(i, 'room', e.target.value)} />
           <Input label={t('exams.entry_deadline')} type="datetime-local" ltr value={(r.entry_deadline ?? '').replace(' ', 'T')} onChange={e => set(i, 'entry_deadline', e.target.value)} />
           </>}
-          {showMarks && <div className="sm:col-span-6 flex flex-col gap-2">
+          {showMarks && <div className={`${compact ? 'sm:col-span-2' : 'sm:col-span-6'} flex flex-col gap-2`}>
             {(r.components ?? []).map((c, p) => (
-              <div key={p} className="grid grid-cols-2 items-end gap-2 rounded-token p-2 [border:1px_dashed_var(--line)] sm:grid-cols-[1fr_5rem_5rem_auto] sm:border-0 sm:p-0">
-                <span className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:flex-row">
+              <div key={p} className={compact ? 'grid grid-cols-[1fr_1fr_auto] items-end gap-2 rounded-token p-2 [border:1px_dashed_var(--line)]' : 'grid grid-cols-2 items-end gap-2 rounded-token p-2 [border:1px_dashed_var(--line)] sm:grid-cols-[1fr_5rem_5rem_auto] sm:border-0 sm:p-0'}>
+                <span className={compact ? 'col-span-3 grid grid-cols-2 gap-2' : 'col-span-2 flex flex-col gap-2 sm:col-span-1 sm:flex-row'}>
                   <label className="flex flex-col gap-1 text-sm"><span>{t('exams.part_kind')}</span>
                     <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" name={`part_kind_${i}_${p}`}
                       value={KINDS.includes(c.key) ? c.key : own.includes(c.label) ? `own:${c.label}` : ''} onChange={e => pick(i, p, e.target.value)}>
