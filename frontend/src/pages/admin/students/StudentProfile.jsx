@@ -93,7 +93,7 @@ function Referrer({ student, onSaved }) {
   const [value, setValue] = useState(String(student.referrer?.id ?? ''))
   const [busy, setBusy] = useState(false)
   const people = useQuery({ queryKey: ['academic-referrers'], queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
-  const options = [...(people.data ?? [])]
+  const options = Array.isArray(people.data) ? [...people.data] : []
   if (student.referrer && !options.some(u => u.id === student.referrer.id)) options.push(student.referrer)
   const save = async () => {
     setBusy(true)
