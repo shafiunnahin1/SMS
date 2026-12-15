@@ -169,6 +169,8 @@ R21_APPROVED.update({'WEBD.1': ('D326', ['RCT.4'])})
 R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2']), 'WEBD.4': ('D327', ['WEBD.3']), 'WEBD.5': ('D327', ['WEBD.4']), 'WEBD.6': ('D327', ['WEBD.5'])})
 # D328: institution contact in the general settings; a new receipt look
 R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'])})
+# D339: SWA.1 SweetAlert2 popups
+R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
 # D338: EXF.1 exam subject folders and question kinds
 R21_APPROVED.update({'EXF.1': ('D338', ['YE.2'])})
 # D337: exams and year-end workflow, first tasks without new tables
