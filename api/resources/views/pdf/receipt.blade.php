@@ -16,26 +16,33 @@
   $d = fn ($v) => $bn ? \App\Support\BanglaFormat::digits((string) $v) : (string) $v;
   $tk = function ($v) use ($d) { [$int, $frac] = array_pad(explode('.', (string) $v), 2, '00'); $neg = str_starts_with($int, '-'); $int = ltrim($int, '-');
       $int = strrev(implode(',', str_split(strrev($int), 3))); return ($neg ? '-' : '') . '৳' . $d($int . ($frac !== '00' ? '.' . $frac : '')); };
-  $date = fn ($v) => \Illuminate\Support\Carbon::parse($v)->format('d/m/Y');   // kept as before (ReceiptHijriTest); see docs/BLOCKED.md
+  // D329 RCT.6: dates in the user's language - "১৪ ডিসেম্বর, ২০২৬" / "14 December, 2026"
+  $date = fn ($v) => \App\Support\BanglaFormat::longDate(\Illuminate\Support\Carbon::parse($v), $bn ? 'bn' : 'en');
+  // D330 RCT.6: two looks. Black-and-white (default): greys only. Colour: the institution's primary - the title band solid with white
+  // text; head, table head and footer a strong tint with near-black text; text in the primary never sits on a primary background.
+  $mix = fn ($p) => 'color-mix(in srgb, ' . $ink . ' ' . $p . '%, #ffffff)';
+  $headBg = !empty($bw) ? '#d4d4d4' : $mix(32); $thBg = !empty($bw) ? '#cccccc' : $mix(35); $footBg = $headBg;
+  $bandBg = !empty($bw) ? '#666666' : $ink; $rule = !empty($bw) ? '#111111' : $ink; $dark = '#10212b';
 @endphp
 <style>
   @page { margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { font-size: 12px; margin: 0; color: #263840; }
   .copies { display: flex; gap: 0; height: 210mm; width: {{ $two ? '297mm' : '148mm' }}; }
   .copy { position: relative; flex: 1; min-width: 0; border: 1px solid #cbd5d9; margin: 4mm; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; }
-  .copy:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: {{ $ink }}; }
+  .copy:before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: {{ $rule }}; }
   .cutline { border-inline-start: 1px dashed #888888; }
-  .head { display: flex; align-items: center; gap: 14px; padding: 18px 16px 12px; border-bottom: 1px solid #cbd5d9; }
-  .head .logo-ring { width: 60px; height: 60px; border: 2px solid {{ $ink }}; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .head { display: flex; align-items: center; gap: 14px; padding: 18px 16px 12px; border-bottom: 1px solid #cbd5d9; background: {{ $headBg }}; }
+  .head .logo-ring { width: 60px; height: 60px; border: 2px solid {{ $rule }}; background: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .head .logo { width: 50px; height: 50px; object-fit: contain; border-radius: 50%; }
   .head .who { flex: 1; min-width: 0; }
-  .head .name { font-size: 21px; font-weight: bold; line-height: 1.2; color: {{ $ink }}; }
+  .head .name { font-size: 21px; font-weight: bold; line-height: 1.2; color: {{ $dark }}; }
   .head .alt { font-size: 9px; }
-  .head .addr { font-size: 10px; color: #4f626b; line-height: 1.5; margin-top: 2px; }
-  .head .qr { border: 1px solid #c8d6dc; padding: 3px; }
-  .band { margin: 12px 16px 0; min-height: 34px; display: flex; align-items: center; justify-content: space-between; background: color-mix(in srgb, {{ $ink }} 12%, #ffffff); border-inline-start: 4px solid {{ $accent }}; padding: 5px 12px; }
-  .band .title { margin: 0; color: {{ $ink }}; font-size: 15px; font-weight: bold; }
-  .copy-label { font-size: 10px; color: #555555; }
+  .head .addr { font-size: 10px; color: {{ $dark }}; line-height: 1.5; margin-top: 2px; }
+  .head .qr { border: 1px solid #c8d6dc; padding: 3px; background: #ffffff; }
+  .band { margin: 12px 16px 0; min-height: 34px; display: flex; align-items: center; justify-content: space-between; background: {{ $bandBg }}; padding: 5px 12px; }
+  .band .title { margin: 0; color: #ffffff; font-size: 15px; font-weight: bold; }
+  .copy-label { font-size: 10px; color: #ffffff; }
   .info { padding: 10px 16px 10px; border-bottom: 1px solid #cbd5d9; }
   .info .who-line { margin: 0 0 7px; color: #455b65; font-size: 12px; }
   .info .who-line strong.big { font-size: 14px; color: #202f36; }
@@ -44,7 +51,7 @@
   .info .grid b { color: #354e59; }
   .info .grid span { color: #263840; }
   table.lines { width: calc(100% - 32px); margin: 12px 16px 0; border-collapse: collapse; table-layout: fixed; border: 1px solid #bfcbd0; }
-  table.lines th { padding: 6px 8px; text-align: start; background: #e1e4e6; border: 1px solid #bfc7cb; color: #293b43; font-size: 11px; }
+  table.lines th { padding: 6px 8px; text-align: start; background: {{ $thBg }}; border: 1px solid #bfc7cb; color: {{ $dark }}; font-size: 11px; }
   table.lines td { padding: 6px 8px; border: 1px solid #cbd2d5; color: #2f4149; font-size: 11px; }
   table.lines .sl { width: 32px; text-align: center; color: #75858a; }
   table.lines .num { width: 96px; text-align: end; white-space: nowrap; }
@@ -63,8 +70,8 @@
   .sig { width: 150px; border-top: 1px solid #7a8a8f; padding-top: 4px; text-align: center; color: #52666d; font-size: 10px; }
   .sig small { display: block; color: #829095; font-size: 8px; }
   .qrurl { font-size: 6px; color: #888888; padding: 0 16px 2px; word-break: break-all; }
-  .footer { min-height: 26px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #cbd5d9; background: #f2f4f4; color: #586d74; font-size: 10px; text-align: center; padding: 4px 12px; }
-  .footer b { color: {{ $ink }}; }
+  .footer { min-height: 26px; display: flex; align-items: center; justify-content: center; border-top: 1px solid #cbd5d9; background: {{ $footBg }}; color: {{ $dark }}; font-size: 10px; text-align: center; padding: 4px 12px; }
+  .footer b { color: {{ $dark }}; }
 </style>
 <div class="copies">
 @foreach ($copies as $copy)

@@ -219,6 +219,25 @@ class FeeController extends Controller
             ->with('batch.program:id,name')->orderByDesc('id')->first();
     }
 
+    /** D329 RCT.6: the student's enrollment in the academic year of the fee paid (a line's period "YYYY" or "YYYY-MM"), the latest such */
+    private function receiptFeeYearEnrollment(?int $studentId, $lines): ?\App\Models\Enrollment
+    {
+        if (!$studentId) return null;
+        foreach ($lines as $l) {
+            $m = (string) $l->month;
+            if (preg_match('/^(\d{4})-(\d{2})$/', $m, $x)) {
+                $day = "{$x[1]}-{$x[2]}-01";
+                $years = \App\Models\AcademicYear::whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->pluck('id');
+            } elseif (preg_match('/^\d{4}$/', $m)) {
+                $years = \App\Models\AcademicYear::whereYear('start_date', '<=', (int) $m)->whereYear('end_date', '>=', (int) $m)->pluck('id');
+            } else continue;
+            $e = $years->isEmpty() ? null : \App\Models\Enrollment::where('student_id', $studentId)->whereIn('academic_year_id', $years)
+                ->with('batch.program:id,name')->orderByDesc('id')->first();
+            if ($e) return $e;
+        }
+        return null;
+    }
+
     /** D328 RCT.5: the slogan in the user's language, falling back to the other one */
     private function receiptFooter(): string
     {
@@ -233,7 +252,8 @@ class FeeController extends Controller
         $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
         $first = $lines->first();
         // D301: class, section and roll of the receipt's first line with an enrollment; the collector's name for the signature line
-        $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment ?? $this->receiptEnrollment($first);   // D328 RCT.5: else the payment year's
+        $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment ?? $this->receiptEnrollment($first)   // D328 RCT.5: else the payment year's
+            ?? $this->receiptFeeYearEnrollment($first->student_id, $lines);           // D329 RCT.6: else the fee's year
         $total = Money::format($lines->sum(fn ($l) => Money::toPaisa($l->paid_amount)));
         $original = $first->reverses_id ? FeePayment::findOrFail($first->reverses_id)->receipt_no : null;
         $refunded = Money::format(-Money::toPaisa(FeePayment::whereIn('reverses_id', $lines->pluck('id'))->sum('paid_amount')));

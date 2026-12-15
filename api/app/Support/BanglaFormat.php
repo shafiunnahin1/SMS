@@ -40,4 +40,10 @@ final class BanglaFormat
         return self::digits($bd) . ' ' . self::BN_MONTHS[$bm] . ' ' . self::digits($by) . ' বঙ্গাব্দ / '
             . self::digits($d->day) . ' ' . self::EN_MONTHS[$d->month - 1] . ' ' . self::digits($d->year) . ' খ্রিস্টাব্দ';
     }
+
+    /** D329 RCT.6: a receipt date in the user's language - "১৪ ডিসেম্বর, ২০২৬" / "14 December, 2026" */
+    public static function longDate(CarbonInterface $d, string $locale): string
+    {
+        return $locale === 'bn' ? self::digits($d->day) . ' ' . self::EN_MONTHS[$d->month - 1] . ', ' . self::digits($d->year) : $d->format('j F, Y');
+    }
 }

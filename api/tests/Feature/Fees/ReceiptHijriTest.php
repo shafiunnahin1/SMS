@@ -45,9 +45,9 @@ class ReceiptHijriTest extends TestCase
 
         $this->assertStringNotContainsString('1447', $this->receiptHtml($i, $receipt['id']), 'off: unchanged');
         $i->forceFill(['settings' => array_replace($i->settings ?? [], ['calendar' => ['secondary' => 'hijri', 'hijri_offset' => 0]])])->save();
-        $this->assertMatchesRegularExpression('/20\/03\/2026 \(1 .+ 1447\)/u', $this->receiptHtml($i->refresh(), $receipt['id']));
+        $this->assertMatchesRegularExpression('/২০ মার্চ, ২০২৬ \(1 .+ 1447\)/u', $this->receiptHtml($i->refresh(), $receipt['id']));
         $i->forceFill(['settings' => array_replace($i->settings, ['calendar' => ['secondary' => 'hijri', 'hijri_offset' => -1]])])->save();
-        $this->assertMatchesRegularExpression('/20\/03\/2026 \(30 .+ 1447\)/u', $this->receiptHtml($i->refresh(), $receipt['id']), 'the offset moves the display only');
+        $this->assertMatchesRegularExpression('/২০ মার্চ, ২০২৬ \(30 .+ 1447\)/u', $this->receiptHtml($i->refresh(), $receipt['id']), 'the offset moves the display only');
     }
 
     private function receiptHtml($i, int $id): string

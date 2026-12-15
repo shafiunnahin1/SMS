@@ -195,7 +195,7 @@ export default function FeeCollect({ byKey = false }) {
           </div>
         </Card>
       )}
-      {receipt && !byKey && full.data && <Card><ReceiptView receipt={full.data} onPdf={(copies) => pdf.open(receipt.id, false, copies, receipt.receipt_no)} pdfLoading={pdf.loading} /></Card>}
+      {receipt && !byKey && full.data && <Card><ReceiptView receipt={full.data} onPdf={(copies, look) => pdf.open(receipt.id, look !== 'colour', copies, receipt.receipt_no)} pdfLoading={pdf.loading} /></Card>}
     </div>
   )
 }

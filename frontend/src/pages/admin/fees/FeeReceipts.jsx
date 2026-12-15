@@ -74,7 +74,7 @@ export default function FeeReceipts() {
         <Card data-testid="receipt-open">
           {one.isPending ? <Loader /> : one.isError ? <ErrorState onRetry={one.refetch} />
             : <>
-              <ReceiptView receipt={one.data} onPdf={(copies) => pdf.open(open.id, false, copies, open.receipt_no)} pdfLoading={pdf.loading} />
+              <ReceiptView receipt={one.data} onPdf={(copies, look) => pdf.open(open.id, look !== 'colour', copies, open.receipt_no)} pdfLoading={pdf.loading} />
               {!one.data.cancellation && !one.data.is_refund && !String(open.receipt_no).startsWith('CXL-') && (
                 <div className="mt-4 flex flex-col gap-2 border-t border-line pt-3" data-write data-testid="receipt-cancel">
                   <Input label={t('fees.receipts_page.reason')} value={reason} onChange={e => setReason(e.target.value)} maxLength={500} hint={t('fees.receipts_page.cancel_hint')} />
