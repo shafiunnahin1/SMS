@@ -13,14 +13,17 @@ export default function ConfirmModal() {
     if (!c) return undefined
     const base = swalBase()
     let open = true
+    const yes = c.confirmLabel ?? t('common.confirm')
+    // the safe button must not read like the action: when the action itself is "Cancel" (a place, a receipt) it says "Close"
+    const no = yes === t('common.cancel') ? t('common.close') : t('common.cancel')
     Swal.fire({
       ...base,
       title: c.title,
       text: c.description || undefined,
       icon: c.type === 'danger' ? 'warning' : 'question',
       showCancelButton: true,
-      confirmButtonText: c.confirmLabel ?? t('common.confirm'),
-      cancelButtonText: t('common.cancel'),
+      confirmButtonText: yes,
+      cancelButtonText: no,
       focusCancel: true,
       reverseButtons: !isRtl(),
       showLoaderOnConfirm: true,

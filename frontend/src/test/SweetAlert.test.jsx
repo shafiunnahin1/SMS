@@ -31,6 +31,18 @@ describe('SweetAlert2 popups (D339 SWA.1)', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
   })
 
+  it('when the action itself is "Cancel", the safe button says "Close"', async () => {
+    i18n.changeLanguage('bn')
+    const onConfirm = vi.fn()
+    render(<ConfirmModal />)
+    act(() => useUiStore.getState().openConfirm({ title: 'আবু বক্কর-এর স্থান বাতিল করবেন?', type: 'danger', confirmLabel: 'বাতিল', onConfirm }))
+    expect(screen.getAllByText('বাতিল')).toHaveLength(1)
+    expect(document.activeElement).toHaveTextContent('বন্ধ')
+    await act(async () => { fireEvent.click(screen.getByText('বন্ধ')) })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(onConfirm).not.toHaveBeenCalled()
+  })
+
   it('a toast shows the message, and waits while a confirm is open', async () => {
     i18n.changeLanguage('bn')
     render(<><ConfirmModal /><Toaster /></>)
