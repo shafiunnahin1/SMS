@@ -60,7 +60,7 @@ final class AdminPageRoutes
         // exams and results
         ['* exams/{id}/admit-cards*', ['admit-cards']], ['* exams/{id}/merit-list', ['merit-list']],
         ['* exams/{id}/result-sms', ['results']], ['* exams/{id}/subjects/{subjectId}/entry', ['results']],
-        ['* exams/{id}/subjects/{subjectId}/mcq-import', ['results']], ['* exams/{id}/subjects/{subjectId}/submission', ['results']],
+        ['* exams/{id}/subjects/{subjectId}/mcq-import', ['results']], ['* exams/{id}/subjects/{subjectId}/marks', ['results']], ['* exams/{id}/subjects/{subjectId}/submission', ['results']],
         ['* exams*', ['exams']], ['* exam-groups*', ['exams', 'result-sheets']], ['* results*', ['results']], ['* result-sheets*', ['result-sheets']],
         ['* online-exams*', ['quiz']], ['* online-exam-questions/*', ['quiz']], ['* exam-attempts/*', ['quiz']],
         ['* question-bank/spending', ['qb-spending']], ['* question-bank/caps', ['qb-spending']],

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
 import SubjectFolders from '../features/exams/SubjectFolders'
+import { useUiStore } from '../store/uiStore'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
 const at = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -37,7 +38,7 @@ describe('exam subject folders (D338 EXF.1)', () => {
     expect(await screen.findByText('entry sheet')).toBeInTheDocument()
   })
 
-  it('the ⋮ menu: remove only without marks, the teacher link, and the kinds dialog with many parts', async () => {
+  it('the ⋮ menu: remove (D340: with marks too), the teacher link, and the kinds dialog with many parts', async () => {
     api.put.mockResolvedValue({ data: { data: [] } })
     at(<SubjectFolders {...props} />)
     fireEvent.click(screen.getByLabelText('Physics: more'))
@@ -45,7 +46,7 @@ describe('exam subject folders (D338 EXF.1)', () => {
     fireEvent.click(screen.getByLabelText('Physics: more'))
     fireEvent.click(screen.getByLabelText('Bangla: more'))
     const menu = screen.getByTestId('subject-menu')
-    expect(within(menu).queryByText('Remove the subject')).toBeNull()
+    expect(within(menu).getByText('Remove the subject')).toBeInTheDocument()   // D340 DEL.1: with marks too, after a warning
     expect(within(menu).getByText('Teacher').closest('a')).toHaveAttribute('href', '/admin/academic/subjects')
     fireEvent.click(within(menu).getByText('Question kinds'))
 
@@ -73,5 +74,28 @@ describe('exam subject folders (D338 EXF.1)', () => {
     at(<SubjectFolders {...props} locked />)
     expect(screen.getAllByTestId('subject-folder')).toHaveLength(2)
     expect(screen.queryByLabelText('Bangla: more')).toBeNull()
+  })
+
+  // D340 DEL.1: removing a subject with marks warns with the count and sends confirm; a published exam: only the admin sees the menu, with only remove
+  it('removes a subject with marks after a warning naming the count (D340)', async () => {
+    let cfg
+    useUiStore.setState({ openConfirm: (c) => { cfg = c } })
+    at(<SubjectFolders {...props} />)
+    fireEvent.click(screen.getByLabelText('Bangla: more'))
+    fireEvent.click(screen.getByText('Remove the subject'))
+    expect(cfg.description).toContain('45 students have marks')
+    await cfg.onConfirm()
+    expect(api.delete).toHaveBeenCalledWith('/exams/3/subjects/1', { params: { confirm: 1 } })
+  })
+
+  it('a published exam: the admin gets only remove, others no menu (D340)', () => {
+    const { unmount } = at(<SubjectFolders {...props} locked />)
+    expect(screen.queryByLabelText('Bangla: more')).toBeNull()
+    unmount()
+    at(<SubjectFolders {...props} locked isAdmin />)
+    fireEvent.click(screen.getByLabelText('Physics: more'))
+    const menu = screen.getByTestId('subject-menu')
+    expect(within(menu).getByText('Remove the subject')).toBeInTheDocument()
+    expect(within(menu).queryByText('Question kinds')).toBeNull()
   })
 })

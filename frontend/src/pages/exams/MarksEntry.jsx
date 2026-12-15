@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Trash2 } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
@@ -81,6 +82,18 @@ export default function MarksEntry() {
       if (e.response?.status === 422 && d?.message) useUiStore.getState().addToast(d.message, 'error')
     } finally { setSaving(false) }
   }
+  // D340 DEL.1: delete one student's mark, or all marks of this subject, after a confirmation (published: the admin only)
+  const reload = () => { qc.invalidateQueries({ queryKey: ['entry', examId, subjectId] }); qc.invalidateQueries({ queryKey: ['results'] }); qc.invalidateQueries({ queryKey: ['exams'] }) }
+  const fail = (e) => useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error')
+  const saved = rows.filter(r => r.result?.id)
+  const deleteOne = (r) => useUiStore.getState().openConfirm({
+    title: t('exams.delete_mark_confirm', { name: r.name }), type: 'danger', confirmLabel: t('common.delete'),
+    onConfirm: async () => { try { await api.delete(`/results/${r.result.id}`); useUiStore.getState().addToast(t('common.deleted')); reload() } catch (e) { fail(e) } },
+  })
+  const deleteAll = () => useUiStore.getState().openConfirm({
+    title: t('exams.delete_all_marks_confirm', { count: saved.length }), type: 'danger', confirmLabel: t('common.delete'),
+    onConfirm: async () => { try { await api.delete(`/exams/${examId}/subjects/${subjectId}/marks`, { params: { confirm: 1 } }); useUiStore.getState().addToast(t('common.deleted')); reload() } catch (e) { fail(e) } },
+  })
   const numberInput = (value, max, onChange, label) => (
     <input type="number" inputMode="decimal" min="0" max={max} step="0.5" dir="ltr" value={value} readOnly={locked} onChange={e => onChange(e.target.value)} aria-label={label}
       className="h-10 w-full rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)] text-end" />
@@ -117,7 +130,11 @@ export default function MarksEntry() {
                       <bdi className="block truncate font-medium">{r.name}</bdi>
                       <span className="text-xs text-content-muted" data-testid="student-id">{/* D159 (3): the permanent ID beside the roll */}{r.roll_no != null && <>{t('mcq_import.roll')} <Ltr>{r.roll_no}</Ltr> · </>}{t('mcq_import.id')} <Ltr>{r.code}</Ltr>{r.batch ? ` · ${r.batch}` : ''}</span>
                     </div>
-                    <span className={`shrink-0 rounded-token px-2 py-1 text-sm font-semibold ${r.result?.grade ? 'bg-primary-soft text-primary-fg' : ''}`} data-testid="grade">{r.result?.grade ?? ''}</span>
+                    <span className="flex shrink-0 items-center gap-1">
+                      <span className={`rounded-token px-2 py-1 text-sm font-semibold ${r.result?.grade ? 'bg-primary-soft text-primary-fg' : ''}`} data-testid="grade">{r.result?.grade ?? ''}</span>
+                      {!locked && r.result?.id && <button type="button" onClick={() => deleteOne(r)} aria-label={`${t('exams.delete_mark')}: ${r.name}`} title={t('exams.delete_mark')}
+                        className="rounded-token p-2 text-content-muted hover:bg-surface-muted" data-action="delete-mark"><Trash2 aria-hidden="true" className="h-4 w-4" /></button>}
+                    </span>
                   </div>
                   <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-4">
                     {!m.absent && (parts.length
@@ -135,7 +152,7 @@ export default function MarksEntry() {
               )
             })}
           </ul>
-          {!locked && <div className="sticky bottom-0 -mx-4 flex justify-end bg-surface px-4 py-2 [border-top:1px_solid_var(--line)] sm:static sm:mx-0 sm:border-0 sm:p-0"><Button onClick={correcting ? correct : save} loading={saving} data-action="save">{t(correcting ? 'exams.save_correction' : role === 'admin' ? 'common.save' : 'exams.save_draft')}</Button></div>}
+          {!locked && <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2 bg-surface px-4 py-2 [border-top:1px_solid_var(--line)] sm:static sm:mx-0 sm:border-0 sm:p-0">{saved.length > 0 && <Button variant="danger" onClick={deleteAll} data-action="delete-all-marks"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_all_marks')}</Button>}<Button onClick={correcting ? correct : save} loading={saving} data-action="save">{t(correcting ? 'exams.save_correction' : role === 'admin' ? 'common.save' : 'exams.save_draft')}</Button></div>}
         </Card>
       )}
     </div>

@@ -60,9 +60,11 @@ class ExamController extends Controller
         return (new ExamResource($this->load($exam)))->additional(['success' => true, 'message' => __('messages.saved')]);
     }
 
-    public function destroy(int $id)
+    /** D340: ?confirm=1 deletes an exam with marks (and, for admin, a published one) */
+    public function destroy(Request $request, int $id)
     {
-        $this->exams->delete(Exam::findOrFail($id));
+        $exam = $this->own($request, Exam::findOrFail($id));
+        $this->exams->delete($exam, $request->user(), $request->boolean('confirm'));
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 
@@ -108,7 +110,7 @@ class ExamController extends Controller
     {
         $exam = $this->own($request, Exam::findOrFail($id));
         $this->scope->assertSubjects($this->scope->of($request->user()), [$subjectId]);
-        $this->exams->removeSubject($exam, $subjectId);
+        $this->exams->removeSubject($exam, $subjectId, $request->user(), $request->boolean('confirm'));   // D340
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 

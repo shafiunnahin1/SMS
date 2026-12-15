@@ -13,8 +13,8 @@ import SubjectsEditor, { KINDS } from './SubjectsEditor'
 
 // D338 EXF.1: an exam's subjects as folder cards - name, full marks, question kinds and how many have marks ("45/75"); a click opens
 // the subject's mark sheet. The ⋮ menu: question kinds, schedule, link a question paper, the teacher (the subjects page) and remove
-// (only without marks - the API checks too). A published exam shows the cards without the changing actions.
-export default function SubjectFolders({ examId, subjects, locked, onSaved, programId = null, entryLink, onPapers, canTeacher }) {
+// (D340 DEL.1: with marks after a warning). A published exam shows the cards without the changing actions; the admin can still remove.
+export default function SubjectFolders({ examId, subjects, locked, onSaved, programId = null, entryLink, onPapers, canTeacher, isAdmin = false }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [menu, setMenu] = useState(null)
@@ -31,13 +31,18 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
       useUiStore.getState().addToast(t('common.saved')); onSaved()
     } catch (e) { useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error') }
   }
-  const remove = (s) => useUiStore.getState().openConfirm({
+  // D340 DEL.1: a subject with marks is removed after a warning that names how many; a published exam's only by the admin
+  const remove = (s) => {
+    const n = s.progress?.entered ?? 0
+    useUiStore.getState().openConfirm({
     title: t('exams.remove_subject', { name: s.name }), type: 'danger', confirmLabel: t('common.delete'),
+    description: [n > 0 ? t('exams.marks_will_go', { count: n }) : '', locked ? t('exams.published_delete_warn') : ''].filter(Boolean).join(' ') || undefined,
     onConfirm: async () => {
-      try { await api.delete(`/exams/${examId}/subjects/${s.subject_id}`); useUiStore.getState().addToast(t('common.deleted')); onSaved() }
+      try { await api.delete(`/exams/${examId}/subjects/${s.subject_id}`, { params: (n > 0 || locked) ? { confirm: 1 } : undefined }); useUiStore.getState().addToast(t('common.deleted')); onSaved() }
       catch (e) { useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error') }
     },
   })
+  }
   const act = (fn) => { setMenu(null); fn() }
 
   return (
@@ -45,7 +50,6 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="exam-subjects">
         {subjects.map(s => {
           const p = s.progress
-          const marked = (p?.entered ?? 0) > 0
           return (
             <fieldset key={s.subject_id} className="m-0 min-w-0 p-0" data-subject={s.subject_id}>
               <legend className="sr-only">{s.name}</legend>
@@ -58,7 +62,7 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
                       <span className="text-xs text-content-muted">{t('exams.full_short', { n: Number(s.full_marks) })}</span>
                     </span>
                   </button>
-                  {!locked && <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('exams.folder_menu', { name: s.name })}
+                  {(!locked || isAdmin) && <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('exams.folder_menu', { name: s.name })}
                     aria-expanded={menu === s.subject_id} onClick={() => setMenu(menu === s.subject_id ? null : s.subject_id)} data-action="subject-menu">
                     <MoreVertical aria-hidden="true" className="h-5 w-5" /></button>}
                 </div>
@@ -70,11 +74,13 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
                 {p && <span className="text-sm" data-testid="subject-progress">
                   <span className="inline-block rounded-token bg-primary-soft px-2 py-0.5 font-semibold text-primary-fg">{t('exams.progress', { done: p.entered, total: p.total })}</span></span>}
                 {menu === s.subject_id && <div className="flex flex-col gap-1 rounded-token bg-surface-muted p-2" data-testid="subject-menu">
+                  {!locked && <>
                   <Button variant="ghost" onClick={() => act(() => setEdit({ subject: s, mode: 'kinds' }))} data-action="menu-kinds">{t('exams.menu_kinds')}</Button>
                   <Button variant="ghost" onClick={() => act(() => setEdit({ subject: s, mode: 'schedule' }))} data-action="menu-schedule">{t('exams.menu_schedule')}</Button>
                   <Button variant="ghost" onClick={() => act(onPapers)} data-action="menu-paper">{t('exams.menu_paper')}</Button>
-                  {canTeacher && <Link to="/admin/academic/subjects" className="inline-flex h-10 items-center justify-center rounded-token px-3 text-sm hover:bg-surface" data-action="menu-teacher">{t('exams.menu_teacher')}</Link>}
-                  {!marked && subjects.length > 1 && <Button variant="danger" onClick={() => act(() => remove(s))} data-action="menu-remove">{t('exams.menu_remove')}</Button>}
+                  </>}
+                  {canTeacher && !locked && <Link to="/admin/academic/subjects" className="inline-flex h-10 items-center justify-center rounded-token px-3 text-sm hover:bg-surface" data-action="menu-teacher">{t('exams.menu_teacher')}</Link>}
+                  {subjects.length > 1 && <Button variant="danger" onClick={() => act(() => remove(s))} data-action="menu-remove">{t('exams.menu_remove')}</Button>}
                 </div>}
               </Card>
             </fieldset>

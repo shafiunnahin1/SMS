@@ -30,26 +30,68 @@ class ExamService
         });
     }
 
-    /** D297 (3) EXG.1: take a subject out of an exam while it has no marks; an exam keeps at least one subject */
-    public function removeSubject(Exam $exam, int $subjectId): void
+    /**
+     * D297 (3) EXG.1, D340 (1)(2)(5): take a subject out of an exam. A draft, a submission state, an empty row or a linked paper never
+     * blocks it; real marks (a mark or an absent) need $confirm and go with it; a published exam is admin only and always needs $confirm.
+     * An exam keeps at least one subject.
+     */
+    public function removeSubject(Exam $exam, int $subjectId, ?User $user = null, bool $confirm = false): void
     {
-        $this->assertOpen($exam);
         $es = ExamSubject::where('exam_id', $exam->id)->where('subject_id', $subjectId)->firstOrFail();
-        if (Result::where('exam_id', $exam->id)->where('subject_id', $subjectId)->exists()) throw new BusinessException('subject has marks', 'subject_has_marks', 422);
-        if (\App\Models\ExamPaper::where('exam_subject_id', $es->id)->exists() || \App\Models\ExamMarkSubmission::where('exam_subject_id', $es->id)->exists()) {
-            throw new BusinessException('subject has a paper or a submission', 'in_use', 422);
-        }
+        $marks = $this->markCount($exam, $subjectId);
+        $this->assertDeletable($exam, $user, $marks, $confirm, 'subject_has_marks');
         if (ExamSubject::where('exam_id', $exam->id)->count() <= 1) throw new BusinessException('last subject', 'last_exam_subject', 422);
-        $es->delete();
+        DB::transaction(function () use ($exam, $es, $marks) {
+            Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->delete();
+            \App\Models\ExamPaper::where('exam_subject_id', $es->id)->delete();               // the paper stays in the question bank
+            \App\Models\ExamMarkSubmission::where('exam_subject_id', $es->id)->delete();
+            $es->delete();
+            \App\Models\AuditLog::record('exam.subject_removed', $exam, ['subject_id' => $es->subject_id, 'marks' => $marks, 'published' => $exam->status === 'published']);
+        });
     }
 
-    public function delete(Exam $exam): void
+    /** D340 (1)(2)(3)(5): delete an exam (also one class's exam inside a group) with what hangs on it; same rules as removeSubject */
+    public function delete(Exam $exam, ?User $user = null, bool $confirm = false): void
     {
-        if ($exam->status === 'published' || Result::where('exam_id', $exam->id)->exists()) throw new BusinessException('exam has marks', 'in_use', 422);
-        DB::transaction(function () use ($exam) {
+        $marks = $this->markCount($exam);
+        $this->assertDeletable($exam, $user, $marks, $confirm, 'in_use');
+        DB::transaction(function () use ($exam, $marks) {
+            $ids = ExamSubject::where('exam_id', $exam->id)->pluck('id');
+            \App\Models\ExamPaper::whereIn('exam_subject_id', $ids)->delete();
+            \App\Models\ExamMarkSubmission::whereIn('exam_subject_id', $ids)->delete();
+            Result::where('exam_id', $exam->id)->delete();
+            \App\Models\ExamResultSms::where('exam_id', $exam->id)->delete();          // the SMS bill stays in sms_logs
+            \App\Models\ExamSeatPlan::where('exam_id', $exam->id)->delete();
             ExamSubject::where('exam_id', $exam->id)->delete();
+            \App\Models\AuditLog::record('exam.deleted', $exam, ['marks' => $marks, 'published' => $exam->status === 'published']);
             $exam->delete();
         });
+    }
+
+    /** D340 (4): delete saved marks of one subject (all, or only $studentIds); returns how many rows went */
+    public function deleteMarks(Exam $exam, ExamSubject $es, ?array $studentIds, ?User $user = null): int
+    {
+        if ($exam->status === 'published' && $user?->role !== 'admin') throw new BusinessException('exam is published', 'exam_published', 422);
+        return DB::transaction(function () use ($exam, $es, $studentIds) {
+            $n = Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->when($studentIds !== null, fn ($q) => $q->whereIn('student_id', $studentIds))->delete();
+            \App\Models\AuditLog::record('exam.marks_deleted', $exam, ['subject_id' => $es->subject_id, 'marks' => $n, 'published' => $exam->status === 'published']);
+            return $n;
+        });
+    }
+
+    /** D340 (1): saved marks that count - a mark, parts or an absent; an empty draft row does not */
+    public function markCount(Exam $exam, ?int $subjectId = null): int
+    {
+        return Result::where('exam_id', $exam->id)->when($subjectId, fn ($q) => $q->where('subject_id', $subjectId))
+            ->where(fn ($q) => $q->whereNotNull('marks_obtained')->orWhereNotNull('component_marks')->orWhere('is_absent', true))->count();
+    }
+
+    /** D340 (2)(5): published = admin only and always confirmed; real marks need a confirmation (the refusal says how many) */
+    private function assertDeletable(Exam $exam, ?User $user, int $marks, bool $confirm, string $code): void
+    {
+        $published = $exam->status === 'published';
+        if ($published && $user !== null && $user->role !== 'admin') throw new BusinessException('exam is published', 'exam_published', 422);
+        if (($marks > 0 || $published) && !$confirm) throw new BusinessException('marks would be deleted', $code, 422, ['marks' => $marks, 'published' => $published]);
     }
 
     public function publish(Exam $exam): Exam

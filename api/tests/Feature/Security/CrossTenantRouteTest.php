@@ -57,6 +57,7 @@ class CrossTenantRouteTest extends TestCase
             'PUT api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],      // D158 (3)
             'DELETE api/v1/exams/{id}/subjects/{subjectId}/paper' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/paper"],
             'DELETE api/v1/exams/{id}/subjects/{subjectId}' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}"],   // D297 EXG.1
+            'DELETE api/v1/exams/{id}/subjects/{subjectId}/marks' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/marks?confirm=1"],   // D340 DEL.1
             'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}"],   // D300 AY.2
             'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}/special-promote"],   // D317 NYA.2
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/mcq-import"],

@@ -240,6 +240,8 @@ return [
     'POST api/v1/results/bulk' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/results/marksheet/{studentId}' => ['admin', 'institution_staff', 'teacher', 'parent'],
     'PUT api/v1/results/{id}' => ['admin', 'institution_staff', 'teacher'],
+    'DELETE api/v1/results/{id}' => ['admin', 'institution_staff', 'teacher'],   // D340 DEL.1
+    'DELETE api/v1/exams/{id}/subjects/{subjectId}/marks' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/settings' => ['admin'],
     'PUT api/v1/settings' => ['admin'],
     'GET api/v1/sms-logs' => ['admin', 'accountant', 'institution_staff'],

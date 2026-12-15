@@ -360,7 +360,8 @@ return [
     'roll_weights_sum' => 'The percentages must add up to 100.',
     'roll_not_set' => 'Set the rolls of this class first, then the sections.',
     'section_not_of_class' => 'That section is not of this class or year.',
-    'subject_has_marks'    => 'Marks are entered for this subject, so it cannot be removed.',   // D297 EXG.1
+    'confirm_delete'       => 'The marks would be deleted - confirm first.',   // D340
+    'subject_has_marks'    => 'Marks are entered for this subject. Confirm to remove it with its marks.',   // D297 EXG.1, D340
     'last_exam_subject'    => 'An exam needs at least one subject.',   // D297 EXG.1
     'receipt_already_cancelled' => 'This receipt is already cancelled.',   // D325 RCT.3
     'receipt_refunded' => 'Money from this receipt was refunded, so it cannot be cancelled.',   // D325 RCT.3

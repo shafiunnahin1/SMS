@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { FileDown, Send } from 'lucide-react'
+import { FileDown, Send, Trash2 } from 'lucide-react'
 import api from '../../../api/axios'
 import { useUiStore } from '../../../store/uiStore'
 import { usePrint } from '../../../hooks/usePrint'
@@ -29,6 +29,7 @@ export default function ExamDetail() {
   const term = useTerms()
   const qc = useQueryClient()
   const [tab, setTab] = useState('subjects')
+  const navigate = useNavigate()
   const { base, isTeacher, isAdmin } = useExamBase()                               // D299: a teacher does every exam task; only the mark-entry links differ
   const exam = useQuery({ queryKey: ['exams', 'one', id], queryFn: () => api.get(`/exams/${id}`).then(r => r.data.data) })
   const subjects = useQuery({ queryKey: ['exams', 'subjects', id], queryFn: () => api.get(`/exams/${id}/subjects`).then(r => r.data.data) })
@@ -53,10 +54,27 @@ export default function ExamDetail() {
       }
     },
   })
+  // D340 DEL.1: delete this class's exam (inside a group too); marks and a published result only after a warning; published: admin only
+  const removeExam = () => {
+    const n = (subjects.data ?? []).reduce((a, s) => a + (s.progress?.entered ?? 0), 0)
+    useUiStore.getState().openConfirm({
+      title: t('exams.delete_exam_confirm', { name: e.name }), type: 'danger', confirmLabel: t('common.delete'),
+      description: [n > 0 ? t('exams.marks_will_go', { count: n }) : '', locked ? t('exams.published_delete_warn') : ''].filter(Boolean).join(' ') || undefined,
+      onConfirm: async () => {
+        try {
+          await api.delete(`/exams/${id}`, { params: (n > 0 || locked) ? { confirm: 1 } : undefined })
+          useUiStore.getState().addToast(t('common.deleted'))
+          refresh()
+          navigate(e.group ? `${base}/groups/${e.group.id}` : `${base}/old`)
+        } catch (err) { useUiStore.getState().addToast(err.response?.data?.message ?? t('common.error'), 'error') }
+      },
+    })
+  }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={<span className="inline-flex items-center gap-2"><span dir="auto">{e.name}</span> <StatusBadge status={e.status} /></span>}
-        actions={!locked && <Button onClick={publish}><Send aria-hidden="true" className="h-4 w-4" />{t('exams.publish')}</Button>} />
+        actions={<>{!locked && <Button onClick={publish}><Send aria-hidden="true" className="h-4 w-4" />{t('exams.publish')}</Button>}
+          {(!locked || isAdmin) && <Button variant="danger" onClick={removeExam} data-action="delete-exam"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_exam')}</Button>}</>} />
       {locked && <ResultSms examId={id} />}
       <p className="text-sm text-content-muted" dir="auto">
         {e.group ? <><Link to={`${base}/groups/${e.group.id}`} className="underline">{e.group.name}</Link> · </> : <><Link to={`${base}/old`} className="underline">{t('exam_groups.old')}</Link> · </>}
@@ -67,7 +85,7 @@ export default function ExamDetail() {
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
         : !subjects.data.length ? <EmptyState title={t('exams.no_subjects', { unit: term('program') })} />
         : <SubjectFolders examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)}
-            entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && isAdmin} />)}
+            entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && isAdmin} isAdmin={isAdmin} />)}
       {tab === 'papers' && <PaperLinks examId={id} subjects={subjects.data ?? []} locked={locked} onChanged={() => qc.invalidateQueries({ queryKey: ['exams', 'subjects', id] })} />}
       {tab === 'merit' && <MeritList examId={id} programId={e.program_id ?? e.program?.id} fixedBatch={e.batch_id ?? e.batch?.id} />}
       {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />}

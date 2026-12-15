@@ -121,6 +121,35 @@ class ResultController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['student_id' => $result->student_id] + $this->resultRow($result->fresh())]);
     }
 
+    /** D340 (4): DELETE /results/{id} - one student's mark of one subject; the cell is empty again (published: admin only) */
+    public function destroy(Request $request, int $id)
+    {
+        $result = Result::findOrFail($id);
+        $exam = Exam::findOrFail($result->exam_id);
+        $es = ExamSubject::where('exam_id', $exam->id)->where('subject_id', $result->subject_id)->with('subject')->firstOrFail();
+        $batchIds = $this->batchesFor($request, $exam, $es->subject_id);
+        if ($batchIds === [] || ($batchIds !== null && !$this->exams->sitters($exam, $es, $batchIds)->contains('student_id', $result->student_id))) {
+            throw new BusinessException('not your subject', 'forbidden', 403);
+        }
+        app(MarkSubmissionService::class)->assertEditable($es, $request->user());
+        $this->exams->deleteMarks($exam, $es, [(int) $result->student_id], $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.deleted')]);
+    }
+
+    /** D340 (4): DELETE /exams/{id}/subjects/{subjectId}/marks?confirm=1 - every mark of the subject the user may enter */
+    public function destroySubjectMarks(Request $request, int $id, int $subjectId)
+    {
+        $exam = Exam::findOrFail($id);
+        $es = ExamSubject::where('exam_id', $exam->id)->where('subject_id', $subjectId)->with('subject')->firstOrFail();
+        $batchIds = $this->batchesFor($request, $exam, $subjectId);
+        if ($batchIds === []) throw new BusinessException('not your subject', 'forbidden', 403);
+        app(MarkSubmissionService::class)->assertEditable($es, $request->user());
+        $ids = $batchIds === null ? null : $this->exams->sitters($exam, $es, $batchIds)->pluck('student_id')->map(fn ($v) => (int) $v)->all();
+        if (!$request->boolean('confirm')) throw new BusinessException('marks would be deleted', 'confirm_delete', 422);
+        $n = $this->exams->deleteMarks($exam, $es, $ids, $request->user());
+        return response()->json(['success' => true, 'message' => __('messages.deleted'), 'data' => ['deleted' => $n]]);
+    }
+
     /** GET /results/marksheet/{studentId}?exam_id= (PDF; ?format=json for the screen). Parent: own child only (404), published only (403). */
     public function marksheet(Request $request, int $studentId, PdfService $pdf)
     {

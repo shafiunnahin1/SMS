@@ -947,6 +947,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('/exams/{id}/subjects/{subjectId}/entry', [ResultController::class, 'entrySheet'])->whereNumber(['id', 'subjectId']);
                 Route::post('/results/bulk',              [ResultController::class, 'bulkStore']);
                 Route::put('/results/{id}',               [ResultController::class, 'update'])->whereNumber('id');
+                Route::delete('/results/{id}',            [ResultController::class, 'destroy'])->whereNumber('id');   // D340 (4)
+                Route::delete('/exams/{id}/subjects/{subjectId}/marks', [ResultController::class, 'destroySubjectMarks'])->whereNumber(['id', 'subjectId']);
             });
             // D158 (5)(6): the MCQ part from pasted JSON or from the linked paper's graded OMR sheets (preview, then save)
             Route::middleware('role:admin,teacher')->group(function () {
