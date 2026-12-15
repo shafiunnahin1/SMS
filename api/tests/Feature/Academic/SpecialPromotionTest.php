@@ -90,4 +90,35 @@ class SpecialPromotionTest extends TestCase
             $this->assertGreaterThan(0, FeeRefund::count());
         });
     }
+
+    // YE.2 (D337 (5), D317 (C)(a)): a teacher or staff member with the next-year page ticked "edit" may promote, give a special promotion
+    // and cancel through the admin panel; "view" or no tick is refused
+    public function test_an_edit_grant_on_the_next_year_page_allows_promotion_special_promotion_and_cancel(): void
+    {
+        [$i, $admin, $host, $s] = $this->school();
+        $y = $s['y27']->id;
+        foreach ([1, 2] as $n) $this->api('POST', $host, "academic/years/{$y}/students", $admin, ['student_id' => $s['st'][$n]->id, 'program_id' => $s['seven']->id])->assertCreated();
+        $this->pay($host, $admin, $s['st'][1], '500');
+        $panel = function ($user, string $method, string $path, array $data = []) use ($host) {
+            $this->app['auth']->forgetGuards();
+            return $this->json($method, "http://{$host}/api/v1/{$path}", $data, ['Authorization' => 'Bearer ' . $user->createToken('t')->plainTextToken, 'X-Admin-Panel' => '1']);
+        };
+        foreach (['teacher', 'institution_staff'] as $role) {
+            $u = $this->makeUser($i, $role);
+            $panel($u, 'POST', "academic/years/{$y}/students/{$s['st'][1]->id}/special-promote", ['reason' => 'সমন্বয়'])->assertForbidden();
+            $this->api('PUT', $host, "admin/users/{$u->id}/page-grants", $admin, ['pages' => ['next-year'], 'access' => ['next-year' => 'view']])->assertOk();
+            $panel($u, 'POST', "academic/years/{$y}/students/{$s['st'][1]->id}/special-promote", ['reason' => 'সমন্বয়'])->assertForbidden();
+            $panel($u, 'DELETE', "academic/years/{$y}/students/{$s['st'][2]->id}")->assertForbidden();
+            $this->api('PUT', $host, "admin/users/{$u->id}/page-grants", $admin, ['pages' => ['next-year'], 'access' => ['next-year' => 'edit']])->assertOk();
+            $grantees[] = $u;
+        }
+        [$teacher, $staff] = $grantees;
+        $panel($teacher, 'POST', "academic/years/{$y}/students/{$s['st'][1]->id}/special-promote", ['reason' => 'অসুস্থতার কারণে'])->assertOk()->assertJsonPath('data.promotion_kind', 'special');
+        $panel($staff, 'DELETE', "academic/years/{$y}/students/{$s['st'][2]->id}")->assertOk();
+        $panel($teacher, 'POST', "academic/years/{$y}/promote", ['student_ids' => [$s['st'][3]->id], 'program_id' => $s['seven']->id])->assertOk();
+        Tenancy::as($i, function () use ($s, $teacher) {
+            $this->assertSame('cancelled', YearStudent::where('student_id', $s['st'][2]->id)->value('status'));
+            $this->assertSame($teacher->id, (int) AuditLog::where('action', 'year_student.special_promotion')->value('user_id'), 'the teacher is the actor');
+        });
+    }
 }

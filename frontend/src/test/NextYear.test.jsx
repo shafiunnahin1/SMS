@@ -65,4 +65,19 @@ describe('next academic year (D300)', () => {
     expect(screen.queryAllByText('Salma')).toHaveLength(0)
     expect(screen.getAllByText('Rahim').length).toBeGreaterThan(0)
   })
+  // YE.2 (D337 (5)): a teacher with the page ticked "edit" sees the admin actions; "view" does not
+  it('shows special promotion and cancel to an edit grant, not to a view grant', async () => {
+    const paid = [{ ...rows[0], source: 'admission', status: 'pending_paid', promoted_at: null, promotion_kind: null }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven' }] : u === '/academic/years/8/students' ? paid : [] } }))
+    const view = (access) => {
+      useAuthStore.setState({ user: { role: 'teacher', admin_pages: ['next-year'], admin_page_access: { 'next-year': access } } })
+      return render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={['/admin/academic/next-year']}><NextYear /></MemoryRouter></QueryClientProvider>)
+    }
+    const a = view('edit')
+    expect((await screen.findAllByRole('button', { name: 'Special promotion' })).length).toBeGreaterThan(0)
+    a.unmount()
+    view('view')
+    expect((await screen.findAllByText('Rahim')).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('button', { name: 'Special promotion' })).toBeNull()
+  })
 })

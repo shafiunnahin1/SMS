@@ -20,6 +20,17 @@ import { useYears } from '../../../features/academic/useYears'
 import StudentForm from '../../../features/students/StudentForm'   // D335 FAF.1: the one admission form
 import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
+import { useLocation } from 'react-router-dom'
+import { inPanel, accessOf, pageKeyOf } from '../../../features/admin-panel/adminPanel'
+
+// YE.2 (D337 (5), D317 (C)(a)): the admin, or a person with this page ticked "edit", may do every admin action here
+function useManage() {
+  const user = useAuthStore(s => s.user)
+  const { pathname } = useLocation()
+  if (user?.role === 'admin') return true
+  const pages = user?.admin_pages ?? []
+  return inPanel(user?.role, pathname) && accessOf(pages, user?.admin_page_access, pageKeyOf(pages, pathname)) === 'edit'
+}
 
 // D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
 // (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
@@ -27,7 +38,7 @@ export default function NextYear() {
   const { t } = useTranslation()
   const term = useTerms()
   const qc = useQueryClient()
-  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'
+  const isAdmin = useManage()
   const years = useYears()
   const today = new Date().toISOString().slice(0, 10)
   const open = (years.data ?? []).filter(y => y.end_date >= today)
@@ -129,7 +140,7 @@ function Admit({ yearId, program, onDone }) {
 // admission form; the class box gives way to this year's class, an optional roll and who referred the student
 function NewStudent({ yearId, program, onDone }) {
   const { t } = useTranslation()
-  const admin = useAuthStore(s => s.user?.role) === 'admin'
+  const admin = useManage()
   const [more, setMore] = useState({ roll_no: '', group_id: '', referred: false, referred_by: '', consent_data: true, consent_sms: true })
   const [moreErrors, setMoreErrors] = useState({})
   const set = (k, v) => setMore(m => ({ ...m, [k]: v }))
