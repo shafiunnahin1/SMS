@@ -80,4 +80,23 @@ describe('next academic year (D300)', () => {
     expect((await screen.findAllByText('Rahim')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Special promotion' })).toBeNull()
   })
+  // YE.2 fix (owner 2026-12-15): a student already promoted into the year is shown as placed, not offered or picked by "all"
+  it('does not offer an already promoted student again', async () => {
+    const done = [{ ...rows[0], promoted_at: '2026-12-01T00:00:00Z' }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data:
+      u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven', has_groups: false }] : u === '/academic/years/8/students' ? done
+        : u === '/batches' ? [{ id: 4, name: 'A', program: { name: 'Six' } }] : u === '/batches/4/students' ? [{ student_id: 5, name: 'Rahim', roll_no: 3 }, { student_id: 6, name: 'Karim', roll_no: 4 }] : [] } }))
+    api.post.mockResolvedValue({ data: { data: { promoted: 1, skipped: [] } } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    expect(await screen.findByLabelText('Academic year')).toHaveValue('8')
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: '2' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Promote$/ }))
+    const from = await screen.findByLabelText(/Current year/)
+    await waitFor(() => expect(from.querySelectorAll('option').length).toBeGreaterThan(1))
+    fireEvent.change(from, { target: { value: '4' } })
+    expect(await screen.findByText('Already placed: Seven')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Promote 1' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/promote', { program_id: 2, group_id: null, student_ids: [6] }))
+  })
 })

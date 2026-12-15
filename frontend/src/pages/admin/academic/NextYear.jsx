@@ -219,8 +219,13 @@ function Promote({ yearId, program, onDone }) {
   const batches = useQuery({ queryKey: ['batches', { academic_year_id: current?.id }], enabled: Boolean(current),
     queryFn: () => api.get('/batches', { params: { academic_year_id: current.id } }).then(r => r.data.data) })
   const students = useQuery({ queryKey: ['batch-students', batchId], enabled: Boolean(batchId), queryFn: () => api.get(`/batches/${batchId}/students`).then(r => r.data.data) })
-  const ids = Object.keys(picked).filter(k => picked[k]).map(Number)
-  const all = (on) => setPicked(Object.fromEntries((students.data ?? []).map(s => [s.student_id, on])))
+  // YE.2 fix: a student who already has a place in this year (promoted or admitted) is shown as such, not offered again
+  const placed = useQuery({ queryKey: ['year-students', yearId, ''], enabled: Boolean(yearId),
+    queryFn: () => api.get(`/academic/years/${yearId}/students`).then(r => r.data.data) })
+  const placeOf = Object.fromEntries((placed.data ?? []).filter(r => r.status !== 'cancelled' && r.student?.id).map(r => [r.student.id, r]))
+  const open = (students.data ?? []).filter(s => !placeOf[s.student_id] || (!placeOf[s.student_id].promoted_at && String(placeOf[s.student_id].program?.id) === String(program?.id)))
+  const ids = Object.keys(picked).filter(k => picked[k] && open.some(s => String(s.student_id) === k)).map(Number)
+  const all = (on) => setPicked(Object.fromEntries(open.map(s => [s.student_id, on])))
   const promote = async () => {
     setBusy(true)
     try {
@@ -238,11 +243,15 @@ function Promote({ yearId, program, onDone }) {
       {batchId && (students.isPending ? <Loader type="skeleton" rows={4} /> : students.isError ? <ErrorState onRetry={students.refetch} /> : !students.data.length ? <EmptyState /> : (
         <div className="flex flex-col gap-1">
           <div className="flex gap-2"><Button variant="ghost" onClick={() => all(true)}>{t('next_year.all')}</Button><Button variant="ghost" onClick={() => all(false)}>{t('next_year.none')}</Button></div>
-          {students.data.map(s => (
-            <label key={s.student_id} className="flex items-center gap-2 h-row">
-              <input type="checkbox" checked={Boolean(picked[s.student_id])} onChange={e => setPicked(p => ({ ...p, [s.student_id]: e.target.checked }))} />
-              <Ltr>{s.roll_no ?? '—'}</Ltr> <span dir="auto">{s.name}</span>
-            </label>))}
+          {students.data.map(s => {
+            const done = !open.includes(s)
+            return (
+              <label key={s.student_id} className="flex items-center gap-2 h-row">
+                <input type="checkbox" disabled={done} checked={!done && Boolean(picked[s.student_id])} onChange={e => setPicked(p => ({ ...p, [s.student_id]: e.target.checked }))} />
+                <Ltr>{s.roll_no ?? '—'}</Ltr> <span dir="auto">{s.name}</span>
+                {done && <span className="text-xs text-content-muted" dir="auto">{t('next_year.already_placed', { name: placeOf[s.student_id]?.program?.name ?? '' })}</span>}
+              </label>)
+          })}
         </div>))}
       <Button onClick={promote} loading={busy} disabled={!ids.length || (program?.has_groups && !groupId)}>{t('next_year.promote_n', { n: ids.length })}</Button>
     </div>
