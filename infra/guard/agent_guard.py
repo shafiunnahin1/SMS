@@ -171,6 +171,8 @@ R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2
 R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'])})
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
+# D341: EXF.3, EXF.2, EXF.4 exam group kind, department folders, subjects from papers
+R21_APPROVED.update({'EXF.3': ('D341', ['DEL.1']), 'EXF.2': ('D341', ['EXF.3']), 'EXF.4': ('D341', ['EXF.2'])})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
 # D338: EXF.1 exam subject folders and question kinds
