@@ -43,28 +43,28 @@ class YearStudentController extends Controller
         $year = AcademicYear::findOrFail($id);
         $t = Tenancy::current()->id;
         $request->merge(\App\Support\Digits::studentInput($request->all()));
-        $d = $request->validate([
-            'name' => 'required|string|max:100',
-            'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
-            'father_name' => 'nullable|string|max:100', 'mother_name' => 'nullable|string|max:100',
-            'gender' => 'required|in:male,female,other', 'religion' => ['required', Rule::in(\App\Support\Religion::KEYS)],
-            'date_of_birth' => 'nullable|date|before:today', 'address' => 'nullable|string|max:500',
-            'consent_data' => 'sometimes|boolean', 'consent_sms' => 'sometimes|boolean',
+        // D335 FAF.1: the full admission form (the same rules as adding a student), without the section / fee / discount / sibling boxes
+        $full = collect((new \App\Http\Requests\Academic\StoreStudentRequest())->rules())
+            ->reject(fn ($r, $k) => in_array($k, ['batch_id', 'roll_no', 'fee_override', 'sibling_of', 'sibling_index'], true) || str_starts_with($k, 'waivers'))->all();
+        $d = $request->validate($full + [
             'program_id' => ['required', 'integer', $this->own('programs')], 'group_id' => ['nullable', 'integer', $this->own('academic_groups')],
             'roll_no' => 'nullable|integer|min:1|max:9999',
             'referred_by' => ['nullable', 'integer', Rule::exists('users', 'id')->where('institution_id', $t)->whereIn('role', ['teacher', 'institution_staff'])->where('is_active', 1)->whereNull('deleted_at')],
         ]);
+        $admin = $request->user()->role === 'admin';
+        if (!$admin) unset($d['admission_date'], $d['board_reg_no'], $d['board_roll_no'], $d['consent_data'], $d['consent_sms'], $d['consent_guardian_name']);   // D294: the admin sets these
         $row = \Illuminate\Support\Facades\DB::transaction(function () use ($d, $year, $students, $consents, $request) {
-            $profile = collect($d)->only(['name', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'religion', 'date_of_birth', 'address'])->filter(fn ($v) => $v !== null)->all();
-            $student = $students->create($profile + ['admission_date' => today()->toDateString()]);
+            $profile = collect($d)->except(['program_id', 'group_id', 'roll_no', 'referred_by', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'permanent_same'])->all();
+            $profile['admission_date'] ??= today()->toDateString();
+            $student = $students->create($profile);
+            if ($request->hasFile('photo')) $student->forceFill(['photo' => \App\Support\StudentFiles::storePhoto($student, $request->file('photo'))])->save();
             if (!empty($d['referred_by'])) {
                 $student->forceFill(['referred_by' => $d['referred_by']])->save();
                 \App\Models\AuditLog::record('student.referrer_changed', $student, ['from' => null, 'to' => (int) $d['referred_by']]);
             }
-            if ($request->user()->role === 'admin') {
-                foreach (['consent_data' => 'data_processing', 'consent_sms' => 'sms'] as $field => $type) {
-                    if (!empty($d[$field])) $consents->record($student, $type, 'paper', ['name' => $d['father_name'] ?? $d['mother_name'] ?? null], $request->user()->id);
-                }
+            $guardian = ['name' => $d['consent_guardian_name'] ?? $d['father_name'] ?? $d['mother_name'] ?? null];
+            foreach (['consent_data' => 'data_processing', 'consent_sms' => 'sms'] as $field => $type) {
+                if (!empty($d[$field])) $consents->record($student, $type, 'paper', $guardian, $request->user()->id);
             }
             return $this->places->placeDirect($year, $student->id, (int) $d['program_id'], $d['group_id'] ?? null, $d['roll_no'] ?? null, $request->user()->id);
         });

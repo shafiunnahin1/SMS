@@ -17,6 +17,9 @@ import Modal from '../../../ui/variants/Modal'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useYears } from '../../../features/academic/useYears'
+import StudentForm from '../../../features/students/StudentForm'   // D335 FAF.1: the one admission form
+import Check from '../../../features/academic/Check'
+import { toFormData, multipart } from '../../../features/students/formData'
 
 // D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
 // (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
@@ -122,48 +125,49 @@ function Admit({ yearId, program, onDone }) {
   )
 }
 
-// D332 NYA.4: a brand-new student, admitted straight into the class (confirmed; an unpaid fee stays due)
+// D332 NYA.4 / D335 FAF.1: a brand-new student, admitted straight into the class (confirmed; an unpaid fee stays due) with the full
+// admission form; the class box gives way to this year's class, an optional roll and who referred the student
 function NewStudent({ yearId, program, onDone }) {
   const { t } = useTranslation()
-  const [f, setF] = useState({ name: '', guardian_phone: '', father_name: '', gender: '', religion: '', date_of_birth: '', roll_no: '' })
-  const [groupId, setGroupId] = useState('')
-  const [referred, setReferred] = useState(false)
-  const [referrer, setReferrer] = useState('')
-  const [busy, setBusy] = useState(false)
-  const set = (k) => (e) => setF(v => ({ ...v, [k]: e.target.value }))
-  const people = useQuery({ queryKey: ['academic-referrers'], enabled: referred, queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
-  const ready = f.name.trim() && f.guardian_phone.trim() && f.gender && f.religion && (!program?.has_groups || groupId) && (!referred || referrer)
-  const save = async (e) => {
-    e.preventDefault()
-    setBusy(true)
+  const admin = useAuthStore(s => s.user?.role) === 'admin'
+  const [more, setMore] = useState({ roll_no: '', group_id: '', referred: false, referred_by: '', consent_data: true, consent_sms: true })
+  const [moreErrors, setMoreErrors] = useState({})
+  const set = (k, v) => setMore(m => ({ ...m, [k]: v }))
+  const people = useQuery({ queryKey: ['academic-referrers'], enabled: more.referred, queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
+  const onSubmit = async (body, photo, setError) => {
+    setMoreErrors({})
+    if (program?.has_groups && !more.group_id) { setMoreErrors({ group_id: t('next_year.group_needed') }); return }
+    if (more.referred && !more.referred_by) { setMoreErrors({ referred_by: t('next_year.referrer_needed') }); return }
+    const extraBody = { program_id: program.id, group_id: more.group_id || undefined, roll_no: more.roll_no || undefined, referred_by: more.referred ? more.referred_by : undefined,
+      ...(admin ? { consent_data: more.consent_data, consent_sms: more.consent_sms } : {}) }
     try {
-      const body = { ...f, program_id: program.id, group_id: groupId || null, roll_no: f.roll_no ? Number(f.roll_no) : null, referred_by: referred ? Number(referrer) : null }
-      if (!body.father_name) delete body.father_name
-      if (!body.date_of_birth) delete body.date_of_birth
-      await api.post(`/academic/years/${yearId}/new-student`, body)
+      await api.post(`/academic/years/${yearId}/new-student`, toFormData({ ...body, ...extraBody, photo }), multipart)
       useUiStore.getState().addToast(t('common.saved')); onDone()
-    } catch { /* the interceptor shows it */ } finally { setBusy(false) }
+    } catch (e) {
+      Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => (['roll_no', 'group_id', 'referred_by', 'program_id'].includes(f) ? setMoreErrors(x => ({ ...x, [f]: m[0] })) : setError(f, { message: m[0] })))
+    }
   }
+  const extra = () => <>
+    <div className="sm:col-span-2"><GroupPick program={program} value={more.group_id} onChange={v => set('group_id', v)} />{moreErrors.group_id && <p className="text-xs text-red-600">{moreErrors.group_id}</p>}</div>
+    <Input type="number" min="1" max="9999" label={t('next_year.roll')} hint={t('next_year.roll_hint')} error={moreErrors.roll_no} name="roll_no" value={more.roll_no} onChange={e => set('roll_no', e.target.value)} />
+    <div className="sm:col-span-2 flex flex-col gap-2">
+      <Check label={t('next_year.referred')} checked={more.referred} onChange={e => setMore(m => ({ ...m, referred: e.target.checked, referred_by: '' }))} />
+      {more.referred && (people.isPending ? <Loader type="skeleton" rows={1} /> : people.isError ? <ErrorState onRetry={people.refetch} /> : (
+        <Select label={t('next_year.referrer')} placeholder={t('academic.pick')} error={moreErrors.referred_by} value={more.referred_by} onChange={e => set('referred_by', e.target.value)}
+          options={(Array.isArray(people.data) ? people.data : []).map(u => ({ value: String(u.id), label: u.name }))} />))}
+    </div>
+    {admin && <fieldset className="sm:col-span-2 flex flex-col gap-1">
+      <legend className="text-sm font-medium mb-1">{t('students.consent_title')}</legend>
+      <Check label={t('students.consent_data')} checked={more.consent_data} onChange={e => set('consent_data', e.target.checked)} />
+      <Check label={t('students.consent_sms')} checked={more.consent_sms} onChange={e => set('consent_sms', e.target.checked)} />
+    </fieldset>}
+    <p className="text-xs text-content-muted sm:col-span-2">{t('next_year.direct_hint')}</p>
+  </>
   return (
-    <form className="flex flex-col gap-3" onSubmit={save} data-testid="new-student-form">
+    <div className="flex flex-col gap-3" data-testid="new-student-form">
       <p className="text-sm" dir="auto">{t('next_year.new_into', { name: program?.name })}</p>
-      <GroupPick program={program} value={groupId} onChange={setGroupId} />
-      <Input label={t('students.name')} value={f.name} onChange={set('name')} required />
-      <Input label={t('students.guardian_phone')} inputMode="tel" value={f.guardian_phone} onChange={set('guardian_phone')} required />
-      <Input label={t('students.father_name')} value={f.father_name} onChange={set('father_name')} />
-      <Select label={t('students.gender')} placeholder={t('academic.pick')} value={f.gender} onChange={set('gender')}
-        options={['male', 'female', 'other'].map(g => ({ value: g, label: t(`students.genders.${g}`) }))} />
-      <Select label={t('students.religion')} placeholder={t('academic.pick')} value={f.religion} onChange={set('religion')}
-        options={['islam', 'hindu', 'buddhist', 'christian', 'other'].map(r => ({ value: r, label: t(`religions.${r}`) }))} />
-      <Input type="date" label={t('students.date_of_birth')} value={f.date_of_birth} onChange={set('date_of_birth')} />
-      <Input type="number" min="1" max="9999" label={t('next_year.roll')} hint={t('next_year.roll_hint')} value={f.roll_no} onChange={set('roll_no')} />
-      <label className="flex items-center gap-2"><input type="checkbox" checked={referred} onChange={e => { setReferred(e.target.checked); setReferrer('') }} /> {t('next_year.referred')}</label>
-      {referred && (people.isPending ? <Loader type="skeleton" rows={1} /> : people.isError ? <ErrorState onRetry={people.refetch} /> : (
-        <Select label={t('next_year.referrer')} placeholder={t('academic.pick')} value={referrer} onChange={e => setReferrer(e.target.value)}
-          options={people.data.map(u => ({ value: String(u.id), label: u.name }))} />))}
-      <p className="text-xs text-content-muted">{t('next_year.direct_hint')}</p>
-      <Button type="submit" loading={busy} disabled={!ready}>{t('next_year.admit')}</Button>
-    </form>
+      <StudentForm extra={extra} onSubmit={onSubmit} limited={!admin} />
+    </div>
   )
 }
 

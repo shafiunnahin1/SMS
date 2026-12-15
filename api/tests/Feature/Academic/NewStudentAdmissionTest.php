@@ -69,4 +69,37 @@ class NewStudentAdmissionTest extends TestCase
         $this->artisan('academic:switch-years')->assertSuccessful();
         $this->assertSame(1, Tenancy::as($i, fn () => \App\Models\Enrollment::where('student_id', $first)->where('batch_id', $sec->id)->where('status', 'active')->count()));
     }
+
+    // D335 FAF.1: the next year form is the full admission form - its fields are kept and checked by the same rules
+    public function test_the_new_student_form_is_the_full_admission_form(): void
+    {
+        Queue::fake();
+        $this->travelTo('2026-12-10 10:00:00');
+        $i = $this->makeInstitution('fafschool', 'school');
+        $admin = $this->makeUser($i, 'admin');
+        $teacher = $this->makeUser($i, 'teacher');
+        $host = $this->hostOf($i);
+        [$y27, $play] = Tenancy::as($i, function () {
+            AcademicYear::create(['name' => '2026', 'start_date' => '2026-01-01', 'end_date' => '2026-12-31', 'is_current' => true]);
+            return [AcademicYear::create(['name' => '2027', 'start_date' => '2027-01-01', 'end_date' => '2027-12-31']), Program::create(['name' => 'প্লে'])];
+        });
+        $url = "academic/years/{$y27->id}/new-student";
+        $base = ['name' => 'Full Child', 'guardian_phone' => '01722222222', 'gender' => 'female', 'religion' => 'islam', 'program_id' => $play->id];
+
+        // the same field errors as adding a student
+        $this->api('POST', $host, $url, $admin, $base + ['father_phone' => '123', 'guardian_email' => 'not-an-email'])->assertStatus(422)
+            ->assertJsonValidationErrors(['father_phone', 'guardian_email']);
+
+        // full-form fields are kept; the admin's admission date stays
+        $id = $this->api('POST', $host, $url, $admin, $base + ['mother_name' => 'Test Mother', 'father_occupation' => 'Farmer', 'blood_group' => 'O+',
+            'address' => 'Test Road', 'admission_date' => '2026-12-01', 'board_reg_no' => '1234567890'])->assertCreated()->assertJsonPath('data.status', 'confirmed')->json('data.student.id');
+        $st = Tenancy::as($i, fn () => Student::find($id));
+        $this->assertSame(['Test Mother', 'Farmer', 'O+', 'Test Road', '2026-12-01'], [$st->mother_name, $st->father_occupation, $st->blood_group, $st->address, $st->admission_date?->toDateString()]);
+
+        // a teacher does not set the admission date or board numbers (D294): today and empty
+        $tid = $this->api('POST', $host, $url, $teacher, array_merge($base, ['guardian_phone' => '01733333333', 'admission_date' => '2026-01-01', 'board_reg_no' => '1111111111']))->assertCreated()->json('data.student.id');
+        $ts = Tenancy::as($i, fn () => Student::find($tid));
+        $this->assertSame('2026-12-10', $ts->admission_date?->toDateString());
+        $this->assertNull($ts->board_reg_no);
+    }
 }

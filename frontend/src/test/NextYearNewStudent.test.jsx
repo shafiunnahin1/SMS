@@ -25,20 +25,21 @@ describe('next year new admission form (D332)', () => {
     fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: '2' } })
     fireEvent.click(await screen.findByRole('button', { name: /^Admit$/ }))
     fireEvent.click(await screen.findByRole('button', { name: 'New admission form' }))
-    const save = screen.getByTestId('new-student-form').querySelector('button[type=submit]')
-    expect(save).toBeDisabled()
+    // D335 FAF.1: the full admission form (sent as a form with the photo), with this year's roll and referrer
+    expect(document.querySelector('[data-section=parents]')).not.toBeNull()   // the full form's parents section
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'New Child' } })
-    fireEvent.change(screen.getByLabelText('Guardian phone'), { target: { value: '01722222222' } })
     fireEvent.change(screen.getByLabelText('Gender'), { target: { value: 'female' } })
     fireEvent.change(screen.getByLabelText('Religion'), { target: { value: 'islam' } })
     fireEvent.change(screen.getByLabelText('Roll'), { target: { value: '4' } })
     fireEvent.click(screen.getByLabelText('Referred by someone'))
-    expect(save).toBeDisabled()
     const who = await screen.findByLabelText('Referred by')
     await waitFor(() => expect(who.querySelectorAll('option').length).toBeGreaterThan(1))
     fireEvent.change(who, { target: { value: '31' } })
-    fireEvent.click(save)
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/new-student', expect.objectContaining({
-      name: 'New Child', guardian_phone: '01722222222', gender: 'female', religion: 'islam', program_id: 2, roll_no: 4, referred_by: 31 })))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalled())
+    const [url, form] = api.post.mock.calls[0]
+    expect(url).toBe('/academic/years/8/new-student')
+    expect([form.get('name'), form.get('gender'), form.get('religion'), form.get('program_id'), form.get('roll_no'), form.get('referred_by')])
+      .toEqual(['New Child', 'female', 'islam', '2', '4', '31'])
   })
 })
