@@ -75,7 +75,7 @@ class ReferralTest extends TestCase
         $this->assertEqualsCanonicalizing([$b, $c], array_column($this->api('GET', $h, "leads?referred_by={$staff->id}", $s['admin'])->json('data'), 'id'));
 
         // a converted lead keeps its referrer; only the referrer may still change on it
-        $this->api('POST', $h, "leads/{$a}/convert", $s['admin'], ['batch_ids' => [$s['a']->id]])->assertCreated()->assertJsonPath('data.referrer', $teacher->name);
+        $this->api('POST', $h, "leads/{$a}/convert", $s['admin'], ['batch_ids' => [$s['a']->id], 'gender' => 'male', 'religion' => 'islam'])->assertCreated()->assertJsonPath('data.referrer', $teacher->name);   // D335: the full form
         $this->api('PUT', $h, "leads/{$a}", $s['admin'], ['status' => 'lost'])->assertStatus(422)->assertJsonPath('error', 'lead_converted');
         $this->api('PUT', $h, "leads/{$a}", $s['admin'], ['referred_by' => $staff->id])->assertOk()->assertJsonPath('data.status', 'enrolled');
         $this->api('PUT', $h, "leads/{$a}", $s['admin'], ['referred_by' => $teacher->id])->assertOk();

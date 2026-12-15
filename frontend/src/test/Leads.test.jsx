@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
@@ -34,10 +34,17 @@ describe('admission leads (D202 PUB.1)', () => {
     fireEvent.click(screen.getByText('Save'))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/leads', expect.objectContaining({ name: 'Mitu', phone: '01811223344', source: 'walk_in', interested_program_id: null })))
     fireEvent.click(await screen.findByText('Admit'))
+    // D335 FAF.2: the full admission form opens with the application's details; saving sends it with the group
     const admit = screen.getByTestId('lead-admit')
-    expect(admit.querySelectorAll('option')).toHaveLength(2)                     // the placeholder and the one group of Class 10
-    fireEvent.change(admit.querySelector('select'), { target: { value: '5' } })
-    fireEvent.click(screen.getByText('Confirm admission'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/leads/3/convert', { batch_ids: [5] }))
+    const group = admit.querySelector('[name="lead_batch"]')
+    expect(group.querySelectorAll('option')).toHaveLength(2)                     // the placeholder and the one group of Class 10
+    expect(api.post).not.toHaveBeenCalledWith('/leads/3/convert', expect.anything())   // a tap alone admits nobody
+    fireEvent.change(group, { target: { value: '5' } })
+    fireEvent.change(screen.getByLabelText('Gender'), { target: { value: 'female' } })
+    fireEvent.change(screen.getByLabelText('Religion'), { target: { value: 'islam' } })
+    fireEvent.click(within(admit).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/leads/3/convert', expect.any(FormData), expect.anything()))
+    const form = api.post.mock.calls.find(c => c[0] === '/leads/3/convert')[1]
+    expect([form.get('batch_ids[0]'), form.get('gender'), form.get('religion')]).toEqual(['5', 'female', 'islam'])
   })
 })

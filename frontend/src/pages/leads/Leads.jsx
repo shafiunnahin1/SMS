@@ -16,6 +16,7 @@ import { useUiStore } from '../../store/uiStore'
 import Ltr from '../../components/bidi/Ltr'
 import { useAuthStore } from '../../store/authStore'
 import { useStaffDepartmentStore } from '../../store/staffDepartmentStore'
+import LeadAdmitForm from '../../features/leads/LeadAdmitForm'   // D335 FAF.2
 
 const STATUSES = ['new', 'contacted', 'visited', 'lost']
 const SOURCES = ['walk_in', 'website', 'facebook', 'referral', 'leaflet']
@@ -33,7 +34,7 @@ export default function Leads() {
   const [status, setStatus] = useState(search.get('status') ?? '')
   const link = Object.fromEntries(['follow_up_date', 'source', 'created_from'].filter(k => search.get(k)).map(k => [k, search.get(k)]))
   const [form, setForm] = useState(null)
-  const [admit, setAdmit] = useState(null)        // { id, batch_id }
+  const [admit, setAdmit] = useState(null)        // { id }: D335 FAF.2 the full admission form is open for this lead
   const [referrer, setReferrer] = useState('')    // D203: filter by referrer
   const [period, setPeriod] = useState({ from: '', to: '' })
   const role = useAuthStore(s => s.role)
@@ -61,7 +62,6 @@ export default function Leads() {
     follow_up_date: form.follow_up_date || null, guardian_name: form.guardian_name || null, current_class: form.current_class || null, note: form.note || null,
     referred_by: form.referred_by ? Number(form.referred_by) : null }), () => setForm(null))
   const patch = (l, body) => run(() => api.put(`/leads/${l.id}`, body))
-  const convert = (l) => run(() => api.post(`/leads/${l.id}/convert`, admit.batch_id ? { batch_ids: [Number(admit.batch_id)] } : {}), () => setAdmit(null))
   const remove = (l) => { if (window.confirm(t('common.delete_confirm', { name: l.name }))) run(() => api.delete(`/leads/${l.id}`)) }
 
   return (
@@ -128,18 +128,13 @@ export default function Leads() {
               <Select label={t('leads.status')} value={l.status} onChange={e => patch(l, { status: e.target.value })} options={STATUSES.map(v => ({ value: v, label: t(`leads.statuses.${v}`) }))} />
               <Input type="date" ltr label={t('leads.follow_up')} value={l.follow_up_date ?? ''} onChange={e => patch(l, { follow_up_date: e.target.value || null })} />
               {isAdmin && <>
-                <Button onClick={() => setAdmit(admit?.id === l.id ? null : { id: l.id, batch_id: l.interested_batch_id ? String(l.interested_batch_id) : '' })}>{t('leads.admit')}</Button>
+                <Button onClick={() => setAdmit(admit?.id === l.id ? null : { id: l.id })}>{t('leads.admit')}</Button>
                 <Button variant="ghost" onClick={() => remove(l)}>{t('common.delete')}</Button>
               </>}
             </div>
           )}
-          {admit?.id === l.id && (
-            <div className="flex flex-wrap items-end gap-2" data-testid="lead-admit">
-              <Select className="grow" label={term('batch')} placeholder={t('leads.no_batch')} value={admit.batch_id} onChange={e => setAdmit(a => ({ ...a, batch_id: e.target.value }))}
-                options={(batches.data ?? []).filter(b => !l.interested_program_id || String(b.program_id ?? b.program?.id) === String(l.interested_program_id)).map(b => ({ value: String(b.id), label: b.name }))} />
-              <Button onClick={() => convert(l)}>{t('leads.admit_confirm')}</Button>
-            </div>
-          )}
+          {admit?.id === l.id && <LeadAdmitForm lead={l} url={`/leads/${l.id}/convert`} onDone={() => { setAdmit(null); reload() }} onCancel={() => setAdmit(null)}
+            batches={(batches.data ?? []).filter(b => !l.interested_program_id || String(b.program_id ?? b.program?.id) === String(l.interested_program_id))} />}
         </Card>
       ))}
     </div>

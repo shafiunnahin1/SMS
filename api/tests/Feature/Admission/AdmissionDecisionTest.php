@@ -72,7 +72,7 @@ class AdmissionDecisionTest extends TestCase
         $h = $s['host'];
 
         $this->api('POST', $h, "admission/leads/{$ids['w1']}/admit", $s['admin'], ['batch_ids' => [$s['a']->id]])->assertStatus(422)->assertJsonPath('error', 'lead_not_selected');
-        $r = $this->api('POST', $h, "admission/leads/{$ids['a']}/admit", $s['admin'], ['batch_ids' => [$s['a']->id]])->assertCreated()->assertJsonPath('data.list_status', 'admitted');
+        $r = $this->api('POST', $h, "admission/leads/{$ids['a']}/admit", $s['admin'], ['batch_ids' => [$s['a']->id], 'gender' => 'female', 'religion' => 'islam'])->assertCreated()->assertJsonPath('data.list_status', 'admitted');   // D335: the full form
         $this->assertNotNull($r->json('data.student_code'));
         Tenancy::as($s['i'], function () use ($ids) {
             $lead = AdmissionLead::find($ids['a']);

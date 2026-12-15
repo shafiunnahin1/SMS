@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
@@ -61,11 +61,15 @@ describe('admission lists (D209 ACY.3)', () => {
     fireEvent.click(screen.getAllByText('Not coming')[1])
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admission/leads/52/decline'))
     fireEvent.click(screen.getAllByText('Admit')[0])
-    const admit = await screen.findByTestId('admit')
-    await waitFor(() => expect(admit.querySelector('[name="batch_id"] option[value="9"]')).not.toBeNull())
-    fireEvent.change(admit.querySelector('[name="batch_id"]'), { target: { value: '9' } })
-    fireEvent.click(admit.querySelector('[data-action="admit-confirm"]'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admission/leads/51/admit', { batch_ids: [9] }))
+    // D335 FAF.2: the full admission form, then saving admits
+    const admit = await screen.findByTestId('lead-admit')
+    await waitFor(() => expect(admit.querySelector('[name="lead_batch"] option[value="9"]')).not.toBeNull())
+    fireEvent.change(admit.querySelector('[name="lead_batch"]'), { target: { value: '9' } })
+    fireEvent.change(within(admit).getByLabelText('Gender'), { target: { value: 'male' } })
+    fireEvent.change(within(admit).getByLabelText('Religion'), { target: { value: 'islam' } })
+    fireEvent.click(within(admit).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admission/leads/51/admit', expect.any(FormData), expect.anything()))
+    expect(api.post.mock.calls.find(c => c[0] === '/admission/leads/51/admit')[1].get('batch_ids[0]')).toBe('9')
     fireEvent.click(screen.getByText('Send result SMS'))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admission/cycles/7/result-sms'))
   })

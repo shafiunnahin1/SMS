@@ -64,27 +64,33 @@ class LeadController extends Controller
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 
-    /** POST /leads/{id}/convert { batch_ids: [], ...student fields } - the lead becomes a Student with one enrollment per batch */
+    /** POST /leads/{id}/convert { batch_ids: [], ...the full admission form (D335) } - the lead becomes a Student with one enrollment per batch */
     public function convert(Request $request, int $id, StudentService $students, EnrollmentService $enrollments)
     {
         $lead = AdmissionLead::findOrFail($id);
         if ($lead->status === 'enrolled') throw new BusinessException('converted', 'lead_converted', 422);
         $t = Tenancy::current()->id;
-        $d = $request->validate([
+        // D335 FAF.2: admitting from an application uses the full admission form (the same rules as adding a student); the form
+        // starts with the application's details, so a box left out still falls back to them
+        $request->merge(\App\Support\Digits::studentInput($request->all()));
+        $request->merge(array_filter(['name' => $request->input('name') ?: $lead->name, 'guardian_phone' => $request->input('guardian_phone') ?: $lead->phone,
+            'guardian_email' => $request->input('guardian_email') ?: $lead->email, 'father_name' => $request->input('father_name') ?: $lead->guardian_name,
+            'studying_at' => $request->input('studying_at') ?: $lead->current_class], fn ($v) => $v !== null && $v !== ''));
+        $full = collect((new \App\Http\Requests\Academic\StoreStudentRequest())->rules())
+            ->reject(fn ($r, $k) => in_array($k, ['batch_id', 'roll_no', 'fee_override', 'sibling_of', 'sibling_index'], true) || str_starts_with($k, 'waivers'))->all();
+        $d = $request->validate($full + [
             'batch_ids' => 'nullable|array|max:10', 'batch_ids.*' => ['integer', 'distinct', Rule::exists('batches', 'id')->where('institution_id', $t)],
-            'name' => 'nullable|string|max:100', 'guardian_phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
-            'father_name' => 'nullable|string|max:100', 'mother_name' => 'nullable|string|max:100', 'gender' => 'nullable|in:male,female,other',
-            'date_of_birth' => 'nullable|date|before:today', 'address' => 'nullable|string|max:500', 'studying_at' => 'nullable|string|max:150', 'admission_date' => 'nullable|date',
         ]);
-        $phone = $d['guardian_phone'] ?? $lead->phone;
-        if (!preg_match('/^(?:\+?88)?01[3-9]\d{8}$/', (string) $phone)) throw \Illuminate\Validation\ValidationException::withMessages(['guardian_phone' => __('validation.regex', ['attribute' => 'guardian_phone'])]);
-        $profile = array_filter(['name' => $d['name'] ?? $lead->name, 'guardian_phone' => User::normalisePhone($phone), 'guardian_email' => $lead->email,
-            'father_name' => $d['father_name'] ?? $lead->guardian_name, 'mother_name' => $d['mother_name'] ?? null, 'gender' => $d['gender'] ?? null,
-            'date_of_birth' => $d['date_of_birth'] ?? null, 'address' => $d['address'] ?? null, 'studying_at' => $d['studying_at'] ?? $lead->current_class,
-            'admission_date' => $d['admission_date'] ?? null], fn ($v) => $v !== null && $v !== '');
+        if (!empty($d['guardian_phone'])) $d['guardian_phone'] = User::normalisePhone($d['guardian_phone']);
+        $profile = collect($d)->except(['batch_ids', 'photo', 'consent_data', 'consent_sms', 'consent_guardian_name', 'permanent_same'])->all();
         $batches = Batch::whereIn('id', $d['batch_ids'] ?? [])->orderBy('id')->get();
-        $student = DB::transaction(function () use ($lead, $profile, $batches, $students, $enrollments) {
+        $student = DB::transaction(function () use ($lead, $profile, $batches, $students, $enrollments, $d, $request) {
             $student = $students->create($profile, $batches->first());
+            if ($request->hasFile('photo')) $student->forceFill(['photo' => \App\Support\StudentFiles::storePhoto($student, $request->file('photo'))])->save();
+            $guardian = ['name' => $d['consent_guardian_name'] ?? $d['father_name'] ?? $d['mother_name'] ?? null];
+            foreach (['consent_data' => 'data_processing', 'consent_sms' => 'sms'] as $field => $type) {
+                if (!empty($d[$field])) app(\App\Services\ConsentService::class)->record($student, $type, 'paper', $guardian, $request->user()->id);
+            }
             foreach ($batches->slice(1) as $b) $enrollments->enroll($student, $b, ['admission' => true]);       // the enrollment rules decide (one batch in a school, several in coaching)
             $lead->update(['status' => 'enrolled', 'converted_student_id' => $student->id]);
             AuditLog::record('lead.converted', $lead, ['student_id' => $student->id]);
