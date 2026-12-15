@@ -22,7 +22,7 @@ class ProgramController extends Controller
             return StaffProgramResource::collection($this->staffAcademic->ownPrograms($request->user(), $this->contexts->forRoute($request)))
                 ->additional(['success' => true]);
         }
-        $programs = Program::withCount('batches')->orderBy('sort_order')->orderBy('numeric_name')->orderBy('name')->get();
+        $programs = Program::withCount('batches')->classOrder()->get();
         return ProgramResource::collection($programs)->additional(['success' => true]);
     }
 

@@ -21,7 +21,7 @@ class ClassAmountController extends Controller
         $rows = FeeStructure::where('fee_category_id', $category->id)->where('batch_id', 0)->where('academic_year_id', $year)->get(['program_id', 'gender', 'amount'])
             ->mapWithKeys(fn ($r) => [$r->program_id.'|'.$r->gender => Money::format(Money::toPaisa((string) $r->amount))]);
         // D324 FEE.1: `amount` = everyone; `amount_male` / `amount_female` = a separate amount for boys / girls (null = same as everyone)
-        $data = Program::orderBy('sort_order')->orderBy('numeric_name')->orderBy('id')->get(['id', 'name'])
+        $data = Program::classOrder()->orderBy('id')->get(['id', 'name'])
             ->map(fn ($p) => ['program_id' => $p->id, 'name' => $p->name, 'amount' => $rows[$p->id.'|all'] ?? null,
                 'amount_male' => $rows[$p->id.'|male'] ?? null, 'amount_female' => $rows[$p->id.'|female'] ?? null]);
         return response()->json(['success' => true, 'data' => ['category' => ['id' => $category->id, 'name' => $category->name, 'amount' => $category->amount],

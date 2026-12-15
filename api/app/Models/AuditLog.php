@@ -38,13 +38,13 @@ class AuditLog extends Model
         });
     }
 
-    /** Actor = the logged-in user, or the subject itself for system actions (lockout); the row belongs to the subject's institution */
-    public static function record(string $action, Model $subject, array $data = []): self
+    /** Actor = the logged-in user, else the given actor (a queued job's starter, FIX.1), or the subject itself for system actions (lockout); the row belongs to the subject's institution */
+    public static function record(string $action, Model $subject, array $data = [], ?int $actorId = null): self
     {
         $institutionId = $subject instanceof Institution ? $subject->id : ($subject->institution_id ?? null);
         return static::create([
             'institution_id' => $institutionId,
-            'user_id'        => auth()->id() ?? ($subject instanceof User ? $subject->id : null),
+            'user_id'        => auth()->id() ?? $actorId ?? ($subject instanceof User ? $subject->id : null),
             'action'         => $action,
             'model'          => class_basename($subject),
             'model_id'       => $subject->getKey(),

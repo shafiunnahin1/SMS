@@ -46,7 +46,7 @@ class HealthRecordController extends Controller
     public function overview()
     {
         $records = StudentHealthRecord::pluck('student_id')->flip();
-        $rows = Program::with('batches:id,name,program_id')->orderBy('name')->get()->map(function ($p) use ($records) {
+        $rows = Program::with('batches:id,name,program_id')->classOrder()->get()->map(function ($p) use ($records) {
             $ids = Student::inProgram($p->id)->active()->pluck('id');
             return ['id' => $p->id, 'name' => $p->name, 'students' => $ids->count(), 'records' => $ids->filter(fn ($i) => $records->has($i))->count(),
                 'batches' => $p->batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name])->values()];

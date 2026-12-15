@@ -37,7 +37,7 @@ class DepartmentAcademicReadService
     public function ownPrograms(User $actor, int $departmentId): Collection
     {
         return Program::whereIn('id', $this->batches($actor, $departmentId, 'staff.program.index')->select('program_id'))
-            ->orderBy('sort_order')->orderBy('numeric_name')->orderBy('name')->get(['id', 'name']);
+            ->classOrder()->get(['id', 'name']);
     }
 
     public function listBatches(User $actor, int $departmentId, array $filters): Collection

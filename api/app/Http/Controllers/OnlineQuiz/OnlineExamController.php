@@ -23,12 +23,12 @@ class OnlineExamController extends Controller
     public function options(Request $request)
     {
         $teacher = $this->teacher($request);
-        if (!$teacher) return response()->json(['success' => true, 'data' => ['programs' => Program::orderBy('name')->get(['id', 'name']),
+        if (!$teacher) return response()->json(['success' => true, 'data' => ['programs' => Program::classOrder()->get(['id', 'name']),
             'batches' => Batch::orderBy('name')->get(['id', 'name', 'program_id']), 'subjects' => Subject::orderBy('name')->get(['id', 'name', 'program_id'])]]);
         $pairs = BatchTeacher::where('teacher_id', $teacher->id)->whereNotNull('subject_id')->get(['batch_id', 'subject_id']);
         $subjects = Subject::where(fn ($q) => $q->where('teacher_id', $teacher->id)->orWhereIn('id', $pairs->pluck('subject_id')))->orderBy('name')->get(['id', 'name', 'program_id']);
         $batches = Batch::whereIn('id', $pairs->pluck('batch_id'))->orWhereIn('program_id', $subjects->where('teacher_id', $teacher->id)->pluck('program_id'))->orderBy('name')->get(['id', 'name', 'program_id']);
-        return response()->json(['success' => true, 'data' => ['programs' => Program::whereIn('id', $subjects->pluck('program_id'))->orderBy('name')->get(['id', 'name']),
+        return response()->json(['success' => true, 'data' => ['programs' => Program::whereIn('id', $subjects->pluck('program_id'))->classOrder()->get(['id', 'name']),
             'batches' => $batches, 'subjects' => $subjects]]);
     }
 

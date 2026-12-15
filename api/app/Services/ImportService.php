@@ -105,7 +105,7 @@ class ImportService
             });
         }
         $job->update(['status' => 'done', 'finished_at' => now(), 'summary' => $this->summary($job, 'run')]);
-        AuditLog::record('import.run', $job, ['created' => $job->summary['ok'] ?? 0]);
+        AuditLog::record('import.run', $job, ['created' => $job->summary['ok'] ?? 0], $job->created_by);  // queued: no logged-in user (FIX.1)
     }
 
     /** Removes what the run created - except rows something depends on since, and money / results (D32): listed, never forced */
@@ -127,7 +127,7 @@ class ImportService
             }
             $job->update(['status' => 'rolled_back', 'summary' => ($job->summary ?? []) + ['rollback_kept' => $kept]]);
         });
-        AuditLog::record('import.rolled_back', $job, ['kept' => count($kept)]);
+        AuditLog::record('import.rolled_back', $job, ['kept' => count($kept)], $job->created_by);
         return $job->fresh();
     }
 
