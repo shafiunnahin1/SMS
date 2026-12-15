@@ -21,7 +21,8 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'alt_name_locale' => ['sometimes', 'nullable', Rule::in(['ar', 'en'])],   // D214 MAD.3
             'name_alt'       => ['sometimes', 'nullable', 'string', 'max:150'],
             // owner 2026-12-13 (SF.2): the upazila / district the institution is in; a new admission's present address starts with them
-            'location'          => ['sometimes', 'nullable', 'array:upazila,district'],
+            'location'          => ['sometimes', 'nullable', 'array:union,upazila,district'],   // owner 2026-12-15: the union too
+            'location.union'    => ['nullable', 'string', 'max:100'],
             'location.upazila'  => ['nullable', 'string', 'max:100'],
             'location.district' => ['nullable', 'string', 'max:100'],
             // D328 CONT.1: the institution's address (bn / en), up to three phones and an email

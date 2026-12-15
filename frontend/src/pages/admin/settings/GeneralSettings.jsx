@@ -23,7 +23,7 @@ export default function GeneralSettings() {
   useEffect(() => {
     if (q.data) reset({ ...q.data, fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
       block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, receipt_footer: q.data.fees.receipt_footer ?? '', receipt_footer_en: q.data.fees.receipt_footer_en ?? '', block_message: q.data.fees.block_message ?? '',
-      location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '',
+      location_union: q.data.location?.union ?? '', location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '',
       contact_address_bn: q.data.contact?.address_bn ?? '', contact_address_en: q.data.contact?.address_en ?? '', contact_email: q.data.contact?.email ?? '',
       contact_phone0: q.data.contact?.phones?.[0] ?? '', contact_phone1: q.data.contact?.phones?.[1] ?? '', contact_phone2: q.data.contact?.phones?.[2] ?? '' })
   }, [q.data, reset])
@@ -32,11 +32,11 @@ export default function GeneralSettings() {
     try {
       await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
         fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page), receipt_footer: v.receipt_footer?.trim() || null, receipt_footer_en: v.receipt_footer_en?.trim() || null } : {}) },
-        location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null },
+        location: { union: v.location_union?.trim() || null, upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null },
         contact: { address_bn: v.contact_address_bn?.trim() || null, address_en: v.contact_address_en?.trim() || null, email: v.contact_email?.trim() || null,   // D328 CONT.1
           phones: [v.contact_phone0, v.contact_phone1, v.contact_phone2].map(x => x?.trim()).filter(Boolean) } })
       useUiStore.getState().addToast(t('common.saved'))
-      useAuthStore.getState().updateUser({ institution_location: { upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
+      useAuthStore.getState().updateUser({ institution_location: { union: v.location_union?.trim() || null, upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
       qc.invalidateQueries({ queryKey: ['settings', 'general'] })
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f.replace('fees.block_threshold.', '').replace(/^contact\.phones\.(\d)$/, 'contact_phone$1').replace('contact.', 'contact_'), { message: m[0] })) }
   }
@@ -58,6 +58,7 @@ export default function GeneralSettings() {
       <Card className="grid gap-3 sm:grid-cols-2" data-testid="student-area-settings">   {/* owner 2026-12-13 (SF.2) */}
         <h2 className="font-semibold sm:col-span-2">{t('sf.location_title')}</h2>
         <p className="text-sm text-content-muted sm:col-span-2">{t('sf.location_hint')}</p>
+        <Input label={t('saf.addr.union')} {...register('location_union')} />
         <Input label={t('saf.addr.upazila')} {...register('location_upazila')} />
         <Input label={t('saf.addr.district')} {...register('location_district')} />
       </Card>

@@ -23,4 +23,17 @@ describe('the institution location in a new admission', () => {
     expect(screen.getAllByLabelText('Upazila')[0]).toHaveValue('')
     expect(screen.getAllByLabelText('District')[0]).toHaveValue('Dhaka')
   })
+
+  // D336 LOC.1: the union comes too, and a new admission starts unmarried; an edit is not touched
+  it('fills the union and starts unmarried in a new admission only', async () => {
+    i18n.changeLanguage('en')
+    useAuthStore.setState({ user: { role: 'admin', institution_location: { union: 'Test Union', ...location } } })
+    const { unmount } = render(<StudentForm onSubmit={() => {}} />)
+    await waitFor(() => expect(screen.getAllByLabelText('Union')[0]).toHaveValue('Test Union'))
+    expect(screen.getByLabelText('Marital status')).toHaveValue('unmarried')
+    unmount()
+    render(<StudentForm onSubmit={() => {}} student={{ id: 1, name: 'Rahim' }} />)
+    expect(screen.getAllByLabelText('Union')[0]).toHaveValue('')
+    expect(screen.getByLabelText('Marital status')).toHaveValue('')
+  })
 })

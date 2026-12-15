@@ -69,16 +69,17 @@ export default function StudentForm({ student, initial, extra = null, onSubmit, 
   const type = useInstitutionStore(s => s.institution?.institution_type)
   const edit = Boolean(student)
   const [photo, setPhoto] = useState(null)
-  const { register, handleSubmit, setError, watch, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: formValues(student ?? initial) })   // D318 UPC.1: `initial` starts a sibling's admission with the family's details
+  // owner 2026-12-15: a new admission's marital status starts as unmarried (it can be changed)
+  const { register, handleSubmit, setError, watch, setValue, getValues, control, formState: { errors, isSubmitting } } = useForm({ defaultValues: { ...formValues(student ?? initial), ...(student || initial?.marital_status ? {} : { marital_status: 'unmarried' }) } })   // D318 UPC.1: `initial` starts a sibling's admission with the family's details
   const elder = useFieldArray({ control, name: 'elder' })
   const younger = useFieldArray({ control, name: 'younger' })
-  // owner 2026-12-13: a new admission's present address starts with the institution's upazila / district (general settings,
+  // owner 2026-12-13 / 2026-12-15: a new admission's present address starts with the institution's union / upazila / district (general settings,
   // sent with the signed-in user to the admin, teachers and staff alike). Only empty boxes are filled; an edit is never prefilled.
   const area = useAuthStore(st => st.user?.institution_location)
   useEffect(() => {
     if (edit || !area) return
-    for (const k of ['upazila', 'district']) if (area[k] && !getValues(`present_address.${k}`)) setValue(`present_address.${k}`, area[k])
-  }, [area?.upazila, area?.district])   // eslint-disable-line react-hooks/exhaustive-deps
+    for (const k of ['union', 'upazila', 'district']) if (area[k] && !getValues(`present_address.${k}`)) setValue(`present_address.${k}`, area[k])
+  }, [area?.union, area?.upazila, area?.district])   // eslint-disable-line react-hooks/exhaustive-deps
   const same = watch('permanent_same')
   const present = watch('present_address')
   // D315 (6): while ticked, the permanent address follows the present address

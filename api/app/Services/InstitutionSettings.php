@@ -42,7 +42,7 @@ class InstitutionSettings
     public function location(Institution $i): array
     {
         $a = ($i->settings ?? [])['location'] ?? [];
-        return ['upazila' => $a['upazila'] ?? null, 'district' => $a['district'] ?? null];
+        return ['union' => $a['union'] ?? null, 'upazila' => $a['upazila'] ?? null, 'district' => $a['district'] ?? null];   // owner 2026-12-15: the union too
     }
 
     /** D328 CONT.1: the institution's address (bn / en), up to three phones and an email, as stored - NOT in general() (bootstrap list) */
