@@ -99,4 +99,15 @@ describe('next academic year (D300)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Promote 1' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/promote', { program_id: 2, group_id: null, student_ids: [6] }))
   })
+  // YE.2 fix (owner 2026-12-15): no special promotion for a confirmed place or a newcomer with no current class
+  it('offers special promotion only where a promotion is still due', async () => {
+    const list = [{ ...rows[0], source: 'admission', status: 'confirmed', promoted_at: null, now: null },
+      { ...rows[0], id: 2, student: { id: 6, student_id: 'S-6', name: 'Karim' }, source: 'admission', status: 'waiting', promoted_at: null, now: null },
+      { ...rows[0], id: 3, student: { id: 7, student_id: 'S-7', name: 'Salma' }, source: 'admission', status: 'pending_paid', promoted_at: null }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? years : u === '/programs' ? [{ id: 2, name: 'Seven' }] : u === '/academic/years/8/students' ? list : [] } }))
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    expect((await screen.findAllByText('Salma')).length).toBeGreaterThan(0)
+    // the list is drawn once per layout (cards and table): one button per drawing, only on Salma's row
+    expect(screen.getAllByRole('button', { name: 'Special promotion' })).toHaveLength(screen.getAllByText('Salma').length)
+  })
 })

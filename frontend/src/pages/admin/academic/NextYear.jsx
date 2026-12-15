@@ -74,7 +74,7 @@ export default function NextYear() {
     { key: 'due', label: t('next_year.due'), numeric: true, render: r => Number(r.due) > 0 ? <Ltr>{r.due}</Ltr> : '—' },
     { key: 'source', label: t('next_year.source'), render: r => <>{t(`next_year.sources.${r.source}`)}{r.promotion_kind === 'special' && <span className="text-xs text-content-muted"> · {t('next_year.special_mark')}</span>}</> },
     ...(isAdmin ? [{ key: 'act', label: '', action: true, render: r => OPEN.includes(r.status) && (<span className="flex gap-1">
-      {!r.promoted_at && r.source !== 'repeat' && <Button variant="ghost" onClick={() => setSpecial(r)}>{t('next_year.special')}</Button>}   {/* D317 (C)(a) */}
+      {!r.promoted_at && r.source !== 'repeat' && r.now && ['waiting', 'pending_paid'].includes(r.status) && <Button variant="ghost" onClick={() => setSpecial(r)}>{t('next_year.special')}</Button>}   {/* D317 (C)(a); YE.2 fix: only a current student whose promotion is still due - not a newcomer or a confirmed place */}
       <Button variant="ghost" onClick={() => cancel(r)} aria-label={`${t('next_year.cancel')} ${r.student.name}`}><X aria-hidden="true" className="h-4 w-4" /></Button></span>) }] : []),
   ]
 
