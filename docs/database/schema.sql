@@ -182,6 +182,7 @@ CREATE TABLE students (
     photo VARCHAR(255),
     admission_date DATE,
     status ENUM('active','inactive','transferred') DEFAULT 'active',
+    referred_by BIGINT UNSIGNED NULL,            -- D332 NYA.4: the teacher / staff member who referred the student (null = none)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,                  -- R7: soft delete (system-design-patterns.md 'Soft Delete Strategy'); the model uses SoftDeletes
     anonymized_at TIMESTAMP NULL,                -- R7: set by StudentErasureService (personal data removed, fee/exam history kept)
@@ -189,7 +190,8 @@ CREATE TABLE students (
     INDEX idx_students_sync (institution_id, updated_at),
     UNIQUE KEY unique_student_code (institution_id, student_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (referred_by) REFERENCES users(id)
 );
 
 CREATE TABLE teachers (
@@ -1461,6 +1463,7 @@ CREATE TABLE year_students (
     batch_id BIGINT UNSIGNED NULL,
     enrollment_id BIGINT UNSIGNED NULL,
     status ENUM('waiting','pending_paid','promoted_awaiting_admission','confirmed','active','cancelled') NOT NULL DEFAULT 'waiting',   -- D317 NYA.1
+    admitted_direct TINYINT(1) NOT NULL DEFAULT 0,   -- D333 NYA.4: made by the new admission form; stays confirmed while unpaid
     admitted_at DATE NOT NULL,
     promoted_at TIMESTAMP NULL,                  -- D317: when the place was promoted (regular or special)
     promoted_by BIGINT UNSIGNED NULL,

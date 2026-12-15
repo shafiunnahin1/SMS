@@ -45,4 +45,10 @@ class Student extends Model
     public function scopeInProgram(Builder $q, int $programId) { return $q->whereHas('enrollments', fn ($e) => $e->where('program_id', $programId)->where('status', 'active')); }
     /** D296 (4): every section of one group */
     public function scopeInGroup(Builder $q, int $groupId)     { return $q->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereHas('batch', fn ($b) => $b->where('group_id', $groupId))); }
+
+    /** D332 NYA.4: the teacher or staff member who referred the student (set only through the new admission form / the admin) */
+    public function referrer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(User::class, 'referred_by');
+    }
 }

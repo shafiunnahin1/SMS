@@ -109,6 +109,66 @@ function GroupPick({ program, value, onChange }) {
 
 function Admit({ yearId, program, onDone }) {
   const { t } = useTranslation()
+  const canFind = useAuthStore(s => s.user?.role) !== 'teacher'   // the find-and-admit is admin / staff only
+  const [mode, setMode] = useState(canFind ? 'find' : 'new')
+  return (
+    <div className="flex flex-col gap-3">
+      {canFind && <div className="flex gap-2" role="tablist">
+        <Button variant={mode === 'find' ? 'primary' : 'ghost'} onClick={() => setMode('find')}>{t('next_year.mode_find')}</Button>
+        <Button variant={mode === 'new' ? 'primary' : 'ghost'} onClick={() => setMode('new')}>{t('next_year.mode_new')}</Button>
+      </div>}
+      {mode === 'find' ? <FindAdmit yearId={yearId} program={program} onDone={onDone} /> : <NewStudent yearId={yearId} program={program} onDone={onDone} />}
+    </div>
+  )
+}
+
+// D332 NYA.4: a brand-new student, admitted straight into the class (confirmed; an unpaid fee stays due)
+function NewStudent({ yearId, program, onDone }) {
+  const { t } = useTranslation()
+  const [f, setF] = useState({ name: '', guardian_phone: '', father_name: '', gender: '', religion: '', date_of_birth: '', roll_no: '' })
+  const [groupId, setGroupId] = useState('')
+  const [referred, setReferred] = useState(false)
+  const [referrer, setReferrer] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF(v => ({ ...v, [k]: e.target.value }))
+  const people = useQuery({ queryKey: ['academic-referrers'], enabled: referred, queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
+  const ready = f.name.trim() && f.guardian_phone.trim() && f.gender && f.religion && (!program?.has_groups || groupId) && (!referred || referrer)
+  const save = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const body = { ...f, program_id: program.id, group_id: groupId || null, roll_no: f.roll_no ? Number(f.roll_no) : null, referred_by: referred ? Number(referrer) : null }
+      if (!body.father_name) delete body.father_name
+      if (!body.date_of_birth) delete body.date_of_birth
+      await api.post(`/academic/years/${yearId}/new-student`, body)
+      useUiStore.getState().addToast(t('common.saved')); onDone()
+    } catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  return (
+    <form className="flex flex-col gap-3" onSubmit={save} data-testid="new-student-form">
+      <p className="text-sm" dir="auto">{t('next_year.new_into', { name: program?.name })}</p>
+      <GroupPick program={program} value={groupId} onChange={setGroupId} />
+      <Input label={t('students.name')} value={f.name} onChange={set('name')} required />
+      <Input label={t('students.guardian_phone')} inputMode="tel" value={f.guardian_phone} onChange={set('guardian_phone')} required />
+      <Input label={t('students.father_name')} value={f.father_name} onChange={set('father_name')} />
+      <Select label={t('students.gender')} placeholder={t('academic.pick')} value={f.gender} onChange={set('gender')}
+        options={['male', 'female', 'other'].map(g => ({ value: g, label: t(`students.genders.${g}`) }))} />
+      <Select label={t('students.religion')} placeholder={t('academic.pick')} value={f.religion} onChange={set('religion')}
+        options={['islam', 'hindu', 'buddhist', 'christian', 'other'].map(r => ({ value: r, label: t(`religions.${r}`) }))} />
+      <Input type="date" label={t('students.date_of_birth')} value={f.date_of_birth} onChange={set('date_of_birth')} />
+      <Input type="number" min="1" max="9999" label={t('next_year.roll')} hint={t('next_year.roll_hint')} value={f.roll_no} onChange={set('roll_no')} />
+      <label className="flex items-center gap-2"><input type="checkbox" checked={referred} onChange={e => { setReferred(e.target.checked); setReferrer('') }} /> {t('next_year.referred')}</label>
+      {referred && (people.isPending ? <Loader type="skeleton" rows={1} /> : people.isError ? <ErrorState onRetry={people.refetch} /> : (
+        <Select label={t('next_year.referrer')} placeholder={t('academic.pick')} value={referrer} onChange={e => setReferrer(e.target.value)}
+          options={people.data.map(u => ({ value: String(u.id), label: u.name }))} />))}
+      <p className="text-xs text-content-muted">{t('next_year.direct_hint')}</p>
+      <Button type="submit" loading={busy} disabled={!ready}>{t('next_year.admit')}</Button>
+    </form>
+  )
+}
+
+function FindAdmit({ yearId, program, onDone }) {
+  const { t } = useTranslation()
   const [q, setQ] = useState('')
   const [groupId, setGroupId] = useState('')
   const [busy, setBusy] = useState(false)
@@ -128,7 +188,6 @@ function Admit({ yearId, program, onDone }) {
           <li key={s.id}><button type="button" disabled={busy || (program?.has_groups && !groupId)} onClick={() => admit(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2 disabled:opacity-50">
             <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {s.batch?.name}</span></button></li>))}
         </ul>))}
-      <p className="text-xs text-content-muted">{t('next_year.new_student_hint')}</p>
     </div>
   )
 }

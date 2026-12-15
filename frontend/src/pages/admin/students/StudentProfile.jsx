@@ -59,6 +59,7 @@ export default function StudentProfile() {
       <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
         value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
+      {tab === 'profile' && <Referrer student={s} onSaved={refresh} />}
       {tab === 'enrollments' && <Enrollments studentId={id} onChanged={refresh} />}
       {tab === 'consents' && <Consents studentId={id} />}
       {tab === 'dues' && <DueBlockCard studentId={id} />}
@@ -82,6 +83,28 @@ function ProfileForm({ student, onSaved }) {
     <Card>
       <StudentForm student={student} onSubmit={onSubmit}
         extra={() => <Input label={t('students.student_id')} ltr readOnly name="student_id" value={student.student_id ?? ''} />} />
+    </Card>
+  )
+}
+
+// D332 NYA.4: who referred the student; the admin can change or clear it
+function Referrer({ student, onSaved }) {
+  const { t } = useTranslation()
+  const [value, setValue] = useState(String(student.referrer?.id ?? ''))
+  const [busy, setBusy] = useState(false)
+  const people = useQuery({ queryKey: ['academic-referrers'], queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
+  const options = [...(people.data ?? [])]
+  if (student.referrer && !options.some(u => u.id === student.referrer.id)) options.push(student.referrer)
+  const save = async () => {
+    setBusy(true)
+    try { await api.put(`/students/${student.id}/referrer`, { referred_by: value ? Number(value) : null }); useUiStore.getState().addToast(t('common.saved')); onSaved() }
+    catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  return (
+    <Card className="flex flex-col gap-3" data-testid="student-referrer">
+      <Select label={t('next_year.referrer')} placeholder={t('students.no_referrer')} value={value} onChange={e => setValue(e.target.value)}
+        options={options.map(u => ({ value: String(u.id), label: u.name }))} />
+      <div><Button onClick={save} loading={busy} disabled={value === String(student.referrer?.id ?? '')}>{t('common.save')}</Button></div>
     </Card>
   )
 }

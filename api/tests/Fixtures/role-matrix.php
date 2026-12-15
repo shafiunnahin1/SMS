@@ -213,6 +213,9 @@ return [
     'POST api/v1/academic/years/next' => ['admin'],
     'GET api/v1/academic/years/{id}/students' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/students' => ['admin'],
+    'POST api/v1/academic/years/{id}/new-student' => ['admin', 'teacher'],   // D332 NYA.4
+    'GET api/v1/academic/referrers' => ['admin', 'teacher'],
+    'PUT api/v1/students/{id}/referrer' => ['admin'],
     'POST api/v1/academic/years/{id}/promote' => ['admin'],
     'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin'],   // D317
     'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin'],

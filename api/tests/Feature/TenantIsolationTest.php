@@ -351,6 +351,8 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/academic-groups/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AcademicGroup::create(['name' => 'G'.uniqid()])->id),   // D296
             'GET api/v1/academic/years/{id}/students'      => fn (array $other) => $this->foreignYear($other),   // D300 AY.2
             'POST api/v1/academic/years/{id}/students'     => fn (array $other) => $this->foreignYear($other),
+            'POST api/v1/academic/years/{id}/new-student'  => fn (array $other) => $this->foreignYear($other),   // D332 NYA.4
+            'PUT api/v1/students/{id}/referrer'            => fn (array $other) => $this->seedStudent($other),
             'POST api/v1/academic/years/{id}/promote'      => fn (array $other) => $this->foreignYear($other),
             'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => null,   // D317: two ids - CrossTenantRouteTest checks a foreign year is a 404
             'GET api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),   // D300 AY.3

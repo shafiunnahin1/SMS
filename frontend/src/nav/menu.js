@@ -191,6 +191,7 @@ export const MENU = {
     it('materials','/teacher/materials','শিক্ষা-উপকরণ', {icon:'Folder', since: 'R2' }),
     it('substitutions','/teacher/substitutions','বদলি ক্লাস',{icon:'Users',module:'substitution',teacherFeature:'substitution'}),   // D200 SUBL.5
     { key: 'exam-group', label: 'পরীক্ষা', icon: 'FileText', children: [   // D158 (1)
+      it('next-year','/teacher/next-year','পরের শিক্ষাবর্ষ',{icon:'UserPlus',onlyTypes:['school','college']}),   // D332 NYA.4: teachers admit new students too
       it('roll-setup','/teacher/roll-setup','নতুন রোল তৈরি',{icon:'ListChecks',onlyTypes:['school','college']}),   // D300 AY.3: teachers set rolls too
       it('year-sections','/teacher/year-sections','নতুন শাখা ভাগ',{icon:'Layers',onlyTypes:['school','college']}),   // D306 AY.4: every teacher
       it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3, D298: every class

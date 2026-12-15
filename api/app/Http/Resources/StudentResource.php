@@ -29,6 +29,8 @@ class StudentResource extends JsonResource
             'admission_date' => $this->admission_date?->toDateString(),
             'photo_url'      => \App\Support\StudentFiles::photoUrl($this->resource),   // 10-minute signed link, never a public url
             'status'         => $this->status,
+            // D332 NYA.4: who referred the student (only the name; null = none)
+            'referrer'       => $this->referred_by ? ['id' => (int) $this->referred_by, 'name' => \App\Models\User::whereKey($this->referred_by)->value('name')] : null,
             // D294 SAF.1: the admission form (income too: shown to whoever may see this profile)
             ...collect(\App\Support\StudentAdmissionForm::columns())->mapWithKeys(fn ($c) => [$c => $this->resource->{$c}])->all(),
             // D275 ADF.2: false while the admission waits for its fee (index preloads the two flags; elsewhere one query)

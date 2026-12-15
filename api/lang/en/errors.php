@@ -352,6 +352,7 @@ return [
     'group_required' => 'Choose a group for this class.',   // D300 AY.2
     'student_not_active' => 'The student is not active.',   // D300 AY.2
     'already_in_year' => 'The student is already in this academic year.',   // D300 AY.2
+    'roll_taken' => 'This roll is already taken in this class.',   // D332 NYA.4
     'year_student_not_waiting' => 'Only a waiting place can be cancelled.',   // D300 AY.2
     'academic_year_over' => 'This academic year is over.',   // D300 AY.2
     'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',

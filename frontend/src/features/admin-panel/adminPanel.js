@@ -47,7 +47,8 @@ export const MINE = {
     '/teacher/students': 'students', '/teacher/attendance': 'attendance', '/teacher/periods': 'period-att', '/teacher/leave/students': 'student-leave',
     '/teacher/device-cards': 'devices', '/teacher/batches': 'batches', '/teacher/routine': 'routine', '/teacher/calendar': 'calendar',
     '/teacher/homework': 'homework', '/teacher/syllabus': 'syllabus', '/teacher/online-class': 'online-class', '/teacher/materials': 'study-materials',
-    '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections',
+    '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections', '/teacher/next-year': 'next-year',   // D332 NYA.4
+   
     '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
     // ACC.5: money (salary is in a never-grantable page, so it has only "mine")

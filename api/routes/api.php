@@ -329,6 +329,10 @@ Route::prefix('v1')->group(function () {
         // D300 (2)(3) AY.2: places in a class of a coming year - list (teachers, staff), admission (staff), promotion and cancel (principal)
         Route::get('/academic/years/{id}/students',   [\App\Http\Controllers\Academic\YearStudentController::class, 'index'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/students',  [\App\Http\Controllers\Academic\YearStudentController::class, 'store'])->whereNumber('id')->middleware('role:admin,institution_staff');
+        // D332/D333 NYA.4: a brand-new student admitted directly into a coming year (admin, staff, teachers); who may be the referrer
+        Route::post('/academic/years/{id}/new-student', [\App\Http\Controllers\Academic\YearStudentController::class, 'storeNew'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::put('/students/{id}/referrer', [\App\Http\Controllers\Academic\YearStudentController::class, 'updateReferrer'])->whereNumber('id')->middleware(['role:admin', 'module:students']);
+        Route::get('/academic/referrers', [\App\Http\Controllers\Academic\YearStudentController::class, 'referrers'])->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/promote',   [\App\Http\Controllers\Academic\YearStudentController::class, 'promote'])->whereNumber('id')->middleware('role:admin');
         Route::post('/academic/years/{id}/students/{studentId}/special-promote', [\App\Http\Controllers\Academic\YearStudentController::class, 'specialPromote'])->whereNumber(['id', 'studentId'])->middleware('role:admin');   // D317 (C)(a)
         Route::delete('/academic/years/{id}/students/{studentId}', [\App\Http\Controllers\Academic\YearStudentController::class, 'destroy'])->whereNumber(['id', 'studentId'])->middleware('role:admin');

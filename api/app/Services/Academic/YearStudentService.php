@@ -54,6 +54,19 @@ class YearStudentService
         });
     }
 
+    /**
+     * D332/D333 NYA.4: a new student's direct admission - placed as an admission, marked direct (stays confirmed, paid or not), with
+     * the roll given (unique among the open places of that class and year) or else the next by serial
+     */
+    public function placeDirect(AcademicYear $year, int $studentId, int $programId, ?int $groupId, ?int $roll, ?int $actorId): YearStudent
+    {
+        $row = $this->place($year, $studentId, $programId, $groupId, 'admission', $actorId);
+        $taken = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->where('id', '!=', $row->id);
+        if ($roll !== null && (clone $taken)->where('roll_no', $roll)->lockForUpdate()->exists()) throw new BusinessException('roll taken', 'roll_taken', 422);
+        $row->update(['admitted_direct' => true, 'roll_no' => $roll ?? ((int) (clone $taken)->lockForUpdate()->max('roll_no') + 1), 'roll_manual' => $roll !== null]);
+        return $this->sync($row->refresh());
+    }
+
     /** The principal promotes many at once; students already placed in that year are skipped and reported */
     public function promote(AcademicYear $year, int $programId, ?int $groupId, array $studentIds, ?int $actorId): array
     {
@@ -78,6 +91,10 @@ class YearStudentService
     public function sync(YearStudent $y): YearStudent
     {
         if (!in_array($y->status, YearStudent::OPEN, true)) return $y;
+        if ($y->admitted_direct) {   // D333 NYA.4: a direct admission stays confirmed, paid or not (the fee stays as dues)
+            if ($y->status !== 'confirmed') $y->update(['status' => 'confirmed']);
+            return $y;
+        }
         $promoted = !$this->needsPromotion($y) || $y->promoted_at !== null;
         $fee = app(\App\Services\FeeService::class)->placeAdmission($y);
         $state = $promoted && $fee['paid'] ? 'confirmed' : ($fee['required'] && $fee['paid'] ? 'pending_paid' : ($y->promoted_at ? 'promoted_awaiting_admission' : 'waiting'));
