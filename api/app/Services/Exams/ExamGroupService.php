@@ -12,7 +12,7 @@ class ExamGroupService
     public function save(?ExamGroup $group, array $data): ExamGroup
     {
         return DB::transaction(function () use ($group, $data) {
-            $fields = array_intersect_key($data, array_flip(['name', 'academic_year', 'note']));
+            $fields = array_intersect_key($data, array_flip(['name', 'academic_year', 'kind', 'note']));
             $group ? $group->update($fields) : $group = ExamGroup::create($fields);
             if (array_key_exists('program_ids', $data)) $this->syncPrograms($group, array_map('intval', $data['program_ids'] ?? []));
             return $group->fresh();

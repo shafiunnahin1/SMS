@@ -270,6 +270,7 @@ CREATE TABLE exam_groups (
     institution_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(100) NOT NULL,
     academic_year YEAR NOT NULL,
+    kind ENUM('main','continuous') NOT NULL DEFAULT 'main',   -- D341 EXF.3: main exam or continuous assessment
     note VARCHAR(255) NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,

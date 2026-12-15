@@ -13,7 +13,10 @@ class ExamGroup extends Model
     /** Name suggestions only (the screen offers them; any name is allowed) */
     public const SUGGESTIONS = ['১ম সাময়িক পরীক্ষা', '২য় সাময়িক পরীক্ষা', '৩য় সাময়িক পরীক্ষা', 'ষাণ্মাসিক পরীক্ষা', 'বার্ষিক পরীক্ষা', 'ক্লাস টেস্ট', 'সাপ্তাহিক পরীক্ষা', 'অনুশীলন পরীক্ষা'];
 
-    protected $fillable = ['institution_id', 'name', 'academic_year', 'note'];
+    /** D341 EXF.3: main exam or continuous assessment (the final result rule uses it, FRR.1) */
+    public const KINDS = ['main', 'continuous'];
+
+    protected $fillable = ['institution_id', 'name', 'academic_year', 'kind', 'note'];
     protected $casts = ['academic_year' => 'integer'];
 
     public function programs() { return $this->belongsToMany(Program::class, 'exam_group_programs')->withPivot('institution_id'); }

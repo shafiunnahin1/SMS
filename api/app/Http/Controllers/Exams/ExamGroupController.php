@@ -56,7 +56,7 @@ class ExamGroupController extends Controller
 
     private function row(ExamGroup $g): array
     {
-        return ['id' => $g->id, 'name' => $g->name, 'academic_year' => $g->academic_year, 'note' => $g->note,
+        return ['id' => $g->id, 'name' => $g->name, 'academic_year' => $g->academic_year, 'kind' => $g->kind ?? 'main', 'note' => $g->note,
             'programs' => $g->programs->map(fn ($p) => ['id' => $p->id, 'name' => $p->name])->values(), 'exams_count' => (int) ($g->exams_count ?? 0)];
     }
 }

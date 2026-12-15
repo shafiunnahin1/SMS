@@ -13,7 +13,7 @@ import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import Modal from '../../../ui/variants/Modal'
-import { Input } from '../../../components/FormField'
+import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useExamBase } from '../../../features/exams/examBase'
 
@@ -39,7 +39,7 @@ export default function ExamGroups() {
               <li key={g.id}>
                 <Link to={`${base}/groups/${g.id}`} className="flex h-full flex-col gap-1 rounded-token p-density [border:1px_solid_var(--line)] hover:bg-primary-soft">
                   <span className="font-semibold" dir="auto">{g.name}</span>
-                  <span className="text-sm text-content-muted"><Ltr>{g.academic_year}</Ltr> · {t('exam_groups.exams_n', { n: g.exams_count })}</span>
+                  <span className="text-sm text-content-muted"><Ltr>{g.academic_year}</Ltr> · {t(`exam_groups.kind_${g.kind ?? 'main'}`)} · {t('exam_groups.exams_n', { n: g.exams_count })}</span>
                   <span className="text-sm" dir="auto">{g.programs.map(p => p.name).join(', ') || t('exam_groups.no_classes')}</span>
                 </Link>
               </li>
@@ -67,11 +67,11 @@ export function GroupForm({ open, onClose, group = null, suggestions = [], onSav
   const qc = useQueryClient()
   const programs = useQuery({ queryKey: ['programs', {}], enabled: open, queryFn: () => api.get('/programs').then(r => r.data.data) })
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
-    values: open ? { name: group?.name ?? '', academic_year: group?.academic_year ?? new Date().getFullYear(), note: group?.note ?? '',
+    values: open ? { name: group?.name ?? '', academic_year: group?.academic_year ?? new Date().getFullYear(), kind: group?.kind ?? 'main', note: group?.note ?? '',
       program_ids: (group?.programs ?? []).map(p => String(p.id)) } : undefined,
   })
   const onSubmit = async (v) => {
-    const body = { name: v.name, academic_year: Number(v.academic_year), note: v.note || null, program_ids: (v.program_ids || []).map(Number) }
+    const body = { name: v.name, academic_year: Number(v.academic_year), kind: v.kind || 'main', note: v.note || null, program_ids: (v.program_ids || []).map(Number) }
     try {
       const { data } = group ? await api.put(`/exam-groups/${group.id}`, body) : await api.post('/exam-groups', body)
       useUiStore.getState().addToast(t('common.saved'))
@@ -88,6 +88,10 @@ export function GroupForm({ open, onClose, group = null, suggestions = [], onSav
         <Input label={t('exam_groups.name')} list="exam-group-names" hint={t('exam_groups.name_hint')} error={errors.name?.message} {...register('name', { required: t('exam_groups.name') })} />
         <datalist id="exam-group-names">{suggestions.map(s => <option key={s} value={s} />)}</datalist>
         <Input label={t('exams.year')} ltr inputMode="numeric" error={errors.academic_year?.message} {...register('academic_year', { required: t('exams.year') })} />
+        {/* D341 EXF.3: main exam or continuous assessment */}
+        <Select label={t('exam_groups.kind')} options={[{ value: 'main', label: t('exam_groups.kind_main') }, { value: 'continuous', label: t('exam_groups.kind_continuous') }]}
+          error={errors.kind?.message} {...register('kind')} data-testid="group-kind" />
+        <span className="-mt-2 text-xs text-content-muted">{t('exam_groups.kind_hint')}</span>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm text-content-muted">{t('exam_groups.classes', { unit: term('programs') })}</legend>
           {programs.isPending ? <Loader type="form" fields={2} /> : (

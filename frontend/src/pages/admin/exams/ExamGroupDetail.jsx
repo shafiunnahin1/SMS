@@ -25,6 +25,7 @@ export default function ExamGroupDetail() {
   const { id } = useParams()
   const { t } = useTranslation()
   const { base } = useExamBase()   // D299: a teacher edits and deletes groups too
+  const term = useTerms()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [editing, setEditing] = useState(false)
@@ -44,6 +45,28 @@ export default function ExamGroupDetail() {
       } catch (e) { if (e.response?.status === 422) useUiStore.getState().addToast(e.response.data.message, 'error') }
     },
   })
+  // D341 EXF.3 / D340: a class leaves the group with its exams; marks only after a warning naming how many (a published exam: admin only, server)
+  const removeClass = async (p) => {
+    const exams = g.exams.filter(e => e.program?.id === p.id)
+    let marks = 0
+    try {
+      for (const e of exams) marks += (await api.get(`/exams/${e.id}/subjects`)).data.data.reduce((a, s) => a + (s.progress?.entered ?? 0), 0)
+    } catch { useUiStore.getState().addToast(t('common.error'), 'error'); return }
+    const published = exams.some(e => e.status === 'published')
+    useUiStore.getState().openConfirm({
+      title: t('exam_groups.remove_class_confirm', { name: p.name }), type: 'danger', confirmLabel: t('exam_groups.remove_class'),
+      description: [exams.length ? t('exam_groups.remove_class_exams', { n: exams.length, unit: term('program') }) : '', marks ? t('exams.marks_will_go', { count: marks }) : '',
+        published ? t('exams.published_delete_warn') : ''].filter(Boolean).join(' ') || undefined,
+      onConfirm: async () => {
+        try {
+          for (const e of exams) await api.delete(`/exams/${e.id}`, { params: { confirm: 1 } })
+          await api.put(`/exam-groups/${g.id}`, { name: g.name, academic_year: g.academic_year, kind: g.kind ?? 'main', note: g.note, program_ids: g.programs.filter(x => x.id !== p.id).map(x => x.id) })
+          useUiStore.getState().addToast(t('common.deleted'))
+        } catch (e) { useUiStore.getState().addToast(e.response?.data?.message ?? t('common.error'), 'error') }
+        qc.invalidateQueries({ queryKey: ['exam-groups'] }); qc.invalidateQueries({ queryKey: ['exams'] })
+      },
+    })
+  }
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={<span dir="auto">{g.name}</span>} actions={(
@@ -51,7 +74,7 @@ export default function ExamGroupDetail() {
           <Button variant="secondary" onClick={() => setEditing(true)} data-action="edit-group"><Pencil aria-hidden="true" className="h-4 w-4" />{t('exam_groups.edit')}</Button>
           {g.exams_count === 0 && <Button variant="ghost" onClick={remove} aria-label={`${t('common.delete')} ${g.name}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
         </span>)} />
-      <p className="text-sm text-content-muted"><Link to={base} className="underline">{t('exam_groups.title_merged')}</Link> · <Link to={`${base}?year=${g.academic_year}`} className="underline"><Ltr>{g.academic_year}</Ltr></Link>{g.note ? <> · <span dir="auto">{g.note}</span></> : null}</p>
+      <p className="text-sm text-content-muted"><Link to={base} className="underline">{t('exam_groups.title_merged')}</Link> · <Link to={`${base}?year=${g.academic_year}`} className="underline"><Ltr>{g.academic_year}</Ltr></Link> · <span data-testid="group-kind-label">{t(`exam_groups.kind_${g.kind ?? 'main'}`)}</span>{g.note ? <> · <span dir="auto">{g.note}</span></> : null}</p>
       {!g.programs.length && <EmptyState title={t('exam_groups.no_classes')} />}
       {g.programs.map(p => {
         const exams = g.exams.filter(e => e.program?.id === p.id)
@@ -59,7 +82,10 @@ export default function ExamGroupDetail() {
           <Card key={p.id} data-program={p.id}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold" dir="auto">{p.name}</h2>
-              <Button variant="secondary" onClick={() => setAdding(p)} data-action="add-exam"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add_exam')}</Button>
+              <span className="flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => setAdding(p)} data-action="add-exam"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add_exam')}</Button>
+                <Button variant="ghost" onClick={() => removeClass(p)} data-action="remove-class"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exam_groups.remove_class')}</Button>
+              </span>
             </div>
             {!exams.length ? <p className="py-3 text-sm text-content-muted">{t('exam_groups.no_exams')}</p> : (
               <ul className="mt-2 flex flex-col divide-y divide-line">
