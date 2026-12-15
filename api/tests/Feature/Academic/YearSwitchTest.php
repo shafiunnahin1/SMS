@@ -27,6 +27,7 @@ class YearSwitchTest extends TestCase
             [$six, $seven] = [Program::create(['name' => '৬ষ্ঠ']), Program::create(['name' => '৭ম'])];
             $old = Batch::create(['program_id' => $six->id, 'name' => 'ক', 'academic_year_id' => $y26->id]);
             $new = Batch::create(['program_id' => $seven->id, 'name' => 'ক', 'academic_year_id' => $y27->id]);
+            Batch::create(['program_id' => $seven->id, 'name' => 'খ', 'academic_year_id' => $y27->id]);   // D334: two sections, so a place without one still waits
             $st = [];
             foreach ([1, 2] as $n) {
                 $st[$n] = Student::create(['student_id' => "S-$n", 'guardian_phone' => "0171111111$n"]);
