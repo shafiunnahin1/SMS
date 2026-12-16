@@ -10,6 +10,7 @@ import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
+import Modal from '../../ui/variants/Modal'
 import { useYears } from '../../features/academic/useYears'
 
 // D348 YE.3: "year end and new academic year" - one summary row per class, then the six steps of the picked class with an Open
@@ -70,23 +71,24 @@ export default function YearEnd() {
           )}
         </Card>
       )}
-      {row && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="year-end-steps">
+      {/* owner 2026-12-16: the steps of the picked class open in a pop-up (they were below the long table, out of sight) */}
+      <Modal open={Boolean(row)} onClose={() => setProgramId(null)} title={row ? t('year_end.steps_of', { name: row.program.name }) : ''}>
+        {row && <div className="flex flex-col gap-3" data-testid="year-end-steps">
           {STEPS.map((k, n) => {
             const st = stepState(row[k])
             const earlier = STEPS.slice(0, n).some(e => ['pending', 'partial'].includes(stepState(row[e])))
             const to = LINKS[area][k]
             return (
-              <Card key={k} className="flex flex-col gap-2" data-step-card={k}>
-                <h2 className="font-semibold">{n + 1}. {t(`year_end.steps.${k}`)}</h2>
+              <div key={k} className="flex flex-col gap-1 rounded-token border p-3" data-step-card={k}>
+                <h3 className="font-semibold">{n + 1}. {t(`year_end.steps.${k}`)}</h3>
                 <p className="text-sm">{t(`year_end.state.${st}`)} {st !== 'none' && st !== 'done' && <Ltr>({row[k].done}/{row[k].total})</Ltr>}</p>
                 {earlier && st !== 'done' && <p className="text-xs rounded-token bg-surface-muted text-danger p-2" role="note" data-testid="year-end-warning">{t('year_end.earlier_pending')}</p>}
                 {to && <Link to={to} className="text-sm font-semibold text-primary-fg underline" data-testid={`year-end-open-${k}`}>{t('year_end.open')}</Link>}
-              </Card>
+              </div>
             )
           })}
-        </div>
-      )}
+        </div>}
+      </Modal>
     </div>
   )
 }

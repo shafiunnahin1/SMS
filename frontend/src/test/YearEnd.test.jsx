@@ -39,6 +39,10 @@ describe('year-end page (D348)', () => {
     expect(within(cards).getAllByTestId('year-end-warning').length).toBeGreaterThan(0)
     expect(screen.getByTestId('year-end-open-rolls')).toHaveAttribute('href', '/admin/academic/roll-setup')
     expect(screen.getByTestId('year-end-open-marks')).toHaveAttribute('href', '/admin/exams')
+    // owner 2026-12-16: the steps open in a pop-up named after the class, and close again
+    expect(within(screen.getByRole('dialog')).getByText('Six: steps')).toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 
   it('teachers get their own step pages', async () => {
