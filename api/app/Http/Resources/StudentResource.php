@@ -39,6 +39,7 @@ class StudentResource extends JsonResource
                 : !app(\App\Services\Admission\AdmissionCompletionService::class)->incomplete($this->resource),
             'anonymized_at'  => $this->anonymized_at?->toIso8601String(),      // Step 8.1: personal data removed (D27)
             'roll_no'        => $this->roll_no,
+            'session'        => \App\Support\SessionLabel::forStudent($this->resource),   // D349 YE.4: SSC/HSC session and examinee mark
             'program'        => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),
             'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name]
                 + ($this->batch->relationLoaded('academicYear') ? ['academic_year' => $this->batch->academicYear?->name] : []) : null),   // D287 TSA.1: the year beside the class in lists

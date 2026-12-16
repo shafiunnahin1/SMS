@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import Button from '../../components/Button'
+import { useUiStore } from '../../store/uiStore'
 import { Link, useLocation } from 'react-router-dom'
 import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
@@ -42,10 +45,19 @@ export default function YearEnd() {
   const sum = useQuery({ queryKey: ['year-end', yearId], enabled: Boolean(yearId), queryFn: () => api.get(`/academic/years/${yearId}/year-end`).then(r => r.data.data) })
   const rows = sum.data?.rows ?? []
   const row = rows.find(r => r.program.id === programId)
+  // D349 YE.4: "create next year" (D300 (1), admin only) moved here from the sections page; shown while no coming year exists
+  const qc = useQueryClient()
+  const nextYear = () => useUiStore.getState().openConfirm({
+    title: t('academic.years.next_confirm'), description: t('academic.years.next_hint'), confirmLabel: t('academic.years.next'),
+    onConfirm: async () => {
+      try { const { data } = await api.post('/academic/years/next'); setPicked(String(data.data.id)) } catch { /* the interceptor shows the error */ }
+      finally { qc.invalidateQueries({ queryKey: ['academic-years-list'] }) }
+    } })
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('year_end.title')} />
+      <PageHeader title={t('year_end.title')} actions={area === 'admin' && years.data && !open.length
+        ? <Button variant="secondary" onClick={nextYear} data-testid="year-end-create"><Plus aria-hidden="true" className="h-4 w-4" />{t('academic.years.next')}</Button> : null} />
       <Card className="flex flex-wrap items-end gap-3">
         <Select label={t('year_end.year')} value={yearId} onChange={e => { setPicked(e.target.value); setProgramId(null) }}
           options={open.map(y => ({ value: String(y.id), label: y.name }))} className="w-48" data-testid="year-end-year" />
@@ -62,7 +74,8 @@ export default function YearEnd() {
               <tbody>
                 {rows.map(r => (
                   <tr key={r.program.id} className={`border-b h-row ${programId === r.program.id ? 'bg-primary-soft' : ''}`}>
-                    <td><button type="button" className="text-start underline" onClick={() => setProgramId(r.program.id)} data-testid={`year-end-class-${r.program.id}`}><bdi>{r.program.name}</bdi></button></td>
+                    <td><button type="button" className="text-start underline" onClick={() => setProgramId(r.program.id)} data-testid={`year-end-class-${r.program.id}`}><bdi>{r.program.name}</bdi></button>
+                      {r.sessions?.length > 0 && <span className="block text-xs text-content-muted" data-testid={`year-end-session-${r.program.id}`}>{t(`year_end.session_${r.program.board_stage?.split('_')[0]}`, { label: r.sessions.join(', ') })}</span>}</td>
                     {STEPS.map(k => <td key={k} className="text-center" data-step={k}><StepCell s={r[k]} t={t} /></td>)}
                   </tr>
                 ))}

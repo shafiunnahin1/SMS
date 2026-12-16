@@ -34,9 +34,9 @@ export default function Programs() {
   const [editing, setEditing] = useState(null)          // null = closed, {} = new, row = edit
   const alt = useAltName()   // D214 MAD.3
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (row) => { reset(row?.id ? { ...row, qb_class_level_id: row.qb_class_level_id ?? '', public_description: row.public_description ?? '' } : { is_active: true, is_public: true, public_description: '', qb_class_level_id: '' }); setEditing(row ?? {}) }
+  const open = (row) => { reset(row?.id ? { ...row, qb_class_level_id: row.qb_class_level_id ?? '', board_stage: row.board_stage ?? '', public_description: row.public_description ?? '' } : { is_active: true, is_public: true, public_description: '', qb_class_level_id: '' }); setEditing(row ?? {}) }
   const onSubmit = async (v) => {
-    const body = clean({ name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), numeric_name: v.numeric_name, code: v.code, ...(editing?.id || v.has_groups ? { has_groups: Boolean(v.has_groups) } : {}),   // D296 (2): a new class 9-12 gets groups unless changed later course_fee: v.course_fee, is_active: Boolean(v.is_active),
+    const body = clean({ name: v.name, ...(alt.on ? { name_alt: v.name_alt ?? '' } : {}), numeric_name: v.numeric_name, code: v.code, ...(editing?.id || v.has_groups ? { has_groups: Boolean(v.has_groups) } : {}),   // D296 (2): a new class 9-12 gets groups unless changed later course_fee: v.course_fee, is_active: Boolean(v.is_active), board_stage: v.board_stage || null,   // D349 YE.4
       ...(qbOn ? { qb_class_level_id: v.qb_class_level_id === '' ? null : Number(v.qb_class_level_id) } : {}),
       ...(siteOn ? { is_public: Boolean(v.is_public), public_description: v.public_description || null } : {}) })
     if (await save(body, editing?.id, setError)) setEditing(null)
@@ -64,6 +64,8 @@ export default function Programs() {
           <Input label={t('academic.course_fee')} ltr inputMode="decimal" error={errors.course_fee?.message} {...register('course_fee')} />
           {qbOn && <Select label={t('qb.platform_class')} placeholder={t('qb.none')} error={errors.qb_class_level_id?.message}
             options={(qbClasses.data ?? []).map(c => ({ value: String(c.id), label: locale === 'bn' ? c.name_bn : c.name_en }))} {...register('qb_class_level_id')} />}
+          <Select label={t('year_end.board_stage')} placeholder={t('year_end.stage_none')} error={errors.board_stage?.message} data-testid="board-stage"
+            options={['ssc_first', 'ssc_final', 'hsc_first', 'hsc_final'].map(v => ({ value: v, label: t(`year_end.stage_${v}`) }))} {...register('board_stage')} />
           <Check label={t('academic.has_groups')} {...register('has_groups')} />
           <Check label={t('academic.active')} {...register('is_active')} />
           {siteOn && <Check label={t('academic.show_on_website')} {...register('is_public')} />}

@@ -105,6 +105,7 @@ CREATE TABLE programs (
     code VARCHAR(20) NULL,
     group_name ENUM('science','humanities','business','general') NULL,  -- class 9-12 groups; D296: deprecated, read only (academic_groups)
     has_groups TINYINT(1) DEFAULT 0,             -- D296: this class has groups (on for classes 9-12)
+    board_stage ENUM('ssc_first','ssc_final','hsc_first','hsc_final') NULL,   -- D349 YE.4: board-exam stage (class 9 / 10 / 11 / 12)
     duration_months INT NULL,                    -- coaching course length; NULL = ongoing
     course_fee DECIMAL(10,2) NULL,               -- one-time course fee (coaching)
     is_default TINYINT(1) DEFAULT 0,             -- private_batch auto-created "General" program
@@ -1434,6 +1435,7 @@ CREATE TABLE enrollments (
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NOT NULL,
     academic_year_id BIGINT UNSIGNED NULL,
+    session_label VARCHAR(20) NULL,              -- D349 YE.4: SSC/HSC session (e.g. 2024-25), kept from the first-stage class
     roll_no INT NULL,
     optional_subject_id BIGINT UNSIGNED NULL,    -- college / class 9-10 4th subject
     fee_override DECIMAL(10,2) NULL,             -- negotiated monthly fee for this student in this batch

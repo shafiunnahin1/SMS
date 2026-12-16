@@ -18,6 +18,7 @@ class Program extends Model
         'code',
         'group_name',
         'has_groups',   // D296
+        'board_stage',   // D349 YE.4
         'duration_months',
         'course_fee',
         'is_default',

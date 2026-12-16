@@ -24,6 +24,7 @@ class ProgramRequest extends FormRequest
             'code'               => 'nullable|string|max:20',
             'group_name'         => 'nullable|in:science,humanities,business,general',
             'has_groups'         => 'sometimes|boolean',   // D296 (2)
+            'board_stage'        => 'nullable|in:ssc_first,ssc_final,hsc_first,hsc_final',   // D349 YE.4
             'duration_months'    => 'nullable|integer|min:1|max:120',
             'course_fee'         => 'nullable|numeric|min:0|max:9999999',
             'is_active'          => 'sometimes|boolean',

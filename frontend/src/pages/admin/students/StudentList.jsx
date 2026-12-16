@@ -13,6 +13,7 @@ import { Input, Select } from '../../../components/FormField'
 import AddressFilter from '../../../features/students/AddressFilter'   // D318 AFL.1
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
+import SessionTag from '../../../components/SessionTag'
 import { batchLabel } from '../../../lib/batchLabel'
 
 // GET /students (Step 4.2; walking-skeleton slice). The batch column label comes from the institution's terms (D5).
@@ -39,7 +40,7 @@ export default function StudentList() {
     placeholderData: (prev) => prev,
   })
   const columns = [
-    { key: 'name', label: t('students.name'), render: r => <span className="inline-flex flex-wrap items-center gap-2"><span dir="auto">{r.name}</span>
+    { key: 'name', label: t('students.name'), render: r => <span className="inline-flex flex-wrap items-center gap-2"><span dir="auto">{r.name}</span><SessionTag session={r.session} />
       {r.admission_complete === false && <StatusBadge status="admission_incomplete" />}</span> },
     { key: 'student_id', label: t('students.student_id'), render: r => <Ltr>{r.student_id}</Ltr> },
     { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}</span> },

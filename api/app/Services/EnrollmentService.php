@@ -44,6 +44,7 @@ class EnrollmentService
                 'program_id'          => $batch->program_id,
                 'batch_id'            => $batch->id,
                 'academic_year_id'    => $data['academic_year_id'] ?? $batch->academic_year_id,
+                'session_label'       => $this->sessionLabel($student, $batch, $data),   // D349 YE.4
                 'roll_no'             => $roll,
                 'optional_subject_id' => $data['optional_subject_id'] ?? null,
                 'fee_override'        => $data['fee_override'] ?? null,
@@ -59,6 +60,28 @@ class EnrollmentService
             $this->syncCache($student);
             return $enrollment;
         });
+    }
+
+    /**
+     * D349 YE.4: the SSC/HSC session of an enrollment. A first-stage class (9 / 11) starts it: SSC from the start year of the academic
+     * year, HSC from the admission date's year (the board sets that date); a final-stage class (10 / 12) keeps the student's earlier
+     * label of the same exam, else the year before. Y-(Y+1), e.g. 2024-25. No board stage = no label.
+     */
+    public function sessionLabel(Student $student, Batch $batch, array $data = []): ?string
+    {
+        $stage = \App\Models\Program::whereKey($batch->program_id)->value('board_stage');
+        if (!$stage) return null;
+        [$exam, $part] = explode('_', $stage);
+        $yearId = $data['academic_year_id'] ?? $batch->academic_year_id;
+        $yearStart = $yearId ? \App\Models\AcademicYear::whereKey($yearId)->value('start_date') : null;
+        $base = (int) \Illuminate\Support\Carbon::parse($yearStart ?? ($data['enrolled_at'] ?? today()))->format('Y');
+        if ($part === 'first') {
+            $y = $exam === 'hsc' ? (int) \Illuminate\Support\Carbon::parse($data['enrolled_at'] ?? $student->admission_date ?? today())->format('Y') : $base;
+            return $y . '-' . substr((string) ($y + 1), -2);
+        }
+        $earlier = \App\Models\Enrollment::where('student_id', $student->id)->whereNotNull('session_label')
+            ->whereIn('program_id', \App\Models\Program::where('board_stage', "{$exam}_first")->select('id'))->orderByDesc('id')->value('session_label');
+        return $earlier ?? (($base - 1) . '-' . substr((string) $base, -2));
     }
 
     /** $status: dropped | completed | transferred | promoted - the row stays (history), it is never deleted */

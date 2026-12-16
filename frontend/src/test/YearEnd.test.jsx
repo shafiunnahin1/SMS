@@ -45,6 +45,19 @@ describe('year-end page (D348)', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('the admin creates the next year here when none exists (D349, moved from the sections page)', async () => {
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? [YEARS[0]] : [] } }))
+    mount()
+    expect(await screen.findByRole('button', { name: /Create next academic year/ })).toBeInTheDocument()
+  })
+
+  it('shows the SSC session of a class (D349)', async () => {
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? YEARS : u.endsWith('/year-end')
+      ? { ...SUM, rows: [{ ...SUM.rows[0], program: { id: 6, name: 'Six', board_stage: 'ssc_first' }, sessions: ['2026-27'] }] } : [] } }))
+    mount()
+    expect(await screen.findByTestId('year-end-session-6')).toHaveTextContent('SSC 2026-27')
+  })
+
   it('teachers get their own step pages', async () => {
     mount('/teacher/year-end')
     fireEvent.click(await screen.findByTestId('year-end-class-6'))
