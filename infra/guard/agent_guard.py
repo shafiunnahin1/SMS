@@ -188,6 +188,9 @@ R21_APPROVED.update({'YE.1': ('D347', ['FRR.2'])})
 R21_APPROVED.update({'YE.3': ('D348', ['FRR.2', 'YE.1'])})
 # D349: YE.4 next-year button and SSC/HSC session labels
 R21_APPROVED.update({'YE.4': ('D349', ['YE.3'])})
+# D350: page guide pop-up on every menu page (GDE.2-GDE.7)
+R21_APPROVED.update({'GDE.2': ('D350', ['YE.4']), 'GDE.3': ('D350', ['GDE.2']), 'GDE.4': ('D350', ['GDE.3']), 'GDE.5': ('D350', ['GDE.4']), 'GDE.6': ('D350', ['GDE.5']), 'GDE.7': ('D350', ['GDE.6'])})
+R21_TABLES.update({'GDE.2': {'page_guides': 'D350', 'guide_dismissals': 'D350'}})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
