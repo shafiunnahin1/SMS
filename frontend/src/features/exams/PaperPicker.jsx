@@ -10,7 +10,7 @@ import DirIcon from '../../components/DirIcon'
 
 // D158 (3): picking a question paper works like a file-open dialog - it starts at the question-paper home, folders open,
 // and a FINAL paper is the file to pick (drafts are not shown). D159 (1): a paper of several subjects then asks which subject's part.
-export default function PaperPicker({ open, onClose, onPick }) {
+export default function PaperPicker({ open, onClose, onPick, wholePaper = false }) {   // D341 EXF.4: wholePaper = no block question, the caller takes every block
   const { t } = useTranslation()
   const [folderId, setFolderId] = useState(null)
   const [multi, setMulti] = useState(null)
@@ -30,7 +30,7 @@ export default function PaperPicker({ open, onClose, onPick }) {
   const pick = async (p) => {
     let subjects = p.subjects
     if (!subjects) { try { subjects = (await api.get(`/question-bank/papers/${p.id}`)).data.data.subjects ?? [] } catch { subjects = [] } }
-    if (subjects.length > 1) setMulti({ ...p, subjects }); else { onPick(p, null); close() }
+    if (wholePaper) { onPick(p, null, subjects); close() } else if (subjects.length > 1) setMulti({ ...p, subjects }); else { onPick(p, null); close() }
   }
 
   return (

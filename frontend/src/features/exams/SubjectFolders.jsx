@@ -10,6 +10,7 @@ import Button from '../../components/Button'
 import Ltr from '../../components/bidi/Ltr'
 import Modal from '../../ui/variants/Modal'
 import SubjectsEditor, { KINDS } from './SubjectsEditor'
+import FromPapers from './FromPapers'
 
 // D338 EXF.1: an exam's subjects as folder cards - name, full marks, question kinds and how many have marks ("45/75"); a click opens
 // the subject's mark sheet. The ⋮ menu: question kinds, schedule, link a question paper, the teacher (the subjects page) and remove
@@ -108,6 +109,7 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
           <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" value="" onChange={e => addSubject(e.target.value)} data-action="add-subject">
             <option value="">—</option>{missing.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select></label>)}
+      {!locked && (classSubjects.data ?? []).length > 0 && <div><FromPapers examId={examId} classSubjects={classSubjects.data} existing={subjects} onSaved={onSaved} /></div>}   {/* D341 EXF.4 */}
       <Modal open={Boolean(edit)} onClose={() => setEdit(null)} title={edit ? `${edit.subject.name} — ${t(edit.mode === 'kinds' ? 'exams.menu_kinds' : 'exams.menu_schedule')}` : ''}>
         {edit && <SubjectsEditor examId={examId} subjects={[edit.subject]} locked={locked} mode={edit.mode} onSaved={() => { setEdit(null); onSaved() }} />}
       </Modal>
