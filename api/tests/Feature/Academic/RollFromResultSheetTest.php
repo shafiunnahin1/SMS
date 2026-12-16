@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 // D345 FRR.2: the published result sheets of last year to pick from (drafts never), and new rolls from the picked sheet:
-// passed by position, then special promotions, then the other returning students by total, then newcomers; NULL = the old way.
+// D346: everyone with a result by total (pass or fail alike), then newcomers; NULL = the old way.
 class RollFromResultSheetTest extends TestCase
 {
     use RefreshDatabase;
@@ -56,14 +56,14 @@ class RollFromResultSheetTest extends TestCase
 
         $url = "academic/years/{$s['y27']->id}/roll-setup";
         $p = ['program_id' => $s['seven']->id];
-        // a draft sheet is refused; the published one ranks: S-2, S-1 (passed by position), S-3 (special), S-4, then the newcomer
+        // a draft sheet is refused; the published one ranks by total (D346): S-2 80, S-1 70, S-4 50 (failed), S-3 40 (special), then the newcomer
         $this->api('PUT', $host, $url, $teacher, $p + ['weights' => [], 'result_sheet_id' => $s['draft']->id])->assertStatus(422)->assertJsonPath('error', 'roll_sheet_invalid');
         $res = $this->api('PUT', $host, $url, $teacher, $p + ['weights' => [], 'result_sheet_id' => $s['sheet']->id])->assertOk();
-        $this->assertSame(['S-2', 'S-1', 'S-3', 'S-4', 'N-1'], array_column(array_column($res->json('data.rows'), 'student'), 'student_id'));
+        $this->assertSame(['S-2', 'S-1', 'S-4', 'S-3', 'N-1'], array_column(array_column($res->json('data.rows'), 'student'), 'student_id'));
         $this->assertSame($s['sheet']->id, $res->json('data.result_sheet_id'));
         $this->api('POST', $host, "$url/apply", $teacher, $p)->assertOk();
         $rolls = Tenancy::as($i, fn () => YearStudent::with('student')->get()->mapWithKeys(fn ($y) => [$y->student->student_id => $y->roll_no])->sortKeys()->all());
-        $this->assertSame(['N-1' => 5, 'S-1' => 2, 'S-2' => 1, 'S-3' => 3, 'S-4' => 4], $rolls);
+        $this->assertSame(['N-1' => 5, 'S-1' => 2, 'S-2' => 1, 'S-3' => 4, 'S-4' => 3], $rolls);
 
         // back to the old way: no sheet and no weights -> nothing to rank by
         $this->api('PUT', $host, $url, $teacher, $p + ['weights' => [], 'result_sheet_id' => null])->assertStatus(422)->assertJsonPath('error', 'roll_setup_missing');

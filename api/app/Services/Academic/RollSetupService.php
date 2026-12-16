@@ -184,8 +184,8 @@ class RollSetupService
     }
 
     /**
-     * D345 FRR.2: rolls from a published result sheet - passed students by their position (then total), then the special promotions
-     * by total, then the other returning students by total (those without a result last), then newcomers in admission order.
+     * D345 FRR.2, D346: rolls from a published result sheet - everyone with a result on it by total (pass, fail or special promotion
+     * alike; equal totals by old roll, then student), then returning students without a result, then newcomers in admission order.
      * Hand-set rolls stay; the others take the free numbers in that order.
      */
     private function rankBySheet(AcademicYear $year, int $programId, int $sheetId): array
@@ -201,10 +201,10 @@ class RollSetupService
         $rows = $places->map(function (YearStudent $y) use ($final, $oldRoll, $returning) {
             $f = $final->get($y->student_id);
             $new = !isset($returning[$y->student_id]) && !$f;
-            $band = $new ? 4 : (!$f ? 3 : ($f->is_pass ? 0 : ($y->promotion_kind === 'special' ? 1 : 2)));
+            $band = $new ? 2 : (!$f ? 1 : 0);                                         // D346: no pass/fail bands
             return ['id' => $y->id, 'student' => ['id' => $y->student_id, 'student_id' => $y->student?->student_id, 'name' => $y->student?->user?->name],
                 'group' => $y->group?->name, 'source' => $y->source, 'score' => $f?->total_percentage !== null ? round((float) $f->total_percentage, 2) : null,
-                'old_roll' => $oldRoll[$y->student_id] ?? null, 'newcomer' => $new, 'missed' => $band === 3, 'band' => $band,
+                'old_roll' => $oldRoll[$y->student_id] ?? null, 'newcomer' => $new, 'missed' => $band === 1, 'band' => $band,
                 'position' => $f?->position_program, 'passed' => $f ? (bool) $f->is_pass : null,
                 'manual' => (bool) $y->roll_manual, 'current_roll' => $y->roll_no, 'roll_no' => $y->roll_manual ? $y->roll_no : null];
         })->values()->all();
@@ -212,8 +212,7 @@ class RollSetupService
         usort($order, function ($a, $b) use ($rows) {
             $x = $rows[$a]; $y = $rows[$b];
             if ($x['band'] !== $y['band']) return $x['band'] <=> $y['band'];
-            if ($x['band'] === 4) return $a <=> $b;                                    // newcomers keep admission order
-            if ($x['band'] === 0 && $x['position'] !== $y['position']) return ($x['position'] ?? PHP_INT_MAX) <=> ($y['position'] ?? PHP_INT_MAX);
+            if ($x['band'] === 2) return $a <=> $b;                                    // newcomers keep admission order
             return [-($x['score'] ?? -1), $x['old_roll'] ?? PHP_INT_MAX, $x['student']['id']] <=> [-($y['score'] ?? -1), $y['old_roll'] ?? PHP_INT_MAX, $y['student']['id']];
         });
         $out = array_map(fn ($i) => $rows[$i], $order);
