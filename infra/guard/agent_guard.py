@@ -179,6 +179,9 @@ R21_TABLES.update({'EXF.3': {'exam_groups': 'D342'}})
 R21_APPROVED.update({'FRR.1': ('D343', ['EXF.4'])})
 # D344: FRR.1 may name ResultSheetController (the copy route)
 R21_CONTROLLERS.update({'FRR.1': {'ResultSheetController': 'D344'}})
+# D345: FRR.2 promotion list and rolls from the final result
+R21_APPROVED.update({'FRR.2': ('D345', ['FRR.1'])})
+R21_TABLES.update({'FRR.2': {'roll_setups': 'D345'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
 # D338: EXF.1 exam subject folders and question kinds
