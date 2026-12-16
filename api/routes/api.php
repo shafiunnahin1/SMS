@@ -1579,6 +1579,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('/result-sheets/{id}/compute',    [\App\Http\Controllers\Exams\ResultSheetController::class, 'compute'])->whereNumber('id');
                 Route::post('/result-sheets/{id}/publish',    [\App\Http\Controllers\Exams\ResultSheetController::class, 'publish'])->whereNumber('id');
                 Route::post('/result-sheets/{id}/new-version', [\App\Http\Controllers\Exams\ResultSheetController::class, 'newVersion'])->whereNumber('id');
+                Route::post('/result-sheets/{id}/copy',       [\App\Http\Controllers\Exams\ResultSheetController::class, 'copy'])->whereNumber('id');   // D343 FRR.1
                 Route::get('/result-sheets/{id}/tabulation.pdf', [\App\Http\Controllers\Exams\ResultSheetController::class, 'tabulation'])->whereNumber('id');
                 Route::get('/result-sheets/{id}/export.xlsx', [\App\Http\Controllers\Exams\ResultSheetController::class, 'export'])->whereNumber('id');
             });

@@ -233,6 +233,7 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/result-sheets/{id}/compute' => fn (array $other) => $this->seedResultSheet($other),
             'POST api/v1/result-sheets/{id}/publish' => fn (array $other) => $this->seedResultSheet($other),
             'POST api/v1/result-sheets/{id}/new-version' => fn (array $other) => $this->seedResultSheet($other),
+            'POST api/v1/result-sheets/{id}/copy' => fn (array $other) => $this->seedResultSheet($other),   // D343 FRR.1
             'GET api/v1/result-sheets/{id}/tabulation.pdf' => fn (array $other) => $this->seedResultSheet($other),
             'GET api/v1/result-sheets/{id}/export.xlsx' => fn (array $other) => $this->seedResultSheet($other),
             'GET api/v1/result-sheets/{id}/preview' => fn (array $other) => $this->seedResultSheet($other),

@@ -295,6 +295,12 @@ return [
     'result_sheet_published' => 'A published result sheet cannot change; make a new version.',
     'result_sheet_not_published' => 'Only a published sheet gets a new version.',
     'result_sheet_not_computed' => 'Compute the results before publishing.',
+    // D343 FRR.1
+    'result_sheet_part_kind' => 'Each part is exactly one of: an exam, best-of exams, an exam group, or several groups.',
+    'result_sheet_group_exam' => 'This class has no exam in the chosen exam group.',
+    'result_sheet_zero_weight' => 'Weight 0 is allowed only for an exam-group part.',
+    'result_sheet_copy_exam_parts' => 'Only a sheet built from exam groups can be copied to another class.',
+    'result_sheet_copy_exists' => 'That class already has a draft result sheet for this year.',
     // D197 AAD.3
     'leave_overlap' => 'A leave request already covers some of these dates.',
     'leave_too_long' => 'A leave request can be at most 60 days.',

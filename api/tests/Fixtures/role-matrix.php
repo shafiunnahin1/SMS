@@ -530,6 +530,7 @@ return [
     'POST api/v1/result-sheets/{id}/compute' => ['admin'],
     'POST api/v1/result-sheets/{id}/publish' => ['admin'],
     'POST api/v1/result-sheets/{id}/new-version' => ['admin'],
+    'POST api/v1/result-sheets/{id}/copy' => ['admin'],   // D343 FRR.1
     'GET api/v1/result-sheets/{id}/tabulation.pdf' => ['admin'],
     'GET api/v1/result-sheets/{id}/export.xlsx' => ['admin'],
     'GET api/v1/result-sheets/{id}/preview' => ['admin', 'teacher'],

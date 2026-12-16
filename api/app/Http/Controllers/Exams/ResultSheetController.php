@@ -95,6 +95,25 @@ class ResultSheetController extends Controller
         return response()->json(['success' => true, 'data' => $this->row($copy->load(['program:id,name', 'batch:id,name']))], 201);
     }
 
+    /** D343 FRR.1 POST /result-sheets/{id}/copy {program_id}: a draft of the same rule for another class of the same year (exam-group parts only) */
+    public function copy(Request $request, int $id)
+    {
+        $s = ResultSheet::findOrFail($id);
+        $program = (int) $request->validate(['program_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('programs', 'id')->where('institution_id', \App\Support\Tenancy::current()->id)]])['program_id'];
+        foreach ($s->rule['components'] as $c) {
+            if (!isset($c['exam_group_id']) && !isset($c['groups'])) throw new BusinessException('exam parts', 'result_sheet_copy_exam_parts', 422);
+            foreach (isset($c['groups']) ? $c['groups'] : [$c['exam_group_id']] as $g) {
+                if (FinalResultService::groupExam((int) $g, $program, null) === null) throw new BusinessException('no class exam', 'result_sheet_group_exam', 422);
+            }
+        }
+        if (ResultSheet::where('program_id', $program)->where('status', 'draft')->where('academic_year_id', $s->academic_year_id)->exists()) {
+            throw new BusinessException('a draft exists', 'result_sheet_copy_exists', 422);
+        }
+        $copy = ResultSheet::create(['program_id' => $program, 'batch_id' => null, 'academic_year_id' => $s->academic_year_id, 'name' => $s->name,
+            'rule' => $s->rule, 'status' => 'draft', 'version' => 1, 'created_by' => $request->user()->id]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($copy->load(['program:id,name', 'batch:id,name']))], 201);
+    }
+
     public function tabulation(int $id, PdfService $pdf)
     {
         [$s, $subjects, $rows] = $this->table($id);
