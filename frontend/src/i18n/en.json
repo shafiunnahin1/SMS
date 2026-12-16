@@ -349,6 +349,13 @@
    "open_pdf": "Receipt PDF",
    "open_pdf_bw": "Black-and-white receipt",
    "next_year_place": "Admission for {{year}}",
+   "next_year": {
+     "title": "Admission for {{year}} (on this receipt)",
+     "group": "Group",
+     "pick_group": "Pick a group to see the admission fees.",
+     "no_fee": "No admission fee here; a place without a fee is not made here.",
+     "hint": "The admission fees are added to the list below; any amount on them confirms the place with this receipt."
+   },
    "class_amounts": {"title": "Amount per {{unit}}", "hint": "Each {{unit}} has its own amount. Tick several and give them one amount. Without one, the head's general amount ({{amount}}) applies; 0 means the head does not apply to that {{unit}}.", "every_year": "Every year", "default": "General amount", "amount_for": "Amount for the {{n}} ticked (BDT)", "for_whom": "For", "g_all": "Everyone", "g_male": "Boys", "g_female": "Girls", "apply": "Set amount"},
    "method": "Method",
    "cash": "Cash",

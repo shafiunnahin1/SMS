@@ -178,6 +178,29 @@ class FeeService
         return $lines;
     }
 
+    /**
+     * D347 YE.1: the admission-completing lines a place in that class of that year would owe (the place is not saved; key "new:<head>:<period>",
+     * the fee counter sends them with next_year and FeeController turns them into the new place's keys)
+     */
+    public function nextYearLines(Student $s, \App\Models\AcademicYear $year, int $programId): Collection
+    {
+        $ys = (new \App\Models\YearStudent())->forceFill(['academic_year_id' => $year->id, 'program_id' => $programId, 'student_id' => $s->id]);
+        $ys->setRelation('student', $s);
+        $lines = collect();
+        foreach (FeeCategory::where('completes_admission', true)->orderBy('id')->get() as $c) {
+            $gross = $this->placeAmount($ys, $c);
+            if ($gross === null) continue;
+            $period = $c->frequency === 'once' ? 'once' : $year->start_date->format('Y');
+            $g = Money::toPaisa($gross);
+            $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
+            if ($g - $disc <= 0) continue;
+            $lines->push(['key' => "new:{$c->id}:{$period}", 'enrollment_id' => null, 'batch_id' => null, 'fee_category_id' => $c->id, 'category' => $c->name,
+                'period' => $period, 'academic_year' => $year->name, 'frequency' => $c->frequency,
+                'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($g - $disc), 'receipt_no' => null]);
+        }
+        return $lines;
+    }
+
     /** D317 NYA.1: a place's admission payment - required (the class has an admission fee due), paid (any amount, or nothing left due), due left */
     public function placeAdmission(\App\Models\YearStudent $ys): array
     {

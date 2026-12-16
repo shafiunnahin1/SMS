@@ -83,7 +83,16 @@ export default function FeeCollect({ byKey = false }) {
   // D324 FEE.4: the new receipt in its own design (logo, QR, totals) with print / PDF / JPG / share; not on the staff counter (D169)
   const full = useQuery({ queryKey: ['fee-receipt', receipt?.id], enabled: Boolean(receipt) && !byKey,
     queryFn: () => api.get(`/fees/receipt/${receipt.id}`, { params: { format: 'json' } }).then(r => r.data.data) })
-  const lines = dues.data?.lines ?? []
+  // D347 YE.1: admission into the next academic year on this receipt (the next class picked, changeable); its "new:" lines join the dues
+  const [nyOn, setNyOn] = useState(false)
+  const [nyProgram, setNyProgram] = useState(null)
+  const [nyGroup, setNyGroup] = useState(null)
+  const ny = useQuery({ queryKey: ['next-year-preview', student?.id, nyProgram, nyGroup], enabled: Boolean(student) && !byKey,
+    queryFn: () => api.get('/fees/next-year-preview', { params: { student_id: student.id, ...(nyProgram ? { program_id: nyProgram } : {}), ...(nyGroup ? { group_id: nyGroup } : {}) } }).then(r => r.data.data) })
+  const nyProg = ny.data?.programs?.find(p => p.id === ny.data?.program_id)
+  const nyNeedsGroup = Boolean(nyProg?.has_groups) && !nyGroup
+  const nyLines = nyOn && ny.data && !ny.data.reason && !nyNeedsGroup ? (ny.data.lines ?? []) : []
+  const lines = useMemo(() => [...(dues.data?.lines ?? []), ...nyLines], [dues.data, nyLines])
   const rows = useMemo(() => counterRows(lines, view, t), [lines, view, t])
   const selected = rows.filter(r => picked[r.id])
   const total = paisa(selected.reduce((a, r) => a + r.amount, 0))
@@ -93,17 +102,17 @@ export default function FeeCollect({ byKey = false }) {
   const bad = !byKey && (left < 0 || pay < 0 || off < 0 || pay + off <= 0)
 
   const switchView = (v) => { setView(v); setPicked({}); try { window.localStorage.setItem(MONTHS_VIEW, v) } catch { /* private mode: not remembered */ } }
-  const choose = (s) => { setStudent(s); setCorrects(null); setPicked({}); setDiscount(''); setPaid(''); setReceipt(null); setQ('') }
+  const choose = (s) => { setNyOn(false); setNyProgram(null); setNyGroup(null); setStudent(s); setCorrects(null); setPicked({}); setDiscount(''); setPaid(''); setReceipt(null); setQ('') }
   const collect = async () => {
     setSaving(true)
     try {
       const keys = selected.flatMap(r => r.lines.map(l => l.key))
       const { data } = await api.post('/fees/collect', byKey ? { student_id: student.id, payment_method: method, lines: keys.map(key => ({ key })) }
         : { student_id: student.id, payment_method: method, keys, paid: (pay / 100).toFixed(2), ...(off > 0 ? { discount } : {}), ...(corrects ? { corrects } : {}),
-            ...(paidOn && paidOn !== today ? { paid_on: paidOn } : {}), ...(left > 0 && dueMode === 'by' && nextDue ? { next_due_date: nextDue } : {}) })
+            ...(paidOn && paidOn !== today ? { paid_on: paidOn } : {}), ...(keys.some(k => k.startsWith('new:')) ? { next_year: { program_id: ny.data.program_id, ...(nyGroup ? { group_id: nyGroup } : {}) } } : {}), ...(left > 0 && dueMode === 'by' && nextDue ? { next_due_date: nextDue } : {}) })
       setReceipt(data.data); setCorrects(null); setPaidOn(today); setDueMode('any'); setNextDue(''); setPicked({}); setDiscount(''); setPaid('')
       useUiStore.getState().addToast(t('fees.collected', { no: data.data.receipt_no }))
-      qc.invalidateQueries({ queryKey: ['dues', student.id] })
+      qc.invalidateQueries({ queryKey: ['dues', student.id] }); qc.invalidateQueries({ queryKey: ['next-year-preview', student.id] }); setNyOn(false)
     } catch { /* toast from the interceptor; validation keeps the selection */ } finally { setSaving(false) }
   }
 
@@ -130,6 +139,17 @@ export default function FeeCollect({ byKey = false }) {
             <h2 className="font-semibold" dir="auto">{student.name} <span className="text-sm text-content-muted"><Ltr>{student.student_id}</Ltr></span></h2>
             <span className="text-sm text-content-muted">{t('fees.dues')}: <Ltr>{dues.data ? fmtMoney(dues.data.total, locale) : '…'}</Ltr></span>
           </div>
+          {!byKey && ny.data?.academic_year && !ny.data.reason && (
+            <div className="flex flex-wrap items-end gap-3 rounded-token border p-3" data-testid="next-year">
+              <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={nyOn} onChange={e => { setNyOn(e.target.checked); setPicked({}) }} className="h-4 w-4 accent-[var(--color-primary)]" data-testid="next-year-on" />
+                {t('fees.next_year.title', { year: ny.data.academic_year.name })}</label>
+              {nyOn && <Select label={term('program')} value={String(ny.data.program_id ?? '')} onChange={e => { setNyProgram(Number(e.target.value)); setNyGroup(null); setPicked({}) }}
+                options={ny.data.programs.map(p => ({ value: String(p.id), label: p.name }))} className="w-48" data-testid="next-year-class" />}
+              {nyOn && nyProg?.has_groups && <Select label={t('fees.next_year.group')} value={String(nyGroup ?? '')} onChange={e => { setNyGroup(e.target.value ? Number(e.target.value) : null); setPicked({}) }}
+                options={[{ value: '', label: '—' }, ...ny.data.groups.map(g => ({ value: String(g.id), label: g.name }))]} className="w-48" data-testid="next-year-group" />}
+              {nyOn && <p className="text-xs text-content-muted w-full">{nyNeedsGroup ? t('fees.next_year.pick_group') : !ny.data.lines.length ? t('fees.next_year.no_fee') : t('fees.next_year.hint')}</p>}
+            </div>
+          )}
           {dues.isPending ? <Loader type="skeleton" rows={4} /> : dues.isError ? <ErrorState onRetry={dues.refetch} /> : !lines.length ? <EmptyState title={t('fees.no_dues')} /> : (
             <>
               <div className="flex items-center gap-2 text-sm" role="group" aria-label={t('fees.counter.months_view')}>

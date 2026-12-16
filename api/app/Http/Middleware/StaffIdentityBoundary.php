@@ -74,7 +74,7 @@ class StaffIdentityBoundary
                 'GET api/v1/cashbook', 'HEAD api/v1/cashbook', 'GET api/v1/cashbook/range', 'HEAD api/v1/cashbook/range', 'POST api/v1/cashbook/{date}/close',
                 'GET api/v1/cashbook/{date}/report.{ext}', 'HEAD api/v1/cashbook/{date}/report.{ext}',
                 'GET api/v1/fees/waivers', 'HEAD api/v1/fees/waivers', 'POST api/v1/fees/waivers' /* D275 ADF.3 */,
-                'POST api/v1/fees/collect', 'GET api/v1/fees/dues', 'HEAD api/v1/fees/dues', 'GET api/v1/fees/receipt/{id}', 'HEAD api/v1/fees/receipt/{id}',
+                'POST api/v1/fees/collect', 'GET api/v1/fees/next-year-preview', 'HEAD api/v1/fees/next-year-preview' /* D347 */, 'GET api/v1/fees/dues', 'HEAD api/v1/fees/dues', 'GET api/v1/fees/receipt/{id}', 'HEAD api/v1/fees/receipt/{id}',
                 'GET api/v1/fees/payments', 'HEAD api/v1/fees/payments', 'GET api/v1/fees/payments/student/{id}', 'HEAD api/v1/fees/payments/student/{id}',
                 'GET api/v1/fee-refunds', 'HEAD api/v1/fee-refunds', 'POST api/v1/fee-refunds', 'GET api/v1/fee-refunds/refundable', 'HEAD api/v1/fee-refunds/refundable',
                 'GET api/v1/fee-refunds/{id}', 'HEAD api/v1/fee-refunds/{id}', 'POST api/v1/fee-refunds/{id}/{action}'], true)

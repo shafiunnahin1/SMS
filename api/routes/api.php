@@ -722,6 +722,7 @@ Route::prefix('v1')->group(function () {
             Route::middleware('role:admin,accountant,institution_staff')->group(function () {   // D101: department staff with exact staff.fee.* keys
                 Route::post('/fees/collect',              [FeeController::class, 'collect']);
                 Route::get('/fees/dues',                  [FeeController::class, 'dues']);
+                Route::get('/fees/next-year-preview',     [FeeController::class, 'nextYearPreview']);   // D347 YE.1
                 Route::get('/fees/receipt/{id}',          [FeeController::class, 'receipt'])->whereNumber('id');
                 Route::get('/fees/payments',              [FeeController::class, 'payments']);
             });

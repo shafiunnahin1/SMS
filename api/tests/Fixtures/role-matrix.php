@@ -169,6 +169,7 @@ return [
     'GET api/v1/fees/categories/{id}/class-amounts' => ['admin'],
     'PUT api/v1/fees/categories/{id}/class-amounts' => ['admin'],
     'POST api/v1/fees/collect' => ['admin', 'institution_staff', 'accountant'],
+    'GET api/v1/fees/next-year-preview' => ['admin', 'accountant'],   // D347 YE.1
     'GET api/v1/fees/dues' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/fees/payments' => ['admin', 'institution_staff', 'accountant'],
     'POST api/v1/fees/receipts/cancel' => ['admin'],   // D325 RCT.3

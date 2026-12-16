@@ -51,6 +51,21 @@ class FeeController extends Controller
 
     private function collectNow(CollectFeeRequest $request, array $data)
     {
+        if (!empty($data['next_year'])) {   // D347 YE.1: the next-year place and this receipt together (only today's receipts)
+            if (($data['paid_on'] ?? null) && $data['paid_on'] !== now()->toDateString()) throw new \App\Exceptions\BusinessException('next-year admission on a past receipt', 'next_year_past_date', 422);
+            $next = $data['next_year']; unset($data['next_year']);
+            $student = Student::findOrFail($data['student_id']);
+            $field = isset($data['keys']) ? 'keys' : 'lines';
+            $keys = $field === 'keys' ? $data['keys'] : array_column($data['lines'], 'key');
+            $response = null;
+            app(\App\Services\Fees\NextYearAdmissionService::class)->admitAndCollect($student, $next, $keys, function (array $mapped) use ($request, $data, $field, &$response) {
+                if ($field === 'keys') $data['keys'] = $mapped;
+                else foreach ($data['lines'] as $i => $l) $data['lines'][$i]['key'] = $mapped[$i];
+                $response = $this->collectNow($request, $data);
+                return FeePayment::where('receipt_no', $response->getData(true)['data']['receipt_no'])->get();
+            }, $request->user()->id);
+            return $response;
+        }
         if (isset($data['keys'])) {   // D324 FEE.2: ticked dues, one paid and one discount amount
             $off = (string) ($data['discount'] ?? '0');
             if (Money::toPaisa($off) > 0 && !app(\App\Services\Fees\FeeWaiverService::class)->mayGive($request->user(), \App\Http\Controllers\Fees\FeeWaiverController::department($request))) {
@@ -68,6 +83,17 @@ class FeeController extends Controller
         $rows = $this->fees->collect(Student::findOrFail($data['student_id']), $data['lines'], $data['payment_method'], ['paid_on' => $data['paid_on'] ?? null]);
 
         return response()->json(['success' => true, 'message' => __('messages.fee_collected'), 'data' => $this->receiptData($rows->first()->receipt_no)], 201);
+    }
+
+    /** D347 YE.1 GET /fees/next-year-preview?student_id=&program_id=&group_id= - the next-year admission box of the fee counter; writes nothing */
+    public function nextYearPreview(Request $request)
+    {
+        $t = Tenancy::current()->id;
+        $d = $request->validate(['student_id' => ['required', 'integer', \Illuminate\Validation\Rule::exists('students', 'id')->where('institution_id', $t)->whereNull('deleted_at')],
+            'program_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('programs', 'id')->where('institution_id', $t)],
+            'group_id' => ['nullable', 'integer', \Illuminate\Validation\Rule::exists('academic_groups', 'id')->where('institution_id', $t)]]);
+        return response()->json(['success' => true, 'data' => app(\App\Services\Fees\NextYearAdmissionService::class)
+            ->preview(Student::findOrFail($d['student_id']), $d['program_id'] ?? null, $d['group_id'] ?? null)]);
     }
 
     /** GET /fees/receipt/{id} - {id} is any line of the receipt; the PDF carries every line of that receipt */
