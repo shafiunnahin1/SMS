@@ -224,6 +224,7 @@ return [
     'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin'],
     'GET api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'GET api/v1/academic/years/{id}/result-sheets' => ['admin', 'teacher'],   // D345 FRR.2
+    'GET api/v1/academic/years/{id}/year-end' => ['admin', 'teacher'],   // D348 YE.3
     'PUT api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/roll-setup/apply' => ['admin', 'teacher'],
     'POST api/v1/academic/years/{id}/roll-setup/manual' => ['admin', 'teacher'],   // D317

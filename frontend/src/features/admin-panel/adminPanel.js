@@ -10,7 +10,11 @@ export const inPanel = (role, pathname) => role !== 'admin' && Boolean(pathname?
 export const grantedPaths = (pages = []) => ITEMS.filter(i => joined(pages).includes(i.key)).map(i => i.path)
 
 /** D323 EXM.1: an older "results" grant opens the merged exams page */
-const joined = (pages) => (pages.includes('results') ? [...pages, 'exams'] : pages)
+const joined = (pages) => {
+  const p = pages.includes('results') ? [...pages, 'exams'] : pages
+  // D348 YE.3: a grant of any year-end step page opens the year-end page too
+  return ['next-year', 'roll-setup', 'year-sections'].some(k => p.includes(k)) ? [...p, 'year-end'] : p
+}
 
 /** a granted page, or a page under one (an /admin/students/5 under /admin/students) */
 export const allowedPath = (pages, pathname) => grantedPaths(pages).some(p => pathname === p || pathname.startsWith(p + '/'))
@@ -47,7 +51,7 @@ export const MINE = {
     '/teacher/students': 'students', '/teacher/attendance': 'attendance', '/teacher/periods': 'period-att', '/teacher/leave/students': 'student-leave',
     '/teacher/device-cards': 'devices', '/teacher/batches': 'batches', '/teacher/routine': 'routine', '/teacher/calendar': 'calendar',
     '/teacher/homework': 'homework', '/teacher/syllabus': 'syllabus', '/teacher/online-class': 'online-class', '/teacher/materials': 'study-materials',
-    '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections', '/teacher/next-year': 'next-year',   // D332 NYA.4
+    '/teacher/substitutions': 'substitution', '/teacher/roll-setup': 'roll-setup', '/teacher/year-sections': 'year-sections', '/teacher/next-year': 'next-year', '/teacher/year-end': 'year-end',   // D332 NYA.4; D348 YE.3
    
     '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',

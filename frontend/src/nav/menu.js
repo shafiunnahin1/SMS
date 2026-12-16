@@ -34,9 +34,10 @@ export const MENU = {
     { key: 'academic', label: 'ক্লাস ও পাঠদান', icon: 'Layers', children: [
       it('programs', '/admin/academic/programs', { term: 'programs' }, { hideWhen: s => s.use_programs === false }),
       it('batches',  '/admin/batches',           { term: 'batches' }, { module: 'enrollments', primary: true }),
-      it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'] }),   // D300 AY.2: school / college only (sections need years)
-      it('roll-setup', '/admin/academic/roll-setup', 'নতুন রোল তৈরি', { onlyTypes: ['school', 'college'] }),   // D300 AY.3
-      it('year-sections', '/admin/academic/year-sections', 'নতুন শাখা ভাগ', { onlyTypes: ['school', 'college'] }),   // D306 AY.4
+      it('year-end', '/admin/academic/year-end', 'বছর শেষ ও নতুন শিক্ষাবর্ষ', { icon: 'CalendarPlus', onlyTypes: ['school', 'college'] }),   // D348 YE.3: one item for the year-end steps
+      it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.2: school / college only (sections need years)
+      it('roll-setup', '/admin/academic/roll-setup', 'নতুন রোল তৈরি', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.3
+      it('year-sections', '/admin/academic/year-sections', 'নতুন শাখা ভাগ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D306 AY.4
       it('subjects', '/admin/academic/subjects', 'বিষয়'),
       it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine' }),
       it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution' }),
@@ -191,9 +192,10 @@ export const MENU = {
     it('materials','/teacher/materials','শিক্ষা-উপকরণ', {icon:'Folder', since: 'R2' }),
     it('substitutions','/teacher/substitutions','বদলি ক্লাস',{icon:'Users',module:'substitution',teacherFeature:'substitution'}),   // D200 SUBL.5
     { key: 'exam-group', label: 'পরীক্ষা', icon: 'FileText', children: [   // D158 (1)
-      it('next-year','/teacher/next-year','পরের শিক্ষাবর্ষ',{icon:'UserPlus',onlyTypes:['school','college']}),   // D332 NYA.4: teachers admit new students too
-      it('roll-setup','/teacher/roll-setup','নতুন রোল তৈরি',{icon:'ListChecks',onlyTypes:['school','college']}),   // D300 AY.3: teachers set rolls too
-      it('year-sections','/teacher/year-sections','নতুন শাখা ভাগ',{icon:'Layers',onlyTypes:['school','college']}),   // D306 AY.4: every teacher
+      it('year-end','/teacher/year-end','বছর শেষ ও নতুন শিক্ষাবর্ষ',{icon:'CalendarPlus',onlyTypes:['school','college']}),   // D348 YE.3
+      it('next-year','/teacher/next-year','পরের শিক্ষাবর্ষ',{icon:'UserPlus',onlyTypes:['school','college'],navHidden:true}),   // D332 NYA.4: teachers admit new students too
+      it('roll-setup','/teacher/roll-setup','নতুন রোল তৈরি',{icon:'ListChecks',onlyTypes:['school','college'],navHidden:true}),   // D300 AY.3: teachers set rolls too
+      it('year-sections','/teacher/year-sections','নতুন শাখা ভাগ',{icon:'Layers',onlyTypes:['school','college'],navHidden:true}),   // D306 AY.4: every teacher
       it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3, D298: every class
       it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true,teacherFeature:'marks'}),
       it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',teacherFeature:'question_bank'}),
@@ -351,9 +353,10 @@ export const MENU = {
 // hidden in the spike (plan features are an open owner question, PM-1).
 export function buildNav(role, { modules = [], settings = {}, roles = [], release = 'R1', features = {}, institutionType = null, staffKeys = [], featuresOff = [] } = {}, term = (k) => k, translate = (l) => l) {
   // D169: a staff item with staffKey shows only when the selected department holds that duty key (the API checks it again)
-  const ok = (i) => (!i.staffKey || staffKeys.includes(i.staffKey)) && (!i.module || modules.includes(i.module)) && !(i.hideWhen && i.hideWhen(settings))
+  const ok = (i) => !i.navHidden && (!i.staffKey || staffKeys.includes(i.staffKey)) && (!i.module || modules.includes(i.module)) && !(i.hideWhen && i.hideWhen(settings))
     && shipped(i.since, release) && (!i.onlyType || i.onlyType === institutionType) && (!i.onlyTypes || i.onlyTypes.includes(institutionType)) && (!i.roleNeeds || roles.includes(i.roleNeeds)) && (!i.feature || Boolean(features[i.feature])) && (!i.teacherFeature || !featuresOff.includes(i.teacherFeature))   // D205 PERM.2
   const label = (l) => (l && typeof l === 'object' && l.term ? term(l.term) : translate(l))
+  // D348 YE.3: navHidden items stay in the menu list (page keys, grants, old addresses) but are not shown; the year-end page links them
   const map = (i) => ({ ...i, label: label(i.label), children: i.children?.filter(ok).map(map) })
   return (MENU[role] ?? []).filter(ok).map(map).filter((i) => !i.children || i.children.length)
 }

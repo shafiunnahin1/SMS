@@ -8,7 +8,7 @@ export const ITEM_ICONS = {
   students: 'Users', teachers: 'GraduationCap', 'staff-accounts': 'UserCog', 'hr-staff': 'Contact', leads: 'UserPlus', admission: 'ClipboardList',
   'id-cards': 'IdCard', certificates: 'Award', alumni: 'UsersRound',
   attendance: 'CalendarCheck', 'period-att': 'ListChecks', 'student-leave': 'CalendarOff', devices: 'ScanLine',
-  programs: 'School', batches: 'Layers', 'next-year': 'CalendarPlus', 'roll-setup': 'ListOrdered', 'year-sections': 'Split', subjects: 'BookOpen',
+  programs: 'School', batches: 'Layers', 'next-year': 'CalendarPlus', 'roll-setup': 'ListOrdered', 'year-sections': 'Split', 'year-end': 'CalendarPlus', subjects: 'BookOpen',
   routine: 'CalendarClock', substitution: 'Repeat', calendar: 'CalendarDays', syllabus: 'BookOpenCheck', homework: 'NotebookPen', 'online-class': 'Video', promotion: 'TrendingUp',
   results: 'FileCheck', exams: 'ClipboardCheck', 'question-bank': 'Library', ai: 'Sparkles', 'qb-papers': 'FileText', 'study-materials': 'FolderOpen',
   'qb-spending': 'Receipt', 'admit-cards': 'Ticket', 'merit-list': 'Trophy', 'result-sheets': 'Sheet', quiz: 'MonitorCheck',
