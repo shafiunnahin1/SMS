@@ -175,6 +175,8 @@ R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
 R21_APPROVED.update({'EXF.3': ('D341', ['DEL.1']), 'EXF.2': ('D341', ['EXF.3']), 'EXF.4': ('D341', ['EXF.2'])})
 # D342: EXF.3 may change exam_groups (the kind column)
 R21_TABLES.update({'EXF.3': {'exam_groups': 'D342'}})
+# D343: FRR.1 final result rules on the result sheet
+R21_APPROVED.update({'FRR.1': ('D343', ['EXF.4'])})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
 # D338: EXF.1 exam subject folders and question kinds
