@@ -98,4 +98,25 @@ describe('exam subject folders (D338 EXF.1)', () => {
     expect(within(menu).getByText('Remove the subject')).toBeInTheDocument()
     expect(within(menu).queryByText('Question kinds')).toBeNull()
   })
+
+  // D341 EXF.2: department folders - common subjects in every one, a department subject only in its own; "All subjects" shows everything
+  it('shows department folders (D341)', () => {
+    const sci = { id: 5, name: 'Science', sort_order: 1 }, hum = { id: 6, name: 'Humanities', sort_order: 2 }
+    const withDepts = [{ ...subjects[0], groups: [] }, { ...subjects[1], groups: [sci] }, { subject_id: 3, name: 'Civics', full_marks: '100.00', pass_marks: '33.00', progress: { entered: 0, total: 10 }, components: null, groups: [hum] }]
+    const { container } = at(<SubjectFolders {...props} subjects={withDepts} />)
+    const names = () => screen.getAllByTestId('subject-folder').map(c => c.querySelector('[data-action="open-subject"]').textContent)
+    expect(names()).toHaveLength(3)
+    fireEvent.click(container.querySelector('[data-dept="6"]'))
+    expect(names().join(' ')).toContain('Civics')
+    expect(names().join(' ')).toContain('Bangla')
+    expect(names().join(' ')).not.toContain('Physics')
+    expect(container.querySelector('[data-dept="6"]')).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(container.querySelector('[data-dept="all"]'))
+    expect(names()).toHaveLength(3)
+  })
+
+  it('a class without departments shows no folders (D341)', () => {
+    at(<SubjectFolders {...props} />)
+    expect(screen.queryByTestId('dept-folders')).toBeNull()
+  })
 })

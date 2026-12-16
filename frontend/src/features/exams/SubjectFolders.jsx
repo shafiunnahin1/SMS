@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Folder, MoreVertical } from 'lucide-react'
 import api from '../../api/axios'
@@ -18,6 +18,12 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [menu, setMenu] = useState(null)
+  // D341 EXF.2: a class with departments keeps one exam; its subjects show by department (common subjects in every one), chosen in the address
+  const [params, setParams] = useSearchParams()
+  const depts = [...new Map(subjects.flatMap(s => s.groups ?? []).map(g => [g.id, g])).values()].sort((a, b) => (a.sort_order - b.sort_order) || (a.id - b.id))
+  const dept = depts.find(g => String(g.id) === params.get('dept')) ?? null
+  const shown = dept ? subjects.filter(s => !(s.groups ?? []).length || s.groups.some(g => g.id === dept.id)) : subjects
+  const pickDept = (id) => setParams(p => { const n = new URLSearchParams(p); if (id) n.set('dept', String(id)); else n.delete('dept'); return n }, { replace: true })
   const [edit, setEdit] = useState(null)        // { subject, mode: 'kinds' | 'schedule' }
   const kindLabel = (c) => (KINDS.includes(c.key) ? t(`exams.kind.${c.key}`) : c.label)
   const classSubjects = useQuery({ queryKey: ['subjects', { program_id: programId }], enabled: Boolean(programId) && !locked,
@@ -47,8 +53,18 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
 
   return (
     <div className="flex flex-col gap-3">
+      {depts.length > 0 && <div className="flex flex-col gap-2" data-testid="dept-folders">
+        <div className="flex flex-wrap gap-2" role="group" aria-label={t('exams.dept_label')}>
+          {[{ id: null, name: t('exams.dept_all') }, ...depts].map(g => (
+            <button key={g.id ?? 'all'} type="button" aria-pressed={(dept?.id ?? null) === g.id} onClick={() => pickDept(g.id)} data-dept={g.id ?? 'all'}
+              className={`inline-flex items-center gap-2 rounded-token px-3 py-2 text-sm [border:1px_solid_var(--line)] ${(dept?.id ?? null) === g.id ? 'bg-primary-soft font-semibold text-primary-fg' : 'hover:bg-surface-muted'}`}>
+              <Folder aria-hidden="true" className="h-4 w-4" /><span dir="auto">{g.name}</span></button>
+          ))}
+        </div>
+        <span className="text-xs text-content-muted">{t('exams.dept_common_hint')}</span>
+      </div>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="exam-subjects">
-        {subjects.map(s => {
+        {shown.map(s => {
           const p = s.progress
           return (
             <fieldset key={s.subject_id} className="m-0 min-w-0 p-0" data-subject={s.subject_id}>

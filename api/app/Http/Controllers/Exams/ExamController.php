@@ -80,8 +80,13 @@ class ExamController extends Controller
         $exam = $this->own($request, Exam::findOrFail($id));
         $links = app(ExamPaperService::class)->linksOf($exam);
         $flow = app(\App\Services\Exams\MarkSubmissionService::class);
-        return response()->json(['success' => true, 'data' => $this->exams->subjectsOf($exam)->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es),
-            'progress' => $this->exams->progressOf($exam, $es)])]);   // D338 (1)
+        $subjects = $this->exams->subjectsOf($exam);
+        // D341 EXF.2: each subject's departments (none = common to all) for the department folders
+        $names = \App\Models\AcademicGroup::whereIn('id', $subjects->flatMap(fn ($es) => $es->subject?->groupIds() ?? [])->unique()->values())
+            ->orderBy('sort_order')->orderBy('id')->get(['id', 'name', 'sort_order']);
+        return response()->json(['success' => true, 'data' => $subjects->map(fn ($es) => $this->subjectRow($es) + ['papers' => $links[$es->subject_id] ?? [], 'submission' => $flow->stateOf($es),
+            'progress' => $this->exams->progressOf($exam, $es),   // D338 (1)
+            'groups' => $names->whereIn('id', $es->subject?->groupIds() ?? [])->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'sort_order' => (int) $g->sort_order])->values()])]);
     }
 
     /** D338 (4) EXF.1: GET /exams/part-kinds - the institution's own question kinds; DELETE with {name} takes one off the list */
