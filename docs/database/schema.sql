@@ -1492,6 +1492,7 @@ CREATE TABLE roll_setups (
     academic_year_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     weights JSON NOT NULL,                       -- [{"exam_group_id":1,"percent":40},{"exam_group_id":2,"percent":60}]
+    result_sheet_id BIGINT UNSIGNED NULL,        -- D345 FRR.2: rolls from this published result sheet; NULL = by the weights above
     absent_rule ENUM('zero','last') NOT NULL DEFAULT 'zero',   -- D317 RSU.1: a missed exam group counts 0, or the student goes after the ranked
     tie_rule ENUM('old_roll','last_exam_then_old_roll') NOT NULL DEFAULT 'old_roll',   -- D317: who goes first on equal marks
     applied_at TIMESTAMP NULL,
@@ -1505,7 +1506,8 @@ CREATE TABLE roll_setups (
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
     FOREIGN KEY (program_id) REFERENCES programs(id),
-    FOREIGN KEY (locked_by) REFERENCES users(id)   -- D317
+    FOREIGN KEY (locked_by) REFERENCES users(id),   -- D317
+    FOREIGN KEY (result_sheet_id) REFERENCES result_sheets(id)   -- D345
 );
 
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);

@@ -362,6 +362,7 @@ return [
     'year_student_not_waiting' => 'Only a waiting place can be cancelled.',   // D300 AY.2
     'academic_year_over' => 'This academic year is over.',   // D300 AY.2
     'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',
+    'roll_sheet_invalid' => 'Pick a published result sheet of last year that has this class\'s students.',   // D345 FRR.2
     'roll_weights_invalid' => 'An exam group can be chosen only once.',
     'roll_weights_sum' => 'The percentages must add up to 100.',
     'roll_not_set' => 'Set the rolls of this class first, then the sections.',

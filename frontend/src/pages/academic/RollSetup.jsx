@@ -34,6 +34,9 @@ export default function RollSetup() {
   const setup = useQuery({ queryKey: key, enabled: Boolean(yearId && programId),
     queryFn: () => api.get(`/academic/years/${yearId}/roll-setup`, { params: { program_id: programId } }).then(r => r.data.data) })
   const [draft, setDraft] = useState(null)   // null = the saved weights
+  // D345 FRR.2: published result sheets of last year; rolls from the picked one (the old percentages stay under Advanced)
+  const sheets = useQuery({ queryKey: ['year-result-sheets', yearId], enabled: Boolean(yearId), queryFn: () => api.get(`/academic/years/${yearId}/result-sheets`).then(r => (Array.isArray(r.data.data) ? r.data.data : [])) })
+  const sheetId = setup.data?.result_sheet_id ?? null
   const weights = draft ?? (setup.data?.weights ?? []).map(w => ({ exam_group_id: String(w.exam_group_id), percent: String(w.percent) }))
   const [rules, setRules] = useState(null)   // D317 RSU.1: null = the saved rules
   const absentRule = rules?.absent_rule ?? setup.data?.absent_rule ?? 'zero'
@@ -57,7 +60,9 @@ export default function RollSetup() {
     catch { /* the interceptor shows it */ } finally { setBusy(false) }
   }
   const save = () => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
-    weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), ...(rules ?? {}) }))
+    weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), ...(sheetId ? { result_sheet_id: null } : {}), ...(rules ?? {}) }))   // the old way again
+  const pickSheet = (v) => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
+    weights: (setup.data?.weights ?? []).map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), result_sheet_id: v ? Number(v) : null }))
   const saveManual = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/manual`, { program_id: Number(programId),
     rows: Object.entries(hand).map(([id, v]) => ({ id: Number(id), roll_no: v === '' ? null : Number(v) })) }))
   const lock = () => useUiStore.getState().openConfirm({ title: t('roll_setup.lock_confirm'), confirmLabel: t('roll_setup.lock'),
@@ -104,6 +109,14 @@ export default function RollSetup() {
               </div>
               <p className="text-sm" data-testid="rules-now">{t('roll_setup.rules_now', { absent: absentLabel[setup.data.absent_rule ?? 'zero'], tie: tieLabel[setup.data.tie_rule ?? 'old_roll'] })}</p>
               {locked && <p className="text-sm text-danger">{t('roll_setup.locked')}</p>}
+              <div className="flex flex-wrap items-end gap-2" data-testid="roll-sheet">
+                <Select label={t('roll_setup.from_sheet')} value={sheetId ? String(sheetId) : ''} disabled={locked || busy} onChange={e => pickSheet(e.target.value)} className="sm:w-80"
+                  placeholder={t('roll_setup.sheet_none')} options={(sheets.data ?? []).map(x => ({ value: String(x.id), label: `${x.name} v${x.version} · ${x.program ?? ''}` }))} />
+                {sheets.isSuccess && !sheets.data.length && <p className="text-sm text-content-muted">{t('roll_setup.no_sheet')}</p>}
+              </div>
+              {sheetId && <p className="text-sm text-content-muted">{t('roll_setup.sheet_order')}</p>}
+              <details open={!sheetId && (setup.data.weights ?? []).length > 0} className="flex flex-col gap-2">
+              <summary className="cursor-pointer text-sm font-semibold">{t('roll_setup.advanced')}</summary>
               {weights.map((w, i) => (
                 <div key={i} className="flex flex-wrap items-end gap-2">
                   <Select label={t('roll_setup.exam')} value={w.exam_group_id} onChange={e => edit(i, 'exam_group_id', e.target.value)} className="sm:w-64" placeholder={t('common.select')}
@@ -115,7 +128,10 @@ export default function RollSetup() {
                 <Button variant="secondary" onClick={() => setDraft([...weights, { exam_group_id: '', percent: '' }])}><Plus aria-hidden="true" className="h-4 w-4" />{t('roll_setup.add_exam')}</Button>
                 <span className={sum === 100 ? 'text-sm' : 'text-sm text-danger'} data-testid="percent-sum">{t('roll_setup.sum', { n: sum })}</span>
                 <Button onClick={save} loading={busy} disabled={locked || sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
-                <Button variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || !(setup.data.weights ?? []).length}>{t('roll_setup.apply')}</Button>
+              </div>
+              </details>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || (!(setup.data.weights ?? []).length && !sheetId)}>{t('roll_setup.apply')}</Button>
               </div>
               {setup.data.applied_at && <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>

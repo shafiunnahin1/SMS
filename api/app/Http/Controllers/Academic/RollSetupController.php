@@ -26,11 +26,21 @@ class RollSetupController extends Controller
     public function update(Request $request, int $id)
     {
         $year = AcademicYear::findOrFail($id);
-        $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')], 'weights' => 'required|array|min:1|max:20',
+        $d = $request->validate(['program_id' => ['required', 'integer', $this->own('programs')], 'weights' => 'present|array|max:20',
+            'result_sheet_id' => ['sometimes', 'nullable', 'integer', $this->own('result_sheets')],   // D345 FRR.2
             'weights.*.exam_group_id' => ['required', 'integer', $this->own('exam_groups')], 'weights.*.percent' => 'required|integer|min:1|max:100',
             'absent_rule' => 'sometimes|in:zero,last', 'tie_rule' => 'sometimes|in:old_roll,last_exam_then_old_roll']);   // D317
         return response()->json(['success' => true, 'message' => __('messages.saved'),
-            'data' => $this->rolls->save($year, (int) $d['program_id'], $d['weights'], $request->user()->id, $d['absent_rule'] ?? null, $d['tie_rule'] ?? null)]);
+            'data' => $this->rolls->save($year, (int) $d['program_id'], $d['weights'], $request->user()->id, $d['absent_rule'] ?? null, $d['tie_rule'] ?? null,
+                array_key_exists('result_sheet_id', $d) ? ($d['result_sheet_id'] === null ? null : (int) $d['result_sheet_id']) : false)]);
+    }
+
+    /** D345 FRR.2: GET /academic/years/{id}/result-sheets?program_id= - published result sheets of the previous year to pick from */
+    public function sheets(Request $request, int $id)
+    {
+        $year = AcademicYear::findOrFail($id);
+        $d = $request->validate(['program_id' => ['nullable', 'integer', $this->own('programs')]]);
+        return response()->json(['success' => true, 'data' => $this->rolls->sheets($year, isset($d['program_id']) ? (int) $d['program_id'] : null)]);
     }
 
     /** POST /academic/years/{id}/roll-setup/apply - {program_id}: writes the rolls */
