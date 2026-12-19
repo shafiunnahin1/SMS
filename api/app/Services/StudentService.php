@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Exceptions\BusinessException;
 use App\Models\{Batch, Enrollment, Institution, ParentStudent, Student, User};
 use App\Support\StudentFiles;
 use Illuminate\Http\UploadedFile;
@@ -19,14 +20,14 @@ class StudentService
     public function create(array $data, ?Batch $batch = null, array $enrollment = []): Student
     {
         return DB::transaction(function () use ($data, $batch, $enrollment) {
-            $data['student_id'] = $data['student_id'] ?? $this->generateStudentId();
+            $data['student_id'] = $data['student_id'] ?? $this->generateStudentId($data['admission_date'] ?? null);
             $user = User::create([
-                'institution_id' => Tenancy::current()->id, 'name' => $data['name'], 'username' => $data['student_id'],
+                'institution_id' => Tenancy::current()->id, 'name' => $data['name'], 'name_alt' => $data['name_alt'] ?? null, 'username' => $data['student_id'],
                 'password' => $data['student_id'], 'role' => 'student', 'must_change_password' => true,
             ]);
-            $student = Student::create(['user_id' => $user->id] + collect($data)->except(['name', 'guardian_email'])->all());
-            if ($this->parentPortalOn()) $this->linkParent($student, $data);
-            if ($batch) $this->enrollments->enroll($student, $batch, $enrollment);
+            $student = Student::create(['user_id' => $user->id] + collect($data)->except(['name', 'name_alt', 'guardian_email'])->all());
+            if ($this->parentPortalOn() && User::normalisePhone($data['guardian_phone'] ?? null)) $this->linkParent($student, $data);   // D274 (3): no number, no parent yet
+            if ($batch) $this->enrollments->enroll($student, $batch, $enrollment + ['admission' => true]);   // D275 ADF.2
             return $student->fresh();
         });
     }
@@ -36,12 +37,14 @@ class StudentService
     {
         return DB::transaction(function () use ($student, $data, $photo) {
             if (array_key_exists('name', $data)) $student->user?->forceFill(['name' => $data['name']])->save();
+            if (array_key_exists('name_alt', $data)) $student->user?->forceFill(['name_alt' => $data['name_alt']])->save();   // D214 MAD.3
             if (isset($data['student_id']) && $student->user) $student->user->forceFill(['username' => $data['student_id']])->save();
             $oldPhone = $student->guardian_phone;
-            $student->fill(collect($data)->except(['name', 'photo'])->all());
+            $student->fill(collect($data)->except(['name', 'name_alt', 'photo'])->all());
             if ($photo) $student->photo = StudentFiles::storePhoto($student, $photo);
             $student->save();
-            if (isset($data['guardian_phone']) && User::normalisePhone($data['guardian_phone']) !== User::normalisePhone($oldPhone) && $this->parentPortalOn()) {
+            // D274 (3): a number added later creates or links the parent exactly as a changed number does; removing it keeps the old link
+            if (User::normalisePhone($data['guardian_phone'] ?? null) && User::normalisePhone($data['guardian_phone']) !== User::normalisePhone($oldPhone) && $this->parentPortalOn()) {
                 ParentStudent::where('student_id', $student->id)->where('is_primary', true)->delete();
                 $this->linkParent($student, $data + ['father_name' => $student->father_name, 'mother_name' => $student->mother_name]);
             }
@@ -64,19 +67,34 @@ class StudentService
     }
 
     /** DHA-2026-0001: per institution and year; the institution row lock serialises two admissions at once. Inside a transaction. */
-    public function generateStudentId(): string
+    /**
+     * D160: a student's ID is 10 digits - the admission date (else today) as YYmmdd plus a 4-digit serial for that date shared by every
+     * institution (0001-9999), so IDs are unique across the system and never change. A named lock serialises the count across tenants;
+     * when the day's 9999 are used, registration for that date is refused.
+     */
+    public function generateStudentId(?string $admissionDate = null): string
     {
-        $institution = Tenancy::current();
-        Institution::whereKey($institution->id)->lockForUpdate()->value('id');
-        $prefix = strtoupper(substr($institution->slug, 0, 3)) . '-' . date('Y') . '-';
-        $last = Student::withTrashed()->where('student_id', 'like', $prefix . '%')->orderByDesc('student_id')->value('student_id');
-        return $prefix . str_pad((string) ($last ? ((int) substr($last, -4)) + 1 : 1), 4, '0', STR_PAD_LEFT);
+        $prefix = \Illuminate\Support\Carbon::parse($admissionDate ?: now())->format('ymd');
+        $locked = DB::selectOne('SELECT GET_LOCK(?, 10) AS l', ['student_id_serial'])->l ?? 0;   // guard:allow(C7) a named MySQL lock, no tenant data
+        if ((int) $locked !== 1) throw new BusinessException('student id busy', 'student_id_busy', 503);
+        try {
+            $last = Student::anyInstitution()->withTrashed()->where('student_id', 'like', $prefix . '____')->whereRaw('student_id REGEXP ?', ['^[0-9]{10}$'])->max('student_id');
+            $serial = $last ? ((int) substr($last, -4)) + 1 : 1;
+            if ($serial > 9999) throw new BusinessException('the day is full', 'student_id_day_full', 422);
+            return $prefix . str_pad((string) $serial, 4, '0', STR_PAD_LEFT);
+        } finally {
+            DB::selectOne('SELECT RELEASE_LOCK(?) AS r', ['student_id_serial']);                    // guard:allow(C7)
+        }
     }
 
     /** One parent user per guardian phone; siblings share it. Never the phone as password (R6): random + forced change. */
-    public function linkParent(Student $student, array $data): User
+    /** null: the number is already a staff / teacher / admin (or a deleted) login here (one number per user in an institution), so no parent
+     *  account is made - the number still gets the student's SMS, exactly like a student whose parent has no account yet */
+    public function linkParent(Student $student, array $data): ?User
     {
         $phone = User::normalisePhone($data['guardian_phone']);
+        $holder = User::withTrashed()->inTenant()->where('phone', $phone)->first();   // a deleted login keeps its number too
+        if ($holder && ($holder->role !== 'parent' || $holder->trashed())) return null;
         $parent = User::inTenant()->where('role', 'parent')->where('phone', $phone)->first()
             ?? User::create([
                 'institution_id' => Tenancy::current()->id,

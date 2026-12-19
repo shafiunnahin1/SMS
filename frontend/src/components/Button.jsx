@@ -8,9 +8,10 @@ const VARIANT = {
   danger: 'bg-red-600 text-white hover:opacity-90',
 }
 
-export default function Button({ variant = 'primary', loading = false, disabled, className = '', children, type = 'button', ...props }) {
+// D322 ACC.3: `write` (and every danger button) marks a change, which a view-only page hides
+export default function Button({ variant = 'primary', loading = false, disabled, className = '', children, type = 'button', write = false, ...props }) {
   return (
-    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined}
+    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} data-write={write || variant === 'danger' ? '1' : undefined}
       className={`inline-flex items-center justify-center gap-2 rounded-token px-4 h-10 text-sm font-medium transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg ${VARIANT[variant]} ${className}`}
       {...props}>
       {loading && <Loader type="spinner" />}

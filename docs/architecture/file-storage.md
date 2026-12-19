@@ -37,6 +37,8 @@
 | `institutions.logo_path` | institution | public | `institutions/{inst}/branding/logo-{uuid}.{ext}` |
 | `institutions.favicon_path` | institution | public | `institutions/{inst}/branding/favicon-{uuid}.{ext}` |
 | `users.avatar` | user | private | `institutions/{inst}/users/{uid}/avatar-{uuid}.{ext}` |
+| `site_people.photo_path` | institution | public | `institutions/{inst}/site/people/{uuid}.{ext}` (re-encoded, D286) |
+| `site_achievers.photo_path` | institution | public | `institutions/{inst}/site/achievers/{uuid}.{ext}` (re-encoded; removed with the row and on student erasure, D286) |
 | `students.photo` | student | private | `institutions/{inst}/students/{sid}/photo-{uuid}.{ext}` |
 | `student_documents.file_path` | student | private | `institutions/{inst}/students/{sid}/documents/{uuid}.{ext}` |
 | `student_leave_requests.attachment` | student | private | `institutions/{inst}/students/{sid}/leave/{uuid}.{ext}` |
@@ -46,6 +48,8 @@
 | `class_materials.file_path` | institution | private | `institutions/{inst}/learning/materials/{uuid}.{ext}` |
 | `notices.attachment` | institution | private | `institutions/{inst}/notices/{uuid}.{ext}` |
 | `expenses.receipt_path` | institution | private | `institutions/{inst}/finance/expenses/{uuid}.{ext}` |
+| `wallet_recharge_requests.receipt_path` | institution | private | `institutions/{inst}/wallet-receipts/{id}-{uuid}.{ext}` (D218: ওয়ালেট রিচার্জের রসিদ, JPG/PNG/PDF ≤ 5 MB; শুধু ঐ প্রতিষ্ঠানের অ্যাডমিন ও Super Admin দেখেন) |
+| `qb_omr_scans.image_path` | institution | private | `institutions/{inst}/question-bank/omr/{form_id}/{uuid}.{ext}` (D127: ছাত্রের OMR-এর ছবি; ঐচ্ছিক) |
 | `visitor_logs.photo` | visitor | private | `institutions/{inst}/visitors/{uuid}.{ext}` (ব্যক্তিগত তথ্য; `visitor_logs`-এর retention-এর সাথে মোছা) |
 | `staff_members.photo` | staff | private | `institutions/{inst}/staff/{id}/photo-{uuid}.{ext}` |
 | `teacher_trainings.certificate_path` | institution | private | `institutions/{inst}/hr/training/{uuid}.{ext}` |

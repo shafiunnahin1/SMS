@@ -13,23 +13,32 @@ import Card from '../../components/Card'
 import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { batchLabel } from '../../lib/batchLabel'
 
 // docs/UI-PACKS.md section 4 "pages/attendance/Take.jsx": identical for every pack - choose batch + date, the hook does the logic,
 // <PageSlot name="attendance.take"> lets the pack choose the view. Step 4.3: a teacher sees only their own batches
 // (GET /teacher/batches; the API refuses any other with 403), and a second tab shows the month report.
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
 
+/** D169 (4) STW.5 + D101 (owner 2026-10-27, "both"): a staff member's granted batches plus their own batches as a teacher, if any */
+async function staffBatches() {
+  const [granted, own] = await Promise.allSettled([api.get('/staff/attendance-batches'), api.get('/teacher/batches')])
+  if (granted.status === 'rejected') throw granted.reason
+  const all = [...granted.value.data.data, ...(own.status === 'fulfilled' ? own.value.data.data : [])]
+  return all.filter((b, i) => all.findIndex(x => x.id === b.id) === i)
+}
+
 export default function AttendanceTakePage() {
   const { t } = useTranslation()
   const term = useTerms()
   const role = useAuthStore(s => s.role)
-  const source = role === 'teacher' ? '/teacher/batches' : '/batches'
-  const batches = useQuery({ queryKey: ['batches', source], queryFn: () => api.get(source).then(r => r.data.data) })
+  const source = role === 'teacher' ? '/teacher/batches' : role === 'institution_staff' ? 'staff' : '/batches'
+  const batches = useQuery({ queryKey: ['batches', source], queryFn: () => role === 'institution_staff' ? staffBatches() : api.get(source).then(r => r.data.data) })
   const [tab, setTab] = useState('take')
   const [batchId, setBatchId] = useState('')
   const [date, setDate] = useState(today)
   const chosen = batchId || batches.data?.[0]?.id
-  const options = (batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))
+  const options = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
 
   return (
     <div className="flex flex-col gap-4">

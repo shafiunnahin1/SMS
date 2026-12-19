@@ -102,7 +102,7 @@ class LoginController extends Controller
         $user = $request->user();
         $institution = Tenancy::current();
         return response()->json(['success' => true, 'data' => [
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'institution' => $institution ? $institution->only(['id', 'name', 'slug', 'institution_type', 'status']) : null,
         ]]);
     }
@@ -126,8 +126,24 @@ class LoginController extends Controller
         return response()->json(['success' => true, 'data' => [
             'token' => $web ? null : $token,
             'token_type' => $web ? 'session' : 'Bearer',
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'must_change_password' => (bool) $user->must_change_password,
         ]]);
+    }
+
+    /** the user, plus (D312 (5) DLG.5) the admin menu pages granted to a teacher / accountant / staff member - their "Admin panel" */
+    private static function userData(User $user, Request $request): array
+    {
+        $grants = Tenancy::current() && in_array($user->role, \App\Support\AdminPages::ROLES, true)
+            ? \App\Models\AdminPageGrant::where('user_id', $user->id)->orderBy('page_key')->pluck('access', 'page_key')->all() : [];
+        $pages = array_keys($grants);
+        // owner 2026-12-13 (SF.2): the institution's upazila / district, so whoever admits (admin, teacher, staff) starts the
+        // present address with it; /bootstrap's allow list stays as it is (public-website.md)
+        $location = Tenancy::current() && in_array($user->role, ['admin', 'teacher', 'accountant', 'institution_staff'], true)
+            ? app(\App\Services\InstitutionSettings::class)->location(Tenancy::current()) : null;
+        // D322 ACC.7: a student / parent sees which portal pages the institution set off or view only
+        $portal = Tenancy::current() && in_array($user->role, ['student', 'parent'], true) ? \App\Support\PortalPages::settings($user->role) : [];
+        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'admin_page_access' => (object) $grants, 'institution_location' => $location,
+            'portal_pages' => (object) $portal];   // D322 ACC.1: view / edit per page
     }
 }

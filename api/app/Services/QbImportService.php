@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\BusinessException;
 use App\Jobs\ParseQbImportBatch;
 use App\Jobs\ParseQbImportChunk;
+use App\Models\AuditLog;
 use App\Models\QbImportBatch;
 use App\Models\QbImportRecord;
 use App\Models\QbQuestion;
@@ -138,22 +139,55 @@ class QbImportService
 
     /** the fields a reviewer may change on a staged record (quick edit and bulk settings) */
     public const EDITABLE = ['type', 'question_text', 'answer_text', 'explanation_text', 'language', 'difficulty', 'marks', 'subject', 'chapter', 'topic',
-        'class_levels', 'options', 'creative_parts', 'stimuli', 'items', 'occurrences'];
+        'class_levels', 'curriculum_node_ids', 'options', 'creative_parts', 'stimuli', 'items', 'occurrences'];
 
     /** quick edit / bulk settings: change the staged record only, then check it again exactly as on upload */
     public function edit(QbImportRecord $record, array $changes): QbImportRecord
     {
         if ($record->qb_question_id) throw new BusinessException('this record is already imported', 'qb_import_done', 422);
-        $payload = array_merge($record->payload ?? [], array_intersect_key($changes, array_flip(self::EDITABLE)));
+        $payload = $record->payload ?? [];
+        $sourceIndexes = $payload['source_occurrence_indexes'] ?? [];
+        unset($payload['source_occurrence_indexes']);
+        if (array_key_exists('source_occurrence', $changes)) {
+            $source = $changes['source_occurrence'];
+            unset($changes['source_occurrence']);
+            $occurrences = $payload['occurrences'] ?? [];
+            $occurrences = is_array($occurrences) ? array_values($occurrences) : [];
+            if (!is_array($source)) $source = [];
+            $sourceFields = ['note', 'institution_name', 'board', 'exam_type', 'year', 'question_number', 'set_label', 'page_reference'];
+            $source = array_intersect_key($source, array_flip($sourceFields));
+            $existingIndex = collect($occurrences)->search(fn ($occurrence) => is_array($occurrence) && $this->occurrenceKey($occurrence) === $this->occurrenceKey($source));
+            if ($existingIndex === false) {
+                $sourceIndexes[] = count($occurrences);
+                $occurrences[] = $source;
+            } else {
+                $sourceIndexes[] = $existingIndex;
+            }
+            $changes['occurrences'] = $occurrences;
+        }
+        $payload = array_merge($payload, array_intersect_key($changes, array_flip(self::EDITABLE)));
         if (array_key_exists('subject', $changes) && !array_key_exists('chapter', $changes)) unset($payload['chapter'], $payload['topic']);
         if (array_key_exists('chapter', $changes) && !array_key_exists('topic', $changes)) unset($payload['topic']);
-        $n = $this->normalizer->normalize(array_filter($payload, fn ($v) => $v !== null));
+        $n = $this->normalizer->normalize(array_filter($payload, fn ($v) => $v !== null), [], $sourceIndexes);
         $dupes = $this->duplicates([0 => $n]);
         $dupe = $dupes[0] ?? null;
         $status = $dupe === null ? 'none' : ($record->duplicate_question_id === $dupe && $record->duplicate_status !== 'none' ? $record->duplicate_status : 'possible');
         $record->update(['type_slug' => $n['type_slug'], 'payload' => $n['payload'], 'errors' => $n['errors'] ?: null, 'warnings' => $n['warnings'] ?: null,
             'has_math' => $n['has_math'], 'duplicate_status' => $status, 'duplicate_question_id' => $dupe, 'selected' => $record->selected && !$n['errors']]);
         return $record;
+    }
+
+    private function occurrenceKey(array $occurrence): string
+    {
+        $fields = ['note', 'institution_name', 'board', 'exam_type', 'year', 'question_number', 'set_label', 'page_reference'];
+        $normalized = [];
+        foreach ($fields as $field) {
+            $value = $occurrence[$field] ?? null;
+            $normalized[$field] = $field === 'year'
+                ? ($value === null || $value === '' ? null : (int) $value)
+                : (is_scalar($value) && trim((string) $value) !== '' ? trim((string) $value) : null);
+        }
+        return json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /** D124: rejecting marks the record with a "rejected" error (so it can never be selected or imported); un-rejecting checks it again */
@@ -165,18 +199,56 @@ class QbImportService
 
     public const REJECTED = 'rejected by the reviewer';
 
+    /** Create or reuse the draft for exactly one valid staged record and open it in the canonical editor. */
+    public function openEditorDraft(QbImportRecord $record, User $user): QbQuestion
+    {
+        try {
+            $result = DB::transaction(function () use ($record, $user) {
+                $locked = QbImportRecord::query()->lockForUpdate()->findOrFail($record->id);
+                if ($locked->qb_question_id) return ['question' => QbQuestion::findOrFail($locked->qb_question_id)];
+                if ($locked->errors) throw new BusinessException('only a valid staged question can open in the full editor', 'qb_import_invalid_record', 422);
+                if ($locked->duplicate_status === 'possible') throw new BusinessException('resolve the possible duplicate before opening the full editor', 'qb_import_duplicate_unresolved', 422);
+                if ($locked->duplicate_status === 'skip') throw new BusinessException('a skipped duplicate cannot open in the full editor', 'qb_import_duplicate_skipped', 422);
+
+                $errors = [];
+                $body = $this->normalizer->editorBody($locked->payload ?? [], function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
+                if ($errors) return ['errors' => $errors];
+
+                $in = $this->writer->placed($body);
+                $question = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
+                    + ['language' => $locked->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'draft', 'created_by' => $user->id]);
+                $this->writer->children($question, $in, $user);
+                $this->writer->revision($question, $user);
+                $locked->update(['qb_question_id' => $question->id, 'selected' => false]);
+                return ['question' => $question];
+            }, 5);
+        } catch (ValidationException $e) {
+            $errors = collect($e->errors())->map(fn ($messages, $path) => ['path' => $path, 'message' => $messages[0] ?? 'invalid value'])->values()->all();
+            $record->update(['errors' => $errors, 'selected' => false]);
+            throw $e;
+        }
+
+        if (isset($result['errors'])) {
+            $record->update(['errors' => $result['errors'], 'selected' => false]);
+            $messages = [];
+            foreach ($result['errors'] as $error) $messages[$error['path'] ?: 'question'][] = $error['message'];
+            throw ValidationException::withMessages($messages);
+        }
+        return $result['question'];
+    }
+
     public function sourceBytes(QbImportBatch $batch): string
     {
         return Storage::disk('private')->get($this->path($batch, 0)) ?? '';
     }
 
-    /** "import selected": every selected, valid, not-yet-imported record whose duplicate question is resolved becomes a DRAFT of the
-     *  importing writer, saved through the editor's own steps; each in its own transaction, so one failure never undoes another */
+    /** D154: "import selected" saves each selected, valid record as a review item owned by the importing writer. */
     public function finalize(QbImportBatch $batch, User $user): array
     {
         $result = ['imported' => 0, 'invalid' => 0, 'duplicate_unresolved' => 0, 'skipped' => 0, 'failed' => 0];
-        QbImportRecord::where('qb_import_batch_id', $batch->id)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
-            ->chunkById(200, function ($records) use ($user, &$result) {
+        $batchId = $batch->id;
+        QbImportRecord::where('qb_import_batch_id', $batchId)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
+            ->chunkById(200, function ($records) use ($batchId, $user, &$result) {
                 foreach ($records as $r) {
                     if ($r->errors) { $result['invalid']++; continue; }
                     if ($r->duplicate_status === 'possible') { $result['duplicate_unresolved']++; continue; }
@@ -185,13 +257,16 @@ class QbImportService
                     $body = $this->normalizer->editorBody($r->payload, function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
                     if ($errors) { $r->update(['errors' => $errors, 'selected' => false]); $result['invalid']++; continue; }
                     try {
-                        DB::transaction(function () use ($r, $body, $user) {
+                        DB::transaction(function () use ($batchId, $r, $body, $user) {
                             $in = $this->writer->placed($body);
                             $q = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
-                                + ['language' => $r->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'draft', 'created_by' => $user->id]);
+                                + ['language' => $r->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'review', 'created_by' => $user->id]);
                             $this->writer->children($q, $in, $user);
                             $this->writer->revision($q, $user);
                             $r->update(['qb_question_id' => $q->id, 'selected' => false]);
+                            // D154 / D172: the importing writer is the actor, also when no request is logged in (a queued or console finalize)
+                            AuditLog::create(['institution_id' => $q->institution_id ?? null, 'user_id' => $user->id, 'action' => 'qb.import.submitted', 'model' => 'QbQuestion',
+                                'model_id' => $q->id, 'new_data' => ['batch_id' => $batchId, 'record_id' => $r->id, 'from' => 'draft', 'to' => 'review'], 'ip_address' => request()?->ip()]);
                         });
                         $result['imported']++;
                     } catch (ValidationException $e) {

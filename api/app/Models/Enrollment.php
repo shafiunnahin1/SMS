@@ -15,6 +15,7 @@ class Enrollment extends Model
         'program_id',
         'batch_id',
         'academic_year_id',
+        'session_label',   // D349 YE.4
         'roll_no',
         'optional_subject_id',
         'fee_override',

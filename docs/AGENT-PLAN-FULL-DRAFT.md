@@ -143,7 +143,7 @@ GET /exams/{id}/seat-plan/print -> ExamController@printSeatPlan [role:admin]
 
 - **ভিত্তি:** **আমার প্রস্তাবিত ধাপ — আপনার সিদ্ধান্ত লাগবে (OD-full-1)**
 - **নির্ভর করে (মডিউল):** `exams` (পূর্ণ পরিকল্পনায়)
-- **কোন ধরনে:** স্কুল, কলেজ · **গেট:** `core`
+- **কোন ধরনে:** স্কুল, কলেজ, কোচিং · **গেট:** `core`
 - **পড়ুন:** `docs/modules/advanced-features.md`
 - **route:** মডিউল-গেটেড route নেই। **স্পেকে API শুধু গদ্যে — প্রথম কাজ: route ও `docs/API.md` যোগ (মালিক-অনুমোদিত স্পেক-পরিবর্তন)।**
 - **ফিচার-তালিকা = শেষ-শর্তের চেকলিস্ট (৩):**
@@ -289,7 +289,7 @@ GET /parent/online-payments/{ref} -> FeePaymentController@status [role:parent]
 
 - **ভিত্তি:** স্পেক থেকে বের-করা ধাপ
 - **নির্ভর করে (মডিউল):** `attendance` (পূর্ণ পরিকল্পনায়), `routine`
-- **কোন ধরনে:** স্কুল, কলেজ · **গেট:** `core`
+- **কোন ধরনে:** স্কুল, কলেজ, কোচিং · **গেট:** `core`
 - **পড়ুন:** `docs/modules/academics-advanced.md`
 - **route (মডিউল-গেটেড, ৩):**
 
@@ -542,7 +542,7 @@ POST /admin/settings/website/hero -> WebsiteSettingsController@hero [role:admin]
 
 - **ভিত্তি:** স্পেক থেকে বের-করা ধাপ
 - **নির্ভর করে (মডিউল):** `routine`, `period_attendance`
-- **কোন ধরনে:** স্কুল, কলেজ · **গেট:** `core`
+- **কোন ধরনে:** স্কুল, কলেজ, কোচিং · **গেট:** `core`
 - **পড়ুন:** `docs/modules/academics-advanced.md`
 - **route (মডিউল-গেটেড, ৬):**
 
@@ -713,7 +713,7 @@ POST /device-punches/reprocess -> DevicePunchReviewController@reprocess [role:ad
 
 - **ভিত্তি:** স্পেক থেকে বের-করা ধাপ
 - **নির্ভর করে (মডিউল):** `routine`
-- **কোন ধরনে:** স্কুল, কলেজ, কোচিং · **গেট:** `plan`
+- **কোন ধরনে:** স্কুল, কলেজ, কোচিং, ব্যাচ · **গেট:** `plan`
 - **পড়ুন:** `docs/modules/online-class.md`
 - **route:** মডিউল-গেটেড route নেই। **স্পেকে API শুধু গদ্যে — প্রথম কাজ: route ও `docs/API.md` যোগ (মালিক-অনুমোদিত স্পেক-পরিবর্তন)।**
 - **ফিচার-তালিকা = শেষ-শর্তের চেকলিস্ট (৫):**
@@ -725,7 +725,7 @@ POST /device-punches/reprocess -> DevicePunchReviewController@reprocess [role:ad
 - **শেষ-শর্ত (খসড়া, সাধারণ):** (১) স্পেক-নথির প্রতিটি টেবিলের migration ও model (`BelongsToInstitution`), `schema-diff` শূন্য; (২) ওপরের route প্রতিটি ভূমিকায় ঠিক, মডিউল বন্ধ থাকলে 403; (৩) চেকলিস্টের প্রতিটি ফিচারের অন্তত একটি পরীক্ষা, সবুজ; (৪) tenancy-পরীক্ষা: অন্য প্রতিষ্ঠানের তথ্য অদৃশ্য; (৫) মেনু-আইটেম মডিউল চালু থাকলেই দেখা যায়; (৬) টাকা/শিশুর তথ্য হলে G9 মানা; (৭) স্পেকে `TODO(OD-…)` থাকলে ফাঁকা স্লট রাখা, অনুমান নয়; (৮) `docs/PROGRESS.md` ও গার্ড সবুজ।
 - **ফাঁক:** API শুধু গদ্যে
 
-### DRAFT `F.M5.10` — অনলাইন কুইজ (মডিউল `online_quiz`)
+### DRAFT `F.M5.10` — অনলাইন কুইজ ও ছোট পরীক্ষা (মডিউল `online_quiz`)
 
 - **ভিত্তি:** স্পেক থেকে বের-করা ধাপ
 - **নির্ভর করে (মডিউল):** `exams` (পূর্ণ পরিকল্পনায়)

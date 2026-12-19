@@ -30,11 +30,12 @@ CREATE TABLE institutions (
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(100) UNIQUE NOT NULL,           -- default subdomain: {slug}.APP_BASE_DOMAIN
     -- R6: custom domains live in institution_domains (see docs/modules/custom-domain.md)
-    institution_type ENUM('school','college','coaching','private_batch') NOT NULL DEFAULT 'school',
+    institution_type ENUM('school','college','coaching','private_batch','learners') NOT NULL DEFAULT 'school',   -- D165: learners = the platform's self-registered students
     enabled_modules JSON NULL,                   -- Super Admin overrides: {"hostel": true, "library": false}
     terminology JSON NULL,                       -- label overrides: {"batch": {"bn": "শাখা", "en": "Section"}}
     settings JSON NULL,                          -- {"fee_proration": "none", "use_programs": true, ...}
     sms_balance DECIMAL(10,2) NOT NULL DEFAULT 0, -- D56: SMS wallet in TAKA (recharged online / by Super Admin; each sent part costs the platform rate)
+    auto_renew TINYINT(1) NOT NULL DEFAULT 1,    -- D320: renew due module subscriptions from the wallet automatically (admin can switch off)
     sms_sender_id VARCHAR(20) NULL,              -- D59: the institution's own sender ID on its own API (masking name or a 13-digit number)
     sms_sender_status ENUM('none','pending','approved','rejected') NOT NULL DEFAULT 'none',
     sms_sender_note VARCHAR(255) NULL,           -- rejection reason / Super Admin note
@@ -57,7 +58,7 @@ CREATE TABLE payments (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
-    method ENUM('bkash','nagad','card','cash','ssl','coupon') NOT NULL,   -- R11: 'coupon' = a free-days coupon redeemed with no money moved
+    method ENUM('bkash','nagad','card','cash','ssl','coupon','wallet') NOT NULL,   -- R11: 'coupon' = a free-days coupon redeemed with no money moved; D220: 'wallet' = paid from the central wallet
     trx_id VARCHAR(100) UNIQUE,
     status ENUM('pending','completed','failed','refunded') DEFAULT 'pending',
     paid_at TIMESTAMP NULL,
@@ -76,7 +77,7 @@ CREATE TABLE users (
     phone VARCHAR(20) NULL,                      -- staff/parent login; NULL for student users
     username VARCHAR(50) NULL,                   -- student login = students.student_id
     password VARCHAR(255) NOT NULL,
-    role ENUM('super_admin','admin','teacher','student','parent','accountant','content_writer','content_moderator','institution_staff') NOT NULL,   -- D65 platform roles; D88 institution_staff is an identity, department duties authorize access
+    role ENUM('super_admin','admin','teacher','student','parent','accountant','content_writer','content_moderator','institution_staff','driver') NOT NULL,   -- D65 platform roles; D88 institution_staff is an identity, department duties authorize access; D268 (8) driver: own bus/route trips only (advanced-features.md section 3)
     avatar VARCHAR(255),
     is_active TINYINT(1) DEFAULT 1,
     last_login_at TIMESTAMP NULL,
@@ -102,7 +103,9 @@ CREATE TABLE programs (
     name VARCHAR(100) NOT NULL,
     numeric_name INT,                            -- school/college: 1..12 ; NULL for courses
     code VARCHAR(20) NULL,
-    group_name ENUM('science','humanities','business','general') NULL,  -- class 9-12 groups
+    group_name ENUM('science','humanities','business','general') NULL,  -- class 9-12 groups; D296: deprecated, read only (academic_groups)
+    has_groups TINYINT(1) DEFAULT 0,             -- D296: this class has groups (on for classes 9-12)
+    board_stage ENUM('ssc_first','ssc_final','hsc_first','hsc_final') NULL,   -- D349 YE.4: board-exam stage (class 9 / 10 / 11 / 12)
     duration_months INT NULL,                    -- coaching course length; NULL = ongoing
     course_fee DECIMAL(10,2) NULL,               -- one-time course fee (coaching)
     is_default TINYINT(1) DEFAULT 0,             -- private_batch auto-created "General" program
@@ -111,7 +114,23 @@ CREATE TABLE programs (
     public_description VARCHAR(500) NULL,
     sort_order INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_programs_sync (institution_id, updated_at),
     UNIQUE KEY unique_program_tenant_identity (id, institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
+-- D296: the institution's groups (বিজ্ঞান / ব্যবসায় শিক্ষা / মানবিক by default, more may be added)
+CREATE TABLE academic_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(60) NOT NULL,
+    code VARCHAR(20) NULL,                       -- science | business | humanities | general for the defaults
+    sort_order INT UNSIGNED DEFAULT 0,
+    is_active TINYINT(1) DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_academic_groups_name (institution_id, name),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -120,6 +139,7 @@ CREATE TABLE batches (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,               -- D296: required when the class has groups
     name VARCHAR(60) NOT NULL,
     teacher_id BIGINT UNSIGNED,                  -- class teacher / batch owner
     academic_year_id BIGINT UNSIGNED NULL,       -- NULL for ongoing coaching batches
@@ -130,9 +150,13 @@ CREATE TABLE batches (
     room VARCHAR(30) NULL,
     max_capacity INT DEFAULT 40,
     status ENUM('upcoming','running','completed','archived') DEFAULT 'running',
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_batches_sync (institution_id, updated_at),
+    INDEX idx_batches_group (institution_id, program_id, group_id),
     UNIQUE KEY unique_batch_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
 );
 
 CREATE TABLE students (
@@ -151,20 +175,24 @@ CREATE TABLE students (
     date_of_birth DATE,
     gender ENUM('male','female','other'),
     blood_group VARCHAR(5),
-    religion VARCHAR(30),
+    religion VARCHAR(30),                        -- D314: islam/hindu/buddhist/christian/other (old free text left as it was)
     father_name VARCHAR(100),
     mother_name VARCHAR(100),
-    guardian_phone VARCHAR(20) NOT NULL,
+    guardian_phone VARCHAR(20) NULL,             -- D274: optional when the institution admits; added later on the profile
     address TEXT,
     photo VARCHAR(255),
     admission_date DATE,
     status ENUM('active','inactive','transferred') DEFAULT 'active',
+    referred_by BIGINT UNSIGNED NULL,            -- D332 NYA.4: the teacher / staff member who referred the student (null = none)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     deleted_at TIMESTAMP NULL,                  -- R7: soft delete (system-design-patterns.md 'Soft Delete Strategy'); the model uses SoftDeletes
     anonymized_at TIMESTAMP NULL,                -- R7: set by StudentErasureService (personal data removed, fee/exam history kept)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_students_sync (institution_id, updated_at),
     UNIQUE KEY unique_student_code (institution_id, student_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (referred_by) REFERENCES users(id)
 );
 
 CREATE TABLE teachers (
@@ -192,16 +220,35 @@ CREATE TABLE subjects (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,               -- D296 GRP.3: one group's subject; NULL = every group of the class
     teacher_id BIGINT UNSIGNED,
     name VARCHAR(100) NOT NULL,
     code VARCHAR(20),
     full_marks INT DEFAULT 100,
     pass_marks INT DEFAULT 33,
     is_optional TINYINT(1) DEFAULT 0,            -- R6: optional / 4th subject (see docs/modules/college.md)
+    religion VARCHAR(20) NULL,                   -- D314 REL.1: islam/hindu/buddhist/christian = taken only by students of that religion; NULL = ordinary
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_subject_tenant_identity (id, institution_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (program_id) REFERENCES programs(id)
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
 );
+-- D308 SGRP.1: the groups of a subject (one subject may be in several groups); no row = common to every group.
+-- subjects.group_id stays and keeps the single group when a subject has exactly one (else NULL).
+CREATE TABLE subject_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    subject_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NOT NULL,
+    UNIQUE KEY uq_subject_group (subject_id, group_id),
+    INDEX idx_subject_groups_group (institution_id, group_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (subject_id) REFERENCES subjects(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id)
+);
+
 
 CREATE TABLE routines (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -218,9 +265,35 @@ CREATE TABLE routines (
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
+-- D297: an exam group (1st term, half-yearly, annual, weekly ...; the name is free text) and the classes in it
+CREATE TABLE exam_groups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    academic_year YEAR NOT NULL,
+    kind ENUM('main','continuous') NOT NULL DEFAULT 'main',   -- D341 EXF.3: main exam or continuous assessment
+    note VARCHAR(255) NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_exam_groups_year (institution_id, academic_year),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
+CREATE TABLE exam_group_programs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_group_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    UNIQUE KEY uq_exam_group_program (exam_group_id, program_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_group_id) REFERENCES exam_groups(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id)
+);
+
 CREATE TABLE exams (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
+    exam_group_id BIGINT UNSIGNED NULL,          -- D297: NULL = an old exam outside any group
     name VARCHAR(100) NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NULL,               -- R6: NULL = whole program; set = single batch test
@@ -228,9 +301,14 @@ CREATE TABLE exams (
     academic_year YEAR NOT NULL,
     start_date DATE,
     end_date DATE,
+    start_time TIME NULL,                        -- D297: the exam's own time
+    end_time TIME NULL,
     status ENUM('upcoming','ongoing','completed','published') DEFAULT 'upcoming',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_exams_sync (institution_id, updated_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_group_id) REFERENCES exam_groups(id)
 );
 
 CREATE TABLE results (
@@ -247,6 +325,8 @@ CREATE TABLE results (
     is_absent TINYINT(1) DEFAULT 0,
     is_pass TINYINT(1) NULL,                     -- R6.3: total pass AND every component pass rule (server-computed)
     teacher_remarks VARCHAR(255) NULL,           -- R6.5: per-subject remark shown on the report card (progress-report.md)
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_results_sync (institution_id, updated_at),
     UNIQUE KEY unique_result (exam_id, student_id, subject_id),
     FOREIGN KEY (exam_id) REFERENCES exams(id),
     FOREIGN KEY (student_id) REFERENCES students(id)
@@ -263,6 +343,8 @@ CREATE TABLE attendances (
     note VARCHAR(255),
     taken_by BIGINT UNSIGNED,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_attendances_sync (institution_id, updated_at),
     UNIQUE KEY unique_attendance (institution_id, student_id, batch_id, date),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
@@ -290,6 +372,9 @@ CREATE TABLE fee_categories (
     amount DECIMAL(10,2) NOT NULL,
     frequency ENUM('monthly','yearly','once') DEFAULT 'monthly',
     applicable_to ENUM('all','program_specific') DEFAULT 'all',
+    completes_admission TINYINT(1) NOT NULL DEFAULT 0,   -- D275: paying (or a 100% waiver of) this once/yearly fee completes an admission
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_fee_categories_sync (institution_id, updated_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -311,6 +396,7 @@ CREATE TABLE fee_payments (
     paid_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     collected_by BIGINT UNSIGNED,
     status ENUM('paid','partial','waived','reversed') DEFAULT 'paid',   -- R10: 'reversed' = a reversing line (negative paid_amount, reverses_id set); original rows are never edited (D32)
+    next_due_date DATE NULL,                     -- D325 RCT.4: with a balance left, the date the rest is due (NULL = any time); same on every line of the receipt
     UNIQUE KEY unique_receipt_line (institution_id, receipt_no, line_no),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
@@ -351,6 +437,8 @@ CREATE TABLE notices (
     is_public TINYINT(1) DEFAULT 0,              -- R6.2: show on the public website (docs/modules/public-website.md)
     created_by BIGINT UNSIGNED,
     deleted_at TIMESTAMP NULL,                  -- R7: soft delete (system-design-patterns.md 'Soft Delete Strategy'); the model uses SoftDeletes
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_notices_sync (institution_id, updated_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 
@@ -369,7 +457,7 @@ CREATE TABLE sms_logs (
     institution_id BIGINT UNSIGNED NOT NULL,
     to_phone VARCHAR(20) NOT NULL,
     message TEXT NOT NULL,
-    status ENUM('sent','failed') DEFAULT 'sent',
+    status ENUM('sent','failed','pending','discarded') DEFAULT 'sent',   -- D208: pending = created in manual mode, waiting for Send; discarded = removed by hand, kept for the record
     segments TINYINT UNSIGNED NOT NULL DEFAULT 1, -- R9: SMS parts billed (Unicode = 70/67 chars, GSM-7 = 160/153) - docs/I18N.md section 7
     encoding VARCHAR(10) NOT NULL DEFAULT 'gsm',  -- gsm | unicode
     sender_id VARCHAR(20) NULL,                  -- R6.2: the sender ID actually used
@@ -474,8 +562,17 @@ CREATE TABLE fee_waivers (
     approved_by BIGINT UNSIGNED NULL,
     approved_at TIMESTAMP NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    period VARCHAR(7) NULL,                      -- D275: one due ('once', 'YYYY', 'YYYY-MM'); NULL = every month in the validity window (monthly categories only)
+    valid_from DATE NULL,                        -- D275: monthly-discount validity, chosen when given
+    valid_until DATE NULL,                       -- D275: NULL = always (until ended)
+    requested_by BIGINT UNSIGNED NOT NULL,       -- D275: admin = approved at once; anyone else = a pending request
+    rejection_reason VARCHAR(500) NULL,
+    closed_at TIMESTAMP NULL,                    -- D275: a discount is ended, never deleted (D32)
+    closed_by BIGINT UNSIGNED NULL,
+    updated_at TIMESTAMP NULL,
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
+CREATE INDEX idx_waivers_student ON fee_waivers(institution_id, student_id, fee_category_id, status);   -- D275: the discounts of one due
 
 -- Class-wise Fee Structure
 CREATE TABLE fee_structures (
@@ -486,7 +583,10 @@ CREATE TABLE fee_structures (
     fee_category_id BIGINT UNSIGNED NOT NULL,
     amount DECIMAL(10,2) NOT NULL,
     academic_year_id BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- 0 = not tied to a year (coaching)
-    UNIQUE KEY unique_fee_structure (program_id, batch_id, fee_category_id, academic_year_id),
+    gender ENUM('all','male','female') NOT NULL DEFAULT 'all',   -- D324 FEE.1: a class amount for boys or girls only; 'all' = everyone
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_fee_structures_sync (institution_id, updated_at),
+    UNIQUE KEY unique_fee_structure_gender (program_id, batch_id, fee_category_id, academic_year_id, gender),
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (fee_category_id) REFERENCES fee_categories(id)
 );
@@ -607,6 +707,8 @@ CREATE TABLE student_transport (
     route_id BIGINT UNSIGNED NOT NULL,
     stop_id BIGINT UNSIGNED,
     direction ENUM('both','pickup_only','drop_only') DEFAULT 'both',
+    started_on DATE NOT NULL,                     -- D229: the transport fee is due from this month
+    ended_on DATE NULL,                           -- D229: a route change or leaving ends the row; never deleted
     FOREIGN KEY (student_id) REFERENCES students(id),
     FOREIGN KEY (route_id) REFERENCES transport_routes(id)
 );
@@ -644,6 +746,114 @@ CREATE TABLE hostel_allocations (
     status ENUM('active','checked_out') DEFAULT 'active',
     FOREIGN KEY (student_id) REFERENCES students(id),
     FOREIGN KEY (room_id) REFERENCES hostel_rooms(id)
+);
+
+-- D233 HST.3: hostel mess - each hostel picks its billing mode; meals are three a day for a with-mess member unless marked off;
+-- a month is closed per hostel into frozen bills (never edited or deleted - a correction is a new adjustment row, D32)
+ALTER TABLE hostels ADD COLUMN mess_mode ENUM('none','fixed_monthly','per_meal','meal_rate') NOT NULL DEFAULT 'none';
+ALTER TABLE hostels ADD COLUMN mess_monthly_fee DECIMAL(8,2) NULL;      -- fixed_monthly
+ALTER TABLE hostels ADD COLUMN breakfast_rate DECIMAL(8,2) NULL;        -- per_meal
+ALTER TABLE hostels ADD COLUMN lunch_rate DECIMAL(8,2) NULL;
+ALTER TABLE hostels ADD COLUMN dinner_rate DECIMAL(8,2) NULL;
+ALTER TABLE hostels ADD COLUMN breakfast_weight DECIMAL(4,2) NOT NULL DEFAULT 1.00;   -- meal_rate: a breakfast may count as half a meal
+ALTER TABLE hostels ADD COLUMN lunch_weight DECIMAL(4,2) NOT NULL DEFAULT 1.00;
+ALTER TABLE hostels ADD COLUMN dinner_weight DECIMAL(4,2) NOT NULL DEFAULT 1.00;
+ALTER TABLE hostel_allocations ADD COLUMN with_mess TINYINT(1) NOT NULL DEFAULT 1;
+
+CREATE TABLE hostel_meal_offs (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    hostel_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    date DATE NOT NULL,
+    meal ENUM('breakfast','lunch','dinner') NOT NULL,
+    marked_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_hostel_meal_off (institution_id, student_id, date, meal),
+    FOREIGN KEY (hostel_id) REFERENCES hostels(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
+CREATE TABLE hostel_mess_bazar (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    hostel_id BIGINT UNSIGNED NOT NULL,
+    date DATE NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,                 -- a reversal is a negative row pointing at the original
+    note VARCHAR(255) NULL,
+    reversal_of_id BIGINT UNSIGNED NULL,
+    expense_id BIGINT UNSIGNED NULL,               -- the expense row written with it (source hostel_mess)
+    recorded_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_hostel_bazar_month (institution_id, hostel_id, date),
+    FOREIGN KEY (hostel_id) REFERENCES hostels(id),
+    FOREIGN KEY (reversal_of_id) REFERENCES hostel_mess_bazar(id)
+);
+
+CREATE TABLE hostel_mess_months (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    hostel_id BIGINT UNSIGNED NOT NULL,
+    month CHAR(7) NOT NULL,                        -- YYYY-MM
+    mode ENUM('fixed_monthly','per_meal','meal_rate') NOT NULL,
+    total_meals DECIMAL(10,2) NOT NULL DEFAULT 0,
+    total_bazar DECIMAL(12,2) NOT NULL DEFAULT 0,
+    meal_rate DECIMAL(10,4) NULL,                  -- meal_rate mode: total_bazar / total_meals
+    closed_by BIGINT UNSIGNED NULL,                -- NULL = closed by the nightly job
+    closed_at TIMESTAMP NOT NULL,
+    UNIQUE KEY unique_hostel_mess_month (institution_id, hostel_id, month),
+    FOREIGN KEY (hostel_id) REFERENCES hostels(id)
+);
+
+CREATE TABLE hostel_mess_bills (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    mess_month_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('bill','adjustment') NOT NULL DEFAULT 'bill',
+    meals DECIMAL(8,2) NOT NULL DEFAULT 0,
+    amount DECIMAL(10,2) NOT NULL,                 -- an adjustment may be negative
+    note VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_hostel_mess_bills_student (institution_id, student_id),
+    FOREIGN KEY (mess_month_id) REFERENCES hostel_mess_months(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
+-- D233 HST.4: the hostel's visitor log (corrected with an audit trail, never deleted) and the night attendance
+CREATE TABLE hostel_visitors (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    hostel_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,           -- whom the visitor came to see
+    visitor_name VARCHAR(100) NOT NULL,
+    relation VARCHAR(50) NULL,
+    phone VARCHAR(20) NULL,
+    purpose VARCHAR(255) NULL,
+    in_at TIMESTAMP NOT NULL,
+    out_at TIMESTAMP NULL,
+    recorded_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_hostel_visitors_day (institution_id, hostel_id, in_at),
+    FOREIGN KEY (hostel_id) REFERENCES hostels(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
+CREATE TABLE hostel_attendance (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    hostel_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    date DATE NOT NULL,
+    status ENUM('present','absent','leave') NOT NULL DEFAULT 'present',
+    marked_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_hostel_attendance (institution_id, student_id, date),
+    INDEX idx_hostel_attendance_day (institution_id, hostel_id, date),
+    FOREIGN KEY (hostel_id) REFERENCES hostels(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
 );
 
 -- Online Classes & Materials
@@ -752,6 +962,47 @@ CREATE INDEX idx_import_logs_institution ON student_import_logs(institution_id, 
 -- =============================================
 
 -- Fee Installment
+-- D324 FEE.2: an unpaid balance of an earlier receipt carried into a new receipt (the earlier receipt is then closed; its rows stay, D32)
+CREATE TABLE fee_receipt_carries (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    from_receipt_no VARCHAR(50) NOT NULL,
+    to_receipt_no VARCHAR(50) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_fee_receipt_carries_from (institution_id, from_receipt_no),
+    INDEX idx_fee_receipt_carries_to (institution_id, to_receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
+-- D325 RCT.3: a cancelled or corrected receipt; the lines are taken back by a reversal receipt (D32), new_receipt_no = the corrected one
+CREATE TABLE fee_receipt_cancellations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    receipt_no VARCHAR(50) NOT NULL,
+    reversal_receipt_no VARCHAR(50) NOT NULL,
+    reason VARCHAR(500) NOT NULL,
+    new_receipt_no VARCHAR(50) NULL,
+    cancelled_by BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_fee_receipt_cancellation (institution_id, receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (cancelled_by) REFERENCES users(id)
+);
+
+CREATE TABLE fee_receipt_links (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    receipt_no VARCHAR(50) NOT NULL,
+    code VARCHAR(64) NOT NULL,                     -- D324 FEE.4: long random code in the receipt's QR link (never the receipt no)
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_fee_receipt_link_code (institution_id, code),
+    UNIQUE KEY unique_fee_receipt_link_receipt (institution_id, receipt_no),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
 CREATE TABLE fee_installment_plans (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
@@ -840,7 +1091,7 @@ CREATE TABLE exam_attempts (
     started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     submitted_at TIMESTAMP NULL,
     time_taken_seconds INT,
-    status ENUM('in_progress','submitted','graded') DEFAULT 'in_progress',
+    status ENUM('in_progress','submitted','graded','cancelled') DEFAULT 'in_progress',   -- cancelled: D247 (18), the examiner cancelled the attempt
     UNIQUE KEY unique_attempt (online_exam_id, student_id),
     FOREIGN KEY (online_exam_id) REFERENCES online_exams(id)
 );
@@ -889,7 +1140,7 @@ CREATE TABLE certificates (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     student_id BIGINT UNSIGNED NOT NULL,
-    type ENUM('participation','merit','appreciation','completion') NOT NULL,
+    type ENUM('participation','merit','appreciation','completion','attestation','testimonial') NOT NULL,   -- D210: attestation (prottayon potro), testimonial (prosongsha potro)
     title VARCHAR(150) NOT NULL,
     description TEXT,
     issued_date DATE NOT NULL,
@@ -974,6 +1225,34 @@ ALTER TABLE institutions ADD COLUMN is_head_office TINYINT(1) DEFAULT 0;
 CREATE INDEX idx_behavior_student ON behavior_logs(student_id, date);
 CREATE INDEX idx_online_exam_program ON online_exams(program_id, status);
 CREATE INDEX idx_exam_attempts ON exam_attempts(online_exam_id, student_id);
+
+-- D247 OQZ.1 (owner, 2026-12-04): timed scoring, paging, full screen, camera mode and its one-off wallet fee
+ALTER TABLE online_exams ADD COLUMN timed_scoring TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN questions_per_page INT NULL;              -- NULL = every question on one page
+ALTER TABLE online_exams ADD COLUMN auto_advance TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN no_back TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN require_fullscreen TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE online_exams ADD COLUMN proctor_mode ENUM('none','photo','video') NOT NULL DEFAULT 'none';
+ALTER TABLE online_exams ADD COLUMN charged_amount DECIMAL(10,2) NULL;        -- the wallet fee taken on publishing (D247 (17))
+ALTER TABLE exam_questions ADD COLUMN min_marks INT NULL;                     -- timed scoring: marks = highest, min_marks = lowest
+ALTER TABLE exam_questions ADD COLUMN time_limit_seconds INT NULL;
+ALTER TABLE exam_attempts ADD COLUMN proctor_events JSON NULL;                -- full-screen / page exits with their times
+-- D247 OQZ.4: cancelling one attempt (answers and recordings kept) and the camera recordings (private disk, deleted 30 days after the exam ends)
+ALTER TABLE exam_attempts ADD COLUMN cancel_reason VARCHAR(500) NULL;
+ALTER TABLE exam_attempts ADD COLUMN cancelled_by BIGINT UNSIGNED NULL;
+ALTER TABLE exam_attempts ADD COLUMN cancelled_at TIMESTAMP NULL;
+CREATE TABLE exam_attempt_recordings (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_attempt_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('photo','video') NOT NULL,
+    path VARCHAR(500) NOT NULL,
+    sequence INT NOT NULL,
+    size_bytes INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_recording_part (exam_attempt_id, sequence),
+    FOREIGN KEY (exam_attempt_id) REFERENCES exam_attempts(id)
+);
 CREATE INDEX idx_visitor_date ON visitor_logs(institution_id, check_in);
 CREATE INDEX idx_meetings_teacher ON parent_meetings(teacher_id, proposed_date);
 
@@ -981,18 +1260,7 @@ CREATE INDEX idx_meetings_teacher ON parent_meetings(teacher_id, proposed_date);
 -- Revision 5 — New Feature Tables
 -- =============================================
 
--- GPS Tracking
-CREATE TABLE vehicle_locations (
-    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    institution_id BIGINT UNSIGNED NOT NULL,
-    vehicle_id BIGINT UNSIGNED NOT NULL,
-    latitude DECIMAL(10,8) NOT NULL,
-    longitude DECIMAL(11,8) NOT NULL,
-    speed DECIMAL(5,2),
-    heading INT,
-    timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_vehicle_latest (vehicle_id, timestamp)
-);
+-- GPS Tracking: vehicle_locations is redesigned by D268 (8) and defined in the D268 section at the end (after transport_trips, which it references).
 
 -- Scholarships
 CREATE TABLE scholarships (
@@ -1167,13 +1435,14 @@ CREATE TABLE enrollments (
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NOT NULL,
     academic_year_id BIGINT UNSIGNED NULL,
+    session_label VARCHAR(20) NULL,              -- D349 YE.4: SSC/HSC session (e.g. 2024-25), kept from the first-stage class
     roll_no INT NULL,
     optional_subject_id BIGINT UNSIGNED NULL,    -- college / class 9-10 4th subject
     fee_override DECIMAL(10,2) NULL,             -- negotiated monthly fee for this student in this batch
     is_primary TINYINT(1) DEFAULT 0,             -- exactly one active primary enrollment per student
     enrolled_at DATE NOT NULL,
     left_at DATE NULL,
-    status ENUM('active','completed','dropped','transferred','promoted') DEFAULT 'active',
+    status ENUM('active','completed','dropped','transferred','promoted','pending') DEFAULT 'active',   -- D275: pending = admission incomplete until the admission-completing fees are paid or waived
     note VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NULL,
@@ -1182,6 +1451,70 @@ CREATE TABLE enrollments (
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (batch_id) REFERENCES batches(id)
 );
+-- D300 AY.2: a student's place in a class of a coming academic year (admission or promotion); waits until the year switch,
+-- gets its roll (AY.3) and section (AY.4), then becomes the enrollment (AY.5). One place per student per year.
+CREATE TABLE year_students (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    group_id BIGINT UNSIGNED NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    source ENUM('admission','promotion','repeat') NOT NULL,   -- D317: repeat = the same class again (pays, no promotion)
+    roll_no INT UNSIGNED NULL,
+    roll_manual TINYINT(1) NOT NULL DEFAULT 0,   -- D317 RSU.1: set by hand on the roll page; kept by recompute and apply
+    batch_id BIGINT UNSIGNED NULL,
+    enrollment_id BIGINT UNSIGNED NULL,
+    status ENUM('waiting','pending_paid','promoted_awaiting_admission','confirmed','active','cancelled') NOT NULL DEFAULT 'waiting',   -- D317 NYA.1
+    admitted_direct TINYINT(1) NOT NULL DEFAULT 0,   -- D333 NYA.4: made by the new admission form; stays confirmed while unpaid
+    admitted_at DATE NOT NULL,
+    promoted_at TIMESTAMP NULL,                  -- D317: when the place was promoted (regular or special)
+    promoted_by BIGINT UNSIGNED NULL,
+    promotion_kind ENUM('regular','special') NULL,
+    special_reason VARCHAR(500) NULL,            -- D317 (C)(a): why a special promotion was given
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_year_student (academic_year_id, student_id),
+    INDEX idx_year_students_class (institution_id, academic_year_id, program_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (group_id) REFERENCES academic_groups(id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (batch_id) REFERENCES batches(id),
+    FOREIGN KEY (enrollment_id) REFERENCES enrollments(id),
+    FOREIGN KEY (promoted_by) REFERENCES users(id)   -- D317
+);
+-- D300 (5) AY.3: how a class of a coming year gets its rolls - exam groups of the previous year with a percentage each (sum 100);
+-- applying it writes year_students.roll_no. One setup per class per year.
+CREATE TABLE roll_setups (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    academic_year_id BIGINT UNSIGNED NOT NULL,
+    program_id BIGINT UNSIGNED NOT NULL,
+    academic_group_id BIGINT UNSIGNED NULL,      -- D351 RPG.1: a setup per class + group; NULL = the whole class
+    group_key BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- D351: = IFNULL(academic_group_id, 0), set by the model (the unique key below)
+    weights JSON NOT NULL,                       -- [{"exam_group_id":1,"percent":40},{"exam_group_id":2,"percent":60}]
+    result_sheet_id BIGINT UNSIGNED NULL,        -- D345 FRR.2: rolls from this published result sheet; NULL = by the weights above
+    absent_rule ENUM('zero','last') NOT NULL DEFAULT 'zero',   -- D317 RSU.1: a missed exam group counts 0, or the student goes after the ranked
+    tie_rule ENUM('old_roll','last_exam_then_old_roll') NOT NULL DEFAULT 'old_roll',   -- D317: who goes first on equal marks
+    applied_at TIMESTAMP NULL,
+    locked_at TIMESTAMP NULL,                    -- D317: finalised; recompute and apply change nothing until unlocked
+    locked_by BIGINT UNSIGNED NULL,
+    updated_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_roll_setup_group (academic_year_id, program_id, group_key),   -- D351
+    INDEX idx_roll_setups_year (institution_id, academic_year_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
+    FOREIGN KEY (program_id) REFERENCES programs(id),
+    FOREIGN KEY (locked_by) REFERENCES users(id),   -- D317
+    FOREIGN KEY (result_sheet_id) REFERENCES result_sheets(id),   -- D345
+    FOREIGN KEY (academic_group_id) REFERENCES academic_groups(id)   -- D351
+);
+
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);
 CREATE INDEX idx_enrollments_student ON enrollments(student_id, status);
 CREATE INDEX idx_attendance_batch_date ON attendances(institution_id, batch_id, date);
@@ -1214,7 +1547,7 @@ CREATE TABLE teacher_payouts (
     paid_at TIMESTAMP NULL,
     note VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY unique_payout (teacher_id, batch_id, month),
+    UNIQUE KEY unique_payout (institution_id, teacher_id, batch_id, month),   -- D223 (7): tenant-bound (D12)
     FOREIGN KEY (teacher_id) REFERENCES teachers(id)
 );
 
@@ -1238,16 +1571,130 @@ CREATE TABLE admission_leads (
     converted_student_id BIGINT UNSIGNED NULL,
     consented_at TIMESTAMP NULL,                 -- R7: the public admission form requires the privacy consent checkbox
     created_by BIGINT UNSIGNED NULL,
+    referred_by BIGINT UNSIGNED NULL,            -- D203: the teacher / staff user who filled the application in their own account; NULL = no referrer (always NULL from the public form)
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (referred_by) REFERENCES users(id)
 );
 CREATE INDEX idx_leads_phone ON admission_leads(institution_id, phone, created_at);
+CREATE INDEX idx_leads_referrer ON admission_leads(institution_id, referred_by);   -- D203: 'my referrals', the referrer filter and the summary
+
+-- D205: per-teacher exceptions to the institution's teacher feature switches (institutions.settings.teacher_features_off).
+-- `blocked` switches one feature off for this teacher, `allowed` switches back on what the institution switched off; a switch only
+-- ever takes away (a module that is off stays off). feature_key: attendance, period_attendance, marks, question_bank, ai_assistant,
+-- student_leave, substitution, referrals, salary, own_leave, notices.
+CREATE TABLE teacher_feature_overrides (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    feature_key VARCHAR(40) NOT NULL,
+    state ENUM('blocked','allowed') NOT NULL,
+    set_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (set_by) REFERENCES users(id),
+    UNIQUE KEY uq_teacher_feature (institution_id, user_id, feature_key)
+);
+
+-- D312: the admin menu pages (keys of frontend/src/nav/menu.js admin) a teacher / accountant / staff member may work on as admin.
+-- The real admin sets them on /admin/access; a request with X-Admin-Panel on a granted page's route is handled as admin.
+CREATE TABLE admin_page_grants (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    page_key VARCHAR(40) NOT NULL,
+    access ENUM('view','edit') NOT NULL DEFAULT 'edit',   -- D322 (2): view = GET only; edit = full (old grants read as edit)
+    granted_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (granted_by) REFERENCES users(id),
+    UNIQUE KEY uq_admin_page_grant (institution_id, user_id, page_key)
+);
+
+-- D322 (6) ACC.7: student / parent portal pages for the whole institution; no row = respond (as before)
+CREATE TABLE portal_page_settings (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    portal ENUM('student','parent') NOT NULL,
+    page_key VARCHAR(40) NOT NULL,
+    mode ENUM('off','view','respond') NOT NULL DEFAULT 'respond',
+    updated_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (updated_by) REFERENCES users(id),
+    UNIQUE KEY uq_portal_page_setting (institution_id, portal, page_key)
+);
+
+-- D210: memo (smarak) numbers - Secretariat Instructions 2024, 22 digits in 8 dot-separated parts MM.DD.GGGG.SSS.BBB.TT.NNNN.YY,
+-- then '.' and the issue (jari) number. The institution's own codes live in institutions.settings.memo. One file per document kind and
+-- year (file_serial per subject code and year from 0001); every issued document takes the next issue_no. Never reused or deleted.
+CREATE TABLE memo_files (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    doc_kind VARCHAR(20) NOT NULL,               -- tc | attestation | testimonial | certificate | letter | notice
+    subject_code CHAR(2) NOT NULL,
+    file_serial SMALLINT UNSIGNED NOT NULL,      -- 1..9999, printed as 4 digits
+    year SMALLINT UNSIGNED NOT NULL,             -- the year the file was opened
+    file_no VARCHAR(30) NOT NULL,                -- the 22-digit file number as issued (codes frozen at opening)
+    next_issue INT UNSIGNED NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    UNIQUE KEY uq_memo_file_kind (institution_id, doc_kind, year),
+    UNIQUE KEY uq_memo_file_serial (institution_id, subject_code, year, file_serial)
+);
+CREATE TABLE memo_numbers (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    memo_file_id BIGINT UNSIGNED NOT NULL,
+    issue_no INT UNSIGNED NOT NULL,
+    memo_no VARCHAR(40) NOT NULL,                -- file_no + '.' + issue_no (Latin digits; printed in Bangla digits)
+    doc_kind VARCHAR(20) NOT NULL,
+    source_key VARCHAR(40) NULL,                 -- '<type>:<id>' of the document: tc_certificate | certificate | official_letter | notice
+    recipient VARCHAR(150) NULL,
+    status ENUM('issued','cancelled') NOT NULL DEFAULT 'issued',
+    issued_by BIGINT UNSIGNED NULL,
+    issued_at TIMESTAMP NULL,
+    cancelled_at TIMESTAMP NULL,                 -- who cancelled: audit_logs (memo.cancelled)
+    cancel_reason VARCHAR(255) NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (memo_file_id) REFERENCES memo_files(id),
+    UNIQUE KEY uq_memo_no (institution_id, memo_no),
+    UNIQUE KEY uq_memo_issue (memo_file_id, issue_no)
+);
+CREATE INDEX idx_memo_source ON memo_numbers(institution_id, source_key);
+-- D210 LTR.1: an official letter of the institution (its memo number from memo_numbers)
+CREATE TABLE official_letters (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    memo_no VARCHAR(40) NOT NULL,
+    subject VARCHAR(200) NOT NULL,
+    recipient VARCHAR(255) NOT NULL,
+    body TEXT NOT NULL,
+    issued_date DATE NOT NULL,
+    issued_by BIGINT UNSIGNED NOT NULL,
+    status ENUM('issued','cancelled') NOT NULL DEFAULT 'issued',
+    created_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    UNIQUE KEY uq_letter_memo (institution_id, memo_no)
+);
+ALTER TABLE tc_certificates ADD COLUMN memo_no VARCHAR(40) NULL;           -- D210 PTC.1
+ALTER TABLE certificates ADD COLUMN memo_no VARCHAR(40) NULL;              -- D210 CERT.1
+ALTER TABLE notices ADD COLUMN memo_no VARCHAR(40) NULL;                   -- D210 LTR.1
+-- D211: fee installments - the due line a plan splits, and the two reminder SMS (sent once each)
+ALTER TABLE fee_installment_plans ADD COLUMN due_key VARCHAR(100) NOT NULL;   -- '{enrollment_id}:{fee_category_id}:{period}' (FeeService::dueLines)
+ALTER TABLE fee_installments ADD COLUMN reminded_before_at TIMESTAMP NULL;    -- the SMS 3 days before the due date
+ALTER TABLE fee_installments ADD COLUMN reminded_overdue_at TIMESTAMP NULL;   -- the SMS after the due date was missed
 
 -- Prepaid SMS credit ledger (institutions.sms_balance is the running balance)
 CREATE TABLE sms_credit_transactions (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
-    type ENUM('purchase','usage','adjustment','refund','qb_purchase') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet
+    type ENUM('purchase','usage','adjustment','refund','qb_purchase','subscription','online_quiz','domain') NOT NULL,   -- qb_purchase: D66 (1), question-bank buys from the same wallet; subscription: D218 (4), a module bill paid from the wallet; online_quiz: D247 (17), the camera fee of an online exam; domain: D281, a domain bought or renewed through Cloudflare Registrar
     quantity INT NOT NULL DEFAULT 0,             -- D56: SMS parts of a `usage` row (negative); 0 for money moves
     balance_after DECIMAL(10,2) NOT NULL,        -- D56: wallet balance in taka after this row
     reference VARCHAR(100) NULL,                 -- payment trx id / sms_logs id
@@ -1300,6 +1747,7 @@ CREATE TABLE institution_domains (
     check_attempts INT DEFAULT 0,
     last_checked_at TIMESTAMP NULL,
     failure_reason VARCHAR(255) NULL,
+    cloudflare_hostname_id VARCHAR(64) NULL UNIQUE,   -- D270: the Cloudflare for SaaS custom hostname id
     dns_verified_at TIMESTAMP NULL,
     activated_at TIMESTAMP NULL,
     ssl_issued_at TIMESTAMP NULL,
@@ -1310,6 +1758,40 @@ CREATE TABLE institution_domains (
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
 CREATE INDEX idx_domains_institution ON institution_domains(institution_id, status);
+
+-- D281: a domain bought from the Domain page through Cloudflare Registrar (platform account), paid from the institution wallet
+CREATE TABLE domain_purchases (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    domain VARCHAR(191) NOT NULL,                -- lowercase, as registered
+    institution_domain_id BIGINT UNSIGNED NULL,  -- the institution_domains row made after registration
+    usd_price DECIMAL(10,2) NOT NULL,            -- Cloudflare's first-year price at purchase
+    usd_renewal_price DECIMAL(10,2) NOT NULL,    -- Cloudflare's yearly renewal price at purchase (renewal: then-current rate and fee)
+    usd_rate DECIMAL(10,4) NOT NULL,             -- taka per dollar set by the Super Admin
+    fee DECIMAL(10,2) NOT NULL,                  -- the owner's fee in taka
+    amount DECIMAL(10,2) NOT NULL,               -- taka taken from the wallet: ceil(usd_price x usd_rate) + fee
+    status ENUM('pending','registered','failed','refunded','expired') NOT NULL DEFAULT 'pending',
+    failure_reason VARCHAR(255) NULL,
+    expires_at TIMESTAMP NULL,
+    auto_renew TINYINT(1) NOT NULL DEFAULT 0,    -- Cloudflare auto-renew: on only after the wallet paid the renewal
+    txn_id BIGINT UNSIGNED NULL,                 -- sms_credit_transactions row of the purchase
+    refund_txn_id BIGINT UNSIGNED NULL,
+    renewal_notified_at TIMESTAMP NULL,          -- the 60-day notice of the current cycle
+    renewal_amount DECIMAL(10,2) NULL,
+    renewal_txn_id BIGINT UNSIGNED NULL,
+    renewal_paid_at TIMESTAMP NULL,
+    renewal_skipped_at TIMESTAMP NULL,           -- the wallet could not pay by 35 days before expiry
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NULL,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (institution_domain_id) REFERENCES institution_domains(id) ON DELETE SET NULL,
+    FOREIGN KEY (txn_id) REFERENCES sms_credit_transactions(id),
+    FOREIGN KEY (refund_txn_id) REFERENCES sms_credit_transactions(id),
+    FOREIGN KEY (renewal_txn_id) REFERENCES sms_credit_transactions(id)
+);
+CREATE INDEX idx_domain_purchases_institution ON domain_purchases(institution_id, status);
+CREATE INDEX idx_domain_purchases_domain ON domain_purchases(domain);
 
 -- =============================================
 -- Revision 6.1 — Tables referenced by specs but previously missing
@@ -1473,6 +1955,8 @@ CREATE TABLE exam_subjects (
     room VARCHAR(50) NULL,
     components JSON NULL,                        -- optional split, e.g. [{"key":"written","label":"সৃজনশীল","full":70,"pass":23},{"key":"mcq","label":"MCQ","full":30,"pass":10}]
     sort_order INT DEFAULT 0,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_exam_subjects_sync (institution_id, updated_at),
     UNIQUE KEY unique_exam_subject (exam_id, subject_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (exam_id) REFERENCES exams(id),
@@ -1519,7 +2003,7 @@ CREATE TABLE consents (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     student_id BIGINT UNSIGNED NOT NULL,
-    type VARCHAR(30) NOT NULL,                   -- data_processing | sms | health_data | photo
+    type VARCHAR(30) NOT NULL,                   -- data_processing | sms | health_data | photo | location (D268: passenger-phone bus location; privacy-and-consent.md section 3.1)
     status ENUM('granted','revoked') NOT NULL,
     guardian_name VARCHAR(100) NULL,             -- who gave it
     guardian_phone VARCHAR(20) NULL,             -- used to honour an SMS opt-out per phone number
@@ -1880,7 +2364,7 @@ CREATE TABLE payroll_runs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     month VARCHAR(7) NOT NULL,
-    kind VARCHAR(12) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
+    kind VARCHAR(16) NOT NULL DEFAULT 'regular',     -- regular | bonus | final | supplementary
     label VARCHAR(80) NOT NULL DEFAULT '',
     status ENUM('draft','reviewed','approved','paid','cancelled') NOT NULL DEFAULT 'draft',
     settings_snapshot JSON NULL,
@@ -1997,6 +2481,7 @@ ALTER TABLE sms_logs ADD COLUMN delivered_at TIMESTAMP NULL;
 -- D56/D59 (owner, 2026-10-10): what the SMS cost and which API sent it
 ALTER TABLE sms_logs ADD COLUMN cost DECIMAL(8,2) NOT NULL DEFAULT 0;                    -- taka charged (0 on the institution's own API)
 ALTER TABLE sms_logs ADD COLUMN route VARCHAR(10) NOT NULL DEFAULT 'universal';         -- universal | own
+ALTER TABLE sms_logs ADD COLUMN event_key VARCHAR(40) NULL;                              -- D208: which SMS event created it (attendance_absent, fee_paid, ...); NULL = a direct send
 ALTER TABLE admission_leads ADD COLUMN cycle_id BIGINT UNSIGNED NULL;
 ALTER TABLE admission_leads ADD COLUMN test_roll VARCHAR(20) NULL;
 ALTER TABLE admission_leads ADD COLUMN test_marks DECIMAL(6,2) NULL;
@@ -2022,6 +2507,8 @@ CREATE TABLE cash_book_closings (
     reopened_by BIGINT UNSIGNED NULL,
     reopened_at TIMESTAMP NULL,
     reopen_reason VARCHAR(255) NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
+    INDEX idx_cash_book_closings_sync (institution_id, updated_at),
     UNIQUE KEY unique_cash_day_revision (institution_id, date, revision),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
@@ -2195,6 +2682,8 @@ CREATE TABLE coupons (
     note VARCHAR(255) NULL,
     created_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    applies_to_modules JSON NULL,                 -- D187 (6): NULL = every paid module
+    discount_months SMALLINT UNSIGNED NULL,       -- D187 (6): how long the discount lasts after redemption
     UNIQUE KEY unique_coupon_code (code)
 );
 CREATE TABLE coupon_redemptions (
@@ -2301,8 +2790,10 @@ CREATE TABLE lead_payments (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     lead_id BIGINT UNSIGNED NOT NULL,
-    online_payment_id BIGINT UNSIGNED NOT NULL,
-    amount DECIMAL(10,2) NOT NULL,
+    online_payment_id BIGINT UNSIGNED NULL,       -- D209: NULL for a cash payment at the office
+    method VARCHAR(10) NOT NULL DEFAULT 'online', -- D209: cash | online
+    received_by BIGINT UNSIGNED NULL,             -- D209: the admin / accountant who took the cash
+    amount DECIMAL(10,2) NOT NULL,                -- D209: a mistake is a new negative (reversal) row, never a delete (D32)
     receipt_no VARCHAR(30) NOT NULL,              -- prefix APP-
     paid_at TIMESTAMP NULL,
     UNIQUE KEY unique_lead_receipt (institution_id, receipt_no),
@@ -2373,7 +2864,7 @@ CREATE TABLE syllabus_coverage (
     teacher_id BIGINT UNSIGNED NOT NULL,
     covered_on DATE NOT NULL,
     note VARCHAR(255) NULL,
-    UNIQUE KEY unique_unit_coverage (batch_id, unit_id),
+    UNIQUE KEY unique_unit_coverage (institution_id, batch_id, unit_id),   -- D224 (5): tenant-bound (D12)
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (unit_id) REFERENCES syllabus_units(id)
 );
@@ -2395,6 +2886,54 @@ CREATE TABLE risk_flags (
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
+
+-- D218 WAL.1: a manual top-up of a wallet - money sent outside the system, the receipt attached, a Super Admin decides.
+-- user_id NULL = the institution's wallet (institutions.sms_balance); set = that student's wallet (user_wallets). Never deleted (D32).
+CREATE TABLE wallet_recharge_requests (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NULL,
+    amount DECIMAL(10,2) NULL,                    -- D263: NULL only for a Bangla QR request filed with the receipt alone; the Super Admin enters it on approval
+    method VARCHAR(30) NOT NULL,                  -- bkash | nagad | rocket | upay | bank | other | bangla_qr (D263, institution wallet only)
+    trx_reference VARCHAR(100) NULL,              -- upper case, no spaces; one claim per method + reference platform-wide (pending / approved); D263: NULL only for a Bangla QR receipt-only request
+    payer_account VARCHAR(30) NULL,               -- D263: the account the Bangla QR payment was made from
+    receipt_path VARCHAR(500) NULL,               -- private disk; JPG / PNG / PDF up to 5 MB
+    note VARCHAR(255) NULL,
+    status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    requested_by BIGINT UNSIGNED NOT NULL,
+    decided_by BIGINT UNSIGNED NULL,
+    decided_at TIMESTAMP NULL,
+    decision_note VARCHAR(255) NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+CREATE INDEX idx_wallet_recharge_status ON wallet_recharge_requests(institution_id, status);
+
+-- D218 WAL.3: a student's own wallet (self-registered learners and institution students who buy from the question bank)
+CREATE TABLE user_wallets (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    balance DECIMAL(10,2) NOT NULL DEFAULT 0,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_user_wallet (institution_id, user_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+-- the student wallet's ledger: append-only (D32); amount signed (+ in, - out); reference unique per user when set (bkash:{ref}, manual:{id})
+CREATE TABLE user_wallet_transactions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    type ENUM('recharge','purchase','adjustment','refund') NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    balance_after DECIMAL(10,2) NOT NULL,
+    reference VARCHAR(100) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+CREATE INDEX idx_user_wallet_txn ON user_wallet_transactions(user_id, created_at);
 
 -- ---------- admission cycle ----------
 CREATE TABLE admission_cycles (
@@ -2843,8 +3382,11 @@ CREATE TABLE qb_question_occurrences (
     board VARCHAR(50) NULL,
     institution_name VARCHAR(200) NULL,
     exam_type VARCHAR(50) NULL,
+    question_number VARCHAR(30) NULL,
+    set_label VARCHAR(30) NULL,
     year SMALLINT UNSIGNED NULL,
     note VARCHAR(200) NULL,
+    page_reference VARCHAR(100) NULL,
     INDEX idx_qb_occurrence_board_year (board, year),
     FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id)
 );
@@ -2918,7 +3460,7 @@ CREATE TABLE qb_resources (
 CREATE TABLE qb_prices (                                     -- a change is a NEW row (effective_from); old purchases keep their price
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     audience ENUM('institution','student') NOT NULL,
-    item_kind ENUM('question_answer','concept','resource_slide','resource_book','resource_pdf','quiz_package') NOT NULL,
+    item_kind ENUM('question_answer','concept','resource_slide','resource_book','resource_pdf','quiz_package','class_pack','subject_pack','chapter_pack') NOT NULL,   -- D165 ST.3: *_pack = a student's whole class / class subject / chapter
     qb_question_type_id BIGINT UNSIGNED NULL,                -- question_answer: per question type
     amount DECIMAL(10,2) NOT NULL,
     effective_from TIMESTAMP NOT NULL,
@@ -2962,6 +3504,16 @@ CREATE TABLE qb_unlocks (                                    -- one purchase per
 );
 ALTER TABLE teachers ADD COLUMN qb_monthly_cap DECIMAL(10,2) NULL;   -- D66: per-teacher monthly question-bank spending cap (NULL = the institution default)
 
+CREATE TABLE qb_exam_batches (                                 -- D165 (3) ST.2: SSC/HSC exam batches (platform; the Super Admin's)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    kind ENUM('ssc','hsc') NOT NULL,
+    class_level_ids JSON NOT NULL,                               -- the qb_class_levels it covers (e.g. Class 9, Class 10)
+    exam_ends_on DATE NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL
+);
 CREATE TABLE qb_student_orders (                             -- bKash to the platform merchant (D58 BkashService); items and amount computed by the server
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
@@ -2986,11 +3538,37 @@ CREATE TABLE qb_student_unlocks (
     item_id BIGINT UNSIGNED NOT NULL,
     price DECIMAL(10,2) NOT NULL,
     reason ENUM('paid','free','partial_free') NOT NULL,
+    expires_at TIMESTAMP NULL,                                   -- D165 (3) ST.2: NULL = bought before validity existed
+    qb_exam_batch_id BIGINT UNSIGNED NULL,                       -- the batch whose exam end set expires_at (moves with it)
     qb_student_order_id BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
-    UNIQUE KEY unique_qb_student_unlock (student_user_id, item_type, item_id),
+    INDEX idx_qb_student_unlock_item (student_user_id, item_type, item_id, expires_at),   -- ST.2: no longer unique (an expired item can be bought again)
     INDEX idx_qb_student_unlocks_inst (institution_id, student_user_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_student_order_id) REFERENCES qb_student_orders(id),
+    FOREIGN KEY (qb_exam_batch_id) REFERENCES qb_exam_batches(id)
+);
+
+CREATE TABLE qb_student_scope_access (                         -- D165 (2) ST.3: a whole class / one subject of a class / one chapter; never deleted (D32)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_user_id BIGINT UNSIGNED NOT NULL,
+    scope ENUM('class','subject','chapter') NOT NULL,
+    qb_class_level_id BIGINT UNSIGNED NULL,                      -- class: the class; subject: the class the subject is bought for
+    qb_subject_id BIGINT UNSIGNED NULL,
+    qb_chapter_id BIGINT UNSIGNED NULL,
+    price DECIMAL(10,2) NOT NULL,
+    starts_at TIMESTAMP NOT NULL,
+    expires_at TIMESTAMP NOT NULL,                               -- D165 (3): set at purchase; a moved exam date moves it
+    qb_exam_batch_id BIGINT UNSIGNED NULL,
+    qb_student_order_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    INDEX idx_qb_scope_access_student (institution_id, student_user_id, expires_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_class_level_id) REFERENCES qb_class_levels(id),
+    FOREIGN KEY (qb_subject_id) REFERENCES qb_subjects(id),
+    FOREIGN KEY (qb_chapter_id) REFERENCES qb_chapters(id),
+    FOREIGN KEY (qb_exam_batch_id) REFERENCES qb_exam_batches(id),
     FOREIGN KEY (qb_student_order_id) REFERENCES qb_student_orders(id)
 );
 
@@ -3074,19 +3652,35 @@ CREATE TABLE qb_paper_folders (                              -- D126 (R2.1.5): q
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (parent_id) REFERENCES qb_paper_folders(id)
 );
+CREATE TABLE qb_paper_revisions (                            -- D180 (5): immutable snapshots of a final paper's settings block; each owns its sets and OMR form
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    qb_paper_id BIGINT UNSIGNED NOT NULL,
+    revision_number SMALLINT UNSIGNED NOT NULL,              -- 1 = as finalized; the highest is the current settings
+    settings_json JSON NOT NULL,                             -- title, exam_name, duration_minutes, sets_count, instructions_json - never updated
+    created_by BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_paper_revisions_number (institution_id, qb_paper_id, revision_number),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_paper_id) REFERENCES qb_papers(id)
+);
 CREATE TABLE qb_paper_variants (                             -- D126 (2): a final paper's sets, frozen - a later edit never changes a printed set
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
     qb_paper_id BIGINT UNSIGNED NOT NULL,
+    qb_paper_revision_id BIGINT UNSIGNED NOT NULL,           -- D180 (5): the revision these sets belong to
     variant_number TINYINT UNSIGNED NOT NULL,                -- 1 = as built
     code VARCHAR(10) NOT NULL,                               -- what the header prints: A-Z or ক-ঞ...
     strategy VARCHAR(10) NOT NULL,                           -- options | serial | both (qbank's)
     layout_json JSON NOT NULL,                               -- per section: question order, each question's option order and its correct labels
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
-    UNIQUE KEY unique_qb_paper_variants_number (qb_paper_id, variant_number),
+    INDEX idx_qb_paper_variants_paper (qb_paper_id),
+    UNIQUE KEY unique_qb_paper_variants_revision_number (qb_paper_revision_id, variant_number),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
-    FOREIGN KEY (qb_paper_id) REFERENCES qb_papers(id)
+    FOREIGN KEY (qb_paper_id) REFERENCES qb_papers(id),
+    FOREIGN KEY (qb_paper_revision_id) REFERENCES qb_paper_revisions(id)
 );
 CREATE TABLE qb_paper_sections (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -3108,6 +3702,88 @@ CREATE TABLE qb_paper_items (
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (qb_paper_section_id) REFERENCES qb_paper_sections(id),
     FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id)
+);
+
+CREATE TABLE qb_omr_forms (                                   -- D127: one versioned OMR layout per final paper
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    qb_paper_id BIGINT UNSIGNED NOT NULL,
+    qb_paper_revision_id BIGINT UNSIGNED NOT NULL,           -- D180 (4): one form per paper revision; old forms keep their scans
+    code VARCHAR(10) NOT NULL,
+    settings_json JSON NOT NULL,
+    layout_version INT UNSIGNED NOT NULL DEFAULT 1,
+    locked_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_qb_omr_forms_paper (qb_paper_id),
+    UNIQUE KEY unique_qb_omr_forms_revision (institution_id, qb_paper_revision_id),
+    UNIQUE KEY unique_qb_omr_forms_code (institution_id, code),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_paper_id) REFERENCES qb_papers(id),
+    FOREIGN KEY (qb_paper_revision_id) REFERENCES qb_paper_revisions(id)
+);
+CREATE TABLE exam_result_sms (                                 -- D161 (4): an exam's result / correction SMS per student; pending until the wallet can pay
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    kind VARCHAR(12) NOT NULL,                                   -- result | correction
+    phone VARCHAR(20) NULL,
+    message TEXT NOT NULL,
+    status VARCHAR(10) NOT NULL DEFAULT 'pending',               -- pending | sent | failed | skipped
+    sms_log_id BIGINT UNSIGNED NULL,                             -- the billing record when it went
+    error VARCHAR(60) NULL,
+    attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_exam_result_sms_run (institution_id, exam_id, kind, status),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_id) REFERENCES exams(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+CREATE TABLE exam_papers (                                     -- D158 (3) / D159 (1)(2): an exam subject's linked final papers; a paper may serve many exams
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_subject_id BIGINT UNSIGNED NOT NULL,
+    qb_paper_id BIGINT UNSIGNED NOT NULL,
+    qb_subject_id BIGINT UNSIGNED NULL,                       -- D159 (1): the paper's subject block this exam subject takes; NULL = the whole paper
+    linked_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_exam_papers_block (exam_subject_id, qb_paper_id, qb_subject_id),
+    INDEX idx_exam_papers_subject (exam_subject_id),
+    INDEX idx_exam_papers_paper (institution_id, qb_paper_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_subject_id) REFERENCES exam_subjects(id),
+    FOREIGN KEY (qb_paper_id) REFERENCES qb_papers(id),
+    FOREIGN KEY (qb_subject_id) REFERENCES qb_subjects(id)
+);
+CREATE TABLE qb_omr_scans (                                   -- D127: reviewable answers retain the form layout version used to read them
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    qb_omr_form_id BIGINT UNSIGNED NOT NULL,
+    layout_version INT UNSIGNED NOT NULL,
+    set_code VARCHAR(10) NULL,
+    roll VARCHAR(12) NULL,
+    matched_student_id BIGINT UNSIGNED NULL,
+    answers_json JSON NULL,
+    answered_count SMALLINT UNSIGNED NULL,
+    correct_count SMALLINT UNSIGNED NULL,
+    obtained_marks DECIMAL(8,2) NULL,
+    status VARCHAR(30) NOT NULL,
+    comparison_json JSON NULL,
+    image_path VARCHAR(255) NULL,
+    source VARCHAR(10) NOT NULL,
+    reviewed_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_qb_omr_scans_review (institution_id, qb_omr_form_id, status, id),
+    INDEX idx_qb_omr_scans_form_roll (institution_id, qb_omr_form_id, roll),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_omr_form_id) REFERENCES qb_omr_forms(id),
+    FOREIGN KEY (matched_student_id) REFERENCES students(id),
+    FOREIGN KEY (reviewed_by) REFERENCES users(id)
 );
 
 CREATE TABLE qb_blueprints (                                 -- D126 (3) (R2.1.5): qbank's assessment blueprints - a platform plan a paper is built from
@@ -3246,6 +3922,61 @@ CREATE TABLE qb_graph_datasets (                            -- D115 (R2.1.2): qb
     INDEX idx_qb_graph_datasets_question (qb_question_id, deleted_at),
     INDEX idx_qb_graph_datasets_checksum (created_by, checksum),
     FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id)
+);
+
+CREATE TABLE qb_curriculum_versions (                        -- D138/D139: syllabus editions for a language subject
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    qb_subject_id BIGINT UNSIGNED NOT NULL,
+    version_key VARCHAR(64) NOT NULL,
+    name_bn VARCHAR(200) NOT NULL,
+    name_en VARCHAR(200) NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    CONSTRAINT unique_qb_curriculum_subject_version UNIQUE (qb_subject_id, version_key),
+    INDEX idx_qb_curriculum_versions_subject (qb_subject_id, is_active, sort_order),
+    FOREIGN KEY (qb_subject_id) REFERENCES qb_subjects(id)
+);
+
+CREATE TABLE qb_curriculum_version_class_level (             -- D145: class applicability of a curriculum version
+    qb_curriculum_version_id BIGINT UNSIGNED NOT NULL,
+    qb_class_level_id BIGINT UNSIGNED NOT NULL,
+    PRIMARY KEY (qb_curriculum_version_id, qb_class_level_id),
+    INDEX idx_qb_curriculum_version_classes (qb_class_level_id, qb_curriculum_version_id),
+    FOREIGN KEY (qb_curriculum_version_id) REFERENCES qb_curriculum_versions(id),
+    FOREIGN KEY (qb_class_level_id) REFERENCES qb_class_levels(id)
+);
+
+CREATE TABLE qb_curriculum_nodes (                            -- D138/D139: arbitrary-depth Part/Unit/Lesson/Text/Topic/Other tree
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    qb_curriculum_version_id BIGINT UNSIGNED NOT NULL,
+    parent_id BIGINT UNSIGNED NULL,
+    kind VARCHAR(20) NOT NULL,
+    name_bn VARCHAR(200) NOT NULL,
+    name_en VARCHAR(200) NOT NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    legacy_qb_chapter_id BIGINT UNSIGNED NULL,
+    legacy_qb_topic_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_qb_curriculum_nodes_parent_order (qb_curriculum_version_id, parent_id, sort_order),
+    CONSTRAINT unique_qb_curriculum_legacy_chapter UNIQUE (legacy_qb_chapter_id),
+    CONSTRAINT unique_qb_curriculum_legacy_topic UNIQUE (legacy_qb_topic_id),
+    FOREIGN KEY (qb_curriculum_version_id) REFERENCES qb_curriculum_versions(id),
+    FOREIGN KEY (parent_id) REFERENCES qb_curriculum_nodes(id),
+    FOREIGN KEY (legacy_qb_chapter_id) REFERENCES qb_chapters(id),
+    FOREIGN KEY (legacy_qb_topic_id) REFERENCES qb_topics(id)
+);
+
+CREATE TABLE qb_question_curriculum_nodes (                    -- D138/D139: question ↔ zero or more syllabus nodes
+    qb_question_id BIGINT UNSIGNED NOT NULL,
+    qb_curriculum_node_id BIGINT UNSIGNED NOT NULL,
+    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    CONSTRAINT pk_qb_question_curriculum_nodes PRIMARY KEY (qb_question_id, qb_curriculum_node_id),
+    INDEX idx_qb_curriculum_node_questions (qb_curriculum_node_id, qb_question_id),
+    FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id),
+    FOREIGN KEY (qb_curriculum_node_id) REFERENCES qb_curriculum_nodes(id)
 );
 
 CREATE TABLE qb_import_batches (                             -- D123 (R2.1.3): one JSON/TOON question import, staged before anything enters the bank
@@ -3433,10 +4164,9 @@ CREATE TABLE department_duty_assignments (
     FOREIGN KEY (revoked_by, institution_id) REFERENCES users(id, institution_id)
 );
 
--- D96 design contract only: current leave-linked occurrence projection plus append-only lifecycle events.
--- Preserve legacy `substitutions` rows and storage. No migration, backfill, runtime, or purge implementation is authorized here.
--- Future D27 tenant-purge order: events before slots and operations, then leave_applications/users/departments.
--- @design-only D98: leave_substitution_slots
+-- D96/D99/D199 leave-linked substitution: current occurrence state plus append-only lifecycle events and request receipts.
+-- Deployed by D200 (SUBL.1). The simple `substitutions` table above stays unbuilt (D199).
+-- D27 tenant-purge order: events before slots and operations, then leave_applications/users/departments.
 CREATE TABLE leave_substitution_slots (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     institution_id BIGINT UNSIGNED NOT NULL,
@@ -3464,9 +4194,8 @@ CREATE TABLE leave_substitution_slots (
     FOREIGN KEY (substitute_teacher_id, institution_id) REFERENCES teachers(id, institution_id)
 );
 
--- D99 design only: immutable successful request receipt, not an outbox or deployed table.
+-- D99: immutable successful request receipt, not an outbox (D199: notifications are database rows written with the event).
 -- Result manifest is the ordered linked event set, including an empty set for zero-slot success.
--- @design-only D99: leave_substitution_operations
 CREATE TABLE leave_substitution_operations (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     leave_application_id BIGINT UNSIGNED NULL,
@@ -3489,7 +4218,6 @@ CREATE TABLE leave_substitution_operations (
     FOREIGN KEY (department_id, institution_id) REFERENCES institution_departments(id, institution_id)
 );
 
--- @design-only D98: leave_substitution_events
 CREATE TABLE leave_substitution_events (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     leave_substitution_operation_id BIGINT UNSIGNED NOT NULL,
@@ -3531,4 +4259,617 @@ CREATE TABLE leave_substitution_events (
     FOREIGN KEY (original_teacher_id, institution_id) REFERENCES teachers(id, institution_id),
     FOREIGN KEY (substitute_teacher_id, institution_id) REFERENCES teachers(id, institution_id),
     FOREIGN KEY (department_id, institution_id) REFERENCES institution_departments(id, institution_id)
+);
+
+CREATE TABLE exam_mark_submissions (                           -- D162: an exam subject's marks - draft / submitted to the head / update request
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    exam_subject_id BIGINT UNSIGNED NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'draft',                 -- draft | submitted | unlock_requested | unlocked (no row = draft)
+    submitted_by BIGINT UNSIGNED NULL,
+    submitted_at TIMESTAMP NULL,
+    request_reason VARCHAR(500) NULL,                            -- the teacher's reason for an update request
+    requested_by BIGINT UNSIGNED NULL,
+    requested_at TIMESTAMP NULL,
+    decided_by BIGINT UNSIGNED NULL,                             -- the head who approved / rejected
+    decided_at TIMESTAMP NULL,
+    decision_note VARCHAR(500) NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_exam_mark_submissions_subject (exam_subject_id),
+    INDEX idx_exam_mark_submissions_status (institution_id, status),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (exam_subject_id) REFERENCES exam_subjects(id)
+);
+
+CREATE TABLE ai_conversations (                                -- D164: a teacher's or the head's chat with the AI assistant (own chats only)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_ai_conversations_user (institution_id, user_id, updated_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE ai_messages (                                     -- D164 (2): a question or the assistant's answer with its sources
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    ai_conversation_id BIGINT UNSIGNED NOT NULL,
+    role VARCHAR(10) NOT NULL,                                   -- question | answer
+    body TEXT NOT NULL,
+    template_body TEXT NULL,                                     -- D164 (6) AI-P1.6.1: the template answer the model rephrased
+    kind VARCHAR(12) NULL,                                       -- answer: direct | composed | not_found | help (D166 AI-Q4)
+    sources JSON NULL,                                           -- [{type, id, title}]
+    rating TINYINT NULL,                                         -- -1 | 1
+    model_version VARCHAR(40) NULL,                              -- D164 (6): the CPU model that phrased it; NULL = template
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_ai_messages_conversation (institution_id, ai_conversation_id, id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (ai_conversation_id) REFERENCES ai_conversations(id)
+);
+
+CREATE TABLE ai_reviews (                                      -- D164 (3): the writers'/moderators' review of one answer
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    ai_message_id BIGINT UNSIGNED NOT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'unreviewed',            -- unreviewed | approved | corrected | rewritten
+    reviewer_text TEXT NULL,
+    weight TINYINT UNSIGNED NOT NULL DEFAULT 0,                  -- approved 1, corrected 2, rewritten 3
+    reviewed_by BIGINT UNSIGNED NULL,
+    reviewed_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_ai_reviews_message (ai_message_id),
+    INDEX idx_ai_reviews_queue (status, id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (ai_message_id) REFERENCES ai_messages(id)
+);
+
+CREATE TABLE ai_answer_bank (                                  -- D164 (3): reviewed answers given directly; NULL institution = open to all
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NULL,
+    question_text TEXT NOT NULL,
+    answer_text TEXT NOT NULL,
+    weight TINYINT UNSIGNED NOT NULL DEFAULT 1,
+    ai_review_id BIGINT UNSIGNED NULL,
+    sources JSON NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_ai_answer_bank_scope (institution_id),
+    FULLTEXT INDEX ft_ai_answer_bank (question_text, answer_text) WITH PARSER ngram,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+-- D164 (4): FULLTEXT (ngram) on the question bank and curriculum text for the assistant's search
+ALTER TABLE qb_questions ADD FULLTEXT INDEX ft_qb_questions_text (question_text, explanation_text) WITH PARSER ngram;
+ALTER TABLE qb_question_options ADD FULLTEXT INDEX ft_qb_question_options_text (content_text) WITH PARSER ngram;
+ALTER TABLE qb_creative_parts ADD FULLTEXT INDEX ft_qb_creative_parts_text (question_text) WITH PARSER ngram;
+ALTER TABLE qb_curriculum_nodes ADD FULLTEXT INDEX ft_qb_curriculum_nodes_name (name_bn, name_en) WITH PARSER ngram;
+
+CREATE TABLE ai_answer_reveals (                               -- D164 (2): a free answer of a locked question shown by the assistant
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    qb_question_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    ai_message_id BIGINT UNSIGNED NULL,
+    revealed_on DATE NOT NULL,                                   -- counted per institution per day (default 20)
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_ai_answer_reveals_user_day (institution_id, user_id, qb_question_id, revealed_on),   -- D165 ST.6: a student's free answers per student
+    INDEX idx_ai_answer_reveals_day (institution_id, revealed_on),
+    INDEX idx_ai_answer_reveals_user_day (institution_id, user_id, revealed_on),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE learner_profiles (                                -- D165 (1) ST.1: a self-registered student's own class
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    qb_class_level_id BIGINT UNSIGNED NULL,
+    qb_exam_batch_id BIGINT UNSIGNED NULL,                       -- D165 (3) ST.2: the SSC/HSC batch the student chose
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY uq_learner_profiles_user (user_id),
+    INDEX idx_learner_profiles_institution (institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (qb_class_level_id) REFERENCES qb_class_levels(id),
+    FOREIGN KEY (qb_exam_batch_id) REFERENCES qb_exam_batches(id)
+);
+
+CREATE TABLE qb_practice_attempts (                            -- D165 ST.4: a student's practice round (MCQ they may open), marked on the server
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_user_id BIGINT UNSIGNED NOT NULL,
+    qb_subject_id BIGINT UNSIGNED NOT NULL,
+    qb_chapter_id BIGINT UNSIGNED NULL,
+    question_ids JSON NOT NULL,
+    answers JSON NULL,                                           -- {question id: chosen label}
+    total SMALLINT UNSIGNED NOT NULL,
+    correct SMALLINT UNSIGNED NULL,
+    submitted_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_qb_practice_student (institution_id, student_user_id, qb_subject_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_subject_id) REFERENCES qb_subjects(id),
+    FOREIGN KEY (qb_chapter_id) REFERENCES qb_chapters(id)
+);
+
+CREATE TABLE ai_help_articles (                                -- D166 (6) AI-Q4: software help; NULL institution = platform; shown only when approved
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NULL,
+    base_article_id BIGINT UNSIGNED NULL,                        -- an institution's own wording of a platform article
+    slug VARCHAR(80) NOT NULL,
+    locale VARCHAR(5) NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    keywords TEXT NOT NULL,
+    roles JSON NOT NULL,                                         -- who it is for
+    module VARCHAR(40) NULL,                                     -- the module it needs (ModuleGate)
+    institution_types JSON NULL,                                 -- NULL = every type
+    body JSON NOT NULL,                                          -- purpose, where, steps[], data[], result, errors[], limits
+    refs JSON NOT NULL,                                          -- menus[], keys[], routes[] - checked by a test; routes re-checked by the server
+    status ENUM('draft','approved') NOT NULL DEFAULT 'draft',
+    created_by BIGINT UNSIGNED NULL,
+    approved_by BIGINT UNSIGNED NULL,
+    approved_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_ai_help_scope (institution_id, status, locale),
+    INDEX idx_ai_help_slug (slug),
+    FULLTEXT INDEX ft_ai_help_articles (title, keywords) WITH PARSER ngram,
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (base_article_id) REFERENCES ai_help_articles(id)
+);
+
+CREATE TABLE ai_attachments (                                  -- D166 (5) AI-Q5: a chat photo read by self-hosted OCR; file kept one day, deleted on erasure
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    path VARCHAR(255) NOT NULL,                                  -- private disk, under institutions/{id}/ai-attachments/
+    mime VARCHAR(50) NOT NULL,
+    size_bytes INT UNSIGNED NOT NULL,
+    ocr_status ENUM('done','unsupported','failed') NOT NULL DEFAULT 'failed',   -- unsupported: handwriting / too unclear to trust
+    ocr_confidence DECIMAL(5,2) NULL,
+    expires_at TIMESTAMP NOT NULL,                               -- created + 1 day; ai:attachments-purge deletes the row and the file
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_ai_attachments_user (institution_id, user_id),
+    INDEX idx_ai_attachments_expiry (expires_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE staff_attendance_grants (                         -- D169 (4) STW.5: a staff member may take a batch's attendance while a grant is active
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    batch_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,                            -- the institution_staff member
+    granted_by BIGINT UNSIGNED NOT NULL,                         -- the head / admin, or the batch's teacher in charge
+    revoked_by BIGINT UNSIGNED NULL,
+    revoked_at TIMESTAMP NULL,                                   -- NULL = active; one active grant per batch and staff member (service, batch row lock)
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_staff_att_grants_active (institution_id, batch_id, user_id, revoked_at),
+    INDEX idx_staff_att_grants_user (institution_id, user_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (batch_id) REFERENCES batches(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (granted_by) REFERENCES users(id),
+    FOREIGN KEY (revoked_by) REFERENCES users(id)
+);
+
+-- D187 SUB.1: module-based subscriptions. One price per module (D47), append-only (a change is a new row); prices start at 0.
+CREATE TABLE module_prices (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    module_key VARCHAR(50) NOT NULL,
+    monthly_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+    yearly_price DECIMAL(10,2) NOT NULL DEFAULT 0,
+    effective_from TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    INDEX idx_module_prices_key_from (module_key, effective_from),
+    FOREIGN KEY (created_by) REFERENCES users(id)
+);
+
+CREATE TABLE institution_module_subscriptions (                -- D187: trial 30 days, grace 7 days, then read-only; data never deleted
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    module_key VARCHAR(50) NOT NULL,
+    status ENUM('trial','active','grace','read_only','cancelled') NOT NULL DEFAULT 'trial',
+    billing_cycle ENUM('monthly','yearly') NULL,
+    trial_ends_at TIMESTAMP NULL,
+    current_period_end TIMESTAMP NULL,
+    cancel_at_period_end TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_institution_module_subscriptions (institution_id, module_key),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+
+CREATE TABLE subscription_invoice_lines (                      -- D187: one module's charge on an invoice; never updated or deleted (D32)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    subscription_invoice_id BIGINT UNSIGNED NOT NULL,
+    module_key VARCHAR(50) NOT NULL,
+    billing_cycle ENUM('monthly','yearly') NOT NULL,
+    period_start DATE NOT NULL,
+    period_end DATE NOT NULL,
+    days SMALLINT UNSIGNED NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    discount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NULL,
+    INDEX idx_subscription_invoice_lines_invoice (institution_id, subscription_invoice_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (subscription_invoice_id) REFERENCES subscription_invoices(id)
+);
+
+-- =============================================
+-- D268 (RM-1): mobile app - devices, offline sync, human-verification conflicts, Wi-Fi presence, driver-phone bus GPS.
+-- Specs: docs/modules/mobile-app.md, docs/modules/advanced-features.md section 3, docs/modules/notifications.md (push),
+-- docs/legal/privacy-and-consent.md section 3.1. Every table is tenant-bound (BelongsToInstitution, D25) and in the tenant export/purge lists.
+-- Institution settings live in institutions.settings: presence_leniency (lenient|strict), grace_minutes (starting value 15, owner 2026-12-10),
+-- bus_location_enabled (default false), push_instead_of_sms per SMS event (D208 keys). Durations/limits are config values, not columns.
+-- =============================================
+
+-- One row per logged-in phone. push_token is a secret: never exported (D38), logged or returned in full (notifications.md P.1).
+-- users.fcm_token stays unused (merged migration, G6).
+CREATE TABLE mobile_devices (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    device_uuid CHAR(36) NOT NULL,                -- generated by the app at install; not a hardware id; the Sanctum token issued to this phone is named with it
+    platform ENUM('android','ios') NOT NULL DEFAULT 'android',
+    app_version VARCHAR(20) NOT NULL,
+    push_token VARCHAR(255) NULL,                 -- FCM registration token; cleared on logout/revoke/UNREGISTERED
+    push_token_updated_at TIMESTAMP NULL,
+    last_sync_at TIMESTAMP NULL,
+    last_seen_at TIMESTAMP NULL,
+    revoked_at TIMESTAMP NULL,
+    revoked_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_mobile_device (institution_id, user_id, device_uuid),
+    INDEX idx_mobile_devices_user_active (institution_id, user_id, revoked_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (revoked_by) REFERENCES users(id)
+);
+
+-- The receipt of every offline operation (mobile-app.md section 5). Holds a payload HASH only, never the payload (no PII here):
+-- the same client_uuid again = duplicate (same hash) or 409 client_uuid_reused (different hash).
+CREATE TABLE mobile_sync_operations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,             -- the writer; only the writer's login may send their queue
+    mobile_device_id BIGINT UNSIGNED NOT NULL,
+    client_uuid CHAR(36) NOT NULL,
+    op VARCHAR(40) NOT NULL,                      -- attendance.mark | marks.enter | fee.provisional_receipt | admission.draft | presence.event | transport.trip | transport.location | transport.boarding
+    payload_version SMALLINT UNSIGNED NOT NULL,
+    payload_sha256 CHAR(64) NOT NULL,
+    client_recorded_at TIMESTAMP NULL,            -- phone time: evidence of when it was written, never trusted for validity
+    clock_suspect TINYINT(1) NOT NULL DEFAULT 0,  -- phone time too far from server time (config)
+    result ENUM('accepted','rejected','needs_review') NOT NULL,
+    result_code VARCHAR(40) NULL,                 -- reason code for rejected / needs_review
+    result_ref_type VARCHAR(40) NULL,             -- what was created, e.g. fee_payment, student, transport_trip
+    result_ref BIGINT UNSIGNED NULL,              -- the id of that row (polymorphic with result_ref_type; not a column FK)
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_mobile_sync_operation (institution_id, client_uuid),
+    INDEX idx_mobile_sync_operations_user (institution_id, user_id, created_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (mobile_device_id) REFERENCES mobile_devices(id)
+);
+
+-- HUMAN VERIFICATION (D268 (4)): the server value stays; the phone's version waits here for a person. Nothing is overwritten silently;
+-- both versions stay. client_payload may hold personal data (e.g. an admission draft): same access rules as its subject, never logged.
+CREATE TABLE sync_conflicts (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    mobile_sync_operation_id BIGINT UNSIGNED NOT NULL,
+    op VARCHAR(40) NOT NULL,
+    reason_code VARCHAR(40) NOT NULL,             -- e.g. value_differs, cash_day_closed, dues_changed, possible_duplicate, marks_locked, trip_conflict, not_on_route
+    subject_type VARCHAR(40) NULL,                -- the server row it collides with, if any
+    subject_id BIGINT UNSIGNED NULL,
+    client_payload JSON NOT NULL,
+    server_snapshot JSON NULL,                    -- the server value at the moment of the conflict
+    status ENUM('open','kept_server','applied_client','resolved_other','dismissed') NOT NULL DEFAULT 'open',
+    resolution_note VARCHAR(255) NULL,
+    resolved_by BIGINT UNSIGNED NULL,
+    resolved_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_sync_conflict_operation (institution_id, mobile_sync_operation_id),
+    INDEX idx_sync_conflicts_open (institution_id, status, created_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (mobile_sync_operation_id) REFERENCES mobile_sync_operations(id),
+    FOREIGN KEY (resolved_by) REFERENCES users(id)
+);
+
+-- ---------- Wi-Fi presence (D268 (9), mobile-app.md section 9; sensitive like payroll, D33) ----------
+CREATE TABLE presence_networks (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    bssid CHAR(17) NOT NULL,                      -- router MAC, lower-case aa:bb:cc:dd:ee:ff; matching uses this, never the SSID
+    ssid VARCHAR(64) NULL,                        -- display only
+    label VARCHAR(100) NULL,
+    registered_by BIGINT UNSIGNED NOT NULL,
+    registered_at TIMESTAMP NOT NULL,
+    revoked_at TIMESTAMP NULL,
+    revoked_by BIGINT UNSIGNED NULL,
+    UNIQUE KEY unique_presence_network (institution_id, bssid),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (registered_by) REFERENCES users(id),
+    FOREIGN KEY (revoked_by) REFERENCES users(id)
+);
+
+-- Append-only: never updated or deleted except by the retention job; a correction is a new row (source = correction).
+-- Only "in the institution or not", only on working days/hours; no coordinates (an optional GPS check stores only within_area).
+CREATE TABLE presence_events (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,             -- the teacher's / staff member's user
+    event ENUM('in','out') NOT NULL,
+    occurred_at TIMESTAMP NOT NULL,               -- phone time of joining/leaving (an 'out' is the moment of leaving, not grace_minutes later)
+    received_at TIMESTAMP NOT NULL,
+    source ENUM('wifi','correction') NOT NULL DEFAULT 'wifi',
+    presence_network_id BIGINT UNSIGNED NULL,
+    mobile_sync_operation_id BIGINT UNSIGNED NULL,
+    within_area TINYINT(1) NULL,                  -- optional one-time GPS check at check-in (consent): yes/no only
+    clock_suspect TINYINT(1) NOT NULL DEFAULT 0,
+    recorded_by BIGINT UNSIGNED NULL,             -- the head teacher, for a correction
+    note VARCHAR(255) NULL,
+    created_at TIMESTAMP NULL,
+    INDEX idx_presence_events_user_time (institution_id, user_id, occurred_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (presence_network_id) REFERENCES presence_networks(id),
+    FOREIGN KEY (mobile_sync_operation_id) REFERENCES mobile_sync_operations(id),
+    FOREIGN KEY (recorded_by) REFERENCES users(id)
+);
+
+-- A mid-day out->in gap (or a whole-institution network drop). lenient: counted unless rejected; strict: counted only after approval.
+-- A changed decision is a new row (supersedes_id); every decision is audited.
+CREATE TABLE presence_gaps (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    date DATE NOT NULL,
+    out_at TIMESTAMP NOT NULL,
+    in_at TIMESTAMP NULL,                         -- NULL = did not come back before closing
+    kind ENUM('gap','network_down') NOT NULL DEFAULT 'gap',
+    reason VARCHAR(255) NULL,                     -- optional, written by the teacher
+    status ENUM('pending','approved','rejected','auto_counted') NOT NULL DEFAULT 'pending',
+    decided_by BIGINT UNSIGNED NULL,
+    decided_at TIMESTAMP NULL,
+    decision_note VARCHAR(255) NULL,
+    supersedes_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    INDEX idx_presence_gaps_day (institution_id, date, status),
+    INDEX idx_presence_gaps_user (institution_id, user_id, date),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (decided_by) REFERENCES users(id),
+    FOREIGN KEY (supersedes_id) REFERENCES presence_gaps(id)
+);
+
+-- ---------- Bus GPS by the driver's phone (D268 (8), advanced-features.md section 3) ----------
+ALTER TABLE vehicles ADD COLUMN driver_user_id BIGINT UNSIGNED NULL REFERENCES users(id);   -- D268 (8): the driver user paired with this bus; driver_name/driver_phone stay for display. The inline REFERENCES is for the SQLite checks; MySQL enforces the named constraint below
+ALTER TABLE vehicles ADD CONSTRAINT fk_vehicles_driver_user FOREIGN KEY (driver_user_id) REFERENCES users(id);
+
+-- One active trip per vehicle is service-enforced inside the institution lock (MySQL has no partial unique index);
+-- a second start for the same bus becomes needs_review.
+CREATE TABLE transport_trips (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    vehicle_id BIGINT UNSIGNED NOT NULL,
+    route_id BIGINT UNSIGNED NOT NULL,
+    direction ENUM('pickup','drop') NOT NULL,
+    driver_user_id BIGINT UNSIGNED NOT NULL,      -- who started it; only this phone sends driver points
+    client_uuid CHAR(36) NOT NULL,
+    started_at_client TIMESTAMP NOT NULL,
+    started_at TIMESTAMP NOT NULL,                -- server time the start arrived
+    ended_at_client TIMESTAMP NULL,
+    ended_at TIMESTAMP NULL,
+    status ENUM('active','ended','auto_ended','needs_review') NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_transport_trip_client (institution_id, client_uuid),
+    INDEX idx_transport_trips_vehicle (institution_id, vehicle_id, status),
+    INDEX idx_transport_trips_started (institution_id, started_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+    FOREIGN KEY (route_id) REFERENCES transport_routes(id),
+    FOREIGN KEY (driver_user_id) REFERENCES users(id)
+);
+
+-- A child's boarding/leaving (children's movement data: deleted with the location retention; erased with the student).
+CREATE TABLE transport_boardings (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    trip_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    action ENUM('board','leave') NOT NULL,
+    method ENUM('qr','tap','driver_list') NOT NULL,
+    marked_by BIGINT UNSIGNED NOT NULL,           -- the passenger's (or accompanying guardian's) user, or the driver
+    client_uuid CHAR(36) NOT NULL,
+    occurred_at TIMESTAMP NOT NULL,               -- phone time
+    received_at TIMESTAMP NOT NULL,
+    status ENUM('accepted','needs_review') NOT NULL DEFAULT 'accepted',
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_transport_boarding_client (institution_id, client_uuid),
+    INDEX idx_transport_boardings_trip (institution_id, trip_id, student_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (trip_id) REFERENCES transport_trips(id),
+    FOREIGN KEY (student_id) REFERENCES students(id),
+    FOREIGN KEY (marked_by) REFERENCES users(id)
+);
+-- GPS Tracking - redesigned by D268 (8) (RM-1): points come from the driver's phone (or a checked-in passenger's phone as backup)
+-- only during an active trip; the GPS-tracker hardware design is retired. Not built yet, so this is a schema change, not a migration edit.
+-- Points outside the trip window are rejected; suspect points are flagged, never deleted, except by the retention job
+-- (transport.location_retention_days). No coordinates in logs (G9).
+CREATE TABLE vehicle_locations (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    trip_id BIGINT UNSIGNED NOT NULL,
+    vehicle_id BIGINT UNSIGNED NOT NULL,
+    source ENUM('driver','passenger') NOT NULL,
+    sent_by BIGINT UNSIGNED NOT NULL,             -- the driver, or the checked-in passenger's user (location consent)
+    latitude DECIMAL(10,8) NOT NULL,
+    longitude DECIMAL(11,8) NOT NULL,
+    accuracy_m DECIMAL(7,2) NULL,
+    speed DECIMAL(5,2) NULL,
+    heading SMALLINT NULL,
+    recorded_at TIMESTAMP NOT NULL,               -- phone time
+    received_at TIMESTAMP NOT NULL,
+    suspect TINYINT(1) NOT NULL DEFAULT 0,        -- impossible jump / poor accuracy / clock: hidden from the live view
+    INDEX idx_vehicle_locations_trip (institution_id, trip_id, recorded_at),
+    INDEX idx_vehicle_locations_retention (institution_id, recorded_at),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (trip_id) REFERENCES transport_trips(id),
+    FOREIGN KEY (vehicle_id) REFERENCES vehicles(id),
+    FOREIGN KEY (sent_by) REFERENCES users(id)
+);
+
+-- D292 PRF.1: own profile. users.qualification is for staff and the admin (a teacher's stays teachers.qualification);
+-- users.bio is the private profile bio (shown only inside the system); otp_tokens.purpose/target hold a pending new phone
+-- or email until its OTP is entered; teachers.public_fields lists the optional fields a teacher shows on the public site
+-- (["qualification","bio","phone"]); the address is never public.
+ALTER TABLE users ADD COLUMN address TEXT NULL;
+ALTER TABLE users ADD COLUMN qualification TEXT NULL;
+ALTER TABLE users ADD COLUMN bio TEXT NULL;
+ALTER TABLE otp_tokens ADD COLUMN purpose VARCHAR(20) NULL;
+ALTER TABLE otp_tokens ADD COLUMN target VARCHAR(100) NULL;
+ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;
+
+-- D294 SAF.1: every field of the paper admission form on the student profile; none is required. Addresses are JSON
+-- {house, area, village, union, upazila, district}; board_results {class5, class8, ssc}; siblings {elder: [{name, detail,
+-- institution}], younger: [...]}. Class, roll, section and year stay with the enrollment; the school is studying_at.
+ALTER TABLE students ADD COLUMN name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN study_group VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN marital_status ENUM('unmarried','married') NULL;
+ALTER TABLE students ADD COLUMN nationality VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN board_results JSON NULL;
+ALTER TABLE students ADD COLUMN father_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN father_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN father_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN mother_name_en VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_phone VARCHAR(20) NULL;
+ALTER TABLE students ADD COLUMN mother_occupation VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN mother_monthly_income DECIMAL(12,2) NULL;
+ALTER TABLE students ADD COLUMN guardian_type ENUM('father','mother','other') NULL;
+ALTER TABLE students ADD COLUMN guardian_name VARCHAR(100) NULL;
+ALTER TABLE students ADD COLUMN guardian_relation VARCHAR(50) NULL;
+ALTER TABLE students ADD COLUMN permanent_address JSON NULL;
+ALTER TABLE students ADD COLUMN present_address JSON NULL;
+ALTER TABLE students ADD COLUMN birth_order TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings_total TINYINT UNSIGNED NULL;
+ALTER TABLE students ADD COLUMN siblings JSON NULL;
+ALTER TABLE students ADD COLUMN desired_program TEXT NULL;
+
+-- D286 WEB.1: people on the public site. Founders / managing committee / former teachers and staff (entered by the admin, shown
+-- only with consent_confirmed); successful students (entered by hand, never pulled from results, saved only with the guardian's
+-- written photo and publishing consent; only name, achievement, year and photo are public); parent comments (approved by the admin,
+-- shown as "Guardian, <class_label>", never the child's name). teachers.gender picks the blank card picture.
+ALTER TABLE teachers ADD COLUMN gender ENUM('male','female','other') NULL;
+CREATE TABLE site_people (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('founder','committee','former_staff') NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    position VARCHAR(100) NULL,
+    year_from SMALLINT UNSIGNED NULL,
+    year_to SMALLINT UNSIGNED NULL,
+    photo_path VARCHAR(255) NULL,
+    bio VARCHAR(500) NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    consent_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+    is_public TINYINT(1) NOT NULL DEFAULT 1,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_people_kind (institution_id, kind, sort_order),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+CREATE TABLE site_achievers (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NULL,
+    name VARCHAR(100) NOT NULL,
+    achievement VARCHAR(200) NULL,
+    exam ENUM('scholarship_class5','scholarship_class8','ssc','hsc') NULL,   -- D318 ACH.1: a result (NULL = a free-text achievement)
+    scholarship_kind VARCHAR(50) NULL,   -- D318: talentpool / general, or a kind the institution types in
+    gpa DECIMAL(3,2) NULL,   -- D318: SSC / HSC point, 0.00-5.00
+    grade VARCHAR(5) NULL,   -- D318: SSC / HSC grade (A+ ... F)
+    year SMALLINT UNSIGNED NOT NULL,
+    photo_path VARCHAR(255) NULL,
+    consent_guardian VARCHAR(100) NULL,   -- D318: consent no longer required to publish (owner)
+    recorded_by BIGINT UNSIGNED NOT NULL,
+    consent_at TIMESTAMP NULL,
+    sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+    is_public TINYINT(1) NOT NULL DEFAULT 1,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_achievers_year (institution_id, year),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+CREATE TABLE site_testimonials (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    parent_user_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    class_label VARCHAR(100) NOT NULL,
+    comment VARCHAR(500) NOT NULL,
+    status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+    reviewed_by BIGINT UNSIGNED NULL,
+    reviewed_at TIMESTAMP NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_site_testimonials_status (institution_id, status),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (parent_user_id) REFERENCES users(id),
+    FOREIGN KEY (student_id) REFERENCES students(id)
+);
+
+-- D350 GDE.2: page guide texts - one platform-wide set the Super Admin edits (no institution_id, like platform_settings).
+-- page_key = the menu page's path without the leading slash (admin/students). Steps and mistakes: one item per line.
+-- Each save raises version; a user who turned the guide off sees a newer version once again.
+CREATE TABLE page_guides (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_key VARCHAR(60) NOT NULL UNIQUE,
+  title_bn VARCHAR(150) NOT NULL,
+  title_en VARCHAR(150) NOT NULL,
+  steps_bn TEXT NOT NULL,
+  steps_en TEXT NOT NULL,
+  mistakes_bn TEXT NOT NULL,
+  mistakes_en TEXT NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- D350 GDE.2: a user's "do not show this page's guide automatically" choice (one row per user and page; deleting the row
+-- turns automatic showing back on - not a money row). text_version = the guide version that was turned off.
+CREATE TABLE guide_dismissals (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  institution_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  page_key VARCHAR(60) NOT NULL,
+  text_version VARCHAR(16) NOT NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  UNIQUE KEY guide_dismissals_user_id_page_key_unique (user_id, page_key),
+  KEY guide_dismissals_institution_id_user_id_index (institution_id, user_id),
+  FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

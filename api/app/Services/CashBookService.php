@@ -63,6 +63,9 @@ class CashBookService
         // Positive receipts only; future refund expenses are the canonical cash outflow (D82).
         $fees = FeePayment::where('paid_at', '>=', $start)->where('paid_at', '<', $end)->where('paid_amount', '>', 0)->get();
         $expenses = Expense::where('expense_date', $date)->get();
+        // D325 RCT.3: a cancelled receipt's reversal lines are money out on the cancelling day
+        $cancelled = FeePayment::where('paid_at', '>=', $start)->where('paid_at', '<', $end)->where('paid_amount', '<', 0)->where('receipt_no', 'like', \App\Services\FeeReceiptCancelService::PREFIX . '%')->get()
+            ->each(fn ($row) => $row->paid_amount = Money::format(-Money::toPaisa((string) $row->paid_amount)));
         // R3.9: store sales come in and money-back returns go out under source = store (docs/modules/inventory.md §2.3, §2.8).
         [$sales, $returns] = InventoryService::cashRows($start, $end);
         // R3.11: donations come in and their reversal rows go out (docs/modules/donations.md §3, D82 clause 4 deferred this here)
@@ -71,17 +74,18 @@ class CashBookService
         $sum = fn ($rows, $field) => Money::format($rows->sum(fn ($row) => Money::toPaisa($row->$field)));
         $add = fn (string ...$amounts) => Money::format(array_sum(array_map([Money::class, 'toPaisa'], $amounts)));
         $in = $add($sum($fees->where('payment_method', 'cash'), 'paid_amount'), $sum($sales->where('payment_method', 'cash'), 'total_amount'), $sum($given->where('method', 'cash'), 'amount'));
-        $out = $add($sum($expenses->where('payment_method', 'cash'), 'amount'), $sum($returns->where('payment_method', 'cash'), 'total_amount'), $sum($takenBack->where('method', 'cash'), 'amount'));
+        $out = $add($sum($cancelled->where('payment_method', 'cash'), 'paid_amount'), $sum($expenses->where('payment_method', 'cash'), 'amount'), $sum($returns->where('payment_method', 'cash'), 'total_amount'), $sum($takenBack->where('method', 'cash'), 'amount'));
         $latest = $this->latest($date);
         $opening = Money::format(Money::toPaisa($this->opening($date, $manual)));
-        $methods = $fees->pluck('payment_method')->merge($expenses->pluck('payment_method'))->merge($sales->pluck('payment_method'))
+        $methods = $fees->pluck('payment_method')->merge($cancelled->pluck('payment_method'))->merge($expenses->pluck('payment_method'))->merge($sales->pluck('payment_method'))
             ->merge($returns->pluck('payment_method'))->merge($donations->pluck('method'))->unique()->sort()->values();
         return ['date' => $date, 'opening_cash' => $opening, 'cash_in' => $in, 'cash_out' => $out,
             ...self::calculate($opening, $in, $out), 'status' => $latest?->status ?? 'open',
             'methods' => $methods->map(fn ($method) => ['method' => $method,
                 'in' => $add($sum($fees->where('payment_method', $method), 'paid_amount'), $sum($sales->where('payment_method', $method), 'total_amount'), $sum($given->where('method', $method), 'amount')),
-                'out' => $add($sum($expenses->where('payment_method', $method), 'amount'), $sum($returns->where('payment_method', $method), 'total_amount'), $sum($takenBack->where('method', $method), 'amount'))])->all(),
+                'out' => $add($sum($cancelled->where('payment_method', $method), 'paid_amount'), $sum($expenses->where('payment_method', $method), 'amount'), $sum($returns->where('payment_method', $method), 'total_amount'), $sum($takenBack->where('method', $method), 'amount'))])->all(),
             'store' => ['sales' => $sum($sales, 'total_amount'), 'returns' => $sum($returns, 'total_amount')],
+            'cancelled_receipts' => $sum($cancelled, 'paid_amount'),   // D325 RCT.3
             'donations' => ['received' => $sum($given, 'amount'), 'reversed' => $sum($takenBack, 'amount')],
             'income_categories' => $fees->groupBy('fee_category_id')->map(fn ($rows, $id) => ['fee_category_id' => $id, 'amount' => $sum($rows, 'paid_amount')])->values()->all(),
             'expense_categories' => $expenses->groupBy('category')->map(fn ($rows, $category) => ['category' => $category, 'amount' => $sum($rows, 'amount')])->values()->all(),

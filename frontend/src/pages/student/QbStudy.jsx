@@ -14,20 +14,24 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
 import Tabs from '../../ui/variants/Tabs'
 import MathText from '../../features/qb/MathText'
+import { fmtDate } from '../../i18n/format'
 
 // QB.9 /student/question-bank (D65/D66 §5): the student's own class first; questions free to read, an answer or a concept bought
 // by the student with bKash (the server prices it; the page sends only the item). Back from bKash, ?payment= says how it went.
-export default function QbStudy() {
+export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1: /student/materials opens on the study materials
   const { t } = useTranslation()
   const { locale } = useLocale()
   const [params, setParams] = useSearchParams()
-  const [tab, setTab] = useState('questions')
+  const [tab, setTab] = useState(initialTab)
   const [place, setPlace] = useState({ subject: '', chapter: '', topic: '' })
   const [open, setOpen] = useState(null)
   const [busy, setBusy] = useState(false)
+  const validity = useQuery({ queryKey: ['qb-study', 'validity'], queryFn: () => api.get('/student/qb/validity').then(r => r.data.data) })   // D165 ST.2
+  const packs = useQuery({ queryKey: ['qb-study', 'packs', place.subject, place.chapter],   // D165 ST.3: whole class / class subject / chapter
+    queryFn: () => api.get('/student/qb/packs', { params: { qb_subject_id: place.subject || undefined, qb_chapter_id: place.chapter || undefined } }).then(r => r.data.data) })
   const tree = useQuery({ queryKey: ['qb-study', 'curriculum'], queryFn: () => api.get('/student/qb/curriculum').then(r => r.data.data) })
   const q = place.topic ? { qb_topic_id: place.topic } : place.chapter ? { qb_chapter_id: place.chapter } : place.subject ? { qb_subject_id: place.subject } : {}
-  const list = useQuery({ queryKey: ['qb-study', tab, q], queryFn: () => api.get(`/student/qb/${tab}`, { params: q }).then(r => r.data.data), enabled: tab === 'questions' || Boolean(place.topic) })
+  const list = useQuery({ queryKey: ['qb-study', tab, q], queryFn: () => api.get(`/student/qb/${tab}`, { params: q }).then(r => r.data.data), enabled: tab === 'questions' || (tab === 'resources' ? Boolean(place.subject) : Boolean(place.topic)) })
   const item = useQuery({ queryKey: ['qb-study', 'item', open], queryFn: () => api.get(`/student/qb/${open.kind}/${open.id}`).then(r => r.data.data), enabled: Boolean(open) })
 
   useEffect(() => {                                          // back from bKash
@@ -46,20 +50,27 @@ export default function QbStudy() {
   const chapter = subject?.chapters.find(c => String(c.id) === place.chapter)
   const pick = (next) => { setOpen(null); setPlace(next) }
 
+  const walletFail = (e) => useUiStore.getState().addToast(e.response?.data?.error === 'wallet_insufficient' ? t('wallet.insufficient_topup') : (e.response?.data?.message ?? t('qbst.payment.failed')), 'error')
   const buy = async (kind, id) => {
     setBusy(true)
     try {
-      const { data } = await api.post('/student/qb/orders', { items: [{ item_type: kind === 'questions' ? 'question' : 'concept', item_id: id }] })
-      if (data.data.paid) { useUiStore.getState().addToast(t('qbst.opened')); item.refetch(); list.refetch(); return }
-      window.location.assign(data.data.bkash_url)              // bKash's page; it sends the student back here
+      const itemType = { questions: 'question', concepts: 'concept', resources: 'resource' }[kind] ?? kind
+      const items = { items: [{ item_type: itemType, item_id: id }] }
+      // D218 (6): a free item opens through the order; a paid one answers 410 use_wallet and is paid from the student's wallet
+      await api.post('/student/qb/orders', items).catch(e => { if (e.response?.data?.error === 'use_wallet') return api.post('/student/qb/wallet-orders', items); throw e })
+      useUiStore.getState().addToast(t('qbst.opened')); if (open) item.refetch(); list.refetch(); packs.refetch()
     } catch (e) {
-      useUiStore.getState().addToast(e.response?.data?.message ?? t('qbst.payment.failed'), 'error')
+      walletFail(e)
     } finally { setBusy(false) }
   }
 
   return (
     <div className="flex flex-col gap-4" data-testid="qb-study">
       <PageHeader title={t('qbst.title')} />
+      {validity.data && (   // D165 (3): how long a purchase made today lasts, before paying
+        <p className={`text-sm ${validity.data.days_left < 30 ? 'font-semibold' : 'text-content-muted'}`} data-testid="qb-validity" role="note">
+          {t('qbst.validity', { date: fmtDate(validity.data.expires_at, locale) })}{validity.data.days_left < 30 ? ` ${t('qbst.validity_short', { n: validity.data.days_left })}` : ''}
+        </p>)}
       <Card className="grid gap-3 sm:grid-cols-3">
         <Select label={t('qb.subject')} placeholder={t('qb.pick')} value={place.subject} name="subject"
           options={subjects.map(s => ({ value: String(s.id), label: name(s) + (s.class_level_ids.includes(mine) ? ` ★` : '') }))} onChange={e => pick({ subject: e.target.value, chapter: '', topic: '' })} />
@@ -68,19 +79,33 @@ export default function QbStudy() {
         <Select label={t('qb.topic')} placeholder={t('qb.pick')} value={place.topic} name="topic"
           options={(chapter?.topics ?? []).map(tp => ({ value: String(tp.id), label: name(tp) }))} onChange={e => pick({ ...place, topic: e.target.value })} />
       </Card>
-      <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }]} />
+      {(packs.data ?? []).length > 0 && (
+        <Card className="flex flex-col gap-2" data-testid="qb-packs">
+          <h2 className="text-sm font-semibold">{t('qbst.packs')}</h2>
+          <ul className="flex flex-col gap-2">
+            {packs.data.map(p => (
+              <li key={p.item_type} className="flex flex-wrap items-center justify-between gap-2 text-sm" data-pack={p.item_type}>
+                <span>{t(`qbst.pack.${p.item_type}`, { name: name(p) })}</span>
+                {p.owned_until ? <span className="text-content-muted">{t('qbst.pack_owned', { date: fmtDate(p.owned_until, locale) })}</span>
+                  : p.price != null ? <Button variant="secondary" onClick={() => buy(p.item_type, p.item_id)} loading={busy} data-action="buy-pack">{t('qbst.pack_buy', { price: p.price })}</Button>
+                  : <span className="text-content-muted">{t('qbst.pack_not_for_sale')}</span>}
+              </li>))}
+          </ul>
+        </Card>)}
+      <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />
+            : tab === 'resources' && !place.subject ? <EmptyState title={t('qbst.pick_subject')} />
             : list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} />
-            : list.data.length === 0 ? <EmptyState title={t(tab === 'questions' ? 'qb.no_questions' : 'qb.no_concepts')} />
+            : list.data.length === 0 ? <EmptyState title={t(tab === 'questions' ? 'qb.no_questions' : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
             : (
               <ul className="flex flex-col divide-y" data-testid="qb-study-list">
                 {list.data.map(x => (
                   <li key={x.id}>
                     <button type="button" onClick={() => setOpen({ kind: tab, id: x.id })} className="w-full py-2 text-start flex items-center gap-2 hover:bg-surface-muted">
                       {!x.unlocked && <Lock aria-label={t('qb.locked')} className="h-4 w-4 text-content-muted" />}
-                      <span dir="auto" className="line-clamp-2"><MathText text={tab === 'questions' ? x.question_text : (locale === 'bn' ? x.title_bn : x.title_en) || x.title_bn} /></span>
+                      <span dir="auto" className="line-clamp-2"><MathText text={tab === 'questions' ? x.question_text : (locale === 'bn' ? x.title_bn : x.title_en) || x.title_bn} />{tab === 'resources' && <span className="text-xs text-content-muted"> · {t(`qbst.kind.${x.kind}`)}</span>}</span>
                     </button>
                   </li>
                 ))}
@@ -96,12 +121,16 @@ export default function QbStudy() {
                   <li key={o.label} className="flex gap-2"><span className="font-medium">{o.label}.</span><MathText text={o.content_text} />{o.is_correct && <span className="text-xs text-content-muted">({t('qb.correct')})</span>}</li>))}</ol>}
                 {item.data.unlocked && item.data.answer_text && <div className="text-sm" data-testid="qb-answer"><span className="font-medium">{t('qb.answer')}: </span><MathText text={item.data.answer_text} /></div>}
                 {item.data.unlocked && item.data.explanation_text && <div className="text-sm text-content-muted"><MathText text={item.data.explanation_text} /></div>}
+              </> : open.kind === 'resources' ? <>   {/* D165 ST.4: preview pages always, the file once bought / in a pack */}
+                <h2 className="text-lg font-semibold" dir="auto">{(locale === 'bn' ? item.data.title_bn : item.data.title_en) || item.data.title_bn}</h2>
+                {(item.data.previews ?? []).length > 0 && <div className="flex gap-2 overflow-x-auto">{item.data.previews.map(m => <img key={m.id} src={m.url} alt="" className="h-40 rounded-token" />)}</div>}
+                {item.data.unlocked && item.data.file && <a href={item.data.file.url} target="_blank" rel="noreferrer" className="text-primary-fg text-sm" data-action="open-file">{t('qbst.open_file')}</a>}
               </> : <>
                 <h2 className="text-lg font-semibold" dir="auto">{item.data.title_bn}</h2>
                 {item.data.unlocked && <MathText text={item.data.body_text} />}
               </>}
               {!item.data.unlocked && (item.data.price != null
-                ? <div><Button onClick={() => buy(open.kind, open.id)} loading={busy} data-action="buy">{t(open.kind === 'questions' ? 'qbb.see_answer' : 'qbst.buy_concept', { price: item.data.price })}</Button></div>
+                ? <div><Button onClick={() => buy(open.kind, open.id)} loading={busy} data-action="buy">{t(open.kind === 'questions' ? 'qbb.see_answer' : open.kind === 'resources' ? 'qbst.buy_resource' : 'qbst.buy_concept', { price: item.data.price })}</Button></div>
                 : <p className="text-sm text-content-muted">{t('qbb.not_for_sale')}</p>)}
             </>}
           </Card>

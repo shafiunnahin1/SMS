@@ -1,5 +1,3 @@
-import { loadFont } from './fonts'
-
 // Writes the effective theme (docs/THEMING.md "Effective Theme Object") onto <html>. Used by ThemeProvider and, before the first
 // render, by main.jsx with the cached theme of this host - so a reload never flashes the default blue (Step 3.2 Done When).
 export function applyTheme(theme) {
@@ -17,8 +15,7 @@ export function applyTheme(theme) {
   root.dataset.card    = t.card_style
   root.dataset.sidebar = t.sidebar_style
   root.dataset.table   = t.table_style
-  root.dataset.font    = t.font_family
-  loadFont(t.font_family)
+  root.dataset.font    = t.font_family   // D252: kept for reference only; the body font is always SolaimanLipi + Tinos (tokens.css)
 
   let userMode = null
   try { userMode = localStorage.getItem('color-mode') } catch { /* storage blocked: institution default */ }
@@ -26,10 +23,14 @@ export function applyTheme(theme) {
   const dark = mode === 'dark' || (mode === 'auto' && window.matchMedia?.('(prefers-color-scheme: dark)').matches)
   root.classList.toggle('dark', dark)
 
-  if (theme.favicon_url) {
+  // the browser tab shows the institution's favicon, else its logo (PUB.3 follow-up); index.html's link says image/svg+xml, so the
+  // type is cleared for an uploaded PNG/JPEG/WebP - a browser skips an icon whose declared type does not match
+  const icon = theme.favicon_url || theme.logo_url
+  if (icon) {
     let link = document.querySelector("link[rel~='icon']")
     if (!link) { link = document.createElement('link'); link.rel = 'icon'; document.head.appendChild(link) }
-    link.href = theme.favicon_url
+    link.href = icon
+    link.removeAttribute('type')
   }
   document.querySelector("meta[name='theme-color']")?.setAttribute('content', theme.primary_color)
 }

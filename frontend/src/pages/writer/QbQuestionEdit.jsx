@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useFieldArray, useForm } from 'react-hook-form'
-import { Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Plus, X } from 'lucide-react'
 import api from '../../api/axios'
 import { multipart } from '../../features/students/formData'
 import { useAuthStore } from '../../store/authStore'
@@ -19,15 +19,23 @@ import Check from '../../features/academic/Check'
 import QbStatus from '../../features/qb/QbStatus'
 import MathText from '../../features/qb/MathText'
 import Ribbon from '../../features/qb/Ribbon'
-import { insertAt, insertPicture, pushValueHistory, stepValueHistory } from '../../features/qb/formatting'
+import PictureDialog from '../../features/qb/PictureDialog'
+import { insertAt, insertPicture, pictureRange, pushValueHistory, removePicture, stepValueHistory, updatePicture } from '../../features/qb/formatting'
 import { openDiagramPicker, pickGraph } from '../../features/qb/qbankTools'
 import { transformImageFile } from '../../features/qb/imageTransforms'
 import { SOURCE_TYPES, occurrenceToSource, questionCode, sourceToOccurrence } from '../../features/qb/questionMeta'
-import { STRUCTURED_EMPTY, StructuredEditor, StructuredPreview, fromQuestion, toPayload } from '../../features/qb/Structured'
+import CurriculumPicker from '../../features/qb/CurriculumPicker'
+import WriterFieldHelp, { WriterFieldHelpButton } from '../../features/qb/WriterFieldHelp'
+import AddCurriculumItemModal from '../../features/qb/AddCurriculumItemModal'
+import { flattenCurriculum, isLanguagePaperSubject, sourceLabel, subjectsForClasses, versionsForSubject } from '../../features/qb/curriculum'
+import { STRUCTURED_EMPTY, StructuredAnswers, StructuredEditor, StructuredPreview, fromQuestion, isFlowChartTable, toPayload } from '../../features/qb/Structured'
 
 const EDITABLE = ['draft', 'rejected']
 
 // D72: one part of the question; defined outside the page so its fields are never remounted (their typed values would be lost)
+// the numbered step mark of the metadata panel (1 classes, 2 subject & place, 3 type & marks)
+const MetaStep = ({ n }) => <span aria-hidden="true" className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-xs text-on-primary">{n}</span>
+
 function Section({ id: key, current, onEnter, children }) {
   return (
     <section id={`qbs-${key}`} data-section={key} onFocusCapture={() => onEnter(key)}
@@ -37,12 +45,30 @@ function Section({ id: key, current, onEnter, children }) {
 const BN_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
 const LEVELS = ['knowledge', 'understanding', 'application', 'higher_order']
 const CREATIVE = LEVELS.map((level, i) => ({ part_label: BN_LABELS[i], cognitive_level: level, marks: String(i + 1), question_text: '', answer_text: '' }))
+const PICTURE_DEFAULTS = { width: 100, align: 'center', position: 'cursor', paragraph: 1, rotation: 0, transparentBackground: false }
+
+function tableRange(value, index) {
+  const pattern = /<table\b[\s\S]*?<\/table\s*>/gi
+  let match
+  let current = 0
+  while ((match = pattern.exec(String(value ?? ''))) !== null) {
+    if (current++ === index) return { start: match.index, end: match.index + match[0].length }
+  }
+  return null
+}
+
+function hasPictureReference(value, mediaId) {
+  if (typeof value === 'string') return Boolean(pictureRange(value, mediaId))
+  if (Array.isArray(value)) return value.some(item => hasPictureReference(item, mediaId))
+  if (value && typeof value === 'object') return Object.values(value).some(item => hasPictureReference(item, mediaId))
+  return false
+}
 const EMPTY = { qb_question_type_id: '', qb_subject_id: '', qb_chapter_id: '', qb_topic_id: '', difficulty: '3', marks: '1', class_level_ids: [], question_text: '',
-  answer_text: '', explanation_text: '', options: [], creative_parts: [], occurrences: [], media: [], structured: STRUCTURED_EMPTY }
+  curriculum_node_ids: [], answer_text: '', explanation_text: '', options: [], creative_parts: [], occurrences: [], media: [], structured: STRUCTURED_EMPTY }
 
 // QB.2 + QB.3 /writer/questions/:id and /new (D65, D66): one form for the six core types. Shared fields (place in the curriculum,
 // text, answer, explanation), then the type's own part: options with the right one (mcq), the two fixed options (true / false),
-// the four creative parts ক-ঘ, a ___ blank (fill in the blank); pictures on the private disk; maths as $...$ built with mathlive;
+// up to four creative parts ক-ঘ, a ___ blank (fill in the blank); pictures on the private disk; maths as $...$ built with mathlive;
 // a live preview. A writer edits only a draft or a returned question; a moderator reviews; the Super Admin may do both.
 export default function QbQuestionEdit() {
   const { t } = useTranslation()
@@ -63,10 +89,15 @@ export default function QbQuestionEdit() {
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(null)
   const [history, setHistory] = useState({ undo: [], redo: [] })
-  const [pictureTransform, setPictureTransform] = useState({ rotation: 0, transparentBackground: false })
+  const [pictureDialog, setPictureDialog] = useState(null)
+  const [pictureSaving, setPictureSaving] = useState(false)
   const [activeField, setActiveField] = useState(null)
+  const [tableRequest, setTableRequest] = useState(0)
   const valueSnapshots = useRef(new Map())
   const [section, setSection] = useState('meta')
+  const [sourcesOpen, setSourcesOpen] = useState(true)
+  const [helpTopic, setHelpTopic] = useState(null)
+  const [addItem, setAddItem] = useState(null)
   const [pane, setPane] = useState('editor')                    // below xl: the editor or the preview, as qbank's mobile switch
   const active = useRef(null)                                   // the text field the ribbon works on, and its selection
   useEffect(() => {
@@ -76,6 +107,7 @@ export default function QbQuestionEdit() {
       qb_topic_id: s(q.data.qb_topic_id), difficulty: s(q.data.difficulty), marks: s(q.data.marks), answer_text: s(q.data.answer_text), explanation_text: s(q.data.explanation_text),
       creative_parts: q.data.creative_parts.map(p => ({ ...p, marks: s(p.marks), answer_text: s(p.answer_text) })),
       class_level_ids: (q.data.class_level_ids ?? []).map(String),
+      curriculum_node_ids: (q.data.curriculum_node_ids ?? []).map(String),
       occurrences: q.data.occurrences.map(occurrenceToSource), structured: fromQuestion(q.data) })
   }, [q.data, reset])
 
@@ -84,19 +116,52 @@ export default function QbQuestionEdit() {
 
   const status = isNew ? 'draft' : q.data.status
   const canEdit = role === 'super_admin' || (role === 'content_writer' && EDITABLE.includes(status))
+  const canCreateCurriculum = role === 'super_admin' || role === 'content_writer'
   const canSubmit = !isNew && role !== 'content_moderator' && EDITABLE.includes(status)
   const canReview = !isNew && role !== 'content_writer' && status === 'review'
   const name = (n) => (locale === 'bn' ? n.name_bn : n.name_en) || n.name_en
   const subject = tree.data.subjects.find(s => String(s.id) === String(watch('qb_subject_id')))
+  // D139: class first, then the subjects of those classes; a subject with a curriculum version is placed by its syllabus path,
+  // any other subject by chapter → topic. The question type is chosen separately and is never a path node.
+  const classSubjects = subjectsForClasses(tree.data.subjects, watch('class_level_ids'))
+  const curriculumVersions = versionsForSubject(tree.data.curriculum_versions, watch('qb_subject_id'), watch('class_level_ids'))
+  const curriculumOptions = flattenCurriculum(curriculumVersions, name)
+  const usesCurriculum = curriculumVersions.length > 0 || isLanguagePaperSubject(subject)
   const chapter = subject?.chapters.find(c => String(c.id) === String(watch('qb_chapter_id')))
+  const curriculumBreadcrumbs = curriculumOptions.filter(node => (watch('curriculum_node_ids') ?? []).includes(String(node.id)))
+  const pickClasses = () => {                                     // a subject outside the chosen classes is cleared with its place
+    const ok = subjectsForClasses(tree.data.subjects, getValues('class_level_ids')).some(x => String(x.id) === String(getValues('qb_subject_id')))
+    if (!ok && getValues('qb_subject_id')) { setValue('qb_subject_id', ''); setValue('qb_chapter_id', ''); setValue('qb_topic_id', ''); setValue('curriculum_node_ids', []) }
+  }
   const picked = types.data.find(ty => String(ty.id) === String(watch('qb_question_type_id')))
   const family = picked?.family
   const structure = picked?.structure ?? null                    // QB.4: gap / match / order / passage / passage_mcq
   const optionsFor = ['mcq', 'true_false'].includes(family) && !structure
+  const addCreatedItem = row => {
+    if (addItem?.mode === 'subject') {
+      setValue('qb_subject_id', String(row.id), { shouldDirty: true })
+      setValue('qb_chapter_id', '')
+      setValue('qb_topic_id', '')
+      setValue('curriculum_node_ids', [])
+    } else if (addItem?.mode === 'chapter') {
+      setValue('qb_chapter_id', String(row.id), { shouldDirty: true })
+      setValue('qb_topic_id', '')
+    } else if (addItem?.mode === 'topic') setValue('qb_topic_id', String(row.id), { shouldDirty: true })
+    else if (addItem?.mode === 'curriculum-node') {
+      const selected = (getValues('curriculum_node_ids') ?? []).map(String)
+      setValue('curriculum_node_ids', [...new Set([...selected, String(row.id)])], { shouldDirty: true })
+    }
+    setAddItem(null)
+  }
+  const addOccurrence = () => {
+    occurrences.append({ type: '', full: '', short: '', exam_type: '', year: '', question_number: '', set_label: '', page_reference: '' })
+    setSourcesOpen(true)
+  }
   const num = (v) => (v === '' || v == null ? null : Number(v))
   const track = (e) => {                                        // D72: remember the field and selection the ribbon acts on
     const el = e.target
     if (!el?.name || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'))) return
+    if (el.closest('[data-testid="qb-ribbon"], [role="dialog"]')) return   // a ribbon dialog's own boxes (table caption, rows) are never the target
     setActiveField(el.name)
     if (!valueSnapshots.current.has(el.name)) valueSnapshots.current.set(el.name, el.value)
     active.current = { name: el.name, el, start: el.selectionStart, end: el.selectionEnd }
@@ -104,6 +169,7 @@ export default function QbQuestionEdit() {
   const recordInput = (e) => {
     const el = e.target
     if (!el?.name || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text'))) return
+    if (el.closest('[data-testid="qb-ribbon"], [role="dialog"]')) return
     const previous = valueSnapshots.current.get(el.name)
     if (previous !== undefined && previous !== el.value) {
       setHistory(current => pushValueHistory(current, el.name, previous, el.selectionStart, el.selectionEnd))
@@ -151,7 +217,7 @@ export default function QbQuestionEdit() {
   }
   const readActive = () => {
     const field = document.activeElement
-    if (field?.name && (field.tagName === 'TEXTAREA' || (field.tagName === 'INPUT' && field.type === 'text'))) {
+    if (field?.name && (field.tagName === 'TEXTAREA' || (field.tagName === 'INPUT' && field.type === 'text')) && !field.closest('[data-testid="qb-ribbon"], [role="dialog"]')) {
       const current = { name: field.name, el: field, start: field.selectionStart, end: field.selectionEnd }
       active.current = current
       return { value: String(getValues(field.name) ?? ''), start: current.start, end: current.end }
@@ -160,8 +226,8 @@ export default function QbQuestionEdit() {
     if (!a) return null
     return { value: String(getValues(a.name) ?? ''), start: a.start ?? 0, end: a.end ?? 0 }
   }
-  const go = (key) => { setSection(key); setPane('editor'); document.getElementById(`qbs-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const v = watch()
+  const previewGallery = (v.media ?? []).filter(media => !hasPictureReference(v, media.id))
 
   const pickType = (e) => {                    // a type's own part starts filled in, so the writer only types the content
     const fam = types.data.find(ty => String(ty.id) === e.target.value)?.family
@@ -170,23 +236,79 @@ export default function QbQuestionEdit() {
     if (fam === 'creative' && getValues('creative_parts').length === 0) setValue('creative_parts', CREATIVE)
   }
 
-  const uploadFile = async (file, placement) => {
+  const openPictureDialog = () => {
+    if (!active.current) { useUiStore.getState().addToast(t('qbed.pick_field'), 'error'); return }
+    setPictureDialog({ mode: 'insert', settings: PICTURE_DEFAULTS })
+  }
+  const queuePicture = (file) => {
     if (!file) return
+    if (!active.current) { useUiStore.getState().addToast(t('qbed.pick_field'), 'error'); return }
+    setPictureDialog({ mode: 'insert', file, settings: PICTURE_DEFAULTS })
+  }
+  const editPreviewImage = (fieldName, attrs, sourceUrl) => {
+    const field = document.getElementById('qb-question-form')?.elements.namedItem(fieldName)
+    const value = String(getValues(fieldName) ?? '')
+    const range = pictureRange(value, attrs.media)
+    if (field && range) {
+      active.current = { name: fieldName, el: field, start: range.start, end: range.end }
+      setActiveField(fieldName)
+    } else if (field) {
+      active.current = { name: fieldName, el: field, start: value.length, end: value.length }
+      setActiveField(fieldName)
+    } else if (!active.current) {
+      useUiStore.getState().addToast(t('qbed.pick_field'), 'error')
+      return
+    }
+    setPictureDialog({ mode: range ? 'edit' : 'attach', mediaId: String(attrs.media), sourceUrl,
+      settings: { ...PICTURE_DEFAULTS, width: attrs.width ?? 100, align: attrs.align ?? 'center' } })
+  }
+  const editPreviewTable = (fieldName, index) => {
+    const field = document.getElementById('qb-question-form')?.elements.namedItem(fieldName)
+    const value = String(getValues(fieldName) ?? '')
+    const range = tableRange(value, index)
+    if (!field || !range) return
+    active.current = { name: fieldName, el: field, ...range }
+    setActiveField(fieldName)
+    field.setSelectionRange(range.start, range.end)
+    setTableRequest(request => request + 1)
+  }
+  const savePicture = async ({ file, settings }) => {
+    const target = pictureDialog
+    if (!target) return
+    setPictureSaving(true)
     try {
-      const form = new FormData()
-      form.append('file', await transformImageFile(file, pictureTransform))
-      const { data } = await api.post('/writer/media', form, multipart)
-      setValue('media', [...getValues('media'), data.data], { shouldDirty: true })
-      if (active.current) run(insertPicture, data.data.id, placement)
+      let mediaId = target.mediaId
+      if (file || (target.mode === 'edit' && settings.rotation !== 0)) {
+        const form = new FormData()
+        const source = file ?? await fetch(target.sourceUrl).then(response => {
+          if (!response.ok) throw new Error('qbed.picture_transform_failed')
+          return response.blob()
+        }).then(blob => new File([blob], `picture-${target.mediaId}.png`, { type: blob.type || 'image/png' }))
+        form.append('file', await transformImageFile(source, { rotation: settings.rotation, transparentBackground: settings.transparentBackground }))
+        const { data } = await api.post('/writer/media', form, multipart)
+        mediaId = String(data.data.id)
+        const media = getValues('media') ?? []
+        if (!media.some(item => String(item.id) === mediaId)) setValue('media', [...media, data.data], { shouldDirty: true })
+      }
+      if (target.mode === 'edit') run(updatePicture, target.mediaId, mediaId, settings)
+      else run(insertPicture, Number(mediaId), settings)
+      if (target.mode === 'edit' && file && target.mediaId !== mediaId && !hasPictureReference(getValues(), target.mediaId)) {
+        setValue('media', (getValues('media') ?? []).filter(item => String(item.id) !== target.mediaId), { shouldDirty: true })
+      }
+      setPictureDialog(null)
     } catch (err) {
       const message = err.message?.startsWith('qbed.') ? t(err.message) : err.response?.data?.errors?.file?.[0] ?? err.response?.data?.message ?? t('common.error')
       useUiStore.getState().addToast(message, 'error')
-    }
+    } finally { setPictureSaving(false) }
   }
-  const upload = (e, placement) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    uploadFile(file, placement)
+  const deletePicture = () => {
+    const target = pictureDialog
+    if (!target || target.mode !== 'edit') return
+    run(removePicture, target.mediaId)
+    if (!hasPictureReference(getValues(), target.mediaId)) {
+      setValue('media', (getValues('media') ?? []).filter(item => String(item.id) !== target.mediaId), { shouldDirty: true })
+    }
+    setPictureDialog(null)
   }
   const pasteImage = (e) => {
     const item = Array.from(e.clipboardData?.items ?? []).find(x => x.kind === 'file' && x.type.startsWith('image/'))
@@ -194,7 +316,7 @@ export default function QbQuestionEdit() {
     if (!file) return
     e.preventDefault()
     track(e)
-    uploadFile(file)
+    queuePicture(file)
   }
   const allowImageDrop = (e) => {
     if (Array.from(e.dataTransfer?.items ?? []).some(x => x.kind === 'file' && x.type.startsWith('image/'))) e.preventDefault()
@@ -204,12 +326,13 @@ export default function QbQuestionEdit() {
     if (!file) return
     e.preventDefault()
     track(e)
-    uploadFile(file)
+    queuePicture(file)
   }
 
   const save = async (f) => {
     const body = { qb_question_type_id: num(f.qb_question_type_id), qb_subject_id: num(f.qb_subject_id), qb_chapter_id: num(f.qb_chapter_id), qb_topic_id: num(f.qb_topic_id),
       difficulty: Number(f.difficulty), marks: f.marks, class_level_ids: f.class_level_ids.map(Number),
+      curriculum_node_ids: usesCurriculum ? (f.curriculum_node_ids ?? []).map(Number) : [],
       question_text: f.question_text, answer_text: f.answer_text || null, explanation_text: f.explanation_text || null,
       options: optionsFor ? f.options.map(o => ({ label: o.label, content_text: o.content_text, is_correct: Boolean(o.is_correct) })) : [],
       creative_parts: family === 'creative' ? f.creative_parts.map(p => ({ ...p, answer_text: p.answer_text || null })) : [],
@@ -237,17 +360,6 @@ export default function QbQuestionEdit() {
   }
 
   const answerHere = !['mcq', 'true_false', 'creative'].includes(family) && !structure
-  const sections = [
-    ['meta', t('qbed.sec.meta')],
-    ['question', family === 'creative' ? t('qb.stem') : t('qb.question')],
-    optionsFor && ['options', t('qb.options')],
-    family === 'creative' && ['parts', t('qb.parts')],
-    structure && ['structured', t('qbed.sec.structured')],
-    answerHere && ['answer', t('qb.answer')],
-    ['explanation', t('qb.explanation')],
-    ['pictures', t('qb.pictures')],
-    ['occurrences', t('qb.occurrences')],
-  ].filter(Boolean)
   // D72 (QB.12): qbank's editor layout - the parts on the side, the text fields under one ribbon in the middle, the live preview
   // beside them (the active part or the whole question). Below xl a switch shows the editor or the preview, as qbank's mobile view.
   return (
@@ -267,47 +379,107 @@ export default function QbQuestionEdit() {
             className={`flex-1 rounded-token px-3 py-2 text-sm font-medium ${pane === k ? 'bg-primary text-on-primary' : 'bg-surface [border:1px_solid_var(--line)]'}`}>{t(`qbed.${k}`)}</button>
         ))}
       </div>
-      <div className="grid gap-4 xl:h-[calc(100vh-9rem)] xl:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]">
-        <nav aria-label={t('qbed.parts_nav')} className={`${pane === 'editor' ? 'flex' : 'hidden'} flex-col gap-1 xl:flex xl:min-h-0 xl:overflow-y-auto`} data-testid="qb-sections">
-          <Card className="flex flex-row flex-wrap gap-1 p-2 xl:flex-col">
-            {sections.map(([key, label]) => (
-              <button key={key} type="button" onClick={() => go(key)} aria-current={section === key ? 'true' : undefined}
-                className={`rounded-token px-3 py-2 text-start text-sm ${section === key ? 'bg-primary-soft font-semibold text-primary-fg' : 'hover:bg-surface-muted'}`}>{label}</button>
-            ))}
+      <div className="grid gap-4 xl:h-[calc(100vh-9rem)] xl:grid-cols-[21rem_minmax(0,1.15fr)_minmax(0,1fr)] 2xl:grid-cols-[23rem_minmax(0,1.15fr)_minmax(0,1fr)]">
+        <form id="qb-question-form" onSubmit={handleSubmit(save)} className="contents" noValidate
+          onFocusCapture={track} onSelectCapture={track} onKeyUpCapture={track} onMouseUpCapture={track} onInputCapture={recordInput} onPasteCapture={pasteImage}>
+        <nav aria-label={t('qbed.sec.meta')} className={`${pane === 'editor' ? 'flex' : 'hidden'} min-w-0 flex-col gap-3 overflow-x-hidden xl:flex xl:min-h-0 xl:overflow-y-auto`} data-testid="qb-sections">
+          <Card className="min-w-0 p-3">
+            <fieldset disabled={!canEdit} className="flex min-w-0 flex-col gap-4">
+              {/* 1 - classes: wrapping chips, no inner scroll; the count shows how many are picked */}
+              <fieldset className="flex min-w-0 flex-col gap-2" data-testid="qb-classes">
+                <legend className="mb-2 flex w-full items-center justify-between gap-2 text-sm font-semibold">
+                  <span className="flex items-center gap-2"><MetaStep n={1} />{t('qbn.classes')}<WriterFieldHelpButton onClick={() => setHelpTopic('classes')} /></span>
+                  {(watch('class_level_ids') ?? []).length > 0 && <span className="rounded-token bg-primary-soft px-2 text-xs font-medium text-primary-fg">{t('qbed.classes_picked', { count: (watch('class_level_ids') ?? []).length })}</span>}
+                </legend>
+                <div className="flex min-w-0 flex-wrap gap-1.5">{tree.data.class_levels.map(c => (
+                  <label key={c.id} className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-token px-2 py-1 text-sm [border:1px_solid_var(--line)] has-[:checked]:bg-primary-soft has-[:checked]:text-primary-fg has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary-fg">
+                    <input type="checkbox" className="h-3.5 w-3.5 shrink-0 accent-[var(--color-primary)]" value={String(c.id)} {...register('class_level_ids', { onChange: pickClasses })} />
+                    <span className="min-w-0 break-words" dir="auto">{name(c)}</span>
+                  </label>))}</div>
+              </fieldset>
+              {/* 2 - subject, then where it sits: the syllabus path (language papers) or chapter -> topic */}
+              <div className="border-t border-line pt-3"><fieldset className="flex min-w-0 flex-col gap-3">
+                <legend className="mb-3 flex items-center gap-2 text-sm font-semibold"><MetaStep n={2} />{t('qbed.group_place')}</legend>
+                <div className="flex items-end gap-2"><Select className="min-w-0 flex-1" label={t('qb.subject')} onHelp={() => setHelpTopic('subject')} placeholder={classSubjects.length ? t('qb.pick') : t('qbed.no_subject_for_class')} error={errors.qb_subject_id?.message}
+                  options={classSubjects.map(x => ({ value: String(x.id), label: name(x) }))}
+                  {...register('qb_subject_id', { required: t('super.required'), onChange: () => { setValue('qb_chapter_id', ''); setValue('qb_topic_id', ''); setValue('curriculum_node_ids', []) } })} />
+                  {canCreateCurriculum && <Button variant="secondary" className="shrink-0" onClick={() => setAddItem({ mode: 'subject', defaultSortOrder: Math.max(0, ...tree.data.subjects.map(item => Number(item.sort_order) || 0)) + 1 })} aria-label={t('qbed.add_item.subject.button')}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add')}</Button>}</div>
+                {usesCurriculum ? (
+                  <CurriculumPicker label={t('qbed.curriculum_path')} onHelp={() => setHelpTopic('curriculum')}
+                    onAddVersion={canCreateCurriculum && subject && curriculumVersions.length === 0 ? () => setAddItem({ mode: 'curriculum-version', subjectId: subject.id, defaultSortOrder: 1 }) : undefined}
+                    onAdd={canCreateCurriculum && curriculumVersions.length ? ({ versionId, parentId, kind }) => {
+                      const siblings = curriculumOptions.filter(node => String(node.version_id) === String(versionId) && String(node.parent_id ?? '') === String(parentId ?? ''))
+                      setAddItem({ mode: 'curriculum-node', defaultVersionId: versionId, defaultParentId: parentId ?? '', defaultKind: kind, defaultSortOrder: Math.max(0, ...siblings.map(node => Number(node.sort_order) || 0)) + 1 })
+                    } : undefined} versions={curriculumVersions.map(version => ({ ...version, label: name(version) }))}
+                    note={t('qbed.type_not_path')} rows={curriculumOptions} value={(watch('curriculum_node_ids') ?? []).map(String)}
+                    onChange={ids => setValue('curriculum_node_ids', ids, { shouldDirty: true })} disabled={!canEdit} />
+                ) : <>
+                  <div className="flex items-end gap-2"><Select className="min-w-0 flex-1" label={t('qb.chapter')} onHelp={() => setHelpTopic('chapter')} placeholder={t('qb.none_option')} error={errors.qb_chapter_id?.message}
+                    options={(subject?.chapters ?? []).map(c => ({ value: String(c.id), label: name(c) }))} {...register('qb_chapter_id', { onChange: () => setValue('qb_topic_id', '') })} />
+                    {canCreateCurriculum && subject && <Button variant="secondary" className="shrink-0" onClick={() => setAddItem({ mode: 'chapter', defaultSortOrder: Math.max(0, ...(subject.chapters ?? []).map(item => Number(item.sort_order) || 0)) + 1 })} aria-label={t('qbed.add_item.chapter.button')}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add')}</Button>}</div>
+                  <div className="flex items-end gap-2"><Select className="min-w-0 flex-1" label={t('qb.topic')} onHelp={() => setHelpTopic('topic')} placeholder={t('qb.none_option')} error={errors.qb_topic_id?.message}
+                    options={(chapter?.topics ?? []).map(tp => ({ value: String(tp.id), label: name(tp) }))} {...register('qb_topic_id')} />
+                    {canCreateCurriculum && chapter && <Button variant="secondary" className="shrink-0" onClick={() => setAddItem({ mode: 'topic', defaultSortOrder: Math.max(0, ...(chapter.topics ?? []).map(item => Number(item.sort_order) || 0)) + 1 })} aria-label={t('qbed.add_item.topic.button')}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add')}</Button>}</div>
+                </>}
+              </fieldset></div>
+              {/* 3 - what kind of question and how much it is worth */}
+              <div className="border-t border-line pt-3"><fieldset className="flex min-w-0 flex-col gap-3">
+                <legend className="mb-3 flex items-center gap-2 text-sm font-semibold"><MetaStep n={3} />{t('qbed.group_type')}</legend>
+                <Select label={t('qbed.question_type_exam_part')} onHelp={() => setHelpTopic('type')} placeholder={t('qb.pick')} error={errors.qb_question_type_id?.message}
+                  options={types.data.map(ty => ({ value: String(ty.id), label: name(ty) }))} {...register('qb_question_type_id', { required: t('super.required'), onChange: pickType })} />
+                <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] gap-3">
+                  <Select label={t('qb.difficulty')} onHelp={() => setHelpTopic('difficulty')} options={[1, 2, 3, 4, 5].map(d => ({ value: String(d), label: t(`qb.difficulty_level.${d}`) }))} {...register('difficulty')} />
+                  <Input label={t('qb.marks')} onHelp={() => setHelpTopic('marks')} ltr inputMode="decimal" error={errors.marks?.message} {...register('marks')} />
+                </div>
+              </fieldset></div>
+            </fieldset>
           </Card>
+          <details className="group rounded-token bg-surface [border:1px_solid_var(--line)]" open={sourcesOpen}
+            onToggle={e => { const next = e.currentTarget.open; setSourcesOpen(current => current === next ? current : next) }}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2">{t('qbn.sources')}{occurrences.fields.length > 0 && <span className="rounded-token bg-surface-muted px-2 text-xs font-medium">{occurrences.fields.length}</span>}<WriterFieldHelpButton onClick={e => { e.preventDefault(); e.stopPropagation(); setHelpTopic('sources') }} /></span>
+              <ChevronDown aria-hidden="true" className="h-4 w-4 text-content-muted transition group-open:rotate-180" />
+            </summary>
+            <div className="min-w-0 border-t border-line p-3">
+              <fieldset disabled={!canEdit} className="min-w-0">
+              <Section id="occurrences" current={section} onEnter={setSection} className="grid min-w-0 gap-3">
+                <fieldset className="flex min-w-0 flex-col gap-3 sm:col-span-2">
+                  <legend className="sr-only">{t('qbn.sources')}</legend>
+                  {occurrences.fields.map((f, i) => (
+                    <div key={f.id} className="grid min-w-0 grid-cols-2 gap-2 rounded-token bg-surface-muted p-2" data-testid={`source-${i}`}>
+                      <div className="col-span-2 flex items-end gap-2">
+                        <div className="min-w-0 flex-1"><Select label={t('qbn.source_type')} placeholder={t('qb.pick')} options={SOURCE_TYPES.map(x => ({ value: x, label: t(`qbn.source_types.${x}`) }))} {...register(`occurrences.${i}.type`)} /></div>
+                        <Button variant="secondary" title={t('common.delete')} onClick={() => occurrences.remove(i)} aria-label={t('common.delete')}><X aria-hidden="true" className="h-4 w-4" /></Button>
+                      </div>
+                      <div className="col-span-2"><Input label={t('qbn.source_full')} {...register(`occurrences.${i}.full`)} /></div>
+                      <Input label={t('qbn.source_short')} {...register(`occurrences.${i}.short`)} />
+                      <Input label={t('qbn.exam_type')} {...register(`occurrences.${i}.exam_type`)} />
+                      <Input label={t('qb.year')} ltr inputMode="numeric" {...register(`occurrences.${i}.year`)} />
+                      <Input label={t('qbed.question_number')} {...register(`occurrences.${i}.question_number`)} />
+                      <Input label={t('qbed.set_label')} {...register(`occurrences.${i}.set_label`)} />
+                      <Input label={t('qbed.page_reference')} {...register(`occurrences.${i}.page_reference`)} />
+                    </div>
+                  ))}
+                  <div><Button variant="secondary" onClick={addOccurrence}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add_occurrence')}</Button></div>
+                </fieldset>
+              </Section>
+              </fieldset>
+            </div>
+          </details>
         </nav>
 
         <div className={`${pane === 'editor' ? 'flex' : 'hidden'} min-w-0 flex-col gap-3 xl:flex xl:min-h-0 xl:overflow-y-auto`} data-testid="qb-editor-pane" onDragOver={allowImageDrop} onDrop={dropImage}>
-          {canEdit && <Ribbon run={run} readActive={readActive} onImage={upload} onGraph={insertGraph} onDiagram={insertDiagram} imageTransform={pictureTransform} onImageTransformChange={setPictureTransform}
+          {canEdit && <Ribbon run={run} readActive={readActive} onImage={openPictureDialog} onGraph={insertGraph} onDiagram={insertDiagram} tableRequest={tableRequest}
             onUndo={() => applyHistory('undo')} onRedo={() => applyHistory('redo')}
             canUndo={history.undo.some(entry => entry.name === activeField)} canRedo={history.redo.some(entry => entry.name === activeField)}
             onReset={() => { reset(); setHistory({ undo: [], redo: [] }); valueSnapshots.current.clear(); active.current = null; setActiveField(null) }} disabled={!canEdit} saving={isSubmitting} />}
           <Card>
-            <form id="qb-question-form" onSubmit={handleSubmit(save)} className="grid gap-3 sm:grid-cols-2" noValidate
-              onFocusCapture={track} onSelectCapture={track} onKeyUpCapture={track} onMouseUpCapture={track} onInputCapture={recordInput} onPasteCapture={pasteImage}>
+            <div className="grid gap-3 sm:grid-cols-2">
               <fieldset disabled={!canEdit} className="contents">
-                <Section id="meta" current={section} onEnter={setSection}>
-                  <Select label={t('qb.type')} placeholder={t('qb.pick')} error={errors.qb_question_type_id?.message}
-                    options={types.data.map(ty => ({ value: String(ty.id), label: name(ty) }))} {...register('qb_question_type_id', { required: t('super.required'), onChange: pickType })} />
-                  <Select label={t('qb.subject')} placeholder={t('qb.pick')} error={errors.qb_subject_id?.message}
-                    options={tree.data.subjects.map(s => ({ value: String(s.id), label: name(s) }))}
-                    {...register('qb_subject_id', { required: t('super.required'), onChange: () => { setValue('qb_chapter_id', ''); setValue('qb_topic_id', '') } })} />
-                  <Select label={t('qb.chapter')} placeholder={t('qb.none_option')} error={errors.qb_chapter_id?.message}
-                    options={(subject?.chapters ?? []).map(c => ({ value: String(c.id), label: name(c) }))} {...register('qb_chapter_id', { onChange: () => setValue('qb_topic_id', '') })} />
-                  <Select label={t('qb.topic')} placeholder={t('qb.none_option')} error={errors.qb_topic_id?.message}
-                    options={(chapter?.topics ?? []).map(tp => ({ value: String(tp.id), label: name(tp) }))} {...register('qb_topic_id')} />
-                  <Select label={t('qb.difficulty')} options={[1, 2, 3, 4, 5].map(d => ({ value: String(d), label: t(`qb.difficulty_level.${d}`) }))} {...register('difficulty')} />
-                  <Input label={t('qb.marks')} ltr inputMode="decimal" error={errors.marks?.message} {...register('marks')} />
-                  <fieldset className="sm:col-span-2 flex flex-col gap-1">
-                    <legend className="text-sm font-medium mb-1">{t('qbn.classes')}</legend>
-                    <div className="flex flex-wrap gap-3">{tree.data.class_levels.map(c => <Check key={c.id} label={name(c)} value={String(c.id)} {...register('class_level_ids')} />)}</div>
-                  </fieldset>
-                </Section>
-
-                <Section id="question" current={section} onEnter={setSection}>
-                  <Textarea className="sm:col-span-2 [&_textarea]:font-mono" label={family === 'creative' ? t('qb.stem') : t('qb.question')} rows={8}
+                {structure !== 'gap' && <Section id="question" current={section} onEnter={setSection}>
+                  <Textarea className="sm:col-span-2 [&_textarea]:font-mono" label={family === 'creative' ? t('qb.stem') : t('qb.question')} rows={12}
                     hint={family === 'fill_gap' ? t('qb.blank_hint') : t('qbed.hint')} error={errors.question_text?.message} {...register('question_text', { required: t('super.required') })} />
-                </Section>
+                </Section>}
 
                 {optionsFor && (
                   <Section id="options" current={section} onEnter={setSection}>
@@ -316,10 +488,10 @@ export default function QbQuestionEdit() {
                       {options.fields.map((f, i) => (
                         <div key={f.id} className="flex flex-wrap items-end gap-2">
                           <Input className="w-16" label={t('qb.label')} {...register(`options.${i}.label`)} readOnly={family === 'true_false'} />
-                          <Input className="flex-1 min-w-40" label={t('qb.option_text')} {...register(`options.${i}.content_text`)} readOnly={family === 'true_false'} />
+                          <Textarea className="flex-1 min-w-40" rows={2} label={t('qb.option_text')} {...register(`options.${i}.content_text`)} readOnly={family === 'true_false'} />
                           <Check label={t('qb.correct')} {...register(`options.${i}.is_correct`, family === 'true_false'
                             ? { onChange: (e) => { if (e.target.checked) options.fields.forEach((_, j) => j !== i && setValue(`options.${j}.is_correct`, false)) } } : {})} />
-                          {family === 'mcq' && <Button variant="secondary" onClick={() => options.remove(i)} aria-label={t('common.delete')}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
+                          {family === 'mcq' && <Button variant="secondary" title={t('common.delete')} onClick={() => options.remove(i)} aria-label={t('common.delete')}><X aria-hidden="true" className="h-4 w-4" /></Button>}
                         </div>
                       ))}
                       {family === 'mcq' && options.fields.length < 8 && (
@@ -337,23 +509,30 @@ export default function QbQuestionEdit() {
                       <legend className="font-semibold mb-1">{t('qb.parts')}</legend>
                       {parts.fields.map((f, i) => (
                         <div key={f.id} className="grid gap-2 sm:grid-cols-4 rounded-token [border:1px_solid_var(--line)] p-2">
-                          <Input label={t('qb.label')} {...register(`creative_parts.${i}.part_label`)} />
+                          <div className="flex items-end gap-2"><Input className="min-w-0 flex-1" label={t('qb.label')} {...register(`creative_parts.${i}.part_label`)} />
+                            {parts.fields.length > 1 && <Button variant="secondary" title={t('common.delete')} aria-label={t('common.delete')} onClick={() => parts.remove(i)}><X aria-hidden="true" className="h-4 w-4" /></Button>}</div>
                           <Select label={t('qb.level')} options={LEVELS.map(l => ({ value: l, label: t(`qb.levels_cog.${l}`) }))} {...register(`creative_parts.${i}.cognitive_level`)} />
                           <Input label={t('qb.marks')} ltr inputMode="decimal" {...register(`creative_parts.${i}.marks`)} />
                           <Textarea className="sm:col-span-4" label={t('qb.part_question')} rows={2} {...register(`creative_parts.${i}.question_text`)} />
                           <Textarea className="sm:col-span-4" label={t('qb.answer')} rows={2} {...register(`creative_parts.${i}.answer_text`)} />
                         </div>
                       ))}
+                      {parts.fields.length < LEVELS.length && <div><Button variant="secondary" onClick={() => {
+                        const usedLabels = getValues('creative_parts').map(part => part.part_label)
+                        const label = BN_LABELS.find(value => !usedLabels.includes(value))
+                        const labelIndex = BN_LABELS.indexOf(label)
+                        parts.append({ part_label: label, cognitive_level: LEVELS[labelIndex] ?? LEVELS[0], marks: String(labelIndex + 1), question_text: '', answer_text: '' })
+                      }}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add_part')}</Button></div>}
                       {errors.creative_parts && <p role="alert" className="text-xs font-medium text-content">{errors.creative_parts.message}</p>}
                     </fieldset>
                   </Section>
                 )}
 
-                {structure && <Section id="structured" current={section} onEnter={setSection}><StructuredEditor structure={structure} register={register} control={control} error={errors.items?.message} /></Section>}
+                {structure && <Section id="structured" current={section} onEnter={setSection}><StructuredEditor structure={structure} register={register} control={control} getValues={getValues} setValue={setValue} onFieldFocus={track} error={errors.items?.message ?? errors.question_text?.message} /></Section>}
 
                 {answerHere && (
                   <Section id="answer" current={section} onEnter={setSection}>
-                    <Textarea className="sm:col-span-2" label={t('qb.answer')} rows={4} error={errors.answer_text?.message} {...register('answer_text')} />
+                  <Textarea className="sm:col-span-2" label={t('qb.answer')} rows={8} error={errors.answer_text?.message} {...register('answer_text')} />
                   </Section>
                 )}
                 <Section id="explanation" current={section} onEnter={setSection}>
@@ -371,66 +550,68 @@ export default function QbQuestionEdit() {
                         </figure>
                       ))}
                     </div>
-                    <label className="text-sm">
-                      <span className="block mb-1">{t('qb.add_picture')}</span>
-                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={upload} name="picture" className="text-sm" />
-                    </label>
                     {errors.media_ids && <p role="alert" className="text-xs font-medium text-content">{errors.media_ids.message}</p>}
                   </fieldset>
                 </Section>
 
-                <Section id="occurrences" current={section} onEnter={setSection}>
-                  <fieldset className="sm:col-span-2 flex flex-col gap-2">
-                    <legend className="font-semibold mb-1">{t('qbn.sources')}</legend>
-                    {occurrences.fields.map((f, i) => (
-                      <div key={f.id} className="flex flex-wrap items-end gap-2">
-                        <Select className="w-36" label={t('qbn.source_type')} placeholder={t('qb.pick')} options={SOURCE_TYPES.map(x => ({ value: x, label: t(`qbn.source_types.${x}`) }))} {...register(`occurrences.${i}.type`)} />
-                        <Input className="flex-1 min-w-40" label={t('qbn.source_full')} {...register(`occurrences.${i}.full`)} />
-                        <Input className="w-28" label={t('qbn.source_short')} {...register(`occurrences.${i}.short`)} />
-                        <Input className="w-28" label={t('qbn.exam_type')} {...register(`occurrences.${i}.exam_type`)} />
-                        <Input className="w-24" label={t('qb.year')} ltr inputMode="numeric" {...register(`occurrences.${i}.year`)} />
-                        <Button variant="secondary" onClick={() => occurrences.remove(i)} aria-label={t('common.delete')}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
-                      </div>
-                    ))}
-                    <div><Button variant="secondary" onClick={() => occurrences.append({ type: '', full: '', short: '', exam_type: '', year: '' })}><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.add_occurrence')}</Button></div>
-                  </fieldset>
-                </Section>
               </fieldset>
-            </form>
+            </div>
             {canSubmit && (
-              <div className="flex flex-wrap justify-end gap-2 pt-3">
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-3">
+                <WriterFieldHelpButton onClick={() => setHelpTopic('workflow')} />
                 <Button variant="secondary" onClick={() => act('submit')} loading={busy === 'submit'} data-action="submit">{t('qb.submit')}</Button>
               </div>
             )}
           </Card>
         </div>
+        </form>
 
         <Card className={`${pane === 'preview' ? 'flex' : 'hidden'} min-w-0 flex-col gap-3 xl:flex xl:min-h-0 xl:overflow-y-auto`} data-testid="qb-preview" aria-live="polite">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-semibold">{t('qb.preview')}</h2>
             <span className="inline-flex items-center gap-1 text-xs text-content-muted"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />{t('qbed.live')}</span>
           </div>
-          <div className="text-base"><MathText text={v.question_text} media={v.media} /></div>
-          {v.media.map(m => <img key={m.id} src={m.url} alt={t('qb.picture_n', { id: m.id })} className="max-h-48 w-auto self-start" />)}
-          <StructuredPreview structure={structure} s={v.structured} />
+          <div className="flex flex-col gap-1 text-xs text-content-muted" data-testid="qb-preview-meta">
+            {[name(tree.data.subjects.find(x => String(x.id) === String(v.qb_subject_id)) ?? {}), name(types.data.find(ty => String(ty.id) === String(v.qb_question_type_id)) ?? {})].filter(Boolean).length > 0 && (
+              <span dir="auto">{[name(tree.data.subjects.find(x => String(x.id) === String(v.qb_subject_id)) ?? {}), name(types.data.find(ty => String(ty.id) === String(v.qb_question_type_id)) ?? {})].filter(Boolean).join(' · ')}</span>)}
+            {usesCurriculum
+              ? curriculumBreadcrumbs.map(node => <span key={node.id} dir="auto" className="break-words">{node.label}</span>)
+              : <span dir="auto">{[name(chapter ?? {}), name(chapter?.topics?.find(tp => String(tp.id) === String(v.qb_topic_id)) ?? {})].filter(Boolean).join(' › ')}</span>}
+            {(v.occurrences ?? []).map((o, i) => { const line = sourceLabel(sourceToOccurrence(o), t); return line && <span key={i} dir="auto">{line}</span> })}
+          </div>
+          {structure !== 'gap' && <div className="text-base"><MathText text={v.question_text} media={v.media} onImageClick={canEdit ? attrs => editPreviewImage('question_text', attrs, v.media.find(m => String(m.id) === attrs.media)?.url) : undefined}
+            onTableClick={canEdit ? index => editPreviewTable('question_text', index) : undefined} /></div>}
+          {previewGallery.map(m => canEdit
+            ? <button key={m.id} type="button" onClick={() => editPreviewImage('question_text', { media: String(m.id), width: 100, align: 'center' }, m.url)} className="max-h-48 w-fit self-start rounded-token focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-fg" aria-label={t('qb.picture_n', { id: m.id })}><img src={m.url} alt="" className="max-h-48 w-auto" /></button>
+            : <img key={m.id} src={m.url} alt={t('qb.picture_n', { id: m.id })} className="max-h-48 w-auto self-start" />)}
+          <StructuredPreview structure={structure} s={v.structured} questionText={v.question_text} media={v.media} onImageClick={canEdit ? (fieldName, attrs, url) => editPreviewImage(fieldName, attrs, url) : undefined}
+            onTableClick={canEdit ? (fieldName, index) => editPreviewTable(fieldName, index) : undefined} />
+          {structure === 'passage' && v.structured.tables.some(isFlowChartTable) && <div className="rounded-token bg-primary-soft p-3 text-sm" data-testid="qb-flow-chart-answer">
+            <StructuredAnswers s={{ ...STRUCTURED_EMPTY, tables: v.structured.tables.filter(isFlowChartTable) }} media={v.media} />
+          </div>}
           {optionsFor && (
             <ol className="flex flex-col gap-1">
-              {v.options.map((o, i) => <li key={i} className="flex gap-2"><span className="font-medium">{o.label}.</span><MathText text={o.content_text} media={v.media} />{o.is_correct && <span className="text-xs text-content-muted">({t('qb.correct')})</span>}</li>)}
+              {v.options.map((o, i) => <li key={i} className="flex gap-2"><span className="font-medium">{o.label}.</span><MathText text={o.content_text} media={v.media} onImageClick={canEdit ? attrs => editPreviewImage(`options.${i}.content_text`, attrs, v.media.find(m => String(m.id) === attrs.media)?.url) : undefined} />{o.is_correct && <span className="text-xs text-content-muted">({t('qb.correct')})</span>}</li>)}
             </ol>
           )}
           {family === 'creative' && (
             <ol className="flex flex-col gap-2">
-              {v.creative_parts.map((p, i) => <li key={i}><span className="font-medium">{p.part_label}.</span> <MathText text={p.question_text} media={v.media} /> <span className="text-xs text-content-muted">[{p.marks}]</span></li>)}
+              {v.creative_parts.map((p, i) => <li key={i}><span className="font-medium">{p.part_label}.</span> <MathText text={p.question_text} media={v.media} onImageClick={canEdit ? attrs => editPreviewImage(`creative_parts.${i}.question_text`, attrs, v.media.find(m => String(m.id) === attrs.media)?.url) : undefined} /> <span className="text-xs text-content-muted">[{p.marks}]</span></li>)}
             </ol>
           )}
-          {v.answer_text && <div className="text-sm"><span className="font-medium">{t('qb.answer')}: </span><MathText text={v.answer_text} /></div>}
-          {v.explanation_text && <div className="text-sm text-content-muted"><MathText text={v.explanation_text} /></div>}
+          {v.answer_text && <div className="text-sm"><span className="font-medium">{t('qb.answer')}: </span><MathText text={v.answer_text} media={v.media} onImageClick={canEdit ? attrs => editPreviewImage('answer_text', attrs, v.media.find(m => String(m.id) === attrs.media)?.url) : undefined} /></div>}
+          {v.explanation_text && <div className="text-sm text-content-muted"><MathText text={v.explanation_text} media={v.media} onImageClick={canEdit ? attrs => editPreviewImage('explanation_text', attrs, v.media.find(m => String(m.id) === attrs.media)?.url) : undefined} /></div>}
         </Card>
       </div>
+      <PictureDialog open={Boolean(pictureDialog)} initial={pictureDialog} onClose={() => setPictureDialog(null)} onSave={savePicture} onDelete={deletePicture} saving={pictureSaving} />
+      {helpTopic && <WriterFieldHelp topic={helpTopic} onClose={() => setHelpTopic(null)} />}
+      {addItem && <AddCurriculumItemModal {...addItem} classes={tree.data.class_levels} classLevelIds={watch('class_level_ids') ?? []} subjectId={subject?.id}
+        chapterId={chapter?.id} versions={curriculumVersions} nodes={curriculumOptions}
+        onClose={() => setAddItem(null)} onCreated={addCreatedItem} />}
 
       {canReview && (
         <Card className="flex flex-col gap-3" data-testid="review-actions">
-          <h2 className="font-semibold">{t('qb.review')}</h2>
+          <div className="flex items-center gap-2"><h2 className="font-semibold">{t('qb.review')}</h2><WriterFieldHelpButton onClick={() => setHelpTopic('workflow')} /></div>
           <Textarea label={t('qb.reason')} hint={t('qb.reason_hint')} rows={2} value={reason} onChange={e => setReason(e.target.value)} name="reason" />
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={() => act('reject', { reason })} loading={busy === 'reject'} data-action="reject">{t('qb.reject')}</Button>

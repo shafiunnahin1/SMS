@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2, UserX } from 'lucide-react'
 import api from '../../../api/axios'
+import { fourthOptions } from '../../../features/academic/FourthSubjectEditor'
 import { useTerms } from '../../../hooks/useTerms'
 import { useUiStore } from '../../../store/uiStore'
 import { fmtDate } from '../../../i18n/format'
@@ -14,7 +15,7 @@ import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
 import StatusBadge from '../../../components/StatusBadge'
-import FileUpload from '../../../components/FileUpload'
+import SessionTag from '../../../components/SessionTag'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
@@ -23,9 +24,10 @@ import List from '../../../ui/variants/List'
 import Modal from '../../../ui/variants/Modal'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePrint } from '../../../hooks/usePrint'
+import StudentForm from '../../../features/students/StudentForm'   // D315 SF.2
+import DueBlockCard from '../../../features/fees/DueBlockCard'
+import { batchLabel } from '../../../lib/batchLabel'
 
-const GENDERS = ['male', 'female', 'other']
-const PROFILE_FIELDS = ['name', 'student_id', 'guardian_phone', 'father_name', 'mother_name', 'gender', 'date_of_birth', 'blood_group', 'religion', 'address', 'studying_at', 'admission_date']
 
 // Step 4.2 /admin/students/:id - profile (edit, photo), enrollments (history, another batch, move, end), consents (paper)
 export default function StudentProfile() {
@@ -50,58 +52,60 @@ export default function StudentProfile() {
     <div className="flex flex-col gap-4">
       <PageHeader title={<span className="inline-flex items-center gap-3">
         {s.photo_url && <img src={s.photo_url} alt="" className="h-10 w-10 rounded-full object-cover" />}
-        <span dir="auto">{s.name}</span> <span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr></span></span>}
+        <span dir="auto">{s.name}</span> <span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr></span> <SessionTag session={s.session} /></span>}
         actions={<>
           {!s.anonymized_at && <Button variant="secondary" onClick={() => setErasing(true)} data-action="anonymize"><UserX aria-hidden="true" className="h-4 w-4" />{t('privacy.anonymize')}</Button>}
           <Button variant="secondary" onClick={remove}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button></>} />
       <Anonymize open={erasing} student={s} onClose={() => setErasing(false)} onDone={() => { setErasing(false); refresh() }} />
-      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }]}
+      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
         value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
+      {tab === 'profile' && <Referrer student={s} onSaved={refresh} />}
       {tab === 'enrollments' && <Enrollments studentId={id} onChanged={refresh} />}
       {tab === 'consents' && <Consents studentId={id} />}
+      {tab === 'dues' && <DueBlockCard studentId={id} />}
     </div>
   )
 }
 
+// D315 SF.2: the profile and the admission-form tab are ONE form; an edit sends empty boxes too, so a cleared box is cleared
 function ProfileForm({ student, onSaved }) {
   const { t } = useTranslation()
-  const [photo, setPhoto] = useState(null)
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
-    defaultValues: Object.fromEntries(PROFILE_FIELDS.map(f => [f, student[f] ?? ''])),
-  })
-  const onSubmit = async (v) => {
+  const onSubmit = async (body, photo, setError) => {
     try {
-      await api.post(`/students/${student.id}`, toFormData({ ...v, photo }, 'put'), multipart)
+      await api.post(`/students/${student.id}`, toFormData({ ...body, photo: photo ?? undefined }, 'put', { keepEmpty: true }), multipart)   // D160: never the ID
       useUiStore.getState().addToast(t('common.saved'))
       onSaved()
     } catch (e) {
       Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f, { message: m[0] }))
     }
   }
-  const text = (f, extra = {}) => <Input key={f} label={t(`students.${f === 'student_id' ? 'student_id' : f}`)} error={errors[f]?.message} {...extra} {...register(f)} />
   return (
     <Card>
-      <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
-        {text('name')}
-        {text('student_id', { ltr: true })}
-        {text('guardian_phone', { ltr: true, inputMode: 'tel' })}
-        {text('father_name')}
-        {text('mother_name')}
-        <Select label={t('students.gender')} placeholder={t('academic.pick')} options={GENDERS.map(g => ({ value: g, label: t(`students.genders.${g}`) }))} {...register('gender')} />
-        {text('date_of_birth', { type: 'date', ltr: true })}
-        {text('blood_group', { ltr: true })}
-        {text('religion')}
-        {text('studying_at')}
-        {text('admission_date', { type: 'date', ltr: true })}
-        {text('address')}
-        <div className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-sm font-medium">{t('students.photo')}</span>
-          <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
-          {errors.photo && <p className="text-xs text-red-600">{errors.photo.message}</p>}
-        </div>
-        <div className="sm:col-span-2 flex justify-end"><Button type="submit" loading={isSubmitting}>{t('common.save')}</Button></div>
-      </form>
+      <StudentForm student={student} onSubmit={onSubmit}
+        extra={() => <Input label={t('students.student_id')} ltr readOnly name="student_id" value={student.student_id ?? ''} />} />
+    </Card>
+  )
+}
+
+// D332 NYA.4: who referred the student; the admin can change or clear it
+function Referrer({ student, onSaved }) {
+  const { t } = useTranslation()
+  const [value, setValue] = useState(String(student.referrer?.id ?? ''))
+  const [busy, setBusy] = useState(false)
+  const people = useQuery({ queryKey: ['academic-referrers'], queryFn: () => api.get('/academic/referrers').then(r => r.data.data) })
+  const options = Array.isArray(people.data) ? [...people.data] : []
+  if (student.referrer && !options.some(u => u.id === student.referrer.id)) options.push(student.referrer)
+  const save = async () => {
+    setBusy(true)
+    try { await api.put(`/students/${student.id}/referrer`, { referred_by: value ? Number(value) : null }); useUiStore.getState().addToast(t('common.saved')); onSaved() }
+    catch { /* the interceptor shows it */ } finally { setBusy(false) }
+  }
+  return (
+    <Card className="flex flex-col gap-3" data-testid="student-referrer">
+      <Select label={t('next_year.referrer')} placeholder={t('students.no_referrer')} value={value} onChange={e => setValue(e.target.value)}
+        options={options.map(u => ({ value: String(u.id), label: u.name }))} />
+      <div><Button onClick={save} loading={busy} disabled={value === String(student.referrer?.id ?? '')}>{t('common.save')}</Button></div>
     </Card>
   )
 }
@@ -115,12 +119,19 @@ function Enrollments({ studentId, onChanged }) {
   const batches = useQuery({ queryKey: ['batches', {}], queryFn: () => api.get('/batches').then(r => r.data.data) })
   const [action, setAction] = useState(null)        // { kind: 'add' | 'transfer' | 'end', row? }
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm()
-  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : {}); setAction({ kind, row }) }
+  const open = (kind, row) => { reset(kind === 'end' ? { status: 'dropped' } : kind === 'edit' ? { roll_no: row.roll_no ?? '', fee_override: row.fee_override ?? '', optional_subject_id: row.optional_subject_id ?? '', note: row.note ?? '' } : {}); setAction({ kind, row }) }
+  // D296 GRP.3: the 4th subject list = optional subjects of this class (common + this section's group)
+  const editRow = action?.kind === 'edit' ? action.row : null
+  const subjects = useQuery({ queryKey: ['subjects', 'optional', editRow?.program?.id, editRow?.group_id], enabled: Boolean(editRow),
+    queryFn: () => api.get('/subjects', { params: { program_id: editRow.program?.id, group_id: editRow.group_id || undefined } }).then(r => fourthOptions(r.data.data, editRow.group_id)) })   // D310: no group-only subject for a section without that group
   const done = () => { setAction(null); qc.invalidateQueries({ queryKey: ['students', 'enrollments', studentId] }); onChanged() }
   const submit = async (v) => {
     try {
       if (action.kind === 'add') await api.post('/enrollments', { student_id: Number(studentId), batch_id: v.batch_id, roll_no: v.roll_no || null })
       if (action.kind === 'transfer') await api.post(`/enrollments/${action.row.id}/transfer`, { batch_id: v.batch_id, roll_no: v.roll_no || null })
+      // D295: roll, 4th subject and note; a class change stays a transfer
+      if (action.kind === 'edit') await api.put(`/enrollments/${action.row.id}`, { roll_no: v.roll_no === '' ? null : Number(v.roll_no), optional_subject_id: v.optional_subject_id ? Number(v.optional_subject_id) : null, note: v.note || null,
+        fee_override: v.fee_override === '' || v.fee_override == null ? null : String(v.fee_override).trim() })   // D324 FEE.3: empty = the class amount
       if (action.kind === 'end') await api.post(`/enrollments/${action.row.id}/end`, { status: v.status })
       useUiStore.getState().addToast(t('common.saved'))
       done()
@@ -129,14 +140,18 @@ function Enrollments({ studentId, onChanged }) {
       if (e.response?.status === 422 && !e.response.data.errors) useUiStore.getState().addToast(e.response.data.message, 'error')
     }
   }
-  const batchOptions = (batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))
+  const batchOptions = (batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))
   const columns = [
-    { key: 'batch', label: term('batch'), primary: true, render: r => <span dir="auto">{r.program?.name} — {r.batch?.name}</span> },
+    { key: 'batch', label: term('batch'), primary: true, render: r => <span dir="auto">{r.label ?? `${r.program?.name} — ${r.batch?.name}`}</span> },
     { key: 'roll_no', label: t('academic.roll'), numeric: true },
     { key: 'status', label: t('academic.status'), render: r => <span className="inline-flex gap-1"><StatusBadge status={r.status === 'active' ? 'active' : r.status} />{r.is_primary && <span className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary-soft text-primary-fg">{t('students.primary')}</span>}</span> },
-    { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}</Ltr> : '—' },
+    // D324 FEE.3: the monthly fee history (own fee or the class amount) per class/section
+    { key: 'monthly_fee', label: t('fees.own_fee.label'), numeric: true, render: r => r.monthly_fee == null ? '—' : <span className="inline-flex items-center gap-1" data-testid="monthly-fee">
+      <Ltr>{r.monthly_fee}</Ltr><span className="text-xs text-content-muted">{t(r.monthly_fee_own ? 'fees.own_fee.own' : 'fees.own_fee.from_class')}</span></span> },
+    { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}{r.left_at ? ` – ${fmtDate(r.left_at, locale)}` : ''}</Ltr> : '—' },
     { key: 'actions', label: t('common.actions'), action: true, render: r => r.status === 'active' && (
       <span className="inline-flex gap-1" onClick={e => e.stopPropagation()}>
+        <Button variant="ghost" onClick={() => open('edit', r)}>{t('common.edit')}</Button>
         <Button variant="ghost" onClick={() => open('transfer', r)}>{t('students.transfer')}</Button>
         <Button variant="ghost" onClick={() => open('end', r)}>{t('students.end')}</Button>
       </span>) },
@@ -145,9 +160,16 @@ function Enrollments({ studentId, onChanged }) {
     <Card className="flex flex-col gap-3">
       <div className="flex justify-end"><Button variant="secondary" onClick={() => open('add')}>{t('students.enroll_more', { unit: term('batch') })}</Button></div>
       <List columns={columns} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} />
-      <Modal open={action !== null} onClose={() => setAction(null)} title={action?.kind === 'end' ? t('students.end') : action?.kind === 'transfer' ? t('students.transfer') : t('students.enroll_more', { unit: term('batch') })}>
+      <Modal open={action !== null} onClose={() => setAction(null)} title={action?.kind === 'edit' ? t('rolls.edit_enrollment') : action?.kind === 'end' ? t('students.end') : action?.kind === 'transfer' ? t('students.transfer') : t('students.enroll_more', { unit: term('batch') })}>
         <form onSubmit={handleSubmit(submit)} className="grid gap-3" noValidate>
-          {action?.kind === 'end'
+          {action?.kind === 'edit'
+            ? <>
+                <Input label={t('academic.roll')} ltr inputMode="numeric" error={errors.roll_no?.message} {...register('roll_no', { pattern: { value: /^[1-9][0-9]*$/, message: t('rolls.positive') } })} />
+                <Select label={t('rolls.optional_subject')} placeholder={t('academic.pick')} options={(subjects.data ?? []).map(s => ({ value: s.id, label: s.name }))} error={errors.optional_subject_id?.message} {...register('optional_subject_id')} />
+                <Input label={t('fees.own_fee.label')} ltr inputMode="decimal" hint={t('fees.own_fee.empty_class')} error={errors.fee_override?.message} {...register('fee_override')} />
+                <Input label={t('rolls.note')} error={errors.note?.message} {...register('note')} />
+              </>
+            : action?.kind === 'end'
             ? <Select label={t('academic.status')} options={[{ value: 'dropped', label: t('students.end_dropped') }, { value: 'completed', label: t('students.end_completed') }]} {...register('status')} />
             : <>
                 <Select label={term('batch')} placeholder={t('academic.pick')} options={batchOptions} error={errors.batch_id?.message ?? errors.student_id?.message} {...register('batch_id', { required: term('batch') })} />

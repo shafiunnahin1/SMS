@@ -2,3 +2,38 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* D324 FEE.4: "Print" on a receipt prints only the receipt (the body carries .printing-receipt while the print dialog is open) */
+@media print {
+  body.printing-receipt * { visibility: hidden; }
+  body.printing-receipt .receipt-print, body.printing-receipt .receipt-print * { visibility: visible; }
+  body.printing-receipt .receipt-print { position: absolute; top: 0; inset-inline-start: 0; }
+  /* D352 RCP.1: inside the pop-up the receipt must not be clipped by the dialog's scroll box */
+  body.printing-receipt .fixed:has(.receipt-print), body.printing-receipt [role="dialog"]:has(.receipt-print) { position: static; max-height: none; overflow: visible; }
+}
+
+/* D322 ACC.3: a page ticked "view" hides add / edit / delete (the server refuses them anyway: 403 page_view_only) */
+[data-readonly] [data-write] { display: none !important; }
+
+/* D326 WEBD.1: the modern public home page - a CSS-only 3D tilt (no three.js) and a running word strip; motion stops for
+   reduced-motion users. No colours here: they come from the institution's theme tokens. */
+.site-scene { perspective: 1200px; }
+.site-tilt { transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform .25s ease; transform-style: preserve-3d; }
+.site-card { transition: transform .25s ease; }
+.site-card:hover { transform: translateY(-4px); }
+.site-campus-frame { border-radius: 1.5rem; border-start-end-radius: 6rem; border-end-start-radius: 6rem; }   /* D327 WEBD.2: the curved hero frame */
+.site-ticker-inner { animation: site-ticker 28s linear infinite; }
+@keyframes site-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+[dir="rtl"] .site-ticker-inner { animation-direction: reverse; }
+.site-bright-sky { background-image: linear-gradient(180deg, color-mix(in srgb, var(--surface) 85%, transparent), transparent 70%); }   /* D327 WEBD.6: the soft sky */
+.site-bright-photo { mask-image: linear-gradient(to right, transparent, black 45%); -webkit-mask-image: linear-gradient(to right, transparent, black 45%); opacity: .9; }
+[dir="rtl"] .site-bright-photo { mask-image: linear-gradient(to left, transparent, black 45%); -webkit-mask-image: linear-gradient(to left, transparent, black 45%); }
+.site-bright-top { border-end-start-radius: 50% 1.5rem; border-end-end-radius: 50% 1.5rem; }   /* the curved card top */
+.site-float { animation: site-float 5s ease-in-out infinite; }   /* D327 WEBD.5: the floating hero cards */
+@keyframes site-float { 50% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .site-tilt { transform: none !important; transition: none; }
+  .site-card, .site-card:hover { transition: none; transform: none; }
+  .site-ticker-inner { animation: none; }
+  .site-float { animation: none; }
+}

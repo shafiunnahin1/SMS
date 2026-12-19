@@ -33,14 +33,15 @@ class BootstrapTest extends TestCase
             ->assertJsonPath('data.release.id', 'R3');
 
         $this->assertCount(8, $res->json('data.theme.tokens'));
-        $this->assertEqualsCanonicalizing(array_values(array_diff(config('release.modules'), ['donations'])), $res->json('data.modules'), 'D80: coaching gets every R3 module except opt-in donations');
+        // D285 (2): events is free and always on, so coaching now lists it
+        $this->assertEqualsCanonicalizing(array_values(array_diff(config('release.modules'), config('institution_types.opt_in'), ['library', 'transport', 'hostel', 'parent_meeting', 'health', 'behavior', 'scholarships', 'visitors', 'alumni', 'cpd'])), $res->json('data.modules'), 'D80, D214, D215: coaching gets every R3 module except the opt-in ones (donations, hifz)');
         $this->assertContains('student', $res->json('data.roles'), 'D68: R1 ships student login for the question-bank portal');
         $this->assertSame(['bn', 'en'], $res->json('data.locales.enabled'));
 
         $optedCoaching = $this->makeInstitution('opted-coaching', 'coaching');
-        $optedCoaching->update(['settings' => ['opt_in_modules' => ['donations']]]);
+        $optedCoaching->update(['settings' => ['opt_in_modules' => config('institution_types.opt_in')]]);   // D214: every opt-in module
         $optedIn = $this->api('GET', $this->hostOf($optedCoaching), 'bootstrap')->assertOk();
-        $this->assertEqualsCanonicalizing(config('release.modules'), $optedIn->json('data.modules'));
+        $this->assertEqualsCanonicalizing(array_values(array_diff(config('release.modules'), ['hifz', 'library', 'transport', 'hostel', 'parent_meeting', 'health', 'behavior', 'scholarships', 'visitors', 'alumni', 'cpd'])), $optedIn->json('data.modules'), 'D215: hifz is for madrasas (school / college) only');
     }
 
     public function test_private_batch_type_excludes_d80_modules(): void
@@ -77,8 +78,9 @@ class BootstrapTest extends TestCase
 
         $settings = $this->api('GET', $this->hostOf($i), 'bootstrap')->assertOk()->json('data.settings');
 
-        $this->assertSame(['fee_proration', 'use_programs', 'student_portal', 'use_gpa', 'public_site'], array_keys($settings));
+        $this->assertSame(['fee_proration', 'use_programs', 'student_portal', 'use_gpa', 'public_site', 'syllabus'], array_keys($settings));
         $this->assertSame(['enabled' => true], $settings['public_site']);
+        $this->assertSame(['show_parents' => false], $settings['syllabus']);   // D246
         $this->assertStringNotContainsString('s3cr3t', json_encode($settings));
     }
 
@@ -87,7 +89,7 @@ class BootstrapTest extends TestCase
         $tutor = $this->makeInstitution('tutor', 'private_batch');
         $school = $this->makeInstitution('school');
 
-        $this->assertSame(['fee_proration' => 'none', 'use_programs' => false, 'student_portal' => false, 'use_gpa' => false, 'public_site' => ['enabled' => false]],
+        $this->assertSame(['fee_proration' => 'none', 'use_programs' => false, 'student_portal' => false, 'use_gpa' => false, 'public_site' => ['enabled' => false], 'syllabus' => ['show_parents' => false]],   // D246
             $this->api('GET', $this->hostOf($tutor), 'bootstrap')->json('data.settings'));
         $this->assertTrue($this->api('GET', $this->hostOf($school), 'bootstrap')->json('data.settings.use_gpa'));
     }

@@ -50,9 +50,9 @@ test('5.3 super admin: institutions, wallet, modules, settings', async ({ page }
   await page.locator('[data-module="exams"]').selectOption('off')
   await expect(page.locator('[data-module="exams"]')).toHaveValue('off')
 
-  // D90: the new institution stays inactive until its first admin activates, and cannot be suspended before that;
-  // suspend an active demo institution instead and switch it back (workers: 1, so no other flow uses it meanwhile)
-  await expect(page.locator('[data-testid="institution-detail"] [data-status]').first()).toHaveAttribute('data-status', 'inactive')
+  // D170 (3) / D170.1: a Super Admin-created institution and its first admin are active at once (temporary password, no OTP);
+  // the suspend/restore check still uses an existing demo institution (workers: 1, so no other flow uses it meanwhile)
+  await expect(page.locator('[data-testid="institution-detail"] [data-status]').first()).toHaveAttribute('data-status', 'active')
   await page.goto('/super-admin/institutions')
   await page.getByRole('searchbox').fill('rahim-sir')
   await page.locator('main').getByText('rahim-sir').first().click()
@@ -72,13 +72,14 @@ test('5.3 super admin: institutions, wallet, modules, settings', async ({ page }
   await expect(page.locator('[data-testid="platform-settings"]')).toContainText('0.4')
 
   // the owner's bKash merchant for wallet recharge (D58): saved from the panel, secrets never shown back, connection test answers
-  const bk = page.locator('[data-testid="bkash-settings"]')
-  await bk.locator('input[name="base_url"]').fill('https://127.0.0.1:9/v1.2.0-beta/tokenized')
-  for (const k of ['app_key', 'app_secret', 'username', 'password']) await bk.locator(`input[name="bkash_${k}"]`).fill(`e2e-${k}-9876`)
-  await bk.locator('[data-action="bkash-save"]').click()
+  // D265: the card keeps a live and a sandbox set side by side; the test server's set in use is the sandbox one (BKASH_SANDBOX default)
+  const bk = page.locator('[data-testid="bkash-settings"] [data-testid="bkash-set-sandbox"]')
+  await bk.locator('input[name="sandbox_base_url"]').fill('https://127.0.0.1:9/v1.2.0-beta/tokenized')
+  for (const k of ['app_key', 'app_secret', 'username', 'password']) await bk.locator(`input[name="sandbox_${k}"]`).fill(`e2e-${k}-9876`)
+  await bk.locator('[data-action="bkash-save-sandbox"]').click()
   await expect(bk).toContainText('••••9876')
-  await expect(bk.locator('input[name="bkash_app_key"]')).toHaveValue('')
-  await bk.locator('[data-action="bkash-test"]').click()
-  await expect(bk.locator('[data-testid="bkash-test"]')).toContainText('প্রত্যাখ্যান')         // a closed local port: refused at once
+  await expect(bk.locator('input[name="sandbox_app_key"]')).toHaveValue('')
+  await bk.locator('[data-action="bkash-test-sandbox"]').click()
+  await expect(bk.locator('[data-testid="bkash-test-sandbox"]')).toContainText('প্রত্যাখ্যান')         // a closed local port: refused at once
   noErrors()
 })

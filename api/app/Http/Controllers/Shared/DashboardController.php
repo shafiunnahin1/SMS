@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Shared;
 
 use App\Http\Controllers\Controller;
-use App\Models\{Attendance, Batch, Exam, ExamSubject, FeePayment, Institution, Result, Student, Teacher};
-use App\Services\{AcademicStructureService, ExamService, FeeService, InstitutionSettings, SmsService};
+use App\Models\{Attendance, Batch, Enrollment, Exam, ExamSubject, FeePayment, Institution, Program, Result, Student, Teacher};
+use App\Services\{AcademicStructureService, ExamService, FeeService, InstitutionSettings, ModuleGate, SmsService};
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 
@@ -45,7 +45,40 @@ class DashboardController extends Controller
             'collection' => $this->collection(),
             'exams_open' => Exam::where('status', '!=', 'published')->count(),
             'sms_balance' => $sms->usage(Tenancy::current())['balance'],
-        ]]);
+            'programs' => Program::where('is_active', true)->count(),
+            'groups' => $this->groups(),
+            'branches' => $this->branches(),
+        ] + $this->leads()]);
+    }
+
+    /** D253: active students per group (science/humanities/business) by their active primary enrollment; null when no active class has a group */
+    private function groups(): ?array
+    {
+        $groups = ['science', 'humanities', 'business'];
+        if (!Program::where('is_active', true)->whereIn('group_name', $groups)->exists()) return null;
+        return collect($groups)->mapWithKeys(fn ($g) => [$g => Enrollment::where('status', 'active')->where('is_primary', true)
+            ->whereHas('student', fn ($q) => $q->where('status', 'active'))
+            ->whereHas('program', fn ($q) => $q->where('is_active', true)->where('group_name', $g))
+            ->distinct()->count('student_id')])->all();
+    }
+
+    /** D253 + D250: the number of institution branches, only for a head office with multi_branch on; null otherwise */
+    private function branches(): ?int
+    {
+        $i = Tenancy::current();
+        if (!$i || !$i->is_head_office || $i->parent_institution_id !== null || !app(ModuleGate::class)->allows($i, 'multi_branch')) return null;
+        return Institution::where('parent_institution_id', $i->id)->count();
+    }
+
+    /** D204 GAP.2: the admission card - counts only (no names, no phones), only with the `leads` module */
+    private function leads(): array
+    {
+        if (!app(\App\Services\ModuleGate::class)->allows(Tenancy::current(), 'leads')) return [];
+        return ['leads' => [
+            'follow_up_today' => \App\Models\AdmissionLead::whereIn('status', \App\Models\AdmissionLead::OPEN)->whereDate('follow_up_date', now()->toDateString())->count(),
+            'website_7_days' => \App\Models\AdmissionLead::where('source', 'website')->where('created_at', '>=', now()->subDays(7))->count(),
+            'today' => now()->toDateString(), 'since' => now()->subDays(7)->toDateString(),
+        ]];
     }
 
     /** GET /accountant/dashboard */
@@ -102,8 +135,32 @@ class DashboardController extends Controller
                 'attendance' => ['month' => $month, 'days' => $days, 'absent' => (int) ($att['absent'] ?? 0),
                     'percentage' => $days ? round(((int) ($att['present'] ?? 0)) / $days * 100, 2) : null],
                 'dues' => ['count' => $dues->count(), 'total' => Money::format($dues->sum(fn ($l) => Money::toPaisa($l['amount'])))],
-                'latest_result' => $sheet ? ['exam' => $sheet['exam']['name'], 'percentage' => $sheet['total']['percentage'], 'gpa' => $sheet['total']['gpa'], 'is_pass' => $sheet['total']['is_pass']] : null];
+                'latest_result' => ($rb = app(\App\Services\Fees\DueBlockService::class)->isBlocked($s, 'result')) ? null   // D197 AAD.1
+                    : ($sheet ? ['exam' => $sheet['exam']['name'], 'percentage' => $sheet['total']['percentage'], 'gpa' => $sheet['total']['gpa'], 'is_pass' => $sheet['total']['is_pass']] : null),
+                'result_blocked' => $rb ?: null];
         })->values()]);
+    }
+
+    /** D195 STP.1 GET /student/dashboard: the signed-in student's own month attendance, dues and latest published result
+     *  (the parent card for one child - the student comes from the login, never from the request) */
+    public function student(Request $request, FeeService $fees, ExamService $exams)
+    {
+        $s = Student::with(['user:id,name', 'batch:id,name', 'program:id,name'])->where('user_id', $request->user()->id)->firstOrFail();
+        $useGpa = app(InstitutionSettings::class)->general(Tenancy::current())['use_gpa'];
+        $month = now()->format('Y-m');
+        $att = Attendance::where('student_id', $s->id)->whereBetween('date', [$month . '-01', date('Y-m-t', strtotime($month . '-01'))])->selectRaw('status, COUNT(*) AS n')->groupBy('status')->pluck('n', 'status');
+        $days = (int) $att->sum();
+        $dues = $fees->dueLines($s);
+        $latest = Exam::where('status', 'published')->whereIn('id', Result::where('student_id', $s->id)->select('exam_id'))->orderByDesc('id')->first();
+        $sheet = $latest ? $exams->sheet($latest, $s, $useGpa) : null;
+        return response()->json(['success' => true, 'data' => ['id' => $s->id, 'student_id' => $s->student_id, 'name' => $s->user?->name,
+            'program' => $s->program?->name, 'batch' => $s->batch?->name,
+            'attendance' => ['month' => $month, 'days' => $days, 'absent' => (int) ($att['absent'] ?? 0),
+                'percentage' => $days ? round(((int) ($att['present'] ?? 0)) / $days * 100, 2) : null],
+            'dues' => ['count' => $dues->count(), 'total' => Money::format($dues->sum(fn ($l) => Money::toPaisa($l['amount'])))],
+            'latest_result' => ($rb = app(\App\Services\Fees\DueBlockService::class)->isBlocked($s, 'result')) ? null   // D197 AAD.1
+                : ($sheet ? ['exam' => $sheet['exam']['name'], 'percentage' => $sheet['total']['percentage'], 'gpa' => $sheet['total']['gpa'], 'is_pass' => $sheet['total']['is_pass']] : null),
+            'result_blocked' => $rb ?: null]]);
     }
 
     public function parentChildren(Request $request)

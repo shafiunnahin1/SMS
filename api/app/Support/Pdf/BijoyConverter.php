@@ -35,8 +35,8 @@ class BijoyConverter
             $pairs = preg_match_all('/[A-Za-z]*(?:Av|ev|cv|mv|nv|we|e¨|cÖ|DË|ÿv)[A-Za-z]*/u', $line) ?: 0;
             if ($pairs * 2 < $words || $pairs < 2) return $line;
         }
-        try {                                                        // LaTeX inside the line is kept as it is
-            $parts = preg_split('/(\\\\\(.*?\\\\\)|\\\\\[.*?\\\\\]|\$[^$]+\$)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$line];
+        try {                                                        // LaTeX and Unicode Bangla already in the line (e.g. "১.") are kept as they are
+            $parts = preg_split('/(\\\\\(.*?\\\\\)|\\\\\[.*?\\\\\]|\$[^$]+\$|[\x{0980}-\x{09FF}]+)/u', $line, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [$line];
             $out = '';
             foreach ($parts as $k => $part) $out .= $k % 2 ? $part : (string) self::translator()->translate($part);
         } catch (Throwable) {

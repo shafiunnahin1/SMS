@@ -77,6 +77,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /fees/dues | বকেয়া লিস্ট |
 | GET | /fees/receipt/{paymentId} | রসিদ PDF |
 | GET | /fees/report | ফি রিপোর্ট |
+| GET/POST | /fees/waivers | ছাড় ও ছাড়ের অনুরোধ (D275; admin দিলে অনুমোদিত, অন্যরা অনুরোধ) |
+| PATCH | /fees/waivers/{id}/approve · /reject · /end | ছাড় অনুমোদন / প্রত্যাখ্যান / শেষ (শুধু admin, D275) |
+
+D275 (ভর্তি ফি, ছাড়, বিনামূল্যে ভর্তি): `fee_categories.completes_admission`, ভর্তি অসম্পূর্ণ (`enrollments.status = pending`, 403 `admission_incomplete`), `POST /students`-এ `waivers`, `POST /fees/collect`-এ লাইনের `discount` (শুধু admin), `GET /students?admission=incomplete` — বিস্তারিত `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
 
 ## Expenses (role: admin, accountant)
 | Method | Endpoint | Description |
@@ -467,7 +471,12 @@ POST     /admin/domains/{id}/verify      POST /admin/domains/{id}/primary
 PUT      /admin/slug
 GET      /super/domains                  POST /super/domains/{id}/approve | /reject | /disable | /recheck
 POST     /super/institutions/{id}/domains
-GET      /api/internal/tls-check?domain= (loopback only, outside /v1)
+GET      /api/internal/tls-check?domain= (D270 — superseded, not built)
+```
+D270 (CDM.1): `verify` reads the Cloudflare for SaaS custom hostname (no DNS lookup); ready only when its `status` and `ssl.status` are both `active`. `GET /admin/domains` returns each row with `dns: {type: CNAME, name, value: cname_target}` and `meta: {default_url, primary_url, cname_target, max_domains, require_approval}`; `cloudflare_hostname_id` is never returned. `POST /admin/domains` and `.../verify` are throttled 6/min. Removal deletes the Cloudflare hostname first. Errors: `docs/API-ERRORS.md` "Custom domain".
+
+D281 (CDM.3): buying a domain here — `GET /admin/domain-purchases`, `POST /admin/domain-purchases/check {domain}` (20/min), `POST /admin/domain-purchases {domain, amount}` (6/min; `feature:custom_domain`, admin); Super Admin `GET|PUT /super/domain-purchase-settings {enabled, usd_rate, fee}` and `GET /super/domain-purchases`. Rules: `docs/modules/custom-domain.md` Part H.
+```
 ```
 
 ### Settings & Super Admin Additions
@@ -806,3 +815,68 @@ This section supersedes the earlier missing source_refreshed enum/source-context
 On initialization, capture program/batch/subject from the validated server-bound source routine. Subsequent nomination/offer/accept/decline/clear/cancel events copy the slot version's accepted source snapshot, not arbitrary body values. A source-changing writer must capture the previous snapshot before mutating the routine; source_invalidated history records that old context even if the routine row now points elsewhere. Successful explicit reviewer refresh captures newly validated current source context and interval/room into a new source_refreshed/result_status unassigned event, clears target, increments version and retains all old accepted/invalidated events. Slot/leave/routine/date/original-Teacher identity is unchanged; no silent revival or automatic offer/confirmation. Later ordinary events copy this new source snapshot until another invalidation.
 
 These fields preserve source identity, not immutable display names. Parent renames do not rewrite event IDs; joining current names must not be presented as historical labels. Do not enforce old snapshot program/batch relationships by joining today's potentially moved parent rows; validate the source tuple when writing it, while composite FKs enforce tenant identity over retained history. Ordinary hard deletion of referenced program/batch/subject is blocked by history FKs; use existing archive/in-use behavior. Future authorized tenant purge must remove events before slots/operations and all referenced parents. Current operational export still excludes all three design-only tables; portable remapping/replay safety remains gated. No repair of historical app data is performed here.
+
+
+## D199 leave-linked substitution: read surfaces (design; no route registered yet)
+
+D199 (owner, 2026-11-09) chooses this leave-linked design over the simple `substitutions` table and closes the read/picker gate. All paths are relative to `/api/v1`, require the `substitution` module (and `hr_payroll` for `/hr/*`), and bind tenant -> leave -> slot from the route; foreign or mismatched nesting is 404. No read writes anything, takes no Idempotency-Key and grants no mutation. The first implementation exposes only the tenant principal (admin) as reviewer, the applicant Teacher for their own leave and the target Teacher for their own offers; the `institution_staff` duty branch stays closed (403) until a department resource-binding rule is approved (see `docs/AUTHORIZATION.md` D199).
+
+| Read | Path | Who | Returns |
+|---|---|---|---|
+| slots of one leave | `GET /hr/leaves/{leave}/substitution-slots` | admin; the applicant (own leave only) | `occurrence_scope` digest for the leave-wide actions, then per slot: `id`, `version`, `status`, `occurrence_date`, `source_start_time`, `source_end_time`, `source_room_no`, `routine_id`, current `program`/`batch`/`subject` names (labelled current, never historical), `substitute` `{id,name}` or null, `source` digest, latest event `type` and `reason_code` |
+| slots needing cover | `GET /hr/substitution-slots?from=&to=&status=` | admin | future slots of approved leaves, `status` in `unassigned` (default) or `offered`, range at most 31 days (default today .. +7), ordered by date, start time, id; 50 per page; same per-slot fields plus `leave_id` and the applicant's name |
+| my offers | `GET /teacher/substitution-offers` | the target Teacher | own `offered` slots and own `confirmed` future slots: `leave_id`, slot `id`, `version`, `status`, date, start/end, room, current program/batch/subject names, original Teacher name, `source` digest |
+| candidate picker | `GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates` | admin (approved leave); the applicant (own pending leave, for nomination) | at most 100 `{id,name}` of active, real, uniquely user-linked Teachers of the tenant, excluding the original Teacher and the applicant, who on that date have no overlapping routine period that weekday (strict `start < end AND end > start`), no pending or approved leave covering the date, and no `offered` or `confirmed` slot at an overlapping time |
+
+Never returned: leave reason, leave type, medical or contact data, payroll, other Teachers' leave or calendar details. A candidate list is advisory; every mutation rechecks availability under the institution lock (P3). The `occurrence_scope` and `source` digests are exactly the D96/D99 values the mutation contract requires in `expected_versions`, computed by the server under no lock; a later write rejects a stale digest with 409 `substitution_version_conflict`.
+
+
+## D199 leave-linked substitution: notifications (in-app only)
+
+Every notified transition writes one in-app database notification (`App\Notifications\GeneralNotification`, type `leave_substitution`) **inside the same transaction** as its event, not afterCommit, so the event and its notice commit or roll back together; there is no SMS and no separate outbox or delivery table (SMS for covers needs a later decision). The notification data carries `delivery_key` = `leave-substitution:{institution_id}:{event_id}:{recipient_user_id}:database`; before inserting, the writer skips a recipient whose `delivery_key` already exists, so a D99 replay or a retried transaction never adds a second notice. Recipients per event: `offer_created` and `cover_replaced` -> the new target only; `offer_accepted`, `offer_declined` -> the reviewer who made the offer and the applicant; `cover_cleared`, `source_invalidated`, `substitute_leave_invalidated`, `leave_cancelled`, `leave_rejected` -> the affected old target (if any) and the applicant; `source_refreshed` -> the active admins; `nomination_set` / `nomination_cleared` / `slot_created` / `leave_approved` -> nobody. Body: date, time, class/subject names, the other Teacher's name and the status - never the leave reason. Opening the notice rechecks live access; an obsolete offer notice cannot be accepted (the slot version check refuses it).
+
+
+## D199 leave-linked substitution: source refresh exposure and retries
+
+`PATCH /hr/leaves/{leave}/substitution-slots/{slot}/refresh-source` (the D96 contract above) becomes exposable in the same release as the other cover actions, for the admin only, once the read surface above shows the latest event type and reason code it needs. Deadlock retry: MySQL error 1213 (deadlock) and 1205 (lock wait timeout) are the only recognized transactional concurrency failures; the whole transaction reruns at most 3 times with the same operation identity, then 409 `substitution_retry_required`. Every other error is final.
+
+
+## D199 leave-linked substitution: export, import and purge
+
+Tenant purge order (`TenantPurgeService::ORDER`): `leave_substitution_events`, then `leave_substitution_slots`, then `leave_substitution_operations`, all before `leave_applications`, `routines`, `teachers`, `programs`, `batches`, `subjects`, `institution_departments` and `users`. The institution export (D38, EXP.1) does **not** carry the three tables: cover history and request receipts are not portable (their digests bind tenant, actor and resource IDs), so an import into a new institution starts with no slots; the export manifest lists them as `not_exported` with this reason. This keeps D99's fail-closed rule and needs no ID remapping.
+
+
+## RM mobile API (D268, D269; spec only, no route registered)
+
+Paths are relative to `/api/mobile/v1` (a separate versioned prefix; the web API `/api/v1` is unchanged). The app calls each institution on its own host - `{slug}` subdomain or active custom domain - and the tenant is resolved from the Host exactly as on the web (`docs/architecture/tenancy.md`); there is no mobile API on the central host. Bearer token issued per phone (`mobile_devices`; owner answer 2026-10-07), tenant and role from the token, never from the body. Built only by an owner-approved RM plan task. Behaviour and the sync envelope: `docs/modules/mobile-app.md` sections 3-9 and 16; bus GPS: `docs/modules/advanced-features.md` section 3; push: `docs/modules/notifications.md`; consent: `docs/legal/privacy-and-consent.md` section 3.1. Error codes: `docs/API-ERRORS.md` "RM mobile".
+
+| কাজ | পথ | কে | নোট |
+|---|---|---|---|
+| লগইন | `POST /auth/login` | প্রতিষ্ঠানের সব ভূমিকা (শুধু-ওয়েব ভূমিকা ছাড়া, §১) | body: লগইন-পরিচয়, পাসওয়ার্ড, `device_uuid`, `app_version`, `platform`; উত্তর: token, `mobile_device` id; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile` |
+| লগআউট | `POST /auth/logout` | নিজে | এই ফোনের token বাতিল, push-token মোছা |
+| প্রতিষ্ঠান চেনা (লগইনের আগে) | `GET /bootstrap/public` | যে কেউ, প্রতিষ্ঠানের host-এ | শুধু নাম, লোগো, ভাষা, ন্যূনতম অ্যাপ-সংস্করণ, `canonical_host` (§২ক); কোনো ব্যক্তিগত তথ্য নয়; হার-সীমিত |
+| bootstrap | `GET /bootstrap` | সবাই | §৮; `canonical_host`-সহ |
+| নিজের ফোন | `GET /devices` | নিজে; admin `?user_id=` (নিজ প্রতিষ্ঠান) | token বা push-token কখনো ফেরে না |
+| ফোন বাতিল | `POST /devices/{id}/revoke` | নিজে; admin (নিজ প্রতিষ্ঠান) | সারি মোছে না, `revoked_at`; সেই ফোনের পরের অনুরোধ `401 device_revoked` → অ্যাপ স্থানীয় ডেটা মোছে |
+| push-token | `PUT /devices/current/push-token` | নিজে | `{push_token}` বা `null` (`notifications.md` P.1) |
+| প্রথম লোড | `GET /sync/snapshot?page=` | সবাই | §৪ |
+| পরিবর্তন | `GET /sync/changes?cursor=` | সবাই | §৪; পুরনো cursor `410 cursor_expired` |
+| এক ছাত্রের বকেয়া (D279) | `GET /students/{id}/dues` | admin, accountant; `institution_staff` শুধু ওয়েবের `/fees/dues`-এর একই `staff.fee.*` অনুমতিতে | শুধু পড়া; ওয়েবের `/fees/dues`-এর রূপ + `as_of`, `hash`; parent/student/teacher `403`, অন্য প্রতিষ্ঠান `404` (mobile-app.md §৪) |
+| অফলাইন তালিকা (D278, D280) | `GET /offline/catalog?kind=&qb_subject_id=&qb_chapter_id=&qb_topic_id=&cursor=` / `?kind=&ids=` | শিক্ষক, শিক্ষার্থী | প্রশ্নব্যাংকের জিনিস শুধু নিজের শ্রেণির, পাতায় পাতায়; `ids=` (সর্বোচ্চ ৫০০) → কোনগুলো এখনো অনুমোদিত; প্রতিষ্ঠানের নিজের জিনিসে পুরো অনুমোদিত id-তালিকা (`mobile-app.md` §১৭) |
+| অফলাইন ডাউনলোড-লিংক (D280) | `POST /offline/items/{kind}/{id}/link` | শিক্ষক, শিক্ষার্থী | `{url, expires_at}`; এক-বারের token, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা, শুধু application cache-এ; অধিকার নেই `403`, অন্য প্রতিষ্ঠানের id `404` |
+| অফলাইন ডাউনলোড (D280) | `GET /offline/download/{token}` | লিংকের মালিক, একই ফোনে | প্রথম ব্যবহারেই token শেষ; আবার, মেয়াদ-শেষ বা অজানা `410 link_expired`; অন্য ব্যবহারকারী বা ফোন `403` (token শেষ); অধিকার আবার যাচাই; মডিউল বন্ধ `403 module_disabled`; লেখা-জিনিস ছবি-সহ এক JSON, ফাইল stream; `Cache-Control: no-store`; ভিডিও নয় |
+| অফলাইন কাজ পাঠানো | `POST /sync/operations` | লেখক নিজে | §৫; অপারেশন-ভিত্তিক ফল; পুনঃব্যবহৃত `client_uuid` `409 client_uuid_reused`; সময়সীমা-পেরোনো `payload_version` `426 app_update_required` |
+| দ্বন্দ্ব-তালিকা | `GET /sync/conflicts?status=` | §৬-এর যাচাইকারী; লেখক নিজের | `client_payload` শুধু যাচাইকারী দেখেন |
+| দ্বন্দ্ব নিষ্পত্তি | `POST /sync/conflicts/{id}/resolve` | §৬-এর যাচাইকারী | `{decision: kept_server / applied_client / resolved_other / dismissed, note}`; `applied_client` বিদ্যমান সেবা দিয়ে নতুন লেখা; আগেই নিষ্পত্তি হলে `409 conflict_already_resolved` |
+| WiFi নিবন্ধন | `GET`/`POST /presence/networks`, `POST /presence/networks/{id}/revoke` | admin | `{bssid, ssid, label}`; একই BSSID দুবার `422 validation_failed` |
+| নিজের দিন | `GET /presence/me?date=` | শিক্ষক/কর্মচারী নিজে | check-in/out, ফাঁক ও তাদের অবস্থা |
+| ফাঁকের তালিকা | `GET /presence/gaps?date=&status=` | প্রধান শিক্ষক/admin (§৯-৬) | নিজ প্রতিষ্ঠান |
+| ফাঁকের সিদ্ধান্ত | `POST /presence/gaps/{id}/decision` | প্রধান শিক্ষক/admin | `{decision: approve / reject, note}` → নতুন সারি (`supersedes_id`), audit; পুরনো সিদ্ধান্তের উপর আবার চাইলে নতুন সারি, আগেরটি বদলায় না |
+| হাতে সংশোধন | `POST /presence/corrections` | প্রধান শিক্ষক/admin | নতুন `presence_events` (`source=correction`), কারণ বাধ্যতামূলক |
+| ড্রাইভারের বাস | `GET /transport/my-vehicles` | `driver` | `advanced-features.md` §3.8 |
+| চলমান যাত্রা | `GET /transport/live?student_id=` / `GET /transport/live` | parent (নিজের সন্তান) / admin | §3.8 |
+| যাত্রার পথ | `GET /transport/trips/{id}/track` | admin | সংরক্ষণ-সীমার ভেতরে |
+| বাসের QR | `GET /transport/vehicles/{id}/qr` | admin | ছাপানোর জন্য স্থির কোড (§3.4); বাস চেনায় মাত্র |
+| সম্মতি | `GET /parent/consents`, `PUT /parent/consents/{type}` | parent | ওয়েবের বিদ্যমান চুক্তি (`privacy-and-consent.md` §3), `type=location` সহ |
+
+Operation result codes (per operation inside a `POST /sync/operations` response, not HTTP statuses): `permission_denied`, `validation_failed`, `payload_version_expired`, `value_differs`, `cash_day_closed`, `dues_changed`, `possible_duplicate`, `marks_locked`, `trip_not_active`, `trip_conflict`, `not_on_route`, `consent_missing`, `clock_suspect` (a flag, not a rejection).

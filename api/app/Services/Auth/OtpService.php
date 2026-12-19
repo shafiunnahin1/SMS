@@ -4,6 +4,8 @@ namespace App\Services\Auth;
 
 use App\Models\OtpToken;
 use App\Models\User;
+use App\Services\Sms\SmsGateway;
+use App\Services\SmsService;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -17,13 +19,14 @@ class OtpService
     public const RESET = 'reset';
 
     /** Issue a numeric code (SMS) or a long link token (email); earlier unused secrets of the user stop working */
-    public function issue(User $user, string $purpose, bool $longToken = false): array
+    public function issue(User $user, string $purpose, bool $longToken = false, ?string $target = null): array
     {
         OtpToken::where('user_id', $user->id)->whereNull('used_at')->update(['used_at' => now()]);
 
         $secret = $longToken ? Str::random(40) : $this->numericCode();
         $minutes = $longToken ? config('auth_policy.reset_link_minutes') : config('auth_policy.otp.minutes');
-        $row = OtpToken::create(['user_id' => $user->id, 'otp' => $this->hash($purpose, $secret), 'expires_at' => now()->addMinutes($minutes)]);
+        $row = OtpToken::create(['user_id' => $user->id, 'otp' => $this->hash($purpose, $secret), 'expires_at' => now()->addMinutes($minutes)]
+            + ($target !== null ? ['purpose' => $purpose, 'target' => $target] : []));   // D292 PRF.1
 
         return [$row, $secret];
     }
@@ -67,7 +70,14 @@ class OtpService
 
     public function sms(string $phone, string $text): void
     {
-        // TODO(OD-sms-gateway): SmsService (Step 4.6) replaces this. Until then only local/testing may "send", into the log (G17).
+        // A real gateway (SMS_DRIVER bulksmsbd / ssl_wireless) sends the code through the platform's universal route (the Super
+        // Admin's key and sender): a sign-in code is the platform's message, never charged to an institution's wallet. With the
+        // log driver only local/testing may "send", into the log (G17); anywhere else the code would be lost, so it stops.
+        if (config('services.sms.driver', 'log') !== 'log') {
+            $route = app(SmsService::class)->universalRoute();
+            if (!app(SmsGateway::class)->send($phone, $text, $route['sid'], $route['key'])) throw new \RuntimeException('SMS gateway refused the code');
+            return;
+        }
         if (!app()->environment('local', 'testing')) throw new \RuntimeException('SMS gateway not configured');
         Log::info('[dev sms] to ' . substr($phone, 0, 3) . '******' . substr($phone, -2) . ': ' . $text);
     }

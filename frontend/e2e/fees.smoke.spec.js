@@ -5,7 +5,7 @@ import { login, tenantOf, watchConsole } from './helpers.js'
 // (Counter collection -> receipt -> parent is F2, slice.smoke, on the school.)
 test('4.4 fees: a new fee head, the collection list and the month report', async ({ page }, testInfo) => {
   const noErrors = watchConsole(page)
-  const name = `Exam ${Date.now().toString().slice(-6)}`
+  const name = `Exam ${Date.now().toString().slice(-6).replace(/4/g, '7')}`   // never contains "404": the 4.7 panel check reads every page for "404"
   await login(page, ...tenantOf(testInfo).admin)
 
   await page.goto('/admin/fees/categories')

@@ -16,11 +16,15 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // D270: custom domains go through Cloudflare for SaaS; tests bind Tests\Support\FakeCustomHostnames instead
+        $this->app->bind(\App\Services\Tenancy\CustomHostnames::class, \App\Services\Tenancy\CloudflareCustomHostnames::class);
+        $this->app->bind(\App\Services\Tenancy\DomainRegistrar::class, \App\Services\Tenancy\CloudflareRegistrar::class);   // D281 CDM.3
         $this->app->bind(SmsGateway::class, fn () => match (config('services.sms.driver')) {
             'bulksmsbd'    => new BulkSmsBdGateway(),
             'ssl_wireless' => new SslWirelessGateway(),
             default        => new LogSmsGateway(),
         });
+        $this->app->scoped(\App\Services\Substitution\LeaveCoverService::class);   // D200 SUBL.3: one per request (it carries the approval's gap list)
         foreach ([SmsService::class, PdfService::class, NotificationService::class, ThemeService::class, ModuleGate::class] as $service) {
             $this->app->singleton($service);
         }
@@ -49,6 +53,9 @@ class AppServiceProvider extends ServiceProvider
         // IDLE timeout + deactivated users. Must live in Sanctum's callback, NOT in a middleware: Sanctum overwrites
         // last_used_at before any middleware runs, so a middleware would always see "just now" (docs/AUTHORIZATION.md).
         Sanctum::authenticateAccessTokensUsing(function ($accessToken, bool $isValid) {
+            // D273 RM.1: a phone token has its own rules (mobile API only, 90-day idle, revoked phone -> 401 device_revoked)
+            if (\App\Services\Mobile\MobileTokenService::isMobile($accessToken)) return app(\App\Services\Mobile\MobileTokenService::class)->accept($accessToken, $isValid);
+            if (request()->is('api/mobile/*')) return false;   // a web token never opens the mobile API
             if (!$isValid) return false;
             $user = $accessToken->tokenable;
             if (!$user || !$user->is_active) return false;
@@ -58,6 +65,16 @@ class AppServiceProvider extends ServiceProvider
             return !($lastSeen && $lastSeen->lt(now()->subMinutes($idle)));
         });
 
+        // D202 PUB.2: the public admission form, per institution and IP (docs/modules/public-website.md)
+        RateLimiter::for('admission', fn (Request $r) => Limit::perHour((int) config('app.public_admission_rate'))
+            ->by((app()->bound('currentInstitution') ? app('currentInstitution')->id : 0) . '|' . $r->ip())
+            ->response(fn () => response()->json(['success' => false, 'error' => 'too_many_requests', 'message' => __('errors.public_admission_throttled')], 429)));
+        // D209 ACY.5: the public result check has its own counter (an unnamed throttle shares one counter with every public page)
+        RateLimiter::for('admission-status', fn (Request $r) => Limit::perMinute(10)
+            ->by('status|' . (app()->bound('currentInstitution') ? app('currentInstitution')->id : 0) . '|' . $r->ip()));
+        // D210 CERT.1: the public certificate check (quick-wins.md section 2: 30 a minute per IP), its own counter
+        RateLimiter::for('verify-code', fn (Request $r) => Limit::perMinute(30)
+            ->by('verify|' . (app()->bound('currentInstitution') ? app('currentInstitution')->id : 0) . '|' . $r->ip()));
         RateLimiter::for('signup', fn (Request $r) => Limit::perHour(config('auth_policy.activation.signup_per_hour'))->by($r->ip()));
         RateLimiter::for('activation-verify', fn (Request $r) => Limit::perMinute(config('auth_policy.activation.verify_per_minute'))
             ->by(hash('sha256', is_string($r->input('public_id')) ? $r->input('public_id') : '').'|'.$r->ip()));
@@ -84,6 +101,9 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // IP + identifier: slows guessing before the account lockout kicks in
+        // D249 ADV.1: 60 batches a minute per device key (attendance-devices.md section 5)
+        RateLimiter::for('device', fn (Request $r) => Limit::perMinute(60)->by('device|' . (string) $r->header('X-Device-Key', $r->ip())));
+        RateLimiter::for('mobile-public', fn (Request $r) => Limit::perMinute(30)->by('mobile-public|' . $r->ip()));   // D273 RM.2: GET /api/mobile/v1/bootstrap/public
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip() . '|' . mb_strtolower((string) $request->input('login'))));
         // D68 (4): the code check counts per IP and per login attempt (its challenge), not per IP alone - a school's shared IP no longer
         // blocks everyone; each code is also voided after OtpService::MAX_WRONG wrong tries

@@ -18,15 +18,25 @@ services:
     # NO published ports - only Caddy reaches it. infra/nginx.conf and infra/laravel-fastcgi.conf stay the single source (host install):
     # at start they are adapted for the compose network - the login rate-limit zone (nginx.conf's header asks for it in http {}; conf.d is
     # inside http {}), listen on 8080 for the network, allow the network on /api/internal/, FastCGI to the api service.
+    # The api address is looked up again through Docker's DNS (127.0.0.11), so a recreated api container never leaves nginx on a dead IP (502).
+    # /storage/ (D293): nginx.conf answers public files from public/storage, linked here to the api's public disk, read-only (what
+    # `php artisan storage:link` gives a host install): logos and hero images. Any other /storage/ link is a signed private link and goes to
+    # Laravel, which checks its signature. Nothing there is run as PHP.
+    # The real visitor IP: Caddy or the Cloudflare Tunnel connector reaches nginx from the compose network, not from 127.0.0.1, so those
+    # private ranges are trusted for X-Forwarded-For too (the edge appends the visitor's address last). Without it every visitor shares the
+    # connector's IP and the login limit (nginx) and the signup/OTP throttles (Laravel, REMOTE_ADDR) lock everyone out together.
+    # Nothing outside the compose network reaches nginx (no published port; staging binds 127.0.0.1 only).
     volumes:
       - ./infra/nginx.conf:/etc/nginx/source/nginx.conf:ro
       - ./infra/laravel-fastcgi.conf:/etc/nginx/source/laravel-fastcgi.conf:ro
       - frontend_build:/var/www/frontend/dist:ro
+      - api_storage:/var/www/api/storage/app:ro
     command: >-
-      sh -c "mkdir -p /etc/nginx/snippets
+      sh -c "mkdir -p /etc/nginx/snippets /var/www/api/public && ln -sfn /var/www/api/storage/app/public /var/www/api/public/storage
       && { echo 'limit_req_zone $$binary_remote_addr zone=login:10m rate=5r/m;';
-      sed -e 's|listen 127.0.0.1:8080|listen 8080|' -e 's|# allow 172.16.0.0/12;|allow 172.16.0.0/12;|' /etc/nginx/source/nginx.conf; } > /etc/nginx/conf.d/default.conf
-      && sed -e 's|fastcgi_pass 127.0.0.1:9000;|fastcgi_pass api:9000;|' /etc/nginx/source/laravel-fastcgi.conf > /etc/nginx/snippets/laravel-fastcgi.conf
+      sed -e 's|listen 127.0.0.1:8080|listen 8080|' -e 's|# allow 172.16.0.0/12;|allow 172.16.0.0/12;|'
+      -e 's|^    set_real_ip_from 127.0.0.1;|    set_real_ip_from 127.0.0.1; set_real_ip_from 172.16.0.0/12; set_real_ip_from 10.0.0.0/8; set_real_ip_from 192.168.0.0/16;|' /etc/nginx/source/nginx.conf; } > /etc/nginx/conf.d/default.conf
+      && sed -e 's|fastcgi_pass 127.0.0.1:9000;|resolver 127.0.0.11 valid=10s ipv6=off; set $$php_upstream api:9000; fastcgi_pass $$php_upstream;|' /etc/nginx/source/laravel-fastcgi.conf > /etc/nginx/snippets/laravel-fastcgi.conf
       && exec nginx -g 'daemon off;'"
     depends_on: [api]
     restart: unless-stopped
@@ -42,6 +52,7 @@ services:
     volumes:
       - api_storage:/var/www/api/storage/app
       - ./frontend/public/vendor/qbank:/opt/qbank-tools:ro   # the manifest-pinned copy (D119), read-only
+      - frontend_build:/var/www/frontend/dist:ro    # PUB.4: the SEO shell reads the built index.html (../frontend/dist from /var/www/api)
     depends_on: [mysql, redis]
     restart: unless-stopped
     deploy: { replicas: 2 }

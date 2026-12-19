@@ -2,7 +2,7 @@
 
 ## 3 Channel Types
 1. SMS (SSL Wireless) — ইন্টারনেট ছাড়াও কাজ করে
-2. Push (Firebase FCM) — Mobile app
+2. Push (Firebase Cloud Messaging **HTTP v1**; token in `mobile_devices`) — Mobile app (RM, D268 (7); see "Firebase FCM Push Notification" below)
 3. In-App (DB + Polling) — Web ও App
 
 ## Trigger Matrix
@@ -147,18 +147,69 @@ class SmsService
 - **Monitoring:** Super Admin Dashboard-এ "Sender ID সমস্যা" কার্ড — গত ২৪ ঘণ্টায় যেসব প্রতিষ্ঠানের `fallback_used` অনুপাত ২০% এর বেশি; Super Admin দেখে ID ঠিক আছে কি না যাচাই করে ম্যানুয়ালি `rejected` করতে পারে।
 - Quota/credit গণনা আগের মতোই (প্রতি SMS ১টি), sender যা-ই হোক।
 
-## Firebase FCM Push Notification
-```php
-// Services/PushNotificationService.php
-public function send(string $fcmToken, string $title, string $body, array $data=[]): void {
-    Http::withToken(config('services.fcm.server_key'))
-        ->post('https://fcm.googleapis.com/fcm/send', [
-            'to' => $fcmToken,
-            'notification' => ['title' => $title, 'body' => $body],
-            'data' => $data,
-        ]);
-}
-```
+## Firebase FCM Push Notification — Revision RM-1 (D268 (7))
+
+> **বদল:** আগের `PushNotificationService` নমুনা পুরনো `https://fcm.googleapis.com/fcm/send` ও `server_key` ব্যবহার করত — Google এটি বন্ধ করেছে, **ব্যবহার নিষিদ্ধ** (D268 (7))। নতুন নিয়ম নিচে: **FCM HTTP v1 API**। অ্যাপের কাঠামো ও ফোন-নিবন্ধন: `docs/modules/mobile-app.md` §৩, §১০, §১৩।
+
+### P.1 push-token কোথায় থাকে
+- push-token থাকে **`mobile_devices`**-এ (প্রতি লগইন-করা ফোনে একটি সারি; এক ব্যবহারকারীর একাধিক ফোন)। লগইনের পর ও token বদলালে অ্যাপ সার্ভারে জানায়; লগআউট, ফোন বাতিল বা token অচল হলে সারিতে token মুছে দেওয়া হয় ও বাতিল-সময় লেখা হয়।
+- **`users.fcm_token` আর ব্যবহার হয় না।** কলামটি একটি merged migration-এ আছে, তাই মোছা বা বদলানো হয় না (G6); নতুন কোড এতে লেখে না, পড়েও না। tenant export-এ এটি আগের মতোই বাদ (D38)। কলাম সরানো লাগলে পরে নতুন migration, আলাদা সিদ্ধান্তে।
+- push-token একটি গোপন মান: লগে, export-এ, API উত্তরে (নিজের ফোনের তালিকাতেও) কখনো পুরো token নয় (G9, D38)।
+
+### P.2 পাঠানো (FCM HTTP v1)
+- endpoint: `POST https://fcm.googleapis.com/v1/projects/{project_id}/messages:send`, OAuth 2.0 access token দিয়ে (Firebase **service account** থেকে, স্বল্পমেয়াদি; cache-এ মেয়াদ পর্যন্ত রাখা)।
+- service account-এর JSON ফাইল ও `project_id` শুধু server-এর পরিবেশে (config → `services.fcm.project_id`, `services.fcm.credentials` ফাইলের পথ); **কখনো repository-তে নয়**, `.env.example`-এ শুধু placeholder (G17, D268 (11))। কোন Google library লাগবে তা G7-অনুমোদনসাপেক্ষ; না পেলে Laravel `Http` দিয়ে সরাসরি।
+- **একটি বার্তা = একটি ফোন।** সার্ভার ব্যবহারকারীর সব সক্রিয় `mobile_devices` সারিতে আলাদা আলাদা পাঠায়।
+- পাঠানো queue-তে: `SendPushJob` (`TenantAwareJob` + `institutionId`, D25), `afterCommit()` — ঘটনাটি DB-তে লেখা হলে তবেই push (D199-এর ধারা: বিজ্ঞপ্তি ঘটনার সাথে লেখা DB সারি)।
+- FCM-এর উত্তর:
+  - সফল → পাঠানো হয়েছে ধরা হয় (FCM "পৌঁছেছে/পড়েছে" জানায় না; সেটির দাবি করা হয় না)।
+  - `UNREGISTERED` / `INVALID_ARGUMENT` (token অচল) → সেই `mobile_devices`-এর token মুছে দেওয়া; আর চেষ্টা নয়।
+  - `UNAVAILABLE` / `INTERNAL` / `429` → সীমিত বার পুনরায় চেষ্টা, বাড়তে-থাকা বিরতিতে (সংখ্যা config-এ); শেষে ব্যর্থ লেখা।
+- লগে শুধু ঘটনার ধরন, device-এর id ও ফল — শিরোনাম, বার্তা, নাম, ফোন, টাকার অঙ্ক নয় (G9)।
+
+### P.3 বার্তায় কী যায়
+- `notification` অংশে ছোট শিরোনাম ও বার্তা, ব্যবহারকারীর ভাষায় (`users.locale` → প্রতিষ্ঠানের `default_locale`, `docs/I18N.md`); RTL আরবি অ্যাপ নিজে সামলায়।
+- **লক-স্ক্রিনে সংবেদনশীল তথ্য নয়:** টাকার অঙ্ক, নম্বর/GPA, বেতন (D33), স্বাস্থ্য, হাজিরার কারণ — push-এর লেখায় যায় না; লেখা থাকে "ফি পরিশোধের রসিদ এসেছে", "ফলাফল প্রকাশিত"। বিস্তারিত অ্যাপ খুলে, লগইন ও অ্যাপ-লকের পরে (`mobile-app.md` §৩)।
+- `data` অংশে শুধু ঘটনার ধরন ও সংশ্লিষ্ট id (যেমন `type=result_published`, `exam_id`) — অ্যাপ তা দিয়ে সার্ভার থেকে আসল তথ্য আনে; ফোনে push-এর ভেতর ব্যক্তিগত তথ্য জমে না।
+- প্রতিটি push-এর সাথে একই বিজ্ঞপ্তি in-app সারি হিসেবেও থাকে (in-app সবসময়), তাই push হারালেও তথ্য হারায় না।
+
+### P.4 SMS, push না দুটোই (D268 (7), D208)
+- **ডিফল্ট:** আগের মতো — SMS-এর নিয়ম (D208: প্রতিটি SMS-ঘটনায় প্রতিষ্ঠানের `off / auto / manual`) অপরিবর্তিত; অ্যাপ থাকলে push **অতিরিক্ত** যায়।
+- **push দিয়ে SMS-এর বদল শুধু প্রতিষ্ঠান বেছে নিলে:** প্রতিষ্ঠান-সেটিংসে ঘটনা-অনুযায়ী "অ্যাপ থাকলে SMS-এর বদলে push"। চালু থাকলে: প্রাপকের অন্তত একটি সক্রিয় ফোনে push সফলভাবে FCM-এ গেলে SMS যায় না; সক্রিয় ফোন না থাকলে বা সব push ব্যর্থ হলে SMS আগের নিয়মে যায়।
+- **কখনো বদল নয়:** OTP, পাসওয়ার্ড-রিসেট, লগইন-সংক্রান্ত ও আইনত-প্রয়োজনীয় বার্তা সবসময় SMS (বা তাদের নিজস্ব চ্যানেল); push এগুলোর বিকল্প নয়।
+- ব্যবহারকারীর পছন্দ `users.notification_preferences`-এ `push` চাবি (`true` ডিফল্ট) ও ঘটনা-চাবি, SMS-এর মতোই মানা হয়। অভিভাবক push বন্ধ করলে এবং প্রতিষ্ঠান "SMS-এর বদলে push" রাখলে — SMS যায় (তথ্য থেকে বঞ্চিত নয়)।
+- SMS-সম্মতি (`consents.type = sms`) push-কে প্রভাবিত করে না; push-এর অনুমতি ফোনের Android অনুমতি (`POST_NOTIFICATIONS`, `mobile-app.md` §১১) ও ব্যবহারকারীর পছন্দ।
+- কোটা: push SMS-কোটা থেকে কাটে না।
+
+### P.5 কোন ঘটনায় push (Trigger Matrix-এর "Push" কলাম)
+প্রথম সংস্করণে Trigger Matrix-এর ✅-চিহ্নিত ঘটনাগুলো, আর মোবাইল-নির্দিষ্ট:
+| ঘটনা | কে পায় |
+|---|---|
+| সিঙ্কে অপারেশন `needs_review` বা `rejected` | যিনি লিখেছিলেন (নিজের অফলাইন কাজ) |
+| অস্থায়ী রসিদ চূড়ান্ত নম্বর পেল | আদায়কারী; অভিভাবক (যদি রসিদের বিজ্ঞপ্তি চালু) |
+| দ্বন্দ্ব-তালিকায় নতুন সারি | যাঁর যাচাইয়ের দায়িত্ব |
+| WiFi-হাজিরার ফাঁক অনুমোদন চাই / অনুমোদিত / বাতিল | প্রধান শিক্ষক / সংশ্লিষ্ট শিক্ষক (`mobile-app.md` §৯) |
+| সন্তান বাসে উঠেছে / নেমেছে | অভিভাবক, প্রতিষ্ঠান-সেটিং চালু থাকলে (`advanced-features.md` §3.4) |
+| অ্যাপের ন্যূনতম সংস্করণ বেড়েছে | সংশ্লিষ্ট ফোন (silent `data` push; অ্যাপ নিজে আপডেট বলে) |
+
+শিক্ষকের WiFi চেক-ইন / চেক-আউট / পুনরায় চেক-ইন বার্তা push নয় — ফোনের নিজস্ব (local) নোটিফিকেশন, অফলাইনেও (`mobile-app.md` §৯-১১); সার্ভারের সংশোধনী বার্তা (যেমন নেটওয়ার্ক বন্ধ ছিল) push/in-app।
+
+নতুন ঘটনা যোগ = এই তালিকায় spec-বদল; কোডে নিজে থেকে নয় (G16)।
+
+### P.6 গ্রহণ-পরীক্ষা (সারাংশ; RM প্ল্যানে টাস্ক-অনুযায়ী)
+- পুরনো `fcm/send` URL বা `server_key` কোডে নেই (স্থির পরীক্ষা)।
+- এক ব্যবহারকারীর দুই সক্রিয় ফোন → দুটি push; বাতিল ফোনে নয়।
+- `UNREGISTERED` উত্তর → token মুছে যায়, পরের বার সেই ফোনে চেষ্টা নয়।
+- "SMS-এর বদলে push" বন্ধ → SMS ও push দুটোই; চালু + সক্রিয় ফোন → শুধু push; চালু + ফোন নেই → শুধু SMS।
+- OTP/পাসওয়ার্ড-রিসেট সবসময় SMS, সেটিং যা-ই হোক।
+- push-এর লেখায় টাকার অঙ্ক/নম্বর/বেতন নেই; লগে token/বার্তা নেই।
+- ঘটনার transaction rollback হলে push যায় না (`afterCommit`)।
+- অন্য প্রতিষ্ঠানের ব্যবহারকারীর ফোনে কখনো নয় (D25)।
+
+### P.7 মালিকের খোলা সিদ্ধান্ত
+- Firebase project ও service account (মালিকের Google অ্যাকাউন্টে; key repository-তে নয়)।
+- পুনরায়-চেষ্টার সংখ্যা ও বিরতি।
+- কোন ঘটনায় "SMS-এর বদলে push" অপশন দেখানো হবে (সব D208-ঘটনায়, নাকি বাছাই করা)।
 
 ## In-App Notification API
 ```

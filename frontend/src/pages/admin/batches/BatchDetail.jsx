@@ -18,7 +18,11 @@ import List from '../../../ui/variants/List'
 import Modal from '../../../ui/variants/Modal'
 import Ltr from '../../../components/bidi/Ltr'
 import BatchForm from '../../../features/academic/BatchForm'
+import AttendanceGrants from '../../../features/attendance/AttendanceGrants'
 import { useCrud } from '../../../features/academic/useCrud'
+import RollEditor from '../../../features/academic/RollEditor'
+import FourthSubjectEditor from '../../../features/academic/FourthSubjectEditor'
+import ReligionEditor from '../../../features/academic/ReligionEditor'
 
 // Step 4.1 /admin/batches/:id: details, teacher in charge and subject teachers, and the members (active enrollments)
 export default function BatchDetail() {
@@ -29,8 +33,12 @@ export default function BatchDetail() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const hasTeachers = (useInstitutionStore(s => s.roles) ?? []).includes('teacher')
+  const modules = useInstitutionStore(s => s.modules)   // D169 STW.5: attendance grants only with the attendance module
   const { remove } = useCrud('batches')
   const [editing, setEditing] = useState(false)
+  const [rollMode, setRollMode] = useState(false)   // D295 (4)
+  const [fourthMode, setFourthMode] = useState(false)   // D310
+  const [religionMode, setReligionMode] = useState(false)   // D316
   const batch = useQuery({ queryKey: ['batches', 'one', id], queryFn: () => api.get(`/batches/${id}`).then(r => r.data.data) })
   const members = useQuery({ queryKey: ['batches', 'students', id], queryFn: () => api.get(`/batches/${id}/students`).then(r => r.data.data) })
 
@@ -64,14 +72,28 @@ export default function BatchDetail() {
           ]} rows={(b.subject_teachers ?? []).map((r, i) => ({ ...r, id: i }))} />
         </Card>
       )}
+      {modules?.includes('attendance') && <Card><AttendanceGrants batchId={b.id} /></Card>}   {/* D169 STW.5 */}
       <Card>
-        <h2 className="font-semibold mb-2">{t('academic.members', { unit: term('batch') })}</h2>
-        <List columns={[
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 className="font-semibold">{t('academic.members', { unit: term('batch') })}</h2>
+          {!rollMode && !fourthMode && !religionMode && (members.data ?? []).length > 0 && <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => setRollMode(true)}>{t('rolls.edit_mode')}</Button>
+            <Button variant="secondary" onClick={() => setFourthMode(true)}>{t('fourth.edit_mode')}</Button>
+            <Button variant="secondary" onClick={() => setReligionMode(true)}>{t('religions.edit_mode')}</Button>
+          </div>}
+        </div>
+        {religionMode ? <ReligionEditor members={members.data ?? []} onCancel={() => setReligionMode(false)}
+          onDone={() => { setReligionMode(false); qc.invalidateQueries({ queryKey: ['batches', 'students', id] }); qc.invalidateQueries({ queryKey: ['students'] }) }} />
+        : fourthMode ? <FourthSubjectEditor batch={b} members={members.data ?? []} onCancel={() => setFourthMode(false)}
+          onDone={() => { setFourthMode(false); qc.invalidateQueries({ queryKey: ['batches', 'students', id] }); qc.invalidateQueries({ queryKey: ['students'] }) }} />
+        : rollMode ? <RollEditor batchId={b.id} members={members.data ?? []} onCancel={() => setRollMode(false)}
+          onDone={() => { setRollMode(false); qc.invalidateQueries({ queryKey: ['batches', 'students', id] }); qc.invalidateQueries({ queryKey: ['students'] }) }} />
+        : <List columns={[
           { key: 'roll_no', label: t('academic.roll'), numeric: true },
           { key: 'name', label: t('academic.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
           { key: 'code', label: t('students.student_id'), render: r => <Ltr>{r.code}</Ltr> },
           { key: 'guardian_phone', label: t('students.guardian_phone'), render: r => <Ltr>{r.guardian_phone}</Ltr> },
-        ]} rows={(members.data ?? []).map(r => ({ ...r, id: r.enrollment_id }))} loading={members.isPending} error={members.isError} onRetry={members.refetch} />
+        ]} rows={(members.data ?? []).map(r => ({ ...r, id: r.enrollment_id }))} loading={members.isPending} error={members.isError} onRetry={members.refetch} />}
       </Card>
       <Modal open={editing} onClose={() => setEditing(false)} title={t('academic.edit_unit', { unit: term('batch') })}>
         {editing && <BatchForm batch={b} onDone={() => { setEditing(false); qc.invalidateQueries({ queryKey: ['batches'] }) }} onCancel={() => setEditing(false)} />}

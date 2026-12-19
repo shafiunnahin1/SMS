@@ -53,7 +53,10 @@ function Receipts() {
     { key: 'paid_at', label: t('fees.paid_at'), render: r => r.paid_at && fmtDate(r.paid_at, locale) },
     { key: 'payment_method', label: t('fees.method'), render: r => t(`fees.methods.${r.payment_method}`, { defaultValue: r.payment_method }) },
     { key: 'pdf', label: t('fees.open_pdf'), action: true, render: r => (
-      <Button variant="ghost" onClick={() => pdf.open(r.id)} aria-label={`${t('fees.open_pdf')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4" /></Button>
+      <span className="inline-flex gap-1">
+        <Button variant="ghost" onClick={() => pdf.open(r.id, false, 1, r.receipt_no)} aria-label={`${t('fees.open_pdf')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button variant="ghost" onClick={() => pdf.open(r.id, true, 1, r.receipt_no)} aria-label={`${t('fees.open_pdf_bw')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4 text-content-muted" /></Button>
+      </span>
     ) },
   ]
   return (

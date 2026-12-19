@@ -21,7 +21,7 @@ class QbImportController extends Controller
     /** GET /writer/imports */
     public function index(Request $request): JsonResponse
     {
-        $rows = $this->visible($request)->latest('id')->limit(50)->get();
+        $rows = $this->visible($request)->latest('created_at')->latest('id')->limit(50)->get();
         return response()->json(['success' => true, 'data' => $rows->map(fn ($b) => $this->view($b))->values()]);
     }
 
@@ -115,6 +115,18 @@ class QbImportController extends Controller
         return response()->json(['success' => true, 'data' => $this->record($batch, $r->fresh())]);
     }
 
+    /** POST /writer/imports/{id}/records/{record}/open-editor: D153 creates/reuses one draft without finalizing other selected rows. */
+    public function openEditor(Request $request, string $uuid, int $record): JsonResponse
+    {
+        $batch = $this->find($request, $uuid);
+        if ($batch->status !== 'ready') throw new \App\Exceptions\BusinessException('the import is still being read', 'qb_import_not_ready', 422);
+        $staged = QbImportRecord::where('qb_import_batch_id', $batch->id)->findOrFail($record);
+        $question = $this->imports->openEditorDraft($staged, $request->user());
+        $this->imports->recount($batch);
+        AuditLog::record('qb.import.editor_draft_opened', $question, ['batch_id' => $batch->id, 'record_id' => $staged->id]);
+        return response()->json(['success' => true, 'data' => ['question_id' => $question->id, 'record' => $this->record($batch, $staged->fresh())]]);
+    }
+
     /** POST /writer/imports/{id}/settings {record_ids[] | selected: true, changes{...}}: qbank's bulk settings */
     public function settings(Request $request, string $uuid): JsonResponse
     {
@@ -122,6 +134,7 @@ class QbImportController extends Controller
         $in = $request->validate(['record_ids' => 'required_without:selected|array|max:1000', 'record_ids.*' => 'integer', 'selected' => 'nullable|boolean']);
         $changes = $this->changes($request, 'changes.');
         $rows = QbImportRecord::where('qb_import_batch_id', $batch->id)->whereNull('qb_question_id')
+            ->when(array_key_exists('source_occurrence', $changes), fn ($q) => $q->where('selected', true)->whereNull('errors'))
             ->when(isset($in['record_ids']), fn ($q) => $q->whereIn('id', $in['record_ids']), fn ($q) => $q->where('selected', true))->get();
         foreach ($rows as $r) $this->imports->edit($r, $changes);
         $this->imports->recount($batch);
@@ -194,8 +207,10 @@ class QbImportController extends Controller
             $prefix . 'marks' => 'sometimes|nullable|numeric|min:0|max:100',
             $prefix . 'subject' => ['sometimes', ...$ref], $prefix . 'chapter' => ['sometimes', ...$ref], $prefix . 'topic' => ['sometimes', ...$ref],
             $prefix . 'class_levels' => 'sometimes|array|max:30',
+            $prefix . 'curriculum_node_ids' => 'sometimes|array|max:30', $prefix . 'curriculum_node_ids.*' => 'integer|distinct|exists:qb_curriculum_nodes,id',
             $prefix . 'options' => 'sometimes|array|max:8', $prefix . 'creative_parts' => 'sometimes|array|max:4',
             $prefix . 'stimuli' => 'sometimes|array|max:5', $prefix . 'items' => 'sometimes|array|max:40', $prefix . 'occurrences' => 'sometimes|array|max:20',
+            $prefix . 'source_occurrence' => 'sometimes|array',
         ]);
         $changes = $prefix === '' ? $in : ($in['changes'] ?? []);
         foreach (['subject', 'chapter', 'topic'] as $k) {
@@ -208,8 +223,10 @@ class QbImportController extends Controller
 
     private function record(QbImportBatch $batch, QbImportRecord $r): array
     {
+        $payload = $r->payload ?? [];
+        unset($payload['source_occurrence_indexes']);
         return ['id' => $r->id, 'file' => $batch->files[$r->file_index]['name'] ?? '', 'record' => $r->record_index + 1, 'page' => $r->page_number,
-            'type' => $r->type_slug, 'payload' => $r->payload, 'errors' => $r->errors ?? [], 'warnings' => $r->warnings ?? [], 'has_math' => $r->has_math,
+            'type' => $r->type_slug, 'payload' => $payload, 'errors' => $r->errors ?? [], 'warnings' => $r->warnings ?? [], 'has_math' => $r->has_math,
             'duplicate_status' => $r->duplicate_status, 'duplicate_question_id' => $r->duplicate_question_id, 'selected' => $r->selected,
             'qb_question_id' => $r->qb_question_id];
     }
