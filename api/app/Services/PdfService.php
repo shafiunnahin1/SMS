@@ -115,7 +115,7 @@ class PdfService
             // start", owner's PC 2026-10-24); `--headless=new` works on Windows and Linux alike, so the library's own switch is dropped
             'customFlags' => ['--headless=new', '--disable-dev-shm-usage', '--disable-gpu', '--allow-file-access-from-files'],
             'excludedSwitches' => ['--headless'],
-            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI),
+            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI) ?? self::chromeHome(getenv('HOME') ?: null, PHP_OS_FAMILY),
             'enableImages' => true,
         ]);
         try {
@@ -202,6 +202,18 @@ JS;
         return array_filter($env, fn ($value, $key) => in_array(strtoupper((string) $key), $keep, true) && is_string($value), ARRAY_FILTER_USE_BOTH) ?: null;
     }
 
+    /** D352 RCP.1 (3): php-fpm runs as www-data whose HOME (/var/www) is not writable; Chromium 156 then cannot place its crash
+     *  database and stops at start ("chrome_crashpad_handler: --database is required"), so every PDF failed on live (2026-12-19).
+     *  On Linux/macOS with an unwritable HOME, Chrome gets a private writable HOME under the temp dir (the rest of the
+     *  environment is still inherited); a writable HOME and Windows keep the library's default (null). */
+    public static function chromeHome(?string $home, string $os, ?string $tmp = null): ?array
+    {
+        if ($os === 'Windows' || ($home !== null && is_dir($home) && is_writable($home))) return null;
+        $dir = rtrim($tmp ?? sys_get_temp_dir(), '/') . '/sms-chrome-home';
+        if (!is_dir($dir)) @mkdir($dir, 0700, true);
+        return ['HOME' => $dir];
+    }
+
     private function print(string $html, string $paper, string $orientation, float $margin = 0.4): string
     {
         [$w, $h] = self::PAPER[$paper] ?? self::PAPER['a4'];
@@ -213,7 +225,7 @@ JS;
             // start", owner's PC 2026-10-24); `--headless=new` works on Windows and Linux alike, so the library's own switch is dropped
             'customFlags' => ['--headless=new', '--disable-dev-shm-usage', '--disable-gpu'],
             'excludedSwitches' => ['--headless'],
-            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI),
+            'envVariables' => self::chromeEnv(getenv(), PHP_OS_FAMILY, PHP_SAPI) ?? self::chromeHome(getenv('HOME') ?: null, PHP_OS_FAMILY),
             'enableImages' => true,
         ]);
         try {

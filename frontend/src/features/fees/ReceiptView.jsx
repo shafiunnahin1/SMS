@@ -63,7 +63,7 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
         <div className="shrink-0 border border-line bg-surface p-1" data-testid="receipt-qr">{receipt.qr_url && <QRCodeSVG value={receipt.qr_url} size={64} />}</div>
       </div>
       <div className={`mx-5 mt-4 flex min-h-11 items-center justify-between gap-2 px-3 py-1.5 ${look.band}`} data-testid="receipt-band">
-        <h2 className="text-base font-bold">{t('fees.receipt_view.title')}</h2>
+        <h2 className="whitespace-nowrap text-base font-bold">{t('fees.receipt_view.title')}</h2>
         {receipt.cancellation && <span className="rounded-token border border-danger bg-surface px-2 text-xs font-semibold text-danger" data-testid="receipt-cancelled">
           {receipt.cancellation.new_receipt_no ? t('fees.receipt_view.corrected', { no: receipt.cancellation.new_receipt_no }) : t('fees.receipt_view.cancelled')}</span>}
         {copy !== 'single' && <span className="text-xs" data-testid="receipt-copy-label">{t(`fees.receipt_view.copy_${copy}`)}</span>}
