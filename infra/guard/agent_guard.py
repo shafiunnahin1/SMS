@@ -198,6 +198,8 @@ R21_TABLES.update({'GDE.2': {'page_guides': 'D350', 'guide_dismissals': 'D350'}}
 R21_APPROVED.update({'RCP.1': ('D352', ['GDE.7'])})
 # D353: one page per admin page for staff roles; none hides it (ONEP.1)
 R21_APPROVED.update({'ONEP.1': ('D353', ['RCP.1'])})
+# D354: profile photo position tool (PHOTO.1)
+R21_APPROVED.update({'PHOTO.1': ('D354', ['ONEP.1'])})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
