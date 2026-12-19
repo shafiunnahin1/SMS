@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import i18n from '../i18n'
 import PhotoField from '../features/photo/PhotoField'
+vi.mock('../features/qb/omrSheet', () => ({ heicToJpeg: vi.fn(async () => new Blob(['j'], { type: 'image/jpeg' })) }))
+import { heicToJpeg } from '../features/qb/omrSheet'
 import { placement, rectOf, STAGE, MIN_ZOOM } from '../features/photo/photoMath'
 
 // D354 PHOTO.1: the photo is placed in the circle (zoom, move) and the square as placed is what gets saved. Synthetic data only.
@@ -64,5 +66,13 @@ describe('photo field (D354 PHOTO.1)', () => {
     fireEvent.click(screen.getByRole('button', { name: "Change the photo's position" }))
     await screen.findByRole('dialog')
     expect(globalThis.fetch).toHaveBeenCalledWith('/storage/fixture.jpg', { credentials: 'include' })
+  })
+
+  it('an iPhone HEIC photo is turned into JPEG first, then opens in the circle (owner 2026-12-19)', async () => {
+    render(<PhotoField onPicked={vi.fn()} />)
+    expect(document.querySelector('input[data-action="photo"]').getAttribute('accept')).toContain('.heic')
+    fireEvent.change(document.querySelector('input[data-action="photo"]'), { target: { files: [new File(['h'], 'IMG_0001.HEIC', { type: '' })] } })
+    await screen.findByRole('dialog')
+    expect(heicToJpeg).toHaveBeenCalledTimes(1)
   })
 })
