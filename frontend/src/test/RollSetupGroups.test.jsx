@@ -38,4 +38,17 @@ describe('roll setup per group (D351)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-setup/manual', { program_id: 10, group_id: 3, rows: [{ id: 1, roll_no: 1 }] }))
     await waitFor(() => expect(addToast).toHaveBeenCalledWith('This roll is already taken in this class and group.', 'error'))
   })
+
+  it('shows publish once every shown roll is saved and publishes that group', async () => {
+    const saved = { ...SETUP, rows: [{ ...SETUP.rows[0], current_roll: 1, manual: true, roll_no: 1 }] }
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? [{ id: 9, name: '2027', start_date: '2099-01-01', end_date: '2099-12-31', is_current: false }]
+      : u === '/programs' ? [{ id: 10, name: 'Ten', has_groups: true }] : u === '/academic-groups' ? [{ id: 3, name: 'Business Studies' }] : saved } }))
+    api.post.mockResolvedValue({ data: { data: { students: 1, notified: 0, sms: 0 } } })
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><RollSetup /></MemoryRouter></QueryClientProvider>)
+    fireEvent.change((await screen.findAllByRole('combobox'))[1], { target: { value: '10' } })
+    await screen.findByRole('option', { name: 'Business Studies' })
+    fireEvent.change(screen.getByLabelText('Group'), { target: { value: '3' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Publish/ }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/9/roll-list/publish', { program_id: 10, group_id: 3 }))
+  })
 })
