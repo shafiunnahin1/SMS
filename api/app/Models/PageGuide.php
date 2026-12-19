@@ -16,7 +16,7 @@ class PageGuide extends Model
     /** the lines of one text, blank lines dropped */
     public static function lines(?string $text): array
     {
-        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $text)), fn ($l) => $l !== ''));
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $text)), fn ($l) => $l !== ''));
     }
 
     /** the guide in one language (bn or en) */

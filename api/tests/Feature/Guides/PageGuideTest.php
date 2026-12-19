@@ -82,4 +82,15 @@ class PageGuideTest extends TestCase
         $roll = PageGuide::where('page_key', 'admin/academic/roll-setup')->first()->inLanguage('en');
         $this->assertContains('Choose the rules for a missed exam and for equal scores.', $roll['steps']);
     }
+    // Live 500 "Malformed UTF-8": without the /u flag \R matched the byte 0x85 inside "অ" (E0 A6 85) and cut the letter in two
+    public function test_a_bangla_line_with_the_letter_o_is_never_split_inside_a_character(): void
+    {
+        $this->assertSame(['অনুমতি আছে', 'অভিভাবক'], PageGuide::lines("অনুমতি আছে\r\nঅভিভাবক"));
+        $i = $this->makeInstitution('gdeu');
+        $admin = $this->makeUser($i, 'admin');
+        PageGuide::create(['page_key' => 'admin/students', 'version' => 1, 'title_bn' => 'অনুমতি', 'title_en' => 'A',
+            'steps_bn' => "অনুমতি অনুযায়ী\nঅভিভাবক", 'steps_en' => 'x', 'mistakes_bn' => 'অ', 'mistakes_en' => 'y']);
+        $this->api('GET', $this->hostOf($i), 'page-guides/admin/students', $admin)->assertOk()
+            ->assertJsonPath('data.steps', ['অনুমতি অনুযায়ী', 'অভিভাবক'])->assertJsonPath('data.mistakes', ['অ']);
+    }
 }
