@@ -24,11 +24,6 @@ const PENDING = [
   'student/homework', 'student/hostel', 'student/library', 'student/materials', 'student/mistakes', 'student/my-class', 'student/online-class',
   'student/practice', 'student/question-bank', 'student/quiz', 'student/quizzes', 'student/results', 'student/routine', 'student/scholarships',
   'student/syllabus', 'student/transport', 'student/wallet',
-  'teacher/ai', 'teacher/analytics', 'teacher/attendance', 'teacher/batches', 'teacher/behavior', 'teacher/calendar', 'teacher/dashboard',
-  'teacher/device-cards', 'teacher/health', 'teacher/hifz', 'teacher/homework', 'teacher/leave', 'teacher/leave/students', 'teacher/materials',
-  'teacher/meetings', 'teacher/messages', 'teacher/next-year', 'teacher/online-class', 'teacher/payouts', 'teacher/periods', 'teacher/profile',
-  'teacher/question-bank', 'teacher/question-bank/papers', 'teacher/quiz', 'teacher/referrals', 'teacher/risk', 'teacher/routine', 'teacher/salary',
-  'teacher/students', 'teacher/substitutions', 'teacher/syllabus', 'teacher/training', 'teacher/year-end',
 ]
 
 const texts = JSON.parse(readFileSync(resolve(__dirname, '../../../api/database/seeders/data/page-guides.json'), 'utf8'))
