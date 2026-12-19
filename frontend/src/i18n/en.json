@@ -178,6 +178,7 @@
    "network": "Check your internet connection",
    "feature_off": "Your institution has switched this off for you",
    "forbidden": "You are not allowed to do this",
+   "file_failed": "The file could not be made. Try again in a moment; tell the office if it keeps happening.",
    "too_many": "Too many requests. Please wait a moment.",
    "server": "Server problem. Please try again.",
    "bootstrap": "Could not load the institution",

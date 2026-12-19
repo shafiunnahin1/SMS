@@ -10,6 +10,7 @@ import { useReceiptPdf } from '../../../features/fees/useReceiptPdf'
 import ReceiptView from '../../../features/fees/ReceiptView'
 import PageHeader from '../../../components/PageHeader'
 import Card from '../../../components/Card'
+import Modal from '../../../ui/variants/Modal'
 import Button from '../../../components/Button'
 import DataTable from '../../../components/DataTable'
 import Loader from '../../../components/Loader'
@@ -70,8 +71,9 @@ export default function FeeReceipts() {
           empty={<p className="p-4 text-sm text-content-muted">{t('fees.receipts_page.empty')}</p>}
           pagination={list.data && { page: list.data.meta.current_page, last: list.data.meta.last_page, onChange: setPage }} />
       </Card>
-      {open && (
-        <Card data-testid="receipt-open">
+      {/* D352 RCP.1: the receipt opens in a pop-up (print, PDF, JPG, share, cancel / correct inside it), not below the list */}
+      <Modal open={Boolean(open)} onClose={() => { setOpen(null); setReason('') }} title={open?.receipt_no ?? ''} size="wide">
+        {open && <div data-testid="receipt-open">
           {one.isPending ? <Loader /> : one.isError ? <ErrorState onRetry={one.refetch} />
             : <>
               <ReceiptView receipt={one.data} onPdf={(copies, look) => pdf.open(open.id, look !== 'colour', copies, open.receipt_no)} pdfLoading={pdf.loading} />
@@ -85,8 +87,8 @@ export default function FeeReceipts() {
                 </div>
               )}
             </>}
-        </Card>
-      )}
+        </div>}
+      </Modal>
     </div>
   )
 }
