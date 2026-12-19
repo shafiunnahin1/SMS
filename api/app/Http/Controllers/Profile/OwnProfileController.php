@@ -25,7 +25,7 @@ class OwnProfileController extends Controller
         // anything else (designation, salary, joining date, employee ID, phone, email, name ...) is refused, not ignored
         if (array_diff(array_keys($request->except('_method')), self::EDITABLE)) throw new BusinessException(__('errors.forbidden'), 'forbidden', 403);
         $data = $request->validate([
-            'avatar' => 'sometimes|required|image|mimes:jpeg,png|max:2048',
+            'avatar' => 'sometimes|required|image|mimes:jpeg,png|max:' . \App\Support\ProfilePhoto::RULE_MAX,
             'address' => 'sometimes|nullable|string|max:500',
             'qualification' => 'sometimes|nullable|string|max:1000',
             'bio' => 'sometimes|nullable|string|max:2000',
