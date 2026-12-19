@@ -5137,5 +5137,885 @@
    "Missing lessons that are behind.",
    "Not telling the admin when no subject is assigned."
   ]
+ },
+ "parent/ai": {
+  "title_bn": "AI সহকারী",
+  "title_en": "AI assistant",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "প্রশ্ন লিখে পাঠান; উত্তরের নিচে উৎস দেখুন।",
+   "\"যাচাই হয়নি\" উত্তর শিক্ষকের সাথে মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Type a question and send; see the sources below the answer.",
+   "Check a \"Not yet reviewed\" answer with a teacher."
+  ],
+  "mistakes_bn": [
+   "ব্যক্তিগত তথ্য (ফোন, ঠিকানা) প্রশ্নে লেখা।"
+  ],
+  "mistakes_en": [
+   "Writing personal data (phone, address) in a question."
+  ]
+ },
+ "student/ai": {
+  "title_bn": "AI সহকারী",
+  "title_en": "AI assistant",
+  "steps_bn": [
+   "প্রশ্ন লিখে পাঠান; উত্তরের নিচে উৎস দেখুন।",
+   "\"যাচাই হয়নি\" উত্তর শিক্ষকের সাথে মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Type a question and send; see the sources below the answer.",
+   "Check a \"Not yet reviewed\" answer with a teacher."
+  ],
+  "mistakes_bn": [
+   "ব্যক্তিগত তথ্য (ফোন, ঠিকানা) প্রশ্নে লেখা।"
+  ],
+  "mistakes_en": [
+   "Writing personal data (phone, address) in a question."
+  ]
+ },
+ "parent/analytics": {
+  "title_bn": "বিশ্লেষণ",
+  "title_en": "Analytics",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "সময়কাল বেছে নিন।",
+   "গড় নম্বর, উপস্থিতি ও দুর্বল বিষয় দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Pick the period.",
+   "See average marks, attendance and weak subjects."
+  ],
+  "mistakes_bn": [
+   "ফল প্রকাশের আগে খালি দেখে ভুল ভাবা।"
+  ],
+  "mistakes_en": [
+   "Thinking it is wrong when empty before results."
+  ]
+ },
+ "student/analytics": {
+  "title_bn": "বিশ্লেষণ",
+  "title_en": "Analytics",
+  "steps_bn": [
+   "সময়কাল বেছে নিন।",
+   "গড় নম্বর, উপস্থিতি ও দুর্বল বিষয় দেখুন।"
+  ],
+  "steps_en": [
+   "Pick the period.",
+   "See average marks, attendance and weak subjects."
+  ],
+  "mistakes_bn": [
+   "ফল প্রকাশের আগে খালি দেখে ভুল ভাবা।"
+  ],
+  "mistakes_en": [
+   "Thinking it is wrong when empty before results."
+  ]
+ },
+ "parent/attendance": {
+  "title_bn": "উপস্থিতি",
+  "title_en": "Attendance",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "মাস বেছে প্রতিদিনের উপস্থিতি দেখুন।",
+   "অনুপস্থিতির দিন খেয়াল করুন; ভুল মনে হলে অফিসকে জানান।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Pick a month and see each day's attendance.",
+   "Note absent days; tell the office if one looks wrong."
+  ],
+  "mistakes_bn": [
+   "ছুটির আবেদন না দিয়ে অনুপস্থিত থাকা।"
+  ],
+  "mistakes_en": [
+   "Staying away without a leave request."
+  ]
+ },
+ "student/attendance": {
+  "title_bn": "উপস্থিতি",
+  "title_en": "Attendance",
+  "steps_bn": [
+   "মাস বেছে প্রতিদিনের উপস্থিতি দেখুন।",
+   "অনুপস্থিতির দিন খেয়াল করুন; ভুল মনে হলে অফিসকে জানান।"
+  ],
+  "steps_en": [
+   "Pick a month and see each day's attendance.",
+   "Note absent days; tell the office if one looks wrong."
+  ],
+  "mistakes_bn": [
+   "ছুটির আবেদন না দিয়ে অনুপস্থিত থাকা।"
+  ],
+  "mistakes_en": [
+   "Staying away without a leave request."
+  ]
+ },
+ "parent/calendar": {
+  "title_bn": "একাডেমিক ক্যালেন্ডার",
+  "title_en": "Academic calendar",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "মাস বেছে ছুটি, পরীক্ষা ও অনুষ্ঠান দেখুন।",
+   "নিবন্ধন খোলা থাকলে শেষ তারিখের আগে \"নিবন্ধন\" চাপুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Pick a month and see holidays, exams and events.",
+   "If registration is open, press \"Register\" before the last date."
+  ],
+  "mistakes_bn": [
+   "শেষ তারিখ পার করে ফেলা।"
+  ],
+  "mistakes_en": [
+   "Missing the last date."
+  ]
+ },
+ "student/calendar": {
+  "title_bn": "একাডেমিক ক্যালেন্ডার",
+  "title_en": "Academic calendar",
+  "steps_bn": [
+   "মাস বেছে ছুটি, পরীক্ষা ও অনুষ্ঠান দেখুন।",
+   "নিবন্ধন খোলা থাকলে শেষ তারিখের আগে \"নিবন্ধন\" চাপুন।"
+  ],
+  "steps_en": [
+   "Pick a month and see holidays, exams and events.",
+   "If registration is open, press \"Register\" before the last date."
+  ],
+  "mistakes_bn": [
+   "শেষ তারিখ পার করে ফেলা।"
+  ],
+  "mistakes_en": [
+   "Missing the last date."
+  ]
+ },
+ "parent/homework": {
+  "title_bn": "হোমওয়ার্ক",
+  "title_en": "Homework",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "বিষয় ও জমার তারিখসহ হোমওয়ার্ক দেখুন।",
+   "ফাইল থাকলে খুলুন; শিক্ষকের গ্রেড ও মতামত দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See homework with subject and due date.",
+   "Open the file if any; see the teacher's grade and feedback."
+  ],
+  "mistakes_bn": [
+   "জমার তারিখ খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing the due date."
+  ]
+ },
+ "student/homework": {
+  "title_bn": "হোমওয়ার্ক",
+  "title_en": "Homework",
+  "steps_bn": [
+   "বিষয় ও জমার তারিখসহ হোমওয়ার্ক দেখুন।",
+   "ফাইল থাকলে খুলুন; শিক্ষকের গ্রেড ও মতামত দেখুন।"
+  ],
+  "steps_en": [
+   "See homework with subject and due date.",
+   "Open the file if any; see the teacher's grade and feedback."
+  ],
+  "mistakes_bn": [
+   "জমার তারিখ খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing the due date."
+  ]
+ },
+ "parent/hostel": {
+  "title_bn": "হোস্টেল",
+  "title_en": "Hostel",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "রুম, ওয়ার্ডেন ও মাসিক ফি দেখুন।",
+   "এই মাসের খাবার ও রাতের হাজিরা দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See the room, warden and monthly fee.",
+   "See this month's meals and night roll call."
+  ],
+  "mistakes_bn": [
+   "ভুল দেখলে ওয়ার্ডেনকে না জানানো।"
+  ],
+  "mistakes_en": [
+   "Not telling the warden about a mistake."
+  ]
+ },
+ "student/hostel": {
+  "title_bn": "হোস্টেল",
+  "title_en": "Hostel",
+  "steps_bn": [
+   "রুম, ওয়ার্ডেন ও মাসিক ফি দেখুন।",
+   "এই মাসের খাবার ও রাতের হাজিরা দেখুন।"
+  ],
+  "steps_en": [
+   "See the room, warden and monthly fee.",
+   "See this month's meals and night roll call."
+  ],
+  "mistakes_bn": [
+   "ভুল দেখলে ওয়ার্ডেনকে না জানানো।"
+  ],
+  "mistakes_en": [
+   "Not telling the warden about a mistake."
+  ]
+ },
+ "parent/library": {
+  "title_bn": "লাইব্রেরি",
+  "title_en": "Library",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "নেওয়া বই ও ফেরতের তারিখ দেখুন।",
+   "দেরিতে ফেরত দিলে জরিমানা দেখায়; সময়মতো ফেরত দিন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See borrowed books and their return dates.",
+   "Late returns show a fine; return on time."
+  ],
+  "mistakes_bn": [
+   "ফেরতের তারিখ ভুলে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Forgetting the return date."
+  ]
+ },
+ "student/library": {
+  "title_bn": "লাইব্রেরি",
+  "title_en": "Library",
+  "steps_bn": [
+   "নেওয়া বই ও ফেরতের তারিখ দেখুন।",
+   "দেরিতে ফেরত দিলে জরিমানা দেখায়; সময়মতো ফেরত দিন।"
+  ],
+  "steps_en": [
+   "See borrowed books and their return dates.",
+   "Late returns show a fine; return on time."
+  ],
+  "mistakes_bn": [
+   "ফেরতের তারিখ ভুলে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Forgetting the return date."
+  ]
+ },
+ "parent/online-class": {
+  "title_bn": "অনলাইন ক্লাস",
+  "title_en": "Online classes",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "আসন্ন ক্লাসের তারিখ ও সময় দেখুন।",
+   "সময় হলে \"ক্লাসে যোগ দিন\" চাপুন; পরে রেকর্ডিং দেখা যায় (থাকলে)।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See upcoming classes with date and time.",
+   "At the time, press \"Join class\"; a recording may come later."
+  ],
+  "mistakes_bn": [
+   "মিটিং লিংক অন্যকে দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Sharing the meeting link with others."
+  ]
+ },
+ "student/online-class": {
+  "title_bn": "অনলাইন ক্লাস",
+  "title_en": "Online classes",
+  "steps_bn": [
+   "আসন্ন ক্লাসের তারিখ ও সময় দেখুন।",
+   "সময় হলে \"ক্লাসে যোগ দিন\" চাপুন; পরে রেকর্ডিং দেখা যায় (থাকলে)।"
+  ],
+  "steps_en": [
+   "See upcoming classes with date and time.",
+   "At the time, press \"Join class\"; a recording may come later."
+  ],
+  "mistakes_bn": [
+   "মিটিং লিংক অন্যকে দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Sharing the meeting link with others."
+  ]
+ },
+ "parent/quiz": {
+  "title_bn": "অনলাইন পরীক্ষা",
+  "title_en": "Online exams",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "প্রকাশিত অনলাইন পরীক্ষা ও সময় দেখুন।",
+   "সময়মতো শুরু করে শেষে জমা দিন; ফল পরে দেখা যায়।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See published online exams and their times.",
+   "Start on time and submit at the end; results come later."
+  ],
+  "mistakes_bn": [
+   "সময় শেষের আগে জমা না দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Not submitting before time runs out."
+  ]
+ },
+ "student/quiz": {
+  "title_bn": "অনলাইন পরীক্ষা",
+  "title_en": "Online exams",
+  "steps_bn": [
+   "প্রকাশিত অনলাইন পরীক্ষা ও সময় দেখুন।",
+   "সময়মতো শুরু করে শেষে জমা দিন; ফল পরে দেখা যায়।"
+  ],
+  "steps_en": [
+   "See published online exams and their times.",
+   "Start on time and submit at the end; results come later."
+  ],
+  "mistakes_bn": [
+   "সময় শেষের আগে জমা না দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Not submitting before time runs out."
+  ]
+ },
+ "parent/results": {
+  "title_bn": "ফলাফল",
+  "title_en": "Results",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "পরীক্ষা বেছে প্রকাশিত ফল দেখুন।",
+   "বিষয়ভিত্তিক নম্বর ও গ্রেড দেখুন; দরকারে PDF নিন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Pick an exam and see the published result.",
+   "See marks and grade per subject; take the PDF if needed."
+  ],
+  "mistakes_bn": [
+   "প্রকাশের আগে ফল খোঁজা।"
+  ],
+  "mistakes_en": [
+   "Looking for a result before it is published."
+  ]
+ },
+ "student/results": {
+  "title_bn": "ফলাফল",
+  "title_en": "Results",
+  "steps_bn": [
+   "পরীক্ষা বেছে প্রকাশিত ফল দেখুন।",
+   "বিষয়ভিত্তিক নম্বর ও গ্রেড দেখুন; দরকারে PDF নিন।"
+  ],
+  "steps_en": [
+   "Pick an exam and see the published result.",
+   "See marks and grade per subject; take the PDF if needed."
+  ],
+  "mistakes_bn": [
+   "প্রকাশের আগে ফল খোঁজা।"
+  ],
+  "mistakes_en": [
+   "Looking for a result before it is published."
+  ]
+ },
+ "parent/syllabus": {
+  "title_bn": "সিলেবাস",
+  "title_en": "Syllabus",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "বিষয় বেছে সিলেবাস ও কোন পাঠ কবে হবে দেখুন।",
+   "পড়ানো হয়ে যাওয়া পাঠ মিলিয়ে বাড়িতে পড়ুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Pick a subject and see the syllabus and lesson dates.",
+   "Revise the lessons already taught at home."
+  ],
+  "mistakes_bn": [
+   "পিছিয়ে থাকা পাঠ খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing lessons that are behind."
+  ]
+ },
+ "student/syllabus": {
+  "title_bn": "সিলেবাস",
+  "title_en": "Syllabus",
+  "steps_bn": [
+   "বিষয় বেছে সিলেবাস ও কোন পাঠ কবে হবে দেখুন।",
+   "পড়ানো হয়ে যাওয়া পাঠ মিলিয়ে বাড়িতে পড়ুন।"
+  ],
+  "steps_en": [
+   "Pick a subject and see the syllabus and lesson dates.",
+   "Revise the lessons already taught at home."
+  ],
+  "mistakes_bn": [
+   "পিছিয়ে থাকা পাঠ খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing lessons that are behind."
+  ]
+ },
+ "parent/transport": {
+  "title_bn": "পরিবহন",
+  "title_en": "Transport",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "রুট, স্টপ ও বাসের তথ্য দেখুন।",
+   "সময় বদলালে নোটিশ দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See the route, stop and bus details.",
+   "Watch notices for time changes."
+  ],
+  "mistakes_bn": [
+   "ভুল স্টপে অপেক্ষা করা।"
+  ],
+  "mistakes_en": [
+   "Waiting at the wrong stop."
+  ]
+ },
+ "student/transport": {
+  "title_bn": "পরিবহন",
+  "title_en": "Transport",
+  "steps_bn": [
+   "রুট, স্টপ ও বাসের তথ্য দেখুন।",
+   "সময় বদলালে নোটিশ দেখুন।"
+  ],
+  "steps_en": [
+   "See the route, stop and bus details.",
+   "Watch notices for time changes."
+  ],
+  "mistakes_bn": [
+   "ভুল স্টপে অপেক্ষা করা।"
+  ],
+  "mistakes_en": [
+   "Waiting at the wrong stop."
+  ]
+ },
+ "parent/dashboard": {
+  "title_bn": "ড্যাশবোর্ড",
+  "title_en": "Dashboard",
+  "steps_bn": [
+   "সন্তানের আজকের উপস্থিতি, বকেয়া ও নোটিশ দেখুন।",
+   "বাম মেনু থেকে বিস্তারিত পাতা খুলুন।"
+  ],
+  "steps_en": [
+   "See your child's attendance today, dues and notices.",
+   "Open detail pages from the left menu."
+  ],
+  "mistakes_bn": [
+   "নোটিশ না পড়া।"
+  ],
+  "mistakes_en": [
+   "Not reading notices."
+  ]
+ },
+ "parent/fees": {
+  "title_bn": "ফি ও পেমেন্ট",
+  "title_en": "Fees and payments",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "যে ফি দিতে চান তাতে টিক দিন ও মোট দেখুন।",
+   "অনলাইনে পরিশোধ করুন; রসিদ নিচে পাবেন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Tick the fees you want to pay and check the total.",
+   "Pay online; receipts are below."
+  ],
+  "mistakes_bn": [
+   "পেমেন্ট ব্যর্থ হলে আবার টাকা পাঠানোর আগে রসিদ না দেখা।"
+  ],
+  "mistakes_en": [
+   "Paying again after a failure without checking the receipts."
+  ]
+ },
+ "parent/child/awards": {
+  "title_bn": "পুরস্কার",
+  "title_en": "Awards",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "সন্তানের পুরস্কার, অবস্থান ও পয়েন্ট দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See your child's awards, positions and points."
+  ],
+  "mistakes_bn": [
+   "সনদ নেওয়া হয়েছে কি না না দেখা।"
+  ],
+  "mistakes_en": [
+   "Not checking whether the certificate was given."
+  ]
+ },
+ "parent/child/behavior": {
+  "title_bn": "আচরণ",
+  "title_en": "Behaviour",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "শিক্ষকের জানানো আচরণ-লেখা দেখুন।",
+   "প্রশ্ন থাকলে \"অভিভাবক সভা\" থেকে সময় চান।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See the behaviour entries the teacher shared.",
+   "Ask for a meeting from \"Parent meetings\" if you have questions."
+  ],
+  "mistakes_bn": [
+   "এক লেখা দেখেই শিশুকে বকা; শিক্ষকের সাথে কথা বলুন।"
+  ],
+  "mistakes_en": [
+   "Scolding over one entry; talk to the teacher."
+  ]
+ },
+ "parent/child/health": {
+  "title_bn": "স্বাস্থ্য",
+  "title_en": "Health info",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "রক্তের গ্রুপ, অ্যালার্জি ও জরুরি যোগাযোগ দেখুন।",
+   "ভুল বা পুরনো থাকলে অফিসকে জানান।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See blood group, allergies and the emergency contact.",
+   "Tell the office if anything is wrong or old."
+  ],
+  "mistakes_bn": [
+   "জরুরি নম্বর পুরনো রেখে দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Leaving an old emergency number."
+  ]
+ },
+ "parent/child/scholarships": {
+  "title_bn": "বৃত্তি",
+  "title_en": "Scholarships",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "সন্তানের বৃত্তি ও তার অবস্থা দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See your child's scholarships and their status."
+  ],
+  "mistakes_bn": [
+   "শর্ত (ফল, উপস্থিতি) খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Not checking the conditions (result, attendance)."
+  ]
+ },
+ "parent/hifz": {
+  "title_bn": "হিফজ",
+  "title_en": "Hifz",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "পারা, শতাংশ ও সাম্প্রতিক সবক দেখুন।",
+   "মাসিক রিপোর্ট দেখে বাড়িতে পড়ান।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See paras, percent and recent lessons.",
+   "Use the monthly report to help at home."
+  ],
+  "mistakes_bn": [
+   "\"পিছিয়ে\" চিহ্ন খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing the \"behind\" mark."
+  ]
+ },
+ "parent/leave": {
+  "title_bn": "ছুটির আবেদন",
+  "title_en": "Leave requests",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "শুরু ও শেষ তারিখ ও কারণ দিন; চাইলে ডাক্তারের নোট (২ MB পর্যন্ত) দিন।",
+   "\"আবেদন পাঠান\" চাপুন; অবস্থা তালিকায় দেখুন।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Give the dates and reason; add a doctor's note (up to 2 MB) if you like.",
+   "Press \"Send request\"; see the status in the list."
+  ],
+  "mistakes_bn": [
+   "পরীক্ষার দিন ছুটিতে পড়লে সতর্কতা না পড়া।"
+  ],
+  "mistakes_en": [
+   "Ignoring the warning when an exam falls in the leave."
+  ]
+ },
+ "parent/meetings": {
+  "title_bn": "সভা",
+  "title_en": "Parent meetings",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "শিক্ষকের ডাকা সভা দেখুন বা নতুন সভা চান।",
+   "আগের সন্ধ্যায় স্মরণ-বার্তা আসে; সময়মতো যান।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "See meetings the teacher set or ask for one.",
+   "A reminder comes the evening before; be on time."
+  ],
+  "mistakes_bn": [
+   "যেতে না পারলে না জানানো।"
+  ],
+  "mistakes_en": [
+   "Not saying when you cannot come."
+  ]
+ },
+ "parent/testimonial": {
+  "title_bn": "মতামত দিন",
+  "title_en": "Give feedback",
+  "steps_bn": [
+   "একাধিক সন্তান থাকলে উপরে সন্তান বেছে নিন।",
+   "প্রতিষ্ঠান নিয়ে মতামত লিখুন (১০-৫০০ অক্ষর) ও পাঠান।",
+   "অনুমোদনের পর ওয়েবসাইটে \"অভিভাবক, শ্রেণি\" নামে দেখায়।"
+  ],
+  "steps_en": [
+   "With more than one child, pick the child at the top.",
+   "Write your comment about the institution (10-500 characters) and send.",
+   "After approval it shows on the website as \"Guardian, class\"."
+  ],
+  "mistakes_bn": [
+   "ফোন বা ব্যক্তিগত তথ্য মতামতে লেখা।"
+  ],
+  "mistakes_en": [
+   "Writing a phone number or personal data in it."
+  ]
+ },
+ "parent/messages": {
+  "title_bn": "বার্তা",
+  "title_en": "Messages",
+  "steps_bn": [
+   "এই পাতা এখনো তৈরি হয়নি।",
+   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+  ],
+  "steps_en": [
+   "This page is not built yet.",
+   "For now, use notices and the office."
+  ],
+  "mistakes_bn": [
+   "এখানে বার্তা পাঠানো হয়েছে ভাবা।"
+  ],
+  "mistakes_en": [
+   "Thinking a message was sent here."
+  ]
+ },
+ "student/dashboard": {
+  "title_bn": "ড্যাশবোর্ড",
+  "title_en": "Dashboard",
+  "steps_bn": [
+   "আজকের রুটিন, হোমওয়ার্ক ও নোটিশ দেখুন।",
+   "বাম মেনু থেকে বিস্তারিত পাতা খুলুন।"
+  ],
+  "steps_en": [
+   "See today's routine, homework and notices.",
+   "Open detail pages from the left menu."
+  ],
+  "mistakes_bn": [
+   "নোটিশ না পড়া।"
+  ],
+  "mistakes_en": [
+   "Not reading notices."
+  ]
+ },
+ "student/fees": {
+  "title_bn": "ফি",
+  "title_en": "Fees",
+  "steps_bn": [
+   "বকেয়া ও পরিশোধ করা ফি দেখুন।",
+   "রসিদ নামিয়ে রাখুন।"
+  ],
+  "steps_en": [
+   "See dues and paid fees.",
+   "Keep the receipts."
+  ],
+  "mistakes_bn": [
+   "বকেয়ার শেষ তারিখ খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Missing the due date."
+  ]
+ },
+ "student/awards": {
+  "title_bn": "পুরস্কার",
+  "title_en": "Awards",
+  "steps_bn": [
+   "আপনার পুরস্কার, অবস্থান ও পয়েন্ট দেখুন।"
+  ],
+  "steps_en": [
+   "See your awards, positions and points."
+  ],
+  "mistakes_bn": [
+   "সনদ নেওয়া হয়েছে কি না না দেখা।"
+  ],
+  "mistakes_en": [
+   "Not checking whether the certificate was given."
+  ]
+ },
+ "student/scholarships": {
+  "title_bn": "বৃত্তি",
+  "title_en": "Scholarships",
+  "steps_bn": [
+   "আপনার বৃত্তি ও তার অবস্থা দেখুন।"
+  ],
+  "steps_en": [
+   "See your scholarships and their status."
+  ],
+  "mistakes_bn": [
+   "শর্ত (ফল, উপস্থিতি) খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Not checking the conditions."
+  ]
+ },
+ "student/routine": {
+  "title_bn": "রুটিন",
+  "title_en": "Class routine",
+  "steps_bn": [
+   "সপ্তাহের রুটিন দেখুন।",
+   "নিচে আসন্ন অনলাইন ক্লাস দেখুন।"
+  ],
+  "steps_en": [
+   "See the weekly routine.",
+   "See upcoming online classes below."
+  ],
+  "mistakes_bn": [
+   "পুরনো রুটিন মনে রেখে চলা।"
+  ],
+  "mistakes_en": [
+   "Going by an old routine."
+  ]
+ },
+ "student/my-class": {
+  "title_bn": "আমার শ্রেণি",
+  "title_en": "My class",
+  "steps_bn": [
+   "আপনার শ্রেণি বা পরীক্ষার ব্যাচ (SSC/HSC) বেছে সংরক্ষণ করুন।",
+   "কেনা জিনিসের মেয়াদ এর উপর নির্ভর করে; প্রতিষ্ঠান ছাড়লে নিজের অ্যাকাউন্টে সরিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Pick your class or exam batch (SSC/HSC) and save.",
+   "Purchase validity depends on it; move purchases to your own account if you leave."
+  ],
+  "mistakes_bn": [
+   "ভুল শ্রেণি বেছে নেওয়া।"
+  ],
+  "mistakes_en": [
+   "Picking the wrong class."
+  ]
+ },
+ "student/question-bank": {
+  "title_bn": "প্রশ্নব্যাংক",
+  "title_en": "Question bank",
+  "steps_bn": [
+   "বিষয়, অধ্যায় ও টপিক বেছে নিন।",
+   "না-কেনা অংশ ওয়ালেট থেকে কিনুন; মেয়াদ দেখায়।"
+  ],
+  "steps_en": [
+   "Pick the subject, chapter and topic.",
+   "Buy what is not bought from the wallet; the validity shows."
+  ],
+  "mistakes_bn": [
+   "দাম ও মেয়াদ না দেখে কেনা।"
+  ],
+  "mistakes_en": [
+   "Buying without checking price and validity."
+  ]
+ },
+ "student/materials": {
+  "title_bn": "শিক্ষা-উপকরণ",
+  "title_en": "Study materials",
+  "steps_bn": [
+   "বিষয়, অধ্যায় ও টপিক বেছে উপকরণ দেখুন।",
+   "না-কেনা অংশ ওয়ালেট থেকে কিনুন।"
+  ],
+  "steps_en": [
+   "Pick the subject, chapter and topic to see materials.",
+   "Buy what is not bought from the wallet."
+  ],
+  "mistakes_bn": [
+   "ওয়ালেটে টাকা না রেখে কিনতে চাওয়া।"
+  ],
+  "mistakes_en": [
+   "Trying to buy with an empty wallet."
+  ]
+ },
+ "student/practice": {
+  "title_bn": "প্র্যাক্টিস",
+  "title_en": "Practice",
+  "steps_bn": [
+   "বিষয়, অধ্যায় (ঐচ্ছিক) ও প্রশ্নের সংখ্যা বেছে \"শুরু\" চাপুন।",
+   "উত্তর দিয়ে জমা দিন; ঠিক-ভুল ও ফল দেখুন।"
+  ],
+  "steps_en": [
+   "Pick the subject, chapter (optional) and number of questions and press \"Start\".",
+   "Answer and submit; see right, wrong and your results."
+  ],
+  "mistakes_bn": [
+   "উত্তর না দেখে আবার একই ভুল করা।"
+  ],
+  "mistakes_en": [
+   "Repeating mistakes without reading the answers."
+  ]
+ },
+ "student/mistakes": {
+  "title_bn": "আমার ভুলগুলো",
+  "title_en": "My mistakes",
+  "steps_bn": [
+   "যে প্রশ্ন শেষবার ভুল করেছেন তা এখানে থাকে; শুধু আপনি দেখেন।",
+   "আবার উত্তর দিন; ঠিক হলে তালিকা থেকে সরে যায়।"
+  ],
+  "steps_en": [
+   "Questions you last got wrong stay here; only you see them.",
+   "Answer again; a right answer takes it off the list."
+  ],
+  "mistakes_bn": [
+   "তালিকা জমতে দেওয়া; নিয়মিত অনুশীলন করুন।"
+  ],
+  "mistakes_en": [
+   "Letting the list grow; practise often."
+  ]
+ },
+ "student/quizzes": {
+  "title_bn": "কুইজ",
+  "title_en": "Quizzes",
+  "steps_bn": [
+   "কুইজের সময়, প্রশ্নসংখ্যা ও মেয়াদ দেখুন।",
+   "দরকারে প্যাকেজ কিনে কুইজ দিন; শেষ ফল দেখায়।"
+  ],
+  "steps_en": [
+   "See each quiz's time, questions and validity.",
+   "Buy the package if needed and take the quiz; the last result shows."
+  ],
+  "mistakes_bn": [
+   "মেয়াদ শেষ হওয়ার পর কুইজ খোঁজা।"
+  ],
+  "mistakes_en": [
+   "Looking for a quiz after it expires."
+  ]
+ },
+ "student/wallet": {
+  "title_bn": "ওয়ালেট",
+  "title_en": "Wallet",
+  "steps_bn": [
+   "ব্যালান্স দেখুন; প্রশ্নব্যাংক কেনা এখান থেকে হয়।",
+   "অঙ্ক দিয়ে bKash-এ টাকা যোগ করুন; যাচাইয়ের পর ব্যালান্সে আসে।"
+  ],
+  "steps_en": [
+   "See the balance; question-bank purchases are paid from it.",
+   "Enter an amount and top up with bKash; it is added after checking."
+  ],
+  "mistakes_bn": [
+   "পেমেন্ট ব্যর্থ হলে আবার পাঠানোর আগে ব্যালান্স না দেখা।"
+  ],
+  "mistakes_en": [
+   "Paying again after a failure without checking the balance."
+  ]
  }
 }
