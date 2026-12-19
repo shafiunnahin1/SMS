@@ -40,7 +40,7 @@ class StoreStudentRequest extends FormRequest
             'batch_id'       => ['nullable', 'integer', Rule::exists('batches', 'id')->where('institution_id', $inst)],
             'roll_no'        => 'nullable|integer|min:1',
             'fee_override'   => 'nullable|numeric|min:0|max:9999999',
-            'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:' . \App\Support\ProfilePhoto::RULE_MAX,
             // privacy-and-consent.md section 3: the admission form's guardian consent (method `paper`, recorded by this admin)
             'permanent_same' => 'sometimes|boolean',   // D315 (6): copied in prepareForValidation, not stored
             'consent_data'   => 'sometimes|boolean',

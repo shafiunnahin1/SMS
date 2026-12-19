@@ -118,7 +118,7 @@ class StaffAccountService
     public function updateOwnProfile(User $actor, array $input): User
     {
         $this->keys($input, ['name', 'avatar']);
-        Validator::make($input, ['name' => 'sometimes|required|string|max:100', 'avatar' => 'sometimes|required|image|mimes:jpeg,png|max:2048'])->validate();
+        Validator::make($input, ['name' => 'sometimes|required|string|max:100', 'avatar' => 'sometimes|required|image|mimes:jpeg,png|max:' . \App\Support\ProfilePhoto::RULE_MAX])->validate();
         $newPath = null;
         try {
             return $this->locked(function () use ($actor, $input, &$newPath) {

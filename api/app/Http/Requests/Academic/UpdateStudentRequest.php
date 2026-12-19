@@ -42,7 +42,7 @@ class UpdateStudentRequest extends FormRequest
             'board_roll_no'  => 'nullable|string|max:30',
             'admission_date' => 'nullable|date',
             'status'         => 'sometimes|in:active,inactive',
-            'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:2048',
+            'photo'          => 'nullable|image|mimes:jpeg,png,webp|max:' . \App\Support\ProfilePhoto::RULE_MAX,
             'permanent_same' => 'sometimes|boolean',   // D315 (6): copied in prepareForValidation, not stored
         ] + \App\Support\StudentAdmissionForm::rules();   // D294 SAF.1
     }
