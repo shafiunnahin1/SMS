@@ -8,6 +8,8 @@
   body.printing-receipt * { visibility: hidden; }
   body.printing-receipt .receipt-print, body.printing-receipt .receipt-print * { visibility: visible; }
   body.printing-receipt .receipt-print { position: absolute; top: 0; inset-inline-start: 0; }
+  /* D352 RCP.1: inside the pop-up the receipt must not be clipped by the dialog's scroll box */
+  body.printing-receipt .fixed:has(.receipt-print), body.printing-receipt [role="dialog"]:has(.receipt-print) { position: static; max-height: none; overflow: visible; }
 }
 
 /* D322 ACC.3: a page ticked "view" hides add / edit / delete (the server refuses them anyway: 403 page_view_only) */
