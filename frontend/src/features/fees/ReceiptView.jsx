@@ -75,7 +75,7 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs">
           <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.no')}: </span><Ltr>{receipt.receipt_no}</Ltr></p>
           <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.date')}: </span>{receipt.paid_at ? bnd(fmtDate(receipt.paid_at, locale)) : '—'}</p>
-          <p><span className="font-semibold text-content-muted">{term('program')}: </span><span dir="auto">{receipt.class ?? '—'}{receipt.section ? ` · ${receipt.section}` : ''}</span></p>
+          <p><span className="font-semibold text-content-muted">{term('program')}: </span><span dir="auto">{receipt.class ?? '—'}{receipt.group ? ` · ${receipt.group}` : ''}{receipt.section ? ` · ${receipt.section}` : ''}</span></p>
           <p><span className="font-semibold text-content-muted">{t('fees.receipt_view.roll')}: </span>{num(receipt.roll)}</p>
         </div>
       </div>
