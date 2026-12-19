@@ -2,8 +2,7 @@ import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
 import { Suspense, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { MineAllLinks } from '../features/admin-panel/MineAll'
-import { inPanel, grantedPaths, allowedPath, mergedNav, mineAllAt, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
+import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
 import { buildNav, MENU } from '../nav/menu'
 import { navLabel } from '../i18n'
@@ -60,9 +59,11 @@ export default function AppShell() {
     <Suspense fallback={<Loader type="page" fullScreen />}>
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
-        {(() => { const at = mineAllAt(user.role, pages, location.pathname); return at && <MineAllLinks at={at} /> })()}   {/* D322 ACC.4 */}
         {!PLATFORM_ROLES.includes(user.role) && <GuideHost />}   {/* D350 GDE.2: the open menu page's guide pop-up */}
-        {panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
+        {/* D353 ONEP.1: an own-work page is now its admin page - opened there when ticked, gone ("none") otherwise */}
+        {ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
+          : ownRedirect(user.role, pages, location.pathname) ? <Navigate to={ownRedirect(user.role, pages, location.pathname)} replace />
+          : panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>
           : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}
       </Layout>

@@ -4,11 +4,17 @@ import { MENU } from '../nav/menu'
 
 const flat = (nav) => nav.flatMap(i => i.children ?? [i])
 
-// D322 ACC.6: the rest of the own work; only profile, dashboard and (until ACC.9) "my department" stay outside the admin groups
-describe('remaining mine views (D322 ACC.6)', () => {
-  it.each(['teacher', 'accountant'])('%s: every old item still opens, and only profile / dashboard / department stay outside', (role) => {
-    const nav = mergedNav(MENU[role], MENU.admin, [], role)
-    for (const i of flat(MENU[role])) expect(flat(nav).map(x => x.path)).toContain(i.path)
+// D353 ONEP.1: everything ticked = every old own page is reachable as its admin page (or stays own); only profile / dashboard /
+// department sit outside the admin groups
+describe('remaining own pages (D353 ONEP.1)', () => {
+  const all = flat(MENU.admin).map(i => i.key)
+  it.each(['teacher', 'accountant'])('%s: with every page ticked each old item opens, and only profile / dashboard / department stay outside', (role) => {
+    const nav = mergedNav(MENU[role], MENU.admin, all, role)
+    const paths = flat(nav).map(x => x.path)
+    for (const i of flat(MENU[role])) {
+      const k = MINE[role][i.path]
+      expect(paths).toContain(k && paths.includes(flat(MENU.admin).find(a => a.key === k)?.path) ? flat(MENU.admin).find(a => a.key === k).path : i.path)
+    }
     const outside = flat(nav).filter(i => !i.key.startsWith('admin:') && !i.key.startsWith('mine:')).map(i => i.key)
     expect(outside.every(k => ['dashboard', 'profile', 'departments'].includes(k))).toBe(true)
   })

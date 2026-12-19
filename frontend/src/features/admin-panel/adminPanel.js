@@ -78,29 +78,43 @@ export const MINE = {
 const ADMIN_PATH = Object.fromEntries(ITEMS.map(i => [i.key, i.path]))
 const longest = (paths, pathname) => paths.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0]
 
-/** where the "mine | all" switch points on this path: { key, mine, all } (null when the page has no both sides for this person) */
-export const mineAllAt = (role, pages = [], pathname = '') => {
+// D353 (4) ONEP.1: own pages that stay whatever is ticked - pages not on the access page (own salary; payroll / revisions are real
+// admin only) and the person's own matters (own payouts, own leave request, notices and messages)
+const NEVER_GRANTED = ['hr-payroll', 'hr-revisions']
+const STAYS = ['/teacher/payouts', '/teacher/leave', '/teacher/messages', '/notices']
+const stays = (path, key) => STAYS.includes(path) || NEVER_GRANTED.includes(key)
+
+/** D353 ONEP.1: an own-work page that is now one admin page - where its address leads: the admin page when ticked (view or
+ *  edit), else the home page; null when the address is not such a page */
+export const ownRedirect = (role, pages = [], pathname = '') => {
   const mine = MINE[role] ?? {}
   const own = longest(Object.keys(mine), pathname)
-  const ticked = (k) => joined(pages).includes(k)
-  if (own) { const key = mine[own]; return ticked(key) ? { key, mine: own, all: ADMIN_PATH[key], scope: 'mine' } : null }
-  const key = pageKeyOf(pages, pathname)
-  const back = key && Object.keys(mine).find(p => mine[p] === key)
-  return back ? { key, mine: back, all: ADMIN_PATH[key], scope: 'all' } : null
+  if (!own || stays(own, mine[own])) return null
+  return joined(pages).includes(mine[own]) ? (ADMIN_PATH[mine[own]] ?? null) : null
 }
 
-/** D322 ACC.4: the admin menu for a teacher / accountant / staff member - own pages without an admin twin first, then the admin
- *  groups holding the mapped own pages ("mine", at their own address) and the ticked pages */
+/** true when the address is an own-work page that is now an admin page this person has "none" on */
+export const ownHidden = (role, pages = [], pathname = '') => {
+  const mine = MINE[role] ?? {}
+  const own = longest(Object.keys(mine), pathname)
+  return Boolean(own) && !stays(own, mine[own]) && !joined(pages).includes(mine[own])
+}
+
+/** D353 ONEP.1 (replaces D322 ACC.4's "mine | all"): the menu of a teacher / accountant / staff member - own pages without an
+ *  admin twin first, then the admin groups with the ticked pages at their admin address (one page, all the institution's data).
+ *  An own page whose admin page is "none" is gone; own pages that stay sit under their admin group as before. */
 export const mergedNav = (own, adminNav, pages = [], role) => {
   const mine = MINE[role] ?? {}
   const flat = own.flatMap(i => i.children ?? [i])
   const byKey = {}
-  for (const i of flat) if (mine[i.path]) (byKey[mine[i.path]] ??= []).push(i)
+  for (const i of flat) if (mine[i.path] && stays(i.path, mine[i.path])) (byKey[mine[i.path]] ??= []).push(i)
   const keep = (items) => items.map(i => (i.children ? { ...i, children: keep(i.children) } : i)).filter(i => (i.children ? i.children.length : !mine[i.path]))
   const mapChild = (c) => {
-    const mineItems = byKey[c.key] ?? []
-    if (!mineItems.length) return joined(pages).includes(c.key) ? [{ ...c, key: `admin:${c.key}` }] : []
-    return [{ ...c, key: `admin:${c.key}`, path: mineItems[0].path }, ...mineItems.slice(1).map(o => ({ ...o, key: `mine:${o.key}` }))]
+    const kept = byKey[c.key] ?? []
+    const mineItems = kept.map(o => ({ ...o, key: `mine:${o.key}` }))
+    if (joined(pages).includes(c.key)) return [{ ...c, key: `admin:${c.key}` }, ...mineItems]
+    if (!kept.length) return []
+    return [{ ...c, key: `admin:${c.key}`, path: kept[0].path }, ...mineItems.slice(1)]
   }
   const admin = adminNav.map(g => (g.children ? { ...g, key: `admin:${g.key}`, children: g.children.flatMap(mapChild) } : mapChild(g)[0]))
     .filter(g => g && (g.children ? g.children.length : true))
