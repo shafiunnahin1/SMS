@@ -194,6 +194,8 @@ R21_TABLES.update({'RPG.1': {'roll_setups': 'D351'}})
 # D350: page guide pop-up on every menu page (GDE.2-GDE.7)
 R21_APPROVED.update({'GDE.2': ('D350', ['YE.4']), 'GDE.3': ('D350', ['GDE.2']), 'GDE.4': ('D350', ['GDE.3']), 'GDE.5': ('D350', ['GDE.4']), 'GDE.6': ('D350', ['GDE.5']), 'GDE.7': ('D350', ['GDE.6'])})
 R21_TABLES.update({'GDE.2': {'page_guides': 'D350', 'guide_dismissals': 'D350'}})
+# D352: receipt pop-up on the receipts page (RCP.1)
+R21_APPROVED.update({'RCP.1': ('D352', ['GDE.7'])})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
