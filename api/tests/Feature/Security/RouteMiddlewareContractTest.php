@@ -175,6 +175,11 @@ class RouteMiddlewareContractTest extends TestCase
                 if (self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: the writers' panel never bypasses tenancy";
                 continue;
             }
+            if (str_starts_with($path, 'platform/')) {                         // D350 GDE.2: platform page guides - central, super admin only, no tenant
+                foreach (['tenant:central', 'auth:sanctum', 'role:super_admin'] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
+                if (self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: platform guides never bypass tenancy";
+                continue;
+            }
             // everything else: a tenant route
             foreach (['tenant', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription'] as $mw) if (!self::has($r, $mw)) $problems[] = "{$key}: missing {$mw}";
             if (self::has($r, 'tenancy.bypass')) $problems[] = "{$key}: tenancy.bypass outside /super";

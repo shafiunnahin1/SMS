@@ -6,7 +6,6 @@ import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
-import PageGuide from '../../features/guide/PageGuide'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -89,7 +88,6 @@ export default function RollSetup() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('roll_setup.title')} />
-      <PageGuide page="roll_setup" />   {/* D317 GDE.1 */}
       {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-3">

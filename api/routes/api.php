@@ -72,6 +72,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/public/learners/{id}/resend', [\App\Http\Controllers\Learner\LearnerSignupController::class, 'resend'])->middleware('throttle:activation-resend')->whereNumber('id');
     });
 
+    // D350 GDE.2: the Super Admin edits the platform-wide page guide texts (no tenant rows, so no tenancy bypass)
+    Route::middleware(['tenant:central', 'locale', 'auth:sanctum', 'role:super_admin'])->prefix('platform')->group(function () {
+        Route::get('/page-guides', [\App\Http\Controllers\Guides\PlatformPageGuideController::class, 'index']);
+        Route::put('/page-guides/{page}', [\App\Http\Controllers\Guides\PlatformPageGuideController::class, 'update'])->where('page', \App\Http\Controllers\Guides\PageGuideController::KEY);
+    });
+
     // ─── 2. Central host only: Super Admin (Step 4.7 dashboard, Step 5.3 panel) ───
     Route::middleware(['tenant:central', 'locale', 'auth:sanctum', 'role:super_admin', 'tenancy.bypass'])->prefix('super')->group(function () {
         Route::get('/dashboard',              [DashboardController::class, 'superAdmin']);
@@ -303,6 +309,11 @@ Route::prefix('v1')->group(function () {
     // ─── 3. Tenant host only ───────────────────────────────────
     Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class, \App\Http\Middleware\PortalPageGate::class])->group(function () {   // D205 PERM.1: teacher feature switches; D322 ACC.7: portal pages
         Route::get('/teacher/features', [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'mine'])->middleware('role:teacher');
+        // D350 GDE.2: a menu page's guide pop-up and the user's own "do not show automatically" choices (self only)
+        Route::get('/page-guides/{page}', [\App\Http\Controllers\Guides\PageGuideController::class, 'show'])->where('page', \App\Http\Controllers\Guides\PageGuideController::KEY);
+        Route::get('/guide-dismissals', [\App\Http\Controllers\Guides\PageGuideController::class, 'dismissals']);
+        Route::put('/guide-dismissals/{page}', [\App\Http\Controllers\Guides\PageGuideController::class, 'dismiss'])->where('page', \App\Http\Controllers\Guides\PageGuideController::KEY);
+        Route::delete('/guide-dismissals/{page}', [\App\Http\Controllers\Guides\PageGuideController::class, 'undismiss'])->where('page', \App\Http\Controllers\Guides\PageGuideController::KEY);
         // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin; contact changes need an OTP to the new address
         Route::middleware(['role:admin,teacher,institution_staff'])->group(function () {
             Route::get('/profile', [\App\Http\Controllers\Profile\OwnProfileController::class, 'show']);

@@ -27,6 +27,13 @@ return [
     // D90 new account routes: all eight legacy roles are denied own institution_staff profile; StaffAccountTest exercises the new role.
     'PATCH api/v1/staff/profile' => [],
     // D287 (3) / D292 PRF.1: own profile for teachers, staff and the admin (OwnProfileTest)
+    // D350 GDE.2: the page guide pop-up for any signed-in institution user (self only); the texts are the Super Admin's
+    'GET api/v1/page-guides/{page}' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
+    'GET api/v1/guide-dismissals' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
+    'PUT api/v1/guide-dismissals/{page}' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
+    'DELETE api/v1/guide-dismissals/{page}' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
+    'GET api/v1/platform/page-guides' => ['super_admin'],
+    'PUT api/v1/platform/page-guides/{page}' => ['super_admin'],
     'GET api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
     'PUT api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
     'POST api/v1/profile/contact' => ['admin', 'teacher', 'institution_staff'],

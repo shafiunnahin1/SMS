@@ -61,6 +61,9 @@ class TenantIsolationTest extends TestCase
             'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/accept' => null,
             'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/decline' => null,
             'PATCH api/v1/hr/leaves/{leave}/substitution-slots/{slot}/refresh-source' => null,
+            'GET api/v1/page-guides/{page}' => null, // D350 GDE.2: a page key, not a row id; CrossTenantRouteTest::NOT_ROW_IDS
+            'PUT api/v1/guide-dismissals/{page}' => null,
+            'DELETE api/v1/guide-dismissals/{page}' => null,
             'PUT api/v1/leads/{id}' => fn (array $other) => $this->seedLead($other),   // D202 PUB.1
             'POST api/v1/admin/domains/{id}/verify' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'POST api/v1/admin/domains/{id}/primary' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1

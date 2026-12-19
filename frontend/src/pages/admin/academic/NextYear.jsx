@@ -7,7 +7,6 @@ import { useTerms } from '../../../hooks/useTerms'
 import { useUiStore } from '../../../store/uiStore'
 import { useAuthStore } from '../../../store/authStore'
 import PageHeader from '../../../components/PageHeader'
-import PageGuide from '../../../features/guide/PageGuide'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
@@ -86,7 +85,6 @@ export default function NextYear() {
         <Button variant="secondary" onClick={() => setDialog('admit')}><UserPlus aria-hidden="true" className="h-4 w-4" />{t('next_year.admit')}</Button>
         {isAdmin && <Button onClick={() => setDialog('promote')}><ArrowUpCircle aria-hidden="true" className="h-4 w-4" />{t('next_year.promote')}</Button>}
       </> : null} />
-      <PageGuide page="next_year" />   {/* D317 GDE.1 */}
       {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : (
         <Card className="flex flex-col gap-3">
           <div className="flex flex-wrap gap-3">

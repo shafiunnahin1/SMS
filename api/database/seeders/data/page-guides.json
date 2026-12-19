@@ -1,0 +1,351 @@
+{
+ "_note": "D350: the first page guide texts. PageGuideSeeder copies a page's text only when that page has none; a text the Super Admin edited is never overwritten. One array item = one line.",
+ "admin/dashboard": {
+  "title_bn": "ড্যাশবোর্ড",
+  "title_en": "Dashboard",
+  "steps_bn": [
+   "দিনের শুরুতে এখানে আজকের উপস্থিতি, ফি আদায় ও খোলা পরীক্ষার সংখ্যা দেখুন।",
+   "কোনো কার্ডে চাপ দিলে সেই কাজের পাতায় যাবেন (যেমন ফি আদায় বা উপস্থিতি)।",
+   "ওয়ালেট ব্যালেন্স কম হলে এসএমএস পাঠানোর আগে রিচার্জ করুন।",
+   "নিচের তালিকায় ভর্তির উপযোগী ছোট ভাই-বোন ও ৬ষ্ঠ শ্রেণির রিমাইন্ডার দেখে ভর্তি করুন।",
+   "বাম পাশের মেনু থেকে যেকোনো কাজে যান; প্রতিটি পাতায় 'নির্দেশিকা' বোতাম আছে।"
+  ],
+  "steps_en": [
+   "Start the day here: today's attendance, fee collection and open exams.",
+   "Press a card to go to that work's page (for example fee collection or attendance).",
+   "If the wallet balance is low, recharge before sending SMS.",
+   "Admit the younger siblings and class-6 reminders listed below.",
+   "Use the menu on the side for any work; every page has a Guide button."
+  ],
+  "mistakes_bn": [
+   "সংখ্যা ভুল মনে হলে আগে সেই দিনের উপস্থিতি বা রসিদ নেওয়া হয়েছে কি না দেখুন।",
+   "ওয়ালেট শূন্য থাকলে এসএমএস যায় না — আগে ব্যালেন্স দেখুন।",
+   "পাতা অনেকক্ষণ খোলা থাকলে নতুন তথ্য দেখতে পাতাটি আবার খুলুন।"
+  ],
+  "mistakes_en": [
+   "If a number looks wrong, first check that the day's attendance or receipts were taken.",
+   "With an empty wallet no SMS goes out - check the balance first.",
+   "After the page has been open a long time, open it again to see new figures."
+  ]
+ },
+ "admin/profile": {
+  "title_bn": "আমার প্রোফাইল",
+  "title_en": "My profile",
+  "steps_bn": [
+   "নিজের নাম ও ছবি দেখুন ও দরকারে বদলান।",
+   "মোবাইল বা ইমেইল বদলাতে নতুন ঠিকানা লিখুন।",
+   "নতুন মোবাইল বা ইমেইলে যাওয়া কোডটি লিখে নিশ্চিত করুন।",
+   "সংরক্ষণ চাপুন; বদল সাথে সাথে কার্যকর হয়।"
+  ],
+  "steps_en": [
+   "See your name and photo and change them if needed.",
+   "To change your mobile or email, type the new one.",
+   "Confirm it with the code sent to the new mobile or email.",
+   "Press Save; the change works at once."
+  ],
+  "mistakes_bn": [
+   "কোড না লিখলে মোবাইল বা ইমেইল বদলায় না।",
+   "অন্য কারও ব্যবহার করা নম্বর দেওয়া যায় না।",
+   "পাসওয়ার্ড কাউকে বলবেন না; ভুলে গেলে 'পাসওয়ার্ড ভুলে গেছি' ব্যবহার করুন।"
+  ],
+  "mistakes_en": [
+   "Without the code the mobile or email does not change.",
+   "A number someone else uses here cannot be given.",
+   "Never tell anyone your password; if you forget it use Forgot password."
+  ]
+ },
+ "admin/students": {
+  "title_bn": "ছাত্রছাত্রী",
+  "title_en": "Students",
+  "steps_bn": [
+   "নাম, আইডি বা ফোন লিখে কাউকে খুঁজুন।",
+   "শ্রেণি, শাখা, গ্রুপ বা ঠিকানা (জেলা থেকে মহল্লা) দিয়ে তালিকা ছোট করুন।",
+   "নতুন ভর্তির জন্য 'নতুন ভর্তি' চাপুন; ফর্মের তারকা-চিহ্নিত ঘর অবশ্যই পূরণ করুন।",
+   "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।",
+   "'ভর্তি অসম্পূর্ণ' ফিল্টারে যাদের ভর্তি ফি বাকি তাদের দেখুন।"
+  ],
+  "steps_en": [
+   "Find someone by name, ID or phone.",
+   "Narrow the list by class, section, group or address (district down to area).",
+   "Press New admission to admit; fill every box marked with a star.",
+   "Press a name to see the profile, fees, attendance and results.",
+   "Use the Incomplete admissions filter to see who still owes the admission fee."
+  ],
+  "mistakes_bn": [
+   "অভিভাবকের ফোন ভুল হলে এসএমএস ও অভিভাবকের অ্যাকাউন্ট ভুল জায়গায় যায়।",
+   "লিঙ্গ ও ধর্ম না দিলে ফলাফলে ধর্ম বিষয় ভুল দেখায়।",
+   "একই শিক্ষার্থীকে দুবার ভর্তি করবেন না — আগে খুঁজে দেখুন।"
+  ],
+  "mistakes_en": [
+   "A wrong guardian phone sends SMS and the parent account to the wrong person.",
+   "Without gender and religion the religion subject shows wrongly in results.",
+   "Do not admit the same student twice - search first."
+  ]
+ },
+ "admin/teachers": {
+  "title_bn": "শিক্ষক",
+  "title_en": "Teachers",
+  "steps_bn": [
+   "'নতুন শিক্ষক' চাপুন।",
+   "নাম, মোবাইল বা ইমেইল, পদবি ও যোগদানের তারিখ লিখুন।",
+   "কর্মী আইডি ফাঁকা রাখলে নিজে তৈরি হয়।",
+   "সংরক্ষণের পর শিক্ষক ঐ মোবাইল বা ইমেইল দিয়ে 'পাসওয়ার্ড ভুলে গেছি' থেকে পাসওয়ার্ড বানান।",
+   "তালিকা থেকে কাউকে বেছে তথ্য বদলান বা নিষ্ক্রিয় করুন।"
+  ],
+  "steps_en": [
+   "Press New teacher.",
+   "Enter the name, mobile or email, designation and joining date.",
+   "Leave the employee ID empty to generate one.",
+   "After saving, the teacher sets a password with Forgot password using that mobile or email.",
+   "Pick someone in the list to edit or deactivate."
+  ],
+  "mistakes_bn": [
+   "একই মোবাইল দুইজন ব্যবহার করতে পারে না।",
+   "চলে যাওয়া শিক্ষককে মুছে না দিয়ে নিষ্ক্রিয় করুন — পুরনো রেকর্ড থাকে।",
+   "শিক্ষককে বিষয় ও শ্রেণি না দিলে তিনি নম্বর দিতে পারেন না।"
+  ],
+  "mistakes_en": [
+   "Two people cannot share one mobile.",
+   "Deactivate a teacher who left instead of deleting - old records stay.",
+   "A teacher without subjects and classes cannot enter marks."
+  ]
+ },
+ "admin/staff": {
+  "title_bn": "কর্মকর্তা অ্যাকাউন্ট",
+  "title_en": "Officer accounts",
+  "steps_bn": [
+   "'নতুন অ্যাকাউন্ট' চাপুন।",
+   "নাম লিখুন, তারপর মোবাইল বা ইমেইল বেছে ঠিকানাটি দিন।",
+   "সংরক্ষণ করলে কর্মকর্তা অ্যাকাউন্ট চালু করার বার্তা পান।",
+   "বার্তা না পেলে 'আবার পাঠান' চাপুন।",
+   "কে কোন কাজ করবেন তা বিভাগ ও দায়িত্ব থেকে ঠিক করুন।"
+  ],
+  "steps_en": [
+   "Press New account.",
+   "Enter the name, then choose mobile or email and give it.",
+   "On saving, the officer gets a message to activate the account.",
+   "If it did not arrive, press Send again.",
+   "Decide each officer's work through departments and duties."
+  ],
+  "mistakes_bn": [
+   "ভুল মোবাইল বা ইমেইল দিলে অ্যাকাউন্ট চালু হয় না।",
+   "অ্যাকাউন্ট চালু না হওয়া পর্যন্ত কর্মকর্তা লগ-ইন করতে পারেন না।",
+   "চলে যাওয়া কর্মকর্তার অ্যাকাউন্ট নিষ্ক্রিয় করুন।"
+  ],
+  "mistakes_en": [
+   "A wrong mobile or email means the account never activates.",
+   "The officer cannot sign in until the account is activated.",
+   "Deactivate the account of an officer who left."
+  ]
+ },
+ "admin/exams": {
+  "title_bn": "পরীক্ষা",
+  "title_en": "Exams",
+  "steps_bn": [
+   "সাময়িকের জন্য পরীক্ষা-গ্রুপ বানান (যেমন অর্ধবার্ষিক)।",
+   "শ্রেণি ও বিষয় পূর্ণমানসহ যোগ করুন।",
+   "প্রতিটি বিষয়ের নম্বর দেওয়া খুলুন।"
+  ],
+  "steps_en": [
+   "Make an exam group for the term (for example Half-yearly).",
+   "Add the classes and subjects with full marks.",
+   "Open marks entry for each subject."
+  ],
+  "mistakes_bn": [
+   "পূর্ণমান ভুল - নম্বর দেওয়ার আগেই ঠিক করুন।",
+   "কোনো বিষয় বাদ পড়েছে - আগে বিষয় পাতায় যোগ করুন।"
+  ],
+  "mistakes_en": [
+   "Full marks wrong - fix them before marks are entered.",
+   "A subject missing from a class - add it under subjects first."
+  ]
+ },
+ "teacher/exams": {
+  "title_bn": "পরীক্ষা",
+  "title_en": "Exams",
+  "steps_bn": [
+   "সাময়িকের জন্য পরীক্ষা-গ্রুপ বানান (যেমন অর্ধবার্ষিক)।",
+   "শ্রেণি ও বিষয় পূর্ণমানসহ যোগ করুন।",
+   "প্রতিটি বিষয়ের নম্বর দেওয়া খুলুন।"
+  ],
+  "steps_en": [
+   "Make an exam group for the term (for example Half-yearly).",
+   "Add the classes and subjects with full marks.",
+   "Open marks entry for each subject."
+  ],
+  "mistakes_bn": [
+   "পূর্ণমান ভুল - নম্বর দেওয়ার আগেই ঠিক করুন।",
+   "কোনো বিষয় বাদ পড়েছে - আগে বিষয় পাতায় যোগ করুন।"
+  ],
+  "mistakes_en": [
+   "Full marks wrong - fix them before marks are entered.",
+   "A subject missing from a class - add it under subjects first."
+  ]
+ },
+ "teacher/marks": {
+  "title_bn": "নম্বর দেওয়া",
+  "title_en": "Marks entry",
+  "steps_bn": [
+   "পরীক্ষা ও বিষয় বাছুন।",
+   "প্রত্যেকের নম্বর লিখুন; অনুপস্থিত হলে ফাঁকা রাখুন।",
+   "সংরক্ষণ করে ফলাফলের আগে তালিকা মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Pick the exam and subject.",
+   "Type each student's marks; leave absent ones empty.",
+   "Save, then check the list before results."
+  ],
+  "mistakes_bn": [
+   "পূর্ণমানের বেশি নম্বর নেয় না - সংখ্যা দেখুন।",
+   "শিক্ষার্থীর ধর্ম না দিলে ধর্ম বিষয় ভুল দেখায়।"
+  ],
+  "mistakes_en": [
+   "Marks above full marks are refused - check the number.",
+   "A student's religion not set hides or shows the wrong religion subject."
+  ]
+ },
+ "admin/exams/results": {
+  "title_bn": "ফলাফল",
+  "title_en": "Results",
+  "steps_bn": [
+   "সব বিষয়ে নম্বর আছে কি না দেখুন।",
+   "মেধাতালিকা ও গ্রেড দেখুন।",
+   "শিক্ষার্থী ও অভিভাবকের কাছে ফল প্রকাশ করুন।"
+  ],
+  "steps_en": [
+   "Check that every subject has marks.",
+   "See the merit list and grades.",
+   "Publish the results to students and guardians."
+  ],
+  "mistakes_bn": [
+   "সব নম্বর আসার আগেই প্রকাশ।",
+   "গ্রেড-স্কেল যাচাই না করা।"
+  ],
+  "mistakes_en": [
+   "Publishing before all marks are in.",
+   "Forgetting to check the grade scale."
+  ]
+ },
+ "admin/academic/next-year": {
+  "title_bn": "নতুন শিক্ষাবর্ষ",
+  "title_en": "Next year",
+  "steps_bn": [
+   "আসছে বছর ও শ্রেণি বাছুন।",
+   "উত্তীর্ণদের প্রমোশন দিন; নতুনদের ভর্তি নিন।",
+   "ভর্তি ফি নিন - যেকোনো অঙ্ক জমা দিলেই ভর্তি নিশ্চিত; বাকিটা বকেয়া থাকে।",
+   "যে উত্তীর্ণ হয়নি তার জন্য কারণসহ বিশেষ প্রমোশন বা বাতিল।"
+  ],
+  "steps_en": [
+   "Pick the coming year and the class.",
+   "Promote students who passed; admit newcomers.",
+   "Take the admission fee - any amount confirms the place; the rest stays as a due.",
+   "Use special promotion (with a reason) or cancel for a student who did not pass."
+  ],
+  "mistakes_bn": [
+   "শুধু নিশ্চিত ভর্তিরাই নতুন বছরে যায়।",
+   "বাতিল করলে টাকা নিজে ফেরত যায় না - টাকা ফেরত পাতা থেকে রসিদ ফেরত দিন।",
+   "একই শ্রেণিতে আবার থাকলেও ভর্তি ফি দিতে হয়।"
+  ],
+  "mistakes_en": [
+   "Only confirmed places move to the new year.",
+   "Cancelling does not refund by itself - refund the receipts from the refunds page.",
+   "A student repeating the class still pays the admission fee."
+  ]
+ },
+ "admin/academic/roll-setup": {
+  "title_bn": "রোল নির্ধারণ",
+  "title_en": "Roll setup",
+  "steps_bn": [
+   "আগের বছরের পরীক্ষা শতাংশসহ বাছুন (মোট ১০০)।",
+   "পরীক্ষা না দিলে ও নম্বর সমান হলে কী হবে বাছুন।",
+   "রোল বসান, দরকারে হাতে রোল বদলান।",
+   "ভুল এড়াতে চূড়ান্ত করুন; তারপর প্রকাশ করুন।"
+  ],
+  "steps_en": [
+   "Pick exams of the previous year with percentages (total 100).",
+   "Choose the rules for a missed exam and for equal scores.",
+   "Set rolls, then change any roll by hand if needed.",
+   "Finalise so nobody changes them by mistake; then publish."
+  ],
+  "mistakes_bn": [
+   "দুজনের একই হাতের রোল হয় না।",
+   "নতুন ভর্তি সবসময় পুরনোদের পরে।",
+   "চূড়ান্ত তালিকা বদলাতে আগে আনলক করুন।"
+  ],
+  "mistakes_en": [
+   "Two students cannot have the same hand roll.",
+   "Newcomers always come after the old students.",
+   "A finalised list must be unlocked before any change."
+  ]
+ },
+ "teacher/roll-setup": {
+  "title_bn": "রোল নির্ধারণ",
+  "title_en": "Roll setup",
+  "steps_bn": [
+   "আগের বছরের পরীক্ষা শতাংশসহ বাছুন (মোট ১০০)।",
+   "পরীক্ষা না দিলে ও নম্বর সমান হলে কী হবে বাছুন।",
+   "রোল বসান, দরকারে হাতে রোল বদলান।",
+   "ভুল এড়াতে চূড়ান্ত করুন; তারপর প্রকাশ করুন।"
+  ],
+  "steps_en": [
+   "Pick exams of the previous year with percentages (total 100).",
+   "Choose the rules for a missed exam and for equal scores.",
+   "Set rolls, then change any roll by hand if needed.",
+   "Finalise so nobody changes them by mistake; then publish."
+  ],
+  "mistakes_bn": [
+   "দুজনের একই হাতের রোল হয় না।",
+   "নতুন ভর্তি সবসময় পুরনোদের পরে।",
+   "চূড়ান্ত তালিকা বদলাতে আগে আনলক করুন।"
+  ],
+  "mistakes_en": [
+   "Two students cannot have the same hand roll.",
+   "Newcomers always come after the old students.",
+   "A finalised list must be unlocked before any change."
+  ]
+ },
+ "admin/academic/year-sections": {
+  "title_bn": "বছরের শাখা",
+  "title_en": "Year sections",
+  "steps_bn": [
+   "আসছে বছরের শাখা বানান।",
+   "রোল অনুযায়ী শিক্ষার্থী শাখায় দিন।",
+   "বছর শুরুর আগে সংখ্যা মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Make the sections of the coming year.",
+   "Put students into sections by roll.",
+   "Check the counts before the year starts."
+  ],
+  "mistakes_bn": [
+   "রোল চূড়ান্ত হওয়ার আগেই শাখা ভাগ।",
+   "কোনো শিক্ষার্থী শাখা ছাড়া থেকে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Setting sections before the rolls are final.",
+   "Leaving a student without a section."
+  ]
+ },
+ "teacher/year-sections": {
+  "title_bn": "বছরের শাখা",
+  "title_en": "Year sections",
+  "steps_bn": [
+   "আসছে বছরের শাখা বানান।",
+   "রোল অনুযায়ী শিক্ষার্থী শাখায় দিন।",
+   "বছর শুরুর আগে সংখ্যা মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Make the sections of the coming year.",
+   "Put students into sections by roll.",
+   "Check the counts before the year starts."
+  ],
+  "mistakes_bn": [
+   "রোল চূড়ান্ত হওয়ার আগেই শাখা ভাগ।",
+   "কোনো শিক্ষার্থী শাখা ছাড়া থেকে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Setting sections before the rolls are final.",
+   "Leaving a student without a section."
+  ]
+ }
+}
