@@ -17,6 +17,10 @@ describe('money one page per admin page (D353 ONEP.1)', () => {
   it('own salary stays (payroll is never granted); the accountant\'s payroll and revisions stay too', () => {
     expect(flat(mergedNav(MENU.teacher, MENU.admin, [], 'teacher')).find(i => i.key === 'admin:hr-payroll').path).toBe('/teacher/salary')
     expect(ownHidden('teacher', [], '/teacher/salary')).toBe(false)
+    const own = flat(mergedNav(MENU.teacher, MENU.admin, [], 'teacher'))
+    expect(own.find(i => i.path === '/teacher/salary').label).toBe(flat(MENU.teacher).find(i => i.path === '/teacher/salary').label)   // own name, not "payroll"
+    const names = own.filter(i => i.key.startsWith('admin:') || i.key.startsWith('mine:')).map(i => i.label)
+    expect(new Set(names).size).toBe(names.length)   // no two items with the same name (messages and notices)
     const paths = flat(mergedNav(MENU.accountant, MENU.admin, [], 'accountant')).map(i => i.path)
     for (const p of flat(MENU.accountant).map(i => i.path).filter(p => ['/accountant/hr/payroll', '/accountant/hr/revisions'].includes(p))) expect(paths).toContain(p)
   })
