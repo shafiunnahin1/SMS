@@ -1,8 +1,9 @@
 // Owner request 2026-10-24: the print preview's "image" button saves the paper as a JPG without a new dependency (G7 - qbank's
 // html2canvas is not an SMS package). The paper is copied with every element's computed style written inline, its pictures turned
 // into data URLs, the screen-only controls (.qb-no-print) dropped; the copy goes into an SVG <foreignObject>, the browser draws that
-// SVG on a canvas on white, and the canvas is saved as JPEG. Web fonts are not carried into the SVG, so text falls back to the
-// computer's own font of the same family when it is installed.
+// SVG on a canvas on white, and the canvas is saved as JPEG. An SVG drawn as an image cannot load fonts from the site, so the project's
+// fonts (SolaimanLipi, Tinos; theme/tokens.css, D252) go into the SVG as data-URL @font-face rules (owner 2026-12-19: the JPG
+// showed another Bangla font than the PDF and print).
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META'])
 const PAPER_SIZES = {
@@ -51,6 +52,26 @@ const asDataUrl = (blob) => new Promise((resolve, reject) => {
   reader.readAsDataURL(blob)
 })
 
+// the same faces as theme/tokens.css; fetched once per page load
+const FONT_FACES = [
+  ['SolaimanLipi', '/fonts/SolaimanLipi.ttf', 'truetype', '100 500', 'normal', 'U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC'],
+  ['SolaimanLipi', '/fonts/SolaimanLipi-Bold.ttf', 'truetype', '600 900', 'normal', 'U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC'],
+  ['Tinos', '/fonts/tinos-latin-400-normal.woff2', 'woff2', '400', 'normal'],
+  ['Tinos', '/fonts/tinos-latin-400-italic.woff2', 'woff2', '400', 'italic'],
+  ['Tinos', '/fonts/tinos-latin-700-normal.woff2', 'woff2', '500 900', 'normal'],
+  ['Tinos', '/fonts/tinos-latin-700-italic.woff2', 'woff2', '500 900', 'italic'],
+]
+let fontCss = null
+export function embeddedFontCss() {
+  fontCss ??= Promise.all(FONT_FACES.map(async ([family, url, format, weight, style, range]) => {
+    try {
+      const data = await asDataUrl(await (await fetch(url)).blob())
+      return `@font-face{font-family:'${family}';src:url(${data}) format('${format}');font-weight:${weight};font-style:${style};${range ? `unicode-range:${range};` : ''}}`
+    } catch { return '' }   // a missing file: that face falls back as before
+  })).then(rules => rules.join(''))
+  return fontCss
+}
+
 async function inlineImages(copy) {
   await Promise.all([...copy.querySelectorAll('img')].map(async (img) => {
     const src = img.getAttribute('src') ?? ''
@@ -75,6 +96,8 @@ export async function paperCanvas(paper, scale = 2) {
   copy.style.width = `${width}px`
   copy.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml')
   await inlineImages(copy)
+  const css = await embeddedFontCss()
+  if (css) { const style = document.createElement('style'); style.textContent = css; copy.insertBefore(style, copy.firstChild) }
   const xhtml = new XMLSerializer().serializeToString(copy)
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="100%" height="100%">${xhtml}</foreignObject></svg>`
   const image = new Image()
