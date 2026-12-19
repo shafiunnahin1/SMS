@@ -21,13 +21,14 @@ final class AdminPanel
      *  (D322 (2) ACC.1) */
     public static function decide(Request $request, ?User $user): bool|string|null
     {
-        if (!$user || $request->header('X-Admin-Panel') !== '1' || !in_array($user->role, self::ROLES, true) || !$user->is_active) return null;
+        if (!$user || !in_array($user->role, self::ROLES, true) || !$user->is_active) return null;
         $route = $request->route();
         if (!$route) return null;
         $roles = [];
         foreach ($route->gatherMiddleware() as $m) {
             if (is_string($m) && str_starts_with($m, 'role:')) $roles = array_merge($roles, explode(',', substr($m, 5)));
         }
+        if ($request->header('X-Admin-Panel') !== '1') return config('auth_policy.own_work_gate') ? self::ownWork($request, $user, $roles) : null;
         if (!in_array('admin', $roles, true)) return null;   // not an admin route: their own rights only
         $target = AdminPageRoutes::resolve($request->method(), preg_replace('#^api/v1/#', '', $route->uri()));
         if ($target === AdminPageRoutes::LOOKUP) return true;
@@ -40,6 +41,26 @@ final class AdminPanel
         if ($access) return self::VIEW_ONLY;
         // a route their own role already opens stays theirs (no more rights than before); anything else is refused
         return in_array($user->role, $roles, true) ? null : false;
+    }
+
+    // D353 (2) ONEP.1: own work on an admin page the person has "none" on is refused too (the page left their menu). Own pages with
+    // no page on the access page stay (D353 (4)): own leave request (with its substitute choice), notices, own salary and payouts.
+    public const OWN_KEEPS = ['leave', 'substitution', 'notices', 'teacher_payouts', 'payouts'];
+    /** own-work routes that do not admit admin, with the admin page they belong to */
+    public const OWN_ROUTES = ['GET teacher/batches' => ['batches']];
+
+    /** a request without the panel header: null (their own rights) or false (the page is "none" for them) */
+    private static function ownWork(Request $request, User $user, array $roles): ?bool
+    {
+        $path = preg_replace('#^api/v1/#', '', $request->route()->uri());
+        $method = $request->method() === 'HEAD' ? 'GET' : $request->method();
+        $target = in_array('admin', $roles, true) ? AdminPageRoutes::resolve($method, $path) : (self::OWN_ROUTES["$method $path"] ?? null);
+        if (!is_array($target)) return null;   // a shared list, a real-admin-only or an unmapped route: their own rights as before
+        $keys = array_values(array_intersect($target, AdminPages::keys()));
+        if (!$keys || array_intersect($keys, self::OWN_KEEPS)) return null;
+        if (in_array('exams', $keys, true)) $keys[] = 'results';   // D323 EXM.1: an older "results" grant opens the exams page
+        if (array_intersect($keys, ['next-year', 'roll-setup', 'year-sections'])) $keys = array_merge($keys, ['next-year', 'roll-setup', 'year-sections']);   // D348 YE.3: one year-end page
+        return AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', array_unique($keys))->exists() ? null : false;
     }
 
     public static function enter(Request $request, User $user): void

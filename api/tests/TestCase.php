@@ -9,6 +9,14 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** D353 ONEP.1: the tests written before D353 let a teacher / accountant / staff member do own work without page grants; they
+     *  keep that, and the own-work gate is tested where it is turned on (Tests\Feature\Access\OwnWorkGateTest) */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['auth_policy.own_work_gate' => false]);
+    }
+
     /** Bind a tenant for the rest of the test; released when the application is torn down (docs/TESTING.md Revision 7) */
     protected function bindTenant(Institution $institution): void
     {
