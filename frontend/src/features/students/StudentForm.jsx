@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useForm, useFieldArray } from 'react-hook-form'
 import AltNameInput from '../altname/AltNameInput'
 import { Input, Select, Textarea } from '../../components/FormField'
-import FileUpload from '../../components/FileUpload'
+import PhotoField from '../photo/PhotoField'
 import Button from '../../components/Button'
 import Check from '../academic/Check'
 import { RELIGIONS } from '../academic/religions'
@@ -149,7 +149,7 @@ export default function StudentForm({ student, initial, extra = null, onSubmit, 
         {extra?.(register, errors, watch)}
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t('students.photo')}</span>
-          <FileUpload accept="image/jpeg,image/png,image/webp" maxSize={2} preview onUpload={files => setPhoto(files[0])} />
+          <PhotoField currentUrl={student?.photo_url ?? null} onPicked={setPhoto} />   {/* D354 PHOTO.1 */}
           {errors.photo && <p className="text-xs text-danger">{errors.photo.message}</p>}
         </div>
       </>)}
