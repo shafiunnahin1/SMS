@@ -3029,5 +3029,847 @@
    "Sending the form before the money.",
    "Letting the balance run out, so SMS stops."
   ]
+ },
+ "teacher/dashboard": {
+  "title_bn": "ড্যাশবোর্ড",
+  "title_en": "Dashboard",
+  "steps_bn": [
+   "লগইনের পর এই পাতায় আজকের সারসংক্ষেপ দেখুন।",
+   "\"আমার ব্যাচ\" অংশে আজকের উপস্থিতি নেওয়া হয়েছে কি না দেখুন।",
+   "\"উপস্থিতি নিন\" চাপলে সরাসরি উপস্থিতির পাতায় যাবেন।",
+   "খোলা পরীক্ষা ও নোটিশ দেখে দিনের কাজ ঠিক করুন।"
+  ],
+  "steps_en": [
+   "After login, see today's summary on this page.",
+   "In \"My batches\", see whether today's attendance is taken.",
+   "Press \"Take attendance\" to go straight to the attendance page.",
+   "Check open exams and notices to plan the day."
+  ],
+  "mistakes_bn": [
+   "উপস্থিতি নেওয়া বাকি থাকলেও খেয়াল না করা।",
+   "ড্যাশবোর্ডের সংখ্যাকে চূড়ান্ত রিপোর্ট ভাবা।",
+   "বাম মেনু না দেখে কাজের পাতা খুঁজে না পাওয়া।"
+  ],
+  "mistakes_en": [
+   "Missing that attendance is still not taken.",
+   "Treating dashboard numbers as a final report.",
+   "Not using the left menu to find a page."
+  ]
+ },
+ "teacher/calendar": {
+  "title_bn": "একাডেমিক ক্যালেন্ডার",
+  "title_en": "Academic calendar",
+  "steps_bn": [
+   "মাস বেছে ক্যালেন্ডারে ছুটি, পরীক্ষা ও অনুষ্ঠান দেখুন।",
+   "\"আসন্ন অনুষ্ঠান\" তালিকায় সামনের অনুষ্ঠান দেখুন।",
+   "নিবন্ধন খোলা থাকলে \"নিবন্ধন\" চাপুন; শেষ তারিখ খেয়াল করুন।",
+   "ভুল নিবন্ধন হলে \"নিবন্ধন বাতিল\" চাপুন।"
+  ],
+  "steps_en": [
+   "Pick a month and see holidays, exams and events.",
+   "See the next events in \"Upcoming events\".",
+   "If registration is open, press \"Register\"; note the last date.",
+   "Press \"Cancel registration\" if you registered by mistake."
+  ],
+  "mistakes_bn": [
+   "ছুটির দিনে ক্লাস বা উপস্থিতি পরিকল্পনা করা।",
+   "নিবন্ধনের শেষ তারিখ পার হয়ে যাওয়া।",
+   "ক্যালেন্ডার এখান থেকে বদলানো যায় ভাবা (বদলান অ্যাডমিন)।"
+  ],
+  "mistakes_en": [
+   "Planning class or attendance on a holiday.",
+   "Missing the registration last date.",
+   "Thinking you can edit the calendar here (the admin does)."
+  ]
+ },
+ "teacher/attendance": {
+  "title_bn": "উপস্থিতি",
+  "title_en": "Attendance",
+  "steps_bn": [
+   "তারিখ ও ব্যাচ বেছে নিন।",
+   "প্রত্যেক শিক্ষার্থীকে উপস্থিত, অনুপস্থিত, দেরি বা ছুটি দিন।",
+   "সংরক্ষণ চাপুন; অনুপস্থিতদের অভিভাবক নিয়মমতো বার্তা পেতে পারেন।",
+   "\"মাসিক রিপোর্ট\" ট্যাবে পুরো মাসের হিসাব দেখুন।"
+  ],
+  "steps_en": [
+   "Pick the date and batch.",
+   "Mark each student present, absent, late or on leave.",
+   "Press Save; absent students' parents may get a message as set up.",
+   "See the whole month in the \"Monthly report\" tab."
+  ],
+  "mistakes_bn": [
+   "ভুল তারিখে উপস্থিতি নেওয়া।",
+   "ছুটির দিনে (হলিডে) উপস্থিতি নেওয়ার চেষ্টা।",
+   "সংরক্ষণ না করে পাতা ছেড়ে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Taking attendance on the wrong date.",
+   "Trying to take attendance on a holiday.",
+   "Leaving the page without saving."
+  ]
+ },
+ "teacher/batches": {
+  "title_bn": "আমার ব্যাচ",
+  "title_en": "My batches",
+  "steps_bn": [
+   "এখানে আপনার সব ব্যাচ বা শাখা দেখা যায়।",
+   "প্রতিটির পাশে আপনি শ্রেণি-শিক্ষক নাকি বিষয়-শিক্ষক তা দেখুন।",
+   "\"উপস্থিতি নিন\" চেপে সেই ব্যাচের উপস্থিতিতে যান।",
+   "ব্যাচ না দেখালে অ্যাডমিনকে আপনাকে যুক্ত করতে বলুন।"
+  ],
+  "steps_en": [
+   "See all your batches or sections here.",
+   "See whether you are the teacher in charge or a subject teacher for each.",
+   "Press \"Take attendance\" to open that batch's attendance.",
+   "If a batch is missing, ask the admin to assign you."
+  ],
+  "mistakes_bn": [
+   "ব্যাচ না থাকলে নিজে খোঁজাখুঁজি করা; বরাদ্দ দেন অ্যাডমিন।",
+   "অন্য শিক্ষকের ব্যাচে উপস্থিতি নেওয়া।",
+   "বিষয়-শিক্ষক হয়ে শ্রেণি-শিক্ষকের কাজ আশা করা।"
+  ],
+  "mistakes_en": [
+   "Searching for a missing batch yourself; the admin assigns it.",
+   "Taking attendance for another teacher's batch.",
+   "Expecting class-teacher tasks as a subject teacher."
+  ]
+ },
+ "teacher/students": {
+  "title_bn": "ছাত্রছাত্রী",
+  "title_en": "Students",
+  "steps_bn": [
+   "শিক্ষাবর্ষ বেছে নিন।",
+   "নাম, রোল বা আইডি দিয়ে খুঁজুন।",
+   "\"শুধু আমার\" টিক দিলে শুধু আপনার ব্যাচের শিক্ষার্থী দেখাবে।",
+   "নামে চাপ দিয়ে শিক্ষার্থীর প্রোফাইল খুলুন।"
+  ],
+  "steps_en": [
+   "Pick the academic year.",
+   "Search by name, roll or ID.",
+   "Tick \"Only mine\" to see only your batches' students.",
+   "Press a name to open the student's profile."
+  ],
+  "mistakes_bn": [
+   "ভুল শিক্ষাবর্ষে খোঁজা।",
+   "শিক্ষার্থীর তথ্য বাইরে শেয়ার করা।",
+   "তথ্য ভুল দেখলে নিজে বদলানোর চেষ্টা; অফিসকে জানান।"
+  ],
+  "mistakes_en": [
+   "Searching in the wrong academic year.",
+   "Sharing student data outside.",
+   "Trying to change wrong data yourself; tell the office."
+  ]
+ },
+ "teacher/profile": {
+  "title_bn": "আমার প্রোফাইল",
+  "title_en": "My profile",
+  "steps_bn": [
+   "আপনার ছবি বদলাতে ছবিতে চাপ দিন ও নতুন ছবি দিন।",
+   "ঠিকানা, যোগ্যতা ও পরিচিতি লিখুন।",
+   "যোগাযোগের তথ্য ঠিক আছে কি না দেখুন।",
+   "সংরক্ষণ চাপুন।"
+  ],
+  "steps_en": [
+   "Press your photo to change it and upload a new one.",
+   "Write your address, qualification and bio.",
+   "Check your contact details.",
+   "Press Save."
+  ],
+  "mistakes_bn": [
+   "অস্পষ্ট বা বড় ছবি দেওয়া।",
+   "ভুল মোবাইল নম্বর রাখা; লগইন ও বার্তা এতে আসে।",
+   "সংরক্ষণ না করা।"
+  ],
+  "mistakes_en": [
+   "A blurry or oversized photo.",
+   "A wrong mobile number; login and messages use it.",
+   "Not saving."
+  ]
+ },
+ "teacher/routine": {
+  "title_bn": "রুটিন",
+  "title_en": "Class routine",
+  "steps_bn": [
+   "সপ্তাহের ক্লাস রুটিন দেখুন।",
+   "প্রতিটি পিরিয়ডে বিষয়, ব্যাচ ও সময় দেখুন।",
+   "নিচে আসন্ন অনলাইন ক্লাসও দেখা যায়।",
+   "রুটিন ভুল হলে অ্যাডমিনকে জানান।"
+  ],
+  "steps_en": [
+   "See your weekly class routine.",
+   "See the subject, batch and time of each period.",
+   "Upcoming online classes show below.",
+   "Tell the admin if the routine is wrong."
+  ],
+  "mistakes_bn": [
+   "রুটিন এখান থেকে বদলানো যায় ভাবা।",
+   "বদলি ক্লাস রুটিনে না দেখে \"বদলি ক্লাস\" পাতা না দেখা।",
+   "পুরনো রুটিন মনে রেখে ভুল ক্লাসে যাওয়া।"
+  ],
+  "mistakes_en": [
+   "Thinking you can edit the routine here.",
+   "Not checking \"Substitute classes\" for covers.",
+   "Going by an old routine."
+  ]
+ },
+ "teacher/periods": {
+  "title_bn": "আমার period",
+  "title_en": "My periods",
+  "steps_bn": [
+   "তারিখ বেছে নিন।",
+   "সেদিনের আপনার পিরিয়ডগুলো দেখুন (বদলি পিরিয়ডও)।",
+   "পিরিয়ড খুলে শিক্ষার্থীদের উপস্থিতি দিন; ছুটিতে থাকা জনকে আলাদা দেখায়।",
+   "সংরক্ষণ চাপুন।"
+  ],
+  "steps_en": [
+   "Pick the date.",
+   "See your periods that day (cover periods too).",
+   "Open a period and mark the students; those on leave are shown.",
+   "Press Save."
+  ],
+  "mistakes_bn": [
+   "ভুল তারিখের পিরিয়ডে উপস্থিতি দেওয়া।",
+   "বদলি পিরিয়ড বাদ দেওয়া।",
+   "সংরক্ষণ না করা।"
+  ],
+  "mistakes_en": [
+   "Marking a period on the wrong date.",
+   "Skipping a cover period.",
+   "Not saving."
+  ]
+ },
+ "teacher/substitutions": {
+  "title_bn": "বদলি ক্লাস",
+  "title_en": "Substitute classes",
+  "steps_bn": [
+   "\"আমাকে যে ক্লাস নিতে বলা হয়েছে\" অংশে বদলি অনুরোধ দেখুন।",
+   "তারিখ, পিরিয়ড ও ব্যাচ দেখে ক্লাস নিন।",
+   "\"আমার ছুটির পিরিয়ড\" অংশে আপনার ছুটির দিনের পিরিয়ড দেখুন।",
+   "চাইলে কাউকে প্রস্তাব করুন; চূড়ান্ত করেন প্রধান।"
+  ],
+  "steps_en": [
+   "See cover requests in \"Classes I am asked to cover\".",
+   "Check the date, period and batch and take the class.",
+   "See your leave days' periods in \"Periods of my leave\".",
+   "You may suggest someone; the head decides."
+  ],
+  "mistakes_bn": [
+   "বদলি অনুরোধ না দেখে ক্লাস বাদ পড়া।",
+   "নিজের প্রস্তাবকে চূড়ান্ত ভাবা।",
+   "ছুটির আগে পিরিয়ডের ব্যবস্থা না দেখা।"
+  ],
+  "mistakes_en": [
+   "Missing a cover request.",
+   "Treating your suggestion as final.",
+   "Not checking your periods before leave."
+  ]
+ },
+ "teacher/homework": {
+  "title_bn": "হোমওয়ার্ক",
+  "title_en": "Homework",
+  "steps_bn": [
+   "\"নতুন হোমওয়ার্ক\" চাপুন; ব্যাচ ও বিষয় বেছে নিন।",
+   "শিরোনাম, বিবরণ ও জমার তারিখ দিন; চাইলে ফাইল (PDF/ছবি, ৫ MB পর্যন্ত) দিন।",
+   "\"হোমওয়ার্ক দিন\" চাপুন।",
+   "\"জমা\" খুলে কে জমা দিয়েছে দেখুন, গ্রেড ও মতামত দিয়ে সংরক্ষণ করুন।"
+  ],
+  "steps_en": [
+   "Press \"New homework\"; pick the batch and subject.",
+   "Give a title, description and due date; add a file (PDF/image, up to 5 MB) if needed.",
+   "Press \"Give homework\".",
+   "Open \"Submissions\", see who handed in, give a grade and feedback and save."
+  ],
+  "mistakes_bn": [
+   "জমার তারিখ অতীতে দেওয়া।",
+   "খাতায় জমা দেওয়া কাজকে \"কাগজে জমা\" হিসেবে না চিহ্নিত করা।",
+   "৫ MB-এর বড় ফাইল দেওয়া।"
+  ],
+  "mistakes_en": [
+   "A due date in the past.",
+   "Not marking paper hand-ins as \"on paper\".",
+   "A file over 5 MB."
+  ]
+ },
+ "teacher/leave/students": {
+  "title_bn": "ছাত্রের ছুটি",
+  "title_en": "Student leave",
+  "steps_bn": [
+   "অবস্থা বেছে অভিভাবকের ছুটির আবেদন দেখুন।",
+   "দিনের সংখ্যা ও দরকারে ডাক্তারের নোট দেখুন।",
+   "নোট লিখে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন।",
+   "লম্বা ছুটি অ্যাডমিন অনুমোদন করেন; আগেই অনুপস্থিত দেওয়া দিন উপস্থিতির পাতায় ঠিক করুন।"
+  ],
+  "steps_en": [
+   "Pick a status and see parents' leave requests.",
+   "See the number of days and the doctor's note if any.",
+   "Write a note and press \"Approve\" or \"Reject\".",
+   "The admin approves long leave; fix days already marked absent on the attendance sheet."
+  ],
+  "mistakes_bn": [
+   "নোট না দেখে অনুমোদন দেওয়া।",
+   "অনুমোদনের পর আগের অনুপস্থিতি ঠিক না করা।",
+   "লম্বা ছুটি নিজে অনুমোদন করতে চাওয়া।"
+  ],
+  "mistakes_en": [
+   "Approving without reading the note.",
+   "Not correcting earlier absent marks after approval.",
+   "Trying to approve long leave yourself."
+  ]
+ },
+ "teacher/syllabus": {
+  "title_bn": "সিলেবাস-অগ্রগতি",
+  "title_en": "Syllabus and lesson plans",
+  "steps_bn": [
+   "ব্যাচ ও বিষয় বেছে নিন।",
+   "কোন অধ্যায় কবে পড়াবেন তার পাঠ-পরিকল্পনা দেখুন।",
+   "পড়ানো শেষ হলে পাঠটি সম্পন্ন চিহ্নিত করুন।",
+   "\"পিছিয়ে থাকা পাঠ\" দেখে সময়মতো শেষ করুন।"
+  ],
+  "steps_en": [
+   "Pick the batch and subject.",
+   "See the lesson plan of when each chapter is taught.",
+   "Mark a lesson done once taught.",
+   "Check \"Lessons behind\" and catch up in time."
+  ],
+  "mistakes_bn": [
+   "পড়ানো হলেও সম্পন্ন চিহ্ন না দেওয়া।",
+   "ভুল বিষয়ে চিহ্ন দেওয়া।",
+   "বিষয় বরাদ্দ না থাকলে অ্যাডমিনকে না জানানো।"
+  ],
+  "mistakes_en": [
+   "Not marking a taught lesson done.",
+   "Marking the wrong subject.",
+   "Not telling the admin when no subject is assigned."
+  ]
+ },
+ "teacher/online-class": {
+  "title_bn": "অনলাইন ক্লাস",
+  "title_en": "Online classes",
+  "steps_bn": [
+   "\"নতুন অনলাইন ক্লাস\" চাপুন; শিরোনাম, ব্যাচ ও বিষয় দিন।",
+   "তারিখ, সময়, সময়কাল, প্ল্যাটফর্ম ও মিটিং লিংক দিন।",
+   "সংরক্ষণ করুন; শিক্ষার্থী ও অভিভাবক নোটিশ পান।",
+   "ক্লাস শেষে \"সম্পন্ন\" চিহ্ন দিন ও রেকর্ডিং লিংক (থাকলে) দিন।"
+  ],
+  "steps_en": [
+   "Press \"New online class\"; give the title, batch and subject.",
+   "Give the date, time, duration, platform and meeting link.",
+   "Save; students and parents get a notice.",
+   "After class, \"Mark completed\" and add a recording link if any."
+  ],
+  "mistakes_bn": [
+   "ভুল মিটিং লিংক দেওয়া।",
+   "সময় ভুল দেওয়া (AM/PM)।",
+   "বাতিল ক্লাস \"বাতিল\" না করে রেখে দেওয়া।"
+  ],
+  "mistakes_en": [
+   "A wrong meeting link.",
+   "A wrong time (AM/PM).",
+   "Leaving a cancelled class instead of cancelling it."
+  ]
+ },
+ "teacher/quiz": {
+  "title_bn": "অনলাইন পরীক্ষা",
+  "title_en": "Online exams",
+  "steps_bn": [
+   "নতুন অনলাইন পরীক্ষা খুলে শিরোনাম, ব্যাচ ও সময় দিন।",
+   "প্রশ্ন যোগ করুন ও পূর্ণমান মিলিয়ে নিন।",
+   "খসড়া যাচাই করে \"প্রকাশ\" চাপুন; শিক্ষার্থীরা নোটিশ পায়।",
+   "ক্যামেরা-মোডে প্রকাশে প্রতিষ্ঠানের ওয়ালেট থেকে ফি কাটে; পরে মোড বদলায় না।"
+  ],
+  "steps_en": [
+   "Open a new online exam; give the title, batch and time.",
+   "Add questions and check the full marks.",
+   "Check the draft and press \"Publish\"; students are notified.",
+   "Publishing in camera mode takes a fee from the institution wallet; the mode cannot change later."
+  ],
+  "mistakes_bn": [
+   "না দেখে প্রকাশ করা; পরে প্রশ্ন বদলানো যায় না।",
+   "ওয়ালেটে টাকা না থাকায় ক্যামেরা-পরীক্ষা প্রকাশ না হওয়া।",
+   "সময় ভুল দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Publishing without checking; questions are fixed after.",
+   "Too little wallet balance for a camera exam.",
+   "A wrong time."
+  ]
+ },
+ "teacher/question-bank": {
+  "title_bn": "প্রশ্নব্যাংক",
+  "title_en": "Question bank",
+  "steps_bn": [
+   "বিষয়, অধ্যায় ও ধরন দিয়ে প্রশ্ন ছাঁকুন।",
+   "দরকারি প্রশ্নে টিক দিন বা \"সব বাছুন\"।",
+   "না-কেনা প্রশ্ন থাকলে দাম দেখে কিনুন; টাকা প্রতিষ্ঠানের ওয়ালেট থেকে যায়।",
+   "বাছাই প্রশ্ন প্রশ্নপত্রে যোগ করুন।"
+  ],
+  "steps_en": [
+   "Filter questions by subject, chapter and type.",
+   "Tick the ones you need or \"Select all\".",
+   "For questions not bought, check the price and buy; the institution wallet pays.",
+   "Add the selected questions to a paper."
+  ],
+  "mistakes_bn": [
+   "দাম না দেখে অনেক প্রশ্ন কেনা।",
+   "একই প্রশ্ন দুবার যোগ করা।",
+   "ভুল অধ্যায়ের প্রশ্ন বাছা।"
+  ],
+  "mistakes_en": [
+   "Buying many questions without checking the price.",
+   "Adding the same question twice.",
+   "Picking the wrong chapter."
+  ]
+ },
+ "teacher/question-bank/papers": {
+  "title_bn": "প্রশ্নপত্র",
+  "title_en": "Question papers",
+  "steps_bn": [
+   "\"নতুন প্রশ্নপত্র\" চাপুন ও ফোল্ডার বেছে নিন।",
+   "প্রশ্নপত্র খুলে প্রশ্ন যোগ ও সাজান।",
+   "\"প্রিভিউ\" দেখে ছাপার আগে মিলিয়ে নিন।",
+   "দরকারে OMR শিট তৈরি করুন; ফোল্ডারে গুছিয়ে রাখুন।"
+  ],
+  "steps_en": [
+   "Press \"New question paper\" and pick a folder.",
+   "Open the paper, add and order questions.",
+   "Check the \"Preview\" before printing.",
+   "Make an OMR sheet if needed; keep papers in folders."
+  ],
+  "mistakes_bn": [
+   "প্রিভিউ না দেখে ছাপা।",
+   "ভরা ফোল্ডার মুছতে চাওয়া (শুধু খালি ফোল্ডার মোছে)।",
+   "খসড়া ভুলে মুছে ফেলা।"
+  ],
+  "mistakes_en": [
+   "Printing without the preview.",
+   "Trying to delete a non-empty folder (only empty ones go).",
+   "Deleting a draft by mistake."
+  ]
+ },
+ "teacher/materials": {
+  "title_bn": "শিক্ষা-উপকরণ",
+  "title_en": "Study materials",
+  "steps_bn": [
+   "বিষয়, অধ্যায় ও টপিক বেছে নিন।",
+   "টপিকের ধারণা, স্লাইড, বই ও PDF দেখুন।",
+   "\"পাতা প্রিভিউ\" দিয়ে দেখে নিন; \"PDF খুলুন\" চাপুন।",
+   "না-কেনা উপকরণ ক্লাসে ব্যবহারের আগে অ্যাডমিনকে জানান।"
+  ],
+  "steps_en": [
+   "Pick the subject, chapter and topic.",
+   "See the topic's concepts, slides, books and PDFs.",
+   "Look with \"Preview pages\"; press \"Open the PDF\".",
+   "Tell the admin before using material that is not bought."
+  ],
+  "mistakes_bn": [
+   "টপিক না বেছে খালি পাতা দেখা।",
+   "উপকরণ বাইরে শেয়ার করা।",
+   "ভুল অধ্যায়ের উপকরণ ক্লাসে দেখানো।"
+  ],
+  "mistakes_en": [
+   "Not picking a topic and seeing an empty page.",
+   "Sharing materials outside.",
+   "Showing the wrong chapter in class."
+  ]
+ },
+ "teacher/ai": {
+  "title_bn": "AI সহকারী",
+  "title_en": "AI assistant",
+  "steps_bn": [
+   "প্রশ্ন লিখে পাঠান (পড়ার বিষয় বা সফটওয়্যার-ব্যবহার)।",
+   "উত্তরের নিচে উৎস প্রশ্ন ও \"যাচাইকৃত উত্তর\" চিহ্ন দেখুন।",
+   "আজকের বিনামূল্যের উত্তর শেষ হলে বাকি উত্তরে খরচ লাগতে পারে।",
+   "উত্তর ক্লাসে দেওয়ার আগে নিজে মিলিয়ে নিন।"
+  ],
+  "steps_en": [
+   "Type a question and send (study topic or how to use the software).",
+   "See source questions and the \"Reviewed answer\" mark below the answer.",
+   "After today's free answers, more answers may cost.",
+   "Check an answer yourself before using it in class."
+  ],
+  "mistakes_bn": [
+   "\"যাচাই হয়নি\" উত্তর না মিলিয়ে ব্যবহার করা।",
+   "শিক্ষার্থীর ব্যক্তিগত তথ্য প্রশ্নে লেখা।",
+   "বিনামূল্যের সীমা খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "Using a \"Not yet reviewed\" answer without checking.",
+   "Putting a student's personal data in a question.",
+   "Not noticing the free limit."
+  ]
+ },
+ "teacher/analytics": {
+  "title_bn": "বিশ্লেষণ",
+  "title_en": "Analytics",
+  "steps_bn": [
+   "সময়কাল (মাসিক বা শিক্ষাবর্ষ) বেছে নিন।",
+   "গড় নম্বর, পাসের হার ও উপস্থিতির হার দেখুন; আগের বছরের সাথে তুলনা দেখুন।",
+   "\"দুর্বল বিষয়\" ও বিষয়ভিত্তিক গড় দেখুন।",
+   "ফল ও উপস্থিতির ধারা দেখে দুর্বল জায়গায় বাড়তি যত্ন নিন।"
+  ],
+  "steps_en": [
+   "Pick the period (monthly or academic year).",
+   "See average marks, pass rate and attendance rate, compared with last year.",
+   "See \"Weak subjects\" and subject averages.",
+   "Use the result and attendance trends to help weak areas."
+  ],
+  "mistakes_bn": [
+   "ফল প্রকাশের আগে খালি দেখে ভুল ভাবা।",
+   "ভুল সময়কাল বেছে তুলনা করা।",
+   "সংখ্যাকে একজন শিক্ষার্থীর রায় ভাবা।"
+  ],
+  "mistakes_en": [
+   "Thinking it is wrong when empty before results are published.",
+   "Comparing the wrong period.",
+   "Reading numbers as a verdict on one student."
+  ]
+ },
+ "teacher/behavior": {
+  "title_bn": "আচরণ-লগ",
+  "title_en": "Behaviour log",
+  "steps_bn": [
+   "শিক্ষার্থীর আইডি লিখে \"খুলুন\" চাপুন।",
+   "আগের ইতিবাচক, নেতিবাচক ও নিরপেক্ষ লেখা দেখুন।",
+   "\"নতুন লেখা\" চাপুন; ধরন, শ্রেণিবিভাগ ও বিবরণ দিয়ে সংরক্ষণ করুন।",
+   "দরকারে \"অভিভাবককে জানান\" চাপুন; একবার জানালে আর লুকানো যায় না।"
+  ],
+  "steps_en": [
+   "Type the student ID and press \"Open\".",
+   "See earlier positive, negative and neutral entries.",
+   "Press \"New entry\"; give the type, category and details and save.",
+   "Press \"Tell the parent\" if needed; once told it cannot be hidden."
+  ],
+  "mistakes_bn": [
+   "ভুল আইডির শিক্ষার্থীর লগে লেখা।",
+   "না ভেবে অভিভাবককে জানানো।",
+   "শুধু নেতিবাচক লেখা; ভালো কাজও লিখুন।"
+  ],
+  "mistakes_en": [
+   "Writing in the wrong student's log.",
+   "Telling the parent without thinking.",
+   "Writing only negatives; record good things too."
+  ]
+ },
+ "teacher/health": {
+  "title_bn": "শিক্ষার্থীর জরুরি স্বাস্থ্য-তথ্য",
+  "title_en": "Students' emergency health info",
+  "steps_bn": [
+   "আপনার ব্যাচের শিক্ষার্থীদের তালিকা দেখুন।",
+   "রক্তের গ্রুপ, রোগ বা অ্যালার্জি দেখুন।",
+   "জরুরি অবস্থায় জরুরি যোগাযোগ নম্বরে ফোন করুন।",
+   "তথ্য ভুল বা না থাকলে অফিসকে জানান।"
+  ],
+  "steps_en": [
+   "See the students of your batches.",
+   "See blood group, conditions or allergies.",
+   "In an emergency, call the emergency contact.",
+   "Tell the office if data is wrong or missing."
+  ],
+  "mistakes_bn": [
+   "স্বাস্থ্য-তথ্য অন্যকে জানানো; এটি গোপন।",
+   "অ্যালার্জি না দেখে খাবার বা ওষুধ দেওয়া।",
+   "\"রেকর্ড নেই\" মানে সমস্যা নেই ভাবা।"
+  ],
+  "mistakes_en": [
+   "Sharing health data with others; it is private.",
+   "Giving food or medicine without checking allergies.",
+   "Thinking \"No record\" means no problem."
+  ]
+ },
+ "teacher/hifz": {
+  "title_bn": "হিফজ",
+  "title_en": "Hifz",
+  "steps_bn": [
+   "ব্যাচ বেছে শিক্ষার্থী খুলুন; পারা ও শতাংশ দেখুন।",
+   "তারিখ, ধরন (নতুন সবক/সবকি/মনজিল), সূরা-আয়াত, পৃষ্ঠা ও পারা দিন।",
+   "মান (১-৫), ভুলের সংখ্যা ও মন্তব্য দিয়ে সংরক্ষণ করুন।",
+   "\"মাসিক রিপোর্ট (PDF)\" নিন; কয়েকদিন নতুন সবক না হলে \"পিছিয়ে\" দেখায়।"
+  ],
+  "steps_en": [
+   "Pick a batch and open a student; see paras and percent.",
+   "Give the date, kind, surah and ayah range, pages and para.",
+   "Give quality (1-5), mistakes and remarks and save.",
+   "Take the \"Monthly report (PDF)\"; \"behind\" shows after days without a new lesson."
+  ],
+  "mistakes_bn": [
+   "শেষ আয়াত শুরুর আগে দেওয়া।",
+   "পারা নম্বর ১-৩০-এর বাইরে দেওয়া।",
+   "ভুল শিক্ষার্থীর রেকর্ড মুছে ফেলা।"
+  ],
+  "mistakes_en": [
+   "An end ayah before the start.",
+   "A para outside 1-30.",
+   "Deleting the wrong student's record."
+  ]
+ },
+ "teacher/meetings": {
+  "title_bn": "অভিভাবক সভা",
+  "title_en": "Parent meetings",
+  "steps_bn": [
+   "\"নতুন সভা\" চাপুন; শিক্ষার্থীর আইডি, বিষয়, তারিখ, সময় ও স্থান দিন।",
+   "সংরক্ষণ করুন; অভিভাবক নোটিশ পান ও আগের সন্ধ্যায় দুজনই স্মরণ-বার্তা পান।",
+   "অভিভাবকের চাওয়া সভা তালিকায় দেখুন; দরকারে \"সময় বদলান\"।",
+   "সভা শেষে কী আলোচনা বা সিদ্ধান্ত হলো লিখে \"সম্পন্ন\" করুন।"
+  ],
+  "steps_en": [
+   "Press \"New meeting\"; give the student ID, subject, date, time and place.",
+   "Save; the parent gets a notice and both get a reminder the evening before.",
+   "See parent-requested meetings in the list; \"Change time\" if needed.",
+   "After the meeting, write what was decided and mark it completed."
+  ],
+  "mistakes_bn": [
+   "ভুল শিক্ষার্থীর আইডি দেওয়া।",
+   "তারিখ ভুল ফরম্যাটে দেওয়া (YYYY-MM-DD)।",
+   "সভা না হলে \"বাতিল\" না করা।"
+  ],
+  "mistakes_en": [
+   "A wrong student ID.",
+   "A date in the wrong format (YYYY-MM-DD).",
+   "Not cancelling a meeting that will not happen."
+  ]
+ },
+ "teacher/risk": {
+  "title_bn": "সহায়তা প্রয়োজন",
+  "title_en": "Needs support",
+  "steps_bn": [
+   "\"সতর্কতা\" ট্যাবে কোন শিক্ষার্থীর সহায়তা লাগতে পারে দেখুন।",
+   "কারণ দেখুন: কম উপস্থিতি, টানা অনুপস্থিতি, নম্বর কমা বা বকেয়া।",
+   "স্তর (উচ্চ বা নজরে) দেখে আগে উচ্চ স্তরের শিক্ষার্থীর সাথে কথা বলুন।",
+   "\"এখন যাচাই\" চাপলে নতুন করে হিসাব হয়।"
+  ],
+  "steps_en": [
+   "See in \"Alerts\" which students may need support.",
+   "See the reason: low attendance, absences in a row, falling marks or dues.",
+   "Check the level (High or Watch) and talk to High ones first.",
+   "Press \"Check now\" to recount."
+  ],
+  "mistakes_bn": [
+   "এটাকে শাস্তির তালিকা ভাবা; এটি সময়মতো সাহায্যের সংকেত।",
+   "তালিকা শিক্ষার্থী বা অভিভাবককে দেখানো।",
+   "বকেয়ার কারণে ফল আটকানো; এই পাতা কিছু আটকায় না।"
+  ],
+  "mistakes_en": [
+   "Treating it as a punishment list; it is a signal to help in time.",
+   "Showing the list to students or parents.",
+   "Holding results over dues; this page blocks nothing."
+  ]
+ },
+ "teacher/device-cards": {
+  "title_bn": "কার্ড ও যন্ত্রের ID",
+  "title_en": "Cards and device IDs",
+  "steps_bn": [
+   "উপস্থিতি-যন্ত্রের তালিকা ও শেষ সংযোগের সময় দেখুন।",
+   "শিক্ষার্থীর কার্ড UID, যন্ত্রের ইউজার-আইডি বা QR তার নামের সাথে যুক্ত করুন।",
+   "সংরক্ষণ করুন; যন্ত্র পাঞ্চ পাঠালে উপস্থিতি নিজে বসে।",
+   "আঙুলের ছাপ যন্ত্রেই থাকে; এখানে শুধু আইডি থাকে।"
+  ],
+  "steps_en": [
+   "See the attendance devices and when each was last heard.",
+   "Link a student's card UID, device user-ID or QR to their name.",
+   "Save; punches from the device fill attendance by themselves.",
+   "Fingerprints stay on the device; only the ID is kept here."
+  ],
+  "mistakes_bn": [
+   "এক কার্ড দুজনের নামে দেওয়া।",
+   "ভুল শিক্ষার্থীর সাথে আইডি জোড়া।",
+   "যন্ত্র বন্ধ থাকলে উপস্থিতি না আসায় খেয়াল না করা।"
+  ],
+  "mistakes_en": [
+   "One card on two students.",
+   "Linking an ID to the wrong student.",
+   "Not noticing missing attendance when a device is off."
+  ]
+ },
+ "teacher/payouts": {
+  "title_bn": "আমার পারিশ্রমিক",
+  "title_en": "My payouts",
+  "steps_bn": [
+   "মাস বেছে নিন।",
+   "নেওয়া ক্লাসের সংখ্যা ও পারিশ্রমিক দেখুন।",
+   "মোট অঙ্ক মিলিয়ে নিন।",
+   "অমিল হলে অ্যাকাউন্টস অফিসকে জানান।"
+  ],
+  "steps_en": [
+   "Pick the month.",
+   "See the number of classes taken and the payout.",
+   "Check the total.",
+   "Tell the accounts office if something does not match."
+  ],
+  "mistakes_bn": [
+   "ভুল মাস দেখে চিন্তিত হওয়া।",
+   "হিসাব চূড়ান্ত হওয়ার আগে দেখে ভুল ভাবা।",
+   "অমিল নিজে না জানানো।"
+  ],
+  "mistakes_en": [
+   "Looking at the wrong month.",
+   "Thinking it is wrong before it is final.",
+   "Not reporting a mismatch."
+  ]
+ },
+ "teacher/salary": {
+  "title_bn": "আমার বেতন",
+  "title_en": "My salary",
+  "steps_bn": [
+   "মাসভিত্তিক আপনার বেতন-স্লিপের তালিকা দেখুন।",
+   "মোট (গ্রস) ও নিট বেতন এবং অবস্থা দেখুন।",
+   "\"পে-স্লিপ\" চেপে PDF নামান।",
+   "অমিল হলে অ্যাকাউন্টস বা অ্যাডমিনকে জানান।"
+  ],
+  "steps_en": [
+   "See your payslips by month.",
+   "See gross and net salary and the status.",
+   "Press \"Payslip\" to download the PDF.",
+   "Tell accounts or the admin about a mismatch."
+  ],
+  "mistakes_bn": [
+   "অনুমোদনের আগের স্লিপকে চূড়ান্ত ভাবা।",
+   "স্লিপ অন্যকে শেয়ার করা; বেতন-তথ্য গোপন।",
+   "কাটা অঙ্কের কারণ না দেখা (অগ্রিম, সমন্বয়)।"
+  ],
+  "mistakes_en": [
+   "Treating an unapproved slip as final.",
+   "Sharing a slip; salary data is private.",
+   "Not checking why something was cut (advance, adjustment)."
+  ]
+ },
+ "teacher/training": {
+  "title_bn": "আমার প্রশিক্ষণ",
+  "title_en": "My training",
+  "steps_bn": [
+   "সম্পন্ন প্রশিক্ষণ ও মোট ঘণ্টা দেখুন।",
+   "বাইরের প্রশিক্ষণ যোগ করতে শিরোনাম, ধরন, শেষের তারিখ ও ঘণ্টা দিন।",
+   "সনদ থাকলে যুক্ত করে সংরক্ষণ করুন।",
+   "নিজে যোগ করা প্রশিক্ষণ \"নিজে জানানো\" হিসেবে দেখায়।"
+  ],
+  "steps_en": [
+   "See completed trainings and total hours.",
+   "To add an outside training, give the title, type, completion date and hours.",
+   "Attach the certificate if any and save.",
+   "Trainings you add show as \"self-reported\"."
+  ],
+  "mistakes_bn": [
+   "ঘণ্টা ভুল দেওয়া।",
+   "ভবিষ্যতের তারিখ দেওয়া।",
+   "সনদ না দেওয়া।"
+  ],
+  "mistakes_en": [
+   "Wrong hours.",
+   "A future date.",
+   "No certificate."
+  ]
+ },
+ "teacher/referrals": {
+  "title_bn": "ভর্তির রেফারেল",
+  "title_en": "Admission referrals",
+  "steps_bn": [
+   "\"নতুন আবেদন\" চাপুন।",
+   "আবেদনকারীর নাম, মোবাইল (01XXXXXXXXX), অভিভাবকের নাম ও আগ্রহের শ্রেণি দিন।",
+   "\"আবেদন জমা দিন\" চাপুন; আপনি রেফারার হিসেবে থাকবেন।",
+   "নিচে আপনার দেওয়া আবেদন ও কতজন ভর্তি হলো দেখুন।"
+  ],
+  "steps_en": [
+   "Press \"New application\".",
+   "Give the applicant's name, mobile (01XXXXXXXXX), guardian's name and class of interest.",
+   "Press \"Submit application\"; you stay as the referrer.",
+   "See your applications and how many were admitted below."
+  ],
+  "mistakes_bn": [
+   "ভুল মোবাইল নম্বর দেওয়া।",
+   "অনুমতি ছাড়া কারও তথ্য দেওয়া।",
+   "একই জনের আবেদন দুবার দেওয়া।"
+  ],
+  "mistakes_en": [
+   "A wrong mobile number.",
+   "Entering someone's data without their consent.",
+   "Entering the same person twice."
+  ]
+ },
+ "teacher/year-end": {
+  "title_bn": "বছর শেষ ও নতুন শিক্ষাবর্ষ",
+  "title_en": "Year end and new academic year",
+  "steps_bn": [
+   "প্রতিটি সারি একটি শ্রেণি; নামে চাপ দিয়ে ধাপগুলো দেখুন।",
+   "বাকি ধাপের \"খুলুন\" চেপে কাজটি শেষ করুন।",
+   "আগের ধাপ শেষ না হলে পরের ধাপ খোলে না; ক্রমে চলুন।",
+   "পরের শিক্ষাবর্ষ না থাকলে অ্যাডমিন তৈরি করবেন।"
+  ],
+  "steps_en": [
+   "Each row is one class; press a name to see its steps.",
+   "Press \"Open\" on a pending step and finish it.",
+   "A later step waits for the earlier one; go in order.",
+   "If the next year is not created yet, the admin creates it."
+  ],
+  "mistakes_bn": [
+   "ফল প্রকাশের আগে উত্তরণ শুরু করা।",
+   "ধাপ এড়িয়ে যাওয়া।",
+   "ভুল শ্রেণির ধাপ খোলা।"
+  ],
+  "mistakes_en": [
+   "Starting promotion before results are published.",
+   "Skipping steps.",
+   "Opening the wrong class's steps."
+  ]
+ },
+ "teacher/next-year": {
+  "title_bn": "পরের শিক্ষাবর্ষ",
+  "title_en": "Next academic year",
+  "steps_bn": [
+   "শিক্ষাবর্ষ ও অবস্থা বেছে পরের বছরের শিক্ষার্থী দেখুন।",
+   "রোল, নাম, এখনকার শ্রেণি ও অবস্থা দেখুন।",
+   "নিয়মমতো \"উত্তরণ\" বা \"ভর্তি\" করুন; বিশেষ উত্তরণ শুধু কারণসহ।",
+   "বকেয়া থাকা শিক্ষার্থী ছেঁকে দেখুন।"
+  ],
+  "steps_en": [
+   "Pick the year and status and see next year's students.",
+   "See roll, name, current class and status.",
+   "\"Promote\" or \"Admit\" as set up; special promotion only with a reason.",
+   "Filter students with dues."
+  ],
+  "mistakes_bn": [
+   "ভুল শিক্ষার্থীর স্থান বাতিল করা।",
+   "কারণ ছাড়া বিশেষ উত্তরণ দেওয়া।",
+   "খোলা শিক্ষাবর্ষ না থাকলে খালি দেখে ভুল ভাবা।"
+  ],
+  "mistakes_en": [
+   "Cancelling the wrong student's place.",
+   "A special promotion with no reason.",
+   "Thinking it is broken when no year is open."
+  ]
+ },
+ "teacher/leave": {
+  "title_bn": "ছুটি",
+  "title_en": "Leave",
+  "steps_bn": [
+   "এই পাতা এখনো তৈরি হয়নি।",
+   "ছুটির দরকার হলে আপাতত অফিস বা অ্যাডমিনকে জানান।"
+  ],
+  "steps_en": [
+   "This page is not built yet.",
+   "For now, tell the office or admin when you need leave."
+  ],
+  "mistakes_bn": [
+   "এখানে আবেদন জমা হয়েছে ভাবা; এখনো হয় না।"
+  ],
+  "mistakes_en": [
+   "Thinking a request was sent here; it is not yet possible."
+  ]
+ },
+ "teacher/messages": {
+  "title_bn": "বার্তা",
+  "title_en": "Messages",
+  "steps_bn": [
+   "এই পাতা এখনো তৈরি হয়নি।",
+   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+  ],
+  "steps_en": [
+   "This page is not built yet.",
+   "For now, use notices and the office to communicate."
+  ],
+  "mistakes_bn": [
+   "এখানে বার্তা পাঠানো হয়েছে ভাবা; এখনো হয় না।"
+  ],
+  "mistakes_en": [
+   "Thinking a message was sent here; it is not yet possible."
+  ]
  }
 }
