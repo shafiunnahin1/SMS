@@ -29,9 +29,15 @@ export default function RollSetup() {
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
   const [programId, setProgramId] = useState('')
   const programs = useQuery({ queryKey: ['programs', {}], queryFn: () => api.get('/programs').then(r => r.data.data) })
-  const key = ['roll-setup', yearId, programId]
-  const setup = useQuery({ queryKey: key, enabled: Boolean(yearId && programId),
-    queryFn: () => api.get(`/academic/years/${yearId}/roll-setup`, { params: { program_id: programId } }).then(r => r.data.data) })
+  // D351 RPG.1: a class with groups picks a group; rolls are unique per class + group + year
+  const [groupId, setGroupId] = useState('')
+  const program = (programs.data ?? []).find(p => String(p.id) === programId)
+  const academicGroups = useQuery({ queryKey: ['academic-groups'], enabled: Boolean(program?.has_groups), queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data) })
+  const ready = Boolean(yearId && programId && (!program?.has_groups || groupId))
+  const scope = { program_id: Number(programId), ...(program?.has_groups && groupId ? { group_id: Number(groupId) } : {}) }
+  const key = ['roll-setup', yearId, programId, groupId]
+  const setup = useQuery({ queryKey: key, enabled: ready,
+    queryFn: () => api.get(`/academic/years/${yearId}/roll-setup`, { params: scope }).then(r => r.data.data) })
   const [draft, setDraft] = useState(null)   // null = the saved weights
   // D345 FRR.2: published result sheets of last year; rolls from the picked one (the old percentages stay under Advanced)
   const sheets = useQuery({ queryKey: ['year-result-sheets', yearId], enabled: Boolean(yearId), queryFn: () => api.get(`/academic/years/${yearId}/result-sheets`).then(r => (Array.isArray(r.data.data) ? r.data.data : [])) })
@@ -48,7 +54,7 @@ export default function RollSetup() {
   const publish = () => useUiStore.getState().openConfirm({ title: t('roll_setup.publish_confirm'), confirmLabel: t('roll_setup.publish'),
     onConfirm: async () => {
       setBusy(true)
-      try { const r = await api.post(`/academic/years/${yearId}/roll-list/publish`, { program_id: Number(programId) }); useUiStore.getState().addToast(t('roll_setup.published', r.data.data)) }
+      try { const r = await api.post(`/academic/years/${yearId}/roll-list/publish`, scope); useUiStore.getState().addToast(t('roll_setup.published', r.data.data)) }
       catch { /* the interceptor shows it */ } finally { setBusy(false) }
     } })
   const edit = (i, k, v) => setDraft(weights.map((w, j) => (j === i ? { ...w, [k]: v } : w)))
@@ -56,21 +62,22 @@ export default function RollSetup() {
   const call = async (fn) => {
     setBusy(true)
     try { const r = await fn(); qc.setQueryData(key, r.data.data); setDraft(null); setRules(null); setHand({}); useUiStore.getState().addToast(t('common.saved')) }
-    catch { /* the interceptor shows it */ } finally { setBusy(false) }
+    catch (e) { const m = e?.response?.status === 422 && e.response.data?.message; if (m) useUiStore.getState().addToast(m, 'error') }   // D351: a duplicate roll is never silent
+    finally { setBusy(false) }
   }
-  const save = () => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
+  const save = () => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { ...scope,
     weights: weights.map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), ...(sheetId ? { result_sheet_id: null } : {}), ...(rules ?? {}) }))   // the old way again
-  const pickSheet = (v) => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { program_id: Number(programId),
+  const pickSheet = (v) => call(() => api.put(`/academic/years/${yearId}/roll-setup`, { ...scope,
     weights: (setup.data?.weights ?? []).map(w => ({ exam_group_id: Number(w.exam_group_id), percent: Number(w.percent) })), result_sheet_id: v ? Number(v) : null }))
-  const saveManual = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/manual`, { program_id: Number(programId),
+  const saveManual = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/manual`, { ...scope,
     rows: Object.entries(hand).map(([id, v]) => ({ id: Number(id), roll_no: v === '' ? null : Number(v) })) }))
   const lock = () => useUiStore.getState().openConfirm({ title: t('roll_setup.lock_confirm'), confirmLabel: t('roll_setup.lock'),
-    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/lock`, { program_id: Number(programId) })) })
-  const unlock = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/unlock`, { program_id: Number(programId) }))
+    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/lock`, scope)) })
+  const unlock = () => call(() => api.post(`/academic/years/${yearId}/roll-setup/unlock`, scope))
   const absentLabel = { zero: t('roll_setup.absent_zero'), last: t('roll_setup.absent_last') }
   const tieLabel = { old_roll: t('roll_setup.tie_old_roll'), last_exam_then_old_roll: t('roll_setup.tie_last_exam') }
   const apply = () => useUiStore.getState().openConfirm({ title: t('roll_setup.apply_confirm'), confirmLabel: t('roll_setup.apply'),
-    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/apply`, { program_id: Number(programId) })) })
+    onConfirm: () => call(() => api.post(`/academic/years/${yearId}/roll-setup/apply`, scope)) })
 
   const groups = setup.data?.exam_groups ?? []
   const columns = [
@@ -93,10 +100,13 @@ export default function RollSetup() {
           <div className="flex flex-wrap gap-3">
             <Select label={t('academic.years.year')} value={yearId} onChange={e => { setYear(e.target.value); setDraft(null) }} className="sm:w-48"
               options={open.map(y => ({ value: String(y.id), label: y.is_current ? `${y.name} (${t('academic.years.current')})` : y.name }))} />
-            <Select label={term('program')} placeholder={t('common.select')} value={programId} onChange={e => { setProgramId(e.target.value); setDraft(null) }} className="sm:w-56"
+            <Select label={term('program')} placeholder={t('common.select')} value={programId} onChange={e => { setProgramId(e.target.value); setGroupId(''); setDraft(null); setHand({}) }} className="sm:w-56"
               options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
+            {program?.has_groups && <Select label={t('academic.group')} placeholder={t('common.select')} value={groupId} onChange={e => { setGroupId(e.target.value); setDraft(null); setHand({}) }} className="sm:w-48"
+              options={(academicGroups.data ?? []).map(g => ({ value: String(g.id), label: g.name }))} />}
           </div>
           {!programId ? <p className="text-sm text-content-muted">{t('next_year.pick_class')}</p>
+            : !ready ? <p className="text-sm text-content-muted">{t('roll_setup.pick_group')}</p>
             : setup.isPending ? <Loader type="skeleton" rows={4} /> : setup.isError ? <ErrorState onRetry={setup.refetch} /> : <>
               <p className="text-sm text-content-muted">{t('roll_setup.hint')}</p>
               <div className="flex flex-wrap gap-3">
