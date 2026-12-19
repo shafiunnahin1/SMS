@@ -217,6 +217,7 @@ return [
     'cashbook_immutable' => 'Cashbook history cannot be changed or deleted.',
     'cashbook_not_closed' => 'Only a closed cash day can be reopened.',
     'cashbook_amount' => 'Enter a nonnegative amount with at most two decimal places within the cashbook limit.',
+    'cashbook_range' => 'The date range can be at most one year.',
     'cashbook_future' => 'Future transaction dates are not allowed.',
     'cashbook_sequence' => 'Close the preceding day first, without gaps.',
     'cashbook_opening' => 'Enter opening cash for the first day; closing dates must follow their existing history.',
