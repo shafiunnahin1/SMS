@@ -7,14 +7,6 @@ import { menuPageKeys, guideKeyOf } from '../features/guide/PageGuide'
 // into empty pages). PENDING lists the pages not written yet; GDE.3-GDE.7 write them and remove them from this list, which ends
 // empty in GDE.7. A page may not be in both, and the list may hold no page that left the menu.
 const PENDING = [
-  'parent/ai', 'parent/analytics', 'parent/attendance', 'parent/calendar', 'parent/child/awards', 'parent/child/behavior', 'parent/child/health',
-  'parent/child/scholarships', 'parent/dashboard', 'parent/fees', 'parent/hifz', 'parent/homework', 'parent/hostel', 'parent/leave',
-  'parent/library', 'parent/meetings', 'parent/messages', 'parent/online-class', 'parent/quiz', 'parent/results', 'parent/syllabus',
-  'parent/testimonial', 'parent/transport',
-  'student/ai', 'student/analytics', 'student/attendance', 'student/awards', 'student/calendar', 'student/dashboard', 'student/fees',
-  'student/homework', 'student/hostel', 'student/library', 'student/materials', 'student/mistakes', 'student/my-class', 'student/online-class',
-  'student/practice', 'student/question-bank', 'student/quiz', 'student/quizzes', 'student/results', 'student/routine', 'student/scholarships',
-  'student/syllabus', 'student/transport', 'student/wallet',
 ]
 
 const texts = JSON.parse(readFileSync(resolve(__dirname, '../../../api/database/seeders/data/page-guides.json'), 'utf8'))
