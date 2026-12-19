@@ -1,3 +1,4 @@
+import PhotoField from '../../../features/photo/PhotoField'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -77,7 +78,7 @@ function PeoplePanel() {
             </div>
           </div>
           <Textarea label={t('site_admin.bio')} value={f.bio} onChange={set('bio')} rows={3} maxLength={500} />
-          <label className="flex flex-col gap-1 text-sm">{t('site_admin.photo')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
+          <PhotoField key={photo ? 'set' : 'none'} label={t('site_admin.photo')} onPicked={setPhoto} />
           <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={f.consent} onChange={set('consent')} className="mt-1" />{t('site_admin.person_consent')}</label>
           {err && <p className="text-sm text-red-600" role="alert">{err}</p>}
           <div><Button type="submit" loading={busy} disabled={!f.name}>{t('site_admin.add')}</Button></div>
@@ -185,7 +186,7 @@ export function AchieversPanel() {
             <Input label={t('ach.gpa')} ltr inputMode="decimal" placeholder="5.00" value={f.gpa} onChange={set('gpa')} />
             <Select label={t('ach.grade')} placeholder={t('academic.pick')} value={f.grade} onChange={set('grade')} options={GRADES.map(g => ({ value: g, label: g }))} />
           </div>}
-          <label className="flex flex-col gap-1 text-sm">{t('site_admin.photo')}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e => setPhoto(e.target.files?.[0] ?? null)} /></label>
+          <PhotoField key={photo ? 'set' : 'none'} label={t('site_admin.photo')} onPicked={setPhoto} />
           <Input label={t('ach.consent_optional')} value={f.consent_guardian} onChange={set('consent_guardian')} maxLength={100} />
           {err && <p className="text-sm text-danger" role="alert">{err}</p>}
           <div><Button type="submit" loading={busy} disabled={!ready}>{t('site_admin.add')}</Button></div>

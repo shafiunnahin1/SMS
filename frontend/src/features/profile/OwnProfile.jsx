@@ -11,6 +11,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { ErrorState } from '../../components/StateViews'
 import { toFormData, multipart } from '../students/formData'
+import PhotoField from '../photo/PhotoField'
 
 const PUBLIC = ['qualification', 'bio', 'phone']
 const errorOf = (e, t) => e?.response?.data?.message ?? t('common.error')
@@ -42,11 +43,8 @@ export default function OwnProfile() {
           {p.avatar_url && broken !== p.avatar_url
             ? <img src={p.avatar_url} alt={p.name} onError={() => setBroken(p.avatar_url)} className="h-24 w-24 rounded-full object-cover" />
             : <div className="h-24 w-24 rounded-full bg-surface-muted" aria-hidden="true" data-testid="blank-avatar" />}
-          <label className="text-sm font-medium text-primary-fg cursor-pointer">
-            {t('prf.change_photo')}
-            <input type="file" accept="image/jpeg,image/png" className="sr-only" data-action="photo"
-              onChange={e => e.target.files?.[0] && photo.mutate(e.target.files[0])} />
-          </label>
+          {/* D354 PHOTO.1: the photo is placed in the circle before it is saved; the saved one can be placed again */}
+          <PhotoField preview={false} currentUrl={p.avatar_url && broken !== p.avatar_url ? p.avatar_url : null} onPicked={f => photo.mutate(f)} />
           {photo.isError && <p className="text-sm text-danger" role="alert">{errorOf(photo.error, t)}</p>}
         </div>
         <div className="flex-1">
