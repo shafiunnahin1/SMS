@@ -1493,6 +1493,8 @@ CREATE TABLE roll_setups (
     institution_id BIGINT UNSIGNED NOT NULL,
     academic_year_id BIGINT UNSIGNED NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
+    academic_group_id BIGINT UNSIGNED NULL,      -- D351 RPG.1: a setup per class + group; NULL = the whole class
+    group_key BIGINT UNSIGNED NOT NULL DEFAULT 0,   -- D351: = IFNULL(academic_group_id, 0), set by the model (the unique key below)
     weights JSON NOT NULL,                       -- [{"exam_group_id":1,"percent":40},{"exam_group_id":2,"percent":60}]
     result_sheet_id BIGINT UNSIGNED NULL,        -- D345 FRR.2: rolls from this published result sheet; NULL = by the weights above
     absent_rule ENUM('zero','last') NOT NULL DEFAULT 'zero',   -- D317 RSU.1: a missed exam group counts 0, or the student goes after the ranked
@@ -1503,13 +1505,14 @@ CREATE TABLE roll_setups (
     updated_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
-    UNIQUE KEY uq_roll_setup (academic_year_id, program_id),
+    UNIQUE KEY uq_roll_setup_group (academic_year_id, program_id, group_key),   -- D351
     INDEX idx_roll_setups_year (institution_id, academic_year_id),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (academic_year_id) REFERENCES academic_years(id),
     FOREIGN KEY (program_id) REFERENCES programs(id),
     FOREIGN KEY (locked_by) REFERENCES users(id),   -- D317
-    FOREIGN KEY (result_sheet_id) REFERENCES result_sheets(id)   -- D345
+    FOREIGN KEY (result_sheet_id) REFERENCES result_sheets(id),   -- D345
+    FOREIGN KEY (academic_group_id) REFERENCES academic_groups(id)   -- D351
 );
 
 CREATE INDEX idx_enrollments_batch ON enrollments(institution_id, batch_id, status);

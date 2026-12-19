@@ -61,7 +61,8 @@ class YearStudentService
     public function placeDirect(AcademicYear $year, int $studentId, int $programId, ?int $groupId, ?int $roll, ?int $actorId): YearStudent
     {
         $row = $this->place($year, $studentId, $programId, $groupId, 'admission', $actorId);
-        $taken = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->where('id', '!=', $row->id);
+        $taken = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->where('id', '!=', $row->id)
+            ->when($groupId, fn ($q) => $q->where('group_id', $groupId));   // D351 RPG.1: unique within the class + group + year
         if ($roll !== null && (clone $taken)->where('roll_no', $roll)->lockForUpdate()->exists()) throw new BusinessException('roll taken', 'roll_taken', 422);
         $row->update(['admitted_direct' => true, 'roll_no' => $roll ?? ((int) (clone $taken)->lockForUpdate()->max('roll_no') + 1), 'roll_manual' => $roll !== null]);
         return $this->sync($row->refresh());

@@ -508,6 +508,13 @@ php artisan make:migration create_guide_dismissals_table   # both are in one mig
 ```
 `page_guides` is platform-level (no `institution_id`, super admin edits, version raised on every save); `guide_dismissals` is per user and page, tenant scoped (purge before `users`).
 
+## D351 — rolls per class + group
+
+```bash
+php artisan make:migration add_group_to_roll_setups
+```
+Adds `roll_setups.academic_group_id` (NULL = the whole class) and the stored `group_key`; the unique key becomes `(academic_year_id, program_id, group_key)`. Existing setups and saved rolls are unchanged.
+
 ## Design-only tables (D98/D99)
 
 None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).

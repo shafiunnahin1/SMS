@@ -11,13 +11,14 @@ use Illuminate\Support\Facades\DB;
 // any chosen group (newcomers from outside) follow in admission order. Applying writes year_students.roll_no.
 class RollSetupService
 {
-    public function show(AcademicYear $year, int $programId): array
+    public function show(AcademicYear $year, int $programId, ?int $groupId = null): array
     {
         Program::findOrFail($programId);
-        $setup = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
+        $setup = $this->setupQ($year, $programId, $groupId)->first();
         $prev = (int) $year->start_date->format('Y') - 1;
         return [
             'program_id' => $programId,
+            'group_id' => $groupId,                                                                          // D351 RPG.1
             'weights' => $setup?->weights ?? [],
             'applied_at' => $setup?->applied_at?->toIso8601String(),
             'absent_rule' => $setup?->absent_rule ?? 'zero', 'tie_rule' => $setup?->tie_rule ?? 'old_roll',   // D317 RSU.1
@@ -26,73 +27,88 @@ class RollSetupService
             // exam groups of the previous year first (then older ones), newest first
             'exam_groups' => ExamGroup::where('academic_year', '<=', $prev)->orderByDesc('academic_year')->orderBy('id')->get(['id', 'name', 'academic_year'])
                 ->map(fn ($g) => ['id' => $g->id, 'name' => $g->name, 'academic_year' => $g->academic_year])->values()->all(),
-            'rows' => $this->rank($year, $programId, $setup?->weights ?? [], $setup?->absent_rule ?? 'zero', $setup?->tie_rule ?? 'old_roll', $setup?->result_sheet_id),
+            'rows' => $this->rank($year, $programId, $setup?->weights ?? [], $setup?->absent_rule ?? 'zero', $setup?->tie_rule ?? 'old_roll', $setup?->result_sheet_id, $groupId),
         ];
     }
 
     /** $sheetId: false = leave as it is; null = the old way; an id = rolls from that published result sheet (D345 FRR.2) */
-    public function save(AcademicYear $year, int $programId, array $weights, ?int $actorId, ?string $absentRule = null, ?string $tieRule = null, int|false|null $sheetId = false): array
+    public function save(AcademicYear $year, int $programId, array $weights, ?int $actorId, ?string $absentRule = null, ?string $tieRule = null, int|false|null $sheetId = false, ?int $groupId = null): array
     {
         Program::findOrFail($programId);
-        $this->assertUnlocked($year, $programId);
+        $this->assertUnlocked($year, $programId, $groupId);
         $weights = $weights ? $this->check($weights) : [];
-        if ($sheetId) $this->assertSheet($year, $programId, $sheetId);
-        $current = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
+        if ($sheetId) $this->assertSheet($year, $programId, $sheetId, $groupId);
+        $current = $this->setupQ($year, $programId, $groupId)->first();
         if (!$weights && !($sheetId ?: ($sheetId === false ? $current?->result_sheet_id : null))) throw new BusinessException('no roll setup', 'roll_setup_missing', 422);
-        $setup = RollSetup::updateOrCreate(['academic_year_id' => $year->id, 'program_id' => $programId], ['weights' => $weights, 'updated_by' => $actorId]
+        $setup = RollSetup::updateOrCreate(['academic_year_id' => $year->id, 'program_id' => $programId, 'academic_group_id' => $groupId], ['weights' => $weights, 'updated_by' => $actorId]
             + array_filter(['absent_rule' => $absentRule, 'tie_rule' => $tieRule]) + ($sheetId === false ? [] : ['result_sheet_id' => $sheetId]));
         AuditLog::record('roll_setup.saved', $setup);
-        return $this->show($year, $programId);
+        return $this->show($year, $programId, $groupId);
     }
 
     /** The ranked rolls are written on the class's places (before or after the year starts) */
-    public function apply(AcademicYear $year, int $programId, ?int $actorId): array
+    public function apply(AcademicYear $year, int $programId, ?int $actorId, ?int $groupId = null): array
     {
-        $setup = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
+        $setup = $this->setupQ($year, $programId, $groupId)->first();
         if (!$setup || (!$setup->weights && !$setup->result_sheet_id)) throw new BusinessException('no roll setup', 'roll_setup_missing', 422);
-        $this->assertUnlocked($year, $programId);
-        DB::transaction(function () use ($year, $programId, $setup, $actorId) {
-            foreach ($this->rank($year, $programId, $setup->weights, $setup->absent_rule, $setup->tie_rule, $setup->result_sheet_id) as $r) {
+        $this->assertUnlocked($year, $programId, $groupId);
+        DB::transaction(function () use ($year, $programId, $setup, $actorId, $groupId) {
+            foreach ($this->rank($year, $programId, $setup->weights, $setup->absent_rule, $setup->tie_rule, $setup->result_sheet_id, $groupId) as $r) {
                 if (!$r['manual']) YearStudent::whereKey($r['id'])->update(['roll_no' => $r['roll_no']]);   // a hand-set roll is already on the place
             }
             $setup->update(['applied_at' => now(), 'updated_by' => $actorId]);
         });
         AuditLog::record('roll_setup.applied', $setup);
-        return $this->show($year, $programId);
+        return $this->show($year, $programId, $groupId);
     }
 
     /** D317 (F)(1): rolls set by hand before applying - [{id: place id, roll_no: int|null (null = back to the computed one)}] */
-    public function manual(AcademicYear $year, int $programId, array $rows, ?int $actorId): array
+    public function manual(AcademicYear $year, int $programId, array $rows, ?int $actorId, ?int $groupId = null): array
     {
-        $this->assertUnlocked($year, $programId);
-        DB::transaction(function () use ($year, $programId, $rows) {
-            $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->lockForUpdate()->get()->keyBy('id');
+        $this->assertUnlocked($year, $programId, $groupId);
+        DB::transaction(function () use ($year, $programId, $rows, $groupId) {
+            $places = $this->placesQ($year, $programId, $groupId)->lockForUpdate()->get()->keyBy('id');
             foreach ($rows as $row) {
                 $y = $places->get((int) $row['id']) ?? throw new BusinessException('not a place of this class', 'roll_place_unknown', 422);
                 $roll = $row['roll_no'] === null ? null : (int) $row['roll_no'];
                 $y->roll_manual = $roll !== null;
                 if ($roll !== null) $y->roll_no = $roll;
             }
-            $taken = $places->filter(fn ($y) => $y->roll_manual)->pluck('roll_no');
+            // D351 RPG.1: a roll is unique within one class + group + year (a class without groups: one list)
+            $taken = $places->filter(fn ($y) => $y->roll_manual)->map(fn ($y) => ($y->group_id ?? 0) . ':' . $y->roll_no);
             if ($taken->count() !== $taken->unique()->count()) throw new BusinessException('two students cannot share a roll', 'roll_taken', 422);
             foreach ($places as $y) if ($y->isDirty()) { $y->save(); AuditLog::record('roll_setup.manual', $y, ['roll_manual' => $y->roll_manual]); }
         });
-        return $this->show($year, $programId);
+        return $this->show($year, $programId, $groupId);
     }
 
     /** D317 (F)(2): finalise - recompute, apply and hand edits change nothing until it is unlocked */
-    public function lock(AcademicYear $year, int $programId, bool $locked, ?int $actorId): array
+    public function lock(AcademicYear $year, int $programId, bool $locked, ?int $actorId, ?int $groupId = null): array
     {
-        $setup = RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->first();
+        $setup = $this->setupQ($year, $programId, $groupId)->first();
         if (!$setup || !$setup->applied_at) throw new BusinessException('apply the rolls first', 'roll_setup_not_applied', 422);
         $setup->update($locked ? ['locked_at' => now(), 'locked_by' => $actorId] : ['locked_at' => null, 'locked_by' => null]);
         AuditLog::record($locked ? 'roll_setup.locked' : 'roll_setup.unlocked', $setup);
-        return $this->show($year, $programId);
+        return $this->show($year, $programId, $groupId);
     }
 
-    private function assertUnlocked(AcademicYear $year, int $programId): void
+    /** D351 RPG.1: the setup of a class (null group = the whole class, as before) */
+    private function setupQ(AcademicYear $year, int $programId, ?int $groupId)
     {
-        if (RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)->whereNotNull('locked_at')->exists()) {
+        return RollSetup::where('academic_year_id', $year->id)->where('program_id', $programId)
+            ->when($groupId, fn ($q) => $q->where('academic_group_id', $groupId), fn ($q) => $q->whereNull('academic_group_id'));
+    }
+
+    /** D351 RPG.1: the open places of a class, of one group when one is given */
+    private function placesQ(AcademicYear $year, int $programId, ?int $groupId)
+    {
+        return YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
+            ->when($groupId, fn ($q) => $q->where('group_id', $groupId));
+    }
+
+    private function assertUnlocked(AcademicYear $year, int $programId, ?int $groupId = null): void
+    {
+        if ($this->setupQ($year, $programId, $groupId)->whereNotNull('locked_at')->exists()) {
             throw new BusinessException('the rolls are final', 'roll_setup_locked', 422);
         }
     }
@@ -112,10 +128,10 @@ class RollSetupService
      * equal marks by the tie rule; then newcomers (no enrollment here in an earlier year) in admission order. Hand-set rolls stay
      * and the others take the free numbers in that order.
      */
-    public function rank(AcademicYear $year, int $programId, array $weights, string $absentRule = 'zero', string $tieRule = 'old_roll', ?int $sheetId = null): array
+    public function rank(AcademicYear $year, int $programId, array $weights, string $absentRule = 'zero', string $tieRule = 'old_roll', ?int $sheetId = null, ?int $groupId = null): array
     {
-        if ($sheetId) return $this->rankBySheet($year, $programId, $sheetId);
-        $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
+        if ($sheetId) return $this->rankBySheet($year, $programId, $sheetId, $groupId);
+        $places = $this->placesQ($year, $programId, $groupId)
             ->with(['student.user:id,name', 'group:id,name'])->orderBy('admitted_at')->orderBy('id')->get();
         $ids = $places->pluck('student_id')->all();
         $zero = $absentRule === 'zero';
@@ -176,10 +192,10 @@ class RollSetupService
     }
 
     /** a published sheet of the previous (or no) year that has at least one of this class's students */
-    private function assertSheet(AcademicYear $year, int $programId, int $sheetId): void
+    private function assertSheet(AcademicYear $year, int $programId, int $sheetId, ?int $groupId = null): void
     {
         $ok = collect($this->sheets($year))->firstWhere('id', $sheetId);
-        $ids = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')->pluck('student_id')->all();
+        $ids = $this->placesQ($year, $programId, $groupId)->pluck('student_id')->all();
         if (!$ok || !array_intersect($ids, array_column($ok['results'], 'student_id'))) throw new BusinessException('not a published sheet of this class', 'roll_sheet_invalid', 422);
     }
 
@@ -188,9 +204,9 @@ class RollSetupService
      * alike; equal totals by old roll, then student), then returning students without a result, then newcomers in admission order.
      * Hand-set rolls stay; the others take the free numbers in that order.
      */
-    private function rankBySheet(AcademicYear $year, int $programId, int $sheetId): array
+    private function rankBySheet(AcademicYear $year, int $programId, int $sheetId, ?int $groupId = null): array
     {
-        $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
+        $places = $this->placesQ($year, $programId, $groupId)
             ->with(['student.user:id,name', 'group:id,name'])->orderBy('admitted_at')->orderBy('id')->get();
         $ids = $places->pluck('student_id')->all();
         $final = FinalResult::where('result_sheet_id', $sheetId)->whereIn('student_id', $ids)->get(['student_id', 'is_pass', 'total_percentage', 'position_program'])->keyBy('student_id');
