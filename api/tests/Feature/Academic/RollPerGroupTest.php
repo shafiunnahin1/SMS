@@ -63,5 +63,12 @@ class RollPerGroupTest extends TestCase
         $this->api('POST', $host, "$url/manual", $admin, $sci + ['rows' => [['id' => $pl['S2'], 'roll_no' => 3]]])->assertOk();
         $this->assertSame(3, Tenancy::as($i, fn () => RollSetup::where('program_id', $s['p']->id)->count()));
         $this->assertNull(Tenancy::as($i, fn () => RollSetup::whereNull('academic_group_id')->value('locked_at')));
+
+        // D351 follow-up: one group's roll list and publish (Business is not blocked by Science and vice versa)
+        $this->assertSame(['B1', 'B2'], array_column(array_column($this->api('GET', $host, "academic/years/{$s['y']->id}/roll-list?" . http_build_query($bus), $admin)->assertOk()->json('data'), 'student'), 'student_id'));
+        $this->api('POST', $host, "academic/years/{$s['y']->id}/roll-list/publish", $admin, $bus)->assertOk()->assertJsonPath('data.students', 2);
+        Tenancy::as($i, fn () => YearStudent::whereKey($pl['S1'])->update(['roll_no' => null]));
+        $this->api('POST', $host, "academic/years/{$s['y']->id}/roll-list/publish", $admin, $sci)->assertStatus(422)->assertJsonPath('error', 'roll_not_set');
+        $this->api('POST', $host, "academic/years/{$s['y']->id}/roll-list/publish", $admin, $bus)->assertOk();
     }
 }

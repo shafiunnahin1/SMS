@@ -141,9 +141,9 @@ export default function RollSetup() {
               <div className="flex flex-wrap items-center gap-2">
                 <Button variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || (!(setup.data.weights ?? []).length && !sheetId)}>{t('roll_setup.apply')}</Button>
               </div>
-              {setup.data.applied_at && <div className="flex flex-wrap items-center gap-2">
+              {(setup.data.applied_at || (setup.data.rows.length > 0 && setup.data.rows.every(r => r.current_roll != null))) && <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>
-                <Button variant="secondary" loading={printing} onClick={() => preview(`/academic/years/${yearId}/roll-list`, { program_id: programId, format: 'pdf' })}><FileDown aria-hidden="true" className="h-4 w-4" />PDF</Button>
+                <Button variant="secondary" loading={printing} onClick={() => preview(`/academic/years/${yearId}/roll-list`, { ...scope, format: 'pdf' })}><FileDown aria-hidden="true" className="h-4 w-4" />PDF</Button>
                 <Button onClick={publish} loading={busy}><Send aria-hidden="true" className="h-4 w-4" />{t('roll_setup.publish')}</Button>
               </div>}
               <List columns={columns} rows={setup.data.rows} />

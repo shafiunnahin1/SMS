@@ -12,17 +12,19 @@ use Illuminate\Support\Str;
 // and guardian in the app and sends one SMS per guardian phone (event roll_published).
 class RollListService
 {
-    public function rows(AcademicYear $year, int $programId): array
+    public function rows(AcademicYear $year, int $programId, ?int $groupId = null): array
     {
         Program::findOrFail($programId);
-        return app(YearStudentService::class)->list($year, $programId);
+        $rows = app(YearStudentService::class)->list($year, $programId);
+        return $groupId ? array_values(array_filter($rows, fn ($r) => (int) ($r['group']['id'] ?? 0) === $groupId)) : $rows;   // D351 RPG.1: one group's list
     }
 
     /** Returns [students, notified users, sms] */
-    public function publish(AcademicYear $year, int $programId, ?int $actorId): array
+    public function publish(AcademicYear $year, int $programId, ?int $actorId, ?int $groupId = null): array
     {
         $program = Program::findOrFail($programId);
         $places = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
+            ->when($groupId, fn ($q) => $q->where('group_id', $groupId))   // D351 RPG.1: publish one group
             ->with(['student.user', 'student.parents', 'batch:id,name'])->orderBy('roll_no')->get();
         if ($places->isEmpty() || $places->contains(fn ($p) => $p->roll_no === null)) throw new BusinessException('rolls not set', 'roll_not_set', 422);
         $policy = app(SmsEventPolicy::class);
