@@ -7,19 +7,10 @@ import { menuPageKeys, guideKeyOf } from '../features/guide/PageGuide'
 // into empty pages). PENDING lists the pages not written yet; GDE.3-GDE.7 write them and remove them from this list, which ends
 // empty in GDE.7. A page may not be in both, and the list may hold no page that left the menu.
 const PENDING = [
-  'accountant/accounting', 'accountant/admission', 'accountant/ai', 'accountant/analytics', 'accountant/cashbook', 'accountant/dashboard',
-  'accountant/donations', 'accountant/expenses', 'accountant/fees/collect', 'accountant/fees/dues', 'accountant/fees/installments',
-  'accountant/fees/waivers', 'accountant/hr/adjustments', 'accountant/hr/advances', 'accountant/hr/payroll', 'accountant/hr/revisions',
-  'accountant/inventory', 'accountant/library', 'accountant/payments', 'accountant/refunds', 'accountant/reports', 'accountant/teacher-payouts',
-  'notices',
   'parent/ai', 'parent/analytics', 'parent/attendance', 'parent/calendar', 'parent/child/awards', 'parent/child/behavior', 'parent/child/health',
   'parent/child/scholarships', 'parent/dashboard', 'parent/fees', 'parent/hifz', 'parent/homework', 'parent/hostel', 'parent/leave',
   'parent/library', 'parent/meetings', 'parent/messages', 'parent/online-class', 'parent/quiz', 'parent/results', 'parent/syllabus',
   'parent/testimonial', 'parent/transport',
-  'staff/ai', 'staff/alumni', 'staff/attendance', 'staff/behavior', 'staff/device-cards', 'staff/events', 'staff/fees/collect', 'staff/fees/waivers',
-  'staff/health', 'staff/hostel', 'staff/leads', 'staff/lesson-plans', 'staff/library', 'staff/meetings', 'staff/online-class', 'staff/profile',
-  'staff/quiz', 'staff/referrals', 'staff/scholarships', 'staff/students', 'staff/substitutions', 'staff/training', 'staff/transport',
-  'staff/visitors',
   'student/ai', 'student/analytics', 'student/attendance', 'student/awards', 'student/calendar', 'student/dashboard', 'student/fees',
   'student/homework', 'student/hostel', 'student/library', 'student/materials', 'student/mistakes', 'student/my-class', 'student/online-class',
   'student/practice', 'student/question-bank', 'student/quiz', 'student/quizzes', 'student/results', 'student/routine', 'student/scholarships',
