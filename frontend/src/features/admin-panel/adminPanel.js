@@ -114,7 +114,7 @@ export const mergedNav = (own, adminNav, pages = [], role) => {
     const mineItems = kept.map(o => ({ ...o, key: `mine:${o.key}` }))
     if (joined(pages).includes(c.key)) return [{ ...c, key: `admin:${c.key}` }, ...mineItems]
     if (!kept.length) return []
-    return [{ ...c, key: `admin:${c.key}`, path: kept[0].path }, ...mineItems.slice(1)]
+    return [{ ...kept[0], key: `admin:${c.key}` }, ...mineItems.slice(1)]   // an own page keeps its own name ("আমার বেতন", not the payroll page's)
   }
   const admin = adminNav.map(g => (g.children ? { ...g, key: `admin:${g.key}`, children: g.children.flatMap(mapChild) } : mapChild(g)[0]))
     .filter(g => g && (g.children ? g.children.length : true))
