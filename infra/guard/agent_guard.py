@@ -202,6 +202,8 @@ R21_APPROVED.update({'ONEP.1': ('D353', ['RCP.1'])})
 R21_APPROVED.update({'PHOTO.1': ('D354', ['ONEP.1'])})
 # D355: profile photos shrunk to 300 KB (PHOTO.2)
 R21_APPROVED.update({'PHOTO.2': ('D355', ['PHOTO.1'])})
+# D356: cash book register (CASH.1)
+R21_APPROVED.update({'CASH.1': ('D356', ['PHOTO.2'])})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
