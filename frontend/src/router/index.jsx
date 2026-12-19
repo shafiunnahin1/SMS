@@ -182,6 +182,7 @@ const LearnerProfile = lazy(() => import('../pages/learner/LearnerProfile'))   /
 const Institutions      = lazy(() => import('../pages/super/Institutions'))
 const InstitutionDetail = lazy(() => import('../pages/super/InstitutionDetail'))
 const PlatformSettings  = lazy(() => import('../pages/super/PlatformSettings'))
+const PageGuides = lazy(() => import('../pages/super/PageGuides'))   // D350 GDE.2
 const QbCurriculum      = lazy(() => import('../pages/super/QbCurriculum'))
 const QbWriters         = lazy(() => import('../pages/super/QbWriters'))
 const QbPricing         = lazy(() => import('../pages/super/QbPricing'))
@@ -434,6 +435,7 @@ export const centralRoutes = [
     { path: 'institutions', element: S(Institutions) },
     { path: 'institutions/:id', element: S(InstitutionDetail) },
     { path: 'settings', element: S(PlatformSettings) },
+    { path: 'page-guides', element: S(PageGuides) },   // D350 GDE.2
     { path: 'qb/curriculum', element: S(QbCurriculum) },
     { path: 'qb/writers', element: S(QbWriters) },
     { path: 'qb/pricing', element: S(QbPricing) },   // QB.6

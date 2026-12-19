@@ -7,7 +7,6 @@ import api from '../../../api/axios'
 import { useCrud } from '../../../features/academic/useCrud'
 import { useExamBase } from '../../../features/exams/examBase'
 import PageHeader from '../../../components/PageHeader'
-import PageGuide from '../../../features/guide/PageGuide'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import StatusBadge from '../../../components/StatusBadge'
@@ -68,7 +67,6 @@ export default function ExamFolders() {
   return (
     <div className="flex flex-col gap-4" data-testid="exam-folders">
       <PageHeader title={t('exam_groups.title_merged')} actions={<Button onClick={() => setAdding(true)} data-action="add-group"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add')}</Button>} />
-      <PageGuide page="exams" />
       <p className="text-sm text-content-muted">{t('exam_groups.hint')}</p>
       <Card className="flex flex-wrap items-center gap-2" aria-label={t('results_ws.breadcrumb')} data-testid="exam-breadcrumb">
         <button type="button" className={crumb} onClick={() => go({})}>{t('exam_groups.title_merged')}</button>

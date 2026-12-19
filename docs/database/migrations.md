@@ -500,6 +500,14 @@ php artisan make:migration add_sync_updated_at_to_twelve_tables
 ```
 One migration adds `updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` and index `idx_<table>_sync (institution_id, updated_at)` to `programs`, `batches`, `subjects`, `students`, `attendances`, `exams`, `exam_subjects`, `results`, `notices`, `fee_categories`, `fee_structures`, `cash_book_closings`. MySQL keeps the value on every write; no model manages it.
 
+## D350 — page guides
+
+```bash
+php artisan make:migration create_page_guides_table
+php artisan make:migration create_guide_dismissals_table   # both are in one migration file (2027_01_20_000001)
+```
+`page_guides` is platform-level (no `institution_id`, super admin edits, version raised on every save); `guide_dismissals` is per user and page, tenant scoped (purge before `users`).
+
 ## Design-only tables (D98/D99)
 
 None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).

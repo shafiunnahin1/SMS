@@ -4835,3 +4835,38 @@ CREATE TABLE site_testimonials (
     FOREIGN KEY (parent_user_id) REFERENCES users(id),
     FOREIGN KEY (student_id) REFERENCES students(id)
 );
+
+-- D350 GDE.2: page guide texts - one platform-wide set the Super Admin edits (no institution_id, like platform_settings).
+-- page_key = the menu page's path without the leading slash (admin/students). Steps and mistakes: one item per line.
+-- Each save raises version; a user who turned the guide off sees a newer version once again.
+CREATE TABLE page_guides (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  page_key VARCHAR(60) NOT NULL UNIQUE,
+  title_bn VARCHAR(150) NOT NULL,
+  title_en VARCHAR(150) NOT NULL,
+  steps_bn TEXT NOT NULL,
+  steps_en TEXT NOT NULL,
+  mistakes_bn TEXT NOT NULL,
+  mistakes_en TEXT NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- D350 GDE.2: a user's "do not show this page's guide automatically" choice (one row per user and page; deleting the row
+-- turns automatic showing back on - not a money row). text_version = the guide version that was turned off.
+CREATE TABLE guide_dismissals (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  institution_id BIGINT UNSIGNED NOT NULL,
+  user_id BIGINT UNSIGNED NOT NULL,
+  page_key VARCHAR(60) NOT NULL,
+  text_version VARCHAR(16) NOT NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  UNIQUE KEY guide_dismissals_user_id_page_key_unique (user_id, page_key),
+  KEY guide_dismissals_institution_id_user_id_index (institution_id, user_id),
+  FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

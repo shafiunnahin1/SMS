@@ -344,6 +344,7 @@ export const MENU = {
     it('module-prices','/super-admin/module-prices','মডিউলের মূল্য',{icon:'Tags', since: 'R3'}),
     it('online-quiz-fees','/super-admin/online-quiz-fees','অনলাইন পরীক্ষার ক্যামেরা-ফি',{icon:'Video', since: 'R3'}),   // D247 OQZ.2
     it('coupons','/super-admin/coupons','কুপন',{icon:'Ticket', since: 'R3'}),
+    it('page-guides','/super-admin/page-guides','পাতার নির্দেশিকা',{icon:'LifeBuoy', since: 'R3'}),   // D350 GDE.2
     it('settings','/super-admin/settings','সেটিংস',{icon:'Settings'}),
   ],
 }

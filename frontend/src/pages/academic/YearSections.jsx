@@ -5,7 +5,6 @@ import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
-import PageGuide from '../../features/guide/PageGuide'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -66,7 +65,6 @@ export default function YearSections() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('year_sections.title')} />
-      <PageGuide page="year_sections" />   {/* D317 GDE.1 */}
       {!open.length ? <Card><EmptyState title={t('next_year.no_year')} /></Card> : <>
         <Card className="flex flex-wrap gap-3">
           <Select label={t('academic.years.year')} value={yearId} onChange={e => setYear(e.target.value)} className="sm:w-48"

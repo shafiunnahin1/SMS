@@ -16,6 +16,7 @@ import { useMediaQuery } from '../hooks/useMediaQuery'
 import { PLATFORM_ROLES, ROLE_HOME } from '../router/roleHome'
 import { useStaffDepartmentStore } from '../store/staffDepartmentStore'
 import BranchSessionBanner from '../features/branches/BranchSessionBanner'
+import { GuideHost } from '../features/guide/PageGuide'   // D350 GDE.2
 
 // docs/THEMING.md "layouts/AppShell.jsx": ONE shell for every role; the layout comes from theme.layout_key; pages never know it
 export default function AppShell() {
@@ -60,6 +61,7 @@ export default function AppShell() {
       <Layout nav={nav} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
         {(() => { const at = mineAllAt(user.role, pages, location.pathname); return at && <MineAllLinks at={at} /> })()}   {/* D322 ACC.4 */}
+        {!PLATFORM_ROLES.includes(user.role) && <GuideHost />}   {/* D350 GDE.2: the open menu page's guide pop-up */}
         {panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>
           : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}

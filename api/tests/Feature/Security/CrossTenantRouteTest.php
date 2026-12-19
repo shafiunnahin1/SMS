@@ -84,6 +84,7 @@ class CrossTenantRouteTest extends TestCase
     ];
 
     private const NOT_ROW_IDS = [
+        'GET api/v1/page-guides/{page}', 'PUT api/v1/guide-dismissals/{page}', 'DELETE api/v1/guide-dismissals/{page}', // D350 GDE.2: a page key; PageGuideTest: only the caller's own dismissal changes
         'GET api/v1/cashbook/{date}/report.{ext}', 'POST api/v1/cashbook/{date}/close', 'POST api/v1/cashbook/{date}/reopen', // CashBookTenancyTest: dates/format read only the caller's cashbook
         'GET api/v1/admin/reports/{type}', 'GET api/v1/accountant/reports/{type}',     // report name; ReportTest: a foreign program_id is 422
         'GET api/v1/public/fee-receipts/{code}',                                       // D324 FEE.4: a QR code; ReceiptLinkTest: another institution's code is 404

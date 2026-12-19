@@ -138,6 +138,7 @@
   "final_results",
   "gallery_albums",
   "gallery_items",
+  "guide_dismissals",
   "hifz_records",
   "holidays",
   "homeworks",
@@ -334,6 +335,7 @@
    "refs": {
     "batch_id": "batches",
     "program_id": "programs",
+    "referred_by": "users",
     "user_id": "users"
    },
    "polymorphic": []
@@ -869,6 +871,12 @@
    },
    "polymorphic": []
   },
+  "guide_dismissals": {
+   "refs": {
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
   "hifz_records": {
    "refs": {
     "student_id": "students",
@@ -1392,6 +1400,7 @@
     "academic_year_id": "academic_years",
     "locked_by": "users",
     "program_id": "programs",
+    "result_sheet_id": "result_sheets",
     "updated_by": "users"
    },
    "polymorphic": []
