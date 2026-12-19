@@ -96,7 +96,7 @@
       <div class="grid">
         <div><b>{{ __('pdf.receipt.no') }}:</b> <strong>{{ $receipt['receipt_no'] }}</strong></div>
         <div><b>{{ __('pdf.receipt.date') }}:</b> <span>{{ $date($receipt['paid_at']) }}@if($hijri = \App\Support\Hijri::beside($receipt['paid_at'])) ({{ $hijri }})@endif</span></div>
-        <div><b>{{ term('program') }}:</b> <span>{{ $receipt['class'] ?? '—' }}@if (!empty($receipt['section'])) · {{ $receipt['section'] }}@endif</span></div>
+        <div><b>{{ term('program') }}:</b> <span>{{ $receipt['class'] ?? '—' }}{{ !empty($receipt['group']) ? ' · ' . $receipt['group'] : '' }}@if (!empty($receipt['section'])) · {{ $receipt['section'] }}@endif</span></div>
         <div><b>{{ __('pdf.receipt.roll') }}:</b> <span>{{ isset($receipt['roll']) ? $d($receipt['roll']) : '—' }}</span></div>
       </div>
     </div>

@@ -242,7 +242,7 @@ class FeeController extends Controller
         $day = \Illuminate\Support\Carbon::parse($p->paid_at)->toDateString();
         $years = \App\Models\AcademicYear::whereDate('start_date', '<=', $day)->whereDate('end_date', '>=', $day)->pluck('id');
         return $years->isEmpty() ? null : \App\Models\Enrollment::where('student_id', $p->student_id)->whereIn('academic_year_id', $years)
-            ->with('batch.program:id,name')->orderByDesc('id')->first();
+            ->with(['batch.program:id,name', 'batch.group:id,name'])->orderByDesc('id')->first();
     }
 
     /** academic years that contain the day */
@@ -256,7 +256,7 @@ class FeeController extends Controller
     {
         if (!$studentId || $years->isEmpty()) return null;
         return \App\Models\YearStudent::where('student_id', $studentId)->whereIn('academic_year_id', $years)->where('status', '!=', 'cancelled')
-            ->with(['program:id,name', 'batch:id,name'])->orderByDesc('id')->first();
+            ->with(['program:id,name', 'group:id,name', 'batch.group:id,name'])->orderByDesc('id')->first();
     }
 
     /** the class place in the academic year of the fee paid (a line's period "YYYY" or "YYYY-MM"), as receiptFeeYearEnrollment */
@@ -285,7 +285,7 @@ class FeeController extends Controller
                 $years = \App\Models\AcademicYear::whereYear('start_date', '<=', (int) $m)->whereYear('end_date', '>=', (int) $m)->pluck('id');
             } else continue;
             $e = $years->isEmpty() ? null : \App\Models\Enrollment::where('student_id', $studentId)->whereIn('academic_year_id', $years)
-                ->with('batch.program:id,name')->orderByDesc('id')->first();
+                ->with(['batch.program:id,name', 'batch.group:id,name'])->orderByDesc('id')->first();
             if ($e) return $e;
         }
         return null;
@@ -302,7 +302,7 @@ class FeeController extends Controller
     /** one receipt (all its lines); also the QR page's (D324 FEE.4) */
     public function receiptData(string $receiptNo): array
     {
-        $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name'])->orderBy('line_no')->get();
+        $lines = FeePayment::where('receipt_no', $receiptNo)->with(['feeCategory:id,name', 'batch:id,name', 'student.user:id,name', 'enrollment.batch.program:id,name', 'enrollment.batch.group:id,name'])->orderBy('line_no')->get();
         $first = $lines->first();
         // D301: class, section and roll of the receipt's first line with an enrollment; the collector's name for the signature line
         $enr = $lines->first(fn ($l) => $l->enrollment)?->enrollment ?? $this->receiptEnrollment($first);   // D328 RCT.5: else the payment year's
@@ -324,6 +324,8 @@ class FeeController extends Controller
             'total' => $total,
             ...$this->receiptBalance($first->student_id, $receiptNo, $lines),
             'class' => $enr?->batch?->program?->name ?? $place?->program?->name, 'section' => $enr?->batch?->name ?? $place?->batch?->name,
+            // owner 2026-12-19: the group (science / humanities / business, classes 9-12) when there is one; D296 Class - Group - Section
+            'group' => $enr?->batch?->group?->name ?? $place?->group?->name ?? $place?->batch?->group?->name,
             'roll' => $enr?->roll_no ?? $place?->roll_no,
             'collector' => $first->collected_by ? \App\Models\User::whereKey($first->collected_by)->value('name') : null,
             'total_words' => \App\Support\AmountInWords::taka($total, app()->getLocale()),

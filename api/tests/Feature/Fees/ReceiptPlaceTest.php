@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Fees;
 
-use App\Models\{AcademicYear, FeeCategory, FeePayment, Program, Student, YearStudent};
+use App\Models\{AcademicGroup, AcademicYear, FeeCategory, FeePayment, Program, Student, YearStudent};
 use App\Support\Tenancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -57,5 +57,22 @@ class ReceiptPlaceTest extends TestCase
         $r = $this->receipt('2027', fn () => null);
         $this->assertNull($r['class']);
         $this->assertNull($r['roll']);
+    }
+
+    public function test_the_group_comes_with_the_class(): void
+    {
+        $r = $this->receipt('2027', function ($s, $y26) {
+            $p = Program::create(['name' => 'Nine', 'has_groups' => true]);
+            $g = AcademicGroup::create(['name' => 'Science']);
+            YearStudent::create(['academic_year_id' => $y26->id, 'program_id' => $p->id, 'group_id' => $g->id, 'student_id' => $s->id,
+                'source' => 'admission', 'roll_no' => 5, 'status' => 'active', 'admitted_at' => '2026-01-05']);
+        });
+        $this->assertSame(['Nine', 'Science', null, 5], [$r['class'], $r['group'], $r['section'], $r['roll']], 'group shown, no section');
+    }
+
+    public function test_a_class_without_groups_has_no_group(): void
+    {
+        $r = $this->receipt('2027', function ($s, $y26) { self::place($s, $y26, 'Six', 2); });
+        $this->assertSame(['Six', null, 2], [$r['class'], $r['group'], $r['roll']]);
     }
 }
