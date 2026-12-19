@@ -4,9 +4,9 @@ namespace App\Http\Controllers\CashBook;
 
 use App\Exports\CashBookSheetExport;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\CashBook\CashBookRequest;
+use App\Http\Requests\CashBook\{CashBookLedgerRequest, CashBookRequest};
 use App\Http\Resources\CashBookClosingResource;
-use App\Services\{CashBookService, PdfService};
+use App\Services\{CashBookLedger, CashBookService, PdfService};
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -27,6 +27,12 @@ class CashBookController extends Controller
     {
         $input = $request->validated();
         return response()->json(['success' => true, 'data' => array_map(fn ($day) => $this->day($day), $this->cashbook->range($input['from'], $input['to']))]);
+    }
+    /** D356 CASH.1: the income and expense register of a date range, with the heads for the filter */
+    public function ledger(CashBookLedgerRequest $request, CashBookLedger $ledger)
+    {
+        $input = $request->validated();
+        return response()->json(['success' => true, 'data' => $ledger->build($input['from'], $input['to'], $input['heads'] ?? null) + ['heads' => $ledger->heads()]]);
     }
     public function close(CashBookRequest $request, string $date)
     {

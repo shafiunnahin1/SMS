@@ -642,6 +642,7 @@ Route::prefix('v1')->group(function () {
             Route::middleware('role:admin,accountant,institution_staff')->group(function () {
                 Route::get('/cashbook', [\App\Http\Controllers\CashBook\CashBookController::class, 'show']);
                 Route::get('/cashbook/range', [\App\Http\Controllers\CashBook\CashBookController::class, 'range']);
+                Route::get('/cashbook/ledger', [\App\Http\Controllers\CashBook\CashBookController::class, 'ledger']);   // D356 CASH.1
                 Route::get('/cashbook/{date}/report.{ext}', [\App\Http\Controllers\CashBook\CashBookController::class, 'report']);
                 Route::post('/cashbook/{date}/close', [\App\Http\Controllers\CashBook\CashBookController::class, 'close']);
             });

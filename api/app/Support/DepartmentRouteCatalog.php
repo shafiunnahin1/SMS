@@ -1268,6 +1268,11 @@ final class DepartmentRouteCatalog
     ];
 
     /** D281 CDM.3: buying a domain through Cloudflare Registrar (the principal's alone) and its Super Admin setting and list. */
+    /** D356 CASH.1: the cash book register (read-only), with the same roles and duty as the cash book range */
+    public const D356 = [
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/cashbook/ledger', 'action' => 'App\\Http\\Controllers\\CashBook\\CashBookController@ledger', 'current_roles' => ['accountant', 'admin', 'institution_staff'], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:cashbook'], 'selector_variants' => [], 'resource_scope' => 'D356 CASH.1 read-only register, as the range; tenant record + existing service/ownership constraints; no privilege from former role', 'approval' => 'D356', 'staff_mode' => 'exact_duty_permission', 'permission_options' => ['staff.cash_book.range']],
+    ];
+
     /** D350: the page guide pop-up (any signed-in user, self only) and the Super Admin's guide texts */
     public const D350 = [
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/page-guides/{page}', 'action' => 'App\\Http\\Controllers\\Guides\\PageGuideController@show', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'D350 GDE.2 current user only: the platform-wide guide text and their own do-not-show choices; no business access', 'approval' => 'D350', 'staff_mode' => 'active_identity_self', 'permission_options' => []],

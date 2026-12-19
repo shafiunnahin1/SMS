@@ -54,6 +54,7 @@ return [
 
     'GET api/v1/cashbook' => ['admin', 'institution_staff', 'accountant'],
     'GET api/v1/cashbook/range' => ['admin', 'institution_staff', 'accountant'],
+    'GET api/v1/cashbook/ledger' => ['admin', 'institution_staff', 'accountant'],   // D356 CASH.1
     'GET api/v1/cashbook/{date}/report.{ext}' => ['admin', 'institution_staff', 'accountant'],
     'POST api/v1/cashbook/{date}/close' => ['admin', 'institution_staff', 'accountant'],
     'POST api/v1/cashbook/{date}/reopen' => ['admin'],
