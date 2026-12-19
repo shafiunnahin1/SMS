@@ -29,7 +29,7 @@ describe('upcoming siblings (D318 UPC.1)', () => {
 
   it('a teacher sees both reminder lists without an admit link; the head gets the link', async () => {
     api.get.mockResolvedValue({ data: { data: ROWS } })
-    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher' } })
+    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher', admin_pages: ['students'] } })   // D353: students page ticked
     const { unmount } = at(<UpcomingSiblings />)
     const box = await screen.findByTestId('upcoming-siblings')
     expect(box.querySelector('[data-kind="upcoming"]')).toHaveTextContent('Mitu · age 4')
@@ -42,9 +42,18 @@ describe('upcoming siblings (D318 UPC.1)', () => {
     expect((await screen.findAllByText('Admit'))[0]).toHaveAttribute('href', '/admin/students/new?sibling_of=7&sib=0')
   })
 
+  it('a teacher without the students page ticked sends no request (D353 ONEP.1: the server would refuse it)', async () => {
+    api.get.mockResolvedValue({ data: { data: ROWS } })
+    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher', admin_pages: ['attendance'] } })
+    at(<><UpcomingSiblings /><p>end</p></>)
+    await screen.findByText('end')
+    expect(api.get).not.toHaveBeenCalledWith('/students/upcoming-siblings')
+    expect(screen.queryByTestId('upcoming-siblings')).toBeNull()
+  })
+
   it('shows nothing when there is no reminder', async () => {
     api.get.mockResolvedValue({ data: { data: [] } })
-    useAuthStore.setState({ role: 'accountant', user: { role: 'accountant' } })
+    useAuthStore.setState({ role: 'accountant', user: { role: 'accountant', admin_pages: ['students'] } })
     at(<><UpcomingSiblings /><p>end</p></>)
     await screen.findByText('end')
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/students/upcoming-siblings'))

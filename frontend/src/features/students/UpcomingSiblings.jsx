@@ -17,7 +17,9 @@ export default function UpcomingSiblings() {
   const { t } = useTranslation()
   const role = useAuthStore(s => s.role)
   const { has } = useModules()
-  const on = ROLES.includes(role) && has('students')
+  const pages = useAuthStore(s => s.user?.admin_pages)
+  // D353 ONEP.1: a teacher / accountant / staff member reads it only with the students page ticked (the server refuses it otherwise)
+  const on = ROLES.includes(role) && has('students') && (role === 'admin' || (pages ?? []).includes('students'))
   const q = useQuery({ queryKey: ['upcoming-siblings'], enabled: on, queryFn: () => api.get('/students/upcoming-siblings').then(r => r.data.data) })
   if (!on || q.isPending) return null
   if (q.isError) return <ErrorState onRetry={q.refetch} />

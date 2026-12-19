@@ -17,6 +17,10 @@ return [
     // D273 (3) RM.1: one token per phone, ends after this many days without use (renewed by every use), at once on logout/revocation
     'mobile' => ['idle_days' => (int) env('MOBILE_TOKEN_IDLE_DAYS', 90)],
 
+    // D353 (2) ONEP.1: a teacher / accountant / staff member's own work on an admin page set to "none" is refused (403). On unless
+    // OWN_WORK_GATE=false (the owner's switch to turn it off at once if a page they still need breaks).
+    'own_work_gate' => (bool) env('OWN_WORK_GATE', true),
+
     'api_per_minute' => (int) env('API_RATE_LIMIT', 300),    // owner 2026-10-11 (DECISIONS; SECURITY.md said 60)
 
     'lockout' => ['attempts' => 5, 'minutes' => 30],
