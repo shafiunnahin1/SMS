@@ -15,15 +15,19 @@ final class AdminPageRoutes
 
     public const RULES = [
         // real admin only (D312 (4))
-        ['* admin/departments*', self::PRINCIPAL], ['* admin/department-memberships*', self::PRINCIPAL],
-        ['* admin/domains*', self::PRINCIPAL], ['* admin/domain-purchases*', self::PRINCIPAL], ['* admin/exports*', ['exports']],   // D322 ACC.8: grantable
+        // D359 PGR.1: giving page grants, admin handover and the portal settings stay the real admin's alone
+        ['PUT admin/users/{id}/page-grants', self::PRINCIPAL],
+        ['GET admin/page-grants', ['people-access']],   // D359: a person-access holder sees who has which page, but only the real admin changes it
+        // D359 PGR.1: grantable by a page tick (were real admin only under D312 (4) / D322 ACC.8)
+        ['* admin/departments*', ['people-access']], ['* admin/department-memberships*', ['people-access']],
+        ['* admin/domains*', ['domain']], ['* admin/domain-purchases*', ['domain']], ['* admin/exports*', ['exports']],   // D322 ACC.8: grantable
        
         ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL],   // D322 ACC.7
-        ['* admin/staff-mode*', self::PRINCIPAL],
-        ['* admin/staff*', self::PRINCIPAL], ['* admin/teacher-features*', self::PRINCIPAL], ['* admin/users/*', self::PRINCIPAL],
-        ['* admin/settings/payments*', self::PRINCIPAL], ['* subscription/*', self::PRINCIPAL], ['* wallet/*', self::PRINCIPAL],
-        ['* audit-logs*', self::PRINCIPAL], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],
-        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', self::PRINCIPAL],
+        ['* admin/staff-mode*', ['people-access']],
+        ['* admin/staff*', ['people-access']], ['* admin/teacher-features*', ['people-access']], ['* admin/users/*', ['people-access']],
+        ['* admin/settings/payments*', ['payments']], ['* subscription/*', ['subscription']], ['* wallet/*', ['wallet']],
+        ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],
+        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']],
 
         // shared read-only lists
         ['GET admin/dashboard', self::LOOKUP], ['GET academic-years', self::LOOKUP], ['GET batches/{id}', self::LOOKUP],
@@ -85,8 +89,8 @@ final class AdminPageRoutes
         // staff and salary
         ['* hr/leaves/{leave}/substitution-slots*', ['substitution']], ['* hr/substitution-slots', ['substitution']],
         ['* hr/leave-types*', ['leave']], ['* hr/leaves*', ['leave']], ['* hr/adjustments*', ['hr-adjustments']], ['* hr/advances*', ['hr-advances']],
-        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', self::PRINCIPAL], ['* hr/final-settlement/*', self::PRINCIPAL],
-        ['* hr/pf/*', self::PRINCIPAL], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', self::PRINCIPAL], ['* hr/increment-batches*', ['hr-increments']],
+        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],   // D359
+        ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/increment-batches*', ['hr-increments']],
         ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
         ['* teacher-attendance', ['t-att']], ['* training-programs*', ['cpd']], ['* teacher-trainings/*', ['cpd']],
 
@@ -102,9 +106,9 @@ final class AdminPageRoutes
         // settings
         ['* admin/settings/general', ['general']], ['* admin/settings/language', ['general']], ['* admin/settings/calendar', ['general']],
         ['* settings', ['general']], ['* admin/settings/hifz', ['madrasa']], ['* admin/settings/memo', ['memo']],
-        ['* admin/settings/sms-events', ['sms']], ['* admin/settings/sms-sender', self::PRINCIPAL], ['* admin/settings/terminology', ['terms']],
+        ['* admin/settings/sms-events', ['sms']], ['* admin/settings/sms-sender', ['sms-sender']], ['* admin/settings/terminology', ['terms']],
         ['* admin/settings/website*', ['website']], ['* admin/site/achievers*', ['achievers']], ['* admin/site/*', ['website']], ['* admin/theme*', ['appearance']],
-        ['* branches*', ['branches']], ['* memo-register*', ['memo-register']], ['* imports*', self::PRINCIPAL], ['* support/*', ['support']],
+        ['* branches*', ['branches']], ['* memo-register*', ['memo-register']], ['* imports*', ['imports']], ['* support/*', ['support']],
     ];
 
     /** LOOKUP, PRINCIPAL, a list of page keys, or null (no rule: principal-only) for a request method and a path after api/v1/ */

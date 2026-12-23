@@ -38,11 +38,18 @@ class AdminPageRoutesTest extends TestCase
 
     public function test_never_grantable_areas_and_samples(): void
     {
-        foreach (['GET subscription/modules', 'POST subscription/checkout', 'POST admin/handover/new-admin', 'PUT admin/users/5/page-grants',
-            'GET admin/portal-pages/student', 'POST admin/domains', 'PUT admin/settings/payments/gateways/x', 'POST admin/staff', 'PUT admin/staff-mode',
-            'GET audit-logs', 'POST students/5/anonymize', 'POST branches/2/enter', 'GET wallet/recharge-requests', 'DELETE admin/departments/3'] as $r) {
+        // D359: giving grants, handover, the portal settings, own profile and branch entry stay the real admin's
+        foreach (['POST admin/handover/new-admin', 'PUT admin/users/5/page-grants', 'GET admin/portal-pages/student', 'POST branches/2/enter', 'PUT profile'] as $r) {
             [$m, $p] = explode(' ', $r, 2);
             $this->assertSame(AdminPageRoutes::PRINCIPAL, AdminPageRoutes::resolve($m, $p), $r);
+        }
+        // D359 PGR.1: grantable by their page now
+        foreach (['GET subscription/modules' => 'subscription', 'POST subscription/checkout' => 'subscription', 'POST admin/domains' => 'domain',
+            'PUT admin/settings/payments/gateways/x' => 'payments', 'POST admin/staff' => 'people-access', 'PUT admin/staff-mode' => 'people-access',
+            'GET audit-logs' => 'people-access', 'POST students/5/anonymize' => 'students', 'GET wallet/recharge-requests' => 'wallet',
+            'DELETE admin/departments/3' => 'people-access', 'GET admin/page-grants' => 'people-access'] as $r => $page) {
+            [$m, $p] = explode(' ', $r, 2);
+            $this->assertSame([$page], AdminPageRoutes::resolve($m, $p), $r);
         }
         $this->assertSame(AdminPageRoutes::LOOKUP, AdminPageRoutes::resolve('GET', 'students'));
         $this->assertSame(AdminPageRoutes::LOOKUP, AdminPageRoutes::resolve('HEAD', 'subjects'));
@@ -53,8 +60,8 @@ class AdminPageRoutesTest extends TestCase
         $this->assertSame(['results'], AdminPageRoutes::resolve('GET', 'exams/1/subjects/2/entry'));
         $this->assertSame(['exams'], AdminPageRoutes::resolve('POST', 'exams/1/publish'));
         $this->assertSame(['roll-setup'], AdminPageRoutes::resolve('POST', 'academic/years/3/roll-setup/apply'));
-        $this->assertSame(AdminPageRoutes::PRINCIPAL, AdminPageRoutes::resolve('POST', 'hr/payroll-runs/4/approve'));   // D322 ACC.8: never grantable
-        $this->assertSame(AdminPageRoutes::PRINCIPAL, AdminPageRoutes::resolve('POST', 'imports'));
+        $this->assertSame(['hr-payroll'], AdminPageRoutes::resolve('POST', 'hr/payroll-runs/4/approve'));   // D359 PGR.1: grantable now
+        $this->assertSame(['imports'], AdminPageRoutes::resolve('POST', 'imports'));
         $this->assertSame(['exports'], AdminPageRoutes::resolve('GET', 'admin/exports'));   // D322 ACC.8: grantable now
         $this->assertSame(['achievers'], AdminPageRoutes::resolve('POST', 'admin/site/achievers'));
         $this->assertNull(AdminPageRoutes::resolve('GET', 'no-such-area'));
