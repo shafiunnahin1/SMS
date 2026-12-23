@@ -1262,26 +1262,44 @@
   "title_bn": "ক্যাশবুক",
   "title_en": "Cash book",
   "steps_bn": [
-   "তারিখ বেছে দিনের আদায় ও খরচ দেখুন।",
-   "প্রথম দিন হলে শুরুর নগদ দিন।",
-   "দিনের শেষে হাতে গোনা নগদ লিখুন।",
-   "\"দিন বন্ধ করুন\" চাপুন; ভুল হলে কারণ লিখে আবার খুলুন।"
+   "পাতা খুললে আজকের আয় (ক্রেডিট) আর ব্যয় (ডেবিট) দেখাবে। উপরের তারিখ থেকে যেকোনো সময়ের হিসাব বাছুন।",
+   "\"খাত\" থেকে টিক দিয়ে শুধু দরকারি আয়-ব্যয়ের খাত দেখুন; \"সব খাত দেখুন\" চাপলে আবার সব আসবে।",
+   "প্রতিটি দিকের শুরুতে পূর্ববর্তী জের, তারপর দিনের সারি, দিনের মোট আর চলতি মোট থাকে। উপরের \"ক্যাশ\" = সর্বমোট আয় − সর্বমোট ব্যয়।",
+   "প্রিন্ট, PDF, JPG বা শেয়ার বোতাম দিয়ে A4 পাতায় হিসাব নিন। হিসাব ছোট হলে আয় আর ব্যয় এক পাতায়, বড় হলে আলাদা পাতায় আসে।",
+   "দিনের শেষে হাতে গোনা নগদ লিখে \"দিন বন্ধ করুন\" চাপুন; গরমিল হলে মন্তব্যে কারণ লিখুন।",
+   "বছর শেষে বা যেকোনো সময় \"ক্যাশবুকের হিসাব বন্ধ\" অংশে বন্ধের তারিখ বাছুন; ওই হিসাবের সর্বমোট আয়, ব্যয় আর ক্যাশ দেখাবে।",
+   "ক্যাশ বেশি থাকলে উদ্বৃত্ত টাকা ব্যাংকে জমা দিন আর কোন ব্যাংক হিসাবে জমা হলো তা বাছুন; এটা ব্যয়ের দিকে \"ব্যাংকে জমা\" সারি হয়।",
+   "ব্যয় বেশি হলে ঘাটতির টাকা ব্যাংক থেকে তুলুন বা অন্য উৎস (মালিক, ঋণ) থেকে আনুন; এটা আয়ের দিকে সারি হয়। এতে দুই দিক সমান হয়ে ক্যাশ শূন্য হয়।",
+   "হিসাবরক্ষক (বা এডমিন) অঙ্কগুলো মিলিয়ে, টাকা ব্যাংকে জমা বা উত্তোলন করে হিসাব বন্ধ করেন। পরের দিন থেকে নতুন হিসাব শূন্য জের দিয়ে শুরু হয়।",
+   "হিসাব অংশ (accounting) চালু থাকলে বন্ধের সময় নিজে থেকে ভাউচার তৈরি হয়: ব্যাংকে জমা বা উত্তোলন হলে কনট্রা, অন্য উৎস হলে জার্নাল। হিসাব অংশের ভাউচার, খতিয়ান আর ব্যাংক মিলানোতে এটা দেখবেন।",
+   "ভাউচার না হলে (হিসাব অংশ বন্ধ বা মাস লক) হিসাব অংশের \"অপোস্টেড\" তালিকা থেকে পরে পোস্ট করুন।",
+   "ভুল তারিখে বন্ধ করলে \"বন্ধ করা হিসাব\" তালিকায় সর্বশেষটির নিচে কারণ লিখে \"বাতিল করুন\" চাপুন; ভাউচারও উল্টো হয়, পুরনো রেকর্ড মোছে না।"
   ],
   "steps_en": [
-   "Pick the date to see the day's collection and spending.",
-   "On the first day give the opening cash.",
-   "At the end of the day type the counted cash.",
-   "Press \"Close the day\"; if wrong, reopen it with a reason."
+   "The page opens on today's income (credit) and expense (debit). Pick any dates at the top.",
+   "Tick heads under \"Heads\" to see only those incomes and expenses; \"Show all heads\" brings them all back.",
+   "Each side starts with the previous balance, then the day's rows, the day total and the running total. \"Cash\" at the top = total income − total expense.",
+   "Print, PDF, JPG or Share give the register on A4 pages: a short register fits on one page, a long one puts income and expense on their own pages.",
+   "At the end of the day type the counted cash and press \"Close the day\"; write the reason in the note if it does not match.",
+   "At the year end or any time, pick a close date under \"Close the cash book period\"; it shows that period's total income, expense and cash.",
+   "If there is cash left, deposit the surplus into a bank and pick the bank account; it becomes a \"deposited into the bank\" row on the expense side.",
+   "If expenses are higher, withdraw the shortfall from a bank or bring it from another source (owner, loan); it becomes a row on the income side. Both sides are then equal and the cash is zero.",
+   "The accountant (or the admin) checks the figures, makes the bank deposit or withdrawal and closes the period. The new period starts the next day with previous balance zero.",
+   "With accounting on, the close posts a voucher by itself: contra for a bank deposit or withdrawal, journal for another source. See it in accounting under vouchers, ledgers and bank reconciliation.",
+   "If no voucher was posted (accounting off or the month locked), post it later from the accounting \"unposted\" list.",
+   "If you closed on a wrong date, write the reason under the latest close in \"Closed periods\" and press \"Undo\"; the voucher is reversed and no record is deleted."
   ],
   "mistakes_bn": [
    "নগদ না গুনে দিন বন্ধ করা।",
-   "প্রথম দিনের পরে আবার শুরুর নগদ দেওয়া।",
-   "কারণ না লিখে দিন খোলা।"
+   "ব্যাংকে টাকা জমা বা উত্তোলন না করেই হিসাব বন্ধ করা।",
+   "ভুল ব্যাংক হিসাব বাছা।",
+   "কারণ না লিখে দিন বা হিসাব বন্ধ বাতিল করা।"
   ],
   "mistakes_en": [
    "Closing the day without counting the cash.",
-   "Giving opening cash again after the first day.",
-   "Reopening a day without a reason."
+   "Closing the period before the money is really deposited or withdrawn.",
+   "Picking the wrong bank account.",
+   "Undoing a day or period close without a reason."
   ]
  },
  "admin/fees/categories": {
@@ -3980,26 +3998,44 @@
   "title_bn": "ক্যাশবুক",
   "title_en": "Cash book",
   "steps_bn": [
-   "তারিখ বেছে দিনের আদায় ও খরচ দেখুন।",
-   "প্রথম দিন হলে শুরুর নগদ দিন।",
-   "দিনের শেষে হাতে গোনা নগদ লিখুন।",
-   "\"দিন বন্ধ করুন\" চাপুন; ভুল হলে কারণ লিখে আবার খুলুন।"
+   "পাতা খুললে আজকের আয় (ক্রেডিট) আর ব্যয় (ডেবিট) দেখাবে। উপরের তারিখ থেকে যেকোনো সময়ের হিসাব বাছুন।",
+   "\"খাত\" থেকে টিক দিয়ে শুধু দরকারি আয়-ব্যয়ের খাত দেখুন; \"সব খাত দেখুন\" চাপলে আবার সব আসবে।",
+   "প্রতিটি দিকের শুরুতে পূর্ববর্তী জের, তারপর দিনের সারি, দিনের মোট আর চলতি মোট থাকে। উপরের \"ক্যাশ\" = সর্বমোট আয় − সর্বমোট ব্যয়।",
+   "প্রিন্ট, PDF, JPG বা শেয়ার বোতাম দিয়ে A4 পাতায় হিসাব নিন। হিসাব ছোট হলে আয় আর ব্যয় এক পাতায়, বড় হলে আলাদা পাতায় আসে।",
+   "দিনের শেষে হাতে গোনা নগদ লিখে \"দিন বন্ধ করুন\" চাপুন; গরমিল হলে মন্তব্যে কারণ লিখুন।",
+   "বছর শেষে বা যেকোনো সময় \"ক্যাশবুকের হিসাব বন্ধ\" অংশে বন্ধের তারিখ বাছুন; ওই হিসাবের সর্বমোট আয়, ব্যয় আর ক্যাশ দেখাবে।",
+   "ক্যাশ বেশি থাকলে উদ্বৃত্ত টাকা ব্যাংকে জমা দিন আর কোন ব্যাংক হিসাবে জমা হলো তা বাছুন; এটা ব্যয়ের দিকে \"ব্যাংকে জমা\" সারি হয়।",
+   "ব্যয় বেশি হলে ঘাটতির টাকা ব্যাংক থেকে তুলুন বা অন্য উৎস (মালিক, ঋণ) থেকে আনুন; এটা আয়ের দিকে সারি হয়। এতে দুই দিক সমান হয়ে ক্যাশ শূন্য হয়।",
+   "হিসাবরক্ষক (বা এডমিন) অঙ্কগুলো মিলিয়ে, টাকা ব্যাংকে জমা বা উত্তোলন করে হিসাব বন্ধ করেন। পরের দিন থেকে নতুন হিসাব শূন্য জের দিয়ে শুরু হয়।",
+   "হিসাব অংশ (accounting) চালু থাকলে বন্ধের সময় নিজে থেকে ভাউচার তৈরি হয়: ব্যাংকে জমা বা উত্তোলন হলে কনট্রা, অন্য উৎস হলে জার্নাল। হিসাব অংশের ভাউচার, খতিয়ান আর ব্যাংক মিলানোতে এটা দেখবেন।",
+   "ভাউচার না হলে (হিসাব অংশ বন্ধ বা মাস লক) হিসাব অংশের \"অপোস্টেড\" তালিকা থেকে পরে পোস্ট করুন।",
+   "ভুল তারিখে বন্ধ করলে \"বন্ধ করা হিসাব\" তালিকায় সর্বশেষটির নিচে কারণ লিখে \"বাতিল করুন\" চাপুন; ভাউচারও উল্টো হয়, পুরনো রেকর্ড মোছে না।"
   ],
   "steps_en": [
-   "Pick the date to see the day's collection and spending.",
-   "On the first day give the opening cash.",
-   "At the end of the day type the counted cash.",
-   "Press \"Close the day\"; if wrong, reopen it with a reason."
+   "The page opens on today's income (credit) and expense (debit). Pick any dates at the top.",
+   "Tick heads under \"Heads\" to see only those incomes and expenses; \"Show all heads\" brings them all back.",
+   "Each side starts with the previous balance, then the day's rows, the day total and the running total. \"Cash\" at the top = total income − total expense.",
+   "Print, PDF, JPG or Share give the register on A4 pages: a short register fits on one page, a long one puts income and expense on their own pages.",
+   "At the end of the day type the counted cash and press \"Close the day\"; write the reason in the note if it does not match.",
+   "At the year end or any time, pick a close date under \"Close the cash book period\"; it shows that period's total income, expense and cash.",
+   "If there is cash left, deposit the surplus into a bank and pick the bank account; it becomes a \"deposited into the bank\" row on the expense side.",
+   "If expenses are higher, withdraw the shortfall from a bank or bring it from another source (owner, loan); it becomes a row on the income side. Both sides are then equal and the cash is zero.",
+   "The accountant (or the admin) checks the figures, makes the bank deposit or withdrawal and closes the period. The new period starts the next day with previous balance zero.",
+   "With accounting on, the close posts a voucher by itself: contra for a bank deposit or withdrawal, journal for another source. See it in accounting under vouchers, ledgers and bank reconciliation.",
+   "If no voucher was posted (accounting off or the month locked), post it later from the accounting \"unposted\" list.",
+   "If you closed on a wrong date, write the reason under the latest close in \"Closed periods\" and press \"Undo\"; the voucher is reversed and no record is deleted."
   ],
   "mistakes_bn": [
    "নগদ না গুনে দিন বন্ধ করা।",
-   "প্রথম দিনের পরে আবার শুরুর নগদ দেওয়া।",
-   "কারণ না লিখে দিন খোলা।"
+   "ব্যাংকে টাকা জমা বা উত্তোলন না করেই হিসাব বন্ধ করা।",
+   "ভুল ব্যাংক হিসাব বাছা।",
+   "কারণ না লিখে দিন বা হিসাব বন্ধ বাতিল করা।"
   ],
   "mistakes_en": [
    "Closing the day without counting the cash.",
-   "Giving opening cash again after the first day.",
-   "Reopening a day without a reason."
+   "Closing the period before the money is really deposited or withdrawn.",
+   "Picking the wrong bank account.",
+   "Undoing a day or period close without a reason."
   ]
  },
  "accountant/dashboard": {

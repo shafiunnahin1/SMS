@@ -3,7 +3,7 @@
 namespace App\Services\Accounting;
 
 use App\Exceptions\BusinessException;
-use App\Models\{Donation, DonationFund, Expense, FeeCategory, FeePayment, FeeRefund, InventoryItem, InventoryMovement, PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdvance, Voucher};
+use App\Models\{CashBookPeriod, Donation, DonationFund, Expense, FeeCategory, FeePayment, FeeRefund, InventoryItem, InventoryMovement, PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdvance, Voucher};
 use App\Services\ModuleGate;
 use App\Support\{Money, Tenancy};
 use Illuminate\Support\Collection;
@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
  */
 class AccountingPostingService
 {
-    public const SOURCES = ['fee', 'refund', 'expense', 'payroll', 'advance', 'store', 'donation'];
+    public const SOURCES = ['fee', 'refund', 'expense', 'payroll', 'advance', 'store', 'donation', 'cashbook'];
     private const OWN_EXPENSE_SOURCES = ['refund', 'payroll', 'advance', 'store'];
 
     public function __construct(private AccountingService $accounting) {}
@@ -73,6 +73,7 @@ class AccountingPostingService
         foreach (SalaryAdvance::whereNotNull('expense_id')->where('disbursed_at', '>=', $start)->get(['id', 'disbursed_at']) as $r) $rows[] = ['advance', $r->id, $r->disbursed_at->toDateString()];
         foreach (InventoryMovement::whereIn('type', ['sale', 'return'])->where('created_at', '>=', $start)->get(['id', 'created_at']) as $r) $rows[] = ['store', $r->id, $r->created_at->toDateString()];
         foreach (Donation::where('received_on', '>=', $start)->get(['id', 'received_on']) as $r) $rows[] = ['donation', $r->id, $r->received_on->toDateString()];
+        foreach (CashBookPeriod::active()->where('settlement', '>', 0)->where('closed_on', '>=', $start)->get(['id', 'closed_on']) as $r) $rows[] = ['cashbook', $r->id, $r->closed_on->toDateString()];
         return $rows;
     }
 
@@ -81,7 +82,7 @@ class AccountingPostingService
     {
         return match ($source) {
             'fee' => $this->fee($id), 'refund' => $this->refund($id), 'expense' => $this->expense($id),
-            'payroll' => $this->payroll($id), 'advance' => $this->advance($id), 'store' => $this->store($id), 'donation' => $this->donation($id),
+            'payroll' => $this->payroll($id), 'advance' => $this->advance($id), 'store' => $this->store($id), 'donation' => $this->donation($id), 'cashbook' => $this->cashbook($id),
         };
     }
 
@@ -193,6 +194,23 @@ class AccountingPostingService
         $received = $d->status === 'received';
         return ['type' => $received ? 'receipt' : 'payment', 'date' => $d->received_on->toDateString(), 'narration' => 'Donation '.$d->receipt_no,
             'lines' => $received ? [$this->line($money, $p, 0), $this->line($fund, 0, $p)] : [$this->line($fund, $p, 0), $this->line($money, 0, $p)]];
+    }
+
+    /**
+     * D357 CASHC.1 period close: a surplus deposited into a bank is a contra Dr bank · Cr 1100; a shortfall drawn from a bank is a
+     * contra Dr 1100 · Cr bank; money brought in from another source is a journal Dr 1100 · Cr that account. An undone close posts nothing.
+     */
+    private function cashbook(int $id): ?array
+    {
+        $p = CashBookPeriod::active()->whereKey($id)->first();
+        if (!$p || $p->direction === 'none') return null;
+        $amount = Money::toPaisa((string) $p->settlement); if ($amount <= 0) return null;
+        if (!$p->account_code) throw new BusinessException(__('accounting.conflict'), 'cashbook_account_unmapped', 422);
+        $account = $this->accounting->account($p->account_code)->code; $cash = $this->accounting->account('1100')->code;
+        $deposit = $p->direction === 'deposit';
+        return ['type' => $p->source === 'bank' ? 'contra' : 'journal', 'date' => $p->closed_on->toDateString(),
+            'narration' => 'Cash book close '.$p->closed_on->toDateString(),
+            'lines' => $deposit ? [$this->line($account, $amount, 0), $this->line($cash, 0, $amount)] : [$this->line($cash, $amount, 0), $this->line($account, 0, $amount)]];
     }
 
     private function income(?int $categoryId): string

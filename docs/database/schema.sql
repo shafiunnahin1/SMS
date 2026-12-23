@@ -2512,6 +2512,29 @@ CREATE TABLE cash_book_closings (
     UNIQUE KEY unique_cash_day_revision (institution_id, date, revision),
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
+-- D357 CASHC.1: cash book period closes (and their undo rows); append-only (D32). The settlement brings the period's cash to zero.
+CREATE TABLE cash_book_periods (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('close','reopen') NOT NULL DEFAULT 'close',
+    reverses_id BIGINT UNSIGNED NULL,                       -- reopen: the close row it undoes
+    period_start DATE NULL,                                 -- NULL = from the first entry
+    closed_on DATE NOT NULL,
+    income_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+    expense_total DECIMAL(12,2) NOT NULL DEFAULT 0,
+    settlement DECIMAL(12,2) NOT NULL DEFAULT 0,
+    direction ENUM('none','deposit','withdraw') NOT NULL DEFAULT 'none',
+    source ENUM('none','bank','other') NOT NULL DEFAULT 'none',
+    account_code VARCHAR(20) NULL,
+    account_name VARCHAR(120) NULL,
+    voucher_id BIGINT UNSIGNED NULL,
+    note VARCHAR(255) NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX cash_book_periods_institution_id_closed_on_index (institution_id, closed_on),
+    UNIQUE KEY cash_book_periods_institution_id_reverses_id_unique (institution_id, reverses_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
 -- D84: tenant-bound refund snapshots; original request row is revision 1.
 CREATE UNIQUE INDEX unique_students_inst_id ON students(institution_id, id);
 CREATE TABLE fee_refunds (

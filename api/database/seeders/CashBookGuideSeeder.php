@@ -1,0 +1,26 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PageGuide;
+use Illuminate\Database\Seeder;
+
+// D357 (7): the cash book page guide now explains the whole cash book work (register, filters, print, day close, period close,
+// voucher, undo). PageGuideSeeder only fills missing pages, so this refreshes the two cash book pages - but never a text the
+// Super Admin has edited (updated_by set). The version goes up, so the guide pops up once again. Safe to run again.
+class CashBookGuideSeeder extends Seeder
+{
+    public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook'];
+
+    public function run(): void
+    {
+        $texts = PageGuideSeeder::texts();
+        foreach (self::PAGES as $key) {
+            $new = array_map(fn ($v) => is_array($v) ? implode("\n", $v) : $v, $texts[$key]);
+            $guide = PageGuide::where('page_key', $key)->first();
+            if (!$guide) { PageGuide::create(['page_key' => $key, 'version' => 1, 'updated_by' => null] + $new); continue; }
+            if ($guide->updated_by !== null || $guide->steps_bn === $new['steps_bn']) continue;
+            $guide->fill($new + ['version' => $guide->version + 1])->save();
+        }
+    }
+}

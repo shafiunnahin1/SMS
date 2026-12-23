@@ -90,6 +90,8 @@
   "ledger_accounts",
   "budget_lines",
   "cash_book_closings",
+  "vouchers",
+  "cash_book_periods",
   "certificates",
   "class_materials",
   "consents",
@@ -240,7 +242,6 @@
   "user_wallets",
   "vehicle_locations",
   "visitor_logs",
-  "vouchers",
   "voucher_lines",
   "wallet_recharge_requests",
   "year_students"
@@ -504,6 +505,28 @@
    "refs": {
     "closed_by": "users",
     "reopened_by": "users"
+   },
+   "polymorphic": []
+  },
+  "vouchers": {
+   "refs": {
+    "created_by": "users",
+    "posted_by": "users",
+    "reverses_id": "vouchers"
+   },
+   "polymorphic": [
+    {
+     "type_col": "(see note)",
+     "id_col": "source_id",
+     "targets": "by source"
+    }
+   ]
+  },
+  "cash_book_periods": {
+   "refs": {
+    "created_by": "users",
+    "reverses_id": "cash_book_periods",
+    "voucher_id": "vouchers"
    },
    "polymorphic": []
   },
@@ -1682,20 +1705,6 @@
     "created_by": "users"
    },
    "polymorphic": []
-  },
-  "vouchers": {
-   "refs": {
-    "created_by": "users",
-    "posted_by": "users",
-    "reverses_id": "vouchers"
-   },
-   "polymorphic": [
-    {
-     "type_col": "(see note)",
-     "id_col": "source_id",
-     "targets": "by source"
-    }
-   ]
   },
   "voucher_lines": {
    "refs": {

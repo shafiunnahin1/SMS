@@ -519,3 +519,9 @@ Adds `roll_setups.academic_group_id` (NULL = the whole class) and the stored `gr
 
 None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).
 
+## D357 — cash book period close
+
+```bash
+php artisan make:migration create_cash_book_periods_table   # 2027_01_22_000001
+```
+`cash_book_periods` is tenant scoped and append-only (D32): a close row, and a later `reopen` row (`reverses_id`) to undo it. Purged with the cash book history.
