@@ -43,11 +43,8 @@ class CashBookPeriodTest extends CashBookTestCase
         $across = $this->api('GET', $host, 'cashbook/ledger?from=2026-10-12&to=2026-10-14', $admin)->assertOk()->json('data');
         $this->assertSame(['50.00', '0.00'], [$across['income']['closing'], $across['expense']['closing']]);   // the totals restart after the close
 
-        // a close on or before the last one is refused; the accountant cannot close
+        // a close on or before the last one is refused
         $this->api('POST', $host, 'cashbook/periods', $admin, ['date' => '2026-10-11'])->assertUnprocessable();
-        $accountant = $this->makeUser($i, 'accountant');
-        $this->api('GET', $host, 'cashbook/periods', $accountant)->assertOk();
-        $this->api('POST', $host, 'cashbook/periods', $accountant, ['date' => '2026-10-14', 'source' => 'bank', 'account_code' => '1200'])->assertForbidden();
 
         // undo: a reopen row, the voucher reversed, the close row kept (D32)
         $this->api('POST', $host, "cashbook/periods/{$id}/reopen", $admin, ['reason' => 'wrong date'])->assertCreated();
@@ -58,6 +55,17 @@ class CashBookPeriodTest extends CashBookTestCase
             $this->expectException(\App\Exceptions\BusinessException::class);
             CashBookPeriod::find($id)->delete();
         });
+    }
+
+    public function test_the_accountant_closes_and_undoes_a_period_too(): void   // D358
+    {
+        [$i, $admin] = $this->tenant(); $host = $this->hostOf($i);
+        $accountant = $this->makeUser($i, 'accountant');
+        $this->fee($i, '400.00', 'cash', '2026-10-13');
+        $id = $this->api('POST', $host, 'cashbook/periods', $accountant, ['date' => '2026-10-13', 'source' => 'bank', 'account_name' => 'Sonali Bank'])
+            ->assertCreated()->json('data.id');
+        $this->api('POST', $host, "cashbook/periods/{$id}/reopen", $accountant, ['reason' => 'wrong bank'])->assertCreated();
+        $this->api('POST', $host, "cashbook/periods/{$id}/reopen", $accountant, ['reason' => 'again'])->assertStatus(422);   // already undone
     }
 
     public function test_shortfall_is_brought_in_from_another_source_without_accounting(): void

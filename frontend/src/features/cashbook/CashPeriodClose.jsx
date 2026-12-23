@@ -20,7 +20,7 @@ export default function CashPeriodClose() {
   const locale = i18n.language
   const qc = useQueryClient()
   const toast = useUiStore.getState().addToast
-  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'
+  const isAdmin = ['admin', 'accountant'].includes(useAuthStore(s => s.user?.role))   // D358: the accountant closes too
   const [date, setDate] = useState(today())
   const [form, setForm] = useState({ source: '', account_code: '', account_name: '', note: '' })
   const [reason, setReason] = useState('')

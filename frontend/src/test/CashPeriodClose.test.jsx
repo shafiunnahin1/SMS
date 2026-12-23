@@ -21,8 +21,8 @@ describe('cash book period close (D357)', () => {
     api.post.mockResolvedValue({ data: { data: { id: 5 } } })
   })
 
-  it('shows the surplus to deposit and lets the admin close into a bank account', async () => {
-    useAuthStore.setState({ user: { role: 'admin' } })
+  it.each(['admin', 'accountant'])('shows the surplus to deposit and lets the %s close into a bank account', async (role) => {
+    useAuthStore.setState({ user: { role } })
     api.get.mockResolvedValue({ data: { data: STATE({ income_total: '1000.00', expense_total: '300.00', cash: '700.00', settlement: '700.00', direction: 'deposit' }) } })
     wrap(<CashPeriodClose />)
     expect(await screen.findByText('Surplus to deposit into a bank: 700')).toBeInTheDocument()
@@ -33,12 +33,12 @@ describe('cash book period close (D357)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/cashbook/periods', expect.objectContaining({ source: 'bank', account_code: '1200' })))
   })
 
-  it('lets the accountant only check the figures', async () => {
-    useAuthStore.setState({ user: { role: 'accountant' } })
+  it('lets other staff only check the figures (D358: the admin and the accountant close)', async () => {
+    useAuthStore.setState({ user: { role: 'institution_staff' } })
     api.get.mockResolvedValue({ data: { data: STATE({ income_total: '100.00', expense_total: '250.00', cash: '-150.00', settlement: '150.00', direction: 'withdraw' }) } })
     wrap(<CashPeriodClose />)
     expect(await screen.findByText('Shortfall to bring in: 150')).toBeInTheDocument()
-    expect(screen.getByText('Only the admin can close a period. You can check the figures here.')).toBeInTheDocument()
+    expect(screen.getByText('Only the admin or the accountant can close a period. You can check the figures here.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close the period' })).toBeNull()
   })
 

@@ -648,7 +648,7 @@ Route::prefix('v1')->group(function () {
                 Route::post('/cashbook/{date}/close', [\App\Http\Controllers\CashBook\CashBookController::class, 'close']);
             });
             Route::post('/cashbook/{date}/reopen', [\App\Http\Controllers\CashBook\CashBookController::class, 'reopen'])->middleware('role:admin');
-            Route::middleware('role:admin')->group(function () {   // D357 (6): the admin closes and undoes a period
+            Route::middleware('role:admin,accountant')->group(function () {   // D358 (amends D357 (6)): the admin or the accountant closes and undoes a period
                 Route::post('/cashbook/periods', [\App\Http\Controllers\CashBook\CashBookController::class, 'closePeriod']);
                 Route::post('/cashbook/periods/{id}/reopen', [\App\Http\Controllers\CashBook\CashBookController::class, 'reopenPeriod'])->whereNumber('id');
             });
