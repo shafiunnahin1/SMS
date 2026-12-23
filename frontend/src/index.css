@@ -12,6 +12,18 @@
   body.printing-receipt .fixed:has(.receipt-print), body.printing-receipt [role="dialog"]:has(.receipt-print) { position: static; max-height: none; overflow: visible; }
 }
 
+/* D356 CASH.1: "Print" on the cash book prints only the A4 register pages, one sheet each */
+@media print {
+  body.printing-cashbook * { visibility: hidden; }
+  /* everything else leaves the flow, so no blank sheets follow the register */
+  body.printing-cashbook *:not(.cashbook-print):not(.cashbook-print *):not(:has(.cashbook-print)) { display: none !important; }
+  body.printing-cashbook .cashbook-print, body.printing-cashbook .cashbook-print * { visibility: visible; }
+  body.printing-cashbook .cashbook-print { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; gap: 0; }
+  /* the printer's own page margin takes the place of the 10 mm padding, so one register page is one sheet */
+  body.printing-cashbook .cashbook-page { border: 0; break-after: page; width: auto; height: auto; padding: 0; overflow: visible; }
+  body.printing-cashbook .cashbook-page:last-child { break-after: auto; }
+}
+
 /* D322 ACC.3: a page ticked "view" hides add / edit / delete (the server refuses them anyway: 403 page_view_only) */
 [data-readonly] [data-write] { display: none !important; }
 
