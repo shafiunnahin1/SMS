@@ -206,6 +206,7 @@ R21_APPROVED.update({'PHOTO.2': ('D355', ['PHOTO.1'])})
 R21_APPROVED.update({'CASH.1': ('D356', ['PHOTO.2'])})
 # D357: cash book period close (CASHC.1)
 R21_APPROVED.update({'CASHC.1': ('D357', ['CASH.1'])})
+R21_TABLES.update({'CASHC.1': {'cash_book_periods': 'D357'}})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
 R21_APPROVED.update({'SWA.1': ('D339', ['EXF.1'])})
