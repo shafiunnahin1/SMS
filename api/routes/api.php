@@ -643,10 +643,15 @@ Route::prefix('v1')->group(function () {
                 Route::get('/cashbook', [\App\Http\Controllers\CashBook\CashBookController::class, 'show']);
                 Route::get('/cashbook/range', [\App\Http\Controllers\CashBook\CashBookController::class, 'range']);
                 Route::get('/cashbook/ledger', [\App\Http\Controllers\CashBook\CashBookController::class, 'ledger']);   // D356 CASH.1
+                Route::get('/cashbook/periods', [\App\Http\Controllers\CashBook\CashBookController::class, 'periods']);   // D357 CASHC.1
                 Route::get('/cashbook/{date}/report.{ext}', [\App\Http\Controllers\CashBook\CashBookController::class, 'report']);
                 Route::post('/cashbook/{date}/close', [\App\Http\Controllers\CashBook\CashBookController::class, 'close']);
             });
             Route::post('/cashbook/{date}/reopen', [\App\Http\Controllers\CashBook\CashBookController::class, 'reopen'])->middleware('role:admin');
+            Route::middleware('role:admin')->group(function () {   // D357 (6): the admin closes and undoes a period
+                Route::post('/cashbook/periods', [\App\Http\Controllers\CashBook\CashBookController::class, 'closePeriod']);
+                Route::post('/cashbook/periods/{id}/reopen', [\App\Http\Controllers\CashBook\CashBookController::class, 'reopenPeriod'])->whereNumber('id');
+            });
         });
 
         // ── Fees (Step 4.4; slice: dues -> collect -> receipt) ──

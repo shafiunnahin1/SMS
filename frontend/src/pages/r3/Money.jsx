@@ -20,6 +20,7 @@ import { useInstitutionStore } from '../../store/institutionStore'
 import DateRangePicker from '../../components/DateRangePicker'
 import { FileDown, Printer, Share2, Image as ImageIcon } from 'lucide-react'
 import CashRegister from '../../features/cashbook/CashRegister'
+import CashPeriodClose from '../../features/cashbook/CashPeriodClose'
 import { amount, day, minus } from '../../features/cashbook/register'
 import { registerJpg, registerPdf, save, shareRegister } from '../../features/cashbook/cashbookExport'
 
@@ -130,6 +131,7 @@ export function CashBook() {
         </>
       )}
       <CashDayClose date={range.to} />
+      <CashPeriodClose />
     </div>
   )
 }

@@ -249,6 +249,7 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/support/tickets/{id}/messages' => fn (array $other) => $this->seedTicket($other),
             'POST api/v1/support/tickets/{id}/close' => fn (array $other) => $this->seedTicket($other),
             'POST api/v1/support/tickets/{id}/reopen' => fn (array $other) => $this->seedTicket($other),
+            'POST api/v1/cashbook/periods/{id}/reopen' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\CashBookPeriod::create(['closed_on' => '2026-01-01'])->id),   // D357 CASHC.1
             'POST api/v1/support/tickets/{id}/rate' => fn (array $other) => $this->seedTicket($other),
             'GET api/v1/expenses/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Expense::factory()->create()->id),
             // Date routes are independently covered by CashBookTenancyTest (no foreign row ID in the URL).

@@ -24,12 +24,14 @@ export function describe(row, t, locale) {
     case 'donation_reversal': return join([t(`r3.cash.reg.kind.${row.kind}`), join([row.head, row.donor ?? t('r3.cash.reg.anonymous')])], ': ')
     case 'store':
     case 'store_return': return join([t(`r3.cash.reg.kind.${row.kind}`), row.head], ': ')
+    case 'settlement_in':
+    case 'settlement_out': return join([t(`r3.cash.reg.kind.${row.kind}_${row.source}`), row.head], ': ')   // D357 period close
     default: return join([row.head, row.title], ': ')
   }
 }
 
 /** the receipt / voucher number column */
-export const reference = (row, locale) => digits(row.kind === 'expense' ? `#${row.ref}` : row.ref, locale)
+export const reference = (row, locale) => row.settlement ? '' : digits(row.kind === 'expense' ? `#${row.ref}` : row.ref, locale)
 
 /**
  * D356 (6): A4 pages. `heights` holds the measured px of every table line of each side (in order: previous balance, then each
