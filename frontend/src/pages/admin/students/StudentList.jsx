@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
-import { Plus, FileSpreadsheet } from 'lucide-react'
+import { Plus, FileSpreadsheet, Printer } from 'lucide-react'
 import { useModules } from '../../../hooks/useModules'
 import api from '../../../api/axios'
 import { useTerms } from '../../../hooks/useTerms'
@@ -53,6 +53,11 @@ export default function StudentList() {
       <PageHeader title={t('students.title')} actions={<>
         {has('data_migration') && <Link to="/admin/settings/imports" className="inline-flex items-center gap-2 h-10 px-4 rounded-token bg-surface text-content text-sm font-medium [border:1px_solid_var(--line)] hover:bg-surface-muted">
           <FileSpreadsheet aria-hidden="true" className="h-4 w-4" />{t('students.import')}</Link>}
+        {/* D361 PRB.2: the whole list (every page, these filters) on A4 */}
+        <Link to={`/admin/students/print?f=${encodeURIComponent(JSON.stringify({ q: q || undefined, admission: admission || undefined, program_id: programId || undefined,
+          group_id: groupId || undefined, batch_id: batchId || undefined, addr: Object.keys(addr).length ? addr : undefined }))}`} data-testid="print-all"
+          className="inline-flex items-center gap-2 h-10 px-4 rounded-token bg-surface text-content text-sm font-medium [border:1px_solid_var(--line)] hover:bg-surface-muted">
+          <Printer aria-hidden="true" className="h-4 w-4" />{t('student_print.open')}</Link>
         <Link to="/admin/students/add" className="inline-flex items-center gap-2 h-10 px-4 rounded-token bg-primary text-on-primary text-sm font-medium hover:opacity-90">
           <Plus aria-hidden="true" className="h-4 w-4" />{t('students.add')}
         </Link></>} />
