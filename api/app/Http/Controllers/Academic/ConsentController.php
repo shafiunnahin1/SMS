@@ -70,7 +70,7 @@ class ConsentController extends Controller
         return Student::whereHas('parents', fn ($q) => $q->whereKey($request->user()->id))->orderBy('id')->get();
     }
 
-    /** GET /students/{id}/consent-form.pdf (admin): the paper form the guardian signs (D50 Chromium; text is a lawyer-review draft) */
+    /** GET /students/{id}/consent-form.pdf (admin): the paper form the guardian signs (D50 Chromium; text: D364 CONS.1) */
     public function form(int $id, \App\Services\PdfService $pdf)
     {
         $student = \App\Models\Student::with('user:id,name')->findOrFail($id);

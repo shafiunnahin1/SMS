@@ -28,7 +28,7 @@ See (download the data), correct, stop SMS, withdraw consent, ask for erasure (t
 Encrypted connections, access control, logs.
 
 ## 8. Children
-Data of students under 18 is kept with a guardian's consent.
+Data of students under 18 is kept with a guardian's consent. The institution may publish photos of educational work, events and achievements on its website and in its publicity, under its own rules.
 
 ## 9. Changes
 Dated versions; guardians are told about major changes.
