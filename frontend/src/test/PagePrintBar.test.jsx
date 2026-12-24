@@ -32,3 +32,26 @@ describe('page print bar (D360)', () => {
     wrap.parentElement.remove()
   })
 })
+
+describe('the printed copy shows what was chosen (D360 fix)', () => {
+  it('writes the chosen option, the typed text and the ticks, not the first values', () => {
+    const area = document.createElement('div')
+    area.innerHTML = '<select><option>Class 6</option><option>Class 7</option></select><input type="checkbox"><input type="checkbox">'
+      + '<input value=""><textarea></textarea><input type="password" value="x">'
+    document.body.appendChild(area)
+    area.querySelector('select').value = 'Class 7'
+    area.querySelectorAll('input[type=checkbox]')[0].checked = true
+    area.querySelectorAll('input')[2].value = 'রহিম'
+    area.querySelector('textarea').value = 'নোট'
+    const wrap = sheetOf(area, {})
+    const text = new XMLSerializer().serializeToString(wrap)
+    expect(text).toContain('Class 7')
+    expect(text).not.toContain('Class 6')
+    expect(text).toContain('☑')
+    expect(text).toContain('☐')
+    expect(text).toContain('রহিম')
+    expect(text).toContain('নোট')
+    expect(wrap.querySelector('select, input, textarea')).toBeNull()
+    wrap.parentElement.remove(); area.remove()
+  })
+})

@@ -7,6 +7,26 @@ import { save } from '../cashbook/cashbookExport'
 const jpeg = (canvas) => new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('jpg'))), 'image/jpeg', 0.92))
 const A4_PX = 794   // 210 mm at 96 dpi
 
+// a copy of a page keeps the controls' first values, not what the person chose: each select, input and textarea becomes plain
+// text of its current value (a tick box a ☑ / ☐ mark), taken from the page itself
+const FIELDS = 'select, input, textarea'
+function frozen(area, copy) {
+  const live = [...area.querySelectorAll(FIELDS)]
+  ;[...copy.querySelectorAll(FIELDS)].forEach((el, i) => {
+    const from = live[i]
+    if (!from) return
+    const type = (from.getAttribute('type') || '').toLowerCase()
+    if (['hidden', 'file', 'button', 'submit', 'reset'].includes(type)) { el.remove(); return }
+    const text = from.tagName === 'SELECT' ? [...from.selectedOptions].map(o => o.textContent).join(', ')
+      : ['checkbox', 'radio'].includes(type) ? (from.checked ? '☑' : '☐')
+      : type === 'password' ? '' : from.value
+    const span = document.createElement('span')
+    span.textContent = text
+    Object.assign(span.style, { display: 'inline-block', minWidth: '1em', padding: '2px 4px', borderBottom: from.tagName === 'SELECT' || ['checkbox', 'radio'].includes(type) ? '0' : '1px dotted gray', whiteSpace: from.tagName === 'TEXTAREA' ? 'pre-wrap' : 'normal' })
+    el.replaceWith(span)
+  })
+}
+
 /** an A4-wide copy of the page with the heading on top, in an off-screen holder (the caller removes the holder) */
 export function sheetOf(area, { institution = '', title = '', date = '' } = {}) {
   // the holder sits off screen; the sheet inside stays in normal flow, so its drawn copy does not carry the off-screen position
@@ -22,6 +42,7 @@ export function sheetOf(area, { institution = '', title = '', date = '' } = {}) 
   head.children[1].textContent = title
   head.children[2].textContent = date
   const body = area.cloneNode(true)
+  frozen(area, body)
   body.querySelectorAll('button, [data-noprint], [role="tablist"], input[type="file"]').forEach(el => el.remove())
   wrap.append(head, body)
   holder.appendChild(wrap)
