@@ -1,0 +1,79 @@
+import { buildPdf, pageSlices, paperCanvas, whiteRow } from '../qb/paperImage'
+import { save } from '../cashbook/cashbookExport'
+
+// D360 MENU.2: any page as A4 sheets - the institution name, the page title and the date on top, then what the page shows
+// (buttons, inputs' arrows and anything marked data-noprint left out). The same in-browser drawing the question paper, the fee
+// receipt and the cash book use; no new package (G7). Each cut moves up to an all-white row so no line of text is split.
+const jpeg = (canvas) => new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('jpg'))), 'image/jpeg', 0.92))
+const A4_PX = 794   // 210 mm at 96 dpi
+
+/** an A4-wide copy of the page with the heading on top, in an off-screen holder (the caller removes the holder) */
+export function sheetOf(area, { institution = '', title = '', date = '' } = {}) {
+  // the holder sits off screen; the sheet inside stays in normal flow, so its drawn copy does not carry the off-screen position
+  const holder = document.createElement('div')
+  holder.setAttribute('aria-hidden', 'true')
+  Object.assign(holder.style, { position: 'fixed', top: '0', insetInlineStart: '-20000px' })
+  const wrap = document.createElement('div')
+  Object.assign(wrap.style, { width: `${A4_PX}px`, padding: '38px', background: 'white', color: 'black', boxSizing: 'border-box' })
+  const head = document.createElement('div')
+  Object.assign(head.style, { textAlign: 'center', borderBottom: '1px solid black', paddingBottom: '8px', marginBottom: '12px' })   // a printed sheet is black on white
+  head.innerHTML = '<div style="font-size:18px;font-weight:700"></div><div style="font-size:15px"></div><div style="font-size:12px"></div>'
+  head.children[0].textContent = institution
+  head.children[1].textContent = title
+  head.children[2].textContent = date
+  const body = area.cloneNode(true)
+  body.querySelectorAll('button, [data-noprint], [role="tablist"], input[type="file"]').forEach(el => el.remove())
+  wrap.append(head, body)
+  holder.appendChild(wrap)
+  document.body.appendChild(holder)
+  return wrap
+}
+
+async function pagesOf(area, meta) {
+  const wrap = sheetOf(area, meta)
+  try {
+    const canvas = await paperCanvas(wrap, 2)
+    const ctx = canvas.getContext('2d')
+    const pageHeight = Math.floor(canvas.width * 297 / 210)
+    return pageSlices(canvas, (from, to) => whiteRow(ctx, canvas.width, from, to)).map(s => {
+      const page = document.createElement('canvas')
+      page.width = canvas.width
+      page.height = pageHeight
+      const p = page.getContext('2d')
+      p.fillStyle = 'white'
+      p.fillRect(0, 0, page.width, page.height)
+      p.drawImage(canvas, 0, s.top, canvas.width, s.height, 0, 0, canvas.width, s.height)
+      return page
+    })
+  } finally { wrap.parentElement?.remove() }
+}
+
+export async function pagePdf(area, meta) {
+  const pages = []
+  for (const c of await pagesOf(area, meta)) pages.push({ bytes: new Uint8Array(await (await jpeg(c)).arrayBuffer()), width: c.width, height: c.height })
+  return new Blob([buildPdf(pages, 'A4', 'portrait')], { type: 'application/pdf' })
+}
+
+export async function pageJpg(area, meta) {
+  const list = await pagesOf(area, meta)
+  const gap = Math.max(12, Math.round((list[0]?.width ?? 0) * 0.03))
+  const sheet = document.createElement('canvas')
+  sheet.width = Math.max(1, ...list.map(c => c.width))
+  sheet.height = Math.max(1, list.reduce((h, c) => h + c.height, 0) + gap * Math.max(0, list.length - 1))
+  const ctx = sheet.getContext('2d')
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, sheet.width, sheet.height)
+  let y = 0
+  list.forEach(c => { ctx.drawImage(c, 0, y); y += c.height + gap })
+  return jpeg(sheet)
+}
+
+/** the share sheet with the PDF; false when the browser cannot share files (the caller then downloads it) */
+export async function sharePage(area, meta, name) {
+  const file = new File([await pagePdf(area, meta)], `${name}.pdf`, { type: 'application/pdf' })
+  if (!navigator.canShare?.({ files: [file] })) return false
+  try { await navigator.share({ files: [file], title: name }) } catch { /* the person closed the share sheet */ }
+  return true
+}
+
+export { save }
