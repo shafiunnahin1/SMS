@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\BusinessException;
 use App\Models\{BatchTeacher, Enrollment, Exam, ExamSubject, Result, Student, Subject, Teacher, User};
+use App\Support\AdminPanel;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -71,7 +72,7 @@ class ExamService
     /** D340 (4): delete saved marks of one subject (all, or only $studentIds); returns how many rows went */
     public function deleteMarks(Exam $exam, ExamSubject $es, ?array $studentIds, ?User $user = null): int
     {
-        if ($exam->status === 'published' && $user?->role !== 'admin') throw new BusinessException('exam is published', 'exam_published', 422);
+        if ($exam->status === 'published' && !AdminPanel::isHead($user)) throw new BusinessException('exam is published', 'exam_published', 422);
         return DB::transaction(function () use ($exam, $es, $studentIds) {
             $n = Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->when($studentIds !== null, fn ($q) => $q->whereIn('student_id', $studentIds))->delete();
             \App\Models\AuditLog::record('exam.marks_deleted', $exam, ['subject_id' => $es->subject_id, 'marks' => $n, 'published' => $exam->status === 'published']);
@@ -90,7 +91,7 @@ class ExamService
     private function assertDeletable(Exam $exam, ?User $user, int $marks, bool $confirm, string $code): void
     {
         $published = $exam->status === 'published';
-        if ($published && $user !== null && $user->role !== 'admin') throw new BusinessException('exam is published', 'exam_published', 422);
+        if ($published && $user !== null && !AdminPanel::isHead($user)) throw new BusinessException('exam is published', 'exam_published', 422);
         if (($marks > 0 || $published) && !$confirm) throw new BusinessException('marks would be deleted', $code, 422, ['marks' => $marks, 'published' => $published]);
     }
 

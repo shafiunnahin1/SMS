@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Exams\BulkResultsRequest;
 use App\Models\{Enrollment, Exam, ExamSubject, Result, Student};
 use App\Services\{DepartmentAcademicReadService, DepartmentRequestContextService, DepartmentRoutePermissionResolver, ExamService, InstitutionSettings, PdfService, ResultService};
-use App\Support\Tenancy;
+use App\Support\{AdminPanel, Tenancy};
 use Illuminate\Http\Request;
 
 // Step 4.5: marks entry (a teacher only for their own subjects - in their own batches unless they are the subject's teacher),
@@ -107,7 +107,7 @@ class ResultController extends Controller
         if ($batchIds === [] || ($batchIds !== null && !$this->exams->sitters($exam, $es, $batchIds)->contains('student_id', $result->student_id))) {
             throw new BusinessException('not your subject', 'forbidden', 403);
         }
-        if ($exam->status === 'published' && $request->user()->role !== 'admin') throw new BusinessException('published', 'exam_published', 422);
+        if ($exam->status === 'published' && !AdminPanel::isHead($request->user())) throw new BusinessException('published', 'exam_published', 422);   // D161 (3)
         app(MarkSubmissionService::class)->assertEditable($es, $request->user());   // D162 (2)
         $data = $request->validate(['marks_obtained' => 'nullable|numeric|min:0|max:1000', 'components' => 'nullable|array', 'components.*' => 'nullable|numeric|min:0|max:1000',
             'is_absent' => 'nullable|boolean', 'teacher_remarks' => 'nullable|string|max:255']);
