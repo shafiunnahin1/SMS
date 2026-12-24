@@ -16,7 +16,6 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
-import Tabs from '../../../ui/variants/Tabs'
 import StatCard from '../../../ui/variants/StatCard'
 
 const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
@@ -26,12 +25,11 @@ const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
 export default function FeeLedger() {
   const { t } = useTranslation()
   const isAdmin = useAuthStore(s => s.role) === 'admin'
-  const [tab, setTab] = useState('receipts')
+  // D360 MENU.1: for the admin the receipts list is its own tab next to this page (the Receipts page), so this page opens on its report
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('fees.ledger_title')} />
-      {isAdmin && <Tabs items={[{ key: 'receipts', label: t('fees.receipts') }, { key: 'report', label: t('fees.report_title') }]} value={tab} onChange={setTab} label={t('fees.ledger_title')} />}
-      {tab === 'report' && isAdmin ? <FeeReport /> : <Receipts />}
+      {isAdmin ? <FeeReport /> : <Receipts />}
     </div>
   )
 }
