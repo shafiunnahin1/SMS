@@ -115,7 +115,7 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
     <tr className={`border-y border-line ${cls}`} data-testid={testid}><td className="p-1.5 text-end">{label}</td><td className="whitespace-nowrap p-1.5 text-end">{value}</td></tr>
   )
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3" data-printable>   {/* D361 PRB.1: a receipt is something to print */}
       <div className="flex flex-wrap gap-2 receipt-no-print" role="radiogroup" aria-label={t('fees.receipt_view.copies')}>
         {[1, 2].map(n => (
           <label key={n} className="flex items-center gap-1 text-sm"><input type="radio" name="receipt-copies" checked={copies === n} onChange={() => setCopies(n)} data-copies={n} />
