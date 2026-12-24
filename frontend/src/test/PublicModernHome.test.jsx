@@ -15,7 +15,7 @@ const at = (settings) => {
 }
 
 // D326 WEBD.1: classic stays the default; modern shows its sections; no admission button while admission is closed; the gallery has
-// the hero picture and only teachers the server lists (those who agreed) with a photo. Synthetic data only.
+// default drawings while there is no gallery photo, never a teacher (D369). Synthetic data only.
 describe('modern public home (D326 WEBD.1)', () => {
   beforeEach(() => { api.get.mockReset(); i18n.changeLanguage('en') })
 
@@ -32,7 +32,7 @@ describe('modern public home (D326 WEBD.1)', () => {
     expect(screen.getByTestId('modern-note')).toHaveTextContent('Open day')
     expect(screen.getByTestId('modern-apply')).toBeInTheDocument()
     const gallery = await screen.findByTestId('modern-gallery')
-    expect(gallery.querySelectorAll('button[aria-label]')).toHaveLength(2)   // the hero and the one teacher with a photo
+    expect(gallery.querySelectorAll('button[aria-label]')).toHaveLength(5)   // D369: the five default drawings while the gallery is empty
     expect(screen.queryByLabelText('No Photo')).toBeNull()
   })
 
