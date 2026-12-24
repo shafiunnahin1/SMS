@@ -75,11 +75,14 @@ export default function CashRegister({ data, sheetsRef, institution, range }) {
     </div>
   )
   return (
-    <div>
-      <div ref={measureRef} aria-hidden="true" className="cashbook-measure pointer-events-none invisible absolute w-[210mm] p-[10mm]">
+    <div className="min-w-0">
+      {/* the A4 measuring box sits in a zero-size clipped holder, so it never makes the page wider than a phone screen */}
+      <div className="relative h-0 overflow-hidden">
+      <div ref={measureRef} aria-hidden="true" className="cashbook-measure pointer-events-none invisible absolute top-0 w-[210mm] p-[10mm]">
         {title}
         <Table side="income" items={all.income} t={t} locale={locale} measure />
         <Table side="expense" items={all.expense} t={t} locale={locale} measure />
+      </div>
       </div>
       <div className="overflow-x-auto">
         <div ref={sheetsRef} className="cashbook-print flex flex-col gap-4" data-testid="cash-register" data-pages={pages?.length ?? 0}>
