@@ -43,6 +43,13 @@ export function sheetOf(area, { institution = '', title = '', date = '' } = {}) 
   head.children[2].textContent = date
   const body = area.cloneNode(true)
   frozen(area, body)
+  // D360 fix: a paper is A4 wide, so a list always prints as its table, never as the phone's cards (whatever the screen width),
+  // and a button inside a table cell (a name that opens the record) keeps its text
+  body.querySelectorAll('[data-print-cards]').forEach(el => el.remove())
+  body.querySelectorAll('[data-print-table]').forEach(el => { el.classList.remove('hidden'); el.style.display = 'block' })
+  body.querySelectorAll('[data-print-table] td button').forEach(el => {
+    const span = document.createElement('span'); span.textContent = el.textContent; el.replaceWith(span)
+  })
   body.querySelectorAll('button, [data-noprint], [role="tablist"], input[type="file"]').forEach(el => el.remove())
   wrap.append(head, body)
   holder.appendChild(wrap)
