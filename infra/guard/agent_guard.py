@@ -91,6 +91,7 @@ R21_APPROVED.update({'PRC.1': ('D285', ['IPS.1']), 'PRC.2': ('D285', ['PRC.1']),
     'WEB.1': ('D286', ['IPS.1']), 'WEB.2': ('D286', ['WEB.1']), 'WEB.3': ('D286', ['WEB.2']),
     'TSA.1': ('D287', ['IPS.1']), 'PRF.1': ('D287', ['IPS.1']), 'ADH.1': ('D287', ['IPS.1'])})
 R21_TABLES.update({'WEB.1': {'site_people': 'D286', 'site_achievers': 'D286', 'site_testimonials': 'D286', 'teachers': 'D286'}})
+R21_TABLES.update({'GAL.1': {'gallery_albums': 'D364', 'gallery_items': 'D364'}})
 # D288: lower module prices, all modules 5,000 a month (PRC.3)
 R21_APPROVED.update({'PRC.3': ('D288', ['PRC.1'])})
 # D292: own profile fields, OTP, public teacher fields (PRF.1)
@@ -169,6 +170,8 @@ R21_APPROVED.update({'WEBD.1': ('D326', ['RCT.4'])})
 R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2']), 'WEBD.4': ('D327', ['WEBD.3']), 'WEBD.5': ('D327', ['WEBD.4']), 'WEBD.6': ('D327', ['WEBD.5'])})
 # D328: institution contact in the general settings; a new receipt look
 R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'])})
+# D364: the glossy home page as the owner's sample, and the photo gallery
+R21_APPROVED.update({'WEBD.7': ('D364', ['WEBD.5']), 'GAL.1': ('D364', ['WEBD.7']), 'LOGO.2': ('D364', ['GAL.1']), 'CONS.1': ('D364', ['GAL.1'])})
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
 # D341: EXF.3, EXF.2, EXF.4 exam group kind, department folders, subjects from papers
