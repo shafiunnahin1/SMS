@@ -366,16 +366,20 @@
   "title_bn": "একাডেমিক ক্যালেন্ডার",
   "title_en": "Academic calendar",
   "steps_bn": [
+   "কী কাজে: ছুটি, অনুষ্ঠান আর শিক্ষাবর্ষের তারিখ রাখা; সবাই অ্যাপে দেখতে পান।",
    "উপরের ট্যাব থেকে ছুটি, ইভেন্ট, ক্যালেন্ডার বা শিক্ষাবর্ষ বেছে নিন।",
    "ছুটি যোগ করতে নাম ও তারিখ দিন; কয়েক দিনের ছুটিতে শেষ তারিখও দিন।",
    "শিক্ষাবর্ষ ট্যাবে নতুন বছর তৈরি করুন (শুরু ও শেষ তারিখসহ), তারপর দরকার হলে \"চলতি করুন\" চাপুন।",
-   "সংরক্ষণ করলে শিক্ষার্থী, অভিভাবক ও শিক্ষক অ্যাপে জানতে পারেন।"
+   "সংরক্ষণ করলে শিক্ষার্থী, অভিভাবক ও শিক্ষক অ্যাপে জানতে পারেন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: keeping holidays, events and the academic year dates; everyone sees them in the app.",
    "Pick Holidays, Events, Calendar or Academic years from the tabs at the top.",
    "To add a holiday give its name and date; for several days give the end date too.",
    "In Academic years create the new year with its start and end dates, then press \"Make current\" when needed.",
-   "After saving, students, parents and teachers are told in the app."
+   "After saving, students, parents and teachers are told in the app.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "প্রস্তাবিত ছুটির নাম ও তারিখ যাচাই না করে সংরক্ষণ করা।",
@@ -392,16 +396,20 @@
   "title_bn": "শ্রেণি",
   "title_en": "Classes",
   "steps_bn": [
+   "কী কাজে: প্রতিষ্ঠানের শ্রেণি বা কোর্সের তালিকা বানানো; বাকি সব কাজ এর ওপর দাঁড়ায়।",
    "\"নতুন\" বোতাম চাপুন এবং নাম ও নম্বর (যেমন ৬) দিন।",
    "বিজ্ঞান/ব্যবসায়/মানবিক থাকলে \"এই শ্রেণিতে গ্রুপ আছে\" টিক দিন।",
    "দরকার হলে কোর্স ফি, প্রশ্নব্যাংকের শ্রেণি ও বোর্ড পরীক্ষার ধাপ বেছে নিন।",
-   "ওয়েবসাইটে দেখাতে চাইলে \"ওয়েবসাইটে দেখান\" টিক দিয়ে ছোট বিবরণ লিখুন, তারপর সংরক্ষণ করুন।"
+   "ওয়েবসাইটে দেখাতে চাইলে \"ওয়েবসাইটে দেখান\" টিক দিয়ে ছোট বিবরণ লিখুন, তারপর সংরক্ষণ করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: making the list of classes or courses; everything else builds on it.",
    "Press \"New\" and give the name and number (for example 6).",
    "If it has Science/Business/Humanities, tick \"This class has groups\".",
    "Where needed pick the course fee, question-bank class and board exam stage.",
-   "To show it on the website tick \"Show on website\", write a short description and save."
+   "To show it on the website tick \"Show on website\", write a short description and save.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "গ্রুপ থাকা শ্রেণিতে \"গ্রুপ আছে\" টিক না দেওয়া।",
@@ -418,16 +426,22 @@
   "title_bn": "প্রমোশন ও TC",
   "title_en": "Promotion and TC",
   "steps_bn": [
+   "কী কাজে: বছর শেষে শিক্ষার্থীদের পরের শ্রেণিতে তোলা আর ছাড়পত্র (TC) দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে বছর শেষ আর প্রমোশন ও TC পাশাপাশি আছে (শুধু স্কুল ও কলেজে); যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"প্রমোশন\" ট্যাবে বর্তমান শাখা বাছাই করুন এবং কোন শাখায় যাবে তা বেছে নিন।",
    "যারা পাস করেনি তাদের টিক তুলে দিন, তারপর \"প্রমোট\" চাপুন।",
    "TC দিতে \"ছাড়পত্র (TC)\" ট্যাবে নাম বা আইডি দিয়ে শিক্ষার্থী খুঁজুন।",
-   "শেষ শ্রেণি, শেষ উপস্থিতির দিন, আচরণ ও কারণ লিখে \"TC দিন\" চাপুন এবং প্রিন্ট করুন।"
+   "শেষ শ্রেণি, শেষ উপস্থিতির দিন, আচরণ ও কারণ লিখে \"TC দিন\" চাপুন এবং প্রিন্ট করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: moving students up to the next class at year end and issuing transfer certificates (TC).",
+   "The tabs on top hold year end and promotion/TC side by side (schools and colleges only); only the tabs you are allowed show.",
    "In the Promotion tab pick the current section and the section they go to.",
    "Untick those who did not pass, then press \"Promote\".",
    "For a TC, find the student by name or ID in the Transfer certificate (TC) tab.",
-   "Fill in last class, last day attended, conduct and reason, press \"Issue TC\" and print it."
+   "Fill in last class, last day attended, conduct and reason, press \"Issue TC\" and print it.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ফেল করা শিক্ষার্থীর টিক না তুলে সবাইকে প্রমোট করা।",
@@ -444,16 +458,22 @@
   "title_bn": "রুটিন",
   "title_en": "Class routine",
   "steps_bn": [
+   "কী কাজে: শাখা ধরে সাপ্তাহিক ক্লাস রুটিন বানানো আর প্রিন্ট করা।",
+   "এই পাতার ওপরের ট্যাবে রুটিন আর বদলি শিক্ষক পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "উপরে শ্রেণি/শাখা বাছাই করুন; তার রুটিন দেখাবে।",
    "\"পিরিয়ড যোগ করুন\" চাপুন এবং দিন, বিষয়, শিক্ষক, শুরু ও শেষ সময় দিন।",
    "দরকার হলে কক্ষ নম্বর লিখে সংরক্ষণ করুন।",
-   "ভুল হলে পিরিয়ডে \"সম্পাদনা\" বা \"মুছুন\" চাপুন; শেষে \"প্রিন্ট\" করুন।"
+   "ভুল হলে পিরিয়ডে \"সম্পাদনা\" বা \"মুছুন\" চাপুন; শেষে \"প্রিন্ট\" করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: making and printing the weekly class routine of each section.",
+   "The tabs on top hold the routine and substitute teachers side by side; only the tabs you are allowed show.",
    "Pick the class/section at the top to see its routine.",
    "Press \"Add a period\" and give the day, subject, teacher, start and end time.",
    "Add a room if needed and save.",
-   "Use Edit or Delete on a period to fix it; finally press \"Print\"."
+   "Use Edit or Delete on a period to fix it; finally press \"Print\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "একই শিক্ষককে একই সময়ে দুই জায়গায় দেওয়া।",
@@ -470,16 +490,20 @@
   "title_bn": "বিষয়",
   "title_en": "Subjects",
   "steps_bn": [
+   "কী কাজে: প্রতি শ্রেণির বিষয়, পূর্ণ নম্বর, পাস নম্বর আর বিষয়-শিক্ষক ঠিক করা।",
    "শ্রেণি বেছে নিন; তার বিষয়ের তালিকা দেখাবে।",
    "নতুন বিষয়ে নাম, কোড, পূর্ণ নম্বর ও পাস নম্বর দিন।",
    "গ্রুপের বিষয় হলে এক বা একাধিক গ্রুপ টিক দিন; কোনো টিক না দিলে বিষয়টি সব গ্রুপের।",
-   "ধর্ম বিষয় বা ঐচ্ছিক (৪র্থ) বিষয় হলে তা বেছে নিন, শিক্ষক দিন এবং সংরক্ষণ করুন।"
+   "ধর্ম বিষয় বা ঐচ্ছিক (৪র্থ) বিষয় হলে তা বেছে নিন, শিক্ষক দিন এবং সংরক্ষণ করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: setting each class's subjects, full and pass marks and subject teachers.",
    "Pick a class to see its subjects.",
    "For a new subject give the name, code, full marks and pass marks.",
    "For a group subject tick one or more groups; no tick means every group.",
-   "Mark a religion or optional (4th) subject if it is one, assign a teacher and save."
+   "Mark a religion or optional (4th) subject if it is one, assign a teacher and save.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "গ্রুপের বিষয়ে গ্রুপ টিক না দেওয়া, ফলে সবার জন্য হয়ে যায়।",
@@ -496,16 +520,22 @@
   "title_bn": "বদলি শিক্ষক",
   "title_en": "Substitute teachers",
   "steps_bn": [
+   "কী কাজে: কোনো শিক্ষক ছুটিতে থাকলে তাঁর ক্লাসে বদলি শিক্ষক বসানো।",
+   "এই পাতার ওপরের ট্যাবে রুটিন আর বদলি শিক্ষক পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "তারিখের সীমা বেছে \"দেখান\" চাপুন।",
    "ছুটিতে থাকা শিক্ষকের যে পিরিয়ডে বদলি লাগবে তা তালিকায় আসবে।",
    "প্রতিটি পিরিয়ডে একজন খালি শিক্ষককে বদলি হিসেবে দিন।",
-   "শিক্ষক গ্রহণ করলে পিরিয়ডটি নিশ্চিত হয় এবং তিনি সেই হাজিরা নেন।"
+   "শিক্ষক গ্রহণ করলে পিরিয়ডটি নিশ্চিত হয় এবং তিনি সেই হাজিরা নেন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: putting a substitute teacher in the classes of a teacher on leave.",
+   "The tabs on top hold the routine and substitute teachers side by side; only the tabs you are allowed show.",
    "Choose the date range and press \"Show\".",
    "Periods of teachers on leave that need cover appear in the list.",
    "Give each period a free teacher as substitute.",
-   "When the teacher accepts, the period is confirmed and they take its attendance."
+   "When the teacher accepts, the period is confirmed and they take its attendance.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ছুটি অনুমোদনের আগেই বদলি খোঁজা।",
@@ -522,16 +552,22 @@
   "title_bn": "সিলেবাস ও পাঠ-পরিকল্পনা",
   "title_en": "Syllabus and lesson plans",
   "steps_bn": [
+   "কী কাজে: প্রতি বিষয়ের অধ্যায় আর পাঠ-পরিকল্পনা রাখা, আর কতটা পড়ানো হলো দেখা।",
+   "এই পাতার ওপরের ট্যাবে সিলেবাস আর হোমওয়ার্ক পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "শ্রেণি ও বিষয় বাছাই করুন।",
    "\"নতুন অধ্যায়\" ও \"নতুন পাঠ\" দিয়ে অধ্যায় যোগ করুন; প্রতিটিতে টার্ম ও পিরিয়ড সংখ্যা দিন।",
    "চাইলে অন্য শ্রেণি থেকে কপি, প্রশ্নব্যাংক থেকে নেওয়া বা Excel থেকে আমদানি করুন।",
-   "অভিভাবক ও শিক্ষার্থীকে শেষ হওয়া অধ্যায় দেখাতে নিচের সুইচ চালু করুন।"
+   "অভিভাবক ও শিক্ষার্থীকে শেষ হওয়া অধ্যায় দেখাতে নিচের সুইচ চালু করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: keeping the chapters and lesson plans of each subject and seeing how much has been taught.",
+   "The tabs on top hold the syllabus and homework side by side; only the tabs you are allowed show.",
    "Pick the class and subject.",
    "Add chapters with \"New chapter\" and \"New lesson\"; give each its term and number of periods.",
    "Or copy from another class, take from the question bank, or import from Excel.",
-   "Switch on the option below to show completed chapters to parents and students."
+   "Switch on the option below to show completed chapters to parents and students.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল বিষয়ে অধ্যায় যোগ করা।",
@@ -548,16 +584,22 @@
   "title_bn": "বছর শেষ ও নতুন শিক্ষাবর্ষ",
   "title_en": "Year end and new academic year",
   "steps_bn": [
+   "কী কাজে: বছর শেষে ফল, নতুন রোল, নতুন শাখা আর পরের শিক্ষাবর্ষ খোলার সব ধাপ এক জায়গা থেকে ক্রমে শেষ করা।",
+   "এই পাতার ওপরের ট্যাবে বছর শেষ আর প্রমোশন ও TC পাশাপাশি আছে (শুধু স্কুল ও কলেজে); যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "পরের শিক্ষাবর্ষ না থাকলে \"পরের শিক্ষাবর্ষ তৈরি\" চাপুন।",
    "প্রতিটি সারি একটি শ্রেণি; নামে চাপ দিলে তার ধাপগুলো পপ-আপে খোলে।",
    "প্রতিটি ধাপে \"খুলুন\" চাপে সেই কাজের পাতায় যান (ফল, রোল, শাখা ইত্যাদি)।",
-   "ধাপগুলো ক্রমে শেষ করুন; আগের ধাপ বাকি থাকলে সতর্কবার্তা দেখাবে।"
+   "ধাপগুলো ক্রমে শেষ করুন; আগের ধাপ বাকি থাকলে সতর্কবার্তা দেখাবে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: finishing every year-end step in order from one place: results, new rolls, new sections and the next year.",
+   "The tabs on top hold year end and promotion/TC side by side (schools and colleges only); only the tabs you are allowed show.",
    "If the next academic year is missing press \"Create next academic year\".",
    "Each row is one class; press its name to open its steps in a pop-up.",
    "Press \"Open\" on a step to go to that work (results, rolls, sections and so on).",
-   "Finish the steps in order; a warning shows while an earlier step is pending."
+   "Finish the steps in order; a warning shows while an earlier step is pending.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "রোল ঠিক হওয়ার আগেই নতুন বছরের শাখা বানানো।",
@@ -1006,16 +1048,20 @@
   "title_bn": "শাখা",
   "title_en": "Sections",
   "steps_bn": [
+   "কী কাজে: প্রতি শিক্ষাবর্ষে শাখা বা ব্যাচ বানানো আর দায়িত্বপ্রাপ্ত শিক্ষক দেওয়া।",
    "শিক্ষাবর্ষ বাছাই করে শাখার তালিকা দেখুন।",
    "\"নতুন\" চাপুন; নাম, শ্রেণি ও দায়িত্বপ্রাপ্ত শিক্ষক দিন।",
    "প্রতিটি শাখায় শিক্ষার্থীর সংখ্যা ও অবস্থা দেখুন।",
-   "শাখায় চাপ দিয়ে খুলে সম্পাদনা করুন।"
+   "শাখায় চাপ দিয়ে খুলে সম্পাদনা করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: making the sections or batches of each year and naming the teacher in charge.",
    "Pick the academic year to see the sections.",
    "Press \"New\"; give the name, class and teacher in charge.",
    "See each section's student count and status.",
-   "Open a section to edit it."
+   "Open a section to edit it.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল শিক্ষাবর্ষে শাখা বানানো।",
@@ -1700,16 +1746,22 @@
   "title_bn": "হোমওয়ার্ক",
   "title_en": "Homework",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীদের বাড়ির কাজ দেওয়া, জমা দেখা আর গ্রেড দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে সিলেবাস আর হোমওয়ার্ক পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন হোমওয়ার্ক\" চাপুন; শাখা, বিষয় ও শিক্ষার্থী (সবাই বা কয়েকজন) বেছে নিন।",
    "শিরোনাম, বিবরণ, জমার শেষ তারিখ দিন; দরকার হলে ফাইল (PDF বা ছবি, ৫ MB পর্যন্ত) দিন।",
    "\"হোমওয়ার্ক দিন\" চাপুন।",
-   "\"জমা\" খুলে কে জমা দিয়েছে দেখুন, কাগজে জমা চিহ্ন দিন, গ্রেড ও মতামত দিন।"
+   "\"জমা\" খুলে কে জমা দিয়েছে দেখুন, কাগজে জমা চিহ্ন দিন, গ্রেড ও মতামত দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: giving students homework, seeing submissions and grading them.",
+   "The tabs on top hold the syllabus and homework side by side; only the tabs you are allowed show.",
    "Press \"New homework\"; pick the section, subject and students (everyone or some).",
    "Give the title, description and due date; add a file (PDF or image, up to 5 MB) if needed.",
    "Press \"Give homework\".",
-   "Open \"Submissions\" to see who submitted, mark paper hand-ins, and give grade and feedback."
+   "Open \"Submissions\" to see who submitted, mark paper hand-ins, and give grade and feedback.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল শাখায় হোমওয়ার্ক দেওয়া।",
@@ -2314,16 +2366,20 @@
   "title_bn": "অনলাইন ক্লাস",
   "title_en": "Online classes",
   "steps_bn": [
+   "কী কাজে: Zoom বা Meet-এর মতো অনলাইন ক্লাসের সময় আর লিংক জানানো।",
    "\"নতুন অনলাইন ক্লাস\" চাপুন; শিরোনাম, শ্রেণি, বিষয় ও শিক্ষক দিন।",
    "তারিখ, সময়, সময়কাল, প্ল্যাটফর্ম, মিটিং লিংক, আইডি ও পাসকোড দিন।",
    "\"ক্লাস নির্ধারণ\" চাপুন; শিক্ষার্থী ও অভিভাবক নোটিশ পান।",
-   "শেষে \"সম্পন্ন\" চিহ্ন দিন এবং রেকর্ডিং লিংক থাকলে দিন।"
+   "শেষে \"সম্পন্ন\" চিহ্ন দিন এবং রেকর্ডিং লিংক থাকলে দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: announcing the time and link of online classes such as Zoom or Meet.",
    "Press \"New online class\"; give title, class, subject and teacher.",
    "Give date, time, duration, platform, meeting link, ID and passcode.",
    "Press \"Schedule class\"; students and parents get a notice.",
-   "Mark it completed and add the recording link if there is one."
+   "Mark it completed and add the recording link if there is one.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল লিংক দেওয়া।",
