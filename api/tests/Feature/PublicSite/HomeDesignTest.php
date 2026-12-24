@@ -43,4 +43,27 @@ class HomeDesignTest extends TestCase
         $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['home_design' => 'classic'])->assertOk();
         $this->api('GET', $s['host'], 'public/site')->assertJsonPath('data.settings.home_design', 'classic');
     }
+
+    // D364 WEBD.7: statistics, floating cards, office hours and FAQ are saved, empty ones dropped, limits kept, other institution unchanged
+    public function test_glossy_settings_are_saved_and_public(): void
+    {
+        $s = $this->school('gset');
+        $o = $this->school('gset2');
+        foreach ([$s, $o] as $x) $this->api('PUT', $x['host'], 'admin/settings/website', $x['admin'], ['enabled' => true])->assertOk();
+        $this->api('GET', $s['host'], 'public/site')->assertJsonPath('data.settings.stats', [])->assertJsonPath('data.settings.faq', [])->assertJsonPath('data.settings.office_hours', '');
+        $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], [
+            'stats' => [['value' => '৮০০+', 'label' => 'শিক্ষার্থী'], ['value' => '', 'label' => '']],
+            'float_cards' => [['value' => '০১-১০', 'label' => 'শ্রেণি']],
+            'office_hours' => 'শনি-বৃহস্পতি সকাল ৮টা-২টা',
+            'faq' => [['q' => 'ভর্তি কবে?', 'a' => 'জানুয়ারিতে।']],
+        ])->assertOk()->assertJsonPath('data.stats', [['value' => '৮০০+', 'label' => 'শিক্ষার্থী']]);
+        $this->api('GET', $s['host'], 'public/site')
+            ->assertJsonPath('data.settings.stats.0.value', '৮০০+')->assertJsonPath('data.settings.float_cards.0.label', 'শ্রেণি')
+            ->assertJsonPath('data.settings.office_hours', 'শনি-বৃহস্পতি সকাল ৮টা-২টা')->assertJsonPath('data.settings.faq.0.q', 'ভর্তি কবে?');
+        $five = array_fill(0, 5, ['value' => '1', 'label' => 'x']);
+        $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['stats' => $five])->assertStatus(422)->assertJsonValidationErrors('stats');
+        $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['float_cards' => array_fill(0, 3, ['value' => '1'])])->assertStatus(422);
+        $this->api('PUT', $s['host'], 'admin/settings/website', $s['admin'], ['faq' => array_fill(0, 11, ['q' => 'q', 'a' => 'a'])])->assertStatus(422);
+        $this->api('GET', $o['host'], 'public/site')->assertJsonPath('data.settings.stats', [])->assertJsonPath('data.settings.faq', []);
+    }
 }

@@ -130,7 +130,7 @@ export function PublicHome() {
   if (s.home_design === 'campus') return <PublicLayout><CampusHome site={d} /></PublicLayout>   // D327 WEBD.2
   if (s.home_design === 'atlas') return <PublicLayout><AtlasHome site={d} /></PublicLayout>   // D327 WEBD.3
   if (s.home_design === 'discover') return <PublicLayout><DiscoverHome site={d} /></PublicLayout>   // D327 WEBD.4
-  if (s.home_design === 'glossy') return <PublicLayout><GlossyHome site={d} /></PublicLayout>   // D327 WEBD.5
+  if (s.home_design === 'glossy') return <GlossyHome site={d} />   // D327 WEBD.5; D364 WEBD.7: its own top bar, navbar and footer
   if (s.home_design === 'bright') return <PublicLayout><BrightHome site={d} /></PublicLayout>   // D327 WEBD.6
   return (
     <PublicLayout>

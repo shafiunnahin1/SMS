@@ -30,6 +30,11 @@ class PublicSiteService
             'seo' => ['title' => (string) ($s['seo']['title'] ?? ''), 'description' => (string) ($s['seo']['description'] ?? '')],
             'alert_sms' => (bool) ($s['alert_sms'] ?? false),
             'home_design' => in_array($s['home_design'] ?? '', self::DESIGNS, true) ? $s['home_design'] : 'classic',   // D326 WEBD.1, D327
+            // D364 WEBD.7: the institution's own figures and answers, plain text; an empty one is not shown
+            'stats' => self::pairs($s['stats'] ?? [], 'value', 'label', 4),
+            'float_cards' => self::pairs($s['float_cards'] ?? [], 'value', 'label', 2),
+            'office_hours' => (string) ($s['office_hours'] ?? ''),
+            'faq' => self::pairs($s['faq'] ?? [], 'q', 'a', 10),
         ];
     }
 
@@ -53,6 +58,18 @@ class PublicSiteService
         return $path ? Storage::disk('public')->url($path) : null;
     }
 
+    /** a short list of two-text items, the empty ones dropped */
+    public static function pairs($list, string $a, string $b, int $max): array
+    {
+        $out = [];
+        foreach (is_array($list) ? $list : [] as $x) {
+            $x = is_array($x) ? $x : [];
+            $va = trim((string) ($x[$a] ?? '')); $vb = trim((string) ($x[$b] ?? ''));
+            if ($va !== '' || $vb !== '') $out[] = [$a => $va, $b => $vb];
+        }
+        return array_slice($out, 0, $max);
+    }
+
     public function payload(Institution $i): array
     {
         return Cache::remember(self::key($i->id), 300, function () use ($i) {
@@ -72,7 +89,8 @@ class PublicSiteService
                 'logo_url' => $i->logo_path ? Storage::disk('public')->url($i->logo_path) : null,
                 'settings' => ['headline' => $s['headline'], 'tagline' => $s['tagline'], 'about' => $s['about'], 'hero_url' => $this->heroUrl($s['hero_image_path']),
                     'admission_open' => $s['admission_open'], 'admission_message' => $s['admission_message'], 'contact' => $this->contact($i, $s['contact']),
-                    'show_programs' => $s['show_programs'], 'show_notices' => $s['show_notices'], 'home_design' => $s['home_design']],
+                    'show_programs' => $s['show_programs'], 'show_notices' => $s['show_notices'], 'home_design' => $s['home_design'],
+                    'stats' => $s['stats'], 'float_cards' => $s['float_cards'], 'office_hours' => $s['office_hours'], 'faq' => $s['faq']],   // D364 WEBD.7
                 'programs' => $programs, 'notices' => $notices,
             ];
         });
