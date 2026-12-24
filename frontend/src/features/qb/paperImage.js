@@ -81,10 +81,13 @@ async function inlineImages(copy) {
 }
 
 /** draws the paper element on a canvas (white background, `scale` x its size) */
-export async function paperCanvas(paper, scale = 2) {
+/** a drawer for a paper: the copy with inlined styles, images and fonts is made once; each call draws the whole paper, or with
+ * `part` = { offset, height } (CSS px) only that band - one canvas holds only so many pixels, so a long list is drawn band by
+ * band (D360 fix) */
+export async function paperDrawer(paper) {
   const rect = paper.getBoundingClientRect()
   const width = Math.ceil(rect.width)
-  const height = Math.ceil(paper.scrollHeight)
+  const full = Math.ceil(paper.scrollHeight)
   const copy = paper.cloneNode(true)
   inlineStyles(paper, copy)
   copy.querySelectorAll('[data-drop]').forEach(el => el.remove())   // the screen-only controls (grips, edit buttons, the drag ghost)
@@ -99,19 +102,33 @@ export async function paperCanvas(paper, scale = 2) {
   const css = await embeddedFontCss()
   if (css) { const style = document.createElement('style'); style.textContent = css; copy.insertBefore(style, copy.firstChild) }
   const xhtml = new XMLSerializer().serializeToString(copy)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="100%" height="100%">${xhtml}</foreignObject></svg>`
-  const image = new Image()
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  await image.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = width * scale
-  canvas.height = height * scale
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = 'white'
-  ctx.fillRect(0, 0, canvas.width, canvas.height)
-  ctx.scale(scale, scale)
-  ctx.drawImage(image, 0, 0)
-  return canvas
+  const draw = async (scale = 2, part = null) => {
+    const height = part ? Math.ceil(part.height) : full
+    // a band: the paper sits in an outer box moved up by the offset; the picture keeps only the band's height
+    const body = part ? `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;top:-${part.offset ?? 0}px">${xhtml}</div>` : xhtml
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="100%" height="100%">${body}</foreignObject></svg>`
+    const image = new Image()
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = width * scale
+    canvas.height = height * scale
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = 'white'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.scale(scale, scale)
+    ctx.drawImage(image, 0, 0)
+    return canvas
+  }
+  // the first picture of a paper can come out before its embedded fonts are ready (text missing); a one-pixel warm-up draw
+  // lets the fonts load first
+  await draw(1, { offset: 0, height: Math.min(full, 200) })
+  await new Promise(r => setTimeout(r, 100))
+  return draw
+}
+
+export async function paperCanvas(paper, scale = 2) {
+  return (await paperDrawer(paper))(scale)
 }
 
 const jpegBlob = (canvas) => new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('jpg'))), 'image/jpeg', 0.92))

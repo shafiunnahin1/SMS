@@ -94,3 +94,16 @@ describe('a list prints as its table on any screen (D360 fix)', () => {
     wrap.parentElement.remove()
   })
 })
+
+describe('a very long list (D360 fix)', () => {
+  it('refuses one JPG picture of a list too long for a phone before drawing anything', async () => {
+    const { pageJpg } = await import('../features/print/pageExport')
+    const area = document.createElement('div')
+    area.innerHTML = '<table><tbody><tr><td>১</td></tr></tbody></table>'
+    const was = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollHeight')
+    Object.defineProperty(HTMLElement.prototype, 'scrollHeight', { configurable: true, get: () => 60000 })
+    try { await expect(pageJpg(area, {})).rejects.toThrow('too_long') } finally {
+      if (was) Object.defineProperty(HTMLElement.prototype, 'scrollHeight', was); else delete HTMLElement.prototype.scrollHeight
+    }
+  })
+})

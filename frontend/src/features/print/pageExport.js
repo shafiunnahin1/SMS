@@ -1,4 +1,4 @@
-import { buildPdf, pageSlices, paperCanvas, whiteRow } from '../qb/paperImage'
+import { buildPdf, paperDrawer, whiteRow } from '../qb/paperImage'
 import { save } from '../cashbook/cashbookExport'
 
 // D360 MENU.2: any page as A4 sheets - the institution name, the page title and the date on top, then what the page shows
@@ -57,22 +57,44 @@ export function sheetOf(area, { institution = '', title = '', date = '' } = {}) 
   return wrap
 }
 
-async function pagesOf(area, meta) {
+// a long list is drawn in bands of a few A4 pages (a single canvas over the browser's size limit comes out blank, without an
+// error); each band is cut into pages at a white row, and the next band starts where the last whole page ended (D360 fix)
+export const BAND_PAGES = 4
+export const JPG_MAX_PIXELS = 16_000_000
+async function pagesOf(area, meta, maxPixels = Infinity) {
   const wrap = sheetOf(area, meta)
   try {
-    const canvas = await paperCanvas(wrap, 2)
-    const ctx = canvas.getContext('2d')
-    const pageHeight = Math.floor(canvas.width * 297 / 210)
-    return pageSlices(canvas, (from, to) => whiteRow(ctx, canvas.width, from, to)).map(s => {
-      const page = document.createElement('canvas')
-      page.width = canvas.width
-      page.height = pageHeight
-      const p = page.getContext('2d')
-      p.fillStyle = 'white'
-      p.fillRect(0, 0, page.width, page.height)
-      p.drawImage(canvas, 0, s.top, canvas.width, s.height, 0, 0, canvas.width, s.height)
-      return page
-    })
+    const total = Math.ceil(wrap.scrollHeight)
+    if (A4_PX * 2 * total * 2 > maxPixels) throw new Error('too_long')   // known before any drawing
+    const pageCss = Math.floor(A4_PX * 297 / 210)
+    const draw = await paperDrawer(wrap)
+    const pages = []
+    let offset = 0
+    while (offset < total) {
+      const band = Math.min(total - offset, pageCss * BAND_PAGES)
+      const last = offset + band >= total
+      const canvas = await draw(2, { offset, height: band })
+      const ctx = canvas.getContext('2d')
+      const pageHeight = pageCss * 2
+      let top = 0
+      while (top < canvas.height) {
+        const left = canvas.height - top
+        if (left <= pageHeight && !last) break   // the rest goes to the next band
+        const end = left <= pageHeight ? canvas.height : whiteRow(ctx, canvas.width, top + Math.floor(pageHeight * 0.75), top + pageHeight)
+        const page = document.createElement('canvas')
+        page.width = canvas.width
+        page.height = pageHeight
+        const p = page.getContext('2d')
+        p.fillStyle = 'white'
+        p.fillRect(0, 0, page.width, page.height)
+        p.drawImage(canvas, 0, top, canvas.width, end - top, 0, 0, canvas.width, end - top)
+        pages.push(page)
+        top = end
+      }
+      if (last) break
+      offset += top / 2
+    }
+    return pages
   } finally { wrap.parentElement?.remove() }
 }
 
@@ -83,11 +105,15 @@ export async function pagePdf(area, meta) {
 }
 
 export async function pageJpg(area, meta) {
-  const list = await pagesOf(area, meta)
+  const list = await pagesOf(area, meta, JPG_MAX_PIXELS)
   const gap = Math.max(12, Math.round((list[0]?.width ?? 0) * 0.03))
+  const width = Math.max(1, ...list.map(c => c.width))
+  const height = Math.max(1, list.reduce((h, c) => h + c.height, 0) + gap * Math.max(0, list.length - 1))
+  // one picture of every page: past the size a phone can draw it would come out blank, so say so instead (D360 fix)
+  if (width * height > JPG_MAX_PIXELS) throw new Error('too_long')
   const sheet = document.createElement('canvas')
-  sheet.width = Math.max(1, ...list.map(c => c.width))
-  sheet.height = Math.max(1, list.reduce((h, c) => h + c.height, 0) + gap * Math.max(0, list.length - 1))
+  sheet.width = width
+  sheet.height = height
   const ctx = sheet.getContext('2d')
   ctx.fillStyle = 'white'
   ctx.fillRect(0, 0, sheet.width, sheet.height)

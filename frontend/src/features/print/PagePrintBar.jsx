@@ -44,7 +44,7 @@ export default function PagePrintBar() {
     const area = printAreaOf(e.currentTarget)
     if (!area) return
     setBusy(true)
-    try { await fn(area) } catch { toast(t('page_print.failed'), 'error') } finally { setBusy(false) }
+    try { await fn(area) } catch (e) { toast(t(e?.message === 'too_long' ? 'page_print.too_long' : 'page_print.failed'), 'error') } finally { setBusy(false) }
   }
   const print = () => {
     document.body.classList.add('printing-page')
