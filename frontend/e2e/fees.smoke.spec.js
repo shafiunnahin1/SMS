@@ -17,9 +17,10 @@ test('4.4 fees: a new fee head, the collection list and the month report', async
   await form.locator('button[type="submit"]').click()
   await expect(page.locator('main')).toContainText(name)
 
+  // D360 MENU.1: the admin's dues page opens on its month report, and the receipts are the tab next to it
   await page.goto('/admin/fees/dues')
-  await expect(page.locator('[data-testid="fee-receipts"]')).toBeVisible()
-  await page.getByRole('tab', { name: 'মাসিক রিপোর্ট' }).click()
   await expect(page.locator('[data-testid="fee-report-summary"]')).toContainText('৳')
+  await page.getByRole('tab', { name: 'রসিদ', exact: true }).click()
+  await expect(page.locator('[data-testid="receipt-list"]')).toBeVisible()
   noErrors()
 })
