@@ -3,6 +3,7 @@ import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
+import { useAuthStore } from '../../store/authStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
 import ResourcePage from '../../features/r3/ResourcePage'
@@ -159,12 +160,15 @@ export function HrReports() {
 
 // Annual increments: preview first (the server computes every new salary), then apply the previewed batch by its token
 export function Increments() {
-  return <ResourcePage title="r3.hr.increments" endpoint="hr/revisions" params={{ kind: 'increment' }} intro="r3.hr.increments_hint"
+  const head = useAuthStore(s => s.role) === 'admin'   // whoever works here by a tick never proposes their own raise (D353 (4))
+  return <ResourcePage title="r3.hr.increments" endpoint="hr/revisions" params={{ kind: 'increment' }} intro={head ? 'r3.hr.increments_hint' : 'r3.hr.increments_hint_own'}
     columns={[...PAYEE, { key: 'effective_from', label: 'r3.hr.effective_from', kind: 'date' }, { key: 'new_basic', label: 'r3.hr.new_basic', kind: 'money' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
-    create={{ label: 'r3.hr.batch_increment', path: '/hr/increment-batches', defaults: { arrears_policy: 'none' }, fields: [{ name: 'percent', label: 'r3.hr.percent' },
+    create={{ label: 'r3.hr.batch_increment', path: '/hr/increment-batches', defaults: { who: 'both', arrears_policy: 'none' }, fields: [{ name: 'who', label: 'r3.hr.payee', kind: 'select', required: true, options: ['both', 'teacher', 'staff'] },
+      { name: 'percent', label: 'r3.hr.percent' },
       { name: 'amount', label: 'r3.amount', kind: 'money' }, { name: 'effective_from', label: 'r3.hr.effective_from', kind: 'date', required: true },
       { name: 'label', label: 'r3.title' }, { name: 'arrears_policy', label: 'r3.hr.arrears', kind: 'select', options: ['none', 'auto'] }],
-      transform: async (v) => ({ preview_token: (await api.post('/hr/increment-batches/preview', v)).data.data.preview_token }) }} />
+      // payee_types (docs/modules/staff-payroll.md section 3.2) is required: without it the server refused every batch
+      transform: async ({ who, ...v }) => ({ preview_token: (await api.post('/hr/increment-batches/preview', { ...v, payee_types: who === 'both' ? ['teacher', 'staff'] : [who] })).data.data.preview_token }) }} />
 }
 
 // The teacher's own payslips (D33: own slips only, the API filters them)

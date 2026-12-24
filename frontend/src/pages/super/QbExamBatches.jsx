@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
+import { dayOf } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
@@ -27,7 +28,7 @@ export default function QbExamBatches() {
     { key: 'name', label: t('exam_batch.name'), primary: true, render: b => <span dir="auto">{b.name}</span> },
     { key: 'kind', label: t('exam_batch.kind'), render: b => b.kind.toUpperCase() },
     { key: 'classes', label: t('exam_batch.classes'), render: b => b.class_level_ids.map(className).join(', ') },
-    { key: 'exam_ends_on', label: t('exam_batch.ends'), render: b => <Ltr>{String(b.exam_ends_on).slice(0, 10)}</Ltr> },
+    { key: 'exam_ends_on', label: t('exam_batch.ends'), render: b => <Ltr>{dayOf(b.exam_ends_on)}</Ltr> },
     { key: 'is_active', label: t('exam_batch.active'), render: b => (b.is_active ? t('exam_batch.active') : '—') },
     { key: 'actions', label: t('common.actions'), action: true, render: b => <Button variant="secondary" onClick={() => setEdit(b)} data-action="edit">{t('common.edit')}</Button> },
   ]
@@ -44,7 +45,7 @@ export default function QbExamBatches() {
 function BatchForm({ row, classes, className, onDone, onCancel }) {
   const { t } = useTranslation()
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({ defaultValues: {
-    name: row.name ?? '', kind: row.kind ?? 'ssc', exam_ends_on: row.exam_ends_on ? String(row.exam_ends_on).slice(0, 10) : '',
+    name: row.name ?? '', kind: row.kind ?? 'ssc', exam_ends_on: row.exam_ends_on ? dayOf(row.exam_ends_on) : '',
     class_level_ids: (row.class_level_ids ?? []).map(String), is_active: row.is_active ?? true } })
   const submit = async (v) => {
     const body = { name: v.name, kind: v.kind, exam_ends_on: v.exam_ends_on, class_level_ids: (v.class_level_ids || []).map(Number), is_active: Boolean(v.is_active) }
