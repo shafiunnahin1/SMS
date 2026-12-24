@@ -42,3 +42,18 @@ describe('the hidden second teacher payment line (D360)', () => {
     expect(fees(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/teacher-payouts'])
   })
 })
+
+describe('registration menu tab groups (D360 MENU.4)', () => {
+  const reg = { modules: ['students', 'hr_payroll', 'leads', 'admission_cycle', 'id_cards', 'certificates', 'alumni'], release: 'R3', roles: ['teacher'] }
+  const lines = (nav) => nav.find(i => i.key === 'registration').children
+  it('folds officers and staff, admission, and ID cards and certificates into one line each', () => {
+    const l = lines(foldTabs(buildNav('admin', reg)))
+    expect(l.map(i => i.label)).toEqual(['ছাত্রছাত্রী', 'শিক্ষক', 'কর্মকর্তা ও কর্মচারী', 'ভর্তি', 'আইডি কার্ড ও সনদ', 'প্রাক্তন শিক্ষার্থী'])
+    expect(tabsFor(buildNav('admin', reg), '/admin/certificates').map(i => i.path)).toEqual(['/admin/students/id-cards', '/admin/certificates'])
+  })
+  it('gives a person ticked only for ID cards no certificates tab', () => {
+    const nav = panelNav(buildNav('admin', reg), ['id-cards'])
+    expect(tabsFor(nav, '/admin/students/id-cards')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/students/id-cards'])
+  })
+})

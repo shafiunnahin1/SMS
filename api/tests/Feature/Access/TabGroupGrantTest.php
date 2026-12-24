@@ -30,5 +30,12 @@ class TabGroupGrantTest extends TestCase
         foreach (['accounting/accounts', 'accounting/budgets', 'accounting/reports/trial-balance', 'accounting/bank-reconciliation/1'] as $p) $refused($p);
         $opens('fees/waivers');
         foreach (['fee-refunds', 'scholarships'] as $p) $refused($p);
+
+        // MENU.4: the registration menu - an ID card tick does not open certificates, a staff tick does not open officer accounts
+        $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['id-cards', 'hr-staff']])->assertOk();
+        $opens('students/id-cards/bulk');
+        $refused('certificates');
+        $opens('hr/staff');
+        $refused('admin/staff');
     }
 }
