@@ -1,28 +1,23 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import DirIcon from '../../components/DirIcon'
+import { useHomeGallery } from './homeGallery'
 
 const WORDS = ['curiosity', 'care', 'discipline', 'potential', 'together']
 
 // D326 WEBD.1: the "modern" public home page after the owner's sample - a hero with a tilted 3D-style picture card (CSS only: no
 // three.js, no outside CDN, G7), a running word strip, a rail of cards (teachers, notices, admission), a note for families with the
-// latest notices, a gallery (the hero picture and photos of teachers who agreed to be shown, D286) and a closing call to action.
+// latest notices, a gallery (the newest photos, or default drawings while there are none, D369) and a closing call to action.
 // Colours, font and radius come from the institution's theme; names, pictures and texts from its own data; motion is CSS and stops
 // for reduced-motion users (index.css). Institution text is always plain text.
 export default function ModernHome({ site }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const s = site.settings
-  const teachers = useQuery({ queryKey: ['public', 'teachers'], retry: false, queryFn: () => api.get('/public/teachers').then(r => r.data.data) })
-  const gallery = [
-    ...(s.hero_url ? [{ key: 'hero', url: s.hero_url, title: site.name, note: t('site_modern.gallery_place') }] : []),
-    ...(teachers.data ?? []).filter(p => p.photo_url).slice(0, 8).map(p => ({ key: `t${p.id}`, url: p.photo_url, title: p.name, note: p.designation || t('site_modern.gallery_teacher') })),
-  ]
+  const { items: gallery } = useHomeGallery()   // D369 GAL.3
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
   const move = (e) => {
     if (e.pointerType === 'touch') return
@@ -32,6 +27,7 @@ export default function ModernHome({ site }) {
   const rail = useRef(null)
   const scroll = (dir) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: 'smooth' })
   const [slide, setSlide] = useState(0)
+  const cur = gallery[Math.min(slide, Math.max(gallery.length - 1, 0))]
   const cards = [
     { to: '/teachers', num: '01', title: t('site_modern.card_people'), text: t('site_modern.card_people_text') },
     { to: '/notices', num: '02', title: t('site_modern.card_updates'), text: t('site_modern.card_updates_text') },
@@ -101,15 +97,15 @@ export default function ModernHome({ site }) {
         <Link to="/notices" className="mt-3 inline-flex items-center gap-1 font-semibold underline">{t('public_site.all_notices')} <DirIcon icon="next" className="h-4 w-4" /></Link>
       </section>
 
-      {gallery.length > 0 && (
+      {cur && (
         <section className="flex flex-col gap-4" data-testid="modern-gallery">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wide text-primary-fg">{t('site_modern.gallery_eyebrow')}</p>
             <h2 className="text-2xl font-bold">{t('site_modern.gallery_title')}</h2>
           </div>
           <figure className="overflow-hidden rounded-token border border-line bg-surface shadow-card">
-            <img src={gallery[Math.min(slide, gallery.length - 1)].url} alt={gallery[Math.min(slide, gallery.length - 1)].title} className="h-72 w-full object-cover sm:h-96" />
-            <figcaption className="p-3"><p className="font-semibold" dir="auto">{gallery[Math.min(slide, gallery.length - 1)].title}</p><p className="text-sm text-content-muted" dir="auto">{gallery[Math.min(slide, gallery.length - 1)].note}</p></figcaption>
+            <img src={cur.url} alt={cur.title} className="h-72 w-full object-cover sm:h-96" />
+            <figcaption className="p-3"><p className="font-semibold" dir="auto">{cur.title}</p><p className="text-sm text-content-muted">{cur.sample && t('gallery.sample')}</p></figcaption>
           </figure>
           {gallery.length > 1 && (
             <div className="flex flex-wrap justify-center gap-2">

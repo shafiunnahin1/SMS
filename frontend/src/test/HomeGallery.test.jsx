@@ -19,10 +19,10 @@ const at = (design, latest) => {
 const srcs = (box) => [...box.querySelectorAll('img')].map(x => x.getAttribute('src'))
 
 // D368 GAL.2: default drawings, marked as samples, only while the institution has no public gallery photo. Synthetic data only.
-describe('home page gallery (D368 GAL.2)', () => {
+describe('home page gallery (D368 GAL.2, D369 GAL.3)', () => {
   beforeEach(() => { api.get.mockReset(); i18n.changeLanguage('en') })
 
-  it.each([['glossy', 5], ['atlas', 5], ['campus', 5], ['discover', 1]])('%s: drawings marked as samples while empty, never the hero or a teacher', async (design, n) => {
+  it.each([['glossy', 5], ['atlas', 5], ['campus', 5], ['discover', 1], ['modern', 1]])('%s: drawings marked as samples while empty, never the hero or a teacher', async (design, n) => {
     at(design, [])
     const box = await screen.findByTestId(`${design}-gallery`)
     expect(srcs(box)).toHaveLength(n)
@@ -31,7 +31,7 @@ describe('home page gallery (D368 GAL.2)', () => {
     expect(box.querySelectorAll('a, img[role]')).toHaveLength(0)
   })
 
-  it.each(['glossy', 'atlas', 'campus', 'discover'])('%s: one own photo removes every drawing', async (design) => {
+  it.each(['glossy', 'atlas', 'campus', 'discover', 'modern'])('%s: one own photo removes every drawing', async (design) => {
     at(design, [PHOTO])
     const box = await screen.findByTestId(`${design}-gallery`)
     expect(srcs(box)).toEqual(['/own.jpg'])
