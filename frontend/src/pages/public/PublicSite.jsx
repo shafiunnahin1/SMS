@@ -1,5 +1,5 @@
 import { achieverText } from '../../features/achievers/achieverText'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Navigate, useSearchParams } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { useInstitutionStore } from '../../store/institutionStore'
 import { useAuthStore } from '../../store/authStore'
 import { useTerms } from '../../hooks/useTerms'
 import { useLocale } from '../../ui/I18nProvider'
+import { Menu, X } from 'lucide-react'
 import { fmtDate } from '../../i18n/format'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
@@ -33,6 +34,10 @@ export const PHONE = /^(?:\+?88)?01[3-9]\d{8}$/
 
 const useSite = () => useQuery({ queryKey: ['public-site'], queryFn: () => api.get('/public/site').then(r => r.data.data), staleTime: 60_000 })
 
+const MENU = [['/', 'public_site.home'], ['/notices', 'public_site.notices'], ['/admission', 'public_site.admission'], ['/teachers', 'site_people.teachers'],
+  ['/founders', 'site_people.founders'], ['/former-staff', 'site_people.former'], ['/achievers', 'site_people.achievers'], ['/testimonials', 'site_people.testimonials']]
+
+// Below lg the header stays one line: the links and the login sit in a menu that opens over the page (Escape or a tap outside closes it).
 export function PublicLayout({ children }) {
   const { t } = useTranslation()
   const institution = useInstitutionStore(s => s.institution)
@@ -40,27 +45,45 @@ export function PublicLayout({ children }) {
   const site = useSite()
   const name = site.data?.name ?? institution?.name ?? ''
   const logo = site.data?.logo_url ?? theme?.logo_url
-  const nav = ({ isActive }) => `px-2 py-1 rounded-token text-sm ${isActive ? 'bg-primary-soft text-primary-fg' : 'hover:bg-surface-muted'}`
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  useEffect(() => {
+    if (!open) return undefined
+    const onKey = (e) => { if (e.key === 'Escape') { setOpen(false); toggle.current?.focus() } }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
+  const nav = (size) => ({ isActive }) => `${size} rounded-token text-sm ${isActive ? 'bg-primary-soft text-primary-fg' : 'hover:bg-surface-muted'}`
+  const links = (size) => MENU.map(([to, key]) => <NavLink key={to} to={to} end={to === '/'} className={nav(size)} onClick={() => setOpen(false)}>{t(key)}</NavLink>)
   return (
     <div className="min-h-screen bg-surface-muted text-content flex flex-col">
-      <header className="bg-surface [border-bottom:1px_solid_var(--line)]">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            {logo && <img src={logo} alt="" className="h-9 w-9 object-contain" />}<span dir="auto">{name}</span>
+      <header className="relative z-30 bg-surface [border-bottom:1px_solid_var(--line)]">
+        <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3 lg:flex-wrap">
+          <Link to="/" className="flex min-w-0 items-center gap-2 font-semibold">
+            {logo && <img src={logo} alt="" className="h-9 w-9 shrink-0 object-contain" />}<span className="truncate" dir="auto">{name}</span>
           </Link>
-          <nav className="flex flex-wrap items-center gap-1" aria-label={t('public_site.menu')}>
-            <NavLink to="/" end className={nav}>{t('public_site.home')}</NavLink>
-            <NavLink to="/notices" className={nav}>{t('public_site.notices')}</NavLink>
-            <NavLink to="/admission" className={nav}>{t('public_site.admission')}</NavLink>
-            <NavLink to="/teachers" className={nav}>{t('site_people.teachers')}</NavLink>
-            <NavLink to="/founders" className={nav}>{t('site_people.founders')}</NavLink>
-            <NavLink to="/former-staff" className={nav}>{t('site_people.former')}</NavLink>
-            <NavLink to="/achievers" className={nav}>{t('site_people.achievers')}</NavLink>
-            <NavLink to="/testimonials" className={nav}>{t('site_people.testimonials')}</NavLink>
-            <Link to="/login" className="px-3 py-1 rounded-token text-sm bg-primary text-on-primary">{t('public_site.login')}</Link>
+          <div className="flex shrink-0 items-center gap-2 lg:shrink lg:flex-wrap lg:gap-1">
+            <nav className="hidden flex-wrap items-center gap-1 lg:flex" aria-label={t('public_site.menu')}>
+              {links('px-2 py-1')}
+              <Link to="/login" className="px-3 py-1 rounded-token text-sm bg-primary text-on-primary">{t('public_site.login')}</Link>
+            </nav>
             <LanguageSwitcher />
-          </nav>
+            <button ref={toggle} type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="public-menu" aria-label={t('public_site.menu')}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-token [border:1px_solid_var(--line)] lg:hidden" data-testid="public-menu-toggle">
+              {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
+        {open && (
+          <>
+            <div className="fixed inset-0 -z-10 lg:hidden" aria-hidden="true" onClick={() => setOpen(false)} data-testid="public-menu-backdrop" />
+            <nav id="public-menu" aria-label={t('public_site.menu')} data-testid="public-menu"
+              className="absolute inset-x-0 top-full flex max-h-[80vh] flex-col gap-1 overflow-y-auto bg-surface p-4 shadow-card [border-bottom:1px_solid_var(--line)] lg:hidden">
+              {links('px-3 py-3')}
+              <Link to="/login" onClick={() => setOpen(false)} className="mt-2 rounded-token bg-primary px-3 py-3 text-center text-sm font-semibold text-on-primary">{t('public_site.login')}</Link>
+            </nav>
+          </>
+        )}
       </header>
       <main className="flex-1 w-full max-w-5xl mx-auto px-4 py-6 flex flex-col gap-6">{children}</main>
       <footer className="bg-surface [border-top:1px_solid_var(--line)]">
