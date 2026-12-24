@@ -57,3 +57,18 @@ describe('registration menu tab groups (D360 MENU.4)', () => {
     expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/students/id-cards'])
   })
 })
+
+describe('attendance menu tab group (D360 MENU.6)', () => {
+  const att = { modules: ['attendance', 'period_attendance', 'student_leave', 'attendance_devices'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'attendance-group').children
+  it('folds daily and period attendance into one line with two tabs', () => {
+    expect(lines(foldTabs(buildNav('admin', att))).map(i => i.path)).toEqual(['/admin/attendance', '/admin/leave/students', '/admin/devices'])
+    expect(tabsFor(buildNav('admin', att), '/admin/attendance/periods').map(i => i.path)).toEqual(['/admin/attendance', '/admin/attendance/periods'])
+    expect(tabsFor(buildNav('admin', att), '/admin/attendance').map(i => i.path)).toEqual(['/admin/attendance', '/admin/attendance/periods'])
+  })
+  it('gives a person ticked only for period attendance no daily attendance tab', () => {
+    const nav = panelNav(buildNav('admin', att), ['period-att'])
+    expect(tabsFor(nav, '/admin/attendance/periods')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/attendance/periods'])
+  })
+})
