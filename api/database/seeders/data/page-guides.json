@@ -58,18 +58,22 @@
   "title_bn": "ছাত্রছাত্রী",
   "title_en": "Students",
   "steps_bn": [
+   "কী কাজে: সব শিক্ষার্থীর তালিকা, নতুন ভর্তি আর প্রত্যেকের প্রোফাইল (ফি, উপস্থিতি, ফল)।",
    "নাম, আইডি বা ফোন লিখে কাউকে খুঁজুন।",
    "শ্রেণি, শাখা, গ্রুপ বা ঠিকানা (জেলা থেকে মহল্লা) দিয়ে তালিকা ছোট করুন।",
    "নতুন ভর্তির জন্য 'নতুন ভর্তি' চাপুন; ফর্মের তারকা-চিহ্নিত ঘর অবশ্যই পূরণ করুন।",
    "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।",
-   "'ভর্তি অসম্পূর্ণ' ফিল্টারে যাদের ভর্তি ফি বাকি তাদের দেখুন।"
+   "'ভর্তি অসম্পূর্ণ' ফিল্টারে যাদের ভর্তি ফি বাকি তাদের দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: the list of all students, new admissions and each student's profile (fees, attendance, results).",
    "Find someone by name, ID or phone.",
    "Narrow the list by class, section, group or address (district down to area).",
    "Press New admission to admit; fill every box marked with a star.",
    "Press a name to see the profile, fees, attendance and results.",
-   "Use the Incomplete admissions filter to see who still owes the admission fee."
+   "Use the Incomplete admissions filter to see who still owes the admission fee.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "অভিভাবকের ফোন ভুল হলে এসএমএস ও অভিভাবকের অ্যাকাউন্ট ভুল জায়গায় যায়।",
@@ -86,18 +90,22 @@
   "title_bn": "শিক্ষক",
   "title_en": "Teachers",
   "steps_bn": [
+   "কী কাজে: শিক্ষকদের তালিকা, নতুন শিক্ষক যোগ আর তাঁদের লগইন অ্যাকাউন্ট।",
    "'নতুন শিক্ষক' চাপুন।",
    "নাম, মোবাইল বা ইমেইল, পদবি ও যোগদানের তারিখ লিখুন।",
    "কর্মী আইডি ফাঁকা রাখলে নিজে তৈরি হয়।",
    "সংরক্ষণের পর শিক্ষক ঐ মোবাইল বা ইমেইল দিয়ে 'পাসওয়ার্ড ভুলে গেছি' থেকে পাসওয়ার্ড বানান।",
-   "তালিকা থেকে কাউকে বেছে তথ্য বদলান বা নিষ্ক্রিয় করুন।"
+   "তালিকা থেকে কাউকে বেছে তথ্য বদলান বা নিষ্ক্রিয় করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: the list of teachers, adding a teacher and their login account.",
    "Press New teacher.",
    "Enter the name, mobile or email, designation and joining date.",
    "Leave the employee ID empty to generate one.",
    "After saving, the teacher sets a password with Forgot password using that mobile or email.",
-   "Pick someone in the list to edit or deactivate."
+   "Pick someone in the list to edit or deactivate.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "একই মোবাইল দুইজন ব্যবহার করতে পারে না।",
@@ -114,18 +122,24 @@
   "title_bn": "কর্মকর্তা অ্যাকাউন্ট",
   "title_en": "Officer accounts",
   "steps_bn": [
+   "কী কাজে: হিসাবরক্ষক বা অফিস কর্মকর্তার মতো যাঁরা সাইটে লগইন করে কাজ করবেন, তাঁদের অ্যাকাউন্ট।",
+   "এই পাতার ওপরের ট্যাবে কর্মকর্তা অ্যাকাউন্ট আর কর্মচারী পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "'নতুন অ্যাকাউন্ট' চাপুন।",
    "নাম লিখুন, তারপর মোবাইল বা ইমেইল বেছে ঠিকানাটি দিন।",
    "সংরক্ষণ করলে কর্মকর্তা অ্যাকাউন্ট চালু করার বার্তা পান।",
    "বার্তা না পেলে 'আবার পাঠান' চাপুন।",
-   "কে কোন কাজ করবেন তা বিভাগ ও দায়িত্ব থেকে ঠিক করুন।"
+   "কে কোন কাজ করবেন তা বিভাগ ও দায়িত্ব থেকে ঠিক করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: login accounts for officers who work on the site, such as the accountant or office staff.",
+   "The tabs on top hold officer accounts and staff side by side; only the tabs you are allowed show.",
    "Press New account.",
    "Enter the name, then choose mobile or email and give it.",
    "On saving, the officer gets a message to activate the account.",
    "If it did not arrive, press Send again.",
-   "Decide each officer's work through departments and duties."
+   "Decide each officer's work through departments and duties.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল মোবাইল বা ইমেইল দিলে অ্যাকাউন্ট চালু হয় না।",
@@ -788,16 +802,22 @@
   "title_bn": "ভর্তি-চক্র (পরীক্ষা/তালিকা/লটারি)",
   "title_en": "Admission cycles",
   "steps_bn": [
+   "কী কাজে: ভর্তি মৌসুম চালানো: আবেদন, ভর্তি পরীক্ষা, মেধা তালিকা বা লটারি, আর ফলের SMS।",
+   "এই পাতার ওপরের ট্যাবে ভর্তি-আবেদন আর ভর্তি-চক্র পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন ভর্তি-চক্র\" চাপুন; নাম, আসন, অপেক্ষমাণ আসন, আবেদন ফি ও তারিখগুলো দিন।",
    "বাছাইয়ের নিয়ম (পরীক্ষা, তালিকা বা লটারি) বেছে সংরক্ষণ করুন।",
    "লটারি হলে দেখানো গোপন কোড তখনই নিরাপদে লিখে রাখুন; পরে আর দেখা যাবে না।",
-   "আবেদন শেষে মেধা তালিকা বানান বা লটারি চালান, তারপর \"ফলের এসএমএস পাঠান\"।"
+   "আবেদন শেষে মেধা তালিকা বানান বা লটারি চালান, তারপর \"ফলের এসএমএস পাঠান\"।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: running an admission season: applications, admission test, merit list or lottery, and result SMS.",
+   "The tabs on top hold admission applications and the admission cycle side by side; only the tabs you are allowed show.",
    "Press \"New admission cycle\"; give the name, seats, waiting seats, application fee and dates.",
    "Choose the selection rule (test, list or lottery) and save.",
    "For a lottery write down the secret code shown at once; it is never shown again.",
-   "After applications close build the merit list or run the lottery, then \"Send result SMS\"."
+   "After applications close build the merit list or run the lottery, then \"Send result SMS\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "লটারির গোপন কোড লিখে না রাখা।",
@@ -866,16 +886,20 @@
   "title_bn": "প্রাক্তন শিক্ষার্থী",
   "title_en": "Alumni",
   "steps_bn": [
+   "কী কাজে: প্রাক্তন শিক্ষার্থীদের তালিকা রাখা আর চাইলে ওয়েবসাইটে দেখানো।",
    "নাম বা পাসের সাল দিয়ে প্রাক্তন শিক্ষার্থী খুঁজুন।",
    "\"শেষ হওয়া ভর্তি থেকে\" অংশে যাদের ভর্তি শেষ, তাদের বেছে একসাথে যোগ করুন।",
    "অথবা \"হাতে যোগ করুন\" দিয়ে নাম, সাল, পেশা ও বর্তমান প্রতিষ্ঠান লিখুন।",
-   "ওয়েবসাইটে দেখাতে সুইচ চালু করুন; শুধু যাচাই করা জনের তথ্য দেখাবে।"
+   "ওয়েবসাইটে দেখাতে সুইচ চালু করুন; শুধু যাচাই করা জনের তথ্য দেখাবে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: keeping the list of former students and showing them on the website if wanted.",
    "Search alumni by name or graduation year.",
    "Under \"From ended enrollments\" pick students whose enrollment ended and add them together.",
    "Or use \"Add by hand\" for name, year, profession and current institution.",
-   "Switch on the website list; only verified alumni are shown."
+   "Switch on the website list; only verified alumni are shown.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ফোন বা ঠিকানা ওয়েবসাইটে যাবে ভাবা; এগুলো কখনো যায় না।",
@@ -1022,16 +1046,22 @@
   "title_bn": "সনদ",
   "title_en": "Certificates",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীকে সনদ (প্রশংসাপত্র, ছাড়পত্র…) দেওয়া, যাচাইয়ের QR কোডসহ।",
+   "এই পাতার ওপরের ট্যাবে আইডি কার্ড আর সনদ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "নাম বা আইডি দিয়ে শিক্ষার্থী খুঁজুন।",
    "সনদের ধরন বেছে নিন, শিরোনাম ও লেখা ঠিক করুন।",
    "\"সনদ দিন\" চাপুন; সনদে স্মারক নম্বর ও যাচাইয়ের QR কোড বসে।",
-   "\"প্রিন্ট\" করুন; ভুল হলে কারণ লিখে বাতিল করুন।"
+   "\"প্রিন্ট\" করুন; ভুল হলে কারণ লিখে বাতিল করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: issuing certificates (testimonial, transfer…) to students, with a QR code for checking.",
+   "The tabs on top hold ID cards and certificates side by side; only the tabs you are allowed show.",
    "Find the student by name or ID.",
    "Pick the kind of certificate and check the heading and text.",
    "Press \"Issue certificate\"; it gets a memo number and a verify QR code.",
-   "Press \"Print\"; if it is wrong cancel it with a reason."
+   "Press \"Print\"; if it is wrong cancel it with a reason.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "লেখা না পড়ে সনদ দেওয়া।",
@@ -1992,16 +2022,22 @@
   "title_bn": "কর্মচারী",
   "title_en": "Staff",
   "steps_bn": [
+   "কী কাজে: বেতন পাওয়া সব কর্মচারীর তথ্য (পদবি, বিভাগ, যোগদান)। বেতন এই তালিকা থেকেই হয়।",
+   "এই পাতার ওপরের ট্যাবে কর্মকর্তা অ্যাকাউন্ট আর কর্মচারী পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন কর্মী\" চাপুন।",
    "কর্মী আইডি, নাম, পদবি, বিভাগ, ফোন ও যোগদানের তারিখ দিন।",
    "সংরক্ষণ করুন; তালিকায় অবস্থা দেখুন।",
-   "চলে গেলে মুছবেন না; চলে যাওয়ার তারিখ দিন।"
+   "চলে গেলে মুছবেন না; চলে যাওয়ার তারিখ দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: the records of every paid staff member (post, department, joining date). Payroll is run from this list.",
+   "The tabs on top hold officer accounts and staff side by side; only the tabs you are allowed show.",
    "Press \"New staff member\".",
    "Give the employee ID, name, designation, department, phone and joining date.",
    "Save; see the status in the list.",
-   "When someone leaves, do not delete; give the leaving date."
+   "When someone leaves, do not delete; give the leaving date.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "একই আইডি দুজনকে দেওয়া।",
@@ -2070,16 +2106,22 @@
   "title_bn": "ভর্তি-আবেদন",
   "title_en": "Admission applications",
   "steps_bn": [
+   "কী কাজে: ভর্তি হতে আগ্রহীদের আবেদন লেখা আর ফোনে যোগাযোগের তারিখ মনে রাখা।",
+   "এই পাতার ওপরের ট্যাবে ভর্তি-আবেদন আর ভর্তি-চক্র পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন আবেদন\" চাপুন; আবেদনকারী, মোবাইল, অভিভাবক, বর্তমান শ্রেণি বা স্কুল ও আগ্রহের শ্রেণি দিন।",
    "উৎস, রেফারকারী ও পরের যোগাযোগের তারিখ দিয়ে সংরক্ষণ করুন।",
    "উপরে আজকের বাকি যোগাযোগ দেখে ফোন করুন।",
-   "ভর্তি হলে \"ভর্তি\" চাপুন।"
+   "ভর্তি হলে \"ভর্তি\" চাপুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: recording people interested in admission and keeping the follow-up call dates.",
+   "The tabs on top hold admission applications and the admission cycle side by side; only the tabs you are allowed show.",
    "Press \"New application\"; give the applicant, mobile, guardian, current class or school and the class wanted.",
    "Give the source, referrer and next follow-up date and save.",
    "Call the follow-ups due today shown at the top.",
-   "Press \"Admit\" when they join."
+   "Press \"Admit\" when they join.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "মোবাইল নম্বর ভুল লেখা।",
@@ -2942,16 +2984,22 @@
   "title_bn": "আইডি কার্ড",
   "title_en": "ID cards",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীর পরিচয়পত্র (আইডি কার্ড) একসাথে ছাপা।",
+   "এই পাতার ওপরের ট্যাবে আইডি কার্ড আর সনদ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "শ্রেণি/শাখা বেছে নিন (বা সব)।",
    "শিক্ষার্থীর ছবি, নাম, আইডি, রোল ও রক্তের গ্রুপ আছে কি না দেখুন।",
    "\"আইডি কার্ড প্রিন্ট\" চাপুন।",
-   "A4 কাগজে প্রতি পাতায় ৬টি কার্ড আসে; কেটে নিন।"
+   "A4 কাগজে প্রতি পাতায় ৬টি কার্ড আসে; কেটে নিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: printing students' ID cards in bulk.",
+   "The tabs on top hold ID cards and certificates side by side; only the tabs you are allowed show.",
    "Pick the class/section (or all).",
    "Check that photos, names, IDs, rolls and blood groups are filled.",
    "Press \"Print ID cards\".",
-   "Six cards come on each A4 page; cut them out."
+   "Six cards come on each A4 page; cut them out.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ছবি ছাড়া কার্ড প্রিন্ট।",
