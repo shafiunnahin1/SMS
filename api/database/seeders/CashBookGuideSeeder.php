@@ -10,7 +10,11 @@ use Illuminate\Database\Seeder;
 // Super Admin has edited (updated_by set). The version goes up, so the guide pops up once again. Safe to run again.
 class CashBookGuideSeeder extends Seeder
 {
-    public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook', 'admin/accounting/vouchers'];   // owner 2026-12-24: the voucher guide too
+    // owner 2026-12-24: the voucher guide too; D360 MENU.3: the fees and accounts pages (what for, how, how to print)
+    public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook', 'admin/accounting/vouchers',
+        'admin/fees/collect', 'admin/fees/dues', 'admin/fees/receipts', 'admin/fees/installments', 'admin/fees/categories', 'admin/fees/waivers',
+        'admin/fees/refunds', 'admin/scholarships', 'admin/payments', 'admin/expenses', 'admin/teacher-payouts',
+        'admin/accounting/accounts', 'admin/accounting/budgets', 'admin/accounting/bank', 'admin/accounting/reports'];
 
     public function run(): void
     {

@@ -586,16 +586,22 @@
   "title_bn": "অ্যাকাউন্ট-চার্ট",
   "title_en": "Chart of accounts",
   "steps_bn": [
+   "কী কাজে: হিসাবের তালিকা (নগদ, ব্যাংক, আয় ও খরচের খাত)। ভাউচারে এই তালিকা থেকেই হিসাব বাছা হয়।",
+   "এই পাতার ওপরের ট্যাবে ভাউচার, অ্যাকাউন্ট-চার্ট, বাজেট, ব্যাংক মিলান আর রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "তালিকায় সব হিসাব (অ্যাকাউন্ট) দেখুন।",
    "\"নতুন অ্যাকাউন্ট\" চাপুন, কোড ও নাম দিন।",
    "ধরন বেছে নিন: সম্পদ, দায়, মূলধন, আয় বা ব্যয়।",
-   "ব্যবহার বন্ধ করতে মুছবেন না, \"চালু\" টিক তুলে দিন।"
+   "ব্যবহার বন্ধ করতে মুছবেন না, \"চালু\" টিক তুলে দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: the list of accounts (cash, bank, income and expense heads). Vouchers pick their accounts from it.",
+   "The tabs on top hold vouchers, chart of accounts, budgets, bank reconciliation and reports side by side; only the tabs you are allowed show.",
    "See every account in the list.",
    "Press \"New account\" and give a code and name.",
    "Choose the type: asset, liability, equity, income or expense.",
-   "To stop using one, do not delete it; untick \"Active\"."
+   "To stop using one, do not delete it; untick \"Active\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "একই কোড দুই অ্যাকাউন্টে দেওয়া।",
@@ -612,16 +618,22 @@
   "title_bn": "ব্যাংক মিলান",
   "title_en": "Bank reconciliation",
   "steps_bn": [
+   "কী কাজে: ব্যাংকের স্টেটমেন্টের সাথে নিজের হিসাব মিলিয়ে দেখা, যাতে কোনো লেনদেন বাদ বা ভুল না থাকে।",
+   "এই পাতার ওপরের ট্যাবে ভাউচার, অ্যাকাউন্ট-চার্ট, বাজেট, ব্যাংক মিলান আর রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "ব্যাংক অ্যাকাউন্ট ও তারিখ বেছে নিন।",
    "ব্যাংক স্টেটমেন্টের প্রতিটি লাইন হিসাবের লেনদেনের সাথে মিলিয়ে দিন।",
    "ভুল মিল হলে \"মিল তুলুন\" চাপুন।",
-   "শেষে ব্যাংকের ব্যালেন্স ও হিসাবের ব্যালেন্স মিলেছে কি না দেখুন।"
+   "শেষে ব্যাংকের ব্যালেন্স ও হিসাবের ব্যালেন্স মিলেছে কি না দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: matching the bank statement with your own books, so no transaction is missing or wrong.",
+   "The tabs on top hold vouchers, chart of accounts, budgets, bank reconciliation and reports side by side; only the tabs you are allowed show.",
    "Pick the bank account and the date.",
    "Match each bank statement line with a book entry.",
    "Press \"Unmatch\" to undo a wrong match.",
-   "Finally check that the bank balance and the book balance agree."
+   "Finally check that the bank balance and the book balance agree.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "অঙ্ক মিললেই ভুল তারিখের লেনদেনের সাথে মিলিয়ে দেওয়া।",
@@ -638,16 +650,22 @@
   "title_bn": "বাজেট",
   "title_en": "Budgets",
   "steps_bn": [
+   "কী কাজে: বছরের শুরুতে কোন খাতে কত খরচ বা আয় হবে তার পরিকল্পনা, আর পরে আসল হিসাবের সাথে তুলনা।",
+   "এই পাতার ওপরের ট্যাবে ভাউচার, অ্যাকাউন্ট-চার্ট, বাজেট, ব্যাংক মিলান আর রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন বাজেট\" চাপুন এবং অর্থবছর বেছে নিন।",
    "প্রতিটি অ্যাকাউন্টের জন্য বাজেটের অঙ্ক দিন (\"লাইন বসান\")।",
    "সংরক্ষণ করে অনুমোদন দিন।",
-   "বছরজুড়ে হিসাব-রিপোর্টে বাজেট ও আসল খরচ তুলনা করুন।"
+   "বছরজুড়ে হিসাব-রিপোর্টে বাজেট ও আসল খরচ তুলনা করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: planning at the start of the year how much each head will earn or spend, then comparing with the real figures.",
+   "The tabs on top hold vouchers, chart of accounts, budgets, bank reconciliation and reports side by side; only the tabs you are allowed show.",
    "Press \"New budget\" and pick the fiscal year.",
    "Give a budget amount for each account (\"Set line\").",
    "Save and approve it.",
-   "Compare budget and actual in the accounting reports through the year."
+   "Compare budget and actual in the accounting reports through the year.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল অর্থবছরে বাজেট বানানো।",
@@ -664,16 +682,22 @@
   "title_bn": "হিসাব-রিপোর্ট",
   "title_en": "Accounting reports",
   "steps_bn": [
+   "কী কাজে: রেওয়ামিল, আয়-ব্যয় হিসাব, স্থিতিপত্র আর খতিয়ানের মতো হিসাবের রিপোর্ট দেখা ও ছাপা।",
+   "এই পাতার ওপরের ট্যাবে ভাউচার, অ্যাকাউন্ট-চার্ট, বাজেট, ব্যাংক মিলান আর রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "রিপোর্টের ধরন বেছে নিন।",
    "তারিখের সীমা বা \"যে তারিখ পর্যন্ত\" দিন।",
    "দরকার হলে অ্যাকাউন্ট বা বাজেট বেছে নিন।",
-   "রিপোর্ট দেখুন এবং প্রিন্ট বা PDF নিন।"
+   "রিপোর্ট দেখুন এবং প্রিন্ট বা PDF নিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: viewing and printing account reports such as trial balance, income and expenditure, balance sheet and ledgers.",
+   "The tabs on top hold vouchers, chart of accounts, budgets, bank reconciliation and reports side by side; only the tabs you are allowed show.",
    "Choose the kind of report.",
    "Give the date range or the \"as of\" date.",
    "Pick an account or budget where needed.",
-   "View the report and print it or take a PDF."
+   "View the report and print it or take a PDF.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল তারিখের সীমা দিয়ে কম অঙ্ক দেখা।",
@@ -691,6 +715,7 @@
   "title_en": "Vouchers",
   "steps_bn": [
    "ফি আদায়, খরচ, বেতন, অনুদান, স্টোর বিক্রি আর ক্যাশবুক বন্ধের ভাউচার নিজে থেকে তৈরি হয়। হাতে ভাউচার লাগে শুধু এর বাইরের লেনদেনে।",
+   "এই পাতার ওপরের ট্যাবে ভাউচার, অ্যাকাউন্ট-চার্ট, বাজেট, ব্যাংক মিলান আর রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "হাতে ভাউচার লিখবেন এসব ক্ষেত্রে: ব্যাংকের চার্জ বা সুদ; মালিক বা কমিটির দেওয়া টাকা; ঋণ নেওয়া বা শোধ করা; আসবাব, কম্পিউটারের মতো সম্পদ কেনা; নগদ ব্যাংকে জমা বা ব্যাংক থেকে তোলা (ক্যাশবুক বন্ধ ছাড়া); অন্য কোনো পাতায় লেখা যায় না এমন আয় বা খরচ; আর ভুল সংশোধনের সমন্বয়।",
    "\"নতুন ভাউচার\" চাপুন, তারপর ধরন বাছুন: টাকা দিলে ডেবিট ভাউচার (প্রদান), টাকা পেলে ক্রেডিট ভাউচার (আদায়), নগদ থেকে ব্যাংকে বা ব্যাংক থেকে নগদে নিলে কনট্রা, টাকা হাতবদল ছাড়া সমন্বয়ে জার্নাল।",
    "তারিখ দিন। হিসাবের তারিখ শুরুর আগে বা লক করা মাসে ভাউচার নেবে না।",
@@ -701,10 +726,12 @@
    "অঙ্ক আর বিবরণ (কী, কাকে, কেন, রশিদ বা চেক নম্বর) লিখে \"সংরক্ষণ\" চাপুন। ভাউচার খসড়া হিসেবে থাকে।",
    "মিলিয়ে দেখে \"পোস্ট\" চাপুন। পোস্ট করলে তবেই খতিয়ান আর রিপোর্টে আসে।",
    "তালিকায় যে হিসাব নেই, তা \"অ্যাকাউন্ট-চার্ট\" পাতায় আগে যোগ করুন।",
-   "ভুল হলে মুছবেন না; কারণ লিখে \"রিভার্স\" করুন, তারপর ঠিক ভাউচার দিন।"
+   "ভুল হলে মুছবেন না; কারণ লিখে \"রিভার্স\" করুন, তারপর ঠিক ভাউচার দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
    "Vouchers for fee collection, expenses, payroll, donations, store sales and cash book closes are made by themselves. Write one by hand only for anything else.",
+   "The tabs on top hold vouchers, chart of accounts, budgets, bank reconciliation and reports side by side; only the tabs you are allowed show.",
    "Write a voucher by hand for: bank charges or interest; money given by the owner or the committee; a loan taken or repaid; buying assets such as furniture or computers; cash deposited into or withdrawn from the bank (other than a cash book close); any income or spending that no other page records; and adjustments that correct a mistake.",
    "Press \"New voucher\" and pick the type: debit voucher (payment) when money is paid, credit voucher (receipt) when money comes in, contra between cash and bank, journal for an adjustment without money moving.",
    "Give the date. A date before the accounting start or in a locked month is refused.",
@@ -715,7 +742,8 @@
    "Write the amount and the narration (what, to whom, why, receipt or cheque number) and press \"Save\". The voucher stays a draft.",
    "Check it and press \"Post\". Only posted vouchers reach the ledgers and reports.",
    "If an account is missing from the list, add it first on the \"Chart of accounts\" page.",
-   "If it is wrong do not delete it; \"Reverse\" it with a reason, then enter the right voucher."
+   "If it is wrong do not delete it; \"Reverse\" it with a reason, then enter the right voucher.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ডেবিট আর ক্রেডিট উল্টো দেওয়া।",
@@ -1254,16 +1282,20 @@
   "title_bn": "আয়-ব্যয়",
   "title_en": "Income and expenses",
   "steps_bn": [
+   "কী কাজে: প্রতিষ্ঠানের খরচ (বিদ্যুৎ বিল, মেরামত, কেনাকাটা…) লেখা। এখানে লেখা খরচ ক্যাশবুক আর হিসাবে নিজে থেকে ওঠে।",
    "\"নতুন খরচ\" চাপুন।",
    "তারিখ, শিরোনাম, খাত ও অঙ্ক দিন।",
    "পরিশোধের পদ্ধতি ও উৎস বেছে নিন, নোট লিখুন।",
-   "সংরক্ষণ করুন; তালিকায় সব আয়-ব্যয় দেখুন।"
+   "সংরক্ষণ করুন; তালিকায় সব আয়-ব্যয় দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: recording the institution's spending (electricity, repairs, purchases…). It goes into the cash book and accounts by itself.",
    "Press \"New expense\".",
    "Give the date, title, category and amount.",
    "Choose the payment method and source, and write a note.",
-   "Save; see every income and expense in the list."
+   "Save; see every income and expense in the list.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল খাতে খরচ লেখা।",
@@ -1324,16 +1356,20 @@
   "title_bn": "ফি-র খাত",
   "title_en": "Fee heads",
   "steps_bn": [
+   "কী কাজে: কোন কোন ফি নেওয়া হবে (মাসিক বেতন, পরীক্ষা ফি…) আর কত টাকা, তা ঠিক করা। এখান থেকেই বকেয়া তৈরি হয়।",
    "\"নতুন ফি-র খাত\" চাপুন।",
    "নাম, অঙ্ক, কত দিন পরপর (মাসিক, বাৎসরিক, একবার) ও কোন শ্রেণিতে প্রযোজ্য তা দিন।",
    "ভর্তি এই ফি দিলে সম্পূর্ণ হবে এমন খাতে \"ভর্তি সম্পূর্ণ করে\" টিক দিন।",
-   "অঙ্ক বদলালে শুধু বাকি বকেয়ায় নতুন অঙ্ক বসে; আগের রসিদ বদলায় না।"
+   "অঙ্ক বদলালে শুধু বাকি বকেয়ায় নতুন অঙ্ক বসে; আগের রসিদ বদলায় না।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: setting which fees are charged (monthly fee, exam fee…) and how much. Dues are made from these.",
    "Press \"New fee head\".",
    "Give the name, amount, how often (monthly, yearly, once) and the classes it applies to.",
    "Tick \"Completes admission\" for a fee that completes the admission.",
-   "A new amount applies only to unpaid dues; earlier receipts stay."
+   "A new amount applies only to unpaid dues; earlier receipts stay.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "আদায় শুরুর পরে \"কত দিন পরপর\" বদলাতে চাওয়া।",
@@ -1350,16 +1386,20 @@
   "title_bn": "ফি আদায়",
   "title_en": "Fee collection",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীর ফি নেওয়া আর সাথে সাথে রসিদ দেওয়া। এখানে নেওয়া টাকা ক্যাশবুক আর হিসাবে নিজে থেকে ওঠে।",
    "নাম, আইডি বা ফোন দিয়ে শিক্ষার্থী খুঁজুন।",
    "বকেয়ার তালিকা থেকে মাস ও খাত বেছে নিন।",
    "দরকার হলে ছাড় দিন, পরিশোধিত অঙ্ক, তারিখ ও পদ্ধতি দিন।",
-   "\"আদায় করুন\" চাপুন এবং রসিদ প্রিন্ট বা PDF দিন।"
+   "\"আদায় করুন\" চাপুন এবং রসিদ প্রিন্ট বা PDF দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: taking a student's fees and giving the receipt at once. The money goes into the cash book and accounts by itself.",
    "Find the student by name, ID or phone.",
    "Pick the months and heads from the dues list.",
    "Give a discount if needed, the paid amount, date and method.",
-   "Press \"Collect\" and print the receipt or give the PDF."
+   "Press \"Collect\" and print the receipt or give the PDF.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল শিক্ষার্থী বেছে আদায় করা।",
@@ -1376,16 +1416,22 @@
   "title_bn": "বকেয়া",
   "title_en": "Dues & collections",
   "steps_bn": [
-   "\"রসিদ\" ট্যাবে তারিখের সীমা দিয়ে আদায় দেখুন।",
-   "কোনো রসিদ খুলে PDF বা সাদা-কালো রসিদ নিন।",
-   "\"মাসিক রিপোর্ট\" ট্যাবে মাস বেছে খাত ও পদ্ধতি অনুযায়ী আদায় দেখুন।",
-   "বকেয়া থাকা শিক্ষার্থীকে ফি আদায় পাতা থেকে আদায় করুন।"
+   "কী কাজে: মাস ধরে কোন খাতে কত আদায় হলো আর কোন পদ্ধতিতে (নগদ, বিকাশ…), তার মাসিক রিপোর্ট।",
+   "এই পাতার ওপরের ট্যাবে বকেয়া, রসিদ ও কিস্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "মাস বেছে নিন।",
+   "খাত ও পদ্ধতি অনুযায়ী আদায়ের মোট দেখুন।",
+   "কোনো রসিদ খুঁজতে বা আবার ছাপতে পাশের \"রসিদ\" ট্যাবে যান।",
+   "কোনো শিক্ষার্থীর বকেয়া আদায় করতে \"ফি আদায়\" পাতায় যান।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "In the \"Receipts\" tab see collections for a date range.",
-   "Open a receipt for its PDF or black-and-white copy.",
-   "In the \"Monthly report\" tab pick a month to see collection by head and method.",
-   "Collect from students with dues on the fee collection page."
+   "What for: the monthly report of how much was collected per fee head and per method (cash, bKash…).",
+   "The tabs on top hold dues, receipts and instalments side by side; only the tabs you are allowed show.",
+   "Pick the month.",
+   "See the collection totals per fee head and per method.",
+   "To find or reprint a receipt, open the \"Receipts\" tab beside it.",
+   "To collect a student's dues, open the \"Fee collection\" page.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল মাস বেছে কম আদায় দেখা।",
@@ -1402,16 +1448,22 @@
   "title_bn": "কিস্তি",
   "title_en": "Fee installments",
   "steps_bn": [
+   "কী কাজে: বড় বকেয়া কয়েক কিস্তিতে ভাগ করা আর কিস্তি এলে নেওয়া।",
+   "এই পাতার ওপরের ট্যাবে বকেয়া, রসিদ ও কিস্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "নাম বা আইডি দিয়ে শিক্ষার্থী খুঁজুন।",
    "কিস্তির সংখ্যা ও প্রথম কিস্তির তারিখ দিয়ে \"কিস্তি বানান\" চাপুন।",
    "কিস্তি এলে \"কিস্তি নিন\" চাপুন; রসিদ দিন।",
-   "\"মেয়াদোত্তীর্ণ\" ট্যাবে সময় পার হওয়া কিস্তি দেখুন; দরকার হলে তারিখ বদলান।"
+   "\"মেয়াদোত্তীর্ণ\" ট্যাবে সময় পার হওয়া কিস্তি দেখুন; দরকার হলে তারিখ বদলান।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: splitting a large due into instalments and taking each one when it comes.",
+   "The tabs on top hold dues, receipts and instalments side by side; only the tabs you are allowed show.",
    "Find the student by name or ID.",
    "Give the number of installments and the first due date and press \"Make installments\".",
    "When paid press \"Take installment\" and give the receipt.",
-   "See late installments in the \"Overdue\" tab; change a date where needed."
+   "See late installments in the \"Overdue\" tab; change a date where needed.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "বকেয়া নেই এমন শিক্ষার্থীর কিস্তি খোঁজা।",
@@ -1428,16 +1480,22 @@
   "title_bn": "রসিদ",
   "title_en": "Receipts",
   "steps_bn": [
+   "কী কাজে: দেওয়া সব রসিদ খোঁজা, আবার ছাপা, আর ভুল রসিদ বাতিল বা সংশোধন করা।",
+   "এই পাতার ওপরের ট্যাবে বকেয়া, রসিদ ও কিস্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "রসিদ নম্বর, নাম বা আইডি দিয়ে খুঁজুন।",
    "তারিখের সীমা দিয়ে তালিকা ছোট করুন।",
    "রসিদ খুলে প্রিন্ট বা PDF নিন।",
-   "ভুল হলে কারণ লিখে \"রসিদ বাতিল\" বা \"সংশোধন\" করুন।"
+   "ভুল হলে কারণ লিখে \"রসিদ বাতিল\" বা \"সংশোধন\" করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: finding every receipt given, printing it again, and cancelling or correcting a wrong one.",
+   "The tabs on top hold dues, receipts and instalments side by side; only the tabs you are allowed show.",
    "Search by receipt number, name or ID.",
    "Narrow the list with a date range.",
    "Open a receipt to print it or take its PDF.",
-   "If wrong, \"Cancel receipt\" or \"Correct\" it with a reason."
+   "If wrong, \"Cancel receipt\" or \"Correct\" it with a reason.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "বাতিল করলে রসিদ মুছে যায় ভাবা; এটি বাতিল চিহ্নসহ থাকে।",
@@ -1454,16 +1512,22 @@
   "title_bn": "রিফান্ড",
   "title_en": "Refunds",
   "steps_bn": [
+   "কী কাজে: বেশি বা ভুল নেওয়া টাকা ফেরত দেওয়ার অনুরোধ অনুমোদন করা আর ফেরত দেওয়া লিখে রাখা।",
+   "এই পাতার ওপরের ট্যাবে ছাড়, রিফান্ড ও বৃত্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "রিফান্ডের অনুরোধ আসে ফি রসিদ থেকে।",
    "তালিকায় রসিদ নম্বর, অঙ্ক, পদ্ধতি ও কারণ দেখুন।",
    "যাচাই করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
-   "টাকা ফেরত দেওয়ার পর \"পরিশোধ\" চাপুন।"
+   "টাকা ফেরত দেওয়ার পর \"পরিশোধ\" চাপুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: approving requests to give back money taken in excess or by mistake, and recording the refund.",
+   "The tabs on top hold waivers, refunds and scholarships side by side; only the tabs you are allowed show.",
    "Refund requests start from a fee receipt.",
    "See the receipt number, amount, method and reason in the list.",
    "Check it and press \"Approve\" or \"Reject\".",
-   "After paying the money back press \"Pay out\"."
+   "After paying the money back press \"Pay out\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "টাকা না দিয়ে \"পরিশোধ\" চাপা।",
@@ -1480,16 +1544,22 @@
   "title_bn": "ছাড় ও মওকুফ",
   "title_en": "Discounts",
   "steps_bn": [
+   "কী কাজে: কোনো শিক্ষার্থীর ফি কমানো বা মাফ করা, কারণসহ।",
+   "এই পাতার ওপরের ট্যাবে ছাড়, রিফান্ড ও বৃত্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "নাম, আইডি বা ফোন দিয়ে শিক্ষার্থী খুঁজুন।",
    "খাত, ধরন (একবার বা মাসিক) ও মান দিন; কতদিন চলবে তা বেছে নিন।",
    "কারণ লিখুন (যেমন প্রধান শিক্ষকের অনুমতি) এবং সংরক্ষণ করুন।",
-   "অন্যদের অনুরোধ তালিকায় এলে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।"
+   "অন্যদের অনুরোধ তালিকায় এলে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: lowering or excusing a student's fee, with the reason.",
+   "The tabs on top hold waivers, refunds and scholarships side by side; only the tabs you are allowed show.",
    "Find the student by name, ID or phone.",
    "Give the head, type (once or monthly) and value; choose how long it lasts.",
    "Write the reason (for example the head teacher's permission) and save.",
-   "Requests from others appear in the list; \"Approve\" or \"Reject\" them."
+   "Requests from others appear in the list; \"Approve\" or \"Reject\" them.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "কারণ না লিখে ছাড় দেওয়া।",
@@ -2208,16 +2278,20 @@
   "title_bn": "অনলাইন পেমেন্ট",
   "title_en": "Online payments",
   "steps_bn": [
+   "কী কাজে: অনলাইনে (বিকাশ, নগদ, কার্ড) আসা ফি দেখা আর মিলিয়ে নেওয়া।",
    "অবস্থা বেছে অনলাইন পেমেন্টের তালিকা দেখুন।",
    "রসিদ খুলে মিলিয়ে নিন।",
    "আটকে থাকলে \"গেটওয়েকে আবার জিজ্ঞাসা\" চাপুন।",
-   "নিশ্চিত হলে \"পরিশোধিত হিসেবে গ্রহণ\" বা \"ফেরত চিহ্ন\" দিন।"
+   "নিশ্চিত হলে \"পরিশোধিত হিসেবে গ্রহণ\" বা \"ফেরত চিহ্ন\" দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: seeing and checking fees paid online (bKash, Nagad, card).",
    "Pick a status to see online payments.",
    "Open the receipt and check it.",
    "If stuck press \"Ask the gateway again\".",
-   "When sure, \"Accept as paid\" or \"Mark refunded\"."
+   "When sure, \"Accept as paid\" or \"Mark refunded\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "এখন শুধু পরীক্ষামূলক গেটওয়ে আছে, আসল টাকা আসে না, তা না জানা।",
@@ -2390,16 +2464,22 @@
   "title_bn": "বৃত্তি",
   "title_en": "Scholarships",
   "steps_bn": [
+   "কী কাজে: বৃত্তি ঘোষণা, আবেদন যাচাই আর অনুমোদন। অনুমোদিত বৃত্তি মাসিক বেতনের বিল কমায়।",
+   "এই পাতার ওপরের ট্যাবে ছাড়, রিফান্ড ও বৃত্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন বৃত্তি\" চাপুন; নাম, সুবিধা (মাসিক বেতনের শতাংশ বা অঙ্ক), আসন ও আবেদনের শেষ তারিখ দিন।",
    "\"আবেদন\" খুলে পরিবারের আয়সহ আবেদন দেখুন।",
    "\"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
-   "আর আবেদন না নিতে \"বৃত্তি বন্ধ\" করুন; দেওয়া বৃত্তি থাকে।"
+   "আর আবেদন না নিতে \"বৃত্তি বন্ধ\" করুন; দেওয়া বৃত্তি থাকে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: announcing scholarships, checking and approving applications. An approved scholarship lowers the monthly fee bill.",
+   "The tabs on top hold waivers, refunds and scholarships side by side; only the tabs you are allowed show.",
    "Press \"New scholarship\"; give the name, benefit (percent of monthly tuition or amount), slots and deadline.",
    "Open \"Applications\" to see them with household income.",
    "\"Approve\" or \"Reject\".",
-   "\"Close scholarship\" to stop applications; awards already made stay."
+   "\"Close scholarship\" to stop applications; awards already made stay.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "আসনের বেশি অনুমোদন।",
@@ -2966,16 +3046,20 @@
   "title_bn": "শিক্ষকের পারিশ্রমিক",
   "title_en": "Teacher payouts",
   "steps_bn": [
+   "কী কাজে: ক্লাস বা আদায় অনুযায়ী শিক্ষকের পারিশ্রমিক হিসাব, অনুমোদন আর পরিশোধ।",
    "মাস বেছে \"হিসাব\" চাপুন।",
    "প্রত্যেক শিক্ষকের ক্লাস, আদায় ও অঙ্ক দেখুন; দরকার হলে কারণসহ বদলান।",
    "\"অনুমোদন\" দিন।",
-   "পরিশোধের পর কে দিল ও তারিখ লিখুন; একটি খরচের সারি লেখা হয়।"
+   "পরিশোধের পর কে দিল ও তারিখ লিখুন; একটি খরচের সারি লেখা হয়।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: working out, approving and paying teachers' payouts by classes or collection.",
    "Pick the month and press \"Calculate\".",
    "See each teacher's classes, collection and amount; change one with a reason.",
    "\"Approve\" it.",
-   "After paying write who paid and the date; one expense row is written."
+   "After paying write who paid and the date; one expense row is written.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "পরিশোধিত পেমেন্ট বদলাতে চাওয়া।",
