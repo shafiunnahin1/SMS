@@ -411,3 +411,21 @@ Checked each entry against `docs/LOCKED-DECISIONS.md`, `docs/PROGRESS.md` `[x]` 
 - Not an agent fix (protected file, owner's decision). Needed from the owner: approve D322 (its script adds the row), after which verify passes again.
 - 2026-12-14 · RCT.5 · The PDF receipt's date: D328 says dates follow the language (Bangla: "১০ নভেম্বর, ২০২৬"), but ReceiptHijriTest (D-hijri) expects the PDF date as "20/03/2026 (… 1447)" with Latin digits. Changing it would weaken / rewrite that test (G5). · Done meanwhile: the PDF date stays "dd/mm/yyyy" in Latin digits; everything else on the receipt follows the language; the screen receipt's date is already in the language. · Asked of the owner: may ReceiptHijriTest's expected date follow the language (needs the owner's word, e.g. a D-row), or should the PDF date stay as it is?
 - 2026-12-15 · RCT.5 · Resolved by D329 (RCT.6): the PDF date now follows the language; ReceiptHijriTest's expected date changed as D329 allows.
+
+## 2026-12-24 · MENU.12 · Menu lines whose page is not built yet (the owner wants them built, not forgotten)
+These menu lines open a "not built yet" page: the menu lists them, but there is no page in the code. Each has a spec; building one needs an owner decision (D-row) and a planned task first, so they are listed here to be picked up.
+| Who | Menu line | Path | In the menu now | Spec |
+|---|---|---|---|---|
+| Parent | বার্তা (messages) | /parent/messages | shown | docs/modules/notifications.md, docs/modules/mobile-app.md |
+| Teacher | বার্তা (messages) | /teacher/messages | shown | docs/modules/notifications.md |
+| Admin | SMS টেমপ্লেট | /admin/sms/templates | hidden (since R4, PR 64) | docs/modules/notifications.md, docs/modules/communication-plus.md |
+| Admin | SMS ক্যাম্পেইন | /admin/sms/campaigns | hidden (since R4, PR 64) | docs/modules/communication-plus.md |
+| Admin | জরুরি বার্তা | /admin/sms/emergency | hidden (since R4, PR 64) | docs/modules/communication-plus.md, docs/modules/extended-features.md |
+| Admin | থিম ও চেহারা | /admin/settings/appearance | shown | docs/modules/panels-and-features.md |
+| Admin | শব্দ-কোষ (terminology) | /admin/settings/terminology | shown | docs/modules/panels-and-features.md, docs/modules/institution-types.md |
+| Super admin | Payout অ্যাকাউন্ট | /super-admin/payout-accounts | shown | docs/modules/online-fee-payment.md, docs/modules/panels-and-features.md |
+| Super admin | Settlement | /super-admin/settlements | shown | docs/modules/subscription.md, docs/modules/platform-ops.md |
+| Super admin | কাস্টম ডোমেইন | /super-admin/domains | shown | docs/modules/custom-domain.md |
+| Super admin | থিম প্রিসেট | /super-admin/theme-presets | shown | docs/modules/panels-and-features.md, docs/modules/subscription.md |
+- Also to check: /admin/transport/live (module gps) has no page either; it is probably hidden by the module gate (gps is not in config/release.php).
+- Needed from the owner: which of these to build first; then a D-row approving the task (as with D360), after which each is built in its own PR.
