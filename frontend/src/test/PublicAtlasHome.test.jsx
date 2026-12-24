@@ -26,7 +26,7 @@ describe('atlas public home (D327 WEBD.3)', () => {
     expect(screen.getByTestId('atlas-intro')).toHaveTextContent('Fixture about')
     expect(screen.getByTestId('atlas-notices')).toHaveTextContent('Open day')
     expect(screen.getByTestId('atlas-apply')).toBeInTheDocument()
-    expect((await screen.findByTestId('atlas-gallery')).querySelectorAll('img')).toHaveLength(2)
+    expect((await screen.findByTestId('atlas-gallery')).querySelectorAll('img')).toHaveLength(5)   // D368: five drawings while the gallery is empty
     expect(await screen.findByTestId('atlas-quote')).toHaveTextContent('Fixture comment')
     expect(screen.queryByTestId('modern-home')).toBeNull()
   })

@@ -8,6 +8,7 @@ import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import DirIcon from '../../components/DirIcon'
 import Lightbox from './Lightbox'
+import { SampleTag, useHomeGallery } from './homeGallery'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import { COLOR_MODE_KEY } from '../../layouts/parts/ColorModeSwitch'
 import { applyTheme } from '../../theme/applyTheme'
@@ -67,7 +68,7 @@ export default function GlossyHome({ site }) {
   const people = useQuery(q(['people'], '/public/people')).data ?? []
   const achievers = useQuery(q(['achievers'], '/public/achievers')).data ?? []
   const [shown, setShown] = useState(null)   // the gallery photo open in the lightbox
-  const latest = useQuery(q(['gallery'], '/public/gallery')).data?.latest ?? []
+  const { latest, items: gallery } = useHomeGallery()   // D368 GAL.2
   const voices = useQuery(q(['testimonials'], '/public/testimonials')).data ?? []
   const [open, setOpen] = useState(false)
   const [mapOn, setMapOn] = useState(false)
@@ -82,11 +83,6 @@ export default function GlossyHome({ site }) {
   const founder = people.find(p => p.kind === 'founder')
   const committee = people.filter(p => p.kind === 'committee').slice(0, 6)
   const shownTeachers = teachers.slice(0, 4)
-  // D364 GAL.1: the newest public gallery photos; without any, the large image and the teachers' own photos
-  const gallery = latest.length > 0 ? latest.map(p => ({ key: `g${p.id}`, url: p.url, title: p.caption || t('gallery.photo') })) : [
-    ...(s.hero_url ? [{ key: 'hero', url: s.hero_url, title: site.name }] : []),
-    ...teachers.filter(p => p.photo_url).slice(0, 4).map(p => ({ key: `t${p.id}`, url: p.photo_url, title: p.name })),
-  ]
   const stats = (s.stats ?? []).filter(x => x.value || x.label).slice(0, 4)
   const floats = (s.float_cards ?? []).filter(x => x.value || x.label).slice(0, 2)
   const faq = (s.faq ?? []).filter(x => x.q && x.a).slice(0, 10)
@@ -307,9 +303,9 @@ export default function GlossyHome({ site }) {
               <div className="g-gallery grid auto-rows-[140px] grid-cols-2 gap-3 md:auto-rows-[190px] md:grid-cols-[1.2fr_1fr_1fr]">
                 {gallery.map((g, n) => {
                   const cls = `relative ${n === 0 ? 'row-span-2' : ''}`
-                  const inside = <><img src={g.url} alt={g.title} className="h-full w-full object-cover" loading="lazy" /><span className="g-see absolute bottom-3 start-4 font-semibold text-white">{t('site_glossy.see')} ↗</span></>
+                  const inside = <><img src={g.url} alt={g.title} className="h-full w-full object-cover" loading="lazy" />{g.sample ? <SampleTag /> : <span className="g-see absolute bottom-3 start-4 font-semibold text-white">{t('site_glossy.see')} ↗</span>}</>
                   return latest.length > 0 ? <button key={g.key} type="button" className={cls} onClick={() => setShown(n)}>{inside}</button>
-                    : <a key={g.key} href={g.url} target="_blank" rel="noopener noreferrer" className={cls}>{inside}</a>
+                    : <div key={g.key} className={cls}>{inside}</div>
                 })}
               </div>
               {latest.length > 0 && <p className="mt-6 text-center"><Link to="/gallery" className="g-ghost inline-flex items-center gap-1 rounded-full px-5 py-3 font-semibold" data-testid="glossy-all-photos">{t('gallery.all')} <DirIcon icon="next" className="h-4 w-4" /></Link></p>}

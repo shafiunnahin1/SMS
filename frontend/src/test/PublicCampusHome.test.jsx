@@ -26,7 +26,7 @@ describe('campus public home (D327 WEBD.2)', () => {
     expect(screen.getByTestId('campus-intro')).toHaveTextContent('Fixture about')
     expect(screen.getByTestId('campus-news')).toHaveTextContent('Open day')
     expect(screen.getByTestId('campus-apply')).toBeInTheDocument()
-    expect((await screen.findByTestId('campus-gallery')).querySelectorAll('img')).toHaveLength(2)
+    expect((await screen.findByTestId('campus-gallery')).querySelectorAll('img')).toHaveLength(5)   // D368: five drawings while the gallery is empty
     expect(await screen.findByTestId('campus-voice')).toHaveTextContent('Fixture comment')
     expect(screen.queryByTestId('modern-home')).toBeNull()
   })

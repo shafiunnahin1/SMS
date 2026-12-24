@@ -5,25 +5,22 @@ import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import DirIcon from '../../components/DirIcon'
+import { SampleTag, useHomeGallery } from './homeGallery'
 
 const CHAPTERS = ['curiosity', 'practice', 'together', 'discover']
 const MARKS = ['ক', 'খ', 'গ', 'ঘ']
 const COMMUNITY = [['teachers', '/teachers'], ['former', '/former-staff'], ['achievers', '/achievers'], ['voices', '/testimonials']]
 
 // D327 WEBD.3: the "atlas" public home page after the owner's third sample - a numbered, map-like editorial layout: a dark hero with a
-// chapter index, an introduction, an index of useful paths, four chapters of a school day, the latest notices, a gallery (the hero and
-// teachers who agreed to be shown, D286), the community pages, one approved parent comment and a closing call to action. Texts and
+// chapter index, an introduction, an index of useful paths, four chapters of a school day, the latest notices, a gallery (the newest photos, or default drawings while
+// there are none, D368), the community pages, one approved parent comment and a closing call to action. Texts and
 // pictures come from the institution's own data; a section without data is hidden; colours from the theme; no outside CDN (D326).
 export default function AtlasHome({ site }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const s = site.settings
-  const teachers = useQuery({ queryKey: ['public', 'teachers'], retry: false, queryFn: () => api.get('/public/teachers').then(r => r.data.data) })
   const voices = useQuery({ queryKey: ['public', 'testimonials'], retry: false, queryFn: () => api.get('/public/testimonials').then(r => r.data.data) })
-  const gallery = [
-    ...(s.hero_url ? [{ key: 'hero', url: s.hero_url, title: site.name }] : []),
-    ...(teachers.data ?? []).filter(p => p.photo_url).slice(0, 4).map(p => ({ key: `t${p.id}`, url: p.photo_url, title: p.name })),
-  ]
+  const { items: gallery } = useHomeGallery()
   const voice = (voices.data ?? [])[0]
   const paths = [...(s.admission_open ? [['/admission', 'admission']] : []), ['/notices', 'notices'], ['/teachers', 'teachers'], ['/founders', 'founders']]
   const label = (n, text) => <p className="text-xs font-semibold uppercase tracking-widest text-primary-fg">{String(n).padStart(2, '0')} / {text}</p>
@@ -103,8 +100,9 @@ export default function AtlasHome({ site }) {
           <h2 className="text-2xl font-bold sm:text-3xl">{t('site_atlas.gallery_title')}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {gallery.map((g, n) => (
-              <figure key={g.key} className={`overflow-hidden rounded-token bg-surface ${n === 0 ? 'sm:col-span-2 sm:row-span-2' : ''}`}>
-                <img src={g.url} alt={g.title} className={`w-full object-cover ${n === 0 ? 'h-64 sm:h-full' : 'h-48'}`} />
+              <figure key={g.key} className={`relative overflow-hidden rounded-token bg-surface ${n === 0 ? 'sm:col-span-2 sm:row-span-2' : ''}`}>
+                <img src={g.url} alt={g.title} className={`w-full object-cover ${n === 0 ? 'h-64 sm:h-full' : 'h-48 sm:h-full sm:min-h-48'}`} />
+                {g.sample && <SampleTag />}
               </figure>
             ))}
           </div>
