@@ -156,14 +156,18 @@
   "title_bn": "পরীক্ষা",
   "title_en": "Exams",
   "steps_bn": [
+   "কী কাজে: পরীক্ষা (যেমন অর্ধবার্ষিক) তৈরি, বিষয় ও পূর্ণমান ঠিক করা, আর নম্বর তোলা।",
    "সাময়িকের জন্য পরীক্ষা-গ্রুপ বানান (যেমন অর্ধবার্ষিক)।",
    "শ্রেণি ও বিষয় পূর্ণমানসহ যোগ করুন।",
-   "প্রতিটি বিষয়ের নম্বর দেওয়া খুলুন।"
+   "প্রতিটি বিষয়ের নম্বর দেওয়া খুলুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: creating exams (such as half-yearly), setting subjects and full marks, and entering marks.",
    "Make an exam group for the term (for example Half-yearly).",
    "Add the classes and subjects with full marks.",
-   "Open marks entry for each subject."
+   "Open marks entry for each subject.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "পূর্ণমান ভুল - নম্বর দেওয়ার আগেই ঠিক করুন।",
@@ -876,16 +880,20 @@
   "title_bn": "AI সহকারী",
   "title_en": "AI assistant",
   "steps_bn": [
+   "কী কাজে: পাঠ্যক্রম আর প্রশ্নব্যাংক থেকে উত্তর দেওয়া AI সহকারীকে প্রশ্ন করা।",
    "\"নতুন চ্যাট\" চাপুন এবং প্রশ্ন লিখুন।",
    "উত্তর আসে প্রশ্নব্যাংক ও পাঠ্যক্রম থেকে; নিচে উৎস দেখুন।",
    "ছবি থেকে প্রশ্ন দিলে পাঠানোর আগে লেখাটা যাচাই ও ঠিক করুন।",
-   "উত্তর ভালো বা ভুল হলে চিহ্ন দিন; দরকার নেই এমন চ্যাট মুছে দিন।"
+   "উত্তর ভালো বা ভুল হলে চিহ্ন দিন; দরকার নেই এমন চ্যাট মুছে দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: asking the AI assistant, which answers from the curriculum and question bank.",
    "Press \"New chat\" and type a question.",
    "Answers come from the question bank and curriculum; see the sources below.",
    "For a question from a photo, check and correct the text before sending.",
-   "Mark an answer good or wrong; delete chats you no longer need."
+   "Mark an answer good or wrong; delete chats you no longer need.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ছবির লেখা যাচাই না করে পাঠানো।",
@@ -1296,16 +1304,20 @@
   "title_bn": "প্রবেশপত্র",
   "title_en": "Admit cards",
   "steps_bn": [
+   "কী কাজে: পরীক্ষার প্রবেশপত্র (Admit card) ছাপা বা শিক্ষার্থীকে ডাউনলোড করতে দেওয়া।",
    "পরীক্ষা বেছে নিন।",
    "পরীক্ষাকেন্দ্র, কবে থেকে ডাউনলোড করা যাবে ও কার্ডের নির্দেশনা লিখুন।",
    "শিক্ষার্থীকে নিজে ডাউনলোড করতে দিতে টিক দিয়ে সংরক্ষণ করুন।",
-   "\"প্রবেশপত্র প্রিন্ট\" চাপুন; বকেয়ার জন্য আটকে থাকা সংখ্যা দেখুন।"
+   "\"প্রবেশপত্র প্রিন্ট\" চাপুন; বকেয়ার জন্য আটকে থাকা সংখ্যা দেখুন।",
+   "প্রিন্ট: প্রবেশপত্র ছাপতে পাতার নিজের \"প্রবেশপত্র প্রিন্ট\" বোতাম ব্যবহার করুন; ওপরের সাধারণ \"প্রিন্ট\" শুধু পর্দার অংশটা ছাপে।"
   ],
   "steps_en": [
+   "What for: printing exam admit cards or letting students download them.",
    "Pick the exam.",
    "Write the exam centre, from when students may download, and the card instructions.",
    "Tick to let students download their own card and save.",
-   "Press \"Print admit cards\"; see how many are held back for dues."
+   "Press \"Print admit cards\"; see how many are held back for dues.",
+   "Print: to print admit cards use the page's own \"Print admit cards\" button; the general \"Print\" on top prints only what is on screen."
   ],
   "mistakes_bn": [
    "পরীক্ষা না বেছে প্রিন্ট খোঁজা।",
@@ -1322,16 +1334,22 @@
   "title_bn": "মেধা তালিকা",
   "title_en": "Merit list",
   "steps_bn": [
+   "কী কাজে: একটা পরীক্ষার ফল থেকে মেধাক্রম (র‍্যাংক) দেখা আর ছাপা।",
+   "এই পাতার ওপরের ট্যাবে মেধা তালিকা আর ফাইনাল ফলাফল ও Tabulation পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "পরীক্ষা পাতায় একটি পরীক্ষা খুলুন।",
    "\"মেধা তালিকা\" ট্যাবে যান।",
    "দরকার হলে শাখা বা গ্রুপ বাছাই করুন।",
-   "র‍্যাংক ও মোট নম্বর দেখে প্রিন্ট করুন।"
+   "র‍্যাংক ও মোট নম্বর দেখে প্রিন্ট করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: seeing and printing the rank order from one exam's results.",
+   "The tabs on top hold the merit list and final results/tabulation side by side; only the tabs you are allowed show.",
    "Open an exam on the exams page.",
    "Go to its \"Merit list\" tab.",
    "Pick a section or group if needed.",
-   "See the rank and total and print it."
+   "See the rank and total and print it.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "সব নম্বর দেওয়ার আগে মেধা তালিকা চূড়ান্ত ধরা।",
@@ -1348,16 +1366,22 @@
   "title_bn": "ফাইনাল ফলাফল ও Tabulation",
   "title_en": "Final results & tabulation",
   "steps_bn": [
+   "কী কাজে: কয়েকটা পরীক্ষা মিলিয়ে বছরের ফাইনাল ফল আর Tabulation শিট বানানো ও প্রকাশ।",
+   "এই পাতার ওপরের ট্যাবে মেধা তালিকা আর ফাইনাল ফলাফল ও Tabulation পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন ফলাফল শিট\" চাপুন এবং নাম দিন।",
    "পরীক্ষা ও তাদের ওজন (%) যোগ করুন; মোট ওজন ঠিক ১০০ হতে হবে।",
    "অনুপস্থিত বা নম্বর না থাকলে কী হবে, পাসের নিয়ম ও সমান নম্বরের নিয়ম বেছে সংরক্ষণ করুন।",
-   "\"হিসাব করুন\" চাপুন, যাচাই করে \"প্রকাশ\" করুন।"
+   "\"হিসাব করুন\" চাপুন, যাচাই করে \"প্রকাশ\" করুন।",
+   "প্রিন্ট: Tabulation শিট ছাপতে শিট খুলে তার নিজের PDF বা Excel বোতাম ব্যবহার করুন; ওপরের সাধারণ \"প্রিন্ট\" শুধু পর্দার অংশটা ছাপে।"
   ],
   "steps_en": [
+   "What for: combining several exams into the final result and tabulation sheet, then publishing it.",
+   "The tabs on top hold the merit list and final results/tabulation side by side; only the tabs you are allowed show.",
    "Press \"New result sheet\" and give it a name.",
    "Add the exams and their weights (%); the total must be exactly 100.",
    "Choose what happens when absent or marks are missing, the pass rule and the tie rule, then save.",
-   "Press \"Compute\", check it and \"Publish\"."
+   "Press \"Compute\", check it and \"Publish\".",
+   "Print: to print a tabulation sheet, open it and use its own PDF or Excel button; the general \"Print\" on top prints only what is on screen."
   ],
   "mistakes_bn": [
    "নম্বর বাকি থাকতে প্রকাশ করা।",
@@ -2426,16 +2450,22 @@
   "title_bn": "প্রশ্নব্যাংক",
   "title_en": "Question bank",
   "steps_bn": [
+   "কী কাজে: তৈরি প্রশ্নের ভাণ্ডার থেকে প্রশ্ন খোঁজা, কেনা আর প্রশ্নপত্রে নেওয়া।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "শ্রেণি, বিষয়, অধ্যায় ও ধরন দিয়ে প্রশ্ন খুঁজুন।",
    "\"উত্তর ও সমাধান দেখান\" চাপে প্রশ্ন যাচাই করুন।",
    "প্রশ্ন বেছে নিন; না কেনা প্রশ্ন আগে কিনতে হয় (প্রতিষ্ঠানের ওয়ালেট থেকে)।",
-   "বাছাই করা প্রশ্ন প্রশ্নপত্রে যোগ করুন।"
+   "বাছাই করা প্রশ্ন প্রশ্নপত্রে যোগ করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: searching, buying and adding questions from the ready question store to a paper.",
+   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
    "Find questions by class, subject, chapter and type.",
    "Check them with \"Show answer & solution\".",
    "Select questions; unbought ones must be bought first (from the institution wallet).",
-   "Add the selected questions to a question paper."
+   "Add the selected questions to a question paper.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ওয়ালেটে টাকা না রেখে কিনতে চাওয়া।",
@@ -2452,16 +2482,22 @@
   "title_bn": "প্রশ্নপত্র",
   "title_en": "Question papers",
   "steps_bn": [
+   "কী কাজে: প্রশ্নব্যাংক থেকে প্রশ্ন নিয়ে পরীক্ষার প্রশ্নপত্র বানানো আর ছাপা।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন প্রশ্নপত্র\" চাপুন; দরকার হলে ফোল্ডার বেছে নিন।",
    "প্রশ্নব্যাংক থেকে প্রশ্ন যোগ করুন এবং পূর্ণ নম্বর দেখুন।",
    "গুছিয়ে রাখতে \"নতুন ফোল্ডার\" বানিয়ে প্রশ্নপত্র সরান।",
-   "প্রশ্নপত্র খুলে প্রিভিউ ও প্রিন্ট করুন।"
+   "প্রশ্নপত্র খুলে প্রিভিউ ও প্রিন্ট করুন।",
+   "প্রিন্ট: প্রশ্নপত্র ছাপতে প্রশ্নপত্র খুলে তার ভেতরের নিজের প্রিন্ট বা JPG বোতাম ব্যবহার করুন; তাতে পরীক্ষার কাগজের মাপে ঠিকমতো আসে। পাতার ওপরের সাধারণ \"প্রিন্ট\" শুধু পর্দার তালিকাটা ছাপে।"
   ],
   "steps_en": [
+   "What for: building exam question papers from the question bank and printing them.",
+   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
    "Press \"New question paper\"; pick a folder if needed.",
    "Add questions from the question bank and see the full marks.",
    "Make a \"New folder\" and move papers to keep them tidy.",
-   "Open a paper to preview and print it."
+   "Open a paper to preview and print it.",
+   "Print: to print a question paper, open it and use its own Print or JPG button; that gives the proper exam paper layout. The general \"Print\" on top prints only the list on screen."
   ],
   "mistakes_bn": [
    "খালি নয় এমন ফোল্ডার মুছতে চাওয়া।",
@@ -2478,16 +2514,22 @@
   "title_bn": "প্রশ্নব্যাংকের খরচ",
   "title_en": "Question bank spending",
   "steps_bn": [
+   "কী কাজে: প্রশ্ন কিনতে কোন শিক্ষক কত খরচ করলেন দেখা আর মাসিক সীমা দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "তারিখ দিয়ে খরচের সময়কাল বেছে নিন।",
    "প্রত্যেক শিক্ষকের মোট খরচ ও কেনা প্রশ্ন দেখুন।",
    "প্রতি শিক্ষকের মাসিক সীমা (৳) দিন; খালি = কোনো সীমা নেই।",
-   "সংরক্ষণ করুন।"
+   "সংরক্ষণ করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: seeing how much each teacher spent buying questions and setting a monthly limit.",
+   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
    "Pick the period with the dates.",
    "See each teacher's total and items bought.",
    "Set each teacher's monthly cap (৳); empty = no cap.",
-   "Save."
+   "Save.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "সীমা না দেওয়ায় বেশি খরচ।",
@@ -2504,16 +2546,20 @@
   "title_bn": "অনলাইন পরীক্ষা",
   "title_en": "Online exams",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীরা ফোন বা কম্পিউটারে দেবে এমন অনলাইন পরীক্ষা নেওয়া।",
    "নতুন পরীক্ষা বানান; শিরোনাম, শ্রেণি ও বিষয় দিন।",
    "প্রশ্ন যোগ করুন এবং পূর্ণ নম্বর দেখুন।",
    "\"প্রকাশ\" চাপুন; শিক্ষার্থী নোটিশ পায়। ক্যামেরাসহ পরীক্ষায় ওয়ালেট থেকে একবার ফি কাটে।",
-   "\"ফলাফল\" খুলে কে কত পেয়েছে দেখুন।"
+   "\"ফলাফল\" খুলে কে কত পেয়েছে দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: running online tests students take on a phone or computer.",
    "Make a new exam; give the title, class and subject.",
    "Add questions and check the full marks.",
    "Press \"Publish\"; students are notified. With the camera a one-off fee is taken from the wallet.",
-   "Open \"Results\" to see the marks."
+   "Open \"Results\" to see the marks.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "প্রকাশের পর ক্যামেরা মোড বদলাতে চাওয়া।",
@@ -3092,16 +3138,20 @@
   "title_bn": "শিক্ষা-উপকরণ",
   "title_en": "Study materials",
   "steps_bn": [
+   "কী কাজে: অধ্যায় ধরে ধারণা, স্লাইড, বই আর PDF পড়া।",
    "বিষয় বেছে নিন।",
    "অধ্যায় ও বিষয়বস্তু (টপিক) বেছে নিন।",
    "ধারণা পড়ুন অথবা স্লাইড, বই ও PDF খুলুন।",
-   "না কেনা উপকরণের প্রিভিউ পাতা দেখুন।"
+   "না কেনা উপকরণের প্রিভিউ পাতা দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: reading concepts, slides, books and PDFs by chapter.",
    "Pick the subject.",
    "Pick the chapter and topic.",
    "Read the concepts or open slides, books and PDFs.",
-   "See the preview pages of materials not bought yet."
+   "See the preview pages of materials not bought yet.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "টপিক না বেছে ধারণা খোঁজা।",
