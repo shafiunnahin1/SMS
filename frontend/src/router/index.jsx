@@ -162,6 +162,7 @@ const Attendance  = lazy(() => import('../pages/attendance/Take'))
 const ParentHome  = lazy(() => import('../pages/parent/Home'))
 const ParentAttendance = lazy(() => import('../pages/parent/Attendance'))
 const StudentProfile = lazy(() => import('../pages/admin/students/StudentProfile'))
+const StudentPrint = lazy(() => import('../pages/admin/students/StudentPrint'))   // D361 PRB.2
 const Imports     = lazy(() => import('../pages/admin/settings/Imports'))
 const Programs    = lazy(() => import('../pages/admin/academic/Programs'))
 const Subjects    = lazy(() => import('../pages/admin/academic/Subjects'))
@@ -277,6 +278,7 @@ export const tenantRoutes = [
     { path: 'dashboard', element: S(Dashboard) },
     { path: 'students', element: S(StudentList) },
     { path: 'students/add', element: S(StudentAdd) },
+    { path: 'students/print', element: S(StudentPrint) },   // D361 PRB.2: the whole list on A4
     { path: 'students/:id', element: S(StudentProfile) },
     { path: 'settings/imports', element: S(Imports) },
     { path: 'fees/collect', element: S(FeeCollect) },
