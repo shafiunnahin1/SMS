@@ -16,16 +16,18 @@ export function printLayout(students) {
   const any = list.length > 0
   const program = any ? one(list.map(s => s.program?.name)) : null
   const section = any && program ? one(list.map(s => s.batch?.name)) : null
+  // classes 9-12: the group (science, business...) beside the class, wherever the class is written
+  const group = any && program ? one(list.map(s => s.batch?.group)) : null
   const shared = {}
   if (any) for (const k of ADDR_LEVELS) { const v = one(list.map(s => s.present_address?.[k])); if (v) shared[k] = v }
   const byVillage = !!shared.union && !shared.village
-  const byClass = any && !(program && section)
+  const byClass = any && !(program && section && one(list.map(s => s.batch?.group)) !== null)
   // levels that are neither above the list nor in a caption go to an address column
   const rest = ADDR_LEVELS.filter(k => !shared[k] && !(k === 'village' && byVillage))
   const groups = new Map()
   for (const s of list) {
     const parts = []
-    if (byClass) parts.push([s.program?.name, s.batch?.name].map(txt).filter(Boolean).join(' - '))
+    if (byClass) parts.push([s.program?.name, s.batch?.group, s.batch?.name].map(txt).filter(Boolean).join(' - '))
     if (byVillage) parts.push(txt(s.present_address?.village))
     const key = parts.join(' | ')
     if (!groups.has(key)) groups.set(key, { caption: parts.filter(Boolean).join(', '), rows: [] })
@@ -36,7 +38,7 @@ export function printLayout(students) {
       address: [...rest].reverse().map(k => txt(a[k])).filter(Boolean).join(', '),
     })
   }
-  return { years, program, section, shared, showAddress: rest.length > 0, count: list.length, tables: [...groups.values()] }
+  return { years, program, group, section, shared, showAddress: rest.length > 0, count: list.length, tables: [...groups.values()] }
 }
 
 /** every page of GET /students with the same filters (the server checks access and the institution on each page) */

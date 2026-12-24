@@ -44,3 +44,14 @@ describe('student list print layout (D362 PRB.3)', () => {
     expect(get.mock.calls.map(c => c[1].params)).toEqual([1, 2, 3].map(page => ({ program_id: '5', page, per_page: 100 })))
   })
 })
+
+describe('the group in the student list (classes 9-12)', () => {
+  it('writes one shared group above the list, and splits several groups into captioned tables', async () => {
+    const { printLayout } = await import('../features/students/studentPrint')
+    const st = (id, group) => ({ id, name: 'ক', program: { name: 'Class 9' }, batch: { name: 'A', group } })
+    const one = printLayout([st(1, 'বিজ্ঞান'), st(2, 'বিজ্ঞান')])
+    expect(one.group).toBe('বিজ্ঞান')
+    const two = printLayout([st(1, 'বিজ্ঞান'), st(2, 'ব্যবসায়')])
+    expect(two.tables.map(x => x.caption)).toEqual(['Class 9 - বিজ্ঞান - A', 'Class 9 - ব্যবসায় - A'])
+  })
+})
