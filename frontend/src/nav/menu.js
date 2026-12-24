@@ -17,12 +17,12 @@ export const MENU = {
       it('students',  '/admin/students',  'ছাত্রছাত্রী', { icon: 'Users', module: 'students', primary: true }),
       it('teachers',  '/admin/teachers',  'শিক্ষক', { icon: 'GraduationCap', roleNeeds: 'teacher' }),
       // D311 MNU.3: officer accounts and staff are registered here too
-      it('staff-accounts', '/admin/staff', 'কর্মকর্তা অ্যাকাউন্ট', { since: 'R3', department_admin: true }),
-      it('hr-staff',      '/admin/hr/staff',             'কর্মচারী', { module: 'hr_payroll' }),
-      it('leads',      '/admin/leads',      'ভর্তি-আবেদন', { icon: 'UserPlus', module: 'leads' }),
-      it('admission',  '/admin/admission',  'ভর্তি-চক্র (পরীক্ষা/তালিকা/লটারি)', { icon: 'ClipboardList', module: 'admission_cycle' }),
-      it('id-cards',   '/admin/students/id-cards', 'আইডি কার্ড', { icon: 'IdCard', module: 'id_cards' }),
-      it('certificates', '/admin/certificates', 'সনদ', { module: 'certificates' }),
+      it('staff-accounts', '/admin/staff', 'কর্মকর্তা অ্যাকাউন্ট', { since: 'R3', department_admin: true, tab: 'people' }),
+      it('hr-staff',      '/admin/hr/staff',             'কর্মচারী', { module: 'hr_payroll', tab: 'people' }),
+      it('leads',      '/admin/leads',      'ভর্তি-আবেদন', { icon: 'UserPlus', module: 'leads', tab: 'admission' }),
+      it('admission',  '/admin/admission',  'ভর্তি-চক্র (পরীক্ষা/তালিকা/লটারি)', { icon: 'ClipboardList', module: 'admission_cycle', tab: 'admission' }),
+      it('id-cards',   '/admin/students/id-cards', 'আইডি কার্ড', { icon: 'IdCard', module: 'id_cards', tab: 'cards' }),
+      it('certificates', '/admin/certificates', 'সনদ', { module: 'certificates', tab: 'cards' }),
       it('alumni', '/admin/alumni', 'প্রাক্তন শিক্ষার্থী', { module: 'alumni' }),
     ]},
     { key: 'attendance-group', label: 'উপস্থিতি', icon: 'CalendarCheck', children: [
@@ -351,7 +351,8 @@ export const MENU = {
 
 // D360 MENU.1: pages that share a `tab` show as ONE menu line (the first page this person may open, under the group name) and as
 // tabs on top of each of those pages. Each tab keeps its own page key, so a grant still opens only its own tab (the server checks it too).
-export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব' }
+export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব',
+  people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ' }   // MENU.4: the registration menu
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {
