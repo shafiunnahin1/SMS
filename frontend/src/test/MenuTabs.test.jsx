@@ -128,12 +128,14 @@ describe('exams menu tab groups (D360 MENU.10)', () => {
 describe('communication menu tab groups (D360 MENU.12)', () => {
   const co = { modules: ['notices', 'sms', 'parent_meeting', 'events'], release: 'R3' }
   const lines = (nav) => nav.find(i => i.key === 'communication').children
-  it('folds notices with letters, and the four SMS pages', () => {
+  it('folds notices with letters, and hides the SMS pages not built yet', () => {
     const nav = buildNav('admin', co)
     const paths = lines(foldTabs(nav)).map(i => i.path)
     expect(paths).toEqual(['/admin/notices', '/admin/sms', '/admin/meetings', '/admin/events'])
     expect(tabsFor(nav, '/admin/letters').map(i => i.path)).toEqual(['/admin/notices', '/admin/letters'])
-    expect(tabsFor(nav, '/admin/sms/emergency').map(i => i.path)).toEqual(['/admin/sms', '/admin/sms/templates', '/admin/sms/campaigns', '/admin/sms/emergency'])
+    // SMS templates, campaigns and the emergency message are not built yet: hidden, so SMS has no tabs of its own for now
+    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual([])
+    expect(lines(nav).map(i => i.path)).not.toContain('/admin/sms/emergency')
   })
   it('gives a letters-only tick no notices tab', () => {
     expect(tabsFor(panelNav(buildNav('admin', co), ['letters']), '/admin/letters')).toEqual([])
