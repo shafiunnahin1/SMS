@@ -14,6 +14,7 @@ import Ltr from '../../components/bidi/Ltr'
 import McqImport from '../../features/exams/McqImport'
 import { useAuthStore } from '../../store/authStore'
 import SubmissionBar from '../../features/exams/SubmissionBar'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 
 // Step 4.5 marks entry (admin: /admin/exams/:examId/entry/:subjectId, teacher: /teacher/marks/:examId/:subjectId). The sheet
 // brings the limits and parts; the browser only bounds the inputs - the grade comes back from the server after saving (grading.md).
@@ -26,6 +27,7 @@ export default function MarksEntry() {
   const [saving, setSaving] = useState(false)
   const [rowErrors, setRowErrors] = useState({})
   const role = useAuthStore(s => s.role)
+  const viewOnly = usePageAccess() === 'view'   // D353 (3)
 
   const initial = useMemo(() => Object.fromEntries((sheet.data?.rows ?? []).map(r => [r.student_id, {
     marks: r.result?.marks_obtained != null ? String(Number(r.result.marks_obtained)) : '',
@@ -43,7 +45,7 @@ export default function MarksEntry() {
   const correcting = published && role === 'admin'                      // D161 (3): after publishing only the head corrects, one mark at a time
   const sub = sheet.data.submission ?? { status: 'draft' }
   const held = role !== 'admin' && ['submitted', 'unlock_requested'].includes(sub.status)   // D162 (2): submitted marks are the head's
-  const locked = (published && !correcting) || held
+  const locked = (published && !correcting) || held || viewOnly
   const filled = (m) => m.absent || (parts.length ? parts.every(p => m.parts[p.key] !== undefined && m.parts[p.key] !== '') : m.marks !== '')
 
   const body = (m) => m.absent ? { is_absent: true }

@@ -53,8 +53,8 @@ export default function AdminNotices() {
     { key: 'actions', label: t('common.actions'), action: true, render: r => (
       <span className="flex gap-1">
         <Button variant="ghost" onClick={() => setReceiptsOf(r)} aria-label={`${t('notices.receipts')} ${r.title}`}><Users aria-hidden="true" className="h-4 w-4" /></Button>
-        <Button variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.title}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
-        <Button variant="ghost" onClick={() => remove({ ...r, name: r.title })} aria-label={`${t('common.delete')} ${r.title}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button write variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.title}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button write variant="ghost" onClick={() => remove({ ...r, name: r.title })} aria-label={`${t('common.delete')} ${r.title}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
       </span>
     ) },
   ]

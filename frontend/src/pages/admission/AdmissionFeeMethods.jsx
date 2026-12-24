@@ -38,7 +38,7 @@ export default function AdmissionFeeMethods() {
           <span>{t(`admission.methods.${m}`)}{m === 'online' && !q.data.online_available && <span className="text-content-muted"> — {t('admission.online_soon')}</span>}</span>
         </label>
       ))}
-      <div><Button onClick={save} loading={busy} disabled={!chosen.length} data-action="save-methods">{t('common.save')}</Button></div>
+      <div><Button write onClick={save} loading={busy} disabled={!chosen.length} data-action="save-methods">{t('common.save')}</Button></div>
     </Card>
   )
 }

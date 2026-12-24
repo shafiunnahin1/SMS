@@ -158,8 +158,8 @@ export default function QbPaperEdit() {
           {!isNew && <div className="flex flex-wrap gap-2" data-testid="paper-primary-actions">
             {!final && <Button variant="secondary" onClick={() => navigate(`${base}/${id}/preview?set=A`)} data-action="preview" data-set="A"><Eye aria-hidden="true" className="h-4 w-4" />{t('qbpv.open')}</Button>}
             {final && <Button variant="secondary" onClick={() => navigate(`${base}/${id}/omr`)} data-action="omr">{t('qbomr.title')}</Button>}
-            {!final && <Button variant="secondary" onClick={() => document.querySelector('[data-testid="paper-picker"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-action="add-questions-shortcut"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbpp.add_questions')}</Button>}
-            {!final && <Button onClick={finalize} data-action="finalize">{t('qbpp.finalize')}</Button>}
+            {!final && <Button write variant="secondary" onClick={() => document.querySelector('[data-testid="paper-picker"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-action="add-questions-shortcut"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbpp.add_questions')}</Button>}
+            {!final && <Button write onClick={finalize} data-action="finalize">{t('qbpp.finalize')}</Button>}
           </div>}
         </div>
       </Card>
@@ -179,19 +179,19 @@ export default function QbPaperEdit() {
                 {ordered.map((x, k) => (
                   <li key={x.id} className="flex items-center gap-2" data-subject={x.id}>
                     <span className="flex-1" dir="auto">{k + 1}. {x.name}</span>
-                    <Button variant="ghost" disabled={k === 0} onClick={() => move(k, -1)} aria-label={t('qbpp.move_up')}><ChevronUp aria-hidden="true" className="h-4 w-4" /></Button>
-                    <Button variant="ghost" disabled={k === ordered.length - 1} onClick={() => move(k, 1)} aria-label={t('qbpp.move_down')}><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button>
+                    <Button write variant="ghost" disabled={k === 0} onClick={() => move(k, -1)} aria-label={t('qbpp.move_up')}><ChevronUp aria-hidden="true" className="h-4 w-4" /></Button>
+                    <Button write variant="ghost" disabled={k === ordered.length - 1} onClick={() => move(k, 1)} aria-label={t('qbpp.move_down')}><ChevronDown aria-hidden="true" className="h-4 w-4" /></Button>
                   </li>
                 ))}
               </ol>
             ))}
           </div>
         </fieldset>
-        {final && <div className="flex justify-end sm:col-span-2"><Button onClick={saveSettings} loading={busy} data-action="save-settings">{t('qbpp.save_settings')}</Button></div>}
+        {final && <div className="flex justify-end sm:col-span-2"><Button write onClick={saveSettings} loading={busy} data-action="save-settings">{t('qbpp.save_settings')}</Button></div>}
       </Card>
       {!isNew && final && <PaperRevisions paperId={id} base={base} />}
       {isNew && (blueprints.data ?? []).length > 0 && (
-        <Card className="flex flex-col gap-2" data-testid="paper-blueprint">
+        <Card data-write="1" className="flex flex-col gap-2" data-testid="paper-blueprint">
           <Select label={t('qbpp.from_blueprint')} name="blueprint" value={planInfo ? String(planInfo.id) : ''} placeholder={t('qbpp.no_blueprint')}
             onChange={e => fromBlueprint(e.target.value)} options={blueprints.data.map(b => ({ value: String(b.id), label: `${b.name_bn} (${b.total_marks})` }))} />
           {planInfo?.short > 0 && (
@@ -207,7 +207,7 @@ export default function QbPaperEdit() {
             <Card key={i} className="flex flex-col gap-3 p-0" data-testid={`paper-section-${i}`}>
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle bg-surface-muted/40 px-5 py-4">
                 <div><p className="text-xs font-semibold uppercase tracking-wide text-primary-fg">{t('qbpp.section_n', { n: i + 1 })}</p><h2 className="font-semibold" dir="auto">{s.title || t('qbpp.section_title')}</h2></div>
-                {v.sections.length > 1 && !final && <Button variant="secondary" onClick={() => set({ sections: v.sections.filter((_, k) => k !== i) })} aria-label={t('common.delete')}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
+                {v.sections.length > 1 && !final && <Button write variant="secondary" onClick={() => set({ sections: v.sections.filter((_, k) => k !== i) })} aria-label={t('common.delete')}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
               </header>
               <div className="flex flex-col gap-3 px-5 pb-5">
               <fieldset disabled={final} className="flex flex-col gap-2">
@@ -222,7 +222,7 @@ export default function QbPaperEdit() {
                       <header className="flex flex-wrap items-center gap-3 border-b border-border-subtle bg-surface-muted/40 px-4 py-3">
                         <span className="flex h-9 w-9 items-center justify-center rounded-token bg-primary font-semibold text-on-primary">{k + 1}</span>
                         <div className="min-w-0 flex-1"><p className="text-sm font-semibold"><Ltr>{questionCode(it.qb_question_id)}</Ltr></p><p className="text-xs text-content-muted" dir="auto">{s.title || t('qbpp.section_title')}</p></div>
-                        {!final && <Button variant="secondary" onClick={() => section(i, { items: s.items.filter((_, j) => j !== k) })} aria-label={t('common.delete')} data-action="remove-question"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
+                        {!final && <Button write variant="secondary" onClick={() => section(i, { items: s.items.filter((_, j) => j !== k) })} aria-label={t('common.delete')} data-action="remove-question"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
                       </header>
                       <div className="flex flex-col gap-3 px-4 py-4">
                         <div className="text-base leading-8" dir="auto"><MathText text={texts[it.qb_question_id] ?? `#${it.qb_question_id}`} /></div>
@@ -240,7 +240,7 @@ export default function QbPaperEdit() {
                         {!final && <div className="flex flex-wrap items-end gap-2">
                           <Input className="w-24" ltr inputMode="decimal" aria-label={t('qbpp.marks')} value={groupMarks(details[it.qb_question_id]) ?? it.marks} name={`marks-${it.qb_question_id}`} readOnly={groupMarks(details[it.qb_question_id]) !== null}
                             onChange={e => section(i, { items: s.items.map((x, j) => (j === k ? { ...x, marks: e.target.value } : x)) })} />
-                          {planInfo && it.rule !== undefined && <Button variant="ghost" onClick={() => swap(i, k)} data-action="swap">{t('qbpp.swap')}</Button>}
+                          {planInfo && it.rule !== undefined && <Button write variant="ghost" onClick={() => swap(i, k)} data-action="swap">{t('qbpp.swap')}</Button>}
                         </div>}
                       </div>
                     </li>
@@ -249,11 +249,11 @@ export default function QbPaperEdit() {
               </div>
             </Card>
           ))}
-          {!final && <div><Button variant="secondary" onClick={() => set({ sections: [...v.sections, { title: '', instruction: '', items: [] }] })} data-action="add-section"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbpp.add_section')}</Button></div>}
+          {!final && <div><Button write variant="secondary" onClick={() => set({ sections: [...v.sections, { title: '', instruction: '', items: [] }] })} data-action="add-section"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbpp.add_section')}</Button></div>}
           <div className="flex flex-wrap justify-end gap-2">
-            {!final && <Button onClick={save} loading={busy} data-action="save">{t('common.save')}</Button>}
+            {!final && <Button write onClick={save} loading={busy} data-action="save">{t('common.save')}</Button>}
             {!isNew && !final && Number(v.sets_count) > 1 && (
-              <div className="flex flex-wrap gap-2" data-testid="paper-set-options">
+              <div data-write="1" className="flex flex-wrap gap-2" data-testid="paper-set-options">
                 <Select label={t('qbpp.strategy')} name="strategy" value={finalOpts.strategy} onChange={e => setFinalOpts({ ...finalOpts, strategy: e.target.value })}
                   options={['both', 'options', 'serial'].map(x => ({ value: x, label: t(`qbpp.strategies.${x}`) }))} />
                 <Select label={t('qbpp.set_names')} name="set_names" value={finalOpts.set_names} onChange={e => setFinalOpts({ ...finalOpts, set_names: e.target.value })}
@@ -263,7 +263,7 @@ export default function QbPaperEdit() {
           </div>
         </div>
         {!final && (
-          <Card className="flex flex-col gap-2" data-testid="paper-picker">
+          <Card data-write="1" className="flex flex-col gap-2" data-testid="paper-picker">
             <h2 className="font-semibold">{t('qbpp.add_questions')}</h2>
             <div className="grid gap-2 sm:grid-cols-2">
               <Input label={t('qb.search')} value={search} onChange={e => setSearch(e.target.value)} name="q" />
@@ -320,7 +320,7 @@ function PaperSets({ paperId, paper, base, onChanged }) {
     <Card className="flex flex-col gap-3" data-testid="paper-sets">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><h2 className="font-semibold">{t('qbpp.sets_title')}</h2><p className="text-sm text-content-muted">{t('qbpp.sets_hint')}</p></div>
-        <div className="flex flex-wrap items-end gap-2" data-testid="paper-create-sets">
+        <div data-write="1" className="flex flex-wrap items-end gap-2" data-testid="paper-create-sets">
           <Select label={t('qbpp.sets_count')} name="add_count" value={form.count} onChange={e => setForm({ ...form, count: e.target.value })}
             options={Array.from({ length: Math.max(1, MAX_SETS - sets.length) }, (_, k) => ({ value: String(k + 1), label: String(k + 1) }))} />
           <Select label={t('qbpp.strategy')} name="add_strategy" value={form.strategy} onChange={e => setForm({ ...form, strategy: e.target.value })}

@@ -81,7 +81,7 @@ export default function WalletRecharge() {
               <span className="text-xs text-content-muted">{t('wallet.channels_hint')}</span>
             </>
           )}
-          <form className="flex flex-col gap-3" onSubmit={send} data-testid="recharge-form">
+          <form data-write="1" className="flex flex-col gap-3" onSubmit={send} data-testid="recharge-form">
             <h3 className="font-semibold">{t('wallet.manual_title')}</h3>
             <Select name="method" label={t('wallet.method')} value={f.method} onChange={set('method')} error={errors.method} options={d.methods.map(m => ({ value: m, label: t(`wallet.methods.${m}`) }))} />
             {qr && <p className="text-sm rounded-token bg-primary-soft p-2" data-testid="qr-either">{t('wallet.qr_either')}</p>}
@@ -188,7 +188,7 @@ function BkashRecharge({ open, onClose }) {
         <Input label={t('sms.recharge.amount')} ltr inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} error={error} name="amount" />
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button>
-          <Button onClick={go} loading={busy} disabled={!amount} data-action="pay">{t('sms.recharge.pay')}</Button>
+          <Button write onClick={go} loading={busy} disabled={!amount} data-action="pay">{t('sms.recharge.pay')}</Button>
         </div>
       </div>
     </Modal>

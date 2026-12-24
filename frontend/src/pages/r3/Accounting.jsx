@@ -117,13 +117,13 @@ export function Bank() {
     { key: 'debit', label: t('r3.cols.debit'), numeric: true, render: r => <Ltr>{fmtMoney(r.debit, locale)}</Ltr> },
     { key: 'credit', label: t('r3.cols.credit'), numeric: true, render: r => <Ltr>{fmtMoney(r.credit, locale)}</Ltr> },
     { key: 'actions', label: t('common.actions'), action: true, render: r => withMatch
-      ? <Button variant="ghost" onClick={() => act('unmatch', { line_id: r.id })}>{t('r3.acc.unmatch')}</Button> : null },
+      ? <Button write variant="ghost" onClick={() => act('unmatch', { line_id: r.id })}>{t('r3.acc.unmatch')}</Button> : null },
   ]
   return (
     <div>
       <PageHeader title={t('r3.acc.bank')} subtitle={t('r3.acc.bank_hint')} />
       <Card><Select label={t('r3.acc.account')} placeholder="—" value={account} onChange={e => { setAccount(e.target.value); setSuggest(null) }} options={accounts} /></Card>
-      {account && <Card>
+      {account && <Card data-write="1">
         <Textarea label={t('r3.acc.statement_csv')} hint="date,description,debit,credit,reference" value={csv} onChange={e => setCsv(e.target.value)} />
         <div className="mt-2 flex justify-end"><Button onClick={async () => setSuggest(await act('import', { csv }))} disabled={!csv.trim()}>{t('r3.acc.suggest')}</Button></div>
         {suggest && <List rows={suggest.matches} columns={[{ key: 'reference', label: t('r3.reference'), primary: true },

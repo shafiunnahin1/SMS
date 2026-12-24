@@ -77,12 +77,12 @@ export default function AdmissionApplications({ cycleId, isAdmin, mode, programI
             {Number(meta.application_fee) > 0 && <StatusBadge status={l.paid ? 'paid' : 'due'} />}
             {canTake && !l.paid && <Button write onClick={() => collect(l)} data-action="collect">{t('admission.collect')}</Button>}
             {isAdmin && meta.status === 'listing' && l.list_status === 'selected' && <>
-              <Button variant="secondary" onClick={() => act(() => api.post(`/admission/leads/${l.id}/confirm`))} data-action="confirm">{t('admission.confirm')}</Button>
-              <Button onClick={() => setAdmitting(l)} data-action="admit">{t('admission.admit')}</Button>
+              <Button write variant="secondary" onClick={() => act(() => api.post(`/admission/leads/${l.id}/confirm`))} data-action="confirm">{t('admission.confirm')}</Button>
+              <Button write onClick={() => setAdmitting(l)} data-action="admit">{t('admission.admit')}</Button>
             </>}
-            {isAdmin && meta.status === 'listing' && ['selected', 'waiting'].includes(l.list_status) && <Button variant="ghost" data-action="decline"
+            {isAdmin && meta.status === 'listing' && ['selected', 'waiting'].includes(l.list_status) && <Button write variant="ghost" data-action="decline"
               onClick={() => useUiStore.getState().openConfirm({ title: t('admission.decline'), description: t('admission.decline_confirm'), type: 'danger', onConfirm: () => act(() => api.post(`/admission/leads/${l.id}/decline`)) })}>{t('admission.decline')}</Button>}
-            {isAdmin && meta.status === 'open' && Number(l.paid_amount) > 0 && <Button variant="secondary" onClick={() => reverse(l)} data-action="reverse">{t('admission.reverse')}</Button>}
+            {isAdmin && meta.status === 'open' && Number(l.paid_amount) > 0 && <Button write variant="secondary" onClick={() => reverse(l)} data-action="reverse">{t('admission.reverse')}</Button>}
           </span>
         </li>
       ))}
@@ -90,7 +90,7 @@ export default function AdmissionApplications({ cycleId, isAdmin, mode, programI
     {admitting && <LeadAdmitForm lead={{ ...admitting, interested_batch_id: null }} url={`/admission/leads/${admitting.id}/admit`}
       onDone={() => { setAdmitting(null); refresh() }} onCancel={() => setAdmitting(null)}
       batches={(batches.data ?? []).filter(b => !programId || String(b.program_id ?? b.program?.id) === String(programId))} />}
-    {marking && <div><Button onClick={saveMarks} loading={saving} data-action="save-marks">{t('admission.save_marks')}</Button></div>}
+    {marking && <div><Button write onClick={saveMarks} loading={saving} data-action="save-marks">{t('admission.save_marks')}</Button></div>}
     </div>
   )
 }

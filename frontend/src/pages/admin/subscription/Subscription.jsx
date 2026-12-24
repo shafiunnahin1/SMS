@@ -70,7 +70,7 @@ export default function Subscription() {
       </span>) },
     { key: 'state', label: t('subscription.state'), render: m => <span className="flex flex-col gap-1"><StatusBadge status={m.state} />
       {m.cancel_at_period_end && <span className="text-xs text-content-muted">{t('subscription.removing')}</span>}
-      {m.current_period_end && <Button variant="ghost" onClick={() => toggleCancel(m)} data-cancel={m.module_key}>{t(m.cancel_at_period_end ? 'subscription.resume' : 'subscription.remove')}</Button>}</span> },
+      {m.current_period_end && <Button write variant="ghost" onClick={() => toggleCancel(m)} data-cancel={m.module_key}>{t(m.cancel_at_period_end ? 'subscription.resume' : 'subscription.remove')}</Button>}</span> },
     { key: 'ends', label: t('subscription.period'), render: m => m.current_period_end ? t('subscription.period_ends', { date: fmtDate(m.current_period_end, locale) })
       : m.trial_ends_at ? t('subscription.trial_ends', { date: fmtDate(m.trial_ends_at, locale) }) : '—' },
     { key: 'monthly_price', label: t('subscription.monthly'), render: m => <Ltr>{fmtMoney(m.monthly_price, locale)}</Ltr> },
@@ -93,7 +93,7 @@ export default function Subscription() {
       <Card>
         <List columns={cols} rows={d.modules.map(m => ({ ...m, id: m.module_key }))} empty={<EmptyState />} />
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button onClick={getQuote} loading={busy} data-action="quote">{t('subscription.quote')}</Button>
+          <Button write onClick={getQuote} loading={busy} data-action="quote">{t('subscription.quote')}</Button>
         </div>
       </Card>
       {quote && <Bill quote={quote} name={name} busy={busy} onPay={pay} />}
@@ -132,7 +132,7 @@ function Bill({ quote, name, busy, onPay }) {
         <dt className="font-semibold">{t('subscription.total')}</dt><dd className="font-semibold" data-testid="bill-total"><Ltr>{fmtMoney(quote.total, locale)}</Ltr></dd>
       </dl>
       {quote.total !== '0.00' && <p className="text-sm text-content-muted" data-testid="wallet-hint">{t('subscription.wallet_hint')} <a className="underline" href="/admin/wallet">{t('subscription.wallet_link')}</a></p>}
-      <div><Button onClick={onPay} loading={busy} data-action="pay">{t(quote.total === '0.00' ? 'subscription.pay_free' : 'subscription.pay')}</Button></div>
+      <div><Button write onClick={onPay} loading={busy} data-action="pay">{t(quote.total === '0.00' ? 'subscription.pay_free' : 'subscription.pay')}</Button></div>
     </Card>
   )
 }
@@ -151,7 +151,7 @@ function Renewal({ on, next, name, onDone }) {
     <Card className="flex flex-col gap-2" data-testid="auto-renew">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">{t('subscription.auto_renew.title')}: {t(on ? 'subscription.auto_renew.on' : 'subscription.auto_renew.off')}</span>
-        <Button variant="secondary" onClick={flip} loading={busy} data-action="auto-renew">{t(on ? 'subscription.auto_renew.turn_off' : 'subscription.auto_renew.turn_on')}</Button>
+        <Button write variant="secondary" onClick={flip} loading={busy} data-action="auto-renew">{t(on ? 'subscription.auto_renew.turn_off' : 'subscription.auto_renew.turn_on')}</Button>
       </div>
       <p className="text-sm text-content-muted">{t(on ? 'subscription.auto_renew.on_note' : 'subscription.auto_renew.off_note')}</p>
       {on && next && <p className="text-sm" data-testid="next-renewal">{t('subscription.auto_renew.next', { date: fmtDate(next.on, locale), amount: fmtMoney(next.total, locale), list: next.modules.map(name).join(', ') })}</p>}
@@ -174,7 +174,7 @@ function Coupon({ running, onDone }) {
     catch (err) { useUiStore.getState().addToast(err.response?.data?.message ?? t('subscription.coupon'), 'error') } finally { setBusy(false) }
   }
   return (
-    <Card>
+    <Card data-write="1">
       <form onSubmit={apply} className="flex flex-wrap items-end gap-2" data-testid="coupon-form">
         <Input label={t('subscription.coupon_code')} ltr name="code" value={code} onChange={e => setCode(e.target.value)} maxLength={30} />
         <Button type="submit" loading={busy} disabled={!code.trim()}>{t('subscription.apply')}</Button>

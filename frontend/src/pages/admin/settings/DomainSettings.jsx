@@ -87,10 +87,10 @@ function DomainCard({ d, meta, bought, settling, onChanged }) {
       )}
       <div className="flex flex-wrap gap-2">
         {['pending_dns', 'failed'].includes(d.status) && (
-          <Button loading={busy === 'verify'} onClick={() => act('verify', () => api.post(`/admin/domains/${d.id}/verify`))}>{t('domain.verify')}</Button>
+          <Button write loading={busy === 'verify'} onClick={() => act('verify', () => api.post(`/admin/domains/${d.id}/verify`))}>{t('domain.verify')}</Button>
         )}
         {d.status === 'active' && !d.is_primary && (
-          <Button variant="secondary" loading={busy === 'primary'} onClick={() => act('primary', () => api.post(`/admin/domains/${d.id}/primary`), t('domain.primary_done'))}>{t('domain.make_primary')}</Button>
+          <Button write variant="secondary" loading={busy === 'primary'} onClick={() => act('primary', () => api.post(`/admin/domains/${d.id}/primary`), t('domain.primary_done'))}>{t('domain.make_primary')}</Button>
         )}
         <Button variant="danger" loading={busy === 'remove'} onClick={remove}>{t('domain.remove')}</Button>
       </div>
@@ -109,7 +109,7 @@ function AddDomain({ onAdded }) {
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([k, m]) => setError(k, { message: m[0] })) }
   }
   return (
-    <Card className="flex flex-col gap-3">
+    <Card data-write="1" className="flex flex-col gap-3">
       <h2 className="font-semibold">{t('domain.add_title')}</h2>
       <p className="text-sm text-content-muted">{t('domain.add_hint')}</p>
       <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>

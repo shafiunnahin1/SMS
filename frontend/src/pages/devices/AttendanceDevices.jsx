@@ -81,12 +81,12 @@ function Devices() {
                 <span className="text-xs text-content-muted">{t(`adv.statuses.${d.status}`)}</span></div>
               <p className="text-xs text-content-muted">{d.location && <span dir="auto">{d.location} · </span>}{t('adv.key_id')} <Ltr>{d.key_id}</Ltr> · {t('adv.last_seen')}: {d.last_seen_at ? <Ltr>{stamp(d.last_seen_at)}</Ltr> : t('adv.never')}</p>
               <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => rotate(d)} data-action="rotate">{t(d.status === 'disabled' ? 'adv.enable' : 'adv.rotate')}</Button>
-                {d.status === 'active' && <Button variant="ghost" onClick={() => disable(d)} data-action="disable">{t('adv.disable')}</Button>}
+                <Button write variant="secondary" onClick={() => rotate(d)} data-action="rotate">{t(d.status === 'disabled' ? 'adv.enable' : 'adv.rotate')}</Button>
+                {d.status === 'active' && <Button write variant="ghost" onClick={() => disable(d)} data-action="disable">{t('adv.disable')}</Button>}
               </div>
             </li>))}</ul>}
       </Card>
-      <Card>
+      <Card data-write="1">
         <form className="flex flex-col gap-2" onSubmit={save} data-testid="device-form">
           <h2 className="font-semibold">{t('adv.new_device')}</h2>
           <Input name="name" label={t('adv.f.name')} value={f.name} onChange={set('name')} error={errors.name} required />
@@ -141,7 +141,7 @@ function Cards({ isAdmin }) {
             </li>))}</ul>}
       </Card>
       <div className="flex flex-col gap-4">
-        <Card>
+        <Card data-write="1">
           <form className="flex flex-col gap-2" onSubmit={save} data-testid="card-form">
             <h2 className="font-semibold">{t('adv.new_card')}</h2>
             {isAdmin && <Select name="person_type" label={t('adv.f.person_type')} value={f.person_type} onChange={set('person_type')} options={PEOPLE.map(k => ({ value: k, label: t(`adv.people.${k}`) }))} />}
@@ -152,7 +152,7 @@ function Cards({ isAdmin }) {
             <div><Button type="submit" data-action="add-card">{t('adv.add_card')}</Button></div>
           </form>
         </Card>
-        <Card>
+        <Card data-write="1">
           <form className="flex flex-col gap-2" onSubmit={upload} data-testid="card-import">
             <h2 className="font-semibold">{t('adv.import')}</h2>
             <p className="text-xs text-content-muted">{t('adv.import_hint')}</p>
@@ -189,7 +189,7 @@ function Punches() {
       <div className="flex flex-wrap items-end gap-2">
         <Select name="status" label={t('adv.status')} value={status} onChange={(e) => setStatus(e.target.value)} options={STATUSES.map(k => ({ value: k, label: t(`adv.punch_statuses.${k}`) }))} className="w-48" />
         <Input name="date" type="date" ltr label={t('adv.date')} value={date} onChange={(e) => setDate(e.target.value)} className="w-44" />
-        <Button variant="secondary" onClick={reprocess} data-action="reprocess">{t('adv.reprocess')}</Button>
+        <Button write variant="secondary" onClick={reprocess} data-action="reprocess">{t('adv.reprocess')}</Button>
       </div>
       <p className="text-xs text-content-muted">{t(`adv.status_hint.${status}`, { defaultValue: '' })}</p>
       {list.isPending ? <Loader type="skeleton" rows={3} /> : list.isError ? <ErrorState onRetry={list.refetch} />
@@ -210,7 +210,7 @@ function Punches() {
                   <Button type="submit" data-action="assign-save">{t('adv.assign')}</Button>
                   <Button variant="ghost" onClick={() => setAssigning(null)}>{t('common.cancel')}</Button>
                 </form>
-              : <div><Button variant="secondary" onClick={() => { setAssigning(p.id); setErrors({}) }} data-action="assign">{t('adv.who')}</Button></div>)}
+              : <div><Button write variant="secondary" onClick={() => { setAssigning(p.id); setErrors({}) }} data-action="assign">{t('adv.who')}</Button></div>)}
           </li>))}</ul>}
     </Card>
   )

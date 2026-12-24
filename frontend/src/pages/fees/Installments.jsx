@@ -58,8 +58,8 @@ function Items({ items }) {
           <span>{t('inst.no', { no: it.installment_no })} · {fmtMoney(it.amount, locale)} · {fmtDate(it.due_date, locale)}</span>
           <span className="inline-flex items-center gap-2">
             <StatusBadge status={it.status === 'pending' ? 'due' : it.status === 'overdue' ? 'late' : 'paid'} />
-            {it.status !== 'paid' && <Button onClick={() => pay(it)} data-action="pay">{t('inst.pay')}</Button>}
-            {it.status !== 'paid' && <Button variant="ghost" onClick={() => move(it)} data-action="move">{t('inst.move')}</Button>}
+            {it.status !== 'paid' && <Button write onClick={() => pay(it)} data-action="pay">{t('inst.pay')}</Button>}
+            {it.status !== 'paid' && <Button write variant="ghost" onClick={() => move(it)} data-action="move">{t('inst.move')}</Button>}
           </span>
         </li>
       ))}
@@ -102,14 +102,14 @@ function Plans() {
           <Button variant="ghost" onClick={() => { setStudent(null); setQ('') }}>{t('inst.other_student')}</Button>
         </div>
         {dues.isPending ? <Loader type="skeleton" rows={2} /> : !lines.length ? <EmptyState title={t('inst.no_dues')} /> : (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div data-write="1" className="grid gap-3 sm:grid-cols-3">
             <Select label={t('inst.due')} placeholder="—" value={f.due_key} onChange={e => setF(v => ({ ...v, due_key: e.target.value }))} name="due_key"
               options={lines.map(l => ({ value: l.key, label: `${l.category} · ${l.period} · ${fmtMoney(l.amount, locale)}${inPlan.has(l.key) ? ` · ${t('inst.in_plan')}` : ''}` }))} />
             <Input label={t('inst.count')} ltr inputMode="numeric" value={f.installments} onChange={e => setF(v => ({ ...v, installments: e.target.value.replace(/\D/g, '') }))} name="installments" />
             <Input label={t('inst.first_date')} type="date" ltr value={f.first_due_date} onChange={e => setF(v => ({ ...v, first_due_date: e.target.value }))} name="first_due_date" />
           </div>
         )}
-        <div><Button onClick={create} loading={busy} disabled={!f.due_key || !f.first_due_date || Number(f.installments) < 2 || inPlan.has(f.due_key)} data-action="create">{t('inst.create')}</Button></div>
+        <div><Button write onClick={create} loading={busy} disabled={!f.due_key || !f.first_due_date || Number(f.installments) < 2 || inPlan.has(f.due_key)} data-action="create">{t('inst.create')}</Button></div>
       </Card>
       {plans.isPending ? <Loader type="skeleton" rows={3} /> : plans.isError ? <ErrorState onRetry={plans.refetch} /> : (plans.data ?? []).map(p => (
         <Card key={p.id} className="flex flex-col gap-2" data-plan={p.id}>
@@ -135,7 +135,7 @@ function Overdue() {
         {q.data.map(it => (
           <li key={it.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span>{it.student?.name} <span className="text-content-muted"><Ltr>{it.student?.student_id}</Ltr></span> · {it.category} · {t('inst.no', { no: it.installment_no })} · {fmtMoney(it.amount, locale)} · {fmtDate(it.due_date, locale)}</span>
-            <Button onClick={() => pay(it)} data-action="pay">{t('inst.pay')}</Button>
+            <Button write onClick={() => pay(it)} data-action="pay">{t('inst.pay')}</Button>
           </li>
         ))}
       </ul>

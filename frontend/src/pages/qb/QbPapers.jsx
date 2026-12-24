@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUp, FileText, Folder, FolderPlus, MoreVertical, Plus } from 'lucide-react'
 import api from '../../api/axios'
-import { usePageRole } from '../../features/admin-panel/usePageRole'
+import { usePageAccess, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -21,6 +21,7 @@ export default function QbPapers() {
   const location = useLocation()
   const qc = useQueryClient()
   const role = usePageRole()
+  const viewOnly = usePageAccess() === 'view'   // D353 (3): moving a paper or a folder saves at once
   const base = location.pathname.replace(/\/$/, '')
   const [folderId, setFolderId] = useState(null)
   const [folderName, setFolderName] = useState('')
@@ -140,7 +141,7 @@ export default function QbPapers() {
                 <p className="text-center text-sm text-content-muted">{t('qbpf.item_count', { n: folder.papers + nested })}</p>
                 {openMenu === key && <div className="flex flex-col gap-2 rounded-token bg-surface-muted p-3" data-testid="qb-paper-folder-menu">
                   <Button variant="ghost" onClick={() => { setFolderId(folder.id); setOpenMenu('') }} data-action="open">{t('qbpf.open')}</Button>
-                  <Select label={t('qbpf.move')} aria-label={t('qbpf.move')} name={`move-folder-${folder.id}`} value={folder.parent_id ? String(folder.parent_id) : ''} onChange={e => moveFolder(folder, e.target.value)} options={folderTreeOptions(descendants(folder.id))} />
+                  <Select label={t('qbpf.move')} aria-label={t('qbpf.move')} name={`move-folder-${folder.id}`} disabled={viewOnly} value={folder.parent_id ? String(folder.parent_id) : ''} onChange={e => moveFolder(folder, e.target.value)} options={folderTreeOptions(descendants(folder.id))} />
                   {empty && <Button variant="danger" onClick={() => confirmDeleteFolder(folder)} data-action="delete-folder">{t('qbpf.delete')}</Button>}
                 </div>}
               </Card>
@@ -165,7 +166,7 @@ export default function QbPapers() {
                 </div>
                 {openMenu === key && <div className="flex flex-col gap-2 rounded-token bg-surface-muted p-3" data-testid="qb-paper-menu">
                   <Button variant="ghost" onClick={() => { navigate(`${base}/${paper.id}`); setOpenMenu('') }} data-action="open">{t('qbpp.open')}</Button>
-                  <Select label={t('qbpp.move')} aria-label={t('qbpp.move')} name={`move-paper-${paper.id}`} value={paper.qb_paper_folder_id ? String(paper.qb_paper_folder_id) : ''} onChange={e => movePaper(paper, e.target.value)} options={folderTreeOptions()} />
+                  <Select label={t('qbpp.move')} aria-label={t('qbpp.move')} name={`move-paper-${paper.id}`} disabled={viewOnly} value={paper.qb_paper_folder_id ? String(paper.qb_paper_folder_id) : ''} onChange={e => movePaper(paper, e.target.value)} options={folderTreeOptions()} />
                   {paper.status === 'draft' && <Button variant="danger" onClick={() => confirmDeletePaper(paper)} data-action="delete-paper">{t('qbpp.delete')}</Button>}
                 </div>}
               </Card>

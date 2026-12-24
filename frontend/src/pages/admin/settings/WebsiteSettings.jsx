@@ -123,7 +123,7 @@ function GeneralSettings() {
               ? <img src={q.data.hero_url} alt="" className="aspect-[3/1] w-full rounded-token object-cover" data-testid="hero-img" />
               : <div className="flex aspect-[3/1] w-full flex-col items-center justify-center gap-1 rounded-token bg-surface-muted text-sm text-content-muted" data-testid="hero-empty">
                   <ImageIcon aria-hidden="true" className="h-6 w-6" />{t('website.hero_none')}</div>}
-            <label className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${uploading ? 'opacity-60' : ''}`}>
+            <label data-write="1" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${uploading ? 'opacity-60' : ''}`}>
               <ImagePlus aria-hidden="true" className="h-4 w-4 shrink-0" />{t(uploading ? 'website.uploading' : q.data.hero_url ? 'website.hero_change' : 'website.hero_add')}
               <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e => upload(e.target.files?.[0])} data-testid="hero-input" />
             </label>

@@ -194,7 +194,7 @@ export default function FeeCollect({ byKey = false }) {
                 {!byKey && <Input type="date" ltr label={t('fees.counter.paid_on')} max={today} value={paidOn} onChange={e => setPaidOn(e.target.value)} className="sm:w-44" data-testid="paid-on" />}
                 <Select label={t('fees.method')} value={method} onChange={e => setMethod(e.target.value)} options={METHODS.map(m => ({ value: m, label: t(`fees.methods.${m}`) }))} className="w-48" />
                 <div className="flex items-center gap-3">
-                  <Button onClick={collect} loading={saving} disabled={!selected.length || bad} data-testid="collect">{t('fees.pay')}</Button>
+                  <Button write onClick={collect} loading={saving} disabled={!selected.length || bad} data-testid="collect">{t('fees.pay')}</Button>
                 </div>
               </div>
             </>

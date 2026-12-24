@@ -87,7 +87,7 @@ export default function Leads() {
           <Textarea className="sm:col-span-2" rows={2} label={t('leads.note')} value={form.note} onChange={e => setForm(f => ({ ...f, note: e.target.value }))} />
           <div className="sm:col-span-2 flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setForm(null)}>{t('common.cancel')}</Button>
-            <Button onClick={save} disabled={!form.name || !form.phone}>{t('common.save')}</Button>
+            <Button write onClick={save} disabled={!form.name || !form.phone}>{t('common.save')}</Button>
           </div>
         </Card>
       )}

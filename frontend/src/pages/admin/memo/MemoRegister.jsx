@@ -50,7 +50,7 @@ export default function MemoRegister() {
                 </span>
                 <span className="inline-flex items-center gap-2">
                   <StatusBadge status={`memo_${m.status}`} />
-                  {m.status === 'issued' && <Button variant="ghost" onClick={() => cancel(m)} data-action="cancel">{t('memo.cancel')}</Button>}
+                  {m.status === 'issued' && <Button write variant="ghost" onClick={() => cancel(m)} data-action="cancel">{t('memo.cancel')}</Button>}
                 </span>
               </li>
             ))}

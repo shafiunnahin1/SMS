@@ -105,7 +105,7 @@ function Referrer({ student, onSaved }) {
     <Card className="flex flex-col gap-3" data-testid="student-referrer">
       <Select label={t('next_year.referrer')} placeholder={t('students.no_referrer')} value={value} onChange={e => setValue(e.target.value)}
         options={options.map(u => ({ value: String(u.id), label: u.name }))} />
-      <div><Button onClick={save} loading={busy} disabled={value === String(student.referrer?.id ?? '')}>{t('common.save')}</Button></div>
+      <div data-write="1"><Button onClick={save} loading={busy} disabled={value === String(student.referrer?.id ?? '')}>{t('common.save')}</Button></div>
     </Card>
   )
 }
@@ -150,7 +150,7 @@ function Enrollments({ studentId, onChanged }) {
       <Ltr>{r.monthly_fee}</Ltr><span className="text-xs text-content-muted">{t(r.monthly_fee_own ? 'fees.own_fee.own' : 'fees.own_fee.from_class')}</span></span> },
     { key: 'since', label: t('students.since'), render: r => r.enrolled_at ? <Ltr>{fmtDate(r.enrolled_at, locale)}{r.left_at ? ` – ${fmtDate(r.left_at, locale)}` : ''}</Ltr> : '—' },
     { key: 'actions', label: t('common.actions'), action: true, render: r => r.status === 'active' && (
-      <span className="inline-flex gap-1" onClick={e => e.stopPropagation()}>
+      <span data-write="1" className="inline-flex gap-1" onClick={e => e.stopPropagation()}>
         <Button variant="ghost" onClick={() => open('edit', r)}>{t('common.edit')}</Button>
         <Button variant="ghost" onClick={() => open('transfer', r)}>{t('students.transfer')}</Button>
         <Button variant="ghost" onClick={() => open('end', r)}>{t('students.end')}</Button>
@@ -158,7 +158,7 @@ function Enrollments({ studentId, onChanged }) {
   ]
   return (
     <Card className="flex flex-col gap-3">
-      <div className="flex justify-end"><Button variant="secondary" onClick={() => open('add')}>{t('students.enroll_more', { unit: term('batch') })}</Button></div>
+      <div className="flex justify-end"><Button write variant="secondary" onClick={() => open('add')}>{t('students.enroll_more', { unit: term('batch') })}</Button></div>
       <List columns={columns} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} />
       <Modal open={action !== null} onClose={() => setAction(null)} title={action?.kind === 'edit' ? t('rolls.edit_enrollment') : action?.kind === 'end' ? t('students.end') : action?.kind === 'transfer' ? t('students.transfer') : t('students.enroll_more', { unit: term('batch') })}>
         <form onSubmit={handleSubmit(submit)} className="grid gap-3" noValidate>
@@ -213,7 +213,7 @@ function Consents({ studentId }) {
                 {c.status ? `${t(c.status === 'granted' ? 'students.grant' : 'students.revoke')} · ${t('students.via', { method: t(`students.methods.${c.method}`) })}${(c.granted_at ?? c.revoked_at) ? ` · ${fmtDate(c.granted_at ?? c.revoked_at, locale)}` : ''}` : t('students.not_recorded')}
               </span>
             </span>
-            <span className="inline-flex gap-1" role="group" aria-label={t(`consent.${c.type}.title`)}>
+            <span data-write="1" className="inline-flex gap-1" role="group" aria-label={t(`consent.${c.type}.title`)}>
               <Button variant={c.status === 'granted' ? 'primary' : 'secondary'} onClick={() => set(c.type, 'granted')} aria-pressed={c.status === 'granted'}>{t('students.grant')}</Button>
               <Button variant={c.status === 'revoked' ? 'primary' : 'secondary'} onClick={() => set(c.type, 'revoked')} aria-pressed={c.status === 'revoked'}>{t('students.revoke')}</Button>
             </span>

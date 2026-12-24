@@ -39,7 +39,7 @@ export default function DataExport() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('exports.title')} />
-      <Card>
+      <Card data-write="1">
         <p className="mb-3 text-sm text-content-muted">{t('exports.intro')}</p>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
           <Input type="password" autoComplete="current-password" label={t('exports.password')} error={errors.password?.message} {...register('password', { required: t('exports.password') })} />

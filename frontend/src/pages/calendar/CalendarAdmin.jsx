@@ -64,7 +64,7 @@ function Holidays() {
     onConfirm: async () => { try { await api.delete(`/holidays/${h.id}`) } catch { /* the interceptor shows the error */ } finally { qc.invalidateQueries({ queryKey: ['holidays'] }) } } })
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
+      <Card data-write="1">
         <form className="flex flex-col gap-3" onSubmit={save} data-testid="holiday-form">
           <h2 className="font-semibold">{editId ? t('cal.edit_holiday') : t('cal.add_holiday')}</h2>
           <Input name="title" label={t('cal.holiday_title')} value={f.title} onChange={set('title')} required maxLength={150} />
@@ -98,7 +98,7 @@ function Holidays() {
             {q.data.map(h => (
               <li key={h.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>{fmtDate(h.date, locale)}<HijriDate date={h.date} /> · {h.title} <span className="text-muted">({t(`cal.type.${h.type}`)})</span></span>
-                <span className="inline-flex gap-2">
+                <span data-write="1" className="inline-flex gap-2">
                   <Button variant="ghost" onClick={() => { setEditId(h.id); setF({ ...blank, title: h.title, date: h.date, type: h.type, description: h.description || '' }) }} data-action="edit">{t('cal.edit')}</Button>
                   <Button variant="ghost" onClick={() => remove(h)} data-action="delete">{t('cal.delete')}</Button>
                 </span>
@@ -128,7 +128,7 @@ function Years() {
     onConfirm: async () => { try { await api.patch(`/academic-years/${y.id}/set-current`) } catch { /* the interceptor shows the error */ } finally { qc.invalidateQueries({ queryKey: ['academic-years'] }) } } })
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
+      <Card data-write="1">
         <form className="flex flex-col gap-3" onSubmit={save} data-testid="year-form">
           <h2 className="font-semibold">{t('cal.add_year')}</h2>
           <Input name="name" label={t('cal.year_name')} hint={t('cal.year_name_hint')} value={f.name} onChange={set('name')} required maxLength={20} />
@@ -145,7 +145,7 @@ function Years() {
             {q.data.map(y => (
               <li key={y.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span>{y.name} · {fmtDate(y.start_date, locale)} – {fmtDate(y.end_date, locale)}</span>
-                {y.is_current ? <StatusBadge status="active" /> : <Button variant="ghost" onClick={() => makeCurrent(y)} data-action="current">{t('cal.set_current')}</Button>}
+                {y.is_current ? <StatusBadge status="active" /> : <Button write variant="ghost" onClick={() => makeCurrent(y)} data-action="current">{t('cal.set_current')}</Button>}
               </li>
             ))}
           </ul>

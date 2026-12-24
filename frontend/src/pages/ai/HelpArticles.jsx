@@ -55,11 +55,11 @@ export default function HelpArticles({ mode = 'admin' }) {
                   </div>
                   <pre className="whitespace-pre-wrap font-sans text-sm" data-testid="ai-help-preview">{shown.preview}</pre>
                   <div className="flex flex-wrap gap-2">
-                    {mode === 'super' && <Button variant="secondary" onClick={() => setEditing({ id: a.id, article: a })}>{t('common.edit')}</Button>}
-                    {mode === 'super' && a.status !== 'approved' && <Button onClick={() => approve(a.id)} disabled={!a.live} data-testid="ai-help-approve">{t('ai_help.approve')}</Button>}
-                    {mode === 'admin' && <Button variant="secondary" onClick={() => setEditing(a.own ? { id: a.own.id, article: a.own } : { base_article_id: a.id, article: a })}>
+                    {mode === 'super' && <Button write variant="secondary" onClick={() => setEditing({ id: a.id, article: a })}>{t('common.edit')}</Button>}
+                    {mode === 'super' && a.status !== 'approved' && <Button write onClick={() => approve(a.id)} disabled={!a.live} data-testid="ai-help-approve">{t('ai_help.approve')}</Button>}
+                    {mode === 'admin' && <Button write variant="secondary" onClick={() => setEditing(a.own ? { id: a.own.id, article: a.own } : { base_article_id: a.id, article: a })}>
                       {t(a.own ? 'ai_help.edit_own' : 'ai_help.write_own')}</Button>}
-                    {mode === 'admin' && a.own && a.own.status !== 'approved' && <Button onClick={() => approve(a.own.id)} data-testid="ai-help-approve">{t('ai_help.approve')}</Button>}
+                    {mode === 'admin' && a.own && a.own.status !== 'approved' && <Button write onClick={() => approve(a.own.id)} data-testid="ai-help-approve">{t('ai_help.approve')}</Button>}
                   </div>
                 </Card>
               )

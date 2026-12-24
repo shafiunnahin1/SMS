@@ -6,11 +6,13 @@ import Card from '../../../components/Card'
 import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Select } from '../../../components/FormField'
+import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 
 // D208 SMSC.3: per event - off (nothing made), auto (sent at once) or manual (waits in the SMS history for Send). Saved per change.
 export default function SmsEventSwitches() {
   const { t } = useTranslation()
   const qc = useQueryClient()
+  const viewOnly = usePageAccess() === 'view'   // D353 (3)
   const q = useQuery({ queryKey: ['sms', 'events'], queryFn: () => api.get('/admin/settings/sms-events').then(r => r.data.data) })
   if (q.isPending) return <Loader type="skeleton" rows={4} />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
@@ -33,7 +35,7 @@ export default function SmsEventSwitches() {
               <span className="font-medium">{t(`sms.events.names.${key}`)}</span>
               {q.data.transactional.includes(key) && <span className="text-xs text-content-muted">{t('sms.events.transactional')}</span>}
             </span>
-            <Select aria-label={t(`sms.events.names.${key}`)} value={mode} onChange={e => change(key, e.target.value)} options={modes} name={key} className="sm:w-40" />
+            <Select aria-label={t(`sms.events.names.${key}`)} value={mode} onChange={e => change(key, e.target.value)} options={modes} disabled={viewOnly} name={key} className="sm:w-40" />
           </li>
         ))}
       </ul>

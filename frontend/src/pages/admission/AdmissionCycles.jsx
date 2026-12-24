@@ -146,7 +146,7 @@ export default function AdmissionCycles() {
             </label>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setForm(null)}>{t('common.cancel')}</Button>
-              <Button onClick={save} loading={busy === 'save'} data-action="save">{t('common.save')}</Button>
+              <Button write onClick={save} loading={busy === 'save'} data-action="save">{t('common.save')}</Button>
             </div>
           </div>
         )}
@@ -163,7 +163,7 @@ export default function AdmissionCycles() {
             <Input label={t('admission.seed')} ltr value={draw.seed} onChange={e => setDraw(d => ({ ...d, seed: e.target.value }))} name="seed" autoComplete="off" />
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setDraw(null)}>{t('common.cancel')}</Button>
-              <Button onClick={runLottery} loading={busy === 'draw'} disabled={!draw.seed.trim()} data-action="draw">{t('admission.run_lottery')}</Button>
+              <Button write onClick={runLottery} loading={busy === 'draw'} disabled={!draw.seed.trim()} data-action="draw">{t('admission.run_lottery')}</Button>
             </div>
           </div>
         )}

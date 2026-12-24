@@ -14,6 +14,7 @@ import List from '../../ui/variants/List'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import { useYears } from '../../features/academic/useYears'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { usePrint } from '../../hooks/usePrint'
 
 // D300 (5) AY.3: rolls of a class in a coming year - exam groups of the previous year with a percentage each (sum 100);
@@ -48,6 +49,7 @@ export default function RollSetup() {
   const tieRule = rules?.tie_rule ?? setup.data?.tie_rule ?? 'old_roll'
   const [hand, setHand] = useState({})   // place id -> typed roll
   const locked = Boolean(setup.data?.locked_at)
+  const viewOnly = usePageAccess() === 'view'   // D353 (3): picking a sheet saves at once
   const sum = weights.reduce((a, w) => a + (parseInt(w.percent, 10) || 0), 0)
   const [busy, setBusy] = useState(false)
   const { preview, loading: printing } = usePrint()   // D307 AY.6
@@ -118,7 +120,7 @@ export default function RollSetup() {
               <p className="text-sm" data-testid="rules-now">{t('roll_setup.rules_now', { absent: absentLabel[setup.data.absent_rule ?? 'zero'], tie: tieLabel[setup.data.tie_rule ?? 'old_roll'] })}</p>
               {locked && <p className="text-sm text-danger">{t('roll_setup.locked')}</p>}
               <div className="flex flex-wrap items-end gap-2" data-testid="roll-sheet">
-                <Select label={t('roll_setup.from_sheet')} value={sheetId ? String(sheetId) : ''} disabled={locked || busy} onChange={e => pickSheet(e.target.value)} className="sm:w-80"
+                <Select label={t('roll_setup.from_sheet')} value={sheetId ? String(sheetId) : ''} disabled={locked || busy || viewOnly} onChange={e => pickSheet(e.target.value)} className="sm:w-80"
                   placeholder={t('roll_setup.sheet_none')} options={(sheets.data ?? []).map(x => ({ value: String(x.id), label: `${x.name} v${x.version} · ${x.program ?? ''}` }))} />
                 {sheets.isSuccess && !sheets.data.length && <p className="text-sm text-content-muted">{t('roll_setup.no_sheet')}</p>}
               </div>
@@ -130,28 +132,28 @@ export default function RollSetup() {
                   <Select label={t('roll_setup.exam')} value={w.exam_group_id} onChange={e => edit(i, 'exam_group_id', e.target.value)} className="sm:w-64" placeholder={t('common.select')}
                     options={groups.map(g => ({ value: String(g.id), label: `${g.name} (${g.academic_year})` }))} />
                   <Input label={t('roll_setup.percent')} ltr inputMode="numeric" value={w.percent} onChange={e => edit(i, 'percent', e.target.value)} className="sm:w-28" />
-                  <Button variant="ghost" onClick={() => setDraft(weights.filter((_, j) => j !== i))} aria-label={t('common.delete')}><X aria-hidden="true" className="h-4 w-4" /></Button>
+                  <Button write variant="ghost" onClick={() => setDraft(weights.filter((_, j) => j !== i))} aria-label={t('common.delete')}><X aria-hidden="true" className="h-4 w-4" /></Button>
                 </div>))}
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={() => setDraft([...weights, { exam_group_id: '', percent: '' }])}><Plus aria-hidden="true" className="h-4 w-4" />{t('roll_setup.add_exam')}</Button>
+                <Button write variant="secondary" onClick={() => setDraft([...weights, { exam_group_id: '', percent: '' }])}><Plus aria-hidden="true" className="h-4 w-4" />{t('roll_setup.add_exam')}</Button>
                 <span className={sum === 100 ? 'text-sm' : 'text-sm text-danger'} data-testid="percent-sum">{t('roll_setup.sum', { n: sum })}</span>
-                <Button onClick={save} loading={busy} disabled={locked || sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
+                <Button write onClick={save} loading={busy} disabled={locked || sum !== 100 || weights.some(w => !w.exam_group_id)}>{t('roll_setup.save')}</Button>
               </div>
               </details>
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || (!(setup.data.weights ?? []).length && !sheetId)}>{t('roll_setup.apply')}</Button>
+                <Button write variant="secondary" onClick={apply} disabled={locked || busy || draft !== null || rules !== null || (!(setup.data.weights ?? []).length && !sheetId)}>{t('roll_setup.apply')}</Button>
               </div>
               {(setup.data.applied_at || (setup.data.rows.length > 0 && setup.data.rows.every(r => r.current_roll != null))) && <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm text-content-muted">{t('roll_setup.applied')}</p>
                 <Button variant="secondary" loading={printing} onClick={() => preview(`/academic/years/${yearId}/roll-list`, { ...scope, format: 'pdf' })}><FileDown aria-hidden="true" className="h-4 w-4" />PDF</Button>
-                <Button onClick={publish} loading={busy}><Send aria-hidden="true" className="h-4 w-4" />{t('roll_setup.publish')}</Button>
+                <Button write onClick={publish} loading={busy}><Send aria-hidden="true" className="h-4 w-4" />{t('roll_setup.publish')}</Button>
               </div>}
               <List columns={columns} rows={setup.data.rows} />
               <p className="text-sm text-content-muted">{t('roll_setup.manual_hint')}</p>
               <div className="flex flex-wrap items-center gap-2">
-                <Button variant="secondary" onClick={saveManual} loading={busy} disabled={locked || !Object.keys(hand).length}>{t('roll_setup.save_manual')}</Button>
-                {locked ? <Button variant="secondary" onClick={unlock} loading={busy}><Unlock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.unlock')}</Button>
-                  : setup.data.applied_at && <Button onClick={lock} loading={busy}><Lock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.lock')}</Button>}
+                <Button write variant="secondary" onClick={saveManual} loading={busy} disabled={locked || !Object.keys(hand).length}>{t('roll_setup.save_manual')}</Button>
+                {locked ? <Button write variant="secondary" onClick={unlock} loading={busy}><Unlock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.unlock')}</Button>
+                  : setup.data.applied_at && <Button write onClick={lock} loading={busy}><Lock aria-hidden="true" className="h-4 w-4" />{t('roll_setup.lock')}</Button>}
               </div>
             </>}
         </Card>)}

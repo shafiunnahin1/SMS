@@ -187,7 +187,7 @@ function FindAdmit({ yearId, program, onDone }) {
       <Input type="search" label={t('fees.find_student')} placeholder={t('students.search_hint')} value={q} onChange={e => setQ(e.target.value)} />
       {q.length >= 2 && (search.isPending ? <Loader type="skeleton" rows={3} /> : search.isError ? <ErrorState onRetry={search.refetch} /> : !search.data.length ? <EmptyState /> : (
         <ul className="flex flex-col gap-1">{search.data.map(s => (
-          <li key={s.id}><button type="button" disabled={busy || (program?.has_groups && !groupId)} onClick={() => admit(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2 disabled:opacity-50">
+          <li key={s.id}><button data-write="1" type="button" disabled={busy || (program?.has_groups && !groupId)} onClick={() => admit(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2 disabled:opacity-50">
             <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {s.batch?.name}</span></button></li>))}
         </ul>))}
     </div>
@@ -255,7 +255,7 @@ function Promote({ yearId, program, onDone }) {
               </label>)
           })}
         </div>))}
-      <Button onClick={promote} loading={busy} disabled={!ids.length || (program?.has_groups && !groupId)}>{t('next_year.promote_n', { n: ids.length })}</Button>
+      <Button write onClick={promote} loading={busy} disabled={!ids.length || (program?.has_groups && !groupId)}>{t('next_year.promote_n', { n: ids.length })}</Button>
     </div>
   )
 }
@@ -277,7 +277,7 @@ function SpecialPromotion({ yearId, row, onDone }) {
       <p className="text-sm" dir="auto">{row.student.name}</p>
       <p className="text-xs text-content-muted">{t('next_year.special_hint')}</p>
       <Input label={t('next_year.special_reason')} value={reason} onChange={e => setReason(e.target.value)} error={error} />
-      <div className="flex justify-end"><Button onClick={save} loading={busy} disabled={reason.trim().length < 3}>{t('next_year.special_save')}</Button></div>
+      <div className="flex justify-end"><Button write onClick={save} loading={busy} disabled={reason.trim().length < 3}>{t('next_year.special_save')}</Button></div>
     </div>
   )
 }

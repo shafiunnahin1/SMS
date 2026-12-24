@@ -70,7 +70,7 @@ function BranchList({ rows }) {
               <span className="text-xs text-content-muted"><Ltr>{b.host}</Ltr></span>
             </div>
             <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted text-content">{t(b.pending_activation ? 'mb.pending' : `mb.status.${b.status}`, b.status)}</span>
-            {mayEnter && b.status === 'active' && <Button variant="ghost" loading={busy === b.id} onClick={() => enter(b)} data-action="enter">{t('mb.enter')}</Button>}
+            {mayEnter && b.status === 'active' && <Button write variant="ghost" loading={busy === b.id} onClick={() => enter(b)} data-action="enter">{t('mb.enter')}</Button>}
           </li>))}</ul>}
       </Card>
       {!viewOnly && <Card>

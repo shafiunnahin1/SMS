@@ -76,7 +76,7 @@ function Promote() {
                   value={fees[r.id] ?? classAmountFor(monthly.data, r.gender) ?? ''} onChange={e => setFees(f => ({ ...f, [r.id]: e.target.value }))} /></div>}</li>
             ))}
           </ul>
-          <div><Button onClick={run} loading={busy} disabled={!chosen.length || !to} data-action="promote">{t('ptc.promote_n', { n: chosen.length })}</Button></div>
+          <div><Button write onClick={run} loading={busy} disabled={!chosen.length || !to} data-action="promote">{t('ptc.promote_n', { n: chosen.length })}</Button></div>
         </>
       )}
     </Card>
@@ -109,7 +109,7 @@ function Tc() {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-3" data-testid="tc-form">
+      <Card data-write="1" className="flex flex-col gap-3" data-testid="tc-form">
         {!student ? (
           <>
             <Input label={t('ptc.find')} value={q} onChange={e => setQ(e.target.value)} name="q" />
@@ -146,7 +146,7 @@ function Tc() {
                 <span className="inline-flex items-center gap-2">
                   {tc.revoked && <StatusBadge status="memo_cancelled" />}
                   <Button variant="secondary" onClick={() => preview(`/tc/${tc.id}/pdf`)} data-action="print">{t('ptc.print')}</Button>
-                  {!tc.revoked && <Button variant="ghost" onClick={() => cancel(tc)} data-action="cancel">{t('memo.cancel')}</Button>}
+                  {!tc.revoked && <Button write variant="ghost" onClick={() => cancel(tc)} data-action="cancel">{t('memo.cancel')}</Button>}
                 </span>
               </li>
             ))}

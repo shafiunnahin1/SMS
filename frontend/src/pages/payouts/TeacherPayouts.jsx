@@ -36,7 +36,7 @@ export default function TeacherPayouts() {
       <PageHeader title={t('payouts.title')} />
       <Card className="flex flex-wrap items-end gap-3">
         <Input type="month" name="month" label={t('payouts.month')} ltr value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
-        <Button onClick={generate} loading={busy} data-action="generate">{t('payouts.generate')}</Button>
+        <Button write onClick={generate} loading={busy} data-action="generate">{t('payouts.generate')}</Button>
         <p className="text-sm text-content-muted basis-full">{t('payouts.generate_hint')}</p>
       </Card>
       {q.isPending ? <Loader type="page" /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.data.length ? <EmptyState title={t('payouts.none')} /> : (
@@ -79,7 +79,7 @@ function Row({ p, onChanged }) {
         {p.note && <span dir="auto">{p.note}</span>}
       </p>
       {p.status === 'draft' && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div data-write="1" className="flex flex-wrap items-end gap-2">
           <Input name={`amount-${p.id}`} label={t('payouts.amount')} inputMode="decimal" ltr className="w-32" value={amount} onChange={(e) => setAmount(e.target.value)} error={errors.amount} />
           <Input name={`note-${p.id}`} label={t('payouts.note')} className="flex-1 min-w-40" value={note} onChange={(e) => setNote(e.target.value)} error={errors.note} maxLength={255} />
           <Button variant="secondary" onClick={() => act(() => api.put(`/teacher-payouts/${p.id}`, { amount, note: note || null }))} data-action="save">{t('common.save')}</Button>
@@ -87,7 +87,7 @@ function Row({ p, onChanged }) {
         </div>
       )}
       {p.status === 'approved' && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div data-write="1" className="flex flex-wrap items-end gap-2">
           <Select name={`method-${p.id}`} label={t('payouts.method')} value={method} onChange={(e) => setMethod(e.target.value)} options={METHODS.map(m => ({ value: m, label: t(`payouts.methods.${m}`) }))} />
           <Input type="date" name={`date-${p.id}`} label={t('payouts.date')} ltr value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
           <Button onClick={pay} data-action="pay">{t('payouts.pay')}</Button>
