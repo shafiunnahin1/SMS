@@ -21,7 +21,8 @@ export function printLayout(students) {
   const shared = {}
   if (any) for (const k of ADDR_LEVELS) { const v = one(list.map(s => s.present_address?.[k])); if (v) shared[k] = v }
   const byVillage = !!shared.union && !shared.village
-  const byClass = any && !(program && section && one(list.map(s => s.batch?.group)) !== null)
+  // class, group and section always go in the table caption, never above the list (owner, 2026-12-24)
+  const byClass = any
   // levels that are neither above the list nor in a caption go to an address column
   const rest = ADDR_LEVELS.filter(k => !shared[k] && !(k === 'village' && byVillage))
   const groups = new Map()

@@ -28,7 +28,6 @@ export default function StudentPrint() {
           <div data-printable data-testid="student-print" style={{ fontSize: '12pt' }}>   {/* D362: 12 point, A4 portrait */}
             <div className="mb-3 flex flex-col gap-1">
               {layout.years.length > 0 && <p>{t('student_print.year')}: {layout.years.join(', ')}</p>}
-              {layout.program && <p>{term('program')}: {layout.program}{layout.group ? `, ${t('student_print.group')}: ${layout.group}` : ''}{layout.section ? `, ${term('batch')}: ${layout.section}` : ''}</p>}
               {ADDR_LEVELS.filter(k => layout.shared[k]).map(k => <p key={k}>{t(`student_print.${k}`)}: {layout.shared[k]}</p>)}
               <p>{t('student_print.count', { count: layout.count })}</p>
             </div>
