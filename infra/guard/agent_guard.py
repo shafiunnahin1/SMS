@@ -172,6 +172,7 @@ R21_APPROVED.update({'WEBD.2': ('D327', ['WEBD.1']), 'WEBD.3': ('D327', ['WEBD.2
 R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'])})
 # D364: the glossy home page as the owner's sample, and the photo gallery
 R21_APPROVED.update({'WEBD.7': ('D364', ['WEBD.5']), 'GAL.1': ('D364', ['WEBD.7']), 'LOGO.2': ('D364', ['GAL.1']), 'CONS.1': ('D364', ['GAL.1'])})
+R21_APPROVED.update({'CONS.2': ('D367', ['CONS.1'])})   # D367: no photo consent in the parent portal
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
 # D341: EXF.3, EXF.2, EXF.4 exam group kind, department folders, subjects from papers
