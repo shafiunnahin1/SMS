@@ -10,7 +10,7 @@ use Illuminate\Database\Seeder;
 // Super Admin has edited (updated_by set). The version goes up, so the guide pops up once again. Safe to run again.
 class CashBookGuideSeeder extends Seeder
 {
-    public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook'];
+    public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook', 'admin/accounting/vouchers'];   // owner 2026-12-24: the voucher guide too
 
     public function run(): void
     {
