@@ -24,7 +24,9 @@ class CashBookGuideSeeder extends Seeder
         // MENU.11: the exams menu
         'admin/exams', 'admin/question-bank', 'admin/question-bank/papers', 'admin/question-bank/spending', 'admin/ai', 'admin/study-materials', 'admin/exams/admit-cards', 'admin/exams/merit-list', 'admin/exams/result-sheets', 'admin/quiz',
         // MENU.13: the communication menu
-        'admin/notices', 'admin/letters', 'admin/sms', 'admin/meetings', 'admin/events'];
+        'admin/notices', 'admin/letters', 'admin/sms', 'admin/meetings', 'admin/events',
+        // D364 GAL.1: the website settings
+        'admin/settings/website'];
 
     public function run(): void
     {

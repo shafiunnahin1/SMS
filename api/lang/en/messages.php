@@ -22,6 +22,8 @@ return [
     'public_admission_body' => ':name applied for admission on the website.',
     'public_admission_sms' => 'New admission application: :name, :phone',
     'hero_uploaded' => 'Image uploaded.',
+    'album_full' => 'An album can hold up to :max photos.',   // D364 GAL.1
+    'photo_too_many_pixels' => 'This picture has too many pixels. Please use a smaller one.',
     'fee_collected'      => 'Payment collected.',
     'locale_saved'       => 'Language saved.',
     'deleted'            => 'Deleted.',

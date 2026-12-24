@@ -6,6 +6,7 @@ import api from '../../../api/axios'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
+import GalleryAdmin from './GalleryAdmin'
 import BlankAvatar from '../../../components/BlankAvatar'
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
@@ -270,11 +271,12 @@ function TeachersPanel() {
   )
 }
 
-export const SITE_TABS = ['teachers', 'people', 'achievers', 'testimonials']
+export const SITE_TABS = ['teachers', 'people', 'achievers', 'testimonials', 'gallery']
 
 export default function SitePeopleAdmin({ tab }) {
   if (tab === 'teachers') return <TeachersPanel />
   if (tab === 'people') return <PeoplePanel />
   if (tab === 'achievers') return <AchieversPanel />
+  if (tab === 'gallery') return <GalleryAdmin />   // D364 GAL.1
   return <TestimonialsPanel />
 }

@@ -291,6 +291,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/people',       [\App\Http\Controllers\Public\PublicPeopleController::class, 'people']);
         Route::get('/achievers',    [\App\Http\Controllers\Public\PublicPeopleController::class, 'achievers']);
         Route::get('/testimonials', [\App\Http\Controllers\Public\PublicPeopleController::class, 'testimonials']);
+        Route::get('/gallery',      [\App\Http\Controllers\Public\PublicGalleryController::class, 'index']);   // D364 GAL.1
+        Route::get('/gallery/{id}', [\App\Http\Controllers\Public\PublicGalleryController::class, 'show'])->whereNumber('id');
         Route::get('/alumni',      [\App\Http\Controllers\Alumni\AlumniController::class, 'directory'])->middleware('module:alumni');   // D243 ALM.1: verified entries only, no contact data; 404 while switched off
         Route::get('/admission/cycle/{id}/transparency', [\App\Http\Controllers\Admission\AdmissionListController::class, 'transparency'])->whereNumber('id')->middleware('module:admission_cycle');   // D209 ACY.3
     });
@@ -460,6 +462,16 @@ Route::prefix('v1')->group(function () {
                 Route::get('/admin/site/testimonials',        [\App\Http\Controllers\Admin\SitePeopleController::class, 'testimonials']);
                 Route::patch('/admin/site/testimonials/{id}', [\App\Http\Controllers\Admin\SitePeopleController::class, 'reviewTestimonial'])->whereNumber('id');
                 Route::delete('/admin/site/testimonials/{id}',[\App\Http\Controllers\Admin\SitePeopleController::class, 'destroyTestimonial'])->whereNumber('id');
+                // D364 GAL.1: the photo gallery
+                Route::get('/admin/site/albums', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'index']);
+                Route::post('/admin/site/albums', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'store']);
+                Route::put('/admin/site/albums/order', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'order']);
+                Route::put('/admin/site/albums/{id}', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'update'])->whereNumber('id');
+                Route::delete('/admin/site/albums/{id}', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'destroy'])->whereNumber('id');
+                Route::post('/admin/site/albums/{id}/items', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'storeItem'])->whereNumber('id');
+                Route::put('/admin/site/albums/{id}/items/order', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'orderItems'])->whereNumber('id');
+                Route::put('/admin/site/album-items/{id}', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'updateItem'])->whereNumber('id');
+                Route::delete('/admin/site/album-items/{id}', [\App\Http\Controllers\Admin\SiteGalleryController::class, 'destroyItem'])->whereNumber('id');
             });
             Route::get('/audit-logs',                     [AuditLogController::class, 'index']);
             Route::get('/audit-logs/{id}',                [AuditLogController::class, 'show'])->whereNumber('id');

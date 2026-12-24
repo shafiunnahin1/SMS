@@ -3074,26 +3074,36 @@
   "title_bn": "ওয়েবসাইট",
   "title_en": "Website",
   "steps_bn": [
-   "\"পাবলিক ওয়েবসাইট\" চালু করুন।",
-   "হোম পাতার ডিজাইন বেছে নিন; শ্রেণির তালিকা ও সাম্প্রতিক নোটিশ দেখাবে কি না ঠিক করুন।",
-   "লোগো, বড় ছবি ও পরিচিতি দিন; গুগলে কেমন দেখাবে তা লিখুন।",
-   "সংরক্ষণ করে \"সাইট দেখুন\" চাপে মিলিয়ে নিন।"
+   "কী কাজে: প্রতিষ্ঠানের পাবলিক ওয়েবসাইট চালু করা, হোম পাতা সাজানো এবং ওয়েবসাইটে দেখানো শিক্ষক, কমিটি, কৃতী শিক্ষার্থী, মতামত ও ছবি ঠিক করা।",
+   "ট্যাব: সাধারণ, শিক্ষক, প্রতিষ্ঠাতা ও কমিটি, কৃতী শিক্ষার্থী, অভিভাবকের মতামত, ফটো গ্যালারি।",
+   "\"সাধারণ\" ট্যাবে \"পাবলিক ওয়েবসাইট\" চালু করুন, হোম পাতার ডিজাইন বাছুন, লোগো, বড় ছবি, পরিচিতি ও যোগাযোগ দিন।",
+   "গ্লসি ডিজাইনের জন্য পরিসংখ্যান, ভাসমান কার্ড, অফিস সময় ও সাধারণ জিজ্ঞাসা লিখুন; যেটি খালি রাখবেন তা ওয়েবসাইটে দেখাবে না।",
+   "\"ফটো গ্যালারি\" ট্যাবে অ্যালবামের নাম দিয়ে \"অ্যালবাম তৈরি করুন\", তারপর \"ছবি ও সম্পাদনা\" খুলে \"ছবি যোগ করুন\"; একসাথে অনেক ছবি দেওয়া যায়, এক অ্যালবামে সর্বোচ্চ ২০০টি।",
+   "ছবির ক্যাপশন লিখুন, তীর চেপে ক্রম বদলান। \"লুকান\" চাপলে অ্যালবাম ওয়েবসাইটে দেখায় না; \"মুছুন\" চাপলে ছবির ফাইলও মুছে যায়।",
+   "সংরক্ষণ করে \"সাইট দেখুন\" চেপে মিলিয়ে নিন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই; ওয়েবসাইটের পাতা ব্রাউজারের প্রিন্ট থেকে ছাপা যায়।"
   ],
   "steps_en": [
-   "Switch on the \"Public website\".",
-   "Choose the home page design; decide whether to list classes and recent notices.",
-   "Add the logo, large image and introduction; write how it shows on Google.",
-   "Save and press \"View site\" to check."
+   "What for: switch on the institution's public website, arrange the home page, and choose the teachers, committee, successful students, comments and photos it shows.",
+   "Tabs: General, Teachers, Founders and committee, Successful students, Guardian comments, Photo gallery.",
+   "In the \"General\" tab switch on the \"Public website\", choose the home page design, and add the logo, large image, introduction and contact.",
+   "For the glossy design write the figures, floating cards, office hours and FAQ; anything left empty is not shown on the website.",
+   "In the \"Photo gallery\" tab name an album and press \"Create album\", then open \"Photos and editing\" and press \"Add photos\"; you can add many at once, up to 200 in an album.",
+   "Write captions and use the arrows to change the order. \"Hide\" takes the album off the website; removing a photo also deletes its file.",
+   "Save and press \"View site\" to check.",
+   "Print: this page has no list to print; a website page can be printed from the browser."
   ],
   "mistakes_bn": [
    "বন্ধ থাকলে ঠিকানা সরাসরি লগইনে যায়, তা না জানা।",
    "অক্ষরের সীমার বেশি লেখা।",
-   "বড় আকারের ছবি দেওয়া।"
+   "বড় আকারের ছবি দেওয়া।",
+   "ক্যাপশনে শিক্ষার্থীর নাম লেখা; তা সবাই দেখে।"
   ],
   "mistakes_en": [
    "Not knowing that when off the address goes to login.",
    "Writing past the character limit.",
-   "Uploading very large images."
+   "Uploading very large images.",
+   "Writing a student's name in a caption; everyone can see it."
   ]
  },
  "admin/sms": {
