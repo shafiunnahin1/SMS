@@ -52,5 +52,15 @@ class TabGroupGrantTest extends TestCase
         $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['attendance']])->assertOk();
         $this->assertNotSame('page_not_granted', $as('attendance'));
         $this->assertSame('page_not_granted', $as('period-attendance/report'));
+
+        // MENU.8: syllabus and homework, routine and substitutes, year end and promotion stay separate ticks
+        $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['syllabus']])->assertOk();
+        $this->assertNotSame('page_not_granted', $as('syllabus/units'));
+        $this->assertSame('page_not_granted', $as('homework'));
+        $this->assertSame('page_not_granted', $as('routines'));
+        $this->assertSame('page_not_granted', $as('tc'));
+        $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['homework']])->assertOk();
+        $this->assertNotSame('page_not_granted', $as('homework'));
+        $this->assertSame('page_not_granted', $as('syllabus/units'));
     }
 }

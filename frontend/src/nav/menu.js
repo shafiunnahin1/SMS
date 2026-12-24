@@ -34,18 +34,18 @@ export const MENU = {
     { key: 'academic', label: 'ক্লাস ও পাঠদান', icon: 'Layers', children: [
       it('programs', '/admin/academic/programs', { term: 'programs' }, { hideWhen: s => s.use_programs === false }),
       it('batches',  '/admin/batches',           { term: 'batches' }, { module: 'enrollments', primary: true }),
-      it('year-end', '/admin/academic/year-end', 'বছর শেষ ও নতুন শিক্ষাবর্ষ', { icon: 'CalendarPlus', onlyTypes: ['school', 'college'] }),   // D348 YE.3: one item for the year-end steps
+      it('year-end', '/admin/academic/year-end', 'বছর শেষ ও নতুন শিক্ষাবর্ষ', { icon: 'CalendarPlus', onlyTypes: ['school', 'college'], tab: 'year-end' }),   // D348 YE.3: one item for the year-end steps
       it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.2: school / college only (sections need years)
       it('roll-setup', '/admin/academic/roll-setup', 'নতুন রোল তৈরি', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.3
       it('year-sections', '/admin/academic/year-sections', 'নতুন শাখা ভাগ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D306 AY.4
       it('subjects', '/admin/academic/subjects', 'বিষয়'),
-      it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine' }),
-      it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution' }),
+      it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine', tab: 'routine' }),
+      it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution', tab: 'routine' }),
       it('calendar', '/admin/academic/calendar', 'একাডেমিক ক্যালেন্ডার', { module: 'academic_calendar' }),
-      it('syllabus', '/admin/academic/syllabus', 'সিলেবাস ও পাঠ-পরিকল্পনা', { module: 'syllabus' }),
-      it('homework', '/admin/homework', 'হোমওয়ার্ক', { module: 'homework' }),
+      it('syllabus', '/admin/academic/syllabus', 'সিলেবাস ও পাঠ-পরিকল্পনা', { module: 'syllabus', tab: 'syllabus' }),
+      it('homework', '/admin/homework', 'হোমওয়ার্ক', { module: 'homework', tab: 'syllabus' }),
       it('online-class', '/admin/online-class', 'অনলাইন ক্লাস', { module: 'online_class' }),
-      it('promotion','/admin/academic/promotion','প্রমোশন ও TC', { module: 'promotion_tc' }),
+      it('promotion','/admin/academic/promotion','প্রমোশন ও TC', { module: 'promotion_tc', tab: 'year-end' }),
     ]},
     // D158 (1): one "পরীক্ষা" group (like the fee group) - every exam/result item and every question-bank item
     { key: 'exam-group', label: 'পরীক্ষা ও ফলাফল', icon: 'FileText', children: [
@@ -353,7 +353,8 @@ export const MENU = {
 // tabs on top of each of those pages. Each tab keeps its own page key, so a grant still opens only its own tab (the server checks it too).
 export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব',
   people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ',   // MENU.4: the registration menu
-  attendance: 'উপস্থিতি' }   // MENU.6: daily and period attendance
+  attendance: 'উপস্থিতি',   // MENU.6: daily and period attendance
+  routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC' }   // MENU.8: class and teaching
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {
