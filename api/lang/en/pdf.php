@@ -34,10 +34,10 @@ return [
         'types' => [
             'data_processing' => ['title' => 'Keeping and using the data', 'body' => "The institution keeps your child's data for admission, attendance, results and fees."],
             'sms' => ['title' => 'SMS notifications', 'body' => 'Absence, notice and reminder SMS. Payment receipts and password codes are always sent.'],
-            'photo' => ['title' => 'Publishing photos', 'body' => "Use of your child's photo at events or on the website (other than the ID card)."],
             'health_data' => ['title' => 'Health data', 'body' => 'Keeping health records.'],
         ],
-        'guardian_sign' => "Guardian's name and signature", 'date' => 'Date', 'draft' => 'This text is a draft; a lawyer reviews it before release.',
+        'guardian_sign' => "Guardian's name and signature", 'date' => 'Date',
+        'photo_info' => 'The institution may publish photos of educational work, events and achievements on its website and in its publicity, under its own rules.',   // D364 CONS.1: information, not a consent
     ],
     'qb_omr' => ['student_id' => 'ID number', 'form_code' => 'Form code', 'set' => 'Set', 'class' => 'Class', 'roll' => 'Roll', 'subject' => 'Subject code', 'answers' => 'Answers', 'instructions' => 'Instructions', 'candidate_info' => 'Candidate information', 'name' => 'Name', 'date' => 'Date', 'exam_type' => 'Exam type', 'roll_number' => 'Roll number', 'set_code' => 'Set code', 'department' => 'Group', 'subject_name' => 'Subject', 'paper' => 'Paper', 'exam_types' => ['Daily test', 'Weekly test', 'Monthly test', 'Quiz', 'Half-yearly exam', 'Annual exam'], 'rules' => ['Use a black or blue pen.', 'Fill only one bubble for each question.', 'Keep a wrong bubble fully clean.', 'Fill the roll and set code correctly.'], 'invigilator' => 'Invigilator\'s signature', 'footer' => 'Fill the bubble completely. More than one answer cancels that answer.', 'question' => 'Q', 'answer' => 'Answer', 'mcq_answers' => 'MCQ answers'],   // D127
     'qb_paper' => ['set' => 'Set', 'time' => 'Time', 'minutes' => 'minutes', 'full_marks' => 'Full marks', 'with_answers' => 'With answers', 'answer' => 'Answer', 'choices' => 'Choices', 'true_false' => 'True / False', 'true' => 'True', 'false' => 'False', 'figure_missing' => 'figure could not be printed', 'answer_key' => 'Answer key', 'question_no' => 'Question'],   // QB.8
