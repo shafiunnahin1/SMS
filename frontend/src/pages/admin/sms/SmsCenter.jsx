@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useAuthStore } from '../../../store/authStore'
+import { usePageEdit, usePageRole } from '../../../features/admin-panel/usePageRole'
 import { Link } from 'react-router-dom'
 import { useUiStore } from '../../../store/uiStore'
 import api from '../../../api/axios'
@@ -46,7 +46,8 @@ function SmsLog() {
   const { locale } = useLocale()
   const [status, setStatus] = useState('')
   const qc = useQueryClient()
-  const canSend = ['admin', 'accountant'].includes(useAuthStore(s => s.user?.role))   // D208: staff only read the history
+  const edit = usePageEdit()   // D353 (3): the admin, or a person with this page ticked "edit"
+  const canSend = usePageRole() === 'accountant' || edit   // D208: staff only read the history
   const [busy, setBusy] = useState(null)
   const log = useInfiniteQuery({
     queryKey: ['sms', 'logs', status], initialPageParam: null,

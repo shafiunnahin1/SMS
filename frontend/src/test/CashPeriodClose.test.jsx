@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
@@ -9,7 +10,7 @@ import CashPeriodClose from '../features/cashbook/CashPeriodClose'
 import { describe as describeRow, reference } from '../features/cashbook/register'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
-const wrap = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{el}</QueryClientProvider>)
+const wrap = (el, path = '/') => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={[path]}>{el}</MemoryRouter></QueryClientProvider>)
 const STATE = (preview) => ({ periods: [{ id: 4, period_start: null, closed_on: '2025-12-31', direction: 'deposit', settlement: '700.00', account_name: 'Sonali Bank', voucher_id: 9, reopened: false }],
   open_from: '2026-01-01', accounting: true, accounts: { bank: [{ code: '1200', name: 'Bank' }], other: [{ code: '3100', name: 'Fund' }] }, preview })
 
@@ -40,6 +41,18 @@ describe('cash book period close (D357)', () => {
     expect(await screen.findByText('Shortfall to bring in: 150')).toBeInTheDocument()
     expect(screen.getByText('Only the admin or the accountant can close a period. You can check the figures here.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Close the period' })).toBeNull()
+  })
+
+  // D353 (3): the cash book ticked "edit" for a teacher or staff member is the admin's page; "view" (the accountant too) only checks
+  it.each(['teacher', 'institution_staff', 'accountant'])('on the admin page the tick of the %s decides: edit closes, view only checks', async (role) => {
+    api.get.mockResolvedValue({ data: { data: STATE({ income_total: '1000.00', expense_total: '300.00', cash: '700.00', settlement: '700.00', direction: 'deposit' }) } })
+    for (const [level, buttons] of [['edit', 1], ['view', 0]]) {
+      useAuthStore.setState({ role, user: { role, admin_pages: ['cashbook'], admin_page_access: { cashbook: level } } })
+      const { unmount } = wrap(<CashPeriodClose />, '/admin/fees/cashbook')
+      expect(await screen.findByText('Surplus to deposit into a bank: 700')).toBeInTheDocument()
+      expect(screen.queryAllByRole('button', { name: 'Close the period' }), level).toHaveLength(buttons)
+      unmount()
+    }
   })
 
   it('describes the settlement row in the register without a voucher number', () => {

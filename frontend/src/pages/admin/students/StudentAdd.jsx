@@ -13,7 +13,7 @@ import StudentForm from '../../../features/students/StudentForm'   // D315 SF.2:
 import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { useState } from 'react'
-import { useAuthStore } from '../../../store/authStore'
+import { usePageEdit } from '../../../features/admin-panel/usePageRole'
 import { useModules } from '../../../hooks/useModules'
 import AdmissionDiscounts from '../../../features/fees/AdmissionDiscounts'
 import { discountFields } from '../../../features/fees/discountFields'
@@ -32,10 +32,11 @@ export default function StudentAdd({ staff = false }) {
   const qc = useQueryClient()
   const back = staff ? '/staff/students' : '/admin/students'
   const batches = useQuery({ queryKey: ['batches', staff], queryFn: () => api.get('/batches').then(r => r.data.data), retry: staff ? false : undefined })
-  // D275 ADF.4: only the principal gives discounts with an admission (anyone else requests one later)
-  const role = useAuthStore(s => s.user?.role)
+  // D275 ADF.4: only the principal gives discounts with an admission (anyone else requests one later); D353 (3): also a person with
+  // the students page ticked "edit"
+  const head = usePageEdit()
   const { has } = useModules()
-  const canDiscount = !staff && role === 'admin' && has('fees')
+  const canDiscount = !staff && head && has('fees')
   const [discounts, setDiscounts] = useState({})
   const [discountError, setDiscountError] = useState(null)
   const [admission, setAdmission] = useState(staff ? { batch_id: '', roll_no: '', student_id: '' } : { batch_id: '', roll_no: '', student_id: '', consent_data: true, consent_sms: true })

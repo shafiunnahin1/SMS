@@ -75,7 +75,7 @@ export default function AdmissionApplications({ cycleId, isAdmin, mode, programI
               onChange={e => setMarks(m => ({ ...m, [l.application_no]: e.target.value }))} />}
             {l.list_status && <StatusBadge status={`list_${l.list_status}`} />}
             {Number(meta.application_fee) > 0 && <StatusBadge status={l.paid ? 'paid' : 'due'} />}
-            {canTake && !l.paid && <Button onClick={() => collect(l)} data-action="collect">{t('admission.collect')}</Button>}
+            {canTake && !l.paid && <Button write onClick={() => collect(l)} data-action="collect">{t('admission.collect')}</Button>}
             {isAdmin && meta.status === 'listing' && l.list_status === 'selected' && <>
               <Button variant="secondary" onClick={() => act(() => api.post(`/admission/leads/${l.id}/confirm`))} data-action="confirm">{t('admission.confirm')}</Button>
               <Button onClick={() => setAdmitting(l)} data-action="admit">{t('admission.admit')}</Button>

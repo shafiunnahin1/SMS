@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../admin-panel/usePageRole'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { Input, Select } from '../../components/FormField'
@@ -20,7 +20,10 @@ export default function CashPeriodClose() {
   const locale = i18n.language
   const qc = useQueryClient()
   const toast = useUiStore.getState().addToast
-  const isAdmin = ['admin', 'accountant'].includes(useAuthStore(s => s.user?.role))   // D358: the accountant closes too
+  // D358: the accountant closes too; D353 (3): on the admin page a person ticked "edit" closes, "view" only checks the figures
+  const role = usePageRole()
+  const edit = usePageEdit()
+  const isAdmin = edit || role === 'accountant'
   const [date, setDate] = useState(today())
   const [form, setForm] = useState({ source: '', account_code: '', account_name: '', note: '' })
   const [reason, setReason] = useState('')

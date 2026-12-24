@@ -15,6 +15,7 @@ import { useCrud } from '../../features/academic/useCrud'
 import { useUiStore } from '../../store/uiStore'
 import Ltr from '../../components/bidi/Ltr'
 import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useStaffDepartmentStore } from '../../store/staffDepartmentStore'
 import LeadAdmitForm from '../../features/leads/LeadAdmitForm'   // D335 FAF.2
 
@@ -37,21 +38,25 @@ export default function Leads() {
   const [admit, setAdmit] = useState(null)        // { id }: D335 FAF.2 the full admission form is open for this lead
   const [referrer, setReferrer] = useState('')    // D203: filter by referrer
   const [period, setPeriod] = useState({ from: '', to: '' })
-  const role = useAuthStore(s => s.role)
-  const isAdmin = role === 'admin'
+  const role = usePageRole()
+  const isAdmin = usePageEdit()   // D353 (3): the admin, or a person with this page ticked "edit"
   // D204 GAP.3: department staff act by their duty keys; the accountant only reads; delete and admit stay the admin's
   const keys = useStaffDepartmentStore(s => s.permissions)
   const canCreate = isAdmin || (role === 'institution_staff' && keys.includes('staff.lead.create'))
   const canEdit = isAdmin || (role === 'institution_staff' && keys.includes('staff.lead.update'))
   const programs = useCrud('programs').list
   const batches = useCrud('batches').list
-  // D203: the people who may be named as referrer - active teachers and staff accounts (the admin only edits)
-  const teachers = useQuery({ queryKey: ['teachers', 'referrers'], queryFn: () => api.get('/teachers', { params: { per_page: 100 } }).then(r => r.data.data), enabled: isAdmin })
-  const staff = useQuery({ queryKey: ['admin-staff', 'referrers'], queryFn: () => api.get('/admin/staff', { params: { per_page: 100 } }).then(r => r.data.data), enabled: isAdmin })
+  // D203: the people who may be named as referrer - active teachers and staff accounts (the admin only edits). The staff accounts
+  // belong to another page's tick, so a person with this page ticked reads the short list of the same people
+  const head = useAuthStore(s => s.user?.role ?? s.role) === 'admin'
+  const teachers = useQuery({ queryKey: ['teachers', 'referrers'], queryFn: () => api.get('/teachers', { params: { per_page: 100 } }).then(r => r.data.data), enabled: head })
+  const staff = useQuery({ queryKey: ['admin-staff', 'referrers'], queryFn: () => api.get('/admin/staff', { params: { per_page: 100 } }).then(r => r.data.data), enabled: head })
+  const people = useQuery({ queryKey: ['academic-referrers'], queryFn: () => api.get('/academic/referrers').then(r => r.data.data), enabled: role === 'admin' && !head })
   const summary = useQuery({ queryKey: ['leads-referral-summary', period], queryFn: () => api.get('/leads/referral-summary', { params: Object.fromEntries(Object.entries(period).filter(([, v]) => v)) }).then(r => r.data) })
   const referrers = [...new Map([
     ...(teachers.data ?? []).filter(x => x.user_id && x.status !== 'inactive').map(x => [String(x.user_id), x.name]),
     ...(staff.data ?? []).filter(x => x.is_active).map(x => [String(x.id), x.name]),
+    ...(people.data ?? []).map(x => [String(x.id), x.name]),
     ...(summary.data?.meta ? summary.data.data : []).map(x => [String(x.user_id), x.name]),
   ]).entries()].map(([value, label]) => ({ value, label: label ?? `#${value}` }))
   const params = { ...link, ...(status ? { status } : {}), ...(referrer ? { referred_by: referrer } : {}) }

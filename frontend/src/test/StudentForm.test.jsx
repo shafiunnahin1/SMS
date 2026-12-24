@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render as draw, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import i18n from '../i18n'
 import StudentForm from '../features/students/StudentForm'
 import { toFormData } from '../features/students/formData'
@@ -8,6 +9,7 @@ import { useInstitutionStore } from '../store/institutionStore'
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: { data: {} } })) }, bindAuthStore: () => {} }))
 vi.mock('@tanstack/react-query', async (orig) => ({ ...(await orig()), useQuery: () => ({ data: undefined }) }))
 
+const render = (el) => draw(el, { wrapper: MemoryRouter })
 const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 // D315 SF.2: the one student form - required name/gender/religion, the guardian phone optional (owner 2026-12-13), the present

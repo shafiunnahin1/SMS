@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { Building2 } from 'lucide-react'
 import { useStaffDepartmentStore } from '../../store/staffDepartmentStore'
+import { usePageAccess } from '../admin-panel/usePageRole'
 import { EmptyState } from '../../components/StateViews'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -39,10 +40,11 @@ export function RequireDepartment({ permission, children }) {
   return children
 }
 
-/** STW + D227/D229/D231: on a /staff/ page a control shows only when the selected department holds `key`; elsewhere (admin, teacher pages) always.
- *  The server checks every action again - this only hides what would be refused. */
+/** STW + D227/D229/D231: on a /staff/ page a control shows only when the selected department holds `key`; elsewhere (admin, teacher pages) always,
+ *  except on an admin page ticked "view" for this person (D353 (3): read only). The server checks every action again - this only hides what would be refused. */
 export function useStaffCan(key) {
   const { pathname } = useLocation()
   const permissions = useStaffDepartmentStore(s => s.permissions)
-  return !pathname.startsWith('/staff/') || permissions.includes(key)
+  const viewOnly = usePageAccess() === 'view'
+  return pathname.startsWith('/staff/') ? permissions.includes(key) : !viewOnly
 }

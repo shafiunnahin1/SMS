@@ -33,6 +33,7 @@ describe('multi-branch screens (D250 MB.3)', () => {
   afterEach(() => { Object.defineProperty(window, 'location', { configurable: true, value: original }) })
 
   it('lists branches, opens a new one and enters an active one with a one-time code', async () => {
+    useAuthStore.setState({ role: 'admin', user: { role: 'admin' } })
     api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/branches/report' ? report : { is_head_office: true, is_branch: false, branches: [branch, pending] } } }))
     api.post.mockImplementation((u) => Promise.resolve({ data: { data: u === '/branches/7/enter' ? { code: 'C'.repeat(48), host: branch.host } : pending } }))
     wrap(<Branches />)
@@ -55,6 +56,18 @@ describe('multi-branch screens (D250 MB.3)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Comparison' }))
     const table = await screen.findByTestId('branch-report')
     expect(table).toHaveTextContent('Head office'); expect(table).toHaveTextContent('90%'); expect(table).toHaveTextContent('2500.00'); expect(table).toHaveTextContent('—')
+  })
+
+  // D353 (3), D359: the page ticked is the admin's page, but a branch session is the head's own; "view" only reads
+  it.each([['edit', 1], ['view', 0]])('a teacher with the page ticked "%s" never enters a branch', async (level, forms) => {
+    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher', admin_pages: ['branches'], admin_page_access: { branches: level } } })
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/branches/report' ? report : { is_head_office: true, is_branch: false, branches: [branch, pending] } } }))
+    wrap(<Branches />, '/admin/settings/branches')
+    const list = await screen.findByTestId('branch-list')
+    expect(list.querySelector('[data-state=active]')).toHaveTextContent('Mirpur')
+    expect(list.querySelector('[data-action=enter]')).toBeNull()
+    expect(screen.queryAllByTestId('branch-form')).toHaveLength(forms)
+    expect(screen.getByRole('tab', { name: 'Comparison' })).toBeInTheDocument()
   })
 
   it('a branch sees no branch controls', async () => {

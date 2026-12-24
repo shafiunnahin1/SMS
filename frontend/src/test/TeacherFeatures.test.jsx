@@ -25,7 +25,7 @@ describe('teacher feature switches on screen (D205 PERM.2)', () => {
   })
 
   it('the dashboard shows no link into a switched-off feature', async () => {
-    useAuthStore.setState({ role: 'teacher', user: { name: 'Karim', role: 'teacher' } })
+    useAuthStore.setState({ role: 'teacher', user: { name: 'Karim', role: 'teacher', admin_pages: ['attendance', 'exams'] } })   // D353: both pages ticked
     api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/teacher/features' ? { off: ['attendance', 'marks'] }
       : { batches: [{ id: 1, name: 'A', program: 'Class 6', attendance_taken: false, students: 10 }], marks_pending: [{ exam_id: 2, subject_id: 3, exam: 'Half-yearly', subject: 'Bangla' }] } } }))
     render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Dashboard /></MemoryRouter></QueryClientProvider>)
@@ -33,14 +33,28 @@ describe('teacher feature switches on screen (D205 PERM.2)', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/teacher/features'))
     expect(screen.getByText('Half-yearly — Bangla').closest('a')).toBeNull()
     expect(document.querySelector('a[href="/teacher/attendance"]')).toBeNull()
+    expect(document.querySelector('a[href="/admin/attendance"]')).toBeNull()
   })
 
-  it('with nothing switched off the links appear once the list is known', async () => {
-    useAuthStore.setState({ role: 'teacher', user: { name: 'Karim', role: 'teacher' } })
+  // D353 (2)(3): attendance and marks are done on the ticked admin pages; without the tick to edit there is no link (it led back here)
+  it('with nothing switched off the links appear once the list is known, for the pages ticked to edit', async () => {
+    useAuthStore.setState({ role: 'teacher', user: { name: 'Karim', role: 'teacher', admin_pages: ['attendance', 'exams'] } })
     api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/teacher/features' ? { off: [] }
       : { batches: [{ id: 1, name: 'A', program: 'Class 6', attendance_taken: false, students: 10 }], marks_pending: [{ exam_id: 2, subject_id: 3, exam: 'Half-yearly', subject: 'Bangla' }] } } }))
-    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Dashboard /></MemoryRouter></QueryClientProvider>)
-    await waitFor(() => expect(document.querySelector('a[href="/teacher/marks/2/3"]')).not.toBeNull())
-    expect(document.querySelector('a[href="/teacher/attendance"]')).not.toBeNull()
+    const page = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><Dashboard /></MemoryRouter></QueryClientProvider>)
+    const { unmount } = page()
+    await waitFor(() => expect(document.querySelector('a[href="/admin/exams/2/entry/3"]')).not.toBeNull())
+    expect(document.querySelector('a[href="/admin/attendance"]')).not.toBeNull()
+    unmount()
+    for (const access of [{}, { attendance: 'view', exams: 'view' }]) {
+      useAuthStore.setState({ user: { name: 'Karim', role: 'teacher', admin_pages: Object.keys(access), admin_page_access: access } })
+      const { unmount: close } = page()
+      expect(await screen.findByText('Half-yearly — Bangla')).toBeInTheDocument()
+      await waitFor(() => expect(api.get).toHaveBeenCalledWith('/teacher/features'))
+      await new Promise(r => setTimeout(r, 20))
+      expect(screen.getByText('Half-yearly — Bangla').closest('a')).toBeNull()
+      expect(document.querySelector('a[href="/admin/attendance"], a[href="/teacher/attendance"]')).toBeNull()
+      close()
+    }
   })
 })

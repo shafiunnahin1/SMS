@@ -16,7 +16,7 @@ import Ltr from '../../components/bidi/Ltr'
 import Modal from '../../ui/variants/Modal'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import AdmissionApplications from './AdmissionApplications'
 import AdmissionFeeMethods from './AdmissionFeeMethods'
 
@@ -38,9 +38,10 @@ export default function AdmissionCycles() {
   const [seed, setSeed] = useState(null)
   const [apps, setApps] = useState(null)        // the cycle whose applications are shown
   const [draw, setDraw] = useState(null)        // ACY.3: {cycle, seed} while the lottery seed is typed in
-  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'   // ACY.2: the accountant sees the list and takes cash only
-  const programs = useQuery({ queryKey: ['programs'], queryFn: () => api.get('/programs').then(r => r.data.data), enabled: isAdmin })
-  const q = useQuery({ queryKey: ['admission', 'cycles', isAdmin], queryFn: () => api.get(isAdmin ? '/admission/cycles' : '/admission/fee-cycles').then(r => r.data.data) })
+  const full = usePageRole() === 'admin'   // ACY.2: the accountant's own page has the list and takes cash only; at the admin's address it is the admin's list
+  const isAdmin = usePageEdit()   // D353 (3): the buttons - the admin, or a person with this page ticked "edit"
+  const programs = useQuery({ queryKey: ['programs'], queryFn: () => api.get('/programs').then(r => r.data.data), enabled: full })
+  const q = useQuery({ queryKey: ['admission', 'cycles', full], queryFn: () => api.get(full ? '/admission/cycles' : '/admission/fee-cycles').then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['admission', 'cycles'] })
 
   const edit = (c) => { setErrors({}); setForm(c ? { id: c.id, name: c.name, program_id: String(c.program?.id ?? ''), seats: String(c.seats), apply_from: c.apply_from, apply_until: c.apply_until,

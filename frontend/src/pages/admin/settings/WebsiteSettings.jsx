@@ -13,6 +13,7 @@ import { Input, Select, Textarea } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
+import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
 import BrandIcons from '../../../features/brand/BrandIcons'
 import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
@@ -200,7 +201,10 @@ const DESIGNS = ['classic', 'modern', 'campus', 'atlas', 'discover', 'glossy', '
 export default function WebsiteSettings() {
   const { t } = useTranslation()
   const [tab, setTab] = useState('general')
-  const tabs = ['general', ...SITE_TABS]
+  // D353 (3): the achievers are a page of their own on the access page (/admin/achievers); their tab here needs that tick
+  const here = usePageAccess()
+  const achievers = usePageAccess('achievers')
+  const tabs = ['general', ...SITE_TABS.filter(k => k !== 'achievers' || !here || achievers)]
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 min-w-0">
       <div role="tablist" aria-label={t('site_admin.tabs')} className="flex flex-wrap gap-1">

@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
+import { useAuthStore } from '../store/authStore'
 import CoverDesk from '../pages/substitution/CoverDesk'
 import MyCovers from '../pages/substitution/MyCovers'
 
@@ -18,6 +19,7 @@ describe('substitution screens (D200 SUBL.5)', () => {
   beforeEach(() => { api.get.mockReset(); api.request.mockReset(); i18n.changeLanguage('en') })
 
   it('the admin offers a free teacher', async () => {
+    useAuthStore.setState({ role: 'admin', user: { role: 'admin' } })
     api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/hr/substitution-slots' ? { total: 1, slots: [slot] } : [{ id: 7, name: 'Free teacher' }] } }))
     api.request.mockResolvedValue({ data: { data: {} } })
     at(<CoverDesk />)

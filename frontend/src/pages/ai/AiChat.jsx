@@ -12,7 +12,7 @@ import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import BuyButton from '../../features/qb/BuyButton'
 import MathText from '../../features/qb/MathText'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import MathInsert from '../../features/qb/MathInsert'
 
 // D166 AI-Q2: a graph / diagram token the renderer would not accept (wrong shape, truncated, unknown kind) becomes a plain placeholder
@@ -87,7 +87,7 @@ function Answer({ m, shown, rate, locale }) {
         <SourceChips sources={m.sources} />
         {shown?.some(q => q.free_reveal) && <p className="text-xs text-content-muted">{t('ai.free_reveal')}</p>}
         <div className="flex items-center justify-between gap-2">
-          <span className="flex gap-1">
+          <span className="flex gap-1" data-write="1">
             <Button variant={m.rating === 1 ? 'secondary' : 'ghost'} onClick={() => rate(m, 1)} aria-label={t('ai.good')} aria-pressed={m.rating === 1} data-action="rate-up"><ThumbsUp aria-hidden="true" className="h-4 w-4" /></Button>
             <Button variant={m.rating === -1 ? 'secondary' : 'ghost'} onClick={() => rate(m, -1)} aria-label={t('ai.bad')} aria-pressed={m.rating === -1} data-action="rate-down"><ThumbsDown aria-hidden="true" className="h-4 w-4" /></Button>
           </span>
@@ -121,9 +121,10 @@ export default function AiChat() {
   const [freeLeft, setFreeLeft] = useState(null)
   const [shown, setShown] = useState({})                       // answer id -> the questions it showed (from the ask response)
   const end = useRef(null)
-  const role = useAuthStore(s => s.role)
-  const isHead = role === 'admin'
-  const canPhoto = ['admin', 'teacher', 'student'].includes(role)   // D166 (5) AI-Q5: question askers; parents and staff get the help guide only
+  const role = usePageRole()
+  const isHead = usePageEdit()   // D353 (3): the admin, or a person with this page ticked "edit"
+  // D166 (5) AI-Q5: question askers; parents and staff get the help guide only - on the admin page ticked for them they ask as the admin
+  const canPhoto = ['admin', 'teacher', 'student'].includes(role)
   const photo = useRef(null)
   const [reading, setReading] = useState(false)
   const [formulas, setFormulas] = useState([])
@@ -207,14 +208,14 @@ export default function AiChat() {
         </label>)}
       <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
         <Card className={`flex-col gap-2 ${inChat ? 'hidden lg:flex' : 'flex'}`} data-testid="ai-conversations">
-          <Button variant="secondary" onClick={() => open(null)} data-action="new-chat"><MessageSquarePlus aria-hidden="true" className="h-4 w-4" />{t('ai.new_chat')}</Button>
+          <Button write variant="secondary" onClick={() => open(null)} data-action="new-chat"><MessageSquarePlus aria-hidden="true" className="h-4 w-4" />{t('ai.new_chat')}</Button>
           {list.isPending ? <Loader type="skeleton" rows={3} /> : list.isError ? <ErrorState onRetry={list.refetch} /> : (list.data ?? []).length === 0
             ? <p className="text-sm text-content-muted">{t('ai.no_chats')}</p> : (
             <ul className="flex flex-col gap-1 overflow-y-auto lg:max-h-[60vh]">
               {(list.data ?? []).map(c => (
                 <li key={c.id} className="flex items-center gap-1"><button type="button" onClick={() => open(c.id)} aria-current={active === c.id}
                   className={`min-w-0 flex-1 truncate rounded-token px-2 py-2 text-start text-sm ${active === c.id ? 'bg-primary-soft font-semibold text-primary-fg' : 'hover:bg-surface-muted'}`} dir="auto">{c.title}</button>
-                  <Button variant="ghost" onClick={() => remove(c)} aria-label={t('ai.delete')} data-action="delete-chat"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button></li>
+                  <Button write variant="ghost" onClick={() => remove(c)} aria-label={t('ai.delete')} data-action="delete-chat"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button></li>
               ))}
             </ul>)}
         </Card>
@@ -235,7 +236,7 @@ export default function AiChat() {
             {pending?.status === 'sending' && <p className="self-start text-xs text-content-muted" data-testid="ai-typing" role="status">{t('ai.thinking')}</p>}
             <div ref={end} />
           </div>
-          <div className="sticky bottom-0 flex flex-col gap-1 bg-surface px-3 pb-3 pt-2 [border-top:1px_solid_var(--line)]">
+          <div data-write="1" className="sticky bottom-0 flex flex-col gap-1 bg-surface px-3 pb-3 pt-2 [border-top:1px_solid_var(--line)]">
             {freeLeft !== null && <p className="text-xs text-content-muted">{t('ai.free_left', { n: fmtNumber(freeLeft, i18n.language) })}</p>}
             {formulas.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="ai-formulas">

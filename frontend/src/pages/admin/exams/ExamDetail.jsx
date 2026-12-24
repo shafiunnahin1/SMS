@@ -20,6 +20,7 @@ import SubjectFolders from '../../../features/exams/SubjectFolders'
 import PaperPicker from '../../../features/exams/PaperPicker'
 import { batchLabel } from '../../../lib/batchLabel'
 import { useExamBase } from '../../../features/exams/examBase'
+import { usePageEdit } from '../../../features/admin-panel/usePageRole'
 
 // Step 4.5 /admin/exams/:id: the subjects (D338 EXF.1: folder cards with a ⋮ menu for kinds, schedule, paper, teacher, remove), the marks (per subject: open the entry sheet;
 // per student: the marksheet PDF) and publishing (then parents see it; bulk entry and the scale close).
@@ -31,6 +32,7 @@ export default function ExamDetail() {
   const [tab, setTab] = useState('subjects')
   const navigate = useNavigate()
   const { base, isTeacher, isAdmin } = useExamBase()                               // D299: a teacher does every exam task; only the mark-entry links differ
+  const canTeacher = usePageEdit('subjects')   // "assign a teacher" opens the subjects page: the admin, or a person who has it to edit (D353 (3))
   const exam = useQuery({ queryKey: ['exams', 'one', id], queryFn: () => api.get(`/exams/${id}`).then(r => r.data.data) })
   const subjects = useQuery({ queryKey: ['exams', 'subjects', id], queryFn: () => api.get(`/exams/${id}/subjects`).then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['exams'] })
@@ -85,7 +87,7 @@ export default function ExamDetail() {
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
         : !subjects.data.length ? <EmptyState title={t('exams.no_subjects', { unit: term('program') })} />
         : <SubjectFolders examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)}
-            entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && isAdmin} isAdmin={isAdmin} />)}
+            entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && canTeacher} isAdmin={isAdmin} />)}
       {tab === 'papers' && <PaperLinks examId={id} subjects={subjects.data ?? []} locked={locked} onChanged={() => qc.invalidateQueries({ queryKey: ['exams', 'subjects', id] })} />}
       {tab === 'merit' && <MeritList examId={id} programId={e.program_id ?? e.program?.id} fixedBatch={e.batch_id ?? e.batch?.id} />}
       {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />}
@@ -149,12 +151,12 @@ function PaperLinks({ examId, subjects, locked, onChanged }) {
               {(s.papers ?? []).map(l => (
                 <span key={l.id} className="flex flex-wrap items-center gap-2" data-link={l.id}>
                   <span dir="auto">{l.title}{l.block ? ` — ${l.block}` : ''}</span>
-                  {!locked && <Button variant="ghost" onClick={() => unlink(s.subject_id, l.id)} data-action="unlink-paper">{t('exam_paper.unlink')}</Button>}
+                  {!locked && <Button write variant="ghost" onClick={() => unlink(s.subject_id, l.id)} data-action="unlink-paper">{t('exam_paper.unlink')}</Button>}
                 </span>
               ))}
               {(s.components ?? []).length > 0 && (s.papers ?? []).length > 0 && <span className="text-xs text-content-muted">{s.components.map(c => `${c.label} ${c.full}`).join(' · ')}</span>}
             </div>
-            {!locked && <Button variant="secondary" onClick={() => setPicking(s.subject_id)} data-action="link-paper">{(s.papers ?? []).length ? t('exam_paper.add') : t('exam_paper.link')}</Button>}
+            {!locked && <Button write variant="secondary" onClick={() => setPicking(s.subject_id)} data-action="link-paper">{(s.papers ?? []).length ? t('exam_paper.add') : t('exam_paper.link')}</Button>}
           </li>
         ))}
       </ul>
@@ -246,7 +248,7 @@ function ResultSms({ examId }) {
   const c = report.data?.correction
   return (
     <Card className="flex flex-wrap items-center gap-3" data-testid="result-sms">
-      <Button onClick={send} loading={busy} data-action="send-result-sms">{r?.total ? t('result_sms.resend') : t('result_sms.send')}</Button>
+      <Button write onClick={send} loading={busy} data-action="send-result-sms">{r?.total ? t('result_sms.resend') : t('result_sms.send')}</Button>
       {r && r.total > 0 && <span className="text-sm" data-testid="result-sms-report">
         <strong><Ltr>{r.sent}/{r.total}</Ltr></strong> {t('result_sms.sent')}
         {r.pending > 0 && <> · <Ltr>{r.pending}</Ltr> {t('result_sms.pending')}</>}

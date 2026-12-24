@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
@@ -19,7 +19,7 @@ import { Input, Select } from '../../components/FormField'
 // "close". A signal for the teacher, not a label: students and parents never see this page. The admin also sets the thresholds.
 export default function Risk() {
   const { t } = useTranslation()
-  const admin = useAuthStore((s) => s.user?.role) === 'admin'
+  const admin = usePageRole() === 'admin'   // D353 (3): also a person with this page ticked
   const [tab, setTab] = useState('list')
   return (
     <div className="flex flex-col gap-4" data-testid="risk">
@@ -64,7 +64,7 @@ function Flags({ admin }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Select name="level" label={t('risk.level')} value={level} onChange={(e) => setLevel(e.target.value)} className="sm:w-48"
           options={[{ value: '', label: t('risk.all_levels') }, { value: 'high', label: t('risk.levels.high') }, { value: 'watch', label: t('risk.levels.watch') }]} />
-        {admin && <Button variant="ghost" onClick={evaluate} data-action="evaluate">{t('risk.evaluate')}</Button>}
+        {admin && <Button variant="ghost" write onClick={evaluate} data-action="evaluate">{t('risk.evaluate')}</Button>}
       </div>
       {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <EmptyState title={t('risk.none')} /> : (
         <ul className="flex flex-col divide-y divide-line text-sm" data-testid="risk-list">
@@ -80,10 +80,10 @@ function Flags({ admin }) {
               <ul className="list-disc ps-5">
                 {f.reasons.map((r, i) => <li key={i}><span className="font-medium">{t(`risk.kinds.${r.kind}`)}</span>: {why(t, r)}</li>)}
               </ul>
-              <div className="flex flex-wrap items-end gap-2">
+              <div className="flex flex-wrap items-end gap-2" data-write="1">
                 <Input name={`note-${f.id}`} aria-label={t('risk.note')} placeholder={t('risk.note')} value={notes[f.id] ?? ''} onChange={(e) => setNotes({ ...notes, [f.id]: e.target.value })} maxLength={255} className="grow" />
-                {f.status === 'open' && <Button onClick={() => act(f, 'acknowledge')} data-action="acknowledge">{t('risk.acknowledge')}</Button>}
-                <Button variant="ghost" onClick={() => act(f, 'resolve')} data-action="resolve">{t('risk.resolve')}</Button>
+                {f.status === 'open' && <Button write onClick={() => act(f, 'acknowledge')} data-action="acknowledge">{t('risk.acknowledge')}</Button>}
+                <Button variant="ghost" write onClick={() => act(f, 'resolve')} data-action="resolve">{t('risk.resolve')}</Button>
               </div>
             </li>
           ))}
@@ -101,6 +101,7 @@ function Settings() {
   const q = useQuery({ queryKey: ['risk', 'settings'], queryFn: () => api.get('/risk/settings').then(r => r.data.data) })
   const [f, setF] = useState(null)
   const [busy, setBusy] = useState(false)
+  const edit = usePageEdit()   // D353 (3): the page ticked "view" shows the limits, nothing to change
   const cur = f ?? q.data
   if (q.isPending) return <Loader />
   if (q.isError || !cur) return <ErrorState onRetry={q.refetch} />
@@ -116,11 +117,11 @@ function Settings() {
     <Card>
       <form className="flex flex-col gap-3 sm:max-w-xl" onSubmit={save} data-testid="risk-settings">
         <div className="grid gap-3 sm:grid-cols-2">
-          {FIELDS.map(([k, step]) => <Input key={k} name={k} type="number" step={step} label={t(`risk.fields.${k}`)} value={cur[k]} onChange={(e) => setF({ ...cur, [k]: e.target.value })} required ltr />)}
+          {FIELDS.map(([k, step]) => <Input key={k} name={k} type="number" step={step} label={t(`risk.fields.${k}`)} value={cur[k]} onChange={(e) => setF({ ...cur, [k]: e.target.value })} disabled={!edit} required ltr />)}
         </div>
-        <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="notify_parents" checked={Boolean(cur.notify_parents)} onChange={(e) => setF({ ...cur, notify_parents: e.target.checked })} />{t('risk.notify_parents')}</label>
+        <label className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="notify_parents" checked={Boolean(cur.notify_parents)} disabled={!edit} onChange={(e) => setF({ ...cur, notify_parents: e.target.checked })} />{t('risk.notify_parents')}</label>
         <p className="text-sm text-content-muted">{t('risk.notify_parents_hint')}</p>
-        <div><Button type="submit" disabled={busy} data-action="save-risk">{t('risk.save')}</Button></div>
+        <div><Button type="submit" write disabled={busy} data-action="save-risk">{t('risk.save')}</Button></div>
       </form>
     </Card>
   )

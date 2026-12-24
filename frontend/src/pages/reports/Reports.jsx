@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { FileDown, Sheet } from 'lucide-react'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useTerms } from '../../hooks/useTerms'
 import { usePrint } from '../../hooks/usePrint'
 import { thisMonth } from '../../features/attendance/AttendanceReport'
@@ -22,7 +22,7 @@ const NEEDS = { students: ['program', 'batch'], attendance: ['batch', 'month'], 
 export default function Reports() {
   const { t } = useTranslation()
   const term = useTerms()
-  const role = useAuthStore(s => s.role)
+  const role = usePageRole()   // D353 (3): at /admin/reports a person with the page ticked has the admin's reports
   const types = TYPES[role] ?? []
   const [type, setType] = useState(types[0])
   const [f, setF] = useState({ program_id: '', batch_id: '', month: thisMonth(), fee_category_id: '' })

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -46,6 +47,7 @@ export default function Behavior() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const me = useAuthStore((s) => s.user)
+  const role = usePageRole()   // D353 (3): at /admin/behavior a ticked teacher corrects every entry, as the admin
   const canManage = useStaffCan('staff.behavior.manage')
   const [type, setType] = useState('')
   const [code, setCode] = useState('')
@@ -73,7 +75,7 @@ export default function Behavior() {
   }
   const tell = (e) => useUiStore.getState().openConfirm({ title: t('bhv.tell'), description: t('bhv.tell_hint', { title: e.title }), confirmLabel: t('bhv.tell'),
     onConfirm: async () => { try { await api.post(`/behavior/${e.id}/notify-parent`); refresh() } catch { /* shown by the interceptor */ } } })
-  const mayEdit = (e) => canManage && (me?.role !== 'teacher' || e.reported_by?.id === me?.id)
+  const mayEdit = (e) => canManage && (role !== 'teacher' || e.reported_by?.id === me?.id)
   const edit = (e) => { setEditing(e.id); setF({ type: e.type, category: e.category ?? '', title: e.title, description: e.description ?? '', action_taken: e.action_taken ?? '', date: e.date }) }
   return (
     <div className="flex flex-col gap-4" data-testid="behavior">

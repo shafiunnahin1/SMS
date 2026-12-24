@@ -33,7 +33,8 @@ export default function AdmitCards() {
   }, [exam, reset])
   const onSave = async (v) => {
     try {
-      await api.put(`/exams/${exam.id}`, { name: exam.name, exam_type: exam.exam_type, academic_year: exam.academic_year, admit_card_available: Boolean(v.admit_card_available),
+      // D353 (3): only the admit-card part of the exam, so that a person with this page alone can save it (the rest needs the exams page)
+      await api.put(`/exams/${exam.id}`, { admit_card_available: Boolean(v.admit_card_available),
         admit_card_from: v.admit_card_from || null, exam_center: v.exam_center || null, admit_card_instructions: v.admit_card_instructions || null })
       useUiStore.getState().addToast(t('common.saved'))
       list.refetch()

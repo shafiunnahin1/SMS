@@ -14,7 +14,8 @@ const exam = { id: 7, name: 'Half yearly', exam_type: 'term', academic_year: 202
 const data = { '/exams': [exam], '/batches': [{ id: 3, name: 'A', program: { id: 1, name: 'Class 10' } }], '/programs': [{ id: 1, name: 'Class 10' }] }
 const at = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>)
 
-// D193 ADM.1: admit-card settings are saved with the exam's own fields; printing asks the server for the PDF (blob)
+// D193 ADM.1: admit-card settings are saved on the exam - only the four admit-card fields since D353 (3), so that a person with this
+// page alone ticked can save them; printing asks the server for the PDF (blob)
 describe('admit cards and ID cards (D193 ADM.1)', () => {
   beforeEach(() => {
     api.get.mockReset(); api.put.mockReset(); i18n.changeLanguage('en')
@@ -30,7 +31,7 @@ describe('admit cards and ID cards (D193 ADM.1)', () => {
     fireEvent.change(await screen.findByLabelText('Exam centre'), { target: { value: 'Main building' } })
     fireEvent.click(screen.getByLabelText('Students may download their admit card'))
     fireEvent.click(screen.getByText('Save'))
-    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/exams/7', expect.objectContaining({ name: 'Half yearly', exam_type: 'term', academic_year: 2026, exam_center: 'Main building', admit_card_available: true })))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/exams/7', { admit_card_available: true, admit_card_from: null, exam_center: 'Main building', admit_card_instructions: null }))
     fireEvent.change(screen.getByLabelText('batch'), { target: { value: '3' } })
     fireEvent.click(screen.getByText('Print admit cards'))
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/exams/7/admit-cards/bulk', { params: { batch_id: '3' }, responseType: 'blob' }))
