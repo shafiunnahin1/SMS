@@ -11,7 +11,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import { ErrorState } from '../../../components/StateViews'
 import { allStudents, printLayout, ADDR_LEVELS } from '../../../features/students/studentPrint'
 
-// D361 PRB.2: the whole student list (every page, with the filters chosen on the list) laid out for A4; the page frame's
+// D361 PRB.2 / D362 PRB.3: the whole student list (every page, with the filters chosen on the list) laid out for A4; the page frame's
 // Print / PDF / JPG / Share bar prints it. Only GET /students is used, so the same access and institution checks apply.
 export default function StudentPrint() {
   const { t } = useTranslation()
@@ -25,35 +25,32 @@ export default function StudentPrint() {
       <PageHeader title={t('student_print.title')} />
       <Card>
         {query.isPending ? <Loader /> : query.isError ? <ErrorState onRetry={query.refetch} /> : (
-          <div data-printable data-testid="student-print">
-            <div className="mb-3 flex flex-col gap-1 text-sm">
+          <div data-printable data-testid="student-print" style={{ fontSize: '12pt' }}>   {/* D362: 12 point, A4 portrait */}
+            <div className="mb-3 flex flex-col gap-1">
               {layout.years.length > 0 && <p>{t('student_print.year')}: {layout.years.join(', ')}</p>}
-              {layout.program && <p>{term('program')}: {layout.program}</p>}
+              {layout.program && <p>{term('program')}: {layout.program}{layout.section ? `, ${term('batch')}: ${layout.section}` : ''}</p>}
               {ADDR_LEVELS.filter(k => layout.shared[k]).map(k => <p key={k}>{t(`student_print.${k}`)}: {layout.shared[k]}</p>)}
-              <p>{t('student_print.count', { count: layout.rows.length })}</p>
+              <p>{t('student_print.count', { count: layout.count })}</p>
             </div>
-            {layout.rows.length === 0 ? <p className="text-content-muted">{t('student_print.empty')}</p> : (
-              <table className="w-full text-sm">
+            {layout.count === 0 ? <p className="text-content-muted">{t('student_print.empty')}</p> : layout.tables.map(g => (
+              <table key={g.caption || 'all'} className="mb-4 w-full">
+                {g.caption && <caption className="py-1 text-start font-medium">{g.caption}</caption>}
                 <thead><tr className="border-b text-content-muted">
-                  <th scope="col" className="py-1 px-2 text-start">{t('student_print.no')}</th>
-                  <th scope="col" className="py-1 px-2 text-start">{t('student_print.name')}</th>
-                  <th scope="col" className="py-1 px-2 text-start">{t('student_print.phone')}</th>
-                  {layout.showClass ? <th scope="col" className="py-1 px-2 text-start">{term('program')}</th>
-                    : <th scope="col" className="py-1 px-2 text-start">{term('batch')}</th>}
-                  <th scope="col" className="py-1 px-2 text-start">{t('student_print.roll')}</th>
-                  <th scope="col" className="py-1 px-2 text-start">{t('student_print.address')}</th>
+                  {['no', 'name', 'father', 'phone', 'roll', 'area', ...(layout.showAddress ? ['address'] : [])].map(c =>
+                    <th key={c} scope="col" className="py-1 px-2 text-start">{t(`student_print.${c}`)}</th>)}
                 </tr></thead>
-                <tbody>{layout.rows.map((r, i) => (
+                <tbody>{g.rows.map((r, i) => (
                   <tr key={r.id} className="border-b">
                     <td className="py-1 px-2">{i + 1}</td>
                     <td className="py-1 px-2">{r.name}</td>
+                    <td className="py-1 px-2">{r.father}</td>
                     <td className="py-1 px-2"><Ltr>{r.phone}</Ltr></td>
-                    <td className="py-1 px-2">{layout.showClass ? r.klass : r.section}</td>
                     <td className="py-1 px-2">{r.roll}</td>
-                    <td className="py-1 px-2">{r.address}</td>
+                    <td className="py-1 px-2">{r.area}</td>
+                    {layout.showAddress && <td className="py-1 px-2">{r.address}</td>}
                   </tr>))}
                 </tbody>
-              </table>)}
+              </table>))}
           </div>)}
       </Card>
     </div>
