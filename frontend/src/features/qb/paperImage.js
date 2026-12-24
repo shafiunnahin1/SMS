@@ -102,14 +102,22 @@ export async function paperDrawer(paper) {
   const css = await embeddedFontCss()
   if (css) { const style = document.createElement('style'); style.textContent = css; copy.insertBefore(style, copy.firstChild) }
   const xhtml = new XMLSerializer().serializeToString(copy)
-  const draw = async (scale = 2, part = null) => {
-    const height = part ? Math.ceil(part.height) : full
-    // a band: the paper sits in an outer box moved up by the offset; the picture keeps only the band's height
-    const body = part ? `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;top:-${part.offset ?? 0}px">${xhtml}</div>` : xhtml
+  const picture = async (height, body) => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="100%" height="100%">${body}</foreignObject></svg>`
     const image = new Image()
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
     await image.decode()
+    return image
+  }
+  // the first picture of a paper can come out before its embedded fonts are ready (text missing); a small warm-up picture
+  // lets the fonts load first
+  await picture(Math.min(full, 200), xhtml)
+  await new Promise(r => setTimeout(r, 100))
+  // the whole paper is read into one picture once; each band is only that picture drawn moved up, so a long list is not
+  // read again for every band (the canvas, not the picture, is what has a size limit)
+  const image = await picture(full, xhtml)
+  return async (scale = 2, part = null) => {
+    const height = part ? Math.ceil(part.height) : full
     const canvas = document.createElement('canvas')
     canvas.width = width * scale
     canvas.height = height * scale
@@ -117,14 +125,9 @@ export async function paperDrawer(paper) {
     ctx.fillStyle = 'white'
     ctx.fillRect(0, 0, canvas.width, canvas.height)
     ctx.scale(scale, scale)
-    ctx.drawImage(image, 0, 0)
+    ctx.drawImage(image, 0, -(part?.offset ?? 0))
     return canvas
   }
-  // the first picture of a paper can come out before its embedded fonts are ready (text missing); a one-pixel warm-up draw
-  // lets the fonts load first
-  await draw(1, { offset: 0, height: Math.min(full, 200) })
-  await new Promise(r => setTimeout(r, 100))
-  return draw
 }
 
 export async function paperCanvas(paper, scale = 2) {

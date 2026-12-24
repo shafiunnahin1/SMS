@@ -11,7 +11,8 @@ import { pageJpg, pagePdf, save, sharePage } from './pageExport'
 // or a receipt or other document marked data-printable; not on dashboards, profile, settings or the AI chat. The cash book and
 // the question paper preview keep their own buttons, so the bar stays away from them.
 const OWN = ['/admin/fees/cashbook', '/accountant/cashbook']
-const OWN_RE = [/\/question-bank\/papers\/\d+\/preview$/]
+// the student list has its own print page (all students, A4 tables); the screen list would print only its first page (D361)
+const OWN_RE = [/\/question-bank\/papers\/\d+\/preview$/, /\/students$/]
 export const hasPrintable = (area) => !!area?.querySelector('table, [data-printable]')
 
 export const printAreaOf = (bar) => bar?.closest('[data-print-root]')?.querySelector('[data-print-area]')

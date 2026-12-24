@@ -60,6 +60,7 @@ export function sheetOf(area, { institution = '', title = '', date = '' } = {}) 
 // a long list is drawn in bands of a few A4 pages (a single canvas over the browser's size limit comes out blank, without an
 // error); each band is cut into pages at a white row, and the next band starts where the last whole page ended (D360 fix)
 export const BAND_PAGES = 4
+const MARGIN = 38   // CSS px, the sheet's own side padding
 export const JPG_MAX_PIXELS = 16_000_000
 /** each table's place in the sheet (CSS px from its top): the table and its header row */
 export function tableSpans(wrap) {
@@ -101,9 +102,12 @@ async function pagesOf(area, meta, maxPixels = Infinity) {
       let top = 0
       while (top < canvas.height) {
         const at = offset + top / 2
+        if (!first && at >= total - MARGIN - 1) break   // only the sheet's bottom padding is left: no page for it
         const table = first ? null : tableAt(spans, at)
         const head = table ? await headOf(table) : null
-        const room = pageHeight - (head?.height ?? 0)
+        // a blank edge top and bottom of every page, as on paper (page 1's top already has the sheet's own padding)
+        const lead = first ? 0 : MARGIN * 2
+        const room = pageHeight - lead - MARGIN * 2 - (head?.height ?? 0)
         const left = canvas.height - top
         if (left <= room && !last) break   // the rest goes to the next band
         const end = left <= room ? canvas.height : whiteRow(ctx, canvas.width, top + Math.floor(room * 0.75), top + room)
@@ -113,8 +117,8 @@ async function pagesOf(area, meta, maxPixels = Infinity) {
         const p = page.getContext('2d')
         p.fillStyle = 'white'
         p.fillRect(0, 0, page.width, page.height)
-        if (head) p.drawImage(head, 0, 0)
-        p.drawImage(canvas, 0, top, canvas.width, end - top, 0, head?.height ?? 0, canvas.width, end - top)
+        if (head) p.drawImage(head, 0, lead)
+        p.drawImage(canvas, 0, top, canvas.width, end - top, 0, lead + (head?.height ?? 0), canvas.width, end - top)
         pages.push(page)
         top = end
         first = false

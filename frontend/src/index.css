@@ -60,3 +60,6 @@
   body.printing-page [data-print-area] [data-print-table] td button { all: unset; }
   body.printing-page [data-print-area] { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; }
 }
+
+/* D361: every print is A4 (a phone otherwise offers Letter) */
+@page { size: A4 portrait; }
