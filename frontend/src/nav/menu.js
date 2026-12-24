@@ -26,8 +26,8 @@ export const MENU = {
       it('alumni', '/admin/alumni', 'প্রাক্তন শিক্ষার্থী', { module: 'alumni' }),
     ]},
     { key: 'attendance-group', label: 'উপস্থিতি', icon: 'CalendarCheck', children: [
-      it('attendance', '/admin/attendance', 'উপস্থিতি', { icon: 'CalendarCheck', module: 'attendance', tab: 'attendance' }),
-      it('period-att', '/admin/attendance/periods', 'Period হাজিরা', { icon: 'ListChecks', module: 'period_attendance', tab: 'attendance' }),
+      it('attendance', '/admin/attendance', 'উপস্থিতি', { icon: 'CalendarCheck', module: 'attendance', tab: 'attendance', tabLabel: 'দিনের হাজিরা' }),
+      it('period-att', '/admin/attendance/periods', 'Period হাজিরা', { icon: 'ListChecks', module: 'period_attendance', tab: 'attendance', tabLabel: 'পিরিয়ড হাজিরা' }),
       it('student-leave','/admin/leave/students','ছাত্রের ছুটি', { icon: 'CalendarOff', module: 'student_leave' }),
       it('devices','/admin/devices','উপস্থিতি-ডিভাইস (RFID/QR)', { module: 'attendance_devices' }),
     ]},
@@ -392,6 +392,6 @@ export function buildNav(role, { modules = [], settings = {}, roles = [], releas
     && shipped(i.since, release) && (!i.onlyType || i.onlyType === institutionType) && (!i.onlyTypes || i.onlyTypes.includes(institutionType)) && (!i.roleNeeds || roles.includes(i.roleNeeds)) && (!i.feature || Boolean(features[i.feature])) && (!i.teacherFeature || !featuresOff.includes(i.teacherFeature))   // D205 PERM.2
   const label = (l) => (l && typeof l === 'object' && l.term ? term(l.term) : translate(l))
   // D348 YE.3: navHidden items stay in the menu list (page keys, grants, old addresses) but are not shown; the year-end page links them
-  const map = (i) => ({ ...i, label: label(i.label), children: i.children?.filter(ok).map(map) })
+  const map = (i) => ({ ...i, label: label(i.label), ...(i.tabLabel ? { tabLabel: label(i.tabLabel) } : {}), children: i.children?.filter(ok).map(map) })
   return (MENU[role] ?? []).filter(ok).map(map).filter((i) => !i.children || i.children.length)
 }
