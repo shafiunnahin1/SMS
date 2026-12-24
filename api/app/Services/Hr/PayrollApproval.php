@@ -25,7 +25,8 @@ class PayrollApproval
         $self=$prepared===$actor->id;
         if($self){
             $mode=$policy['allow_self_approval'];$admins=User::where('institution_id',Tenancy::current()->id)->where('role','admin')->where('is_active',true)->count();
-            if($mode==='never' || ($mode==='if_sole_approver' && $admins!==1)) throw new AuthorizationException();
+            // D359 PGR.1: for a person working by a page tick there is always the admin to approve
+            if($mode==='never' || ($mode==='if_sole_approver' && ($admins!==1 || \App\Support\AdminPanel::active($actor)))) throw new AuthorizationException();
         }
         return $self;
     }

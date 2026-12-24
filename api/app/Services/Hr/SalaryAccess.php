@@ -20,6 +20,7 @@ class SalaryAccess
         $institution=Tenancy::current();
         if(!$institution) throw new AuthorizationException();
         $fresh=\App\Support\DepartmentMode::asStaff(User::where('institution_id',$institution->id)->whereKey($actor->id)->where('is_active',true)->first());   // D206 TDM.2
+        $fresh=\App\Support\AdminPanel::asAdmin($fresh);   // D359 PGR.1: a person with the pay page ticked works there as the admin
         // D101: department staff reach here only through StaffIdentityBoundary (allowlisted route + exact duty key + context)
         if(!$fresh || !in_array($fresh->role,$allowTeacher?['admin','accountant','teacher','institution_staff']:['admin','accountant','institution_staff'],true)) throw new AuthorizationException();
         if(!app(ModuleGate::class)->allows($institution,'hr_payroll')) throw new BusinessException(__('errors.module_disabled'),'module_disabled',403);

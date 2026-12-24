@@ -7,7 +7,7 @@ return [
     'not_found'             => 'Not found.',
     'forbidden'             => 'You do not have permission to do this.',
     'feature_off'           => 'Your institution has switched this off for you.',
-    'own_matter'            => 'In department work you cannot act on your own matters.',
+    'own_matter'            => 'You cannot act on your own matters.',
     'page_view_only'        => 'This page is given to you to view only.',   // D322 ACC.1
     'portal_page_off'       => 'This page is switched off by your institution.',   // D322 ACC.7
     'portal_page_view_only' => 'This page is view only.',
