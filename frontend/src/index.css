@@ -61,5 +61,7 @@
   body.printing-page [data-print-area] { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; }
 }
 
-/* D361: every print is A4 (a phone otherwise offers Letter) */
-@page { size: A4 portrait; }
+/* D361: a page print is A4 portrait (a phone otherwise offers Letter); a named page, so the receipt (two copies side by side,
+   landscape) and the question paper keep their own paper */
+@page a4p { size: A4 portrait; }
+@media print { body.printing-page { page: a4p; } }
