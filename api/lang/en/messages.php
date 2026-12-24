@@ -22,6 +22,7 @@ return [
     'public_admission_body' => ':name applied for admission on the website.',
     'public_admission_sms' => 'New admission application: :name, :phone',
     'hero_uploaded' => 'Image uploaded.',
+    'icon_too_small' => 'This picture is too small; it must be at least :min×:min pixels.',   // D364 LOGO.2
     'album_full' => 'An album can hold up to :max photos.',   // D364 GAL.1
     'photo_too_many_pixels' => 'This picture has too many pixels. Please use a smaller one.',
     'fee_collected'      => 'Payment collected.',

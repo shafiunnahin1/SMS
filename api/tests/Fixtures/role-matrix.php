@@ -534,6 +534,8 @@ return [
     'PUT api/v1/admin/staff-mode' => ['admin'],
     'PUT api/v1/admin/settings/website' => ['admin'],
     'POST api/v1/admin/settings/website/hero' => ['admin'],
+    'POST api/v1/admin/settings/website/icon' => ['admin'],   // D364 LOGO.2
+    'POST api/v1/admin/settings/website/favicon' => ['admin'],
     'GET api/v1/routine-blocks' => ['admin', 'teacher', 'student'],   // D197 AAD.5
     'POST api/v1/routine-blocks' => ['admin'],
     'PUT api/v1/routine-blocks/{id}' => ['admin'],

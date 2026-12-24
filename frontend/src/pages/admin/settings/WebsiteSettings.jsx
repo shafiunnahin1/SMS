@@ -14,6 +14,7 @@ import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
+import BrandIcons from '../../../features/brand/BrandIcons'
 import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
 import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search, LayoutGrid } from 'lucide-react'
 
@@ -114,6 +115,7 @@ function GeneralSettings() {
       <Section id="ws-identity" icon={ImageIcon} title={t('website.sec_identity')} hint={t('website.sec_identity_hint')}>
         <div className="grid gap-3 md:grid-cols-2">
           <InstitutionLogoCard bare />
+          <BrandIcons />
           <div className="flex flex-col gap-3 rounded-token p-3 [border:1px_solid_var(--line)]">
             <h3 className="text-sm font-medium">{t('website.hero')}</h3>
             {q.data.hero_url

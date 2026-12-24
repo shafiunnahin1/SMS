@@ -56,7 +56,7 @@ class RouteMiddlewareContractTest extends TestCase
     /** D202 PUB.2: tenant-host routes without a login - the public website only */
     private const TENANT_PUBLIC = ['GET api/v1/public/site', 'GET api/v1/public/notices', 'GET api/v1/public/calendar', 'GET api/v1/public/alumni', 'POST api/v1/public/admission', 'GET api/v1/public/admission/cycle/{id}/transparency', 'GET api/v1/public/admission/status', 'GET api/v1/public/admission/cycles', 'GET api/v1/public/verify/{code}',
         'GET api/v1/public/teachers', 'GET api/v1/public/people', 'GET api/v1/public/achievers', 'GET api/v1/public/testimonials',
-        'GET api/v1/public/gallery', 'GET api/v1/public/gallery/{id}'];   // D209 ACY.3, ACY.5; D210 CERT.1; D286 WEB.1; D364 GAL.1
+        'GET api/v1/public/gallery', 'GET api/v1/public/gallery/{id}', 'GET api/v1/public/manifest'];   // D209 ACY.3, ACY.5; D210 CERT.1; D286 WEB.1; D364 GAL.1, LOGO.2
 
     /** Routes for a signed-in user on EITHER host (Super Admin on central, everyone else on their own host) */
     private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout'];

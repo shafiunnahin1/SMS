@@ -7,7 +7,7 @@ use App\Models\{Institution, Notice};
 use App\Services\DomainService;
 use App\Services\PublicSite\PublicSiteService;
 use App\Services\Tenancy\TenantResolver;
-use App\Support\Tenancy;
+use App\Support\{BrandImage, Tenancy};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -78,6 +78,15 @@ class PublicShellController extends Controller
             . "<meta property=\"og:description\" content=\"{$desc}\"><meta property=\"og:url\" content=\"{$canon}\">"
             . ($img ? "<meta property=\"og:image\" content=\"{$img}\">" : '')
             . ($on ? '' : '<meta name="robots" content="noindex">');
+        // D364 LOGO.2: the tab and phone icons, for whatever reads only this HTML; the app keeps the same links up to date (applyTheme)
+        $square = $ps['icon_path'] ? e(BrandImage::iconUrls($ps['icon_path'])['180']) : $img;
+        if ($i->favicon_path || $img) {
+            $icon = $i->favicon_path ? e(Storage::disk('public')->url($i->favicon_path)) : $img;
+            $html = preg_replace('#<link rel="icon"[^>]*>#', '', $html, 1);
+            $ico = $i->favicon_path ? '<link rel="icon" sizes="32x32" href="' . e(Storage::disk('public')->url(BrandImage::ico($i->favicon_path))) . '">' : '';
+            $head .= $ico . "<link rel=\"icon\" href=\"{$icon}\">";
+        }
+        if ($square) $head .= "<link rel=\"apple-touch-icon\" href=\"{$square}\">";
         $html = preg_replace('#<title>.*?</title>#s', '<title>' . str_replace(['\\', '$'], ['\\\\', '\\$'], $title) . '</title>', $html, 1);
         $at = strpos($html, '</head>');
         if ($at !== false) $html = substr_replace($html, $head . '</head>', $at, strlen('</head>'));

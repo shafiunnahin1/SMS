@@ -36,7 +36,7 @@ class WebsiteSettingsController extends Controller
             'contact.address' => 'nullable|string|max:300', 'contact.map_url' => $https, 'contact.facebook_url' => $https,
             'contact.whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'seo' => 'sometimes|array', 'seo.title' => 'nullable|string|max:70', 'seo.description' => 'nullable|string|max:160',
-            'hero_image_path' => 'prohibited',
+            'hero_image_path' => 'prohibited', 'icon_path' => 'prohibited',
             // D364 WEBD.7: statistics, hero floating cards, office hours and FAQ, plain text
             'stats' => 'sometimes|array|max:4', 'stats.*.value' => 'nullable|string|max:20', 'stats.*.label' => 'nullable|string|max:60',
             'float_cards' => 'sometimes|array|max:2', 'float_cards.*.value' => 'nullable|string|max:20', 'float_cards.*.label' => 'nullable|string|max:60',
@@ -79,7 +79,7 @@ class WebsiteSettingsController extends Controller
     {
         $i = app('currentInstitution')->fresh();
         $s = $this->site->settings($i);
-        unset($s['hero_image_path']);
+        unset($s['hero_image_path'], $s['icon_path']);
         return $s + ['hero_url' => $this->site->heroUrl(($i->settings['public_site'] ?? [])['hero_image_path'] ?? null), 'site_url' => app(DomainService::class)->primaryUrl($i)];
     }
 }
