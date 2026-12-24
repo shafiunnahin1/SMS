@@ -55,7 +55,7 @@ export const MINE = {
    
     '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
-    // ACC.5: money (salary is in a never-grantable page, so it has only "mine")
+    // ACC.5: money (the own salary slips stay, see STAYS)
     '/teacher/salary': 'hr-payroll', '/teacher/payouts': 'teacher_payouts', '/accountant/library': 'library',
     // ACC.6: the rest
     '/teacher/referrals': 'leads', '/teacher/messages': 'notices', '/notices': 'notices', '/teacher/meetings': 'meetings', '/teacher/leave': 'leave',
@@ -78,18 +78,18 @@ export const MINE = {
 const ADMIN_PATH = Object.fromEntries(ITEMS.map(i => [i.key, i.path]))
 const longest = (paths, pathname) => paths.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0]
 
-// D353 (4) ONEP.1: own pages that stay whatever is ticked - pages not on the access page (own salary; payroll / revisions are real
-// admin only) and the person's own matters (own payouts, own leave request, notices and messages)
-const NEVER_GRANTED = ['hr-payroll', 'hr-revisions']
-const STAYS = ['/teacher/payouts', '/teacher/leave', '/teacher/messages', '/notices']
-const stays = (path, key) => STAYS.includes(path) || NEVER_GRANTED.includes(key)
+// D353 (4) ONEP.1: own pages that stay whatever is ticked - the person's own matters (own salary slips and payouts, own leave
+// request, notices and messages). D359 PGR.1: payroll and salary revisions are on the access page now, so the accountant has them
+// with a tick only, like every other page (the server refuses them without one).
+const STAYS = ['/teacher/salary', '/teacher/payouts', '/teacher/leave', '/teacher/messages', '/notices']
+const stays = (path) => STAYS.includes(path)
 
 /** D353 ONEP.1: an own-work page that is now one admin page - where its address leads: the admin page when ticked (view or
  *  edit), else the home page; null when the address is not such a page */
 export const ownRedirect = (role, pages = [], pathname = '') => {
   const mine = MINE[role] ?? {}
   const own = longest(Object.keys(mine), pathname)
-  if (!own || stays(own, mine[own])) return null
+  if (!own || stays(own)) return null
   return joined(pages).includes(mine[own]) ? (ADMIN_PATH[mine[own]] ?? null) : null
 }
 
@@ -97,7 +97,7 @@ export const ownRedirect = (role, pages = [], pathname = '') => {
 export const ownHidden = (role, pages = [], pathname = '') => {
   const mine = MINE[role] ?? {}
   const own = longest(Object.keys(mine), pathname)
-  return Boolean(own) && !stays(own, mine[own]) && !joined(pages).includes(mine[own])
+  return Boolean(own) && !stays(own) && !joined(pages).includes(mine[own])
 }
 
 /** D353 ONEP.1 (replaces D322 ACC.4's "mine | all"): the menu of a teacher / accountant / staff member - own pages without an
@@ -107,7 +107,7 @@ export const mergedNav = (own, adminNav, pages = [], role) => {
   const mine = MINE[role] ?? {}
   const flat = own.flatMap(i => i.children ?? [i])
   const byKey = {}
-  for (const i of flat) if (mine[i.path] && stays(i.path, mine[i.path])) (byKey[mine[i.path]] ??= []).push(i)
+  for (const i of flat) if (mine[i.path] && stays(i.path)) (byKey[mine[i.path]] ??= []).push(i)
   const keep = (items) => items.map(i => (i.children ? { ...i, children: keep(i.children) } : i)).filter(i => (i.children ? i.children.length : !mine[i.path]))
   const mapChild = (c) => {
     const kept = byKey[c.key] ?? []
