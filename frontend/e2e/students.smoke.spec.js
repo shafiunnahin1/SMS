@@ -12,6 +12,8 @@ test('4.2 students: admission, profile and an import', async ({ page }) => {
   await page.goto('/admin/students/add')
   const form = page.locator('form')
   await form.locator('input[name="name"]').fill(`Profile ${stamp}`)
+  await form.locator('select[name="gender"]').selectOption('male')          // D315 SF.2: gender and religion are required
+  await form.locator('select[name="religion"]').selectOption('islam')
   await form.locator('input[name="guardian_phone"]').fill(`0181${stamp.padStart(7, '0')}`)
   await form.locator('select[name="batch_id"]').selectOption({ index: 1 })
   await form.locator('button[type="submit"]').click()
@@ -20,7 +22,7 @@ test('4.2 students: admission, profile and an import', async ({ page }) => {
   await page.locator('input[type="search"]').fill(`Profile ${stamp}`)
   await page.locator('main table tbody tr', { hasText: `Profile ${stamp}` }).click()
   await expect(page).toHaveURL(/\/admin\/students\/\d+$/)
-  await page.locator('input[name="address"]').fill('Dhanmondi 27')
+  await page.locator('input[name="present_address.area"]').fill('Dhanmondi 27')          // D315 SF.2: the address has its own boxes now
   await page.locator('form button[type="submit"]').click()
   await page.getByRole('tab', { name: /ভর্তি|Enrollments/ }).click()
   await expect(page.locator('main')).toContainText(/প্রধান|active|সক্রিয়/)

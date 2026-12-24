@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import { useTerms } from '../../hooks/useTerms'
 import PageHeader from '../../components/PageHeader'
@@ -25,7 +25,7 @@ export default function OnlineClasses() {
   const { t } = useTranslation()
   const terms = useTerms()
   const qc = useQueryClient()
-  const role = useAuthStore((s) => s.user?.role)
+  const role = usePageRole()   // D353: a ticked teacher has the admin's form - the server asks for the teacher there
   const [when, setWhen] = useState('upcoming')
   const canManage = useStaffCan('staff.online_class.manage')   // staff without the manage key only read
   const list = useQuery({ queryKey: ['online-classes', when], queryFn: () => api.get('/online-classes', { params: { when } }).then(r => r.data.data) })

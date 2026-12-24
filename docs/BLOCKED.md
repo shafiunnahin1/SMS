@@ -429,3 +429,14 @@ These menu lines open a "not built yet" page: the menu lists them, but there is 
 | Super admin | থিম প্রিসেট | /super-admin/theme-presets | shown | docs/modules/panels-and-features.md, docs/modules/subscription.md |
 - Also to check: /admin/transport/live (module gps) has no page either; it is probably hidden by the module gate (gps is not in config/release.php).
 - Needed from the owner: which of these to build first; then a D-row approving the task (as with D360), after which each is built in its own PR.
+## 2026-12-24 · ONEP.1 · A ticked person still gets less than the admin on some pages (D353 (3))
+D353 (3): a page ticked "edit" is the admin's whole page. Exams, homework, online class and parents' meeting did not work for a ticked teacher and are fixed (ONEP.1 follow-up of this date). Found on the way and left as they are, because each one changes what a person may see or do:
+| Page | What a ticked person meets now | Why |
+|---|---|---|
+| /admin/attendance | a teacher sees only their own classes; a staff member sees no class at all | the page asks for the person's own class list |
+| /admin/leads, /admin/admission | the list opens, but the buttons to add, edit and decide are missing | shown to the real admin only |
+| /admin/fees/waivers, /admin/fees/cashbook, /admin/library, /admin/visitors, /admin/alumni, /admin/quiz, /admin/ai | single buttons or tabs are missing: approve a waiver, reopen a closed day, library settings and waiving a fine, correct a visitor, the alumni directory switch, restore a quiz, the AI review box | shown to the real admin only |
+| /admin/hr/... (payroll, revisions, PF, bonus, advances, ...) | a teacher with the tick is refused (403); an accountant is not | SalaryAccess reads the person's own role (D33) although D359 lets these pages be ticked |
+| /admin/exams, mark sheet | after submitting the marks a ticked teacher's "request update" is refused (422), because the server takes them for the head; the head can still return the marks to draft | D162 (the teacher asks, the head decides) against D353 (3) (every button of the page) |
+| /teacher/dashboard | "take attendance" and the waiting mark lines are links also without a tick, and lead back to the home page | the home page does not look at the ticks |
+- Needed from the owner: (1) the go-ahead for the first four rows and the last one; D353 (3) and D359 ("may do all the work of that page") already allow it, so no new decision is needed, only a task. (2) Submitted marks: keep D162 (a ticked teacher asks, the head decides; suggested), or may a ticked person reopen them alone?

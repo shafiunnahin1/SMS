@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { login, loginSuper, watchConsole } from './helpers.js'
+import { DEMO_TEACHER, login, loginSuper, newExam, tickPages, watchConsole } from './helpers.js'
 import { TENANTS } from '../playwright.config.js'
 
 // D193 R1.1 features end to end on the school tenant (playwright.config.js testIgnore keeps it off coaching / tutor): NTC.1 notice -> the parent reads and acknowledges;
@@ -48,7 +48,7 @@ test('RTN.1 routine: a period, a refused clash, the teacher sees it', async ({ p
     await form.locator('select[name="batch_id"]').selectOption({ label: batch })
     await form.locator('select[name="day_of_week"]').selectOption('thu')
     await form.locator('select[name="subject_id"]').selectOption({ label: 'গণিত' })
-    await form.locator('select[name="teacher_id"]').selectOption({ label: 'মো: করিম উদ্দিন' })   // the demo teacher who logs in below
+    await form.locator('select[name="teacher_id"]').selectOption({ label: DEMO_TEACHER.name })   // the demo teacher who logs in below
     await form.locator('input[name="start_time"]').fill(start)
     await form.locator('input[name="end_time"]').fill(end)
     await form.locator('button[type="submit"]').click()
@@ -60,22 +60,21 @@ test('RTN.1 routine: a period, a refused clash, the teacher sees it', async ({ p
   await add('B', slot, end)                                           // the same teacher at the same time
   await expect(page.getByText(/শিক্ষক এই সময়ে অন্য ক্লাসে আছেন/)).toBeVisible()
 
+  // D353 ONEP.1: ticked "view", the routine page opens for the teacher, read only
+  await tickPages(page, DEMO_TEACHER.name, ['routine'], 'view')
   const teacher = await (await browser.newContext({ baseURL: testInfo.project.use.baseURL })).newPage()
-  await login(teacher, 'teacher@dhanmondischool.edu.bd', 'Teacher@1234')
+  await login(teacher, ...DEMO_TEACHER.login)
   await teacher.goto('/teacher/routine')
+  await expect(teacher).toHaveURL(/\/admin\/academic\/routine$/)
+  await expect(teacher.locator('[data-testid="view-only"]')).toBeVisible()
+  await teacher.locator('main select').first().selectOption({ label: 'Class 10' })
   await expect(teacher.getByText(`${slot}–${end}`).first()).toBeVisible()
 })
 
 test('ADM.1 admit cards need the schedule; ID cards open as a PDF', async ({ page }) => {
   const name = `Admit ${stamp()}`
   await login(page, ...TENANTS.school.admin)
-  await page.goto('/admin/exams')
-  await page.getByRole('button', { name: 'নতুন পরীক্ষা' }).click()
-  const form = page.locator('[role="dialog"]:visible form')
-  await form.locator('input[name="name"]').fill(name)
-  await form.locator('select[name="program_id"]').selectOption({ label: 'Class 10' })
-  await form.locator('button[type="submit"]').click()
-  await expect(page).toHaveURL(/\/admin\/exams\/\d+$/)
+  await newExam(page, name, 'Class 10')
 
   await page.goto('/admin/exams/admit-cards')
   const exam = page.locator('main select').first()
