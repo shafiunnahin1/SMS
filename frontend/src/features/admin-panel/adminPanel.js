@@ -79,9 +79,10 @@ const ADMIN_PATH = Object.fromEntries(ITEMS.map(i => [i.key, i.path]))
 const longest = (paths, pathname) => paths.filter(p => pathname === p || pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0]
 
 // D353 (4) ONEP.1: own pages that stay whatever is ticked - the person's own matters (own salary slips and payouts, own leave
-// request, notices and messages). D359 PGR.1: payroll and salary revisions are on the access page now, so the accountant has them
-// with a tick only, like every other page (the server refuses them without one).
-const STAYS = ['/teacher/salary', '/teacher/payouts', '/teacher/leave', '/teacher/messages', '/notices']
+// request, the covers asked of me and the substitutes for my own leave, notices and messages), as on the server (AdminPanel
+// OWN_KEEPS). D359 PGR.1: payroll and salary revisions are on the access page now, so the accountant has them with a tick only,
+// like every other page (the server refuses them without one).
+const STAYS = ['/teacher/salary', '/teacher/payouts', '/teacher/leave', '/teacher/substitutions', '/teacher/messages', '/notices']
 const stays = (path) => STAYS.includes(path)
 
 /** D353 ONEP.1: an own-work page that is now one admin page - where its address leads: the admin page when ticked (view or

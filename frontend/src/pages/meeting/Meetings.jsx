@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -42,7 +42,7 @@ export function MeetingCard({ m, children }) {
 export default function Meetings() {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const role = useAuthStore((s) => s.user?.role)
+  const role = usePageRole()   // D353: a ticked teacher has the admin's form - the server asks for the teacher there
   const canManage = useStaffCan('staff.meeting.manage')
   const [when, setWhen] = useState('upcoming')
   const list = useQuery({ queryKey: ['meetings', when], queryFn: () => api.get('/meetings', { params: { when } }).then(r => r.data.data) })

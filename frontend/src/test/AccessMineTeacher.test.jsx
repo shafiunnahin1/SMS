@@ -42,6 +42,19 @@ describe('teacher one page per admin page (D353 ONEP.1)', () => {
     }
   })
 
+  // D200 / D366: the asked teacher accepts or declines a cover and names a substitute for their own leave there - the admin's page
+  // (the desk that offers the periods) has neither, and the server keeps this own work whatever is ticked (AdminPanel OWN_KEEPS)
+  it('the covers asked of me stay, with nothing ticked and beside the ticked desk', () => {
+    const own = flat(MENU.teacher).find(i => i.path === '/teacher/substitutions')
+    for (const pages of [[], ['substitution']]) {
+      expect(ownHidden('teacher', pages, own.path)).toBe(false)
+      expect(ownRedirect('teacher', pages, own.path)).toBeNull()
+      const items = flat(mergedNav(MENU.teacher, MENU.admin, pages, 'teacher'))
+      expect(items.filter(i => i.path === own.path).map(i => i.label)).toEqual([own.label])
+      expect(items.some(i => i.path === '/admin/academic/substitutions')).toBe(pages.length > 0)
+    }
+  })
+
   it('every mapped admin page exists', () => {
     for (const k of Object.values(MINE.teacher)) expect(adminKeys.has(k) || k === 'year-end').toBe(true)
   })

@@ -6,7 +6,7 @@ import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
 import { usePrint } from '../../hooks/usePrint'
 import { useUiStore } from '../../store/uiStore'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
@@ -28,7 +28,7 @@ export default function HomeworkTeacher() {
   const term = useTerms()
   const { locale } = useLocale()
   const qc = useQueryClient()
-  const isAdmin = useAuthStore(s => s.user?.role) === 'admin'
+  const isAdmin = usePageRole() === 'admin'   // D353: a ticked teacher has the admin's form - the server asks for the teacher there
   const list = useQuery({ queryKey: ['homework', 'mine'], queryFn: () => api.get('/homework').then(r => r.data.data) })
   const opts = useQuery({ queryKey: ['homework', 'options'], queryFn: () => api.get('/homework/options').then(r => r.data.data) })
   const [form, setForm] = useState(null)
