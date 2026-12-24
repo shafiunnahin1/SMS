@@ -16,8 +16,15 @@ const joined = (pages) => {
   return ['next-year', 'roll-setup', 'year-sections'].some(k => p.includes(k)) ? [...p, 'year-end'] : p
 }
 
-/** a granted page, or a page under one (an /admin/students/5 under /admin/students) */
-export const allowedPath = (pages, pathname) => grantedPaths(pages).some(p => pathname === p || pathname.startsWith(p + '/'))
+/** the admin menu pages at this address - the most exact address only: /admin/exams/admit-cards is its own page, not the exams page */
+const itemsAt = (pathname = '') => {
+  const hits = ITEMS.filter(i => pathname === i.path || pathname?.startsWith(i.path + '/'))
+  const exact = Math.max(0, ...hits.map(i => i.path.length))
+  return hits.filter(i => i.path.length === exact)
+}
+
+/** a granted page, or a page under one (an /admin/students/5 under /admin/students); a page of its own under it needs its own tick */
+export const allowedPath = (pages, pathname) => itemsAt(pathname).some(i => joined(pages).includes(i.key))
 
 /** the admin nav cut down to the granted pages (a group stays when one of its pages is granted) */
 export const panelNav = (nav, pages = []) => nav
@@ -26,16 +33,19 @@ export const panelNav = (nav, pages = []) => nav
 
 // D322 ACC.3: one menu for a teacher / accountant / staff member - their own-work pages, then the admin pages ticked for them
 /** the granted page key this admin path belongs to (null when none) */
-export const pageKeyOf = (pages = [], pathname = '') => {
-  const hit = ITEMS.filter(i => joined(pages).includes(i.key)).find(i => pathname === i.path || pathname.startsWith(i.path + '/'))
-  return hit?.key ?? null
-}
+export const pageKeyOf = (pages = [], pathname = '') => itemsAt(pathname).find(i => joined(pages).includes(i.key))?.key ?? null
 
 /** 'view' or 'edit' for a ticked page (an old grant, or one without a level, is edit); null when not ticked */
 export const accessOf = (pages = [], access = {}, key) => {
   if (!key) return null
   const k = key === 'exams' && !pages.includes('exams') ? 'results' : key
   return pages.includes(k) ? (access?.[k] ?? 'edit') : null
+}
+
+/** the level at an address; where two menu pages share one address (teacher payments) the higher one counts, as on the server */
+export const accessAt = (pages = [], access = {}, pathname = '') => {
+  const levels = itemsAt(pathname).map(i => accessOf(pages, access, i.key))
+  return levels.includes('edit') ? 'edit' : levels.includes('view') ? 'view' : null
 }
 
 /** own-work menu then the ticked admin pages (their keys prefixed so they never clash with own items) */

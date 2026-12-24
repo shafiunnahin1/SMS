@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router-dom'
 import i18n from '../i18n'
 import { useAuthStore } from '../store/authStore'
-import { unifiedNav, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
+import { unifiedNav, pageKeyOf, accessOf, accessAt, allowedPath } from '../features/admin-panel/adminPanel'
 import MineAllSwitch from '../features/admin-panel/MineAll'
 import Button from '../components/Button'
 import PageHeader from '../components/PageHeader'
@@ -35,6 +35,31 @@ describe('access menu and mine/all (D322 ACC.3)', () => {
     expect(accessOf(pages, {}, 'subjects')).toBe('edit')
     expect(accessOf(pages, { results: 'view' }, 'exams')).toBe('view')   // exams rides on an old results grant
     expect(accessOf(pages, {}, 'batches')).toBeNull()
+  })
+
+  // D353 (2)(3): /admin/exams/admit-cards sits under /admin/exams, but the admit cards are a page of their own on the access page
+  it('a page whose address sits under another page answers by its own tick, not by the one above it', () => {
+    const items = MENU.admin.flatMap(i => i.children ?? [i]).filter(i => i.path)
+    const pairs = items.flatMap(above => items.filter(own => own.path.startsWith(`${above.path}/`)).map(own => [above, own]))
+    expect(pairs.length).toBeGreaterThanOrEqual(14)
+    for (const [above, own] of pairs) {
+      const both = [above.key, own.key]
+      expect(accessAt(both, { [above.key]: 'view', [own.key]: 'edit' }, own.path), own.path).toBe('edit')
+      expect(accessAt(both, { [above.key]: 'edit', [own.key]: 'view' }, own.path), own.path).toBe('view')
+      expect(accessAt(both, { [above.key]: 'view', [own.key]: 'edit' }, `${above.path}/12`), above.path).toBe('view')
+      expect(pageKeyOf(both, own.path)).toBe(own.key)
+      expect(allowedPath([own.key], own.path)).toBe(true)
+      expect(allowedPath([above.key], own.path), `${own.path} without its tick`).toBe(false)
+      expect(accessAt([above.key], {}, own.path)).toBeNull()
+    }
+  })
+
+  it('two pages at one address (teacher payments): the higher level counts, as on the server', () => {
+    const at = '/admin/teacher-payouts'
+    expect(accessAt(['payouts', 'teacher_payouts'], { payouts: 'view', teacher_payouts: 'edit' }, at)).toBe('edit')
+    expect(accessAt(['payouts', 'teacher_payouts'], { payouts: 'view', teacher_payouts: 'view' }, at)).toBe('view')
+    expect(accessAt(['payouts'], { payouts: 'view' }, at)).toBe('view')
+    expect(accessAt([], {}, at)).toBeNull()
   })
 
   it('marks add / delete as changes so a view-only page hides them', () => {
