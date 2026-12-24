@@ -23,7 +23,7 @@ class PublicSiteService
         return [
             'enabled' => (bool) ($s['enabled'] ?? false),
             'headline' => (string) ($s['headline'] ?? ''), 'tagline' => (string) ($s['tagline'] ?? ''), 'about' => (string) ($s['about'] ?? ''),
-            'hero_image_path' => $s['hero_image_path'] ?? null,
+            'hero_image_path' => $s['hero_image_path'] ?? null, 'icon_path' => $s['icon_path'] ?? null,   // icon_path: D364 LOGO.2
             'show_programs' => (bool) ($s['show_programs'] ?? true), 'show_notices' => (bool) ($s['show_notices'] ?? true),
             'admission_open' => (bool) ($s['admission_open'] ?? true), 'admission_message' => (string) ($s['admission_message'] ?? ''),
             'contact' => array_map(fn ($k) => (string) ($contact[$k] ?? ''), array_combine(self::CONTACT, self::CONTACT)),

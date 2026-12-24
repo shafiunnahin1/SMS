@@ -281,6 +281,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['tenant', 'locale', 'module:public_site', 'throttle:60,1'])->prefix('public')->group(function () {
         Route::get('/site',        [\App\Http\Controllers\Public\PublicSiteController::class, 'show']);
         Route::get('/notices',     [\App\Http\Controllers\Public\PublicSiteController::class, 'notices']);
+        Route::get('/manifest',    [\App\Http\Controllers\Public\PublicManifestController::class, 'show']);   // D364 LOGO.2
         Route::post('/admission',  [\App\Http\Controllers\Public\PublicAdmissionController::class, 'store'])->middleware('throttle:admission');
         Route::get('/admission/status', [\App\Http\Controllers\Admission\PublicAdmissionStatusController::class, 'status'])->middleware(['module:admission_cycle', 'throttle:admission-status']);   // D209 ACY.5
         Route::get('/admission/cycles', [\App\Http\Controllers\Admission\PublicAdmissionStatusController::class, 'cycles'])->middleware('module:admission_cycle');   // D209 ACY.5
@@ -450,6 +451,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('/admin/settings/website',         [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'show']);
                 Route::put('/admin/settings/website',         [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'update']);
                 Route::post('/admin/settings/website/hero',   [\App\Http\Controllers\Admin\WebsiteSettingsController::class, 'hero']);
+                Route::post('/admin/settings/website/icon',   [\App\Http\Controllers\Admin\SiteLogoController::class, 'icon']);   // D364 LOGO.2
+                Route::post('/admin/settings/website/favicon', [\App\Http\Controllers\Admin\SiteLogoController::class, 'favicon']);
                 // D286 WEB.1: people, successful students and parent comments on the public site
                 Route::get('/admin/site/people',              [\App\Http\Controllers\Admin\SitePeopleController::class, 'people']);
                 Route::post('/admin/site/people',             [\App\Http\Controllers\Admin\SitePeopleController::class, 'storePerson']);

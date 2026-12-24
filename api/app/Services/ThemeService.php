@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AuditLog;
 use App\Models\Institution;
 use App\Models\ThemePreset;
+use App\Support\BrandImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -95,12 +96,35 @@ class ThemeService
     public function uploadLogo(Institution $i, UploadedFile $file, int $userId): string
     {
         $old = $this->getTheme($i);
-        if ($i->logo_path) Storage::disk('public')->delete($i->logo_path);
-        // docs/architecture/file-storage.md: server UUID name, extension from the sniffed MIME type - never the client's
-        $path = $file->storeAs("institutions/{$i->id}/branding", 'logo-' . \Illuminate\Support\Str::uuid() . '.' . $file->extension(), 'public');
+        $before = $i->logo_path;
+        $path = BrandImage::logo($i->id, $file);   // D364 LOGO.2: saved again as PNG under a server UUID name
         $i->forceFill(['logo_path' => $path, 'theme_updated_by' => $userId, 'theme_updated_at' => now()])->save();
+        BrandImage::delete($before);
         $this->logAndFlush($i, $old);
         return Storage::disk('public')->url($path);
+    }
+
+    /** D364 LOGO.2: the browser tab icon, a 32px PNG with an .ico beside it */
+    public function uploadFavicon(Institution $i, UploadedFile $file, int $userId): array
+    {
+        $old = $this->getTheme($i);
+        $before = $i->favicon_path;
+        $path = BrandImage::favicon($i->id, $file);
+        $i->forceFill(['favicon_path' => $path, 'theme_updated_by' => $userId, 'theme_updated_at' => now()])->save();
+        BrandImage::delete($before);
+        return $this->getTheme($this->logAndFlush($i, $old));
+    }
+
+    /** D364 LOGO.2: the square icon; its path is kept in settings.public_site (no column of its own) */
+    public function uploadIcon(Institution $i, UploadedFile $file): array
+    {
+        $site = ($i->settings ?? [])['public_site'] ?? [];
+        $path = BrandImage::squareIcon($i->id, $file);
+        app(InstitutionSettings::class)->merge($i, ['public_site' => array_replace($site, ['icon_path' => $path])]);
+        BrandImage::delete($site['icon_path'] ?? null);
+        $this->flush($i);
+        if (auth()->check()) AuditLog::record('theme.updated', $i, ['changed' => ['icon']]);
+        return BrandImage::iconUrls($path);
     }
 
     /** Signup / demo seeders: copy the preset's brand, clear overrides so the preset's layout and tokens apply */

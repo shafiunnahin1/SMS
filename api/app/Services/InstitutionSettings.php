@@ -162,7 +162,8 @@ class InstitutionSettings
     /** The ONLY settings /bootstrap may expose (docs/modules/public-website.md "Bootstrap Whitelist") */
     public function publicSettings(Institution $i): array
     {
-        return $this->general($i) + ['public_site' => ['enabled' => (bool) (($i->settings ?? [])['public_site']['enabled'] ?? false)],
+        $icons = \App\Support\BrandImage::iconUrls(($i->settings ?? [])['public_site']['icon_path'] ?? null);   // D364 LOGO.2: the phone / web app icon, sent only while there is one
+        return $this->general($i) + ['public_site' => ['enabled' => (bool) (($i->settings ?? [])['public_site']['enabled'] ?? false)] + ($icons ? ['icon_urls' => $icons] : []),
             'syllabus' => ['show_parents' => (bool) (($i->settings ?? [])['syllabus']['show_parents'] ?? false)]];   // D246: the menu hides the parent / student syllabus while off
     }
 

@@ -3076,7 +3076,8 @@
   "steps_bn": [
    "কী কাজে: প্রতিষ্ঠানের পাবলিক ওয়েবসাইট চালু করা, হোম পাতা সাজানো এবং ওয়েবসাইটে দেখানো শিক্ষক, কমিটি, কৃতী শিক্ষার্থী, মতামত ও ছবি ঠিক করা।",
    "ট্যাব: সাধারণ, শিক্ষক, প্রতিষ্ঠাতা ও কমিটি, কৃতী শিক্ষার্থী, অভিভাবকের মতামত, ফটো গ্যালারি।",
-   "\"সাধারণ\" ট্যাবে \"পাবলিক ওয়েবসাইট\" চালু করুন, হোম পাতার ডিজাইন বাছুন, লোগো, বড় ছবি, পরিচিতি ও যোগাযোগ দিন।",
+   "\"সাধারণ\" ট্যাবে \"পাবলিক ওয়েবসাইট\" চালু করুন, হোম পাতার ডিজাইন বাছুন, বড় ছবি, পরিচিতি ও যোগাযোগ দিন।",
+   "লোগো তিন রকম: হেডার লোগো (চওড়া, স্বচ্ছ PNG ভালো), বর্গাকার আইকন (অন্তত ৫১২ পিক্সেল, ফোনের হোম স্ক্রিনের জন্য) আর ব্রাউজার ট্যাবের আইকন। শেষ দুটি না দিলে হেডার লোগোই দেখায়।",
    "গ্লসি ডিজাইনের জন্য পরিসংখ্যান, ভাসমান কার্ড, অফিস সময় ও সাধারণ জিজ্ঞাসা লিখুন; যেটি খালি রাখবেন তা ওয়েবসাইটে দেখাবে না।",
    "\"ফটো গ্যালারি\" ট্যাবে অ্যালবামের নাম দিয়ে \"অ্যালবাম তৈরি করুন\", তারপর \"ছবি ও সম্পাদনা\" খুলে \"ছবি যোগ করুন\"; একসাথে অনেক ছবি দেওয়া যায়, এক অ্যালবামে সর্বোচ্চ ২০০টি।",
    "ছবির ক্যাপশন লিখুন, তীর চেপে ক্রম বদলান। \"লুকান\" চাপলে অ্যালবাম ওয়েবসাইটে দেখায় না; \"মুছুন\" চাপলে ছবির ফাইলও মুছে যায়।",
@@ -3086,7 +3087,8 @@
   "steps_en": [
    "What for: switch on the institution's public website, arrange the home page, and choose the teachers, committee, successful students, comments and photos it shows.",
    "Tabs: General, Teachers, Founders and committee, Successful students, Guardian comments, Photo gallery.",
-   "In the \"General\" tab switch on the \"Public website\", choose the home page design, and add the logo, large image, introduction and contact.",
+   "In the \"General\" tab switch on the \"Public website\", choose the home page design, and add the large image, introduction and contact.",
+   "There are three logos: the header logo (wide, a transparent PNG is best), the square icon (at least 512 pixels, for a phone's home screen) and the browser tab icon. Without the last two the header logo is used.",
    "For the glossy design write the figures, floating cards, office hours and FAQ; anything left empty is not shown on the website.",
    "In the \"Photo gallery\" tab name an album and press \"Create album\", then open \"Photos and editing\" and press \"Add photos\"; you can add many at once, up to 200 in an album.",
    "Write captions and use the arrows to change the order. \"Hide\" takes the album off the website; removing a photo also deletes its file.",

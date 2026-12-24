@@ -22,6 +22,7 @@ return [
     'public_admission_body' => 'ওয়েবসাইট থেকে :name ভর্তির আবেদন করেছেন।',
     'public_admission_sms' => 'নতুন ভর্তি-আবেদন: :name, :phone',
     'hero_uploaded' => 'ছবি আপলোড হয়েছে।',
+    'icon_too_small' => 'ছবিটি ছোট; অন্তত :min×:min পিক্সেলের ছবি দিন।',   // D364 LOGO.2
     'album_full' => 'অ্যালবামে সর্বোচ্চ :maxটি ছবি রাখা যায়।',   // D364 GAL.1
     'photo_too_many_pixels' => 'ছবিটি খুব বড় মাপের। ছোট মাপের ছবি দিন।',
     'fee_collected'      => 'আদায় সম্পন্ন।',
