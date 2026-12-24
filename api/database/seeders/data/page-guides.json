@@ -1278,16 +1278,20 @@
   "title_bn": "ইভেন্ট",
   "title_en": "Events and competitions",
   "steps_bn": [
+   "কী কাজে: ইভেন্ট আর প্রতিযোগিতার উপস্থিতি, ফল আর পুরস্কার রাখা।",
    "মাস বেছে ইভেন্টের তালিকা দেখুন এবং একটি ইভেন্ট খুলুন।",
    "ইভেন্টের দিন উপস্থিতি নিন (সবাই উপস্থিত, অথবা একজন একজন করে)।",
    "\"ফল দিন\" চাপুন; শিক্ষার্থীর আইডি, অবস্থান, পয়েন্ট ও পুরস্কার লিখুন।",
-   "অভিভাবক প্রতিটি ফলের নোটিশ পান; ফলের তালিকা প্রিন্ট করুন।"
+   "অভিভাবক প্রতিটি ফলের নোটিশ পান; ফলের তালিকা প্রিন্ট করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: keeping attendance, results and awards of events and competitions.",
    "Pick the month, see the events and open one.",
    "On the event day take attendance (all attended, or one by one).",
    "Press \"Give a result\"; give the student ID, position, points and award.",
-   "Parents get a notice for each result; print the results list."
+   "Parents get a notice for each result; print the results list.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ইভেন্টের তারিখের আগে ফল দিতে চাওয়া।",
@@ -2260,16 +2264,22 @@
   "title_bn": "অফিসিয়াল চিঠি",
   "title_en": "Official letters",
   "steps_bn": [
+   "কী কাজে: স্মারক নম্বরসহ অফিসিয়াল চিঠি লেখা, ছাপা আর রেজিস্টারে রাখা।",
+   "এই পাতার ওপরের ট্যাবে নোটিশ আর অফিসিয়াল চিঠি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "বিষয় লিখুন।",
    "চিঠির লেখা লিখুন।",
    "\"চিঠি দিন\" চাপুন; পরের স্মারক নম্বর বসে।",
-   "\"প্রিন্ট\" করুন; ভুল হলে কারণ লিখে বাতিল করুন।"
+   "ভুল হলে কারণ লিখে বাতিল করুন; বাতিল চিঠির নম্বর রেজিস্টারে থেকে যায়।",
+   "প্রিন্ট: চিঠি ছাপতে চিঠির নিজের \"প্রিন্ট\" বোতাম চাপুন, তাতে প্যাডসহ চিঠি আসে। পাতার ওপরের \"প্রিন্ট\", \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে পর্দায় দেখা চিঠির তালিকা A4-এ ছাপা বা পাঠানো যায়।"
   ],
   "steps_en": [
+   "What for: writing official letters with a memo number, printing them and keeping them in the register.",
+   "The tabs on top hold notices and official letters side by side; only the tabs you are allowed show.",
    "Write the subject.",
    "Write the letter text.",
    "Press \"Issue letter\"; it takes the next memo number.",
-   "Press \"Print\"; cancel with a reason if wrong."
+   "If it is wrong, cancel it with a reason; a cancelled letter's number stays in the register.",
+   "Print: to print a letter press the letter's own \"Print\" button, which prints it on the pad. \"Print\", \"PDF\", \"JPG\" and \"Share\" on top print or send the list of letters on the screen on A4."
   ],
   "mistakes_bn": [
    "লেখা না পড়ে চিঠি দেওয়া।",
@@ -2312,16 +2322,20 @@
   "title_bn": "অভিভাবক সভা",
   "title_en": "Parent meetings",
   "steps_bn": [
+   "কী কাজে: অভিভাবকের সাথে সভা ঠিক করা, সময় বদলানো আর সভায় কী আলোচনা হলো লিখে রাখা।",
    "\"নতুন সভা\" চাপুন; শিক্ষার্থীর আইডি, শিক্ষক, বিষয়, তারিখ, সময় ও স্থান দিন।",
    "\"সভার অনুরোধ পাঠান\" চাপুন; অভিভাবক অ্যাপে নোটিশ পান।",
    "দরকার হলে \"সময় বদলান\" বা বাতিল করুন; অন্য পক্ষ জানতে পারে।",
-   "সভা শেষে কী আলোচনা হলো লিখে \"সম্পন্ন\" চিহ্ন দিন।"
+   "সভা শেষে কী আলোচনা হলো লিখে \"সম্পন্ন\" চিহ্ন দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: setting up meetings with parents, changing their time and writing down what was discussed.",
    "Press \"New meeting\"; give student ID, teacher, subject, date, time and place.",
    "Press \"Send meeting request\"; parents get an in-app notice.",
    "\"Change time\" or cancel if needed; the other side is told.",
-   "After it, write what was discussed and mark it completed."
+   "After it, write what was discussed and mark it completed.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল শিক্ষার্থীর আইডি দেওয়া।",
@@ -2364,16 +2378,22 @@
   "title_bn": "নোটিশ",
   "title_en": "Notices",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থী, অভিভাবক, শিক্ষক বা কর্মীদের নোটিশ দেওয়া আর কে পড়েছে তা দেখা।",
+   "এই পাতার ওপরের ট্যাবে নোটিশ আর অফিসিয়াল চিঠি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন নোটিশ\" চাপুন; শিরোনাম ও নোটিশ লিখুন।",
    "কারা পাবে বেছে নিন (পুরো প্রতিষ্ঠান বা কয়েকটি শ্রেণি)।",
    "প্রকাশের সময় দিন (খালি = খসড়া, ভবিষ্যৎ সময় = নির্ধারিত); দরকার হলে প্রাপ্তি স্বীকার চান।",
-   "\"কে পড়েছে\" খুলে পড়া ও স্বীকারের হিসাব দেখুন।"
+   "\"কে পড়েছে\" খুলে পড়া ও স্বীকারের হিসাব দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: giving notices to students, parents, teachers or staff and seeing who read them.",
+   "The tabs on top hold notices and official letters side by side; only the tabs you are allowed show.",
    "Press \"New notice\"; write the title and notice.",
    "Choose who gets it (whole institution or some classes).",
    "Give the publish time (empty = draft, future = scheduled); ask for acknowledgement if needed.",
-   "Open \"Who read it\" to see reads and acknowledgements."
+   "Open \"Who read it\" to see reads and acknowledgements.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "প্রকাশের সময় খালি রেখে প্রকাশিত ভাবা; সেটা খসড়া।",
@@ -3080,16 +3100,24 @@
   "title_bn": "SMS",
   "title_en": "SMS centre",
   "steps_bn": [
+   "কী কাজে: SMS-এর ব্যালেন্স, খরচ আর পাঠানো প্রতিটি SMS-এর অবস্থা দেখা; অপেক্ষার SMS পাঠানো।",
+   "এই পাতার ওপরের ট্যাবে SMS, SMS টেমপ্লেট, SMS ক্যাম্পেইন আর জরুরি বার্তা আছে; শেষের তিনটা পাতা এখনো তৈরি হয়নি।",
    "উপরে SMS ব্যালেন্স, এই মাসের খরচ ও প্রতি অংশের দাম দেখুন।",
    "পাঠানো SMS-এর তালিকায় অবস্থা দেখুন (পাঠানো, ব্যর্থ, বাদ)।",
    "অপেক্ষায় থাকা SMS \"সব পাঠান\" দিয়ে পাঠান বা দরকার না হলে বাতিল করুন।",
-   "ব্যালেন্স কম হলে \"ওয়ালেট রিচার্জ\" করুন।"
+   "ব্যালেন্স কম হলে \"ওয়ালেট রিচার্জ\" করুন।",
+   "SMS যায় অভিভাবকের ফোন নম্বরে; নম্বর ভুল হলে শিক্ষার্থীর প্রোফাইলে ঠিক করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: seeing the SMS balance, spending and the state of every SMS sent; sending the waiting ones.",
+   "The tabs on top hold SMS, SMS templates, SMS campaigns and the emergency message; the last three pages are not built yet.",
    "See the SMS balance, this month's spending and the price per part at the top.",
    "See the status of sent SMS (sent, failed, skipped).",
    "Send the waiting ones with \"Send all waiting\" or discard those not needed.",
-   "Recharge the wallet when the balance is low."
+   "Recharge the wallet when the balance is low.",
+   "SMS go to the guardian's phone number; fix a wrong number in the student's profile.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "বাংলা SMS-এ অংশ বেশি লাগে (৭০ অক্ষর), তা না জেনে লম্বা বার্তা।",
