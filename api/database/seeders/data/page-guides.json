@@ -942,16 +942,22 @@
   "title_bn": "উপস্থিতি",
   "title_en": "Attendance",
   "steps_bn": [
+   "কী কাজে: প্রতিদিন শাখা ধরে শিক্ষার্থীর হাজিরা নেওয়া আর মাসের হিসাব দেখা।",
+   "এই পাতার ওপরের ট্যাবে দিনের হাজিরা আর পিরিয়ড হাজিরা পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"উপস্থিতি নিন\" ট্যাবে তারিখ ও শাখা বাছাই করুন।",
    "প্রত্যেকের জন্য উপস্থিত, অনুপস্থিত, দেরি বা ছুটি চিহ্ন দিন।",
    "সংরক্ষণ করুন; অনুপস্থিতের অভিভাবক নিয়ম অনুযায়ী জানতে পারেন।",
-   "\"মাসিক রিপোর্ট\" ট্যাবে মাসের হিসাব দেখুন।"
+   "\"মাসিক রিপোর্ট\" ট্যাবে মাসের হিসাব দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: taking students' attendance each day by section and seeing the month's totals.",
+   "The tabs on top hold daily attendance and period attendance side by side; only the tabs you are allowed show.",
    "In \"Take attendance\" pick the date and the section.",
    "Mark each student present, absent, late or on leave.",
    "Save; parents of absent students are told as the settings say.",
-   "See the month in the \"Monthly report\" tab."
+   "See the month in the \"Monthly report\" tab.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল তারিখে উপস্থিতি নেওয়া।",
@@ -968,16 +974,22 @@
   "title_bn": "Period হাজিরা",
   "title_en": "Period attendance",
   "steps_bn": [
+   "কী কাজে: প্রতি ক্লাসের (period) আলাদা হাজিরার রিপোর্ট: কোন বিষয়ে কে কতটা ক্লাসে ছিল।",
+   "এই পাতার ওপরের ট্যাবে দিনের হাজিরা আর পিরিয়ড হাজিরা পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "শাখা, বিষয় ও মাস বাছাই করুন।",
    "প্রতিটি শিক্ষার্থীর পিরিয়ড, উপস্থিত, অনুপস্থিত ও ছুটি দেখুন।",
    "কম উপস্থিতি থাকা শিক্ষার্থীকে চিহ্নিত করুন।",
-   "দরকার হলে বিষয়-শিক্ষকের সাথে কথা বলুন।"
+   "দরকার হলে বিষয়-শিক্ষকের সাথে কথা বলুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: the report of attendance per class period: who attended how much of each subject.",
+   "The tabs on top hold daily attendance and period attendance side by side; only the tabs you are allowed show.",
    "Pick the section, subject and month.",
    "See each student's periods, present, absent and leave.",
    "Note the students with low attendance.",
-   "Talk to the subject teacher where needed."
+   "Talk to the subject teacher where needed.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "বিষয় না বেছে খালি তালিকা দেখা।",
@@ -1078,16 +1090,20 @@
   "title_bn": "উপস্থিতি-ডিভাইস (RFID/QR)",
   "title_en": "Attendance devices",
   "steps_bn": [
+   "কী কাজে: কার্ড বা QR দিয়ে নিজে থেকে হাজিরা নেওয়ার যন্ত্র (RFID/QR ডিভাইস) যুক্ত করা আর চালু রাখা।",
    "\"নতুন ডিভাইস\" চাপুন; নাম, ধরন, কোথায় বসানো ও ঘড়ির পার্থক্য (বাংলাদেশে ৩৬০) দিন।",
    "দেখানো গোপন কোড (secret) তখনই কপি করে ডিভাইসে বসান; পরে আর দেখা যায় না।",
    "শিক্ষার্থী ও কর্মীর কার্ড বা আইডি ডিভাইসের সাথে যুক্ত করুন।",
-   "\"শেষ যোগাযোগ\" দেখে ডিভাইস চলছে কি না বুঝুন; হারালে \"বন্ধ করুন\" বা নতুন secret দিন।"
+   "\"শেষ যোগাযোগ\" দেখে ডিভাইস চলছে কি না বুঝুন; হারালে \"বন্ধ করুন\" বা নতুন secret দিন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: connecting and running the machines that take attendance by card or QR (RFID/QR devices).",
    "Press \"New device\"; give the name, type, place and clock difference (360 for Bangladesh).",
    "Copy the secret shown at once into the device; it is not shown again.",
    "Link the cards or IDs of students and staff with the device.",
-   "Check \"Last heard\" to see it works; if lost, \"Switch off\" or make a new secret."
+   "Check \"Last heard\" to see it works; if lost, \"Switch off\" or make a new secret.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "secret কপি না করে পপ-আপ বন্ধ করা।",
@@ -2138,16 +2154,20 @@
   "title_bn": "ছাত্রের ছুটি",
   "title_en": "Student leave",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থী বা অভিভাবকের পাঠানো ছুটির আবেদন অনুমোদন বা প্রত্যাখ্যান করা।",
    "অবস্থা বেছে ছুটির আবেদন দেখুন।",
    "আবেদনের নোট খুলে পড়ুন।",
    "নোট লিখে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
-   "আগে অনুপস্থিত চিহ্ন থাকলে উপস্থিতির পাতায় ঠিক করুন।"
+   "আগে অনুপস্থিত চিহ্ন থাকলে উপস্থিতির পাতায় ঠিক করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: approving or refusing leave requests sent by students or parents.",
    "Pick a status to see the leave requests.",
    "Open the request's note and read it.",
    "Write a note and \"Approve\" or \"Reject\".",
-   "If those days were marked absent, correct them on the attendance sheet."
+   "If those days were marked absent, correct them on the attendance sheet.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "নোট না পড়ে অনুমোদন।",

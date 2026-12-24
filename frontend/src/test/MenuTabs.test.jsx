@@ -72,3 +72,12 @@ describe('attendance menu tab group (D360 MENU.6)', () => {
     expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/attendance/periods'])
   })
 })
+
+describe('the daily attendance tab name (D360 MENU.7)', () => {
+  it('names the attendance tabs "দিনের হাজিরা" and "পিরিয়ড হাজিরা" while the menu line stays "উপস্থিতি"', () => {
+    const att = { modules: ['attendance', 'period_attendance'], release: 'R3' }
+    const tabs = tabsFor(buildNav('admin', att), '/admin/attendance')
+    expect(tabs.map(i => i.tabLabel ?? i.label)).toEqual(['দিনের হাজিরা', 'পিরিয়ড হাজিরা'])
+    expect(foldTabs(buildNav('admin', att)).find(i => i.key === 'attendance-group').children[0].label).toBe('উপস্থিতি')
+  })
+})

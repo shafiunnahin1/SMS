@@ -16,7 +16,9 @@ class CashBookGuideSeeder extends Seeder
         'admin/fees/refunds', 'admin/scholarships', 'admin/payments', 'admin/expenses', 'admin/teacher-payouts',
         'admin/accounting/accounts', 'admin/accounting/budgets', 'admin/accounting/bank', 'admin/accounting/reports',
         // MENU.5: the registration menu
-        'admin/students', 'admin/teachers', 'admin/staff', 'admin/hr/staff', 'admin/leads', 'admin/admission', 'admin/students/id-cards', 'admin/certificates', 'admin/alumni'];
+        'admin/students', 'admin/teachers', 'admin/staff', 'admin/hr/staff', 'admin/leads', 'admin/admission', 'admin/students/id-cards', 'admin/certificates', 'admin/alumni',
+        // MENU.7: the attendance menu
+        'admin/attendance', 'admin/attendance/periods', 'admin/leave/students', 'admin/devices'];
 
     public function run(): void
     {

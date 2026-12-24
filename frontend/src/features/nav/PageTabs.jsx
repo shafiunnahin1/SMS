@@ -9,10 +9,11 @@ export default function PageTabs({ tabs }) {
   const { pathname } = useLocation()
   const go = useNavigate()
   if (!tabs?.length) return null
+  // MENU.7: a tab may carry its own, clearer name (tabLabel)
   const active = [...tabs].sort((a, b) => b.path.length - a.path.length).find(i => pathname === i.path || pathname.startsWith(i.path + '/'))
   return (
     <div className="mb-3" data-testid="page-tabs">
-      <Tabs items={tabs.map(i => ({ key: i.path, label: i.label }))} value={active?.path} onChange={go} label={t('nav_tabs.page_tabs')} />
+      <Tabs items={tabs.map(i => ({ key: i.path, label: i.tabLabel ?? i.label }))} value={active?.path} onChange={go} label={t('nav_tabs.page_tabs')} />
     </div>
   )
 }
