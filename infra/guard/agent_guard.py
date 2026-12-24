@@ -210,6 +210,8 @@ R21_APPROVED.update({'CASHC.1': ('D357', ['CASH.1'])})
 R21_APPROVED.update({'CASHC.2': ('D358', ['CASHC.1'])})
 # D359: real-admin-only pages become grantable (PGR.1)
 R21_APPROVED.update({'PGR.1': ('D359', ['CASHC.2'])})
+# D360: fewer menus, print everywhere, full guides
+R21_APPROVED.update({'MENU.1': ('D360', ['PGR.1']), 'MENU.2': ('D360', ['MENU.1']), 'MENU.3': ('D360', ['MENU.2'])})
 R21_TABLES.update({'CASHC.1': {'cash_book_periods': 'D357'}})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
