@@ -81,3 +81,29 @@ describe('the daily attendance tab name (D360 MENU.7)', () => {
     expect(foldTabs(buildNav('admin', att)).find(i => i.key === 'attendance-group').children[0].label).toBe('উপস্থিতি')
   })
 })
+
+describe('class and teaching menu tab groups (D360 MENU.8)', () => {
+  const ac = { modules: ['enrollments', 'routine', 'substitution', 'academic_calendar', 'syllabus', 'homework', 'online_class', 'promotion_tc'], release: 'R3', institutionType: 'school' }
+  const lines = (nav) => nav.find(i => i.key === 'academic').children
+  it('folds three pairs into one line each', () => {
+    const nav = buildNav('admin', ac)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).toContain('/admin/academic/routine')
+    expect(paths).not.toContain('/admin/academic/substitutions')
+    expect(paths).not.toContain('/admin/homework')
+    expect(paths).not.toContain('/admin/academic/promotion')
+    expect(tabsFor(nav, '/admin/homework').map(i => i.path)).toEqual(['/admin/academic/syllabus', '/admin/homework'])
+    expect(tabsFor(nav, '/admin/academic/substitutions').map(i => i.path)).toEqual(['/admin/academic/routine', '/admin/academic/substitutions'])
+  })
+  it('gives a homework-only tick no syllabus tab', () => {
+    const nav = panelNav(buildNav('admin', ac), ['homework'])
+    expect(tabsFor(nav, '/admin/homework')).toEqual([])
+  })
+})
+
+describe('year end tab for coaching (D360 MENU.8)', () => {
+  it('a coaching centre, which has no year-end page, keeps promotion as its own line', () => {
+    const nav = buildNav('admin', { modules: ['enrollments', 'promotion_tc'], release: 'R3', institutionType: 'coaching' })
+    expect(foldTabs(nav).find(i => i.key === 'academic').children.map(i => i.path)).toContain('/admin/academic/promotion')
+  })
+})
