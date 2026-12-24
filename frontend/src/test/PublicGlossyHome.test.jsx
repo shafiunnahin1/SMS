@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
@@ -44,5 +44,43 @@ describe('glossy public home (D327 WEBD.5)', () => {
     await screen.findByTestId('glossy-home')
     expect(screen.queryByTestId('glossy-apply')).toBeNull()
     for (const id of ['glossy-founder', 'glossy-teachers', 'glossy-committee', 'glossy-achievers', 'glossy-voices', 'glossy-contact', 'glossy-gallery']) expect(screen.queryByTestId(id)).toBeNull()
+  })
+
+  // D364 WEBD.7: the institution's own statistics, floating cards, office hours and FAQ; empty ones hidden; the map only on a tap;
+  // its own top bar and footer; the phone menu closes on Escape and on a link
+  it('shows the owner-sample sections from settings and loads the map only on a tap', async () => {
+    at({ home_design: 'glossy', admission_open: true, office_hours: 'Sat-Thu 8-2',
+      stats: [{ value: '800+', label: 'Students' }, { value: '', label: '' }], float_cards: [{ value: '01-10', label: 'Classes' }],
+      faq: [{ q: 'When is admission?', a: 'In January.' }], contact: { address: 'Fixture road', map_url: 'https://example.test/map' } })
+    await screen.findByTestId('glossy-home')
+    expect(screen.getByTestId('glossy-topbar')).toBeInTheDocument()
+    expect(screen.getByTestId('glossy-footer')).toHaveTextContent('Fixture School')
+    expect(screen.getByTestId('glossy-hours')).toHaveTextContent('Sat-Thu 8-2')
+    expect(screen.getByTestId('glossy-stats')).toHaveTextContent('800+')
+    expect(screen.getByTestId('glossy-stats').querySelectorAll('.g-stat')).toHaveLength(1)
+    expect(screen.getAllByTestId('glossy-float')).toHaveLength(1)
+    expect(screen.getByTestId('glossy-faq')).toHaveTextContent('When is admission?')
+    expect(screen.queryByTestId('glossy-map-frame')).toBeNull()
+    fireEvent.click(screen.getByTestId('glossy-map-load'))
+    expect(screen.getByTestId('glossy-map-frame').getAttribute('src')).toContain('output=embed')
+    expect(screen.getByTestId('glossy-map')).toHaveAttribute('href', 'https://example.test/map')
+    expect(screen.getByTestId('glossy-login')).toHaveAttribute('href', '/login')
+    fireEvent.click(screen.getByTestId('glossy-mode'))
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+    fireEvent.click(screen.getByTestId('glossy-mode'))
+    expect(document.documentElement.classList.contains('dark')).toBe(false)
+    fireEvent.click(screen.getByTestId('public-menu-toggle'))
+    expect(screen.getByTestId('public-menu')).toBeInTheDocument()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByTestId('public-menu')).toBeNull()
+    fireEvent.click(screen.getByTestId('public-menu-toggle'))
+    fireEvent.click(screen.getByTestId('public-menu').querySelector('a'))
+    expect(screen.queryByTestId('public-menu')).toBeNull()
+  })
+
+  it('hides statistics, cards, hours, FAQ and the map without settings', async () => {
+    at({ home_design: 'glossy' }, {})
+    await screen.findByTestId('glossy-home')
+    for (const id of ['glossy-stats', 'glossy-float', 'glossy-hours', 'glossy-faq', 'glossy-location']) expect(screen.queryByTestId(id)).toBeNull()
   })
 })

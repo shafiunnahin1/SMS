@@ -15,9 +15,12 @@ import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
 import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
-import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search } from 'lucide-react'
+import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search, LayoutGrid } from 'lucide-react'
 
 const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'facebook_url']
+// D364 WEBD.7: the glossy home's own figures and answers - fixed slots, an empty one is not shown
+const SLOTS = { stats: [4, 'value', 'label'], float_cards: [2, 'value', 'label'], faq: [10, 'q', 'a'] }
+const pad = (d) => ({ ...d, ...Object.fromEntries(Object.entries(SLOTS).map(([k, [n]]) => [k, Array.from({ length: n }, (_, i) => d[k]?.[i] ?? {})])) })
 const SITE_CONTACT = ['whatsapp', 'map_url', 'facebook_url']   // D328 CONT.1: address, phone and email live in the general settings
 
 // D202 PUB.3 (docs/modules/public-website.md "Admin UI"): /admin/settings/website - switch the public site on or off, its texts
@@ -47,7 +50,7 @@ function GeneralSettings() {
   const q = useQuery({ queryKey: ['settings', 'website'], queryFn: () => api.get('/admin/settings/website').then(r => r.data.data) })
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   const [uploading, setUploading] = useState(false)
-  useEffect(() => { if (q.data) reset(q.data) }, [q.data, reset])
+  useEffect(() => { if (q.data) reset(pad(q.data)) }, [q.data, reset])
   const v = watch()
   const done = (data) => {
     qc.setQueryData(['settings', 'website'], data)
@@ -61,6 +64,8 @@ function GeneralSettings() {
         enabled: Boolean(f.enabled), admission_open: Boolean(f.admission_open), show_programs: Boolean(f.show_programs), show_notices: Boolean(f.show_notices), alert_sms: Boolean(f.alert_sms), home_design: DESIGNS.includes(f.home_design) ? f.home_design : 'classic',
         headline: text('headline'), tagline: text('tagline'), about: text('about'), admission_message: text('admission_message'),
         contact: Object.fromEntries(CONTACT.map(k => [k, f.contact?.[k] || null])), seo: { title: f.seo?.title || null, description: f.seo?.description || null },
+        office_hours: text('office_hours'),
+        ...Object.fromEntries(Object.entries(SLOTS).map(([k, [, a, b]]) => [k, (f[k] ?? []).map(x => ({ [a]: x?.[a] || null, [b]: x?.[b] || null })).filter(x => x[a] || x[b])])),
       })
       done(r.data.data)
       toast(t('common.saved'))
@@ -138,6 +143,31 @@ function GeneralSettings() {
           {SITE_CONTACT.map(k => <Input key={k} ltr label={t(`website.c_${k}`)}
             placeholder={k.endsWith('_url') ? 'https://' : undefined} error={errors.contact?.[k]?.message} {...register(`contact.${k}`)} />)}
         </div>
+      </Section>
+
+      <Section id="ws-home" icon={LayoutGrid} title={t('website.sec_home')} hint={t('website.sec_home_hint')}>
+        <fieldset className="flex flex-col gap-2" data-testid="ws-stats"><legend className="mb-1 text-sm font-medium">{t('website.stats')}</legend>
+          {Array.from({ length: SLOTS.stats[0] }, (_, i) => (
+            <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+              <Input label={t('website.stat_value', { n: i + 1 })} maxLength={20} error={errors.stats?.[i]?.value?.message} {...register(`stats.${i}.value`)} />
+              <Input label={t('website.stat_label', { n: i + 1 })} maxLength={60} error={errors.stats?.[i]?.label?.message} {...register(`stats.${i}.label`)} />
+            </div>))}
+        </fieldset>
+        <fieldset className="flex flex-col gap-2"><legend className="mb-1 text-sm font-medium">{t('website.float_cards')}</legend>
+          {Array.from({ length: SLOTS.float_cards[0] }, (_, i) => (
+            <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr]">
+              <Input label={t('website.float_value', { n: i + 1 })} maxLength={20} {...register(`float_cards.${i}.value`)} />
+              <Input label={t('website.float_label', { n: i + 1 })} maxLength={60} {...register(`float_cards.${i}.label`)} />
+            </div>))}
+        </fieldset>
+        <Input label={t('website.office_hours')} hint={count(v.office_hours, 120)} maxLength={120} error={errors.office_hours?.message} {...register('office_hours')} />
+        <fieldset className="flex flex-col gap-2" data-testid="ws-faq"><legend className="mb-1 text-sm font-medium">{t('website.faq')}</legend>
+          {Array.from({ length: SLOTS.faq[0] }, (_, i) => (i === 0 || v.faq?.[i - 1]?.q || v.faq?.[i]?.q) && (
+            <div key={i} className="flex flex-col gap-2 rounded-token p-3 [border:1px_solid_var(--line)]">
+              <Input label={t('website.faq_q', { n: i + 1 })} maxLength={200} {...register(`faq.${i}.q`)} />
+              <Textarea rows={2} label={t('website.faq_a', { n: i + 1 })} maxLength={1000} {...register(`faq.${i}.a`)} />
+            </div>))}
+        </fieldset>
       </Section>
 
       <Section id="ws-seo" icon={Search} title={t('website.seo')} hint={t('website.sec_seo_hint')}>

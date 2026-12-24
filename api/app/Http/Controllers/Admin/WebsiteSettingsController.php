@@ -37,10 +37,18 @@ class WebsiteSettingsController extends Controller
             'contact.whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'seo' => 'sometimes|array', 'seo.title' => 'nullable|string|max:70', 'seo.description' => 'nullable|string|max:160',
             'hero_image_path' => 'prohibited',
+            // D364 WEBD.7: statistics, hero floating cards, office hours and FAQ, plain text
+            'stats' => 'sometimes|array|max:4', 'stats.*.value' => 'nullable|string|max:20', 'stats.*.label' => 'nullable|string|max:60',
+            'float_cards' => 'sometimes|array|max:2', 'float_cards.*.value' => 'nullable|string|max:20', 'float_cards.*.label' => 'nullable|string|max:60',
+            'office_hours' => 'nullable|string|max:120',
+            'faq' => 'sometimes|array|max:10', 'faq.*.q' => 'nullable|string|max:200', 'faq.*.a' => 'nullable|string|max:1000',
         ]);
         $i = app('currentInstitution');
         $old = $this->site->settings($i);
         $new = array_replace($old, array_map(fn ($x) => $x ?? '', array_intersect_key($v, $old)));
+        foreach (['stats' => ['value', 'label', 4], 'float_cards' => ['value', 'label', 2], 'faq' => ['q', 'a', 10]] as $k => [$x, $y, $max]) {
+            if (array_key_exists($k, $v)) $new[$k] = PublicSiteService::pairs($v[$k] ?? [], $x, $y, $max);
+        }
         foreach (['contact', 'seo'] as $k) if (isset($v[$k])) $new[$k] = array_replace($old[$k], array_map(fn ($x) => (string) ($x ?? ''), array_intersect_key($v[$k], $old[$k])));
         $this->settings->merge($i, ['public_site' => $new]);
         if (!$old['enabled'] && $new['enabled'] && $i->institution_type === 'private_batch') {
