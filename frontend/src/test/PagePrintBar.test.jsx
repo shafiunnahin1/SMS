@@ -67,10 +67,14 @@ describe('print only where there is something to print (D361 PRB.1)', () => {
     expect(screen.getByTestId('page-print-bar')).toBeInTheDocument()
   })
   it('shows them once a list loads later', async () => {
-    at('/admin/students', <p>লোড হচ্ছে</p>)
+    at('/admin/staff', <p>লোড হচ্ছে</p>)
     expect(screen.queryByTestId('page-print-bar')).toBeNull()
     await act(async () => { document.querySelector('[data-print-area]').appendChild(document.createElement('table')) })
     expect(screen.getByTestId('page-print-bar')).toBeInTheDocument()
+  })
+  it('stays off the student list, which has its own print page', () => {
+    at('/admin/students')
+    expect(screen.queryByTestId('page-print-bar')).toBeNull()
   })
   it('stays off the question paper preview, which has its own buttons', () => {
     at('/admin/question-bank/papers/7/preview')

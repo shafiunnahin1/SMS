@@ -42,7 +42,8 @@ class StudentResource extends JsonResource
             'session'        => \App\Support\SessionLabel::forStudent($this->resource),   // D349 YE.4: SSC/HSC session and examinee mark
             'program'        => $this->whenLoaded('program', fn () => $this->program ? ['id' => $this->program->id, 'name' => $this->program->name] : null),
             'batch'          => $this->whenLoaded('batch', fn () => $this->batch ? ['id' => $this->batch->id, 'name' => $this->batch->name]
-                + ($this->batch->relationLoaded('academicYear') ? ['academic_year' => $this->batch->academicYear?->name] : []) : null),   // D287 TSA.1: the year beside the class in lists
+                + ($this->batch->relationLoaded('academicYear') ? ['academic_year' => $this->batch->academicYear?->name] : [])
+                + ($this->batch->relationLoaded('group') ? ['group' => $this->batch->group?->name] : []) : null),   // the group (science, business...) in the printed list   // D287 TSA.1: the year beside the class in lists
             'enrollments'    => $this->whenLoaded('activeEnrollments', fn () => $this->activeEnrollments->map(fn ($e) => [
                 'id' => $e->id, 'batch' => ['id' => $e->batch_id, 'name' => $e->batch?->name], 'program' => ['id' => $e->program_id, 'name' => $e->program?->name],
                 'roll_no' => $e->roll_no, 'is_primary' => (bool) $e->is_primary,
