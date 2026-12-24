@@ -3101,7 +3101,7 @@
   "title_en": "SMS centre",
   "steps_bn": [
    "কী কাজে: SMS-এর ব্যালেন্স, খরচ আর পাঠানো প্রতিটি SMS-এর অবস্থা দেখা; অপেক্ষার SMS পাঠানো।",
-   "এই পাতার ওপরের ট্যাবে SMS, SMS টেমপ্লেট, SMS ক্যাম্পেইন আর জরুরি বার্তা আছে; শেষের তিনটা পাতা এখনো তৈরি হয়নি।",
+   "SMS টেমপ্লেট, SMS ক্যাম্পেইন আর জরুরি বার্তার পাতা এখনো তৈরি হয়নি; তৈরি হলে এই পাতার ওপরে ট্যাব হিসেবে আসবে।",
    "উপরে SMS ব্যালেন্স, এই মাসের খরচ ও প্রতি অংশের দাম দেখুন।",
    "পাঠানো SMS-এর তালিকায় অবস্থা দেখুন (পাঠানো, ব্যর্থ, বাদ)।",
    "অপেক্ষায় থাকা SMS \"সব পাঠান\" দিয়ে পাঠান বা দরকার না হলে বাতিল করুন।",
@@ -3111,7 +3111,7 @@
   ],
   "steps_en": [
    "What for: seeing the SMS balance, spending and the state of every SMS sent; sending the waiting ones.",
-   "The tabs on top hold SMS, SMS templates, SMS campaigns and the emergency message; the last three pages are not built yet.",
+   "The SMS templates, SMS campaigns and emergency message pages are not built yet; when they are, they will show as tabs on top of this page.",
    "See the SMS balance, this month's spending and the price per part at the top.",
    "See the status of sent SMS (sent, failed, skipped).",
    "Send the waiting ones with \"Send all waiting\" or discard those not needed.",
