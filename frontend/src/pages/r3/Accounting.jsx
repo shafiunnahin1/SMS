@@ -14,17 +14,20 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 
 // R3.10 / D106 pages (docs/modules/accounting.md §6). Amounts, balances and rules all come from the API.
-const TYPES = ['journal', 'receipt', 'payment', 'contra']
+const TYPES = ['payment', 'receipt', 'journal', 'contra']   // debit voucher, credit voucher, journal, contra
+const accountLabel = a => `${a.name} (${a.code})`
 
 export function Vouchers() {
   return <ResourcePage title="r3.acc.vouchers" endpoint="accounting/vouchers"
     columns={[{ key: 'voucher_no', label: 'r3.acc.voucher_no' }, { key: 'date', label: 'r3.date', kind: 'date' }, { key: 'type', label: 'r3.type', kind: 'enum' },
       { key: 'narration', label: 'r3.narration' }, { key: 'source', label: 'r3.acc.source', kind: 'enum' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
-    create={{ label: 'r3.acc.new_voucher', defaults: { type: 'journal' },
+    create={{ label: 'r3.acc.new_voucher', defaults: { type: 'payment' },
       fields: [{ name: 'type', label: 'r3.type', kind: 'select', options: TYPES, required: true }, { name: 'date', label: 'r3.date', kind: 'date', required: true },
-        { name: 'debit_code', label: 'r3.acc.debit_account', required: true }, { name: 'credit_code', label: 'r3.acc.credit_account', required: true },
+        // pick the account by its name; the code is only shown beside it (owner, 2026-12-24)
+        { name: 'debit_id', label: 'r3.acc.debit_account', kind: 'select', optionsFrom: 'accounting/accounts?active=1', optionLabel: accountLabel, required: true },
+        { name: 'credit_id', label: 'r3.acc.credit_account', kind: 'select', optionsFrom: 'accounting/accounts?active=1', optionLabel: accountLabel, required: true },
         { name: 'amount', label: 'r3.amount', kind: 'money', required: true }, { name: 'narration', label: 'r3.narration', wide: true }],
-      transform: v => ({ type: v.type, date: v.date, narration: v.narration, lines: [{ account_code: v.debit_code, debit: v.amount }, { account_code: v.credit_code, credit: v.amount }] }) }}
+      transform: v => ({ type: v.type, date: v.date, narration: v.narration, lines: [{ account_id: Number(v.debit_id), debit: v.amount }, { account_id: Number(v.credit_id), credit: v.amount }] }) }}
     actions={[{ key: 'post', label: 'r3.acc.post', when: r => r.status === 'draft', path: r => `/accounting/vouchers/${r.id}/post` },
       { key: 'reverse', label: 'r3.acc.reverse', danger: true, when: r => r.status === 'posted', path: r => `/accounting/vouchers/${r.id}/reverse`,
         fields: [{ name: 'reason', label: 'r3.reason', required: true, wide: true }] }]} />

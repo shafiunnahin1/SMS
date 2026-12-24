@@ -690,24 +690,42 @@
   "title_bn": "ভাউচার",
   "title_en": "Vouchers",
   "steps_bn": [
-   "\"নতুন ভাউচার\" চাপুন এবং তারিখ দিন।",
-   "ডেবিট অ্যাকাউন্ট, ক্রেডিট অ্যাকাউন্ট ও অঙ্ক দিন, বিবরণ লিখুন।",
-   "সংরক্ষণের পর অনুমোদন দিয়ে \"পোস্ট\" করুন।",
-   "ভুল হলে মুছবেন না; কারণ লিখে \"রিভার্স\" করুন।"
+   "ফি আদায়, খরচ, বেতন, অনুদান, স্টোর বিক্রি আর ক্যাশবুক বন্ধের ভাউচার নিজে থেকে তৈরি হয়। হাতে ভাউচার লাগে শুধু এর বাইরের লেনদেনে।",
+   "হাতে ভাউচার লিখবেন এসব ক্ষেত্রে: ব্যাংকের চার্জ বা সুদ; মালিক বা কমিটির দেওয়া টাকা; ঋণ নেওয়া বা শোধ করা; আসবাব, কম্পিউটারের মতো সম্পদ কেনা; নগদ ব্যাংকে জমা বা ব্যাংক থেকে তোলা (ক্যাশবুক বন্ধ ছাড়া); অন্য কোনো পাতায় লেখা যায় না এমন আয় বা খরচ; আর ভুল সংশোধনের সমন্বয়।",
+   "\"নতুন ভাউচার\" চাপুন, তারপর ধরন বাছুন: টাকা দিলে ডেবিট ভাউচার (প্রদান), টাকা পেলে ক্রেডিট ভাউচার (আদায়), নগদ থেকে ব্যাংকে বা ব্যাংক থেকে নগদে নিলে কনট্রা, টাকা হাতবদল ছাড়া সমন্বয়ে জার্নাল।",
+   "তারিখ দিন। হিসাবের তারিখ শুরুর আগে বা লক করা মাসে ভাউচার নেবে না।",
+   "ডেবিট হিসাব = যে হিসাবে টাকা যায় বা যে খরচ হলো; ক্রেডিট হিসাব = যে হিসাব থেকে টাকা আসে। দুটোই তালিকা থেকে নাম দেখে বাছুন, কোড মনে রাখতে হবে না।",
+   "ডেবিট ভাউচার: ডেবিটে খরচের খাত (যেমন ভাড়া, মেরামত), ক্রেডিটে হাতে নগদ বা ব্যাংক।",
+   "ক্রেডিট ভাউচার: ডেবিটে হাতে নগদ বা ব্যাংক, ক্রেডিটে আয়ের খাত।",
+   "কনট্রা: নগদ ব্যাংকে জমা দিলে ডেবিটে ব্যাংক, ক্রেডিটে হাতে নগদ; ব্যাংক থেকে তুললে উল্টো।",
+   "অঙ্ক আর বিবরণ (কী, কাকে, কেন, রশিদ বা চেক নম্বর) লিখে \"সংরক্ষণ\" চাপুন। ভাউচার খসড়া হিসেবে থাকে।",
+   "মিলিয়ে দেখে \"পোস্ট\" চাপুন। পোস্ট করলে তবেই খতিয়ান আর রিপোর্টে আসে।",
+   "তালিকায় যে হিসাব নেই, তা \"অ্যাকাউন্ট-চার্ট\" পাতায় আগে যোগ করুন।",
+   "ভুল হলে মুছবেন না; কারণ লিখে \"রিভার্স\" করুন, তারপর ঠিক ভাউচার দিন।"
   ],
   "steps_en": [
-   "Press \"New voucher\" and give the date.",
-   "Give the debit account, credit account and amount, and write the narration.",
-   "After saving, approve and \"Post\" it.",
-   "If it is wrong do not delete it; \"Reverse\" it with a reason."
+   "Vouchers for fee collection, expenses, payroll, donations, store sales and cash book closes are made by themselves. Write one by hand only for anything else.",
+   "Write a voucher by hand for: bank charges or interest; money given by the owner or the committee; a loan taken or repaid; buying assets such as furniture or computers; cash deposited into or withdrawn from the bank (other than a cash book close); any income or spending that no other page records; and adjustments that correct a mistake.",
+   "Press \"New voucher\" and pick the type: debit voucher (payment) when money is paid, credit voucher (receipt) when money comes in, contra between cash and bank, journal for an adjustment without money moving.",
+   "Give the date. A date before the accounting start or in a locked month is refused.",
+   "Debit account = where the money goes or what it was spent on; credit account = where the money comes from. Pick both by name from the list; no code to remember.",
+   "Debit voucher: debit the expense head (rent, repairs…), credit cash in hand or the bank.",
+   "Credit voucher: debit cash in hand or the bank, credit the income head.",
+   "Contra: cash deposited into the bank is debit bank, credit cash in hand; a withdrawal is the other way round.",
+   "Write the amount and the narration (what, to whom, why, receipt or cheque number) and press \"Save\". The voucher stays a draft.",
+   "Check it and press \"Post\". Only posted vouchers reach the ledgers and reports.",
+   "If an account is missing from the list, add it first on the \"Chart of accounts\" page.",
+   "If it is wrong do not delete it; \"Reverse\" it with a reason, then enter the right voucher."
   ],
   "mistakes_bn": [
    "ডেবিট আর ক্রেডিট উল্টো দেওয়া।",
+   "নিজে থেকে তৈরি হওয়া লেনদেনের জন্য আবার হাতে ভাউচার দিয়ে দুবার গোনা।",
    "বিবরণ না লেখায় পরে বোঝা না যাওয়া।",
    "পোস্ট না করে রেখে দেওয়ায় রিপোর্টে না আসা।"
   ],
   "mistakes_en": [
    "Swapping debit and credit.",
+   "Writing a voucher by hand for something already made by itself, so it counts twice.",
    "No narration, so it is unclear later.",
    "Not posting it, so it never reaches the reports."
   ]
