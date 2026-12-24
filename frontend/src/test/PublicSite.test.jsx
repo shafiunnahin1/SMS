@@ -53,7 +53,7 @@ describe('public website (D202 PUB.3)', () => {
     const menu = screen.getByTestId('public-menu')
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect([...menu.querySelectorAll('a')].map(a => a.getAttribute('href')))
-      .toEqual(['/', '/notices', '/admission', '/teachers', '/founders', '/former-staff', '/achievers', '/testimonials', '/login'])
+      .toEqual(['/', '/notices', '/admission', '/teachers', '/founders', '/former-staff', '/achievers', '/testimonials', '/gallery', '/login'])
     expect(menu.className).toContain('absolute')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByTestId('public-menu')).toBeNull()

@@ -95,6 +95,7 @@ const PublicTeachers = lazy(() => import('../pages/public/PublicPeople').then(m 
 const PublicFounders = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicFounders })))
 const PublicFormerStaff = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicFormerStaff })))
 const PublicAchievers = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicAchievers })))
+const PublicGallery = lazy(() => import('../pages/public/PublicGallery'))   // D364 GAL.1
 const PublicTestimonials = lazy(() => import('../pages/public/PublicPeople').then(m => ({ default: m.PublicTestimonials })))
 const MyAwards = lazy(() => import('../pages/event/Awards'))
 const ChildAwards = lazy(() => import('../pages/event/Awards').then(m => ({ default: m.ChildAwards })))
@@ -417,6 +418,7 @@ export const tenantRoutes = [
   { path: '/former-staff', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicFormerStaff /></PublicGate></Suspense> },
   { path: '/achievers', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAchievers /></PublicGate></Suspense> },
   { path: '/testimonials', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicTestimonials /></PublicGate></Suspense> },   // D286 WEB.2: people on the public site
+  { path: '/gallery', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicGallery /></PublicGate></Suspense> },   // D364 GAL.1
   { path: '/verify/:code', element: <Suspense fallback={<Loader type="page" />}><PublicGate><VerifyDocument /></PublicGate></Suspense> },   // D210 CERT.1: the QR on a certificate / TC
   { path: '/r/:code', element: <Suspense fallback={<Loader type="page" />}><FeeReceiptPage /></Suspense> },   // D324 FEE.4: a receipt's QR page (no login, not indexed)
   { path: '/', element: S(PublicRoot) },   // D202 PUB.3: the public home while the site is on, otherwise /login

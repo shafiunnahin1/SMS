@@ -68,6 +68,13 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/admin/domains/{id}/verify' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'POST api/v1/admin/domains/{id}/primary' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
             'DELETE api/v1/admin/domains/{id}' => fn (array $other) => $this->seedDomain($other),   // D270 CDM.1
+            'GET api/v1/public/gallery/{id}' => fn (array $other) => $this->seedGalleryItem($other)->album_id,   // D364 GAL.1
+            'PUT api/v1/admin/site/albums/{id}' => fn (array $other) => $this->seedGalleryItem($other)->album_id,
+            'DELETE api/v1/admin/site/albums/{id}' => fn (array $other) => $this->seedGalleryItem($other)->album_id,
+            'POST api/v1/admin/site/albums/{id}/items' => fn (array $other) => $this->seedGalleryItem($other)->album_id,
+            'PUT api/v1/admin/site/albums/{id}/items/order' => fn (array $other) => $this->seedGalleryItem($other)->album_id,
+            'PUT api/v1/admin/site/album-items/{id}' => fn (array $other) => $this->seedGalleryItem($other)->id,
+            'DELETE api/v1/admin/site/album-items/{id}' => fn (array $other) => $this->seedGalleryItem($other)->id,
             'POST api/v1/admin/site/people/{id}' => fn (array $other) => $this->seedSitePerson($other),   // D286 WEB.1
             'DELETE api/v1/admin/site/people/{id}' => fn (array $other) => $this->seedSitePerson($other),
             'POST api/v1/admin/site/achievers/{id}' => fn (array $other) => $this->seedSiteAchiever($other),
@@ -576,6 +583,11 @@ class TenantIsolationTest extends TestCase
     private function seedDomain(array $t): int
     {
         return Tenancy::as($t['institution'], fn () => \App\Models\InstitutionDomain::create(['domain' => 'iso-' . $t['institution']->slug . '-' . strtolower(\Illuminate\Support\Str::random(6)) . '.example.com', 'status' => 'pending_dns', 'verification_method' => 'cname'])->id);
+    }
+
+    private function seedGalleryItem(array $t): \App\Models\GalleryItem
+    {
+        return Tenancy::as($t['institution'], fn () => \App\Models\GalleryItem::create(['album_id' => \App\Models\GalleryAlbum::create(['title' => 'Iso album'])->id, 'file_path' => 'x/iso.jpg']));
     }
 
     private function seedSitePerson(array $t): int

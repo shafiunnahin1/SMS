@@ -35,7 +35,7 @@ export const PHONE = /^(?:\+?88)?01[3-9]\d{8}$/
 const useSite = () => useQuery({ queryKey: ['public-site'], queryFn: () => api.get('/public/site').then(r => r.data.data), staleTime: 60_000 })
 
 const MENU = [['/', 'public_site.home'], ['/notices', 'public_site.notices'], ['/admission', 'public_site.admission'], ['/teachers', 'site_people.teachers'],
-  ['/founders', 'site_people.founders'], ['/former-staff', 'site_people.former'], ['/achievers', 'site_people.achievers'], ['/testimonials', 'site_people.testimonials']]
+  ['/founders', 'site_people.founders'], ['/former-staff', 'site_people.former'], ['/achievers', 'site_people.achievers'], ['/testimonials', 'site_people.testimonials'], ['/gallery', 'gallery.title']]
 
 // Below lg the header stays one line: the links and the login sit in a menu that opens over the page (Escape or a tap outside closes it).
 export function PublicLayout({ children }) {

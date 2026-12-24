@@ -52,6 +52,7 @@ class PublicShellController extends Controller
         $mod = collect([$i->updated_at, $last ? \Carbon\Carbon::parse($last) : null])->filter()->max();
         $paths = ['/', '/notices'];
         if ($this->site->settings($i)['admission_open']) $paths[] = '/admission';
+        if (Tenancy::as($i, fn () => \App\Models\GalleryAlbum::where('is_public', true)->has('items')->exists())) $paths[] = '/gallery';   // D364 GAL.1
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($paths as $p) {
             $xml .= '  <url><loc>' . e($base . $p) . '</loc>' . ($mod ? '<lastmod>' . $mod->toDateString() . '</lastmod>' : '') . "</url>\n";
