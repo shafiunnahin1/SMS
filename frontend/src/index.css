@@ -153,7 +153,8 @@ html:has(.glossy) { scroll-behavior: smooth; }
 .glossy .g-person:nth-child(4n) img, .glossy .g-person:nth-child(4n) .g-ph { border-color: #ff982e; }
 .glossy .g-tag { color: #0c8c9d; background: #dff8f4; }
 .glossy .g-avatar { background: linear-gradient(135deg, #c5f4ed, #d9e6ff); color: #0b5570; }
-.glossy .g-gallery > * { cursor: pointer; border: 4px solid #fff; box-shadow: 0 12px 26px #173f7a24; border-radius: 20px; overflow: hidden; }
+.glossy .g-gallery > button { cursor: pointer; }
+.glossy .g-gallery > * { border: 4px solid #fff; box-shadow: 0 12px 26px #173f7a24; border-radius: 20px; overflow: hidden; }
 .glossy .g-gallery img { transition: transform .5s; }
 .glossy .g-gallery > *:hover img { transform: scale(1.08); }
 .glossy .g-date { background: linear-gradient(145deg, #e5f1ff, #cde3ff); color: #1554c6; box-shadow: 0 5px 12px #2c6bc322; }

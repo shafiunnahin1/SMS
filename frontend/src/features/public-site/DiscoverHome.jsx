@@ -1,28 +1,23 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import api from '../../api/axios'
 import DirIcon from '../../components/DirIcon'
+import { useHomeGallery } from './homeGallery'
 
 const STEPS = ['ask', 'practice', 'together', 'potential']
 const COMMUNITY = [['leaders', '/founders'], ['former', '/former-staff'], ['achievers', '/achievers'], ['families', '/testimonials']]
 const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : null)
 
 // D327 WEBD.4: the "discover" public home page after the owner's fourth sample - numbered sections: a hero, "start here" cards to
-// admission, notices, teachers and parent comments, four everyday-learning steps, a picture slider (the hero and teachers who agreed to
-// be shown, D286), "find and follow" cards from the institution's own contact (Facebook page, address with its map link, phone), the
+// admission, notices, teachers and parent comments, four everyday-learning steps, a picture slider (the newest gallery photos, or default
+// drawings while there are none, D368), "find and follow" cards from the institution's own contact (Facebook page, address with its map link, phone), the
 // community pages and a closing call to action. Texts and pictures come from the institution's own data; a section or card without data
 // is hidden; no map iframe or outside CDN (D326, D327); colours from the theme.
 export default function DiscoverHome({ site }) {
   const { t } = useTranslation()
   const s = site.settings
   const c = s.contact ?? {}
-  const teachers = useQuery({ queryKey: ['public', 'teachers'], retry: false, queryFn: () => api.get('/public/teachers').then(r => r.data.data) })
-  const slides = [
-    ...(s.hero_url ? [{ key: 'hero', url: s.hero_url, title: site.name, note: t('site_discover.slide_place') }] : []),
-    ...(teachers.data ?? []).filter(p => p.photo_url).slice(0, 6).map(p => ({ key: `t${p.id}`, url: p.photo_url, title: p.name, note: p.designation || t('site_discover.slide_teacher') })),
-  ]
+  const { items: slides } = useHomeGallery()
   const [slide, setSlide] = useState(0)
   const cur = slides[Math.min(slide, Math.max(slides.length - 1, 0))]
   const go = (d) => setSlide(n => (n + d + slides.length) % slides.length)
@@ -90,7 +85,7 @@ export default function DiscoverHome({ site }) {
           </div>
           <figure className="overflow-hidden rounded-token border border-line bg-surface shadow-card">
             <img src={cur.url} alt={cur.title} className="h-72 w-full object-cover sm:h-96" />
-            <figcaption className="flex flex-wrap justify-between gap-2 p-4"><span className="font-semibold" dir="auto">{cur.title}</span><span className="text-sm text-content-muted" dir="auto">{cur.note}</span></figcaption>
+            <figcaption className="flex flex-wrap justify-between gap-2 p-4"><span className="font-semibold" dir="auto">{cur.title}</span><span className="text-sm text-content-muted" >{cur.sample && t('gallery.sample')}</span></figcaption>
           </figure>
         </section>
       )}

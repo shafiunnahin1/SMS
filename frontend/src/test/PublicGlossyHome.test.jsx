@@ -27,7 +27,8 @@ describe('glossy public home (D327 WEBD.5)', () => {
   it('shows its sections from the institution data and the admission button while open', async () => {
     at({ home_design: 'glossy', admission_open: true, hero_url: '/hero.jpg', headline: 'Fixture headline', contact: { address: 'Fixture road', phone: '01700000000', facebook_url: 'https://example.test/page', map_url: 'https://example.test/map' } })
     expect(await screen.findByTestId('glossy-home')).toHaveTextContent('Fixture headline')
-    for (const id of ['glossy-hero', 'glossy-dock', 'glossy-why', 'glossy-about', 'glossy-gallery', 'glossy-notices', 'glossy-cta', 'glossy-contact']) expect(screen.getByTestId(id)).toBeInTheDocument()
+    for (const id of ['glossy-hero', 'glossy-dock', 'glossy-why', 'glossy-about', 'glossy-notices', 'glossy-cta', 'glossy-contact']) expect(screen.getByTestId(id)).toBeInTheDocument()
+    expect(await screen.findByTestId('glossy-gallery')).toBeInTheDocument()
     expect(await screen.findByTestId('glossy-founder')).toHaveTextContent('Fixture message')
     expect(await screen.findByTestId('glossy-teachers')).toHaveTextContent('Fixture Teacher')
     expect(await screen.findByTestId('glossy-committee')).toHaveTextContent('Fixture Member')
@@ -43,7 +44,8 @@ describe('glossy public home (D327 WEBD.5)', () => {
     at({ home_design: 'glossy', admission_open: false }, {})
     await screen.findByTestId('glossy-home')
     expect(screen.queryByTestId('glossy-apply')).toBeNull()
-    for (const id of ['glossy-founder', 'glossy-teachers', 'glossy-committee', 'glossy-achievers', 'glossy-voices', 'glossy-contact', 'glossy-gallery']) expect(screen.queryByTestId(id)).toBeNull()
+    for (const id of ['glossy-founder', 'glossy-teachers', 'glossy-committee', 'glossy-achievers', 'glossy-voices', 'glossy-contact']) expect(screen.queryByTestId(id)).toBeNull()
+    expect(await screen.findByTestId('glossy-gallery')).toHaveTextContent('Sample picture')   // D368: no longer hidden, the drawings are shown
   })
 
   // D364 WEBD.7: the institution's own statistics, floating cards, office hours and FAQ; empty ones hidden; the map only on a tap;

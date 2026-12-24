@@ -46,7 +46,7 @@ describe('photo gallery (D364 GAL.1)', () => {
     expect(await screen.findByText('No photos yet')).toBeInTheDocument()
   })
 
-  it('the glossy home shows the newest photos with "All photos", and the large image while there are none', async () => {
+  it('the glossy home shows the newest photos with "All photos", and the default drawings while there are none (D368)', async () => {
     serve({ '/public/site': SITE, '/public/gallery': { albums: [], latest: ITEMS } })
     const { unmount } = at(<PublicHome />)
     expect(await screen.findByTestId('glossy-all-photos')).toHaveAttribute('href', '/gallery')
@@ -56,7 +56,7 @@ describe('photo gallery (D364 GAL.1)', () => {
     serve({ '/public/site': SITE, '/public/gallery': { albums: [], latest: [] } })
     at(<PublicHome />)
     await screen.findByTestId('glossy-gallery')
-    expect(srcs()).toEqual(['/hero.jpg'])
+    expect(srcs()).toEqual(['school', 'classroom', 'library', 'science', 'field'].map(k => `/default-gallery/${k}.svg`))
     expect(screen.queryByTestId('glossy-all-photos')).toBeNull()
   })
 
