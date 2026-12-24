@@ -53,6 +53,10 @@
 /* D360 MENU.2: "Print" on any page prints only the page itself (no menu, header, tabs or buttons) */
 @media print {
   body.printing-page *:not([data-print-area]):not([data-print-area] *):not(:has([data-print-area])) { display: none !important; }
-  body.printing-page [data-noprint], body.printing-page [data-print-area] button, body.printing-page [data-print-area] [role="tablist"] { display: none !important; }
+  body.printing-page [data-noprint], body.printing-page [data-print-area] button:not([data-print-table] td button), body.printing-page [data-print-area] [role="tablist"] { display: none !important; }
+  /* D360 fix: paper always gets the table of a list, never the phone cards */
+  body.printing-page [data-print-area] [data-print-table] { display: block !important; }
+  body.printing-page [data-print-area] [data-print-cards] { display: none !important; }
+  body.printing-page [data-print-area] [data-print-table] td button { all: unset; }
   body.printing-page [data-print-area] { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; }
 }
