@@ -221,6 +221,12 @@ R21_APPROVED.update({'MENU.4': ('D360', ['MENU.3']), 'MENU.5': ('D360', ['MENU.4
 R21_APPROVED.update({'PRB.1': ('D361', ['MENU.11']), 'PRB.2': ('D361', ['PRB.1'])})
 # D362: the A4 student list, one table per class, section and village
 R21_APPROVED.update({'PRB.3': ('D362', ['PRB.2'])})
+# D365: the site bell (BELL.1-3) and push notifications (PUSH.1-3; RM.5 stays D273)
+R21_APPROVED.update({'BELL.1': ('D365', ['PRB.3']), 'BELL.2': ('D365', ['BELL.1']), 'BELL.3': ('D365', ['BELL.2']), 'PUSH.1': ('D365', ['BELL.1', 'RM.5']), 'PUSH.2': ('D365', ['BELL.2', 'PUSH.1']), 'PUSH.3': ('D365', ['PUSH.2'])})
+R21_TABLES.update({'BELL.1': {'notices': 'D365'}})
+# D366: leave with cover requests before it is submitted (LCR.1-4)
+R21_APPROVED.update({'LCR.1': ('D366', ['BELL.1']), 'LCR.2': ('D366', ['LCR.1']), 'LCR.3': ('D366', ['LCR.2']), 'LCR.4': ('D366', ['LCR.3'])})
+R21_TABLES.update({t: {'leave_applications': 'D366', 'leave_substitution_slots': 'D366', 'leave_substitution_events': 'D366', 'leave_substitution_operations': 'D366'} for t in ('LCR.1', 'LCR.2')})
 R21_TABLES.update({'CASHC.1': {'cash_book_periods': 'D357'}})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
