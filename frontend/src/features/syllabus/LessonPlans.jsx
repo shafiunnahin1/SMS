@@ -39,7 +39,7 @@ export default function LessonPlans({ assignment, units }) {
   const leaves = (units ?? []).filter(u => !(units ?? []).some(c => c.parent_id === u.id))
   return (
     <div className="flex flex-col gap-3" data-testid="lesson-plans">
-      <form className="grid gap-2 sm:grid-cols-2" onSubmit={save} data-testid="plan-form">
+      <form data-write="1" className="grid gap-2 sm:grid-cols-2" onSubmit={save} data-testid="plan-form">
         <Input type="date" name="planned_date" label={t('syl.planned_date')} ltr value={f.planned_date} onChange={(e) => setF({ ...f, planned_date: e.target.value })} error={errors.planned_date} required />
         {units && <Select name="unit_id" label={t('syl.unit')} placeholder={t('syl.no_unit')} value={f.unit_id} onChange={(e) => setF({ ...f, unit_id: e.target.value })} error={errors.unit_id}
           options={leaves.map(u => ({ value: String(u.id), label: u.title }))} />}
@@ -57,7 +57,7 @@ export default function LessonPlans({ assignment, units }) {
               {p.unit_id && <span className="text-sm" dir="auto">{unitTitle(p.unit_id) ?? `#${p.unit_id}`}</span>}
               {p.objective && <span className="text-sm text-content-muted" dir="auto">· {p.objective}</span>}
               <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`syl.statuses.${p.status}`)}</span>
-              {p.status === 'planned' && <span className="ms-auto flex gap-2">
+              {p.status === 'planned' && <span data-write="1" className="ms-auto flex gap-2">
                 <Button variant="secondary" onClick={() => run(() => api.post(`/lesson-plans/${p.id}/taught`))} data-action="taught">{t('syl.taught')}</Button>
                 <Button variant="ghost" onClick={() => run(() => api.post(`/lesson-plans/${p.id}/skipped`))} data-action="skipped">{t('syl.skipped')}</Button>
                 <Button variant="ghost" onClick={() => remove(p)} data-action="remove">{t('common.delete')}</Button>

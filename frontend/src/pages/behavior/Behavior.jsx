@@ -84,7 +84,7 @@ export default function Behavior() {
         <Card className="flex flex-col gap-3">
           <form className="flex flex-wrap items-end gap-2" onSubmit={find} data-testid="find-form">
             <Input name="student_code" label={t('bhv.student_code')} ltr value={code} onChange={(e) => setCode(e.target.value)} error={findError} className="flex-1 min-w-40" required />
-            <Button type="submit" data-action="find">{t('bhv.open')}</Button>
+            <Button type="submit" write={false} data-action="find">{t('bhv.open')}</Button>
           </form>
           {!student ? <p className="text-sm text-content-muted">{t('bhv.find_hint')}</p> : one.isPending ? <Loader type="skeleton" rows={3} /> : one.isError ? <ErrorState onRetry={one.refetch} /> : <>
             <div className="flex flex-wrap items-baseline gap-2"><h2 className="font-semibold" dir="auto">{one.data.student.name}</h2><Ltr className="text-sm text-content-muted">{one.data.student.student_id}</Ltr></div>

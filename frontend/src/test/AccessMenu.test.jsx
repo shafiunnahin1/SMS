@@ -6,6 +6,7 @@ import { useAuthStore } from '../store/authStore'
 import { unifiedNav, pageKeyOf, accessOf, accessAt, allowedPath } from '../features/admin-panel/adminPanel'
 import MineAllSwitch from '../features/admin-panel/MineAll'
 import Button from '../components/Button'
+import RowActions from '../features/academic/RowActions'
 import PageHeader from '../components/PageHeader'
 import { MENU } from '../nav/menu'
 
@@ -63,10 +64,15 @@ describe('access menu and mine/all (D322 ACC.3)', () => {
   })
 
   it('marks add / delete as changes so a view-only page hides them', () => {
-    render(<div data-readonly="1"><PageHeader title="x" actions={<Button>New</Button>} /><Button variant="danger">Delete</Button><Button>Search</Button></div>)
+    render(<div data-readonly="1"><PageHeader title="x" actions={<Button>New</Button>} /><Button variant="danger">Delete</Button><Button>Search</Button>
+      <Button type="submit">Save</Button><Button type="submit" write={false}>Find</Button><RowActions name="Rafi" onEdit={() => {}} onDelete={() => {}} /></div>)
     expect(screen.getByText('New').closest('[data-write]')).not.toBeNull()
     expect(screen.getByText('Delete').closest('[data-write]')).not.toBeNull()
     expect(screen.getByText('Search').closest('[data-write]')).toBeNull()
+    // D353 (3): a form's submit is a change unless it says it only looks something up; so are a row's edit and delete icons
+    expect(screen.getByText('Save').closest('[data-write]')).not.toBeNull()
+    expect(screen.getByText('Find').closest('[data-write]')).toBeNull()
+    for (const icon of screen.getAllByRole('button', { name: /Rafi/ })) expect(icon.closest('[data-write]')).not.toBeNull()
   })
 
   it('shows "mine | all" only when the page is ticked; mine is the default and "all" is kept in the address', () => {

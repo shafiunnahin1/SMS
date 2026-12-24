@@ -77,7 +77,7 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved, prog
       {rows.map((r, i) => (
         <fieldset key={r.subject_id} disabled={locked} className={`rounded-token [border:1px_solid_var(--line)] p-density grid gap-3 ${compact ? 'sm:grid-cols-2' : 'sm:grid-cols-6'}`}>
           <legend className="flex items-center gap-2 px-1 font-semibold"><span dir="auto">{r.name}</span>
-            {!locked && rows.length > 1 && <Button variant="ghost" aria-label={`${t('common.delete')} ${r.name}`} onClick={() => removeSubject(r)} data-action="remove-subject"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
+            {!locked && rows.length > 1 && <Button write variant="ghost" aria-label={`${t('common.delete')} ${r.name}`} onClick={() => removeSubject(r)} data-action="remove-subject"><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
           </legend>
           {showMarks && <>
           <Input label={t('exams.full_marks')} ltr inputMode="decimal" value={r.full_marks ?? ''} error={err(i, 'full_marks')} onChange={e => set(i, 'full_marks', e.target.value)} />
@@ -125,9 +125,9 @@ export default function SubjectsEditor({ examId, subjects, locked, onSaved, prog
         <div className="flex flex-col gap-1 text-sm" data-testid="own-kinds"><span className="text-content-muted">{t('exams.own_kinds')}</span>
           <span className="flex flex-wrap gap-2">{own.map(n => (
             <span key={n} className="inline-flex items-center gap-1 rounded-token bg-surface-muted px-2 py-1"><span dir="auto">{n}</span>
-              <button type="button" className="rounded-token p-1 hover:bg-surface" aria-label={t('exams.forget_kind', { name: n })} onClick={() => forget(n)} data-action="forget-kind"><X aria-hidden="true" className="h-3 w-3" /></button></span>))}
+              <button data-write="1" type="button" className="rounded-token p-1 hover:bg-surface" aria-label={t('exams.forget_kind', { name: n })} onClick={() => forget(n)} data-action="forget-kind"><X aria-hidden="true" className="h-3 w-3" /></button></span>))}
           </span></div>)}
-      {!locked && <div className="flex justify-end"><Button onClick={save} loading={saving}>{t('common.save')}</Button></div>}
+      {!locked && <div className="flex justify-end"><Button write onClick={save} loading={saving}>{t('common.save')}</Button></div>}
     </div>
   )
 }

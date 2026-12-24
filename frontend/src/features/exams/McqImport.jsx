@@ -35,7 +35,7 @@ export default function McqImport({ examId, subjectId, exam, subject, rows, full
   const okCount = preview?.rows.filter(r => r.status === 'ok').length ?? 0
 
   return (
-    <Card className="flex flex-col gap-3" data-testid="mcq-import">
+    <Card data-write="1" className="flex flex-col gap-3" data-testid="mcq-import">
       <h2 className="font-semibold">{t('mcq_import.title')}</h2>
       <Tabs items={[{ key: 'json', label: t('mcq_import.json') }, { key: 'omr', label: t('mcq_import.omr') }]} value={tab} onChange={(k) => { setTab(k); setPreview(null) }} label={t('mcq_import.title')} />
       {tab === 'json' ? (

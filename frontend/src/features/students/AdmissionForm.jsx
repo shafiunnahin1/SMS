@@ -59,7 +59,7 @@ export default function AdmissionForm({ student, canEdit = false, onSaved }) {
   const head = (
     <div className="flex items-center justify-between gap-2">
       <h2 className="font-semibold">{t('saf.title')}</h2>
-      {canEdit && !form && <Button variant="secondary" onClick={() => { setErrors({}); setForm(fromStudent(student)) }} data-action="edit-admission-form">{t('common.edit')}</Button>}
+      {canEdit && !form && <Button write variant="secondary" onClick={() => { setErrors({}); setForm(fromStudent(student)) }} data-action="edit-admission-form">{t('common.edit')}</Button>}
     </div>
   )
 

@@ -40,10 +40,10 @@ export default function DueBlockCard({ studentId }) {
       {d.exemptions.length > 0 && (
         <ul className="text-sm">
           {d.exemptions.map(e => <li key={e.id} dir="auto">{t(`due_block.scopes.${e.scope}`)} · {e.reason}{e.expires_at ? ` · ${t('due_block.until', { date: fmtDate(e.expires_at, locale) })}` : ''}</li>)}
-          <li><Button variant="ghost" onClick={revoke}>{t('due_block.remove')}</Button></li>
+          <li><Button write variant="ghost" onClick={revoke}>{t('due_block.remove')}</Button></li>
         </ul>
       )}
-      <form onSubmit={handleSubmit(grant)} className="grid gap-3 sm:grid-cols-3" noValidate>
+      <form data-write="1" onSubmit={handleSubmit(grant)} className="grid gap-3 sm:grid-cols-3" noValidate>
         <Select label={t('due_block.scope')} options={SCOPES.map(s => ({ value: s, label: t(`due_block.scopes.${s}`) }))} {...register('scope')} />
         <Input label={t('due_block.reason')} error={errors.reason?.message} {...register('reason', { required: t('due_block.reason') })} />
         <Input type="date" ltr label={t('due_block.expires')} error={errors.expires_at?.message} {...register('expires_at')} />

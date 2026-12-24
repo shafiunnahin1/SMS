@@ -45,7 +45,7 @@ export default function ClassAmounts({ category }) {
         options={[{ value: '0', label: t('fees.class_amounts.every_year') }, ...(years.data ?? []).map(y => ({ value: String(y.id), label: y.name }))]} />
       {q.isPending ? <Loader type="skeleton" rows={5} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : (
         <div className="flex flex-col gap-1">
-          <div className="flex gap-2"><Button variant="ghost" onClick={() => all(true)}>{t('next_year.all')}</Button><Button variant="ghost" onClick={() => all(false)}>{t('next_year.none')}</Button></div>
+          <div data-write="1" className="flex gap-2"><Button variant="ghost" onClick={() => all(true)}>{t('next_year.all')}</Button><Button variant="ghost" onClick={() => all(false)}>{t('next_year.none')}</Button></div>
           {q.data.classes.map(c => (
             <label key={c.program_id} className="flex items-center justify-between gap-2 h-row">
               <span className="flex items-center gap-2"><input type="checkbox" checked={Boolean(picked[c.program_id])} onChange={e => setPicked(p => ({ ...p, [c.program_id]: e.target.checked }))} />
@@ -57,7 +57,7 @@ export default function ClassAmounts({ category }) {
               </span>
             </label>))}
         </div>)}
-      <div className="flex flex-wrap items-end gap-2">
+      <div data-write="1" className="flex flex-wrap items-end gap-2">
         <Select label={t('fees.class_amounts.for_whom')} value={gender} onChange={e => setGender(e.target.value)} className="sm:w-40" data-testid="amount-gender"
           options={['all', 'male', 'female'].map(g => ({ value: g, label: t(`fees.class_amounts.g_${g}`) }))} />
         <Input label={t('fees.class_amounts.amount_for', { n: ids.length })} ltr inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} className="sm:w-48" />

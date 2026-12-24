@@ -34,7 +34,8 @@ export const omrFromSaved = (s) => ({ ...OMR_DEFAULTS, title: s.title ?? '', sub
   question_mark: s.marking?.question_mark ?? '1.00', negative_mark_enabled: !!s.marking?.negative_mark_enabled, negative_mark: s.marking?.negative_mark ?? '0.00',
   multiple_answer_policy: s.marking?.multiple_answer_policy ?? 'wrong' })
 
-export default function OmrDesigner({ id, form, onSaved }) {
+// `viewOnly` (D353 (3)): the settings save themselves, so on a page ticked "view" they stay as they are
+export default function OmrDesigner({ id, form, onSaved, viewOnly = false }) {
   const { t } = useTranslation()
   const paper = useQuery({ queryKey: ['qb-paper', id], queryFn: () => api.get(`/question-bank/papers/${id}`).then(r => r.data.data) })
   const [v, setV] = useState(() => (form?.settings ? omrFromSaved(form.settings) : OMR_DEFAULTS))
@@ -53,7 +54,7 @@ export default function OmrDesigner({ id, form, onSaved }) {
     digits: { class: Number(v.digits.class), subject: Number(v.digits.subject), set: Number(v.digits.set) } } })
   // save after a pause; the preview follows the saved settings
   useEffect(() => {
-    if (!dirty || locked || !v.title.trim()) return undefined
+    if (!dirty || locked || viewOnly || !v.title.trim()) return undefined
     const timer = setTimeout(async () => {
       setSaving(true)
       try { await api.put(`/question-bank/papers/${id}/omr-form`, body()); setError(''); setDirty(false); onSaved() }
@@ -120,7 +121,7 @@ export default function OmrDesigner({ id, form, onSaved }) {
           {error && <p className="text-xs text-red-600" role="alert">{error}</p>}
         </Card>
 
-        <fieldset disabled={locked} className="flex flex-col gap-3">
+        <fieldset disabled={locked || viewOnly} className="flex flex-col gap-3">
           <Section title={t('qbomr.sec_output')}>
             <Labelled label={t('qbomr.page_size')}><select className={field} name="page_size" value={v.page_size} onChange={e => set({ page_size: e.target.value })}>{['a4', 'a5', 'legal'].map(x => <option key={x} value={x}>{x.toUpperCase()}</option>)}</select></Labelled>
             <p className="text-xs text-content-muted" dir="ltr">{dims[0]} × {dims[1]} mm</p>
@@ -135,16 +136,16 @@ export default function OmrDesigner({ id, form, onSaved }) {
           </Section>
         </fieldset>
         <Card className="flex flex-col gap-2">
-          {!locked && <Button onClick={() => act('generate')} disabled={!form || dirty || saving || !fits} data-action="generate"><Lock aria-hidden="true" className="h-4 w-4" />{t('qbomr.generate')}</Button>}
+          {!locked && <Button write onClick={() => act('generate')} disabled={!form || dirty || saving || !fits} data-action="generate"><Lock aria-hidden="true" className="h-4 w-4" />{t('qbomr.generate')}</Button>}
           {locked && <>
             {/* owner 2026-10-24: one sheet for every set - the student bubbles the set code, the sheet names no set */}
             {firstSet && <div className="flex flex-wrap gap-2"><PrintButton variant="primary" url={`/question-bank/papers/${id}/omr-form/pdf`} params={{ set: firstSet }} filename={`omr-${form.code}.pdf`} label={t('qbpv.print')} /></div>}
-            <Button variant="secondary" onClick={() => act('unlock')} data-action="unlock"><Unlock aria-hidden="true" className="h-4 w-4" />{t('qbomr.unlock')}</Button>
+            <Button write variant="secondary" onClick={() => act('unlock')} data-action="unlock"><Unlock aria-hidden="true" className="h-4 w-4" />{t('qbomr.unlock')}</Button>
             <p className="text-xs text-content-muted">{t('qbomr.locked_hint', { version: form.layout_version })}</p>
           </>}
         </Card>
 
-        <fieldset disabled={locked} className="flex flex-col gap-3">
+        <fieldset disabled={locked || viewOnly} className="flex flex-col gap-3">
           <Section title={t('qbomr.sec_marking')}>
             <Labelled label={t('qbomr.question_mark')}><input className={field} dir="ltr" inputMode="decimal" name="question_mark" value={v.question_mark} onChange={e => set({ question_mark: e.target.value })} /></Labelled>
             <Labelled label={t('qbomr.negative')}><select className={field} name="negative_mark_enabled" value={v.negative_mark_enabled ? '1' : '0'} onChange={e => set({ negative_mark_enabled: e.target.value === '1' })}>

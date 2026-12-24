@@ -79,7 +79,7 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
                       <span className="text-xs text-content-muted">{t('exams.full_short', { n: Number(s.full_marks) })}</span>
                     </span>
                   </button>
-                  {(!locked || isAdmin) && <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('exams.folder_menu', { name: s.name })}
+                  {(!locked || isAdmin) && <button data-write="1" type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('exams.folder_menu', { name: s.name })}
                     aria-expanded={menu === s.subject_id} onClick={() => setMenu(menu === s.subject_id ? null : s.subject_id)} data-action="subject-menu">
                     <MoreVertical aria-hidden="true" className="h-5 w-5" /></button>}
                 </div>
@@ -105,7 +105,7 @@ export default function SubjectFolders({ examId, subjects, locked, onSaved, prog
         })}
       </div>
       {!locked && missing.length > 0 && (
-        <label className="flex flex-col gap-1 text-sm sm:max-w-xs"><span>{t('exams.add_subject')}</span>
+        <label data-write="1" className="flex flex-col gap-1 text-sm sm:max-w-xs"><span>{t('exams.add_subject')}</span>
           <select className="h-10 rounded-token px-2 bg-surface text-content [border:1px_solid_var(--line)]" value="" onChange={e => addSubject(e.target.value)} data-action="add-subject">
             <option value="">—</option>{missing.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select></label>)}

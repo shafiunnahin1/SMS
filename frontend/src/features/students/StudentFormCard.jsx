@@ -28,7 +28,7 @@ export default function StudentFormCard({ student, canEdit = false, onSaved }) {
   if (editing) return <Card data-testid="student-form-card"><StudentForm student={student} limited onSubmit={onSubmit} onCancel={() => setEditing(false)} /></Card>
   return (
     <div className="flex flex-col gap-2" data-testid="student-form-card">
-      {canEdit && <div><Button variant="secondary" onClick={() => setEditing(true)} data-action="edit-student">{t('common.edit')}</Button></div>}
+      {canEdit && <div><Button write variant="secondary" onClick={() => setEditing(true)} data-action="edit-student">{t('common.edit')}</Button></div>}
       <AdmissionForm student={student} />
     </div>
   )

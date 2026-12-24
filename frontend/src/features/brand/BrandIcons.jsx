@@ -44,7 +44,7 @@ function Tile({ kind }) {
           {shown ? <img src={shown} alt={t(`website.${kind}_title`)} className={`${cls} object-contain ${mine ? '' : 'opacity-50'}`} data-testid={`brand-${kind}-img`} /> : <ImagePlus aria-hidden="true" className="h-6 w-6 text-content-muted" />}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <label className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${busy ? 'opacity-60' : ''}`}>
+          <label data-write="1" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${busy ? 'opacity-60' : ''}`}>
             <ImagePlus aria-hidden="true" className="h-4 w-4 shrink-0" />{t(busy ? 'website.uploading' : mine ? 'website.icon_change' : 'website.icon_add')}
             <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => upload(e.target)} data-testid={`${kind}-input`} />
           </label>

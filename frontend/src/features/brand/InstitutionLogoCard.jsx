@@ -40,7 +40,7 @@ export default function InstitutionLogoCard({ bare = false }) {
           ? <img src={theme.logo_url} alt={t('website.logo_title')} className="h-16 w-16 rounded-token object-contain border border-border" data-testid="institution-logo-img" />
           : <span aria-hidden="true" className="h-16 w-16 rounded-token bg-primary text-on-primary inline-flex items-center justify-center text-2xl font-semibold">{name.slice(0, 1)}</span>}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <label className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${busy ? 'opacity-60' : ''}`}>
+          <label data-write="1" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${busy ? 'opacity-60' : ''}`}>
             <ImagePlus aria-hidden="true" className="h-4 w-4 shrink-0" />{t(busy ? 'website.uploading' : theme?.logo_url ? 'website.logo_change' : 'website.logo_add')}
             <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={e => upload(e.target)} data-testid="logo-input" />
           </label>
