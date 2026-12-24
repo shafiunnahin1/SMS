@@ -107,3 +107,15 @@ describe('a very long list (D360 fix)', () => {
     }
   })
 })
+
+describe('the table header on every page (D360 fix)', () => {
+  it('repeats a header only where a table goes on past the page start', async () => {
+    const { tableAt } = await import('../features/print/pageExport')
+    const spans = [{ top: 100, bottom: 3000, headTop: 100, headBottom: 130 }, { top: 3100, bottom: 5000, headTop: 3100, headBottom: 3130 }]
+    expect(tableAt(spans, 50)).toBeNull()            // above any table
+    expect(tableAt(spans, 110)).toBeNull()           // the page starts on the header itself
+    expect(tableAt(spans, 1200)).toBe(spans[0])      // inside the first table's rows
+    expect(tableAt(spans, 3050)).toBeNull()          // between two tables
+    expect(tableAt(spans, 4000)).toBe(spans[1])
+  })
+})

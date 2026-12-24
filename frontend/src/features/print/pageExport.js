@@ -61,35 +61,63 @@ export function sheetOf(area, { institution = '', title = '', date = '' } = {}) 
 // error); each band is cut into pages at a white row, and the next band starts where the last whole page ended (D360 fix)
 export const BAND_PAGES = 4
 export const JPG_MAX_PIXELS = 16_000_000
+/** each table's place in the sheet (CSS px from its top): the table and its header row */
+export function tableSpans(wrap) {
+  const base = wrap.getBoundingClientRect().top
+  return [...wrap.querySelectorAll('table')].map(t => {
+    const head = t.tHead?.getBoundingClientRect()
+    const r = t.getBoundingClientRect()
+    return { top: r.top - base, bottom: r.bottom - base, headTop: head ? head.top - base : null, headBottom: head ? head.bottom - base : null }
+  }).filter(t => t.headTop !== null && t.headBottom > t.headTop)
+}
+
+/** the table whose rows go on past a page start at `y` (so the new page repeats its header), or null */
+export function tableAt(spans, y) {
+  return spans.find(t => y >= t.headBottom - 1 && y < t.bottom - 2) ?? null
+}
+
 async function pagesOf(area, meta, maxPixels = Infinity) {
   const wrap = sheetOf(area, meta)
   try {
     const total = Math.ceil(wrap.scrollHeight)
     if (A4_PX * 2 * total * 2 > maxPixels) throw new Error('too_long')   // known before any drawing
     const pageCss = Math.floor(A4_PX * 297 / 210)
+    const spans = tableSpans(wrap)
     const draw = await paperDrawer(wrap)
+    const heads = new Map()   // a table's header row, drawn once, put on top of every page its rows continue on
+    const headOf = async (t) => {
+      if (!heads.has(t)) heads.set(t, await draw(2, { offset: t.headTop, height: t.headBottom - t.headTop }))
+      return heads.get(t)
+    }
     const pages = []
+    const pageHeight = pageCss * 2
     let offset = 0
+    let first = true
     while (offset < total) {
       const band = Math.min(total - offset, pageCss * BAND_PAGES)
       const last = offset + band >= total
       const canvas = await draw(2, { offset, height: band })
       const ctx = canvas.getContext('2d')
-      const pageHeight = pageCss * 2
       let top = 0
       while (top < canvas.height) {
+        const at = offset + top / 2
+        const table = first ? null : tableAt(spans, at)
+        const head = table ? await headOf(table) : null
+        const room = pageHeight - (head?.height ?? 0)
         const left = canvas.height - top
-        if (left <= pageHeight && !last) break   // the rest goes to the next band
-        const end = left <= pageHeight ? canvas.height : whiteRow(ctx, canvas.width, top + Math.floor(pageHeight * 0.75), top + pageHeight)
+        if (left <= room && !last) break   // the rest goes to the next band
+        const end = left <= room ? canvas.height : whiteRow(ctx, canvas.width, top + Math.floor(room * 0.75), top + room)
         const page = document.createElement('canvas')
         page.width = canvas.width
         page.height = pageHeight
         const p = page.getContext('2d')
         p.fillStyle = 'white'
         p.fillRect(0, 0, page.width, page.height)
-        p.drawImage(canvas, 0, top, canvas.width, end - top, 0, 0, canvas.width, end - top)
+        if (head) p.drawImage(head, 0, 0)
+        p.drawImage(canvas, 0, top, canvas.width, end - top, 0, head?.height ?? 0, canvas.width, end - top)
         pages.push(page)
         top = end
+        first = false
       }
       if (last) break
       offset += top / 2
