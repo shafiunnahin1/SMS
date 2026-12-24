@@ -6,7 +6,7 @@ use App\Models\{DepartmentDutyAssignment, DepartmentMembership, FeeWaiver, Leave
 use Illuminate\Http\Request;
 
 // D206 TDM.3 (owner choice): a teacher in department mode never acts on their own matters - their own leave or its cover, their
-// own pay rows (advances, adjustments, revisions, pay accounts, salary history), their own staff / teacher record or profile.
+// own pay rows (advances, adjustments, revisions, pay accounts, salary history), their own attendance row, staff / teacher record or profile.
 // Checked once per request, after the department-mode switch and before any controller or validation; 403 `own_matter`.
 // D312 (3) / D353 (4) keep it for a person working in the admin panel by a page tick: there also their own account and access rights.
 final class OwnMatter
@@ -29,6 +29,11 @@ final class OwnMatter
         // their own profile / record
         if ($uri === 'staff/profile' || $uri === 'profile' || str_starts_with($uri, 'profile/')) return true;   // D292 PRF.1
         if (str_starts_with($uri, 'hr/staff/{id}') && in_array((int) $route->parameter('id'), $staffIds, true)) return true;
+        if ($uri === 'teachers/{id}' && !$request->isMethodSafe() && in_array((int) $route->parameter('id'), $teacherIds, true)) return true;
+        // their own attendance row (the other rows are saved in a request without it)
+        foreach (['teacher-attendance' => ['teacher_id', $teacherIds], 'hr/staff-attendance' => ['staff_id', $staffIds]] as $path => [$key, $ids]) {
+            if ($uri === $path && !$request->isMethodSafe() && collect((array) $request->input('records'))->contains(fn ($r) => is_array($r) && in_array((int) ($r[$key] ?? 0), $ids, true))) return true;
+        }
         // their own leave and its cover (a teacher's leave names the login, a staff member's the staff record)
         $leave = $route->parameter('leave') ?? (str_starts_with($uri, 'hr/leaves/{id}/') ? $route->parameter('id') : null);
         if ($leave !== null && LeaveApplication::whereKey((int) $leave)->where(fn ($q) => $q->where('user_id', $user->id)->orWhereIn('staff_id', $staffIds))->exists()) return true;

@@ -127,6 +127,27 @@ class TickedPayPagesTest extends PayrollRunTestCase
         $this->assertFalse(request()->attributes->has(AdminPanel::ATTRIBUTE));
     }
 
+    public function test_a_raise_for_many_leaves_out_the_person_who_proposes_it(): void
+    {
+        [$i, $admin, $staff, , $user, $teacher] = $this->withTeacher();
+        $h = $this->hostOf($i);
+        $this->tick($user, ['hr-increments' => 'edit']);
+        $body = ['percent' => '10.00', 'effective_from' => '2026-10-20', 'payee_types' => ['teacher', 'staff'], 'min_months_since_last' => 0, 'arrears_policy' => 'none'];
+        $people = fn ($r) => collect($r->assertOk()->json('data.rows'))->map(fn ($x) => $x['type'].':'.$x['id'])->sort()->values()->all();
+        $all = $people($this->api('POST', $h, 'hr/increment-batches/preview', $admin, $body));
+        $this->assertContains("teacher:{$teacher->id}", $all);
+        $this->assertContains("staff:{$staff->id}", $all);
+        // the same batch from a ticked teacher: everybody but themselves, however the list is cut
+        $preview = $this->panel('POST', $h, 'hr/increment-batches/preview', $user, $body);
+        $this->assertSame(array_values(array_diff($all, ["teacher:{$teacher->id}"])), $people($preview));
+        $this->assertSame([], $people($this->panel('POST', $h, 'hr/increment-batches/preview', $user, ['payee_types' => ['teacher']] + $body)));
+        $rows = $this->panel('POST', $h, 'hr/increment-batches', $user, ['preview_token' => $preview->json('data.preview_token')])->assertOk()->json('data');
+        $this->assertCount(count($all) - 1, $rows);
+        $this->bindTenant($i);
+        $this->assertSame(0, SalaryRevision::where('payee_type', 'teacher')->where('payee_id', $teacher->id)->where('kind', 'increment')->count());
+        $this->assertSame([$user->id], SalaryRevision::where('kind', 'increment')->distinct()->pluck('proposed_by')->all());
+    }
+
     public function test_own_pay_line_and_final_settlement_stay_closed(): void
     {
         [$i, $admin, $staff, $accountant, $user, $teacher] = $this->withTeacher();
