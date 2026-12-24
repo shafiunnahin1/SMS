@@ -14,7 +14,9 @@ class CashBookGuideSeeder extends Seeder
     public const PAGES = ['admin/fees/cashbook', 'accountant/cashbook', 'admin/accounting/vouchers',
         'admin/fees/collect', 'admin/fees/dues', 'admin/fees/receipts', 'admin/fees/installments', 'admin/fees/categories', 'admin/fees/waivers',
         'admin/fees/refunds', 'admin/scholarships', 'admin/payments', 'admin/expenses', 'admin/teacher-payouts',
-        'admin/accounting/accounts', 'admin/accounting/budgets', 'admin/accounting/bank', 'admin/accounting/reports'];
+        'admin/accounting/accounts', 'admin/accounting/budgets', 'admin/accounting/bank', 'admin/accounting/reports',
+        // MENU.5: the registration menu
+        'admin/students', 'admin/teachers', 'admin/staff', 'admin/hr/staff', 'admin/leads', 'admin/admission', 'admin/students/id-cards', 'admin/certificates', 'admin/alumni'];
 
     public function run(): void
     {
