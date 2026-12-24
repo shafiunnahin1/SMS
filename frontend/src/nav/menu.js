@@ -50,14 +50,14 @@ export const MENU = {
     // D158 (1): one "পরীক্ষা" group (like the fee group) - every exam/result item and every question-bank item
     { key: 'exam-group', label: 'পরীক্ষা ও ফলাফল', icon: 'FileText', children: [
       it('exams',      '/admin/exams',      'পরীক্ষা ও ফলাফল', { icon: 'FileText', module: 'exams' }),
-      it('question-bank','/admin/question-bank','প্রশ্নব্যাংক', { icon: 'Library', module: 'question_bank' }),
+      it('question-bank','/admin/question-bank','প্রশ্নব্যাংক', { icon: 'Library', module: 'question_bank', tab: 'qb' }),
       it('ai','/admin/ai','AI সহকারী', { icon: 'MessageCircle', module: 'ai_assistant' }),   // D164 AI-P1.3
-      it('qb-papers','/admin/question-bank/papers','প্রশ্নপত্র', { icon: 'FileText', module: 'question_bank' }),
+      it('qb-papers','/admin/question-bank/papers','প্রশ্নপত্র', { icon: 'FileText', module: 'question_bank', tab: 'qb' }),
       it('study-materials','/admin/study-materials','শিক্ষা-উপকরণ', { icon: 'Folder', module: 'question_bank' }),
-      it('qb-spending','/admin/question-bank/spending','প্রশ্নব্যাংকের খরচ', { icon: 'Wallet', module: 'question_bank' }),
+      it('qb-spending','/admin/question-bank/spending','প্রশ্নব্যাংকের খরচ', { icon: 'Wallet', module: 'question_bank', tab: 'qb' }),
       it('admit-cards','/admin/exams/admit-cards','প্রবেশপত্র', { icon: 'IdCard', module: 'admit_card' }),
-      it('merit-list','/admin/exams/merit-list','মেধা তালিকা', { icon: 'Medal', module: 'merit_list' }),
-      it('result-sheets','/admin/exams/result-sheets','ফাইনাল ফলাফল ও Tabulation', { icon: 'Trophy', module: 'result_sheets' }),
+      it('merit-list','/admin/exams/merit-list','মেধা তালিকা', { icon: 'Medal', module: 'merit_list', tab: 'results' }),
+      it('result-sheets','/admin/exams/result-sheets','ফাইনাল ফলাফল ও Tabulation', { icon: 'Trophy', module: 'result_sheets', tab: 'results' }),
       it('quiz', '/admin/quiz', 'অনলাইন পরীক্ষা', { module: 'online_quiz' }),
     ]},
     { key: 'fees', label: 'ফি ও হিসাব', icon: 'Wallet', children: [
@@ -354,7 +354,8 @@ export const MENU = {
 export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব',
   people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ',   // MENU.4: the registration menu
   attendance: 'উপস্থিতি',   // MENU.6: daily and period attendance
-  routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC' }   // MENU.8: class and teaching
+  routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC',   // MENU.8: class and teaching
+  qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation' }   // MENU.10: exams
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

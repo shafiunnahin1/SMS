@@ -62,5 +62,11 @@ class TabGroupGrantTest extends TestCase
         $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['homework']])->assertOk();
         $this->assertNotSame('page_not_granted', $as('homework'));
         $this->assertSame('page_not_granted', $as('syllabus/units'));
+
+        // MENU.10: question papers and question bank spending, merit list and tabulation stay separate ticks
+        $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['qb-papers', 'merit-list']])->assertOk();
+        $this->assertNotSame('page_not_granted', $as('question-bank/papers'));
+        $this->assertSame('page_not_granted', $as('question-bank/spending'));
+        $this->assertSame('page_not_granted', $as('result-sheets'));
     }
 }

@@ -107,3 +107,20 @@ describe('year end tab for coaching (D360 MENU.8)', () => {
     expect(foldTabs(nav).find(i => i.key === 'academic').children.map(i => i.path)).toContain('/admin/academic/promotion')
   })
 })
+
+describe('exams menu tab groups (D360 MENU.10)', () => {
+  const ex = { modules: ['exams', 'question_bank', 'ai_assistant', 'admit_card', 'merit_list', 'result_sheets', 'online_quiz'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.path === '/admin/exams' || i.children?.some(c => c.path === '/admin/exams')).children
+  it('folds the question bank pages and the result pages', () => {
+    const nav = buildNav('admin', ex)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).not.toContain('/admin/question-bank/papers')
+    expect(paths).not.toContain('/admin/question-bank/spending')
+    expect(paths).not.toContain('/admin/exams/result-sheets')
+    expect(tabsFor(nav, '/admin/question-bank/spending').map(i => i.path)).toEqual(['/admin/question-bank', '/admin/question-bank/papers', '/admin/question-bank/spending'])
+    expect(tabsFor(nav, '/admin/exams/merit-list').map(i => i.path)).toEqual(['/admin/exams/merit-list', '/admin/exams/result-sheets'])
+  })
+  it('gives a merit-list-only tick no tabulation tab', () => {
+    expect(tabsFor(panelNav(buildNav('admin', ex), ['merit-list']), '/admin/exams/merit-list')).toEqual([])
+  })
+})
