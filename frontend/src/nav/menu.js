@@ -26,8 +26,8 @@ export const MENU = {
       it('alumni', '/admin/alumni', 'প্রাক্তন শিক্ষার্থী', { module: 'alumni' }),
     ]},
     { key: 'attendance-group', label: 'উপস্থিতি', icon: 'CalendarCheck', children: [
-      it('attendance', '/admin/attendance', 'উপস্থিতি', { icon: 'CalendarCheck', module: 'attendance' }),
-      it('period-att', '/admin/attendance/periods', 'Period হাজিরা', { icon: 'ListChecks', module: 'period_attendance' }),
+      it('attendance', '/admin/attendance', 'উপস্থিতি', { icon: 'CalendarCheck', module: 'attendance', tab: 'attendance' }),
+      it('period-att', '/admin/attendance/periods', 'Period হাজিরা', { icon: 'ListChecks', module: 'period_attendance', tab: 'attendance' }),
       it('student-leave','/admin/leave/students','ছাত্রের ছুটি', { icon: 'CalendarOff', module: 'student_leave' }),
       it('devices','/admin/devices','উপস্থিতি-ডিভাইস (RFID/QR)', { module: 'attendance_devices' }),
     ]},
@@ -352,7 +352,8 @@ export const MENU = {
 // D360 MENU.1: pages that share a `tab` show as ONE menu line (the first page this person may open, under the group name) and as
 // tabs on top of each of those pages. Each tab keeps its own page key, so a grant still opens only its own tab (the server checks it too).
 export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব',
-  people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ' }   // MENU.4: the registration menu
+  people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ',   // MENU.4: the registration menu
+  attendance: 'উপস্থিতি' }   // MENU.6: daily and period attendance
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

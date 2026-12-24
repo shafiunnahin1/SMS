@@ -37,5 +37,20 @@ class TabGroupGrantTest extends TestCase
         $refused('certificates');
         $opens('hr/staff');
         $refused('admin/staff');
+
+        // MENU.6: with an accountant (daily and period attendance are a teacher's own work, so a teacher opens them anyway):
+        // a period attendance tick does not open daily attendance, and the other way round
+        $acc = $this->makeUser($s['i'], 'accountant');
+        $acc->forceFill(['must_change_password' => false])->save();
+        $as = function (string $p) use ($h, $acc) {
+            $this->app['auth']->forgetGuards();
+            return $this->json('GET', "http://{$h}/api/v1/{$p}", [], ['Authorization' => 'Bearer ' . $acc->createToken('t')->plainTextToken, 'X-Admin-Panel' => '1'])->json('error');
+        };
+        $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['period-att']])->assertOk();
+        $this->assertNotSame('page_not_granted', $as('period-attendance/report'));
+        $this->assertSame('page_not_granted', $as('attendance'));
+        $this->api('PUT', $h, "admin/users/{$acc->id}/page-grants", $s['admin'], ['pages' => ['attendance']])->assertOk();
+        $this->assertNotSame('page_not_granted', $as('attendance'));
+        $this->assertSame('page_not_granted', $as('period-attendance/report'));
     }
 }
