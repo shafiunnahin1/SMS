@@ -216,6 +216,8 @@ R21_APPROVED.update({'MENU.1': ('D360', ['PGR.1']), 'MENU.2': ('D360', ['MENU.1'
 R21_APPROVED.update({'MENU.4': ('D360', ['MENU.3']), 'MENU.5': ('D360', ['MENU.4']), 'MENU.6': ('D360', ['MENU.5']), 'MENU.7': ('D360', ['MENU.6']), 'MENU.8': ('D360', ['MENU.7']), 'MENU.9': ('D360', ['MENU.8']), 'MENU.10': ('D360', ['MENU.9']), 'MENU.11': ('D360', ['MENU.10']), 'MENU.12': ('D360', ['MENU.11']), 'MENU.13': ('D360', ['MENU.12']), 'MENU.14': ('D360', ['MENU.13']), 'MENU.15': ('D360', ['MENU.14']), 'MENU.16': ('D360', ['MENU.15']), 'MENU.17': ('D360', ['MENU.16']), 'MENU.18': ('D360', ['MENU.17']), 'MENU.19': ('D360', ['MENU.18']), 'MENU.20': ('D360', ['MENU.19']), 'MENU.21': ('D360', ['MENU.20']), 'MENU.22': ('D360', ['MENU.21']), 'MENU.23': ('D360', ['MENU.22'])})
 # D361: print only lists and documents; the full student list on A4
 R21_APPROVED.update({'PRB.1': ('D361', ['MENU.11']), 'PRB.2': ('D361', ['PRB.1'])})
+# D362: the A4 student list, one table per class, section and village
+R21_APPROVED.update({'PRB.3': ('D362', ['PRB.2'])})
 R21_TABLES.update({'CASHC.1': {'cash_book_periods': 'D357'}})
 R21_TABLES.update({'YE.4': {'programs': 'D349', 'enrollments': 'D349'}})
 # D339: SWA.1 SweetAlert2 popups
