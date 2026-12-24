@@ -128,7 +128,7 @@ export default function ReceiptView({ receipt, onPdf = null, pdfLoading = false 
         ))}
       </div>
       <div className="overflow-x-auto">
-        <div ref={ref} className="receipt-print inline-flex gap-2 bg-surface">{(copies === 2 ? ['office', 'student'] : ['single']).map(sheet)}</div>
+        <div ref={ref} className="receipt-print inline-flex gap-2 bg-surface" data-copies={copies}>{(copies === 2 ? ['office', 'student'] : ['single']).map(sheet)}</div>
       </div>
       <div className="receipt-no-print flex flex-wrap gap-2">
         <Button variant="secondary" onClick={printReceipt}><Printer aria-hidden="true" className="h-4 w-4" />{t('fees.receipt_view.print')}</Button>

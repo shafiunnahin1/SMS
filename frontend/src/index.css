@@ -65,3 +65,9 @@
    landscape) and the question paper keep their own paper */
 @page a4p { size: A4 portrait; }
 @media print { body.printing-page { page: a4p; } }
+/* D325/D361: the receipt with the office copy is two A5 copies side by side: landscape A4 with no margin, chosen by itself */
+@page a4l { size: A4 landscape; margin: 0; }
+@media print {
+  body.printing-receipt:has(.receipt-print[data-copies="2"]) { page: a4l; }
+  body.printing-receipt .receipt-print[data-copies="2"] { gap: 0; }
+}
