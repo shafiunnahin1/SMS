@@ -62,23 +62,23 @@ export const MENU = {
     ]},
     { key: 'fees', label: 'ফি ও হিসাব', icon: 'Wallet', children: [
       it('collect',     '/admin/fees/collect',     'ফি আদায়', { module: 'fees', primary: true }),
-      it('dues',        '/admin/fees/dues',        'বকেয়া', { module: 'fees' }),
-      it('receipts',    '/admin/fees/receipts',    'রসিদ', { icon: 'Receipt', module: 'fees' }),   // D325 RCT.2
-      it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment' }),   // D211 INST.2
+      it('dues',        '/admin/fees/dues',        'বকেয়া', { module: 'fees', tab: 'fee-records' }),
+      it('receipts',    '/admin/fees/receipts',    'রসিদ', { icon: 'Receipt', module: 'fees', tab: 'fee-records' }),   // D325 RCT.2
+      it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment', tab: 'fee-records' }),   // D211 INST.2
       it('categories',  '/admin/fees/categories',  'ফি-র খাত', { module: 'fees' }),
-      it('waivers',     '/admin/fees/waivers',     'ছাড় ও মওকুফ', { module: 'fees', since: 'R2' }),   // D275 ADF.4: the page
+      it('waivers',     '/admin/fees/waivers',     'ছাড় ও মওকুফ', { module: 'fees', since: 'R2', tab: 'relief' }),   // D275 ADF.4: the page
       it('online',      '/admin/payments',         'অনলাইন পেমেন্ট', { module: 'online_payment' }),
-      it('refunds',    '/admin/fees/refunds',    'রিফান্ড', { module: 'fees', since: 'R3' }),
-      it('scholarships', '/admin/scholarships', 'বৃত্তি', { module: 'scholarships' }),
+      it('refunds',    '/admin/fees/refunds',    'রিফান্ড', { module: 'fees', since: 'R3', tab: 'relief' }),
+      it('scholarships', '/admin/scholarships', 'বৃত্তি', { module: 'scholarships', tab: 'relief' }),
       it('expenses',   '/admin/expenses',   'আয়-ব্যয়', { icon: 'Receipt', module: 'expenses' }),
       it('cashbook',   '/admin/fees/cashbook',   'ক্যাশবুক',  { module: 'cashbook' }),
       it('teacher_payouts', '/admin/teacher-payouts', 'শিক্ষকের পারিশ্রমিক', { icon: 'Banknote', module: 'teacher_payouts' }),   // D223 TPO.2
-      it('payouts',    '/admin/teacher-payouts', 'শিক্ষক পেমেন্ট', { icon: 'Banknote', module: 'teacher_payouts' }),
-      it('acc-vouchers', '/admin/accounting/vouchers', 'ভাউচার', { module: 'accounting' }),
-      it('acc-accounts', '/admin/accounting/accounts', 'অ্যাকাউন্ট-চার্ট', { module: 'accounting' }),
-      it('acc-budgets',  '/admin/accounting/budgets',  'বাজেট', { module: 'accounting' }),
-      it('acc-bank',     '/admin/accounting/bank',     'ব্যাংক মিলান', { module: 'accounting' }),
-      it('acc-reports',  '/admin/accounting/reports',  'হিসাব-রিপোর্ট', { module: 'accounting' }),
+      it('payouts',    '/admin/teacher-payouts', 'শিক্ষক পেমেন্ট', { icon: 'Banknote', module: 'teacher_payouts' }),   // D360 MENU.1: the same page as the line above, so foldTabs shows it once
+      it('acc-vouchers', '/admin/accounting/vouchers', 'ভাউচার', { module: 'accounting', tab: 'accounting' }),
+      it('acc-accounts', '/admin/accounting/accounts', 'অ্যাকাউন্ট-চার্ট', { module: 'accounting', tab: 'accounting' }),
+      it('acc-budgets',  '/admin/accounting/budgets',  'বাজেট', { module: 'accounting', tab: 'accounting' }),
+      it('acc-bank',     '/admin/accounting/bank',     'ব্যাংক মিলান', { module: 'accounting', tab: 'accounting' }),
+      it('acc-reports',  '/admin/accounting/reports',  'হিসাব-রিপোর্ট', { module: 'accounting', tab: 'accounting' }),
     ]},
     { key: 'communication', label: 'যোগাযোগ', icon: 'Megaphone', children: [
       it('notices', '/admin/notices', 'নোটিশ', { icon: 'Megaphone', module: 'notices' }),
@@ -347,6 +347,38 @@ export const MENU = {
     it('page-guides','/super-admin/page-guides','পাতার নির্দেশিকা',{icon:'LifeBuoy', since: 'R3'}),   // D350 GDE.2
     it('settings','/super-admin/settings','সেটিংস',{icon:'Settings'}),
   ],
+}
+
+// D360 MENU.1: pages that share a `tab` show as ONE menu line (the first page this person may open, under the group name) and as
+// tabs on top of each of those pages. Each tab keeps its own page key, so a grant still opens only its own tab (the server checks it too).
+export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও কিস্তি', relief: 'ছাড়, রিফান্ড ও বৃত্তি', accounting: 'হিসাব' }
+
+/** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
+export function foldTabs(nav, translate = (l) => l) {
+  const fold = (list) => {
+    const seen = new Set()
+    const paths = new Set()
+    return list.flatMap((i) => {
+      if (i.children) return [{ ...i, children: fold(i.children) }]
+      if (i.path && paths.has(i.path)) return []   // two lines opening the same page show once
+      if (i.path) paths.add(i.path)
+      if (!i.tab) return [i]
+      if (seen.has(i.tab)) return []
+      seen.add(i.tab)
+      return [{ ...i, label: translate(TAB_GROUPS[i.tab]) }]
+    })
+  }
+  return fold(nav)
+}
+
+/** the tabs (pages of the same group this person may open) for the page at pathname; [] when it is not in a group */
+export function tabsFor(nav, pathname) {
+  const flat = nav.flatMap((i) => i.children ?? [i])
+  const here = flat.filter((i) => i.tab && i.path && (pathname === i.path || pathname.startsWith(i.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0]
+  if (!here) return []
+  const out = []
+  for (const i of flat) if (i.tab === here.tab && !out.some((o) => o.path === i.path)) out.push(i)
+  return out.length > 1 ? out : []
 }
 
 // buildNav (docs/THEMING.md "nav/menu.js"): drop what the institution's modules / settings / this release hide, resolve {term} labels.

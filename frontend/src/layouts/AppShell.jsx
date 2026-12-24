@@ -4,7 +4,8 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
-import { buildNav, MENU } from '../nav/menu'
+import { buildNav, MENU, foldTabs, tabsFor } from '../nav/menu'
+import PageTabs from '../features/nav/PageTabs'
 import { navLabel } from '../i18n'
 import { useAuthStore } from '../store/authStore'
 import { useInstitutionStore } from '../store/institutionStore'
@@ -50,15 +51,16 @@ export default function AppShell() {
       const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
       // D322 ACC.9: departments left the site (their duties became page ticks): no department pages for a teacher, and a staff
       // member's own menu is their profile; their work is the admin pages ticked for them
-      return base
+      return base   // D360 MENU.1: the full list feeds the page tabs; the menu shows it folded (below)
     },
     [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, pages],
   )
 
   return (
     <Suspense fallback={<Loader type="page" fullScreen />}>
-      <Layout nav={nav} user={user} institution={institution} theme={theme}>
+      <Layout nav={foldTabs(nav, (l) => navLabel(l, locale))} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
+        <PageTabs tabs={tabsFor(nav, location.pathname)} />   {/* D360 MENU.1: the other pages of this page's group */}
         {!PLATFORM_ROLES.includes(user.role) && <GuideHost />}   {/* D350 GDE.2: the open menu page's guide pop-up */}
         {/* D353 ONEP.1: an own-work page is now its admin page - opened there when ticked, gone ("none") otherwise */}
         {ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
