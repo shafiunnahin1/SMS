@@ -81,12 +81,12 @@ export const MENU = {
       it('acc-reports',  '/admin/accounting/reports',  'হিসাব-রিপোর্ট', { module: 'accounting', tab: 'accounting' }),
     ]},
     { key: 'communication', label: 'যোগাযোগ', icon: 'Megaphone', children: [
-      it('notices', '/admin/notices', 'নোটিশ', { icon: 'Megaphone', module: 'notices' }),
-      it('letters', '/admin/letters', 'অফিসিয়াল চিঠি', { icon: 'FileText', module: 'notices' }),   // D210 LTR.1
-      it('sms',     '/admin/sms',     'SMS', { icon: 'MessageSquare', module: 'sms' }),
-      it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', since: 'R2' }),
-      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', since: 'R2' }),
-      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R2' }),
+      it('notices', '/admin/notices', 'নোটিশ', { icon: 'Megaphone', module: 'notices', tab: 'notice-letter' }),
+      it('letters', '/admin/letters', 'অফিসিয়াল চিঠি', { icon: 'FileText', module: 'notices', tab: 'notice-letter' }),   // D210 LTR.1
+      it('sms',     '/admin/sms',     'SMS', { icon: 'MessageSquare', module: 'sms', tab: 'sms-all' }),
+      it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', since: 'R2', tab: 'sms-all' }),
+      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', since: 'R2', tab: 'sms-all' }),
+      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R2', tab: 'sms-all' }),
       it('meetings', '/admin/meetings', 'অভিভাবক সভা', { module: 'parent_meeting' }),
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},
@@ -355,7 +355,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   people: 'কর্মকর্তা ও কর্মচারী', admission: 'ভর্তি', cards: 'আইডি কার্ড ও সনদ',   // MENU.4: the registration menu
   attendance: 'উপস্থিতি',   // MENU.6: daily and period attendance
   routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC',   // MENU.8: class and teaching
-  qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation' }   // MENU.10: exams
+  qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation',   // MENU.10: exams
+  'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS' }   // MENU.12: communication
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

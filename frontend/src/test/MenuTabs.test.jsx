@@ -124,3 +124,18 @@ describe('exams menu tab groups (D360 MENU.10)', () => {
     expect(tabsFor(panelNav(buildNav('admin', ex), ['merit-list']), '/admin/exams/merit-list')).toEqual([])
   })
 })
+
+describe('communication menu tab groups (D360 MENU.12)', () => {
+  const co = { modules: ['notices', 'sms', 'parent_meeting', 'events'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'communication').children
+  it('folds notices with letters, and the four SMS pages', () => {
+    const nav = buildNav('admin', co)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).toEqual(['/admin/notices', '/admin/sms', '/admin/meetings', '/admin/events'])
+    expect(tabsFor(nav, '/admin/letters').map(i => i.path)).toEqual(['/admin/notices', '/admin/letters'])
+    expect(tabsFor(nav, '/admin/sms/emergency').map(i => i.path)).toEqual(['/admin/sms', '/admin/sms/templates', '/admin/sms/campaigns', '/admin/sms/emergency'])
+  })
+  it('gives a letters-only tick no notices tab', () => {
+    expect(tabsFor(panelNav(buildNav('admin', co), ['letters']), '/admin/letters')).toEqual([])
+  })
+})
