@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import '../i18n'
 import PagePrintBar, { printAreaOf } from '../features/print/PagePrintBar'
 import { sheetOf } from '../features/print/pageExport'
 
 // D360 MENU.2: Print, PDF, JPG and Share on every page; the cash book keeps its own register buttons
-const at = (path) => render(<MemoryRouter initialEntries={[path]}><div data-print-root><PagePrintBar /><div data-print-area><h1>ভাউচার</h1></div></div></MemoryRouter>)
+// D361 PRB.1: the voucher page holds a list (a table), so it is a page with something to print
+const at = (path, body = <table><tbody><tr><td>V-1</td></tr></tbody></table>) => render(<MemoryRouter initialEntries={[path]}><div data-print-root><PagePrintBar /><div data-print-area><h1>ভাউচার</h1>{body}</div></div></MemoryRouter>)
 
 describe('page print bar (D360)', () => {
   it('shows the four buttons on a page and finds that page', () => {
@@ -53,5 +54,26 @@ describe('the printed copy shows what was chosen (D360 fix)', () => {
     expect(text).toContain('নোট')
     expect(wrap.querySelector('select, input, textarea')).toBeNull()
     wrap.parentElement.remove(); area.remove()
+  })
+})
+
+describe('print only where there is something to print (D361 PRB.1)', () => {
+  it('shows no buttons on a page without a list or document, such as a dashboard', () => {
+    at('/admin/dashboard', <p>আজকের সারাংশ</p>)
+    expect(screen.queryByTestId('page-print-bar')).toBeNull()
+  })
+  it('shows them on a receipt', () => {
+    at('/admin/fees/receipts/1', <div data-printable>RCP-1</div>)
+    expect(screen.getByTestId('page-print-bar')).toBeInTheDocument()
+  })
+  it('shows them once a list loads later', async () => {
+    at('/admin/students', <p>লোড হচ্ছে</p>)
+    expect(screen.queryByTestId('page-print-bar')).toBeNull()
+    await act(async () => { document.querySelector('[data-print-area]').appendChild(document.createElement('table')) })
+    expect(screen.getByTestId('page-print-bar')).toBeInTheDocument()
+  })
+  it('stays off the question paper preview, which has its own buttons', () => {
+    at('/admin/question-bank/papers/7/preview')
+    expect(screen.queryByTestId('page-print-bar')).toBeNull()
   })
 })
