@@ -173,6 +173,7 @@ R21_APPROVED.update({'CONT.1': ('D328', ['WEBD.6']), 'RCT.5': ('D328', ['CONT.1'
 # D364: the glossy home page as the owner's sample, and the photo gallery
 R21_APPROVED.update({'WEBD.7': ('D364', ['WEBD.5']), 'GAL.1': ('D364', ['WEBD.7']), 'LOGO.2': ('D364', ['GAL.1']), 'CONS.1': ('D364', ['GAL.1'])})
 R21_APPROVED.update({'GAL.2': ('D368', ['GAL.1'])})   # D368: default drawings while the gallery is empty
+R21_APPROVED.update({'GAL.3': ('D369', ['GAL.2'])})   # D369: the modern design follows D368
 R21_APPROVED.update({'CONS.2': ('D367', ['CONS.1'])})   # D367: no photo consent in the parent portal
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
