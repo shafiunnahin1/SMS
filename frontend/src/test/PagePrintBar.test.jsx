@@ -77,3 +77,20 @@ describe('print only where there is something to print (D361 PRB.1)', () => {
     expect(screen.queryByTestId('page-print-bar')).toBeNull()
   })
 })
+
+describe('a list prints as its table on any screen (D360 fix)', () => {
+  it('drops the phone cards, shows the table and keeps a name button text in a cell', () => {
+    const area = document.createElement('div')
+    area.innerHTML = '<h1>শিক্ষার্থী</h1><div class="hidden md:block" data-print-table><table><tbody><tr><td><button>রহিম</button></td><td>৬</td></tr></tbody></table></div>'
+      + '<ul class="md:hidden" data-print-cards><li><button>রহিম কার্ড</button></li></ul><nav data-noprint>১/২</nav>'
+    const wrap = sheetOf(area, {})
+    const table = wrap.querySelector('[data-print-table]')
+    expect(table.classList.contains('hidden')).toBe(false)
+    expect(table.style.display).toBe('block')
+    expect(wrap.querySelector('[data-print-cards]')).toBeNull()
+    expect(wrap.querySelector('[data-noprint]')).toBeNull()
+    expect(wrap.querySelector('td').textContent).toBe('রহিম')
+    expect(wrap.textContent).not.toContain('কার্ড')
+    wrap.parentElement.remove()
+  })
+})

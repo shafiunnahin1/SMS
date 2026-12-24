@@ -17,7 +17,7 @@ export default function DataTable({ columns, data = [], loading, error, onRetry,
   const actions = columns.filter(c => c.action)
   return (
     <div>
-      <div className="hidden md:block overflow-x-auto">
+      <div className="hidden md:block overflow-x-auto" data-print-table>
         <table className="w-full text-sm">
           <thead><tr className="border-b text-content-muted">{columns.map(c => <th key={c.key} scope="col" className={`py-2 px-3 font-medium ${c.numeric ? 'text-end' : 'text-start'}`}>{c.label}</th>)}</tr></thead>
           <tbody>
@@ -30,7 +30,7 @@ export default function DataTable({ columns, data = [], loading, error, onRetry,
           </tbody>
         </table>
       </div>
-      <ul className="md:hidden flex flex-col gap-2">
+      <ul className="md:hidden flex flex-col gap-2" data-print-cards>
         {data.map(row => (
           <li key={row[rowKey]} className="flex items-start gap-1 bg-surface rounded-token [border:var(--card-border)] shadow-card">
             <button type="button" onClick={onRowClick ? () => onRowClick(row) : undefined}
@@ -47,7 +47,7 @@ export default function DataTable({ columns, data = [], loading, error, onRetry,
         ))}
       </ul>
       {pagination && pagination.last > 1 && (
-        <nav className="flex items-center justify-end gap-2 pt-3 text-sm" aria-label={t('common.page', { page: pagination.page, last: pagination.last })}>
+        <nav data-noprint className="flex items-center justify-end gap-2 pt-3 text-sm" aria-label={t('common.page', { page: pagination.page, last: pagination.last })}>
           <button type="button" className="h-9 w-9 inline-flex items-center justify-center rounded-token hover:bg-primary-soft disabled:opacity-40" disabled={pagination.page <= 1}
             onClick={() => pagination.onChange(pagination.page - 1)} aria-label={t('common.previous')}><DirIcon icon="prev" className="h-4 w-4" /></button>
           <span className="text-content-muted">{t('common.page', { page: pagination.page, last: pagination.last })}</span>
