@@ -34,7 +34,7 @@
    Change-Request: D<n>
    ```
    তারপর `python3 -B infra/guard/agent_guard.py --base HEAD~1 --head HEAD` → `0 failure(s)` হতে হবে।
-7. **Deploy script:** নতুন স্ক্রিপ্ট বানাতে হয় না; সব কাজের জন্য একটিই: `owner/deploy-live.sh`। পুরনো `deploy-live-<কাজ>.sh`-গুলো রেকর্ড হিসেবে থাকে, মুছবে না। কাজের আলাদা এককালীন ধাপ থাকলে (যেমন দামের তালিকা তোলা) মালিককে আলাদা করে বলো। এই স্ক্রিপ্ট বদলালে আগে `bash owner/tests/deploy-live.test.sh`।
+7. **Deploy script:** নতুন স্ক্রিপ্ট বানাতে হয় না; সব কাজের জন্য একটিই: `owner/deploy-live.sh`। পুরনো `deploy-live-<কাজ>.sh`-গুলো রেকর্ড হিসেবে থাকে, মুছবে না। কাজের আলাদা এককালীন ধাপ থাকলে (যেমন দামের তালিকা তোলা) মালিককে আলাদা করে বলো। এই স্ক্রিপ্ট বদলালে আগে `bash owner/tests/deploy-live.test.sh` (Windows ফোল্ডার থেকে, WSL-এ: `bash <(tr -d '\r' < owner/tests/deploy-live.test.sh)`)।
 8. **Push (শুধু "পুশ করো"-তে):**
    ```bash
    git status --short --branch

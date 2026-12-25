@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # owner/deploy-live.sh-এর টেস্ট। আসল docker, সাইট বা ডেটাবেস ছোঁয় না: অস্থায়ী ফোল্ডারে নকল docker, curl ও sleep দিয়ে চলে।
 #   bash owner/tests/deploy-live.test.sh
+# Windows ফোল্ডারে (WSL থেকে) ফাইলগুলো CRLF; তখন প্রজেক্ট ফোল্ডারে দাঁড়িয়ে:
+#   bash <(tr -d '\r' < owner/tests/deploy-live.test.sh)
 set -uo pipefail
-cd "$(dirname "$0")/../.." || exit 1
+R="$(dirname "$0")/../.."; [ -f "$R/owner/deploy-live.sh" ] || R=.   # run through tr it has no folder of its own: then the current one
+cd "$R" && [ -f owner/deploy-live.sh ] || { echo "প্রজেক্ট ফোল্ডার থেকে চালান।"; exit 1; }
 D="$(mktemp -d)"; T="${D:?}/deploy-live-test"; trap 'rm -rf "${D:?}/deploy-live-test"; rmdir "$D"' EXIT
 mkdir -p "$T/bin" "$T/repo/owner" "$T/repo/api/database/migrations" "$T/repo/frontend"
 
-# ---- a small project folder with two commits
-cp docker-compose.prod.yml docker-compose.staging.yml "$T/repo/"; tr -d '\r' < owner/deploy-live.sh > "$T/repo/owner/deploy-live.sh"
+# ---- a small project folder with two commits (always starts without CR, also when this runs from a Windows folder)
+for f in docker-compose.prod.yml docker-compose.staging.yml owner/deploy-live.sh; do tr -d '\r' < "$f" > "$T/repo/$f"; done
 printf 'one\ntwo\n' > "$T/repo/frontend/app.js"
 for m in 2027_01_01_000001_old_one 2027_02_01_000001_add_first 2027_02_01_000002_add_second 2027_02_02_000001_twin_a 2027_02_02_000001_twin_b; do printf '<?php\n' > "$T/repo/api/database/migrations/$m.php"; done
 g() { git -C "$T/repo" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false "$@"; }
