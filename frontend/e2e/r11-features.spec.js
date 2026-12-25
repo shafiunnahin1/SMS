@@ -38,6 +38,23 @@ test('NTC.1 notice: the admin publishes, the parent reads and acknowledges', asy
   parentErrors()
 })
 
+// The school's public site is off, so /notices is only the readers' board. The page is drawn before GET /auth/me has answered; the answer is
+// held back here, so that the page never wins by luck.
+test('NTC.1 the notice page opened directly: the board for a signed-in parent, the login page for anybody else', async ({ page, browser }, testInfo) => {
+  const lateAnswer = (p) => p.route('**/api/v1/auth/me', async (route) => { await new Promise(r => setTimeout(r, 1500)); await route.continue() })
+  await login(page, '01900000001', 'Parent@1234')
+  await lateAnswer(page)
+  await page.goto('/notices')
+  await expect(page.getByRole('heading', { name: 'নোটিশ', exact: true })).toBeVisible()
+  await expect(page).toHaveURL(/\/notices$/)
+
+  const visitor = await (await browser.newContext({ baseURL: testInfo.project.use.baseURL })).newPage()
+  await lateAnswer(visitor)
+  await visitor.goto('/notices')
+  await expect(visitor.locator('input[name="password"]')).toBeVisible()
+  await expect(visitor).toHaveURL(/\/login$/)
+})
+
 test('RTN.1 routine: a period, a refused clash, the teacher sees it', async ({ page, browser }, testInfo) => {
   await login(page, ...TENANTS.school.admin)
   await page.goto('/admin/academic/routine')

@@ -297,20 +297,24 @@ export function PublicAdmission() {
   )
 }
 
+const useSiteOn = () => useInstitutionStore(s => Boolean(s.settings?.public_site?.enabled) && s.hasModule('public_site'))
+
 /** `/`: the public home while the site is on, otherwise the login page */
 export function PublicRoot() {
-  const on = useInstitutionStore(s => Boolean(s.settings?.public_site?.enabled) && s.hasModule('public_site'))
-  return on ? <PublicHome /> : <Navigate to="/login" replace />
+  return useSiteOn() ? <PublicHome /> : <Navigate to="/login" replace />
 }
 
 export function PublicGate({ children }) {
-  const on = useInstitutionStore(s => Boolean(s.settings?.public_site?.enabled) && s.hasModule('public_site'))
-  return on ? children : <Navigate to="/login" replace />
+  return useSiteOn() ? children : <Navigate to="/login" replace />
 }
 
 /** `/notices` is also the signed-in readers' notice board: signed in -> the board, otherwise the public notices */
 export function NoticesEntry({ board }) {
-  const signedIn = useAuthStore(s => s.isAuthenticated)
+  const { isAuthenticated: signedIn, checked } = useAuthStore()
+  const on = useSiteOn()
   if (signedIn) return board
+  // opened directly (a link, a reload), GET /auth/me may not have answered yet: with the site off wait for it, as ProtectedRoute does -
+  // /login would send a signed-in reader on to the dashboard
+  if (!on && !checked) return <Loader type="page" fullScreen />
   return <PublicGate><PublicNotices /></PublicGate>
 }
