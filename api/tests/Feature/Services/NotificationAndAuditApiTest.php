@@ -28,7 +28,8 @@ class NotificationAndAuditApiTest extends TestCase
 
         $theirs = $other->notifications()->first()->id;
         $this->api('PATCH', $host, "notifications/{$theirs}/read", $me)->assertNotFound();
-        $this->api('PATCH', $host, 'notifications/' . $me->notifications()->first()->id . '/read', $me)->assertOk();
+        $this->api('PATCH', $host, 'notifications/' . $me->notifications()->first()->id . '/read', $me)->assertOk()
+            ->assertJsonPath('data.data.type', 'notice')->assertJsonMissingPath('data.notifiable_id');   // D365 BELL.2: the row, so that it can open its page
         $this->api('GET', $host, 'notifications', $me)->assertJsonPath('meta.unread', 1);
         $this->api('PATCH', $host, 'notifications/read-all', $me)->assertOk();
         $this->api('GET', $host, 'notifications', $me)->assertJsonPath('meta.unread', 0);

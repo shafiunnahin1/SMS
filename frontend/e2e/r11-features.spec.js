@@ -38,6 +38,47 @@ test('NTC.1 notice: the admin publishes, the parent reads and acknowledges', asy
   parentErrors()
 })
 
+// D365 BELL.2: the bell row opens the notice board and is read then; "see all" lists it; its address opened signed out (as the phone
+// app does) asks for the login and comes back to the message; an unknown message ends on the list.
+test('BELL.2 a bell message opens its page, also when the person has to sign in first', async ({ page, browser }, testInfo) => {
+  const title = `Bell ${stamp()}`
+  await login(page, ...TENANTS.school.admin)
+  await page.goto('/admin/notices')
+  await page.getByRole('button', { name: 'নতুন নোটিশ' }).click()
+  const form = page.locator('[role="dialog"]:visible form')
+  await form.locator('input[name="title"]').fill(title)
+  await form.locator('textarea[name="content"]').fill('ঘণ্টার পরীক্ষা')
+  await form.locator('input[name="published_at"]').fill(local(new Date(Date.now() - 60000)))
+  await form.locator('button[type="submit"]').click()
+  await expect(page.getByText(title).first()).toBeVisible()
+
+  const newPage = async () => (await browser.newContext({ baseURL: testInfo.project.use.baseURL })).newPage()
+  const parent = await newPage()
+  const noErrors = watchConsole(parent)
+  await login(parent, '01900000001', 'Parent@1234')
+  // the queue writes the row a moment later
+  await expect(async () => {
+    await parent.goto('/notifications')
+    await expect(parent.getByTestId('notification-list').getByText(new RegExp(title))).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 20000 })
+  const href = await parent.getByTestId('notification-list').getByRole('link', { name: new RegExp(title) }).getAttribute('href')
+  await parent.getByTestId('bell').click()
+  await parent.getByTestId('bell-panel').getByRole('link', { name: new RegExp(title) }).click()
+  await expect(parent).toHaveURL(/\/notices$/)
+  await expect(parent.getByText(title).first()).toBeVisible()
+  noErrors()   // the unknown message below is a 404 on purpose
+  await parent.goto('/notifications/open/00000000-0000-0000-0000-000000000000')
+  await expect(parent).toHaveURL(/\/notifications$/)
+
+  const phone = await newPage()
+  await phone.goto(href)
+  await expect(phone).toHaveURL(/\/login$/)
+  await phone.locator('input[name="login"]').fill('01900000001')
+  await phone.locator('input[name="password"]').fill('Parent@1234')
+  await phone.locator('button[type="submit"]').click()
+  await expect(phone).toHaveURL(/\/notices$/)
+})
+
 // The school's public site is off, so /notices is only the readers' board. The page is drawn before GET /auth/me has answered; the answer is
 // held back here, so that the page never wins by luck.
 test('NTC.1 the notice page opened directly: the board for a signed-in parent, the login page for anybody else', async ({ page, browser }, testInfo) => {

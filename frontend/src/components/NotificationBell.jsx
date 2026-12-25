@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { Bell } from 'lucide-react'
 import api from '../api/axios'
 import { useLocale } from '../ui/I18nProvider'
@@ -9,7 +10,8 @@ import Loader from './Loader'
 import { useInstitutionStore } from '../store/institutionStore'
 
 // Layout Contract: the notification bell (GET /notifications, PATCH /notifications/read-all - Step 2.6). The unread count refreshes
-// every minute; the list loads when it is opened. Not on the central host: /notifications is a tenant route, the Super Admin has none.
+// every minute; the list loads when it is opened. D365 BELL.2: a row
+// opens its page and is marked read, "see all" opens /notifications. Not on the central host: /notifications is a tenant route, the Super Admin has none.
 export default function NotificationBell() {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -36,14 +38,17 @@ export default function NotificationBell() {
           {q.isPending ? <Loader type="skeleton" rows={3} /> : !(q.data?.data ?? []).length ? <p className="text-sm text-content-muted px-2 py-4 text-center">{t('notifications.empty')}</p> : (
             <ul className="flex flex-col divide-y divide-line max-h-80 overflow-y-auto">
               {q.data.data.map(n => (
-                <li key={n.id} className={`px-2 py-2 text-sm ${n.read_at ? '' : 'bg-primary-soft'}`}>
-                  <p className="font-medium" dir="auto">{n.data?.title}</p>
-                  <p className="text-content-muted" dir="auto">{n.data?.body}</p>
-                  <p className="text-xs text-content-muted">{n.created_at && fmtDate(n.created_at, locale)}</p>
+                <li key={n.id}>
+                  <Link to={`/notifications/open/${n.id}`} onClick={() => setOpen(false)} className={`block px-2 py-2 text-sm hover:bg-surface-muted ${n.read_at ? '' : 'bg-primary-soft'}`}>
+                    <span className="block font-medium break-words" dir="auto">{n.data?.title}</span>
+                    <span className="text-content-muted break-words line-clamp-3" dir="auto">{n.data?.body}</span>
+                    <span className="block text-xs text-content-muted">{n.created_at && fmtDate(n.created_at, locale)}</span>
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
+          <Link to="/notifications" onClick={() => setOpen(false)} className="block px-2 pt-2 text-center text-sm text-primary-fg [border-top:1px_solid_var(--line)]">{t('notifications.all')}</Link>
         </div>
       )}
     </div>
