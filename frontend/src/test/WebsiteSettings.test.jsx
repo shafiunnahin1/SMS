@@ -43,4 +43,12 @@ describe('website settings (D202 PUB.3)', () => {
     fireEvent.click(screen.getByText('Save'))
     expect(await screen.findByText('The map link must start with https://')).toBeInTheDocument()
   })
+
+  // D370 WEBD.8 (4)
+  it('says which Facebook link the home page can show', async () => {
+    at()
+    const field = await screen.findByLabelText(/^Facebook page link/)
+    expect(field.closest('div')).toHaveTextContent('Give the address of a public Facebook page')
+    expect(field.closest('div')).toHaveTextContent('A profile, group, share or post link shows no posts.')
+  })
 })

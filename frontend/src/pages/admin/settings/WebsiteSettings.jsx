@@ -143,7 +143,7 @@ function GeneralSettings() {
 
       <Section id="ws-contact" icon={Phone} title={t('website.contact')} hint={t('website.sec_contact_hint')}>
         <div className="grid gap-4 sm:grid-cols-2">
-          {SITE_CONTACT.map(k => <Input key={k} ltr label={t(`website.c_${k}`)}
+          {SITE_CONTACT.map(k => <Input key={k} ltr label={t(`website.c_${k}`)} hint={k === 'facebook_url' ? t('website.c_facebook_url_hint') : undefined}
             placeholder={k.endsWith('_url') ? 'https://' : undefined} error={errors.contact?.[k]?.message} {...register(`contact.${k}`)} />)}
         </div>
       </Section>
