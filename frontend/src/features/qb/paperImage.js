@@ -83,11 +83,12 @@ async function inlineImages(copy) {
 /** draws the paper element on a canvas (white background, `scale` x its size) */
 /** a drawer for a paper: the copy with inlined styles, images and fonts is made once; each call draws the whole paper, or with
  * `part` = { offset, height } (CSS px) only that band - one canvas holds only so many pixels, so a long list is drawn band by
- * band (D360 fix) */
-export async function paperDrawer(paper) {
+ * band (D360 fix). `measure` is given the laid-out copy: a table can be drawn a little taller than on the page (about 1px a row), so
+ * places in the picture, and its whole height, are read from the copy, or a long list loses its last rows (D360 fix 8) */
+export async function paperDrawer(paper, measure = null) {
   const rect = paper.getBoundingClientRect()
   const width = Math.ceil(rect.width)
-  const full = Math.ceil(paper.scrollHeight)
+  let full = Math.ceil(paper.scrollHeight)
   const copy = paper.cloneNode(true)
   inlineStyles(paper, copy)
   copy.querySelectorAll('[data-drop]').forEach(el => el.remove())   // the screen-only controls (grips, edit buttons, the drag ghost)
@@ -101,6 +102,19 @@ export async function paperDrawer(paper) {
   await inlineImages(copy)
   const css = await embeddedFontCss()
   if (css) { const style = document.createElement('style'); style.textContent = css; copy.insertBefore(style, copy.firstChild) }
+  if (measure) {
+    // a table and the boxes around it take their own height again: the written-out heights would leave the box shorter than its rows
+    copy.querySelectorAll('table').forEach(t => {
+      const boxes = [t, ...t.querySelectorAll('thead, tbody, tfoot, tr, th, td')]
+      for (let box = t.parentElement; box; box = box === copy ? null : box.parentElement) boxes.push(box)
+      boxes.forEach(el => { el.style.height = 'auto'; el.style.blockSize = 'auto' })
+    })
+    const holder = document.createElement('div')
+    Object.assign(holder.style, { position: 'fixed', top: '0', insetInlineStart: '-20000px' })
+    holder.appendChild(copy)
+    document.body.appendChild(holder)
+    try { full = Math.ceil(copy.scrollHeight); measure(copy) } finally { copy.remove(); holder.remove() }
+  }
   const xhtml = new XMLSerializer().serializeToString(copy)
   const picture = async (height, body) => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject x="0" y="0" width="100%" height="100%">${body}</foreignObject></svg>`
@@ -189,19 +203,8 @@ export async function downloadPaperJpg(paper, filename = 'question-paper.jpg', s
 }
 
 // Owner request 2026-10-24: the PDF button downloads a PDF file (the print dialog is only the print button's). The paper's canvas is
-// cut into A4 pages - each cut moves up to the nearest all-white pixel row so no line of text is split - and every page is one JPEG
+// cut into A4 pages - each cut falls between two questions, so none is split - and every page is one JPEG
 // in a small hand-written PDF (DCTDecode image per page); no PDF library is needed (G7).
-
-/** the row to cut at: the lowest all-white row between `from` and `to` (both exclusive of the page start), else `to` */
-export function whiteRow(ctx, width, from, to) {
-  for (let y = to; y > from; y -= 1) {
-    const row = ctx.getImageData(0, y, width, 1).data
-    let white = true
-    for (let i = 0; i < row.length; i += 4) if (row[i] < 245 || row[i + 1] < 245 || row[i + 2] < 245) { white = false; break }
-    if (white) return y
-  }
-  return to
-}
 
 export function questionSafeCut(questionRects, from, to) {
   const candidates = new Set()

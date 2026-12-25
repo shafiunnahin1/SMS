@@ -123,3 +123,35 @@ describe('the table header on every page (D360 fix)', () => {
     expect(tableAt(spans, 4000)).toBe(spans[1])
   })
 })
+
+describe('no row or line of text is cut between two pages (D360 fix 8)', () => {
+  const row = (top, bottom) => ({ top, bottom })
+  it('cuts at the top of the row that does not fit', async () => {
+    const { safeCut } = await import('../features/print/pageExport')
+    const rows = [row(0, 33), row(33, 66), row(66, 99), row(99, 132)]
+    const lines = rows.map(r => row(r.top + 6, r.bottom - 6))
+    expect(safeCut({ rows, lines }, 40, 110)).toBe(99)   // 110 is inside the fourth row
+    expect(safeCut({ rows, lines }, 40, 99)).toBe(99)    // already between two rows
+  })
+  it('keeps a header with its first row', async () => {
+    const { safeCut } = await import('../features/print/pageExport')
+    expect(safeCut({ rows: [row(0, 60), row(80, 110), row(110, 140), row(80, 140)], lines: [] }, 50, 120)).toBe(80)
+  })
+  it('cuts a row taller than the page between its lines of text, and never loops when nothing fits', async () => {
+    const { safeCut } = await import('../features/print/pageExport')
+    expect(safeCut({ rows: [row(0, 500)], lines: [row(10, 30), row(30, 50), row(50, 70)] }, 20, 60)).toBe(50)
+    expect(safeCut({ rows: [row(0, 500)], lines: [row(0, 500)] }, 20, 60)).toBe(60)
+  })
+})
+
+describe('tables on paper (owner 2026-12-25)', () => {
+  it('have a black 1px line around the table and every cell; a receipt keeps its own design', () => {
+    const area = document.createElement('div')
+    area.innerHTML = '<table id="a"><thead><tr class="border-b"><th>নাম</th></tr></thead><tbody><tr><td>রহিম</td></tr></tbody></table><div class="receipt-print"><table id="b"><tbody><tr><td>১০০</td></tr></tbody></table></div>'
+    const wrap = sheetOf(area, {})
+    for (const el of wrap.querySelectorAll('#a, #a th, #a td')) expect(el.style.border).toBe('1px solid black')
+    expect(wrap.querySelector('#a').style.borderCollapse).toBe('collapse')
+    for (const el of wrap.querySelectorAll('#b, #b td')) expect(el.style.border).toBe('')
+    wrap.parentElement.remove()
+  })
+})

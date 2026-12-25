@@ -4,7 +4,7 @@
 @section('content')
 <style>
   table.sp { width: 100%; border-collapse: collapse; font-size: 11px; }
-  table.sp th, table.sp td { border: 1px solid #cccccc; padding: 4px; text-align: start; }
+  table.sp th, table.sp td { border: 1px solid #000000; padding: 4px; text-align: start; }
   table.sp th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   .room { page-break-after: always; } .room:last-child { page-break-after: auto; }
 </style>
