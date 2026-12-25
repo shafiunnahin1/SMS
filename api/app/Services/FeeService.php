@@ -297,11 +297,18 @@ class FeeService
             });
             app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($s);   // D275 ADF.2: settled admission fees complete the admission
             $total = Money::format($rows->sum(fn ($r) => Money::toPaisa($r->paid_amount)));
-            // sender + institution suffix are added by SmsService::compose()
-            $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
-            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => $total, 'receipt' => $receipt], $locale), auth()->id(), true);   // D208
+            $this->tellPaid($s, $total, $receipt, auth()->id());
             return $rows;
         });
+    }
+
+    /** the guardian's SMS (D208; sender and institution suffix are added by SmsService::compose()) and each parent's bell row (D365) */
+    private function tellPaid(Student $s, string $amount, string $receipt, ?int $by): void
+    {
+        $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
+        app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => $amount, 'receipt' => $receipt], $locale), $by, true);
+        app(\App\Services\Notifications\Bell::class)->later($s->parents()->pluck('users.id')->all(), 'fee_paid', 'bell.fee_paid',
+            ['name' => $s->user?->name ?? $s->student_id, 'amount' => $amount, 'receipt' => $receipt], ['receipt_no' => $receipt, 'student_id' => $s->id], "fee_paid:{$receipt}");
     }
 
     /** D324 FEE.2: the newest receipt that touched a due (null = nothing paid on it yet) */
@@ -379,8 +386,7 @@ class FeeService
             app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($s);   // D275 ADF.2: any amount paid completes it
             $got = $rows->sum(fn ($r) => Money::toPaisa($r->paid_amount));
             if ($got > 0) {
-                $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
-                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => Money::format($got), 'receipt' => $receipt], $locale), auth()->id(), true);   // D208
+                $this->tellPaid($s, Money::format($got), $receipt, auth()->id());
             }
             return $rows;
         });
@@ -436,8 +442,7 @@ class FeeService
         }
         $p->update(['status' => 'success', 'receipt_no' => $receipt, 'paid_at' => $paidAt, 'failure_reason' => null]);
         app(\App\Services\Admission\AdmissionCompletionService::class)->completeSettled($student);   // D275 ADF.2
-        $locale = app(SmsService::class)->localeFor($student->primaryParent(), Tenancy::current());
-        app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $student->guardian_phone, __('sms.fee_received', ['amount' => $p->amount, 'receipt' => $receipt], $locale), null, true);
+        $this->tellPaid($student, $p->amount, $receipt, null);
     }
 
     /** Create or update a fee category. Once money was collected under it, its frequency is fixed (the periods of paid dues

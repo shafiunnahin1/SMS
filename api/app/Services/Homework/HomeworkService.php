@@ -4,7 +4,7 @@ namespace App\Services\Homework;
 
 use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, BatchTeacher, Homework, Student, Subject, Teacher, User};
-use App\Notifications\GeneralNotification;
+use App\Services\Notifications\Bell;
 use App\Services\Sms\SmsEventPolicy;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\{DB, Storage};
@@ -48,15 +48,14 @@ class HomeworkService
     private function announce(Homework $hw): void
     {
         $hw->loadMissing('subject:id,name');
-        $title = __('homework.new_title');
-        $body = __('homework.new_body', ['subject' => $hw->subject?->name, 'title' => $hw->title, 'date' => $hw->due_date?->format('d/m/Y') ?? '-']);
+        $vars = ['subject' => $hw->subject?->name, 'title' => $hw->title, 'date' => $hw->due_date?->format('d/m/Y') ?? '-'];
         $phones = [];
         $users = [];   // one notice per person, even a parent of two children in the target
         foreach ($hw->audience()->with(['user', 'parents'])->get() as $s) {
-            foreach (array_filter([$s->user, ...$s->parents]) as $u) $users[$u->id] = $u;
+            foreach (array_filter([$s->user, ...$s->parents]) as $u) $users[$u->id] = $u->id;
             if ($s->guardian_phone) $phones[$s->guardian_phone] = true;
         }
-        foreach ($users as $u) $u->notify(new GeneralNotification($title, $body, 'homework_new', ['homework_id' => $hw->id]));
+        app(Bell::class)->tell(array_values($users), 'homework_new', 'homework.new', $vars, ['homework_id' => $hw->id], "homework:{$hw->id}");
         $policy = app(SmsEventPolicy::class);
         if ($policy->mode('homework_new') === 'off') return;
         $sms = __('homework.sms', ['subject' => $hw->subject?->name, 'title' => Str::limit($hw->title, 60), 'date' => $hw->due_date?->format('d/m/Y') ?? '-']);

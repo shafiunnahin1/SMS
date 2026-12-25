@@ -4,15 +4,15 @@ namespace App\Services\Calendar;
 
 use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, Holiday, Student, User};
-use App\Notifications\GeneralNotification;
+use App\Services\Notifications\Bell;
 use App\Services\Sms\SmsEventPolicy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 // D213 CAL.1: a holiday is one row per day (a range is saved day by day); a new holiday that is not in the past tells the
-// active students, their parents and the teachers in the app, and each guardian phone through the D208 SMS event `holiday_new`
-// (default off).
+// active students, their parents, the teachers, admins, accountants and staff in the app (D365 BELL.1), and each guardian phone through
+// the D208 SMS event `holiday_new` (default off).
 class HolidayService
 {
     public const MAX_DAYS = 60;
@@ -34,22 +34,22 @@ class HolidayService
             AuditLog::record('holiday.created', $rows[0], ['days' => count($rows)]);
             return $rows;
         });
-        if ($to->gte(CarbonImmutable::today())) $this->announce($d['title'], $from, $to);
+        if ($to->gte(CarbonImmutable::today())) $this->announce($rows[0], $from, $to);
         return $rows;
     }
 
-    private function announce(string $title, CarbonImmutable $from, CarbonImmutable $to): void
+    private function announce(Holiday $first, CarbonImmutable $from, CarbonImmutable $to): void
     {
+        $title = $first->title;
         $range = $from->equalTo($to) ? $from->format('d/m/Y') : $from->format('d/m/Y') . ' - ' . $to->format('d/m/Y');
         $users = [];
         $phones = [];
         foreach (Student::active()->with(['user', 'parents'])->get() as $s) {
-            foreach (array_filter([$s->user, ...$s->parents]) as $u) $users[$u->id] = $u;
+            foreach (array_filter([$s->user, ...$s->parents]) as $u) $users[$u->id] = $u->id;
             if ($s->guardian_phone) $phones[$s->guardian_phone] = true;
         }
-        foreach (User::where('role', 'teacher')->get() as $u) $users[$u->id] = $u;
-        $body = __('calendar.holiday_body', ['title' => $title, 'dates' => $range]);
-        foreach ($users as $u) $u->notify(new GeneralNotification(__('calendar.holiday_title'), $body, 'holiday_new', []));
+        $users = array_merge(array_values($users), User::inTenant()->whereIn('role', ['admin', 'teacher', 'accountant', 'institution_staff'])->pluck('id')->all());
+        app(Bell::class)->tell($users, 'holiday_new', 'calendar.holiday', ['title' => $title, 'dates' => $range], ['date' => $from->toDateString()], "holiday:{$first->id}");
         $policy = app(SmsEventPolicy::class);
         if ($policy->mode('holiday_new') === 'off') return;
         $sms = __('calendar.holiday_sms', ['title' => Str::limit($title, 60), 'dates' => $range]);

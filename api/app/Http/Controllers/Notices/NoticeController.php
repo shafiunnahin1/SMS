@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Notices;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Notices\NoticeRequest;
 use App\Models\{AuditLog, Notice, NoticeReceipt, User};
-use App\Services\Notices\NoticeAudience;
+use App\Services\Notices\{NoticeAnnouncer, NoticeAudience};
 use Illuminate\Http\Request;
 
 // D193 NTC.1 (docs/API.md "Notices", communication-plus.md §৫): the admin writes notices (CRUD, scheduled publish, ask for
@@ -13,7 +13,14 @@ use Illuminate\Http\Request;
 // the acknowledge button records the acknowledgement. Another institution's notice, or one not meant for the reader, is a 404.
 class NoticeController extends Controller
 {
-    public function __construct(private NoticeAudience $audience) {}
+    public function __construct(private NoticeAudience $audience, private NoticeAnnouncer $announcer) {}
+
+    /** a notice for the staff is always for the whole institution (D365 BELL.1) */
+    private function fields(NoticeRequest $request, ?Notice $notice = null): array
+    {
+        $f = $request->validated();
+        return ($f['target'] ?? $notice?->target) === 'staff' ? ['program_id' => null, 'batch_id' => null] + $f : $f;
+    }
 
     public function index(Request $request)
     {
@@ -39,7 +46,7 @@ class NoticeController extends Controller
 
     public function store(NoticeRequest $request)
     {
-        $f = $request->validated();
+        $f = $this->fields($request);
         // D210 LTR.1: every new notice takes the next memo number (kind `notice`) in the same transaction
         $notice = \Illuminate\Support\Facades\DB::transaction(function () use ($f, $request) {
             $n = Notice::create($f + ['created_by' => $request->user()->id, 'published_at' => $f['published_at'] ?? now()]);
@@ -47,14 +54,16 @@ class NoticeController extends Controller
             return $n;
         });
         AuditLog::record('notice.created', $notice);
+        $this->announcer->saved($notice);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($notice->fresh(), null, $request->user())], 201);
     }
 
     public function update(NoticeRequest $request, int $id)
     {
         $notice = Notice::findOrFail($id);
-        $notice->update($request->validated());
+        $notice->update($this->fields($request, $notice));
         AuditLog::record('notice.updated', $notice);
+        $this->announcer->saved($notice);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($notice->fresh(), null, $request->user())]);
     }
 

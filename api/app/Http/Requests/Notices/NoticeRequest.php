@@ -19,7 +19,7 @@ class NoticeRequest extends FormRequest
         return [
             'title'        => [$req, 'string', 'max:150'],
             'content'      => [$req, 'string', 'max:10000'],
-            'target'       => [$req, Rule::in(['all', 'students', 'teachers', 'parents'])],
+            'target'       => [$req, Rule::in(['all', 'students', 'teachers', 'parents', 'staff'])],
             'program_id'   => ['nullable', 'integer', Rule::exists('programs', 'id')->where('institution_id', $tenant)],
             'batch_id'     => ['nullable', 'integer', Rule::exists('batches', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))],
             'published_at' => ['nullable', 'date'],

@@ -105,7 +105,7 @@ class SlotActionTest extends TestCase
         $this->act($s['admin'], 'PUT', 'offer', ['substitute_teacher_id' => '999999'])->assertStatus(422);
         $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertOk();
         $this->act($s['admin'], 'DELETE', 'offer')->assertOk();
-        $this->assertSame([['unassigned', 9, null, 'cover_cleared'], 3], [$this->state(), $this->notices($freeUser)]);   // offer, offer again, cleared
+        $this->assertSame([['unassigned', 9, null, 'cover_cleared'], 4], [$this->state(), $this->notices($freeUser)]);   // offer, moved to another teacher (told since D365 BELL.1), offer again, cleared
         $this->act($s['admin'], 'DELETE', 'offer')->assertOk()->assertJsonPath('data.result_code', 'unchanged');
 
         // a routine change cancels the slot; only refresh-source reopens it, as a fresh gap with the new time

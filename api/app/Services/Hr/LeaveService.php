@@ -175,8 +175,22 @@ class LeaveService
             'action' => $action, 'model' => 'LeaveApplication', 'model_id' => $row->id, 'new_data' => $data]);
     }
 
+    /** D365 BELL.1 / D366 (7): a request goes to everyone who may approve leave (the admins and whoever has the leave page to edit),
+     *  never to the applicant; a decision goes to the person whose leave it is, when they have an account */
+    private function bell(LeaveApplication $row, string $state): void
+    {
+        $staff = $row->staff_id ? StaffMember::find($row->staff_id) : null;
+        $applicant = $row->user_id ?? $staff?->user_id;
+        $to = $state !== 'requested' ? array_filter([$applicant]) : User::inTenant()->where('is_active', true)->when($applicant, fn ($q) => $q->whereKeyNot($applicant))
+            ->where(fn ($q) => $q->where('role', 'admin')->orWhere(fn ($w) => $w->whereIn('role', \App\Support\AdminPanel::ROLES)
+                ->whereIn('id', \App\Models\AdminPageGrant::where('page_key', 'leave')->where('access', 'edit')->select('user_id'))))->pluck('id')->all();
+        app(\App\Services\Notifications\Bell::class)->later($to, 'staff_leave', "bell.leave_{$state}", ['name' => $staff?->name ?? User::inTenant()->whereKey($row->user_id)->value('name'),
+            'from' => $row->from_date->format('d/m/Y'), 'to' => $row->to_date->format('d/m/Y'), 'days' => $row->total_days], ['leave_id' => $row->id, 'status' => $state], "leave:{$row->id}:{$state}");
+    }
+
     private function notify(LeaveApplication $row, string $state): void
     {
+        $this->bell($row, $state);
         $people = $state === 'requested' ? User::where('institution_id', Tenancy::current()->id)->where('role', 'admin')->where('is_active', true)->get() :
             ($row->user_id ? User::where('institution_id', Tenancy::current()->id)->whereKey($row->user_id)->get() : collect([StaffMember::find($row->staff_id)]));
         foreach ($people->filter() as $person) {
