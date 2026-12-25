@@ -8,6 +8,8 @@ import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import DirIcon from '../../components/DirIcon'
 import Lightbox from './Lightbox'
+import NearFrame from './NearFrame'
+import { facebookFrame, facebookPage } from './facebookPage'
 import { SampleTag, useHomeGallery } from './homeGallery'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import { COLOR_MODE_KEY } from '../../layouts/parts/ColorModeSwitch'
@@ -56,7 +58,8 @@ const get = (url) => () => api.get(url).then(r => r.data.data)
 // its own top bar, navbar and footer; hero with up to two floating cards, statistics, eight shortcuts, why us, about, founder, teachers,
 // managing committee, achievers, gallery, notices beside Facebook, parent comments, admission, FAQ, contact, map. Every text and picture
 // is the institution's own (settings, D286 people, consenting teachers); a section without data is hidden; no made-up names or figures,
-// no sample photos, no demo login form; the map loads only on a tap. Colours live in index.css (.glossy), never here.
+// no sample photos, no demo login form; the Facebook page and the map come when the visitor is near them (D370 WEBD.8). Colours live in
+// index.css (.glossy), never here.
 export default function GlossyHome({ site }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -71,7 +74,6 @@ export default function GlossyHome({ site }) {
   const { latest, items: gallery } = useHomeGallery()   // D368 GAL.2
   const voices = useQuery(q(['testimonials'], '/public/testimonials')).data ?? []
   const [open, setOpen] = useState(false)
-  const [mapOn, setMapOn] = useState(false)
   const toggle = useRef(null)
   useEffect(() => {
     if (!open) return undefined
@@ -86,7 +88,7 @@ export default function GlossyHome({ site }) {
   const stats = (s.stats ?? []).filter(x => x.value || x.label).slice(0, 4)
   const floats = (s.float_cards ?? []).filter(x => x.value || x.label).slice(0, 2)
   const faq = (s.faq ?? []).filter(x => x.q && x.a).slice(0, 10)
-  const facebook = safeUrl(c.facebook_url), map = safeUrl(c.map_url)
+  const facebook = safeUrl(c.facebook_url), map = safeUrl(c.map_url), page = facebookPage(facebook)
   const embed = c.address ? `https://maps.google.com/maps?q=${encodeURIComponent(c.address)}&output=embed` : null
   const notices = site.notices ?? []
   const has = {
@@ -318,7 +320,7 @@ export default function GlossyHome({ site }) {
           <section id="notice" className="g-band py-16 sm:py-20" data-testid="glossy-notices">
             <div className="g-wrap">
               {head(t('site_glossy.notices_kicker'), t('site_glossy.notices_title'), t('site_glossy.notices_text'))}
-              <div className={`grid gap-5 ${notices.length && facebook ? 'md:grid-cols-[1.1fr_.9fr]' : ''}`}>
+              <div className={`grid gap-5 ${page ? `lg:grid-cols-[minmax(0,1fr)_514px] ${notices.length ? 'lg:grid-rows-[auto_1fr]' : ''}` : notices.length && facebook ? 'md:grid-cols-[1.1fr_.9fr]' : ''}`}>
                 {notices.length > 0 && (
                   <div className="g-card p-5">
                     <ul className="flex flex-col">
@@ -334,12 +336,17 @@ export default function GlossyHome({ site }) {
                   </div>
                 )}
                 {facebook && (
-                  <a href={facebook} target="_blank" rel="noopener noreferrer" className="g-fb flex flex-col gap-3 rounded-[26px] p-6" data-testid="glossy-facebook">
+                  <a href={facebook} target="_blank" rel="noopener noreferrer" className={`g-fb flex flex-col gap-3 rounded-[26px] p-6 ${page ? 'justify-center' : ''}`} data-testid="glossy-facebook">
                     <span className="g-fb-icon flex h-14 w-14 items-center justify-center rounded-[12px] text-3xl font-extrabold" aria-hidden="true">f</span>
                     <h3 className="text-2xl font-bold">{t('site_glossy.facebook_title')}</h3>
                     <p className="leading-relaxed opacity-90">{t('site_glossy.facebook_text')}</p>
                     <span className="g-ghost inline-flex w-fit items-center gap-1 rounded-full px-5 py-3 font-semibold">{t('site_glossy.facebook_go')} ↗</span>
                   </a>
+                )}
+                {page && (
+                  <NearFrame name="facebook" icon="f" address={(w, h) => facebookFrame(page, w, h)} title={t('site_glossy.facebook_frame', { name })}
+                    hint={t('site_glossy.frame_hint', { button: t('site_glossy.facebook_go') })} size="h-[min(36rem,70vh)] lg:min-h-[36rem]"
+                    className={`mx-auto w-full max-w-[514px] lg:col-start-2 lg:row-start-1 ${notices.length ? 'lg:row-span-2' : ''}`} />
                 )}
               </div>
             </div>
@@ -416,12 +423,8 @@ export default function GlossyHome({ site }) {
                   <a href={map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}`} target="_blank" rel="noopener noreferrer" className="g-gold mt-5 inline-flex items-center gap-1 rounded-full px-5 py-3 font-bold" data-testid="glossy-map">{t('site_glossy.map_go')} ↗</a>
                 </div>
                 {embed && (
-                  <div className="g-map-frame min-h-[22rem] overflow-hidden rounded-[26px]">
-                    {mapOn ? <iframe title={t('site_glossy.map_title', { name })} src={embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="block h-full min-h-[22rem] w-full border-0" data-testid="glossy-map-frame" />
-                      : <button type="button" onClick={() => setMapOn(true)} className="flex h-full min-h-[22rem] w-full flex-col items-center justify-center gap-2 font-semibold" data-testid="glossy-map-load">
-                        <span className="text-4xl" aria-hidden="true">🗺️</span>{t('site_glossy.map_load')}<small className="max-w-xs opacity-80 px-4 text-xs font-normal">{t('site_glossy.map_note')}</small>
-                      </button>}
-                  </div>
+                  <NearFrame name="map" icon="🗺️" address={() => embed} title={t('site_glossy.map_title', { name })}
+                    hint={t('site_glossy.frame_hint', { button: t('site_glossy.map_go') })} size="h-[min(22rem,70vh)] lg:min-h-[22rem]" />
                 )}
               </div>
             </div>
