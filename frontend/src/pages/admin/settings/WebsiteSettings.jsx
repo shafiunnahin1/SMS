@@ -17,13 +17,14 @@ import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
 import BrandIcons from '../../../features/brand/BrandIcons'
 import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
+import { mapPage, placeText } from '../../../features/public-site/mapPlace'
 import { ExternalLink, Globe, ImagePlus, Image as ImageIcon, ClipboardList, Phone, Search, LayoutGrid } from 'lucide-react'
 
-const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'facebook_url']
+const CONTACT = ['phone', 'whatsapp', 'email', 'address', 'map_url', 'map_place', 'facebook_url']
 // D364 WEBD.7: the glossy home's own figures and answers - fixed slots, an empty one is not shown
 const SLOTS = { stats: [4, 'value', 'label'], float_cards: [2, 'value', 'label'], faq: [10, 'q', 'a'] }
 const pad = (d) => ({ ...d, ...Object.fromEntries(Object.entries(SLOTS).map(([k, [n]]) => [k, Array.from({ length: n }, (_, i) => d[k]?.[i] ?? {})])) })
-const SITE_CONTACT = ['whatsapp', 'map_url', 'facebook_url']   // D328 CONT.1: address, phone and email live in the general settings
+const SITE_CONTACT = ['whatsapp', 'facebook_url', 'map_url']   // D328 CONT.1: address, phone and email live in the general settings; map_place comes after its link (D371)
 
 // D202 PUB.3 (docs/modules/public-website.md "Admin UI"): /admin/settings/website - switch the public site on or off, its texts
 // (with a character count), hero image, contact, admission open/closed and its message, the Google preview (SEO), the new-application
@@ -98,6 +99,7 @@ function GeneralSettings() {
   const seoTitle = v.seo?.title || v.headline || ''
   const seoDesc = (v.seo?.description || v.about || v.headline || '').slice(0, 160)
   const failed = Object.keys(errors).length > 0
+  const place = placeText(v.contact?.map_place)
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="mx-auto flex w-full max-w-4xl flex-col gap-4 min-w-0" noValidate data-testid="website-settings">
       <PageHeader title={t('website.title')} subtitle={t('website.subtitle')} actions={q.data.site_url && (
@@ -145,6 +147,11 @@ function GeneralSettings() {
         <div className="grid gap-4 sm:grid-cols-2">
           {SITE_CONTACT.map(k => <Input key={k} ltr label={t(`website.c_${k}`)} hint={k === 'facebook_url' ? t('website.c_facebook_url_hint') : undefined}
             placeholder={k.endsWith('_url') ? 'https://' : undefined} error={errors.contact?.[k]?.message} {...register(`contact.${k}`)} />)}
+          <div className="flex flex-col gap-1">
+            <Input dir="auto" maxLength={200} label={t('website.c_map_place')} hint={t('website.c_map_place_hint')} error={errors.contact?.map_place?.message} {...register('contact.map_place')} />
+            {place && <a href={mapPage(place)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-medium text-primary-fg" data-testid="map-place-look">
+              <ExternalLink aria-hidden="true" className="h-4 w-4 shrink-0" />{t('website.map_place_look')}</a>}
+          </div>
         </div>
       </Section>
 

@@ -23,6 +23,7 @@ return [
     'public_admission_sms' => 'New admission application: :name, :phone',
     'hero_uploaded' => 'Image uploaded.',
     'icon_too_small' => 'This picture is too small; it must be at least :min×:min pixels.',   // D364 LOGO.2
+    'map_place_link' => "Not a web link here: write the institution's name on Google Maps, or its coordinates. A link goes in the “Map link” field.",   // D371 WEBD.9
     'album_full' => 'An album can hold up to :max photos.',   // D364 GAL.1
     'photo_too_many_pixels' => 'This picture has too many pixels. Please use a smaller one.',
     'fee_collected'      => 'Payment collected.',

@@ -10,6 +10,7 @@ import DirIcon from '../../components/DirIcon'
 import Lightbox from './Lightbox'
 import NearFrame from './NearFrame'
 import { facebookFrame, facebookPage } from './facebookPage'
+import { mapFrame, mapPage } from './mapPlace'
 import { SampleTag, useHomeGallery } from './homeGallery'
 import LanguageSwitcher from '../../layouts/parts/LanguageSwitcher'
 import { COLOR_MODE_KEY } from '../../layouts/parts/ColorModeSwitch'
@@ -89,7 +90,8 @@ export default function GlossyHome({ site }) {
   const floats = (s.float_cards ?? []).filter(x => x.value || x.label).slice(0, 2)
   const faq = (s.faq ?? []).filter(x => x.q && x.a).slice(0, 10)
   const facebook = safeUrl(c.facebook_url), map = safeUrl(c.map_url), page = facebookPage(facebook)
-  const embed = c.address ? `https://maps.google.com/maps?q=${encodeURIComponent(c.address)}&output=embed` : null
+  const place = c.map_place || c.address   // D371 WEBD.9: what the admin wrote for the map; without it the address, as it is shown
+  const embed = place ? mapFrame(place) : null
   const notices = site.notices ?? []
   const has = {
     about: true, teachers: shownTeachers.length > 0, gallery: gallery.length > 0, notice: notices.length > 0 || !!facebook,
@@ -420,7 +422,7 @@ export default function GlossyHome({ site }) {
                   <div className="text-4xl" aria-hidden="true">📍</div>
                   <h3 className="mt-2 text-2xl font-bold">{t('site_glossy.location_welcome')}</h3>
                   {c.address && <p className="mt-2 leading-relaxed opacity-90" dir="auto">{c.address}</p>}
-                  <a href={map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address)}`} target="_blank" rel="noopener noreferrer" className="g-gold mt-5 inline-flex items-center gap-1 rounded-full px-5 py-3 font-bold" data-testid="glossy-map">{t('site_glossy.map_go')} ↗</a>
+                  <a href={map || mapPage(place)} target="_blank" rel="noopener noreferrer" className="g-gold mt-5 inline-flex items-center gap-1 rounded-full px-5 py-3 font-bold" data-testid="glossy-map">{t('site_glossy.map_go')} ↗</a>
                 </div>
                 {embed && (
                   <NearFrame name="map" icon="🗺️" address={() => embed} title={t('site_glossy.map_title', { name })}

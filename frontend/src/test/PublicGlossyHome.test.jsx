@@ -176,6 +176,35 @@ describe('the Facebook page and the map on the glossy home (D370 WEBD.8)', () =>
     expect(screen.queryByTestId('glossy-facebook')).toBeNull()
   })
 
+  // D371 WEBD.9: the place the admin wrote for the map (a name or coordinates) goes to the frame, and to the button only while there is no
+  // map link; without it both use the address, as before. The address text on the page is never that place.
+  it.each([
+    ['a name', 'Fixture School, Fixture Upazila', 'Fixture%20School%2C%20Fixture%20Upazila'],
+    ['coordinates', '23.7275, 90.4042', '23.7275%2C%2090.4042'],
+    ['nothing', '', 'Fixture%20road'],
+  ])('the map shows the place written for it: %s', async (_, map_place, asked) => {
+    const { unmount } = at({ home_design: 'glossy', contact: { ...contact, map_place } })
+    await screen.findByTestId('glossy-home')
+    scroll({ 'glossy-map-box': 100 })
+    expect(screen.getByTestId('glossy-map-frame').src).toBe(`https://maps.google.com/maps?q=${asked}&output=embed`)
+    expect(screen.getByTestId('glossy-map')).toHaveAttribute('href', contact.map_url)
+    for (const id of ['glossy-location', 'glossy-contact']) expect(screen.getByTestId(id)).toHaveTextContent('Fixture road')
+    if (map_place) expect(screen.getByTestId('glossy-home')).not.toHaveTextContent(map_place)
+    unmount()
+    at({ home_design: 'glossy', contact: { address: contact.address, map_place } })
+    expect(await screen.findByTestId('glossy-map')).toHaveAttribute('href', `https://www.google.com/maps/search/?api=1&query=${asked}`)
+    expect(screen.getByTestId('glossy-location')).toHaveTextContent('Fixture road')
+  })
+
+  it('the place alone is enough for the map', async () => {
+    at({ home_design: 'glossy', contact: { address: '', map_url: '', map_place: '23.7275, 90.4042' } })
+    expect(await screen.findByTestId('glossy-location')).toBeInTheDocument()
+    scroll({ all: 0 })
+    expect(screen.getByTestId('glossy-map-frame').src).toBe('https://maps.google.com/maps?q=23.7275%2C%2090.4042&output=embed')
+    expect(screen.queryByTestId('glossy-contact')).toBeNull()
+    expect(screen.getByTestId('glossy-home')).not.toHaveTextContent('23.7275')
+  })
+
   it('a Facebook link that is not a page keeps the button only', async () => {
     at({ home_design: 'glossy', contact: { facebook_url: 'https://www.facebook.com/groups/123456' } })
     expect(await screen.findByTestId('glossy-facebook')).toHaveAttribute('href', 'https://www.facebook.com/groups/123456')
@@ -185,10 +214,11 @@ describe('the Facebook page and the map on the glossy home (D370 WEBD.8)', () =>
   })
 
   it.each(['classic', 'modern', 'campus', 'atlas', 'discover', 'bright'])('the %s design has no frame', async (home_design) => {
-    at({ home_design, contact })
+    const { container } = at({ home_design, contact: { ...contact, map_place: '23.7275, 90.4042' } })
     await waitFor(() => expect(screen.getAllByText(/Fixture School|Open day/).length).toBeGreaterThan(0))
     scroll({ all: 0 })
     expect(screen.queryByTestId('glossy-home')).toBeNull()
     expect(frames()).toBe(0)
+    expect(container.innerHTML).not.toContain('23.7275')   // the place for the map (D371) is the glossy home page's own
   })
 })

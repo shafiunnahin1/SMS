@@ -34,6 +34,7 @@ class WebsiteSettingsController extends Controller
             'contact' => 'sometimes|array',
             'contact.phone' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'], 'contact.email' => 'nullable|email|max:100',
             'contact.address' => 'nullable|string|max:300', 'contact.map_url' => $https, 'contact.facebook_url' => $https,
+            'contact.map_place' => ['nullable', 'string', 'max:200', 'not_regex:~://|www\.|goo\.gl|google\.~i'],   // D371 WEBD.9: a name or coordinates, not a web link
             'contact.whatsapp' => ['nullable', 'string', 'regex:/^(?:\+?88)?01[3-9]\d{8}$/'],
             'seo' => 'sometimes|array', 'seo.title' => 'nullable|string|max:70', 'seo.description' => 'nullable|string|max:160',
             'hero_image_path' => 'prohibited', 'icon_path' => 'prohibited',
@@ -42,7 +43,8 @@ class WebsiteSettingsController extends Controller
             'float_cards' => 'sometimes|array|max:2', 'float_cards.*.value' => 'nullable|string|max:20', 'float_cards.*.label' => 'nullable|string|max:60',
             'office_hours' => 'nullable|string|max:120',
             'faq' => 'sometimes|array|max:10', 'faq.*.q' => 'nullable|string|max:200', 'faq.*.a' => 'nullable|string|max:1000',
-        ]);
+        ], ['contact.map_place.not_regex' => __('messages.map_place_link')]);
+        if (isset($v['contact']['map_place'])) $v['contact']['map_place'] = PublicSiteService::mapPlace($v['contact']['map_place']);
         $i = app('currentInstitution');
         $old = $this->site->settings($i);
         $new = array_replace($old, array_map(fn ($x) => $x ?? '', array_intersect_key($v, $old)));
