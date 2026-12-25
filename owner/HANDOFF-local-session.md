@@ -34,7 +34,7 @@
    Change-Request: D<n>
    ```
    তারপর `python3 -B infra/guard/agent_guard.py --base HEAD~1 --head HEAD` → `0 failure(s)` হতে হবে।
-7. **Deploy script:** আগের একটি কপি করে `owner/deploy-live-<কাজ>.sh` (migration নেই: `deploy-live-EXF4.sh`; migration আছে: `deploy-live-EXF3.sh`, এটি আগে backup নেয়)। বদলাও: ৩য় লাইনের বিবরণ, নিজের ফাইলের নাম, `NEED=<কোড commit-এর ৮ অক্ষর>`, migration-এর নাম, শেষে "ব্রাউজারে দেখুন" তালিকা। `bash -n` দিয়ে যাচাই, আলাদা commit (trailer ছাড়া)।
+7. **Deploy script:** নতুন স্ক্রিপ্ট বানাতে হয় না; সব কাজের জন্য একটিই: `owner/deploy-live.sh`। পুরনো `deploy-live-<কাজ>.sh`-গুলো রেকর্ড হিসেবে থাকে, মুছবে না। কাজের আলাদা এককালীন ধাপ থাকলে (যেমন দামের তালিকা তোলা) মালিককে আলাদা করে বলো। এই স্ক্রিপ্ট বদলালে আগে `bash owner/tests/deploy-live.test.sh` (Windows ফোল্ডার থেকে, WSL-এ: `bash <(tr -d '\r' < owner/tests/deploy-live.test.sh)`)।
 8. **Push (শুধু "পুশ করো"-তে):**
    ```bash
    git status --short --branch
@@ -46,7 +46,7 @@
    git rev-list --left-right --count HEAD...origin/claude/r216-omr-d127
    ```
    শেষে `0 0` না হলে push হয়নি ধরে নাও। কাজ অপরিষ্কার (dirty) থাকলে push নয় (D155)।
-9. **লাইভ:** মালিক Windows-এ `git pull`, WSL-এ `cd "/mnt/e/Projects/School Management"` আর `bash <(tr -d '\r' < owner/deploy-live-<কাজ>.sh)` চালান। মালিককে ব্রাউজারে কী দেখতে হবে তা বলো, আর আসল ডেটা মোছার কাজ পরীক্ষামূলক পরীক্ষা/গ্রুপে করতে বলো।
+9. **লাইভ:** মালিক Windows-এ `git pull`, WSL-এ `cd "/mnt/e/Projects/School Management"`, `tr -d '\r' < owner/deploy-live.sh > ~/deploy-live.sh` আর `bash ~/deploy-live.sh <commit> [migration-এর নাম...]` চালান (ফাইল থেকে, pipe করে নয়)। কোন commit আর কোন কোন migration, তা তুমি আগেই লিখে দেবে; না মিললে স্ক্রিপ্ট থামে। মালিককে ব্রাউজারে কী দেখতে হবে তা বলো, আর আসল ডেটা মোছার কাজ পরীক্ষামূলক পরীক্ষা/গ্রুপে করতে বলো।
 
 ## ৪. পরিচিত ফাঁদ
 - **নতুন route** হলে একসাথে যোগ করতে হয়, নইলে পুরো suite ভাঙে: `api/tests/Fixtures/role-matrix.php` (সুরক্ষিত, `Change-Request` লাগে), `api/app/Support/DepartmentRouteCatalog.php` (D101 অংশে নয়; `exams/part-kinds`-এর কাছে), দরকারে `AdminPageRoutes.php`, `tests/Feature/TenantIsolationTest.php`-এর `foreignIds()`, `tests/Feature/Security/CrossTenantRouteTest.php`; institution_staff থাকলে `RoleMatrixContractTest`-এর তালিকা।
