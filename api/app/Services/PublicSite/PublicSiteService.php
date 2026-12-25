@@ -4,6 +4,7 @@ namespace App\Services\PublicSite;
 
 use App\Models\{Batch, Institution, Notice, Program};
 use App\Services\{InstitutionSettings, ModuleGate};
+use App\Support\Digits;
 use Illuminate\Support\Facades\{Cache, Storage};
 use Illuminate\Support\Str;
 
@@ -14,7 +15,7 @@ use Illuminate\Support\Str;
 class PublicSiteService
 {
     public const DESIGNS = ['classic', 'modern', 'campus', 'atlas', 'discover', 'glossy', 'bright'];   // D326 WEBD.1, D327 WEBD.2-6: classic is the default
-    public const CONTACT = ['phone', 'email', 'address', 'map_url', 'facebook_url', 'whatsapp'];
+    public const CONTACT = ['phone', 'email', 'address', 'map_url', 'map_place', 'facebook_url', 'whatsapp'];   // map_place: D371 WEBD.9
 
     public function settings(Institution $i): array
     {
@@ -44,7 +45,7 @@ class PublicSiteService
         $set = app(InstitutionSettings::class);
         $bn = $set->contactFor($i, 'bn'); $en = $set->contactFor($i, 'en');
         return ['phone' => implode(', ', $bn['phones']), 'phones' => $bn['phones'], 'email' => (string) $bn['email'], 'address' => (string) $bn['address'], 'address_en' => (string) $en['address'],
-            'map_url' => $site['map_url'], 'facebook_url' => $site['facebook_url'], 'whatsapp' => $site['whatsapp']];
+            'map_url' => $site['map_url'], 'map_place' => $site['map_place'], 'facebook_url' => $site['facebook_url'], 'whatsapp' => $site['whatsapp']];
     }
 
     /** the site is shown: module on (the route middleware) and switched on by the institution */
@@ -56,6 +57,12 @@ class PublicSiteService
     public function heroUrl(?string $path): ?string
     {
         return $path ? Storage::disk('public')->url($path) : null;
+    }
+
+    /** D371 WEBD.9: coordinates (no letters but N, S, E, W) are kept in English digits, the only ones Google finds; a name stays as it is typed */
+    public static function mapPlace(string $text): string
+    {
+        return preg_match('/\p{L}/u', str_replace(['N', 'S', 'E', 'W'], '', $text)) ? $text : Digits::english($text);
     }
 
     /** a short list of two-text items, the empty ones dropped */

@@ -50,6 +50,40 @@ class WebsiteSettingsTest extends TestCase
         $this->assertSame(['Open day'], array_column($this->api('GET', $h, 'public/site')->json('data.notices'), 'title'));
     }
 
+    // D371 WEBD.9: the place written for the map goes out with the public contact data, beside the address and never in place of it
+    public function test_the_place_on_the_map_is_kept_beside_the_address(): void
+    {
+        $s = $this->school('wmap');
+        $h = $s['host'];
+        $put = fn ($place, string $lang = 'bn') => $this->withHeader('Accept-Language', $lang)->api('PUT', $h, 'admin/settings/website', $s['admin'], ['contact' => ['map_place' => $place]]);
+        $this->api('GET', $h, 'admin/settings/website', $s['admin'])->assertOk()->assertJsonPath('data.contact.map_place', '');
+        $this->api('PUT', $h, 'admin/settings/website', $s['admin'], ['enabled' => true, 'contact' => ['address' => 'Fixture road', 'map_url' => 'https://example.test/map']])->assertOk();
+        $this->api('GET', $h, 'public/site')->assertOk()->assertJsonPath('data.settings.contact.map_place', '')->assertJsonPath('data.settings.contact.address', 'Fixture road');
+
+        $put('Fixture School, Fixture Upazila')->assertOk()->assertJsonPath('data.contact.map_place', 'Fixture School, Fixture Upazila')->assertJsonPath('data.contact.map_url', 'https://example.test/map');
+        $this->api('GET', $h, 'public/site')->assertJsonPath('data.settings.contact.map_place', 'Fixture School, Fixture Upazila')
+            ->assertJsonPath('data.settings.contact.address', 'Fixture road')->assertJsonPath('data.settings.contact.map_url', 'https://example.test/map');
+
+        // a web link belongs in the map link field; too long is refused; what was saved stays
+        foreach (['https://maps.app.goo.gl/abc', 'maps.app.goo.gl/abc', 'www.google.com/maps/place/x', 'google.com/maps?q=1,2'] as $link) $put($link)->assertStatus(422)->assertJsonValidationErrors('contact.map_place');
+        $this->assertStringContainsString('ম্যাপের লিংক', $put('https://maps.app.goo.gl/abc')->json('errors')['contact.map_place'][0]);
+        $this->assertStringContainsString('Map link', $put('https://maps.app.goo.gl/abc', 'en')->json('errors')['contact.map_place'][0]);
+        $put(str_repeat('a', 201))->assertStatus(422)->assertJsonValidationErrors('contact.map_place');
+        $this->api('GET', $h, 'admin/settings/website', $s['admin'])->assertJsonPath('data.contact.map_place', 'Fixture School, Fixture Upazila');
+
+        // Google finds coordinates in English digits only; a name stays as it was typed
+        foreach (['২৩.৭২৭৫, ৯০.৪০৪২' => '23.7275, 90.4042', '-২৩.৭২৭৫,৯০.৪০৪২' => '-23.7275,90.4042', '২৩°৪৩\'৩৯.০"N ৯০°২৪\'১৫.১"E' => '23°43\'39.0"N 90°24\'15.1"E',
+            '23.7275, 90.4042' => '23.7275, 90.4042', '৩২ নম্বর আদর্শ স্কুল, সাভার' => '৩২ নম্বর আদর্শ স্কুল, সাভার', 'P98M+QX2 ঢাকা' => 'P98M+QX2 ঢাকা'] as $typed => $kept) $put($typed)->assertOk()->assertJsonPath('data.contact.map_place', $kept);
+
+        // empty again: as before; another institution never had it
+        $put(null)->assertOk()->assertJsonPath('data.contact.map_place', '');
+        $this->api('GET', $h, 'public/site')->assertJsonPath('data.settings.contact.map_place', '');
+        $put('Fixture School, Fixture Upazila')->assertOk();
+        $o = $this->school('wmap2');
+        $this->api('PUT', $o['host'], 'admin/settings/website', $o['admin'], ['enabled' => true])->assertOk()->assertJsonPath('data.contact.map_place', '');
+        $this->api('GET', $o['host'], 'public/site')->assertOk()->assertJsonPath('data.settings.contact.map_place', '');
+    }
+
     public function test_a_private_batch_turning_its_site_on_gets_leads(): void
     {
         $pb = $this->makeInstitution('wsetpb', 'private_batch');
