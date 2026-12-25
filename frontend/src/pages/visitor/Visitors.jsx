@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -25,7 +25,7 @@ const FIELDS = ['visitor_name', 'purpose', 'visitor_phone', 'whom_to_meet', 'dep
 export default function Visitors() {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const isAdmin = useAuthStore((s) => s.user?.role) === 'admin'
+  const isAdmin = usePageEdit()   // D353 (3): the admin, or a person with this page ticked "edit"
   const canManage = useStaffCan('staff.visitor.manage')
   const [tab, setTab] = useState('today')
   const [q, setQ] = useState('')

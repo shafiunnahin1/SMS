@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render as draw, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import i18n from '../i18n'
 import StudentForm from '../features/students/StudentForm'
 import { useAuthStore } from '../store/authStore'
@@ -7,6 +8,7 @@ import { useAuthStore } from '../store/authStore'
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(() => Promise.resolve({ data: { data: {} } })) }, bindAuthStore: () => {} }))
 vi.mock('@tanstack/react-query', async (orig) => ({ ...(await orig()), useQuery: () => ({ data: undefined }) }))
 
+const render = (el) => draw(el, { wrapper: MemoryRouter })
 const location = { upazila: 'বাঞ্ছারামপুর', district: 'ব্রাহ্মণবাড়িয়া' }
 
 // owner 2026-12-13 (SF.2): a new admission's present address starts with the institution's upazila and district, whoever admits

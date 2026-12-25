@@ -9,6 +9,7 @@ const BASE = process.env.E2E_BASE_DOMAIN ?? 'lvh.me:5173'
 test.use({ baseURL: `http://admin.${BASE}` })
 
 test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the result', async ({ page, browser }) => {
+  test.setTimeout(120_000)
   const tag = Date.now().toString(36)
   await loginSuper(page)
   await page.goto('/writer/questions/new')
@@ -36,6 +37,9 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await expect(page.locator('[data-testid="qb-quiz-admin-list"]')).toContainText(`যোগ কুইজ ${tag}`)
 
   const visitor = await (await browser.newContext({ baseURL: `http://admin.${BASE}` })).newPage()
+  // The guest pages of the platform share one limit per address (throttle:30,1): a quick run of the specs before this one uses it up,
+  // and the visitor is refused (429). Wait until the minute is over and there is room for the steps below.
+  await expect.poll(async () => Number((await visitor.request.get('/api/v1/public/qb/quizzes')).headers()['x-ratelimit-remaining']), { timeout: 75_000, intervals: [3000] }).toBeGreaterThan(9)
   await visitor.goto('/quizzes')
   await visitor.locator('[data-testid="public-quiz-list"]').getByText(tag).first().click()
   await visitor.locator('[data-testid="quiz-question"]').getByLabel('৪').check()

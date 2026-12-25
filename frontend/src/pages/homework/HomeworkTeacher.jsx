@@ -67,7 +67,7 @@ export default function HomeworkTeacher() {
               <span className="text-sm text-content-muted">{h.subject?.name} · {h.program?.name}{h.batch ? ` · ${h.batch.name}` : ''}{h.due_date ? ` · ${t('hw.due', { date: fmtDate(h.due_date, locale) })}` : ''}{isAdmin && h.teacher ? ` · ${h.teacher}` : ''}</span>
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button variant="secondary" onClick={() => setOpen(h)} data-action="submissions">{t('hw.submissions')}</Button>
-                <Button variant="ghost" onClick={() => remove(h)} data-action="delete">{t('common.delete')}</Button>
+                <Button write variant="ghost" onClick={() => remove(h)} data-action="delete">{t('common.delete')}</Button>
               </div>
             </Card>
           ))}
@@ -90,7 +90,7 @@ export default function HomeworkTeacher() {
             <Input label={t('hw.file')} type="file" accept=".pdf,image/*" onChange={e => setForm(f => ({ ...f, file: e.target.files?.[0] ?? null }))} name="file" error={errors.file} />
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setForm(null)}>{t('common.cancel')}</Button>
-              <Button onClick={save} loading={busy} disabled={!subject || !form.title.trim() || (subject.batch_ids && !form.batch_id) || (isAdmin && !form.teacher_id)} data-action="save">{t('hw.give')}</Button>
+              <Button write onClick={save} loading={busy} disabled={!subject || !form.title.trim() || (subject.batch_ids && !form.batch_id) || (isAdmin && !form.teacher_id)} data-action="save">{t('hw.give')}</Button>
             </div>
           </div>
         )}
@@ -128,12 +128,12 @@ function Submissions({ hw }) {
                   {sub ? <StatusBadge status={`hw_${sub.status}`} /> : <StatusBadge status="hw_missing" />}
                   {sub?.on_paper && <span className="text-xs text-content-muted">{t('hw.on_paper')}</span>}
                   {sub?.has_file && <Button variant="secondary" onClick={() => preview(`/homework/submissions/${sub.id}/file`)} data-action="file">{t('hw.open_file')}</Button>}
-                  {!sub && <Button variant="secondary" onClick={() => act(() => api.post(`/homework/${hw.id}/paper`, { student_id: s.id }))} data-action="paper">{t('hw.mark_paper')}</Button>}
+                  {!sub && <Button write variant="secondary" onClick={() => act(() => api.post(`/homework/${hw.id}/paper`, { student_id: s.id }))} data-action="paper">{t('hw.mark_paper')}</Button>}
                 </span>
               </div>
               {sub?.text_answer && <p className="whitespace-pre-line" dir="auto">{sub.text_answer}</p>}
               {sub && (
-                <div className="flex flex-wrap items-end gap-2">
+                <div data-write="1" className="flex flex-wrap items-end gap-2">
                   <Input label={t('hw.grade')} value={g.grade} maxLength={10} name={`grade-${s.id}`} className="w-24" onChange={e => setGrades(x => ({ ...x, [s.id]: { ...g, grade: e.target.value } }))} />
                   <Input label={t('hw.feedback')} value={g.feedback} maxLength={2000} name={`feedback-${s.id}`} className="flex-1 min-w-40" onChange={e => setGrades(x => ({ ...x, [s.id]: { ...g, feedback: e.target.value } }))} />
                   <Button onClick={() => act(() => api.post(`/homework/submissions/${sub.id}/grade`, { grade: g.grade || null, feedback: g.feedback || null }))} disabled={!g.grade && !g.feedback} data-action="grade">{t('hw.save_grade')}</Button>

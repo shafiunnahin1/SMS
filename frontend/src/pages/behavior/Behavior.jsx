@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -46,6 +47,7 @@ export default function Behavior() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const me = useAuthStore((s) => s.user)
+  const role = usePageRole()   // D353 (3): at /admin/behavior a ticked teacher corrects every entry, as the admin
   const canManage = useStaffCan('staff.behavior.manage')
   const [type, setType] = useState('')
   const [code, setCode] = useState('')
@@ -73,7 +75,7 @@ export default function Behavior() {
   }
   const tell = (e) => useUiStore.getState().openConfirm({ title: t('bhv.tell'), description: t('bhv.tell_hint', { title: e.title }), confirmLabel: t('bhv.tell'),
     onConfirm: async () => { try { await api.post(`/behavior/${e.id}/notify-parent`); refresh() } catch { /* shown by the interceptor */ } } })
-  const mayEdit = (e) => canManage && (me?.role !== 'teacher' || e.reported_by?.id === me?.id)
+  const mayEdit = (e) => canManage && (role !== 'teacher' || e.reported_by?.id === me?.id)
   const edit = (e) => { setEditing(e.id); setF({ type: e.type, category: e.category ?? '', title: e.title, description: e.description ?? '', action_taken: e.action_taken ?? '', date: e.date }) }
   return (
     <div className="flex flex-col gap-4" data-testid="behavior">
@@ -82,7 +84,7 @@ export default function Behavior() {
         <Card className="flex flex-col gap-3">
           <form className="flex flex-wrap items-end gap-2" onSubmit={find} data-testid="find-form">
             <Input name="student_code" label={t('bhv.student_code')} ltr value={code} onChange={(e) => setCode(e.target.value)} error={findError} className="flex-1 min-w-40" required />
-            <Button type="submit" data-action="find">{t('bhv.open')}</Button>
+            <Button type="submit" write={false} data-action="find">{t('bhv.open')}</Button>
           </form>
           {!student ? <p className="text-sm text-content-muted">{t('bhv.find_hint')}</p> : one.isPending ? <Loader type="skeleton" rows={3} /> : one.isError ? <ErrorState onRetry={one.refetch} /> : <>
             <div className="flex flex-wrap items-baseline gap-2"><h2 className="font-semibold" dir="auto">{one.data.student.name}</h2><Ltr className="text-sm text-content-muted">{one.data.student.student_id}</Ltr></div>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
@@ -23,7 +23,7 @@ const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.e
 // action only with its duty key. The accountant sees the fine list only.
 export default function Library() {
   const { t } = useTranslation()
-  const role = useAuthStore((s) => s.user?.role)
+  const role = usePageRole()   // D353 (3): at /admin/library a person with the page ticked has the admin's tabs and buttons
   const circulate = useStaffCan('staff.library.circulate')
   const tabs = role === 'accountant' ? ['overdue'] : ['books', ...(circulate ? ['issue'] : []), 'issued', 'overdue', ...(role === 'admin' ? ['settings'] : [])]
   const [tab, setTab] = useState(tabs[0])
@@ -145,7 +145,7 @@ function Out({ kind, role }) {
   if (!q.data.length) return <EmptyState title={t(`lib.none_${kind}`)} />
   return (
     <Card className="flex flex-col gap-2">
-      {kind === 'overdue' && ['admin', 'accountant'].includes(role) && <Select name="method" label={t('lib.method')} value={method} onChange={(e) => setMethod(e.target.value)} className="sm:w-48"
+      {kind === 'overdue' && ['admin', 'accountant'].includes(role) && circulate && <Select name="method" label={t('lib.method')} value={method} onChange={(e) => setMethod(e.target.value)} className="sm:w-48"
         options={['cash', 'bkash', 'nagad', 'bank', 'card', 'other'].map(m => ({ value: m, label: t(`lib.methods.${m}`) }))} />}
       <ul className="flex flex-col divide-y divide-line" data-testid={`${kind}-list`}>
         {q.data.map(i => (
@@ -158,8 +158,8 @@ function Out({ kind, role }) {
             {i.status === 'returned' && Number(i.fine_amount) > 0 && <span className="text-sm">{t('lib.fine')}: <Ltr>{fmtMoney(i.fine_amount, locale)}</Ltr></span>}
             <span className="ms-auto flex gap-2">
               {i.status !== 'returned' && role !== 'accountant' && circulate && <Button variant="secondary" onClick={() => back(i)} data-action="return">{t('lib.return')}</Button>}
-              {i.status === 'returned' && !i.fine_paid && Number(i.fine_amount) > 0 && ['admin', 'accountant'].includes(role) && <Button onClick={() => collect(i)} data-action="collect">{t('lib.collect')}</Button>}
-              {i.status === 'returned' && !i.fine_paid && Number(i.fine_amount) > 0 && role === 'admin' && <Button variant="ghost" onClick={() => waive(i)} data-action="waive">{t('lib.waive')}</Button>}
+              {i.status === 'returned' && !i.fine_paid && Number(i.fine_amount) > 0 && ['admin', 'accountant'].includes(role) && <Button write onClick={() => collect(i)} data-action="collect">{t('lib.collect')}</Button>}
+              {i.status === 'returned' && !i.fine_paid && Number(i.fine_amount) > 0 && role === 'admin' && <Button variant="ghost" write onClick={() => waive(i)} data-action="waive">{t('lib.waive')}</Button>}
             </span>
           </li>
         ))}
@@ -173,6 +173,7 @@ function Settings() {
   const q = useQuery({ queryKey: ['library', 'settings'], queryFn: () => api.get('/library/settings').then(r => r.data.data) })
   const [f, setF] = useState(null)
   const [errors, setErrors] = useState({})
+  const edit = usePageEdit()   // D353 (3): the page ticked "view" shows the settings, nothing to change
   if (q.isPending) return <Loader type="skeleton" rows={2} />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const v = f ?? { loan_days: String(q.data.loan_days), fine_per_day: q.data.fine_per_day }
@@ -182,9 +183,9 @@ function Settings() {
   }
   return (
     <Card><form className="flex flex-wrap items-end gap-3" onSubmit={save} data-testid="library-settings">
-      <Input name="loan_days" label={t('lib.loan_days')} inputMode="numeric" ltr value={v.loan_days} onChange={(e) => setF({ ...v, loan_days: e.target.value })} error={errors.loan_days} className="w-32" />
-      <Input name="fine_per_day" label={t('lib.fine_per_day')} inputMode="decimal" ltr value={v.fine_per_day} onChange={(e) => setF({ ...v, fine_per_day: e.target.value })} error={errors.fine_per_day} className="w-32" />
-      <Button type="submit" data-action="save-settings">{t('common.save')}</Button>
+      <Input name="loan_days" label={t('lib.loan_days')} inputMode="numeric" ltr value={v.loan_days} onChange={(e) => setF({ ...v, loan_days: e.target.value })} error={errors.loan_days} disabled={!edit} className="w-32" />
+      <Input name="fine_per_day" label={t('lib.fine_per_day')} inputMode="decimal" ltr value={v.fine_per_day} onChange={(e) => setF({ ...v, fine_per_day: e.target.value })} error={errors.fine_per_day} disabled={!edit} className="w-32" />
+      <Button type="submit" write data-action="save-settings">{t('common.save')}</Button>
     </form></Card>
   )
 }

@@ -6,6 +6,7 @@ import api from '../../../api/axios'
 import { useLocale } from '../../../ui/I18nProvider'
 import { useUiStore } from '../../../store/uiStore'
 import { useAuthStore } from '../../../store/authStore'
+import { usePageEdit } from '../../../features/admin-panel/usePageRole'
 import { useStaffDepartmentStore } from '../../../store/staffDepartmentStore'
 import { RequireDepartment } from '../../../features/staff/StaffDepartment'
 import { fmtMoney } from '../../../i18n/format'
@@ -35,7 +36,7 @@ export default function FeeWaivers({ canRequest = true }) {
   const qc = useQueryClient()
   const toast = useUiStore.getState().addToast
   const role = useAuthStore(s => s.user?.role)
-  const isAdmin = role === 'admin'
+  const isAdmin = usePageEdit()   // D353 (3): the admin, or a person with this page ticked "edit"
   const gives = isAdmin || role === 'accountant'   // D317 (H): a fee collector gives directly
   const [status, setStatus] = useState('')
   const [giver, setGiver] = useState('')   // D317 (H): the head teacher reviews by giver

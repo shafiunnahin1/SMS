@@ -76,7 +76,7 @@ export default function BatchDetail() {
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h2 className="font-semibold">{t('academic.members', { unit: term('batch') })}</h2>
-          {!rollMode && !fourthMode && !religionMode && (members.data ?? []).length > 0 && <div className="flex flex-wrap gap-2">
+          {!rollMode && !fourthMode && !religionMode && (members.data ?? []).length > 0 && <div data-write="1" className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setRollMode(true)}>{t('rolls.edit_mode')}</Button>
             <Button variant="secondary" onClick={() => setFourthMode(true)}>{t('fourth.edit_mode')}</Button>
             <Button variant="secondary" onClick={() => setReligionMode(true)}>{t('religions.edit_mode')}</Button>

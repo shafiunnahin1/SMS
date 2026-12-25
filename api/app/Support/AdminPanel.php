@@ -24,15 +24,22 @@ final class AdminPanel
         if (!$user || !in_array($user->role, self::ROLES, true) || !$user->is_active) return null;
         $route = $request->route();
         if (!$route) return null;
-        $roles = [];
+        $roles = null;   // the roles the route really admits: the rule of its group and its own both apply; null = no role rule
         foreach ($route->gatherMiddleware() as $m) {
-            if (is_string($m) && str_starts_with($m, 'role:')) $roles = array_merge($roles, explode(',', substr($m, 5)));
+            if (!is_string($m) || !str_starts_with($m, 'role:')) continue;
+            $list = explode(',', substr($m, 5));
+            $roles = $roles === null ? $list : array_values(array_intersect($roles, $list));
         }
-        if ($request->header('X-Admin-Panel') !== '1') return config('auth_policy.own_work_gate') ? self::ownWork($request, $user, $roles) : null;
-        if (!in_array('admin', $roles, true)) return null;   // not an admin route: their own rights only
-        $target = AdminPageRoutes::resolve($request->method(), preg_replace('#^api/v1/#', '', $route->uri()));
-        if ($target === AdminPageRoutes::LOOKUP) return true;
-        if (is_array($target)) $target = array_values(array_intersect($target, AdminPages::keys()));   // D322 ACC.8: never-grantable pages ignore old grants
+        if ($request->header('X-Admin-Panel') !== '1') return config('auth_policy.own_work_gate') ? self::ownWork($request, $user, $roles ?? []) : null;
+        $path = preg_replace('#^api/v1/#', '', $route->uri());
+        $target = AdminPageRoutes::resolve($request->method(), $path);
+        // a shared list is the admin's for a person with a page of the panel; without any tick it is their own rights only. The class,
+        // group and year lists have no role rule: a staff member had their department's classes there (ONEP.1, D353 (3))
+        if ($target === AdminPageRoutes::LOOKUP && in_array('admin', $roles ?? ['admin'], true)) {
+            return AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', AdminPages::keys())->exists() ? true : null;
+        }
+        if (!in_array('admin', $roles ?? [], true)) return null;   // not an admin route: their own rights only
+        if (is_array($target)) $target = array_values(array_intersect([...$target, ...AdminPageRoutes::parts($request->method(), $path, $request->all())], AdminPages::keys()));   // D322 ACC.8: never-grantable pages ignore old grants
         $access = is_array($target) && $target ? AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', $target)->pluck('access')->all() : [];
         // D322 (2): a read needs any grant; a write needs an edit grant
         $read = in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
@@ -83,5 +90,35 @@ final class AdminPanel
     public static function active(?User $user): bool
     {
         return (bool) ($user?->adminPanel ?? false);
+    }
+
+    /** the real head of the institution: the steps D161 (3), D162 and D340 (5) leave to the head alone - deciding on submitted marks,
+     *  correcting or deleting in a published exam - are not opened by a tick on the exams page */
+    public static function isHead(?User $user): bool
+    {
+        return $user?->role === 'admin' && !self::active($user);
+    }
+
+    /** D359 PGR.1: work a person authorised on one of these pages and that is finished later without them (the day a salary change
+     *  starts, a staff member opening the activation link) still stands: the real admin, or a person who still has the page to edit */
+    public static function standing(?User $user, string ...$pages): bool
+    {
+        if (!$user || !$user->is_active) return false;
+        if ($user->getOriginal('role') === 'admin') return true;
+        return in_array($user->getOriginal('role'), self::ROLES, true)
+            && AdminPageGrant::where('user_id', $user->id)->whereIn('page_key', array_intersect($pages, AdminPages::keys()))->where('access', 'edit')->exists();
+    }
+
+    /** one step done in the name of a person who worked in the panel, outside their own request */
+    public static function during(User $person, \Closure $step): mixed
+    {
+        $marks = request()->attributes;
+        $before = $marks->get(self::ATTRIBUTE);
+        $marks->set(self::ATTRIBUTE, $person->id);
+        try {
+            return $step($person);
+        } finally {
+            $before === null ? $marks->remove(self::ATTRIBUTE) : $marks->set(self::ATTRIBUTE, $before);
+        }
     }
 }

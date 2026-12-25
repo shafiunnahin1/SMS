@@ -43,7 +43,7 @@ export default function FeeCategories() {
     { key: 'applicable_to', label: t('fees.applies_to'), render: r => t(`fees.applies.${r.applicable_to}`, { unit: term('program') }) },
     { key: 'actions', label: t('common.actions'), action: true, render: r => (
       <span className="inline-flex gap-1">
-        <Button variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.name}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button write variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.name}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
         <Button variant="ghost" onClick={() => setPerClass(r)} aria-label={`${t('fees.class_amounts.title', { unit: term('program') })} ${r.name}`}><Layers aria-hidden="true" className="h-4 w-4" /></Button>
       </span>
     ) },

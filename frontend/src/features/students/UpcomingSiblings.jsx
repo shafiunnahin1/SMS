@@ -4,18 +4,21 @@ import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 import { useModules } from '../../hooks/useModules'
+import { usePageEdit } from '../admin-panel/usePageRole'
 import Card from '../../components/Card'
 import { ErrorState } from '../../components/StateViews'
 import Ltr from '../../components/bidi/Ltr'
 
 const ROLES = ['admin', 'institution_staff', 'teacher', 'accountant']
-const ADMIT = { admin: '/admin/students/new', institution_staff: '/staff/students/new' }
+const ADMIT = '/admin/students/new'
 
 // D318 UPC.1: students' younger siblings to admit (age 4-5) and class-6 admission reminders, on every institution user's dashboard.
-// Only who may admit (the head, staff) gets the "Admit" link; the admission form starts with the family's details.
+// Only who may admit (the head, D353 (3): a person with the students page ticked "edit") gets the "Admit" link; the admission form
+// starts with the family's details.
 export default function UpcomingSiblings() {
   const { t } = useTranslation()
   const role = useAuthStore(s => s.role)
+  const admits = usePageEdit('students')
   const { has } = useModules()
   const pages = useAuthStore(s => s.user?.admin_pages)
   // D353 ONEP.1: a teacher / accountant / staff member reads it only with the students page ticked (the server refuses it otherwise)
@@ -39,7 +42,7 @@ export default function UpcomingSiblings() {
                   {r.class && <> · {t('upc.class', { class: r.class })}</>}
                   <span className="text-content-muted"> · {t('upc.sibling_of', { name: r.elder_name })} (<Ltr>{r.elder_student_id}</Ltr>)</span>
                 </span>
-                {ADMIT[role] && <Link className="underline" to={`${ADMIT[role]}?sibling_of=${r.elder_id}&sib=${r.index}`} data-action="admit-sibling">{t('upc.admit')}</Link>}
+                {admits && <Link className="underline" to={`${ADMIT}?sibling_of=${r.elder_id}&sib=${r.index}`} data-action="admit-sibling">{t('upc.admit')}</Link>}
               </li>
             ))}
           </ul>

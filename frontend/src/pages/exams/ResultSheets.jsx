@@ -128,7 +128,7 @@ export default function ResultSheets() {
           </div>
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setForm(null)}>{t('common.cancel')}</Button>
-            <Button onClick={save} disabled={sum !== 100 || !form.program_id || !form.name}>{t('common.save')}</Button>
+            <Button write onClick={save} disabled={sum !== 100 || !form.program_id || !form.name}>{t('common.save')}</Button>
           </div>
         </Card>
       )}
@@ -146,13 +146,13 @@ export default function ResultSheets() {
             </div>
             <div className="flex flex-wrap gap-2">
               {s.status === 'draft' && <>
-                <Button variant="secondary" onClick={() => setForm({ id: s.id, program_id: String(s.program_id), name: s.name, rule: { ...s.rule, components: s.rule.components.map(c => ({ ...c, best_of: c.best_of ?? (c.groups ? '' : undefined) })) } })}>{t('common.edit')}</Button>
-                <Button onClick={() => act(s.id, 'compute')}>{t('result_sheets.compute')}</Button>
-                <Button variant="secondary" onClick={() => act(s.id, 'publish')}>{t('result_sheets.publish')}</Button>
-                <Button variant="ghost" onClick={() => act(s.id, 'delete')}>{t('common.delete')}</Button>
+                <Button write variant="secondary" onClick={() => setForm({ id: s.id, program_id: String(s.program_id), name: s.name, rule: { ...s.rule, components: s.rule.components.map(c => ({ ...c, best_of: c.best_of ?? (c.groups ? '' : undefined) })) } })}>{t('common.edit')}</Button>
+                <Button write onClick={() => act(s.id, 'compute')}>{t('result_sheets.compute')}</Button>
+                <Button write variant="secondary" onClick={() => act(s.id, 'publish')}>{t('result_sheets.publish')}</Button>
+                <Button write variant="ghost" onClick={() => act(s.id, 'delete')}>{t('common.delete')}</Button>
               </>}
-              {s.status === 'published' && <Button variant="secondary" onClick={() => act(s.id, 'version')}>{t('result_sheets.new_version')}</Button>}
-              <Button variant="secondary" onClick={() => { setCopyOf(copyOf === s.id ? null : s.id); setCopyTo('') }}>{t('result_sheets.copy')}</Button>
+              {s.status === 'published' && <Button write variant="secondary" onClick={() => act(s.id, 'version')}>{t('result_sheets.new_version')}</Button>}
+              <Button write variant="secondary" onClick={() => { setCopyOf(copyOf === s.id ? null : s.id); setCopyTo('') }}>{t('result_sheets.copy')}</Button>
               <Button variant="secondary" onClick={() => setOpen(open === s.id ? null : s.id)}>{t('result_sheets.preview')}</Button>
               <Button variant="secondary" loading={loading} onClick={() => preview(`/result-sheets/${s.id}/tabulation.pdf`)}><Printer aria-hidden="true" className="h-4 w-4" />{t('result_sheets.tabulation')}</Button>
               <Button variant="secondary" loading={loading} onClick={() => download(`/result-sheets/${s.id}/export.xlsx`, `tabulation-${s.id}.xlsx`)}><FileDown aria-hidden="true" className="h-4 w-4" />Excel</Button>
@@ -161,7 +161,7 @@ export default function ResultSheets() {
               <div className="flex flex-wrap items-end gap-2" data-testid="sheet-copy">
                 <Select label={t('result_sheets.copy_to')} placeholder="—" value={copyTo} onChange={e => setCopyTo(e.target.value)}
                   options={(programs.data ?? []).filter(p => p.id !== s.program_id).map(p => ({ value: String(p.id), label: p.name }))} />
-                <Button disabled={!copyTo} onClick={async () => {
+                <Button write disabled={!copyTo} onClick={async () => {
                   try { await api.post(`/result-sheets/${s.id}/copy`, { program_id: Number(copyTo) }); toast(t('result_sheets.copied')); setCopyOf(null); refresh() } catch { /* the interceptor shows it */ }
                 }}>{t('result_sheets.copy')}</Button>
               </div>

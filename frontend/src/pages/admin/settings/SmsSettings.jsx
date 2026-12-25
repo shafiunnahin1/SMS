@@ -71,8 +71,8 @@ export default function SmsSettings() {
           hint={d.api_key_set ? <>{t('sms.settings.key_set')} <Ltr>{d.api_key_hint}</Ltr></> : t('sms.settings.key_none')} />
         {d.api_key_set && <SmsBalanceLine url="/admin/settings/sms-sender" field="balance" label={t('sms.settings.balance_label')} />}
         <div className="flex flex-wrap justify-end gap-2">
-          {(d.api_key_set || d.sender_id) && <Button variant="secondary" onClick={remove} data-action="remove">{t('sms.settings.remove')}</Button>}
-          <Button onClick={save} loading={saving} data-action="save">{t('common.save')}</Button>
+          {(d.api_key_set || d.sender_id) && <Button write variant="secondary" onClick={remove} data-action="remove">{t('sms.settings.remove')}</Button>}
+          <Button write onClick={save} loading={saving} data-action="save">{t('common.save')}</Button>
         </div>
       </Card>
       <SmsEventSwitches />

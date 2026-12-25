@@ -13,6 +13,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
 import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import Tabs from '../../ui/variants/Tabs'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
@@ -226,7 +227,7 @@ function Results({ exam, canManage }) {
   const [marks, setMarks] = useState({})
   const [reason, setReason] = useState('')
   const [showRec, setShowRec] = useState(false)
-  const isAdmin = useAuthStore((s) => s.user?.role) === 'admin'
+  const isAdmin = usePageRole() === 'admin'   // D353 (3): also a person with this page ticked
   const mine = useAuthStore((s) => s.user?.id) === exam.created_by_id
   const examiner = isAdmin || mine
   const rec = useQuery({ queryKey: ['oqz', 'recordings', attempt], enabled: !!attempt && showRec, queryFn: () => api.get(`/exam-attempts/${attempt}/recordings`).then(r => r.data.data) })
@@ -264,7 +265,7 @@ function Results({ exam, canManage }) {
           <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold" dir="auto">{one.data.name}</h3><span className="text-sm"><Ltr>{one.data.score ?? '–'}</Ltr></span>
             <Button variant="ghost" onClick={() => { setAttempt(null); setShowRec(false) }}>{t('oqz.close')}</Button></div>
           {one.data.status === 'cancelled' && <p className="text-sm" data-testid="cancelled-note">{t('oqz.cancelled_note', { reason: one.data.cancel_reason ?? '' })}
-            {isAdmin && <> <Button variant="secondary" onClick={restore} data-action="restore">{t('oqz.restore')}</Button></>}</p>}
+            {isAdmin && canManage && <> <Button variant="secondary" onClick={restore} data-action="restore">{t('oqz.restore')}</Button></>}</p>}
           {canManage && examiner && one.data.status !== 'cancelled' && one.data.status !== 'in_progress' && <div className="flex flex-wrap items-end gap-2" data-testid="cancel-box">
             <Input name="reason" label={t('oqz.cancel_reason')} value={reason} onChange={(e) => setReason(e.target.value)} className="flex-1" />
             <Button variant="danger" onClick={cancel} disabled={reason.trim().length < 3} data-action="cancel-attempt">{t('oqz.cancel_attempt')}</Button>

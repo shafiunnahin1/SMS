@@ -27,7 +27,7 @@ function Move({ n, count, onMove, disabled }) {
   const { t } = useTranslation()
   const cls = 'inline-flex h-9 w-9 items-center justify-center rounded-token [border:1px_solid_var(--line)] disabled:opacity-40'
   return (
-    <span className="flex gap-1">
+    <span data-write="1" className="flex gap-1">
       <button type="button" className={cls} disabled={disabled || n === 0} onClick={() => onMove(-1)} aria-label={t('gallery_admin.up')}><ArrowUp aria-hidden="true" className="h-4 w-4" /></button>
       <button type="button" className={cls} disabled={disabled || n === count - 1} onClick={() => onMove(1)} aria-label={t('gallery_admin.down')}><ArrowDown aria-hidden="true" className="h-4 w-4" /></button>
     </span>
@@ -44,7 +44,7 @@ function Photo({ p, n, count, act, busy, onMove }) {
       <img src={p.thumb_url} alt={p.caption || t('gallery.photo')} loading="lazy" className="aspect-[4/3] w-full rounded-token object-cover" />
       <Input label={t('gallery_admin.caption')} value={caption} onChange={e => setCaption(e.target.value)} maxLength={255} />
       <div className="flex flex-wrap items-center gap-2">
-        {caption !== (p.caption ?? '') && <Button disabled={busy} onClick={() => act(() => api.put(`/admin/site/album-items/${p.id}`, { caption: caption || null }), t('site_admin.saved'))}>{t('common.save')}</Button>}
+        {caption !== (p.caption ?? '') && <Button write disabled={busy} onClick={() => act(() => api.put(`/admin/site/album-items/${p.id}`, { caption: caption || null }), t('site_admin.saved'))}>{t('common.save')}</Button>}
         <Move n={n} count={count} onMove={onMove} disabled={busy} />
         <Button variant="danger" disabled={busy} onClick={remove}>{t('site_admin.remove')}</Button>
       </div>
@@ -89,7 +89,7 @@ function Album({ a, n, count, act, busy, onMove, reload }) {
         <StatusBadge status={a.is_public ? 'active' : 'inactive'} />
         <Move n={n} count={count} onMove={onMove} disabled={busy} />
         <Button variant="secondary" aria-expanded={open} onClick={() => setOpen(o => !o)}>{t(open ? 'common.close' : 'gallery_admin.open')}</Button>
-        <Button variant="secondary" disabled={busy} onClick={() => act(() => api.put(url, { is_public: !a.is_public }), t('site_admin.saved'))}>{t(a.is_public ? 'site_admin.hide' : 'site_admin.show')}</Button>
+        <Button write variant="secondary" disabled={busy} onClick={() => act(() => api.put(url, { is_public: !a.is_public }), t('site_admin.saved'))}>{t(a.is_public ? 'site_admin.hide' : 'site_admin.show')}</Button>
         <Button variant="danger" disabled={busy || Boolean(sending)} onClick={remove}>{t('site_admin.remove')}</Button>
       </div>
       {open && (
@@ -103,10 +103,10 @@ function Album({ a, n, count, act, busy, onMove, reload }) {
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               {a.description && <p className="w-full text-sm text-content-muted" dir="auto">{a.description}</p>}
-              <Button variant="secondary" onClick={() => setEdit({ title: a.title, description: a.description ?? '' })}>{t('gallery_admin.edit')}</Button>
+              <Button write variant="secondary" onClick={() => setEdit({ title: a.title, description: a.description ?? '' })}>{t('gallery_admin.edit')}</Button>
             </div>
           )}
-          <div className="flex flex-col gap-1">
+          <div data-write="1" className="flex flex-col gap-1">
             <label htmlFor={id} className={`self-start rounded-token bg-primary px-4 py-2 text-sm font-medium text-on-primary ${sending ? 'opacity-60' : 'cursor-pointer'}`}>{t('gallery_admin.add_photos')}</label>
             <input id={id} type="file" multiple accept={TYPES.join(',')} className="sr-only" disabled={Boolean(sending)} onChange={e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) upload(f) }} />
             <p className="text-xs text-content-muted">{t('gallery_admin.photo_hint')}</p>
@@ -141,7 +141,7 @@ export default function GalleryAdmin() {
   const add = async (e) => { e.preventDefault(); if (await act(() => api.post('/admin/site/albums', { title: f.title, description: f.description || null }), t('site_admin.saved'))) setF({ title: '', description: '' }) }
   return (
     <div className="flex flex-col gap-4" data-testid="site-gallery-admin">
-      <Card>
+      <Card data-write="1">
         <form onSubmit={add} className="flex flex-col gap-3" noValidate>
           <h2 className="font-semibold">{t('gallery_admin.new_album')}</h2>
           <p className="text-sm text-content-muted">{t('gallery_admin.intro')}</p>

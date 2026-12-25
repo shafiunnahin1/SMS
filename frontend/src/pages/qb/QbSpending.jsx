@@ -38,7 +38,7 @@ export default function QbSpending() {
       <div className="flex items-center gap-2">
         <Input ltr inputMode="decimal" aria-label={t('qbs.cap')} className="w-24" name={`cap-${r.teacher_id}`} placeholder={t('qbs.default')} value={capOf(r)}
           onChange={e => setCaps({ ...caps, [r.teacher_id]: e.target.value })} />
-        <Button variant="secondary" onClick={() => save({ teachers: [{ id: r.teacher_id, cap: String(capOf(r)).trim() === '' ? null : String(capOf(r)).trim() }] })} data-action="save-cap">{t('common.save')}</Button>
+        <Button write variant="secondary" onClick={() => save({ teachers: [{ id: r.teacher_id, cap: String(capOf(r)).trim() === '' ? null : String(capOf(r)).trim() }] })} data-action="save-cap">{t('common.save')}</Button>
       </div>) : <span className="text-xs text-content-muted">{t('qbs.no_cap')}</span> },
   ]
   const meta = q.data?.meta
@@ -54,7 +54,7 @@ export default function QbSpending() {
       <Card className="flex flex-wrap items-end gap-2">
         <Input label={t('qbs.default_cap')} hint={t('qbs.default_cap_hint')} ltr inputMode="decimal" name="default_cap" className="w-48"
           value={defaultCap ?? meta?.default_cap ?? ''} onChange={e => setDefaultCap(e.target.value)} />
-        <Button onClick={() => save({ default_cap: String(defaultCap ?? meta?.default_cap ?? '').trim() === '' ? null : String(defaultCap ?? meta?.default_cap).trim() })} data-action="save-default-cap">{t('common.save')}</Button>
+        <Button write onClick={() => save({ default_cap: String(defaultCap ?? meta?.default_cap ?? '').trim() === '' ? null : String(defaultCap ?? meta?.default_cap).trim() })} data-action="save-default-cap">{t('common.save')}</Button>
       </Card>
       <Card><List columns={columns} rows={q.data?.data ?? []} loading={q.isPending} error={q.isError} onRetry={q.refetch} empty={<EmptyState title={t('qbs.none')} />} /></Card>
     </div>

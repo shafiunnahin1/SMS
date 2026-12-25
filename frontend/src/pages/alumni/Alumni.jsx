@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -22,7 +22,7 @@ const FIELDS = ['name', 'graduation_year', 'last_class', 'current_institution', 
 export default function Alumni() {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const isAdmin = useAuthStore((s) => s.user?.role) === 'admin'
+  const isAdmin = usePageRole() === 'admin'   // D353 (3): also a person with this page ticked
   const canManage = useStaffCan('staff.alumni.manage')
   const [tab, setTab] = useState('list')
   const [q, setQ] = useState('')
@@ -136,7 +136,7 @@ export default function Alumni() {
           <h2 className="font-semibold">{t('alm.directory')}</h2>
           <p className="text-xs text-content-muted">{t('alm.directory_hint')}</p>
           {settings.isPending ? <Loader type="skeleton" rows={1} /> : settings.isError ? <ErrorState onRetry={settings.refetch} /> : (
-            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="directory" checked={settings.data.directory} onChange={(e) => directory(e.target.checked)} />{t('alm.directory_on')}</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="directory" checked={settings.data.directory} disabled={!canManage} onChange={(e) => directory(e.target.checked)} />{t('alm.directory_on')}</label>
           )}
         </Card>}
       </div>}

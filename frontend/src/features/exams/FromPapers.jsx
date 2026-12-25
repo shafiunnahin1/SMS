@@ -61,7 +61,7 @@ export default function FromPapers({ examId, classSubjects, existing, onSaved })
 
   return (
     <>
-      <Button variant="secondary" onClick={() => setOpen(true)} data-action="from-papers"><FileText aria-hidden="true" className="h-4 w-4" />{t('exams.fp_open')}</Button>
+      <Button write variant="secondary" onClick={() => setOpen(true)} data-action="from-papers"><FileText aria-hidden="true" className="h-4 w-4" />{t('exams.fp_open')}</Button>
       <Modal open={open} onClose={close} title={t('exams.fp_open')}>
         <div className="flex flex-col gap-3" data-testid="from-papers">
           <p className="text-sm text-content-muted">{t('exams.fp_hint')}</p>
@@ -84,7 +84,7 @@ export default function FromPapers({ examId, classSubjects, existing, onSaved })
           <Button variant="ghost" onClick={() => setPicking(true)} data-action="fp-add-paper"><Plus aria-hidden="true" className="h-4 w-4" />{t('exams.fp_add_paper')}</Button>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={close}>{t('common.cancel')}</Button>
-            <Button onClick={save} loading={saving} disabled={!ready.length} data-action="fp-save">{t('exams.fp_save', { count: new Set(ready.map(r => r.subjectId)).size })}</Button>
+            <Button write onClick={save} loading={saving} disabled={!ready.length} data-action="fp-save">{t('exams.fp_save', { count: new Set(ready.map(r => r.subjectId)).size })}</Button>
           </div>
         </div>
       </Modal>

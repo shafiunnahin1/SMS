@@ -44,7 +44,7 @@ function OneLeave({ leaveId, onDone }) {
             options={[{ value: '', label: t('substitution.leave_gap') }, ...(candidates[n]?.data ?? []).map(c => ({ value: String(c.id), label: c.name }))]} />
         </div>
       ))}
-      <div className="flex justify-end"><Button loading={busy} onClick={approve}>{t('substitution.approve_with')}</Button></div>
+      <div className="flex justify-end"><Button write loading={busy} onClick={approve}>{t('substitution.approve_with')}</Button></div>
       {gaps?.length > 0 && <p className="text-sm" data-testid="cover-gaps">{t('substitution.gaps_result', { n: gaps.length })} {gaps.map((g, n) => <span key={n}><Ltr>{g.occurrence_date}</Ltr>: {t(`substitution.reasons.${g.reason}`, g.reason)}; </span>)}</p>}
     </Card>
   )

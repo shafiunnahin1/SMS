@@ -7,6 +7,7 @@ import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
 import { useUiStore } from '../../store/uiStore'
 import { useAuthStore } from '../../store/authStore'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { filterKey, PER_PAGE_OPTIONS, pruneIds, readFilters, readSelection, selectionKey, storedPerPage, storePerPage, writeFilters, writeSelection } from '../../features/qb/keptSelection'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -48,6 +49,9 @@ export default function QbAllQuestions() {
   const area = useLocation().pathname.replace(/\/question-bank(?:\/all-questions)?\/?$/, '')
   const [params] = useSearchParams()
   const paperId = params.get('paper')
+  // D353 (3): the papers are a page of their own on the access page - without that tick a new paper is saved but not opened; "view" makes none
+  const here = usePageAccess()
+  const papers = usePageAccess('qb-papers')
   const keptFilters = useMemo(() => readFilters(filterKey('all', useAuthStore.getState().user?.id), EMPTY_FILTERS), [])   // D177: back after a reload
   const [f, setF] = useState(keptFilters.filters)
   const [page, setPage] = useState(keptFilters.page)
@@ -159,7 +163,8 @@ export default function QbAllQuestions() {
       toast(t('common.saved'))
       if (!p) clearPicked()
       qc.invalidateQueries({ queryKey: ['qb-papers'] })
-      navigate(`${area}/question-bank/papers/${data.data.id}`)
+      if (!here || papers) navigate(`${area}/question-bank/papers/${data.data.id}`)
+      else { setNaming(false); setName('') }
     } catch (e) {
       const d = e.response?.data
       if (d?.error === 'qb_paper_unbought') {
@@ -274,7 +279,7 @@ export default function QbAllQuestions() {
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-6 z-20 flex flex-col items-center gap-2 px-4" data-testid="qb-create-paper">
+      {here !== 'view' && <div className="fixed inset-x-0 bottom-6 z-20 flex flex-col items-center gap-2 px-4" data-testid="qb-create-paper">
         {naming && !paper.data && (
           <Card className="flex w-full max-w-md items-end gap-2 shadow-lg">
             <Input className="flex-1" label={t('qbaq.paper_name')} name="paper_name" value={name} maxLength={200} placeholder={t('qbaq.paper_name_hint')} onChange={e => setName(e.target.value)} autoFocus />
@@ -288,7 +293,7 @@ export default function QbAllQuestions() {
           <FolderPlus aria-hidden="true" className="h-4 w-4" />{paper.data ? t('qbaq.update_paper') : t('qbaq.create_paper')}
           <span className="rounded-full bg-surface px-2 text-xs text-content"><Ltr>{picked.size}</Ltr></span>
         </Button>
-      </div>
+      </div>}
     </div>
   )
 }

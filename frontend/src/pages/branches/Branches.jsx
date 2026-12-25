@@ -11,6 +11,8 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Tabs from '../../ui/variants/Tabs'
 import { entryUrl } from '../../features/branches/entryUrl'
+import { useAuthStore } from '../../store/authStore'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const TYPES = ['school', 'college', 'coaching']
@@ -42,6 +44,8 @@ function BranchList({ rows }) {
   const [f, setF] = useState(blank)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(null)
+  const mayEnter = useAuthStore(s => s.user?.role) === 'admin'   // D353 / D359: a branch session is the head's own, never given with a tick
+  const viewOnly = usePageAccess() === 'view'                    // D353 (3): "view" reads the list and the comparison
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const save = async (e) => {
     e.preventDefault(); setErrors({})
@@ -66,10 +70,10 @@ function BranchList({ rows }) {
               <span className="text-xs text-content-muted"><Ltr>{b.host}</Ltr></span>
             </div>
             <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted text-content">{t(b.pending_activation ? 'mb.pending' : `mb.status.${b.status}`, b.status)}</span>
-            {b.status === 'active' && <Button variant="ghost" loading={busy === b.id} onClick={() => enter(b)} data-action="enter">{t('mb.enter')}</Button>}
+            {mayEnter && b.status === 'active' && <Button write variant="ghost" loading={busy === b.id} onClick={() => enter(b)} data-action="enter">{t('mb.enter')}</Button>}
           </li>))}</ul>}
       </Card>
-      <Card>
+      {!viewOnly && <Card>
         <form onSubmit={save} className="flex flex-col gap-3" data-testid="branch-form">
           <h2 className="font-semibold">{t('mb.open')}</h2>
           <Input name="name" label={t('mb.f.name')} value={f.name} onChange={set('name')} error={errors.name} />
@@ -83,7 +87,7 @@ function BranchList({ rows }) {
           <p className="text-xs text-content-muted">{t('mb.open_hint')}</p>
           <Button type="submit" data-action="open">{t('mb.open')}</Button>
         </form>
-      </Card>
+      </Card>}
     </div>
   )
 }

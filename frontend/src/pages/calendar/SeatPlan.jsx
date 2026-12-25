@@ -47,7 +47,7 @@ export default function SeatPlan() {
       </Card>
       {examId && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
+          <Card data-write="1">
             <form className="flex flex-col gap-3" onSubmit={generate} data-testid="rooms-form">
               <h2 className="font-semibold">{t('seat.rooms')}</h2>
               {rooms.map((r, i) => (
@@ -77,7 +77,7 @@ export default function SeatPlan() {
                         <li key={st.student_id} className="py-1 flex flex-wrap items-center gap-2">
                           <span className="font-medium">{t('seat.seat')} {st.seat_number}</span>
                           <span>{st.name} ({st.code}){st.roll != null ? ` · ${t('seat.roll')} ${st.roll}` : ''}{st.batch ? ` · ${term('batch')} ${st.batch}` : ''}</span>
-                          <span className="inline-flex gap-1 items-end">
+                          <span data-write="1" className="inline-flex gap-1 items-end">
                             <Select aria-label={t('seat.to_room')} name={`to-room-${st.student_id}`} placeholder={t('seat.to_room')} options={plan.data.rooms.map(x => ({ value: x.name, label: x.name }))}
                               value={move[st.student_id]?.room ?? ''} onChange={(e) => setMove({ ...move, [st.student_id]: { ...move[st.student_id], room: e.target.value } })} />
                             <Input aria-label={t('seat.to_seat')} name={`to-seat-${st.student_id}`} placeholder={t('seat.to_seat')} className="w-20" ltr value={move[st.student_id]?.seat ?? ''}

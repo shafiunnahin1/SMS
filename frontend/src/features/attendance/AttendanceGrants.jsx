@@ -39,14 +39,14 @@ export default function AttendanceGrants({ batchId }) {
           {q.data.grants.map(g => (
             <li key={g.id} className="flex items-center justify-between gap-2 rounded-token bg-surface-muted px-3 py-1">
               <span dir="auto">{g.user.name}</span>
-              <Button variant="ghost" onClick={() => act(() => api.delete(`/attendance-grants/${g.id}`))} disabled={busy} aria-label={t('attendance.grants.revoke_name', { name: g.user.name })}>
+              <Button write variant="ghost" onClick={() => act(() => api.delete(`/attendance-grants/${g.id}`))} disabled={busy} aria-label={t('attendance.grants.revoke_name', { name: g.user.name })}>
                 <X aria-hidden="true" className="h-4 w-4" />{t('attendance.grants.revoke')}</Button>
             </li>
           ))}
         </ul>
       )}
       {options.length > 0 && (
-        <div className="flex flex-wrap items-end gap-2">
+        <div data-write="1" className="flex flex-wrap items-end gap-2">
           <Select label={t('attendance.grants.staff')} placeholder={t('attendance.grants.pick')} options={options} value={userId} onChange={e => setUserId(e.target.value)} className="min-w-48 flex-1" />
           <Button onClick={() => act(async () => { await api.post(`/batches/${batchId}/attendance-grants`, { user_id: Number(userId) }); setUserId('') })} disabled={!userId || busy} data-action="grant">
             {t('attendance.grants.give')}</Button>

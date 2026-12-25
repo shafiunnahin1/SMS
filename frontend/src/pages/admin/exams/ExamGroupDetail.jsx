@@ -83,8 +83,8 @@ export default function ExamGroupDetail() {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold" dir="auto">{p.name}</h2>
               <span className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setAdding(p)} data-action="add-exam"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add_exam')}</Button>
-                <Button variant="ghost" onClick={() => removeClass(p)} data-action="remove-class"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exam_groups.remove_class')}</Button>
+                <Button write variant="secondary" onClick={() => setAdding(p)} data-action="add-exam"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add_exam')}</Button>
+                <Button write variant="ghost" onClick={() => removeClass(p)} data-action="remove-class"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exam_groups.remove_class')}</Button>
               </span>
             </div>
             {!exams.length ? <p className="py-3 text-sm text-content-muted">{t('exam_groups.no_exams')}</p> : (

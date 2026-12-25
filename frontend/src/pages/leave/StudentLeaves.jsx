@@ -46,7 +46,7 @@ export default function StudentLeaves() {
           {l.reason && <p className="text-sm" dir="auto">{l.reason}</p>}
           {l.attachment_url && <a className="text-sm underline" href={l.attachment_url} target="_blank" rel="noreferrer">{t('student_leave.attachment')}</a>}
           {l.status === 'pending' && (l.can_decide ? (
-            <div className="flex flex-wrap items-end gap-2">
+            <div data-write="1" className="flex flex-wrap items-end gap-2">
               <Input className="grow" label={t('student_leave.note')} value={notes[l.id] ?? ''} onChange={e => setNotes(n => ({ ...n, [l.id]: e.target.value }))} />
               <Button onClick={() => decide(l, 'approved')}>{t('student_leave.approve')}</Button>
               <Button variant="secondary" onClick={() => decide(l, 'rejected')}>{t('student_leave.reject')}</Button>

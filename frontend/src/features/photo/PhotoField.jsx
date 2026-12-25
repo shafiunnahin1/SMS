@@ -35,7 +35,7 @@ export default function PhotoField({ currentUrl, onPicked, label, maxSize = 10, 
     <div className="flex flex-col items-start gap-2" data-testid={testid}>
       {label && <span className="text-sm font-medium">{label}</span>}
       {preview && shown && <img src={shown} alt="" className="h-24 w-24 rounded-full object-cover" />}
-      <div className="flex flex-wrap gap-3 text-sm font-medium text-primary-fg">
+      <div data-write="1" className="flex flex-wrap gap-3 text-sm font-medium text-primary-fg">
         <label htmlFor={id} className="cursor-pointer">{t(shown ? 'photo.new' : 'photo.choose')}</label>
         <input id={id} type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" className="sr-only" data-action="photo"
           onChange={e => { pick(e.target.files?.[0]); e.target.value = '' }} />

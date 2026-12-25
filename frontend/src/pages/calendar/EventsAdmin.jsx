@@ -48,7 +48,7 @@ export default function EventsAdmin() {
     onConfirm: async () => { try { await api.delete(`/events/${ev.id}`) } catch { /* the interceptor shows the error */ } finally { qc.invalidateQueries({ queryKey: ['events'] }) } } })
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Card>
+      <Card data-write="1">
         <form className="flex flex-col gap-3" onSubmit={save} data-testid="event-form">
           <h2 className="font-semibold">{editId ? t('cal.edit_event') : t('cal.add_event')}</h2>
           <Input name="title" label={t('cal.event_title')} value={f.title} onChange={set('title')} required maxLength={150} />
@@ -92,9 +92,9 @@ export default function EventsAdmin() {
                 <span className="font-medium">{ev.title}</span>
                 <span className="text-content-muted">{fmtDate(ev.event_date, locale)} · {t(`cal.aud.${ev.target_audience}`)}{ev.registration_required ? ` · ${t('cal.registered_count', { count: ev.registrations_count ?? 0 })}` : ''}{ev.is_public ? ` · ${t('cal.public')}` : ''}</span>
                 <span className="flex flex-wrap gap-2">
-                  <Button variant="ghost" onClick={() => edit(ev)} data-action="edit-event">{t('cal.edit')}</Button>
+                  <Button write variant="ghost" onClick={() => edit(ev)} data-action="edit-event">{t('cal.edit')}</Button>
                   {ev.registration_required && <Button variant="ghost" onClick={() => setRegsOf(regsOf === ev.id ? null : ev.id)} data-action="regs">{t('cal.registrations')}</Button>}
-                  <Button variant="ghost" onClick={() => remove(ev)} data-action="delete-event">{t('cal.delete')}</Button>
+                  <Button write variant="ghost" onClick={() => remove(ev)} data-action="delete-event">{t('cal.delete')}</Button>
                 </span>
                 {regsOf === ev.id && (regs.isLoading ? <Loader /> : regs.isError ? <ErrorState onRetry={regs.refetch} /> : !regs.data.length ? <p className="text-content-muted">{t('cal.no_registrations')}</p> : (
                   <ol className="list-decimal ps-5" data-testid="registrations">{regs.data.map(r => <li key={r.id}>{r.student.name} ({r.student.student_id})</li>)}</ol>

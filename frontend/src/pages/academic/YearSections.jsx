@@ -80,12 +80,12 @@ export default function YearSections() {
             <Card className="flex flex-col gap-3">
               <p className="text-sm" data-testid="section-summary">{t('year_sections.summary', { n: info.data.students, left: info.data.unassigned })}</p>
               <ul className="flex flex-wrap gap-2">{sections.map(s => <li key={s.id} className="rounded-token bg-surface-muted px-3 py-1 text-sm"><span dir="auto">{s.name}</span>: <Ltr>{s.students}</Ltr></li>)}</ul>
-              <div className="flex flex-wrap items-end gap-2">
+              <div data-write="1" className="flex flex-wrap items-end gap-2">
                 <Input label={t('year_sections.new_names')} value={names} onChange={e => setNames(e.target.value)} className="sm:w-64" />
                 <Button onClick={create} loading={busy} disabled={!names.trim()}>{t('year_sections.create')}</Button>
               </div>
             </Card>
-            {sections.length > 0 && <Card className="flex flex-col gap-3">
+            {sections.length > 0 && <Card data-write="1" className="flex flex-col gap-3">
               <Select label={t('year_sections.method')} value={method} onChange={e => setMethod(e.target.value)} className="sm:w-64"
                 options={['serial', 'odd_even', 'gender'].map(m => ({ value: m, label: t(`year_sections.methods.${m}`) }))} />
               {method === 'serial' && sections.map(s => (
@@ -108,7 +108,7 @@ export default function YearSections() {
                     <Ltr>{r.roll_no ?? '—'}</Ltr> <span dir="auto">{r.student.name}</span></span>
                   <span className="text-sm text-content-muted" dir="auto">{sectionName(r.batch?.id) ?? t('year_sections.none')}</span>
                 </label>))}
-              <div className="flex flex-wrap items-end gap-2">
+              <div data-write="1" className="flex flex-wrap items-end gap-2">
                 <Select label={t('year_sections.move_to')} placeholder={t('common.select')} value={moveTo} onChange={e => setMoveTo(e.target.value)} className="sm:w-48" options={opts} />
                 <Button onClick={transfer} loading={busy} disabled={!ids.length || !moveTo}>{t('year_sections.move', { n: ids.length })}</Button>
               </div>

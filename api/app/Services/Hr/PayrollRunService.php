@@ -259,7 +259,7 @@ class PayrollRunService
             $take = $run->kind === 'final'
                 ? Money::toPaisa(app(AdvanceRecoveryCalculator::class)->calculate((string) $advance->amount, (string) $advance->recovered, (string) $advance->installment_amount,
                     Money::format($net), (string) $settings['min_net_after_recovery'], false, true)['recovery'])
-                : Money::toPaisa($this->advances->recovery($this->actor($run), $advance->id, $run->month, Money::format($net))['recovery']);
+                : Money::toPaisa(\App\Support\AdminPanel::during($this->actor($run), fn ($by) => $this->advances->recovery($by, $advance->id, $run->month, Money::format($net)))['recovery']);   // D359: also when a person with the page ticked prepared the run
             if ($take <= 0) continue;
             $net -= $take; $deductions += $take;
             $breakdown[] = ['code' => 'advance_recovery', 'name' => ['bn' => 'অগ্রিম-কিস্তি', 'en' => 'Advance installment', 'ar' => 'قسط السلفة'],

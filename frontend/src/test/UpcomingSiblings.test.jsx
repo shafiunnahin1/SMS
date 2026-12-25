@@ -27,9 +27,9 @@ describe('upcoming siblings (D318 UPC.1)', () => {
     useInstitutionStore.setState({ modules: ['students'], institution: { institution_type: 'school' } })
   })
 
-  it('a teacher sees both reminder lists without an admit link; the head gets the link', async () => {
+  it('a teacher sees both reminder lists without an admit link; the head and a person who may edit students get the link', async () => {
     api.get.mockResolvedValue({ data: { data: ROWS } })
-    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher', admin_pages: ['students'] } })   // D353: students page ticked
+    useAuthStore.setState({ role: 'teacher', user: { role: 'teacher', admin_pages: ['students'], admin_page_access: { students: 'view' } } })   // D353: students page ticked "view"
     const { unmount } = at(<UpcomingSiblings />)
     const box = await screen.findByTestId('upcoming-siblings')
     expect(box.querySelector('[data-kind="upcoming"]')).toHaveTextContent('Mitu · age 4')
@@ -37,9 +37,13 @@ describe('upcoming siblings (D318 UPC.1)', () => {
     expect(box).toHaveTextContent('sibling of Rahim')
     expect(screen.queryByText('Admit')).toBeNull()
     unmount()
-    useAuthStore.setState({ role: 'admin', user: { role: 'admin' } })
-    at(<UpcomingSiblings />)
-    expect((await screen.findAllByText('Admit'))[0]).toHaveAttribute('href', '/admin/students/new?sibling_of=7&sib=0')
+    const edit = role => ({ role, user: { role, admin_pages: ['students'], admin_page_access: { students: 'edit' } } })   // D353 (3): the admin's whole page
+    for (const who of [{ role: 'admin', user: { role: 'admin' } }, edit('teacher'), edit('accountant'), edit('institution_staff')]) {
+      useAuthStore.setState(who)
+      const { unmount: close } = at(<UpcomingSiblings />)
+      expect((await screen.findAllByText('Admit'))[0], who.role).toHaveAttribute('href', '/admin/students/new?sibling_of=7&sib=0')
+      close()
+    }
   })
 
   it('a teacher without the students page ticked sends no request (D353 ONEP.1: the server would refuse it)', async () => {

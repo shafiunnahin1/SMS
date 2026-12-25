@@ -36,11 +36,11 @@ export default function SubmissionBar({ examId, subjectId, state, isAdmin, onCha
         </span>
         <span className="flex flex-wrap gap-2">
           {['draft', 'unlocked'].includes(status) && (
-            <Button onClick={() => act('submit')} loading={busy === 'submit'} data-action="submit-marks"><Send aria-hidden="true" className="h-4 w-4" />{t('marks_flow.submit')}</Button>)}
+            <Button write onClick={() => act('submit')} loading={busy === 'submit'} data-action="submit-marks"><Send aria-hidden="true" className="h-4 w-4" />{t('marks_flow.submit')}</Button>)}
           {!isAdmin && status === 'submitted' && !asking && (
-            <Button variant="secondary" onClick={() => setAsking(true)} data-action="request-update"><Unlock aria-hidden="true" className="h-4 w-4" />{t('marks_flow.request')}</Button>)}
+            <Button write variant="secondary" onClick={() => setAsking(true)} data-action="request-update"><Unlock aria-hidden="true" className="h-4 w-4" />{t('marks_flow.request')}</Button>)}
           {isAdmin && ['submitted', 'unlock_requested'].includes(status) && (
-            <Button variant="ghost" onClick={() => act('reopen', note ? { note } : {})} loading={busy === 'reopen'} data-action="reopen-marks"><RotateCcw aria-hidden="true" className="h-4 w-4" />{t('marks_flow.reopen')}</Button>)}
+            <Button write variant="ghost" onClick={() => act('reopen', note ? { note } : {})} loading={busy === 'reopen'} data-action="reopen-marks"><RotateCcw aria-hidden="true" className="h-4 w-4" />{t('marks_flow.reopen')}</Button>)}
         </span>
       </div>
       {status === 'unlock_requested' && state.request_reason && <p className="text-sm" dir="auto">{t('marks_flow.reason')}: {state.request_reason}</p>}
@@ -49,7 +49,7 @@ export default function SubmissionBar({ examId, subjectId, state, isAdmin, onCha
         <div className="flex flex-col gap-2">
           <Textarea label={t('marks_flow.reason')} rows={3} maxLength={500} value={reason} onChange={e => setReason(e.target.value)} name="request_reason" />
           <span className="flex flex-wrap gap-2">
-            <Button onClick={() => act('request', { reason })} disabled={!reason.trim()} loading={busy === 'request'} data-action="send-request">{t('marks_flow.send_request')}</Button>
+            <Button write onClick={() => act('request', { reason })} disabled={!reason.trim()} loading={busy === 'request'} data-action="send-request">{t('marks_flow.send_request')}</Button>
             <Button variant="ghost" onClick={() => setAsking(false)}>{t('common.cancel')}</Button>
           </span>
         </div>)}
@@ -57,8 +57,8 @@ export default function SubmissionBar({ examId, subjectId, state, isAdmin, onCha
         <div className="flex flex-col gap-2">
           <Textarea label={t('marks_flow.note_optional')} rows={2} maxLength={500} value={note} onChange={e => setNote(e.target.value)} name="decision_note" />
           <span className="flex flex-wrap gap-2">
-            <Button onClick={() => act('approve', note ? { note } : {})} loading={busy === 'approve'} data-action="approve-request"><Check aria-hidden="true" className="h-4 w-4" />{t('marks_flow.approve')}</Button>
-            <Button variant="secondary" onClick={() => act('reject', note ? { note } : {})} loading={busy === 'reject'} data-action="reject-request"><X aria-hidden="true" className="h-4 w-4" />{t('marks_flow.reject')}</Button>
+            <Button write onClick={() => act('approve', note ? { note } : {})} loading={busy === 'approve'} data-action="approve-request"><Check aria-hidden="true" className="h-4 w-4" />{t('marks_flow.approve')}</Button>
+            <Button write variant="secondary" onClick={() => act('reject', note ? { note } : {})} loading={busy === 'reject'} data-action="reject-request"><X aria-hidden="true" className="h-4 w-4" />{t('marks_flow.reject')}</Button>
           </span>
         </div>)}
     </Card>

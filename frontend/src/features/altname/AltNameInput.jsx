@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../admin-panel/usePageRole'
 import { Input } from '../../components/FormField'
 
 // D214 MAD.3 (docs/modules/madrasa.md section 3): the second-language name. On when the institution chose a language for it
 // (settings.alt_name_locale = ar | en); Arabic is typed in its own direction (rtl).
 export function useAltName() {
-  const admin = useAuthStore(s => s.user?.role) === 'admin'   // the setting is read from the admin's general settings (it is not in /bootstrap)
+  const admin = usePageRole() === 'admin'   // the setting is read from the admin's general settings (it is not in /bootstrap); D353 (3): also on a ticked page
   const q = useQuery({ queryKey: ['settings', 'general'], enabled: admin, staleTime: 5 * 60 * 1000, retry: false, queryFn: () => api.get('/admin/settings/general').then(r => r.data.data) })
   const locale = q.data?.alt_name_locale ?? null
   return { on: locale === 'ar' || locale === 'en', locale }

@@ -69,7 +69,7 @@ export default function FourthSubjectEditor({ batch, members, onDone, onCancel }
       {error && <p role="alert" className="text-danger text-sm">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>{t('rolls.cancel')}</Button>
-        <Button onClick={save} loading={saving} disabled={changes.length === 0}>{t('fourth.save')}</Button>
+        <Button write onClick={save} loading={saving} disabled={changes.length === 0}>{t('fourth.save')}</Button>
       </div>
     </div>
   )

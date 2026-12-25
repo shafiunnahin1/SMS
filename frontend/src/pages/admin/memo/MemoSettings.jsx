@@ -58,7 +58,7 @@ export default function MemoSettings() {
               onChange={e => setForm(f => ({ ...f, subjects: { ...f.subjects, [k]: e.target.value.replace(/\D/g, '') } }))} />
           ))}
         </div>
-        <div><Button onClick={save} loading={busy} data-action="save">{t('common.save')}</Button></div>
+        <div><Button write onClick={save} loading={busy} data-action="save">{t('common.save')}</Button></div>
       </Card>
     </div>
   )

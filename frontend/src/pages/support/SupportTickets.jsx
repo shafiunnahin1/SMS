@@ -92,8 +92,8 @@ export default function SupportTickets({ mode = 'institution' }) {
                 <Textarea label={t('support.reply')} {...reply.register('body', { required: true })} />
                 {mode === 'super' && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...reply.register('is_internal')} />{t('support.internal_note')}</label>}
                 <div className="flex flex-wrap justify-end gap-2">
-                  {mode === 'institution' && <Button variant="secondary" onClick={() => call(() => api.post(`${base}/${d.id}/close`))}>{t('support.close')}</Button>}
-                  {mode === 'institution' && d.status === 'resolved' && <Button variant="secondary" onClick={() => call(() => api.post(`${base}/${d.id}/reopen`))}>{t('support.reopen')}</Button>}
+                  {mode === 'institution' && <Button write variant="secondary" onClick={() => call(() => api.post(`${base}/${d.id}/close`))}>{t('support.close')}</Button>}
+                  {mode === 'institution' && d.status === 'resolved' && <Button write variant="secondary" onClick={() => call(() => api.post(`${base}/${d.id}/reopen`))}>{t('support.reopen')}</Button>}
                   <Button type="submit" loading={reply.formState.isSubmitting}>{t('support.send')}</Button>
                 </div>
               </form>
@@ -104,7 +104,7 @@ export default function SupportTickets({ mode = 'institution' }) {
             )}
             {mode === 'institution' && d.status === 'closed' && (d.rating
               ? <p className="text-sm">{t('support.rated', { n: d.rating })}</p>
-              : <div className="flex flex-wrap items-center gap-2"><span className="text-sm">{t('support.rate')}</span>
+              : <div data-write="1" className="flex flex-wrap items-center gap-2"><span className="text-sm">{t('support.rate')}</span>
                   {[1, 2, 3, 4, 5].map(n => <Button key={n} variant="secondary" onClick={() => call(() => api.post(`${base}/${d.id}/rate`, { rating: n }))}>{n}</Button>)}</div>)}
           </div>
         )}

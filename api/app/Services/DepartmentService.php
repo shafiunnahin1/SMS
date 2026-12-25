@@ -256,7 +256,7 @@ class DepartmentService
             $institution = Institution::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             if ($institution->status !== 'active') $this->forbidden();
             return Tenancy::as($institution, function () use ($actor, $operation) {
-                $principal = User::inTenant()->whereKey($actor->id)->lockForUpdate()->first();
+                $principal = \App\Support\AdminPanel::asAdmin(User::inTenant()->whereKey($actor->id)->lockForUpdate()->first());   // D359 PGR.1: the access page ticked
                 if (!$principal || !$principal->is_active || $principal->role !== 'admin'
                     || ($principal->locked_until && $principal->locked_until->isFuture())) $this->forbidden();
                 return $operation($principal);

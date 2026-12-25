@@ -65,7 +65,7 @@ export default function RollEditor({ batchId, members, onDone, onCancel }) {
       {error && <p role="alert" className="text-danger text-sm">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onCancel}>{t('rolls.cancel')}</Button>
-        <Button onClick={save} loading={saving} disabled={dupes.size > 0 || bad || changes.length === 0}>{t('rolls.save')}</Button>
+        <Button write onClick={save} loading={saving} disabled={dupes.size > 0 || bad || changes.length === 0}>{t('rolls.save')}</Button>
       </div>
     </div>
   )

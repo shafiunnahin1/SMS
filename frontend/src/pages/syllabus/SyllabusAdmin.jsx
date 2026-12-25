@@ -14,6 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import LessonPlans, { keyOf } from '../../features/syllabus/LessonPlans'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { Behind } from './SyllabusTeacher'
 
 // D224 SYL.3 /admin/academic/syllabus: build each class subject's unit tree (by hand, from another class, from the question bank or
@@ -70,7 +71,7 @@ function Units() {
           options={(subjects.data ?? []).map(s => ({ value: String(s.id), label: s.name }))} />
       </Card>
       {program && (
-        <Card className="flex flex-wrap items-end gap-3" data-testid="unit-tools">
+        <Card data-write="1" className="flex flex-wrap items-end gap-3" data-testid="unit-tools">
           <Select name="clone_from" label={t('syl.clone_from')} placeholder={t('syl.pick')} value={from} onChange={(e) => setFrom(e.target.value)} className="min-w-48"
             options={programs.data.filter(p => String(p.id) !== program).map(p => ({ value: String(p.id), label: p.name }))} />
           <Button variant="secondary" disabled={!from} data-action="clone" onClick={() => act(() => api.post('/syllabus/units/clone', { from_program_id: Number(from), to_program_id: Number(program) }),
@@ -92,15 +93,15 @@ function Units() {
                 <li key={c.id} className="flex flex-col gap-1" data-testid="chapter">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold" dir="auto">{c.title}</span>{c.term && <span className="text-xs text-content-muted" dir="auto">· {c.term}</span>}
-                    <span className="ms-auto flex gap-1"><Button variant="ghost" onClick={() => rename(c)}>{t('syl.rename')}</Button><Button variant="ghost" onClick={() => remove(c)}>{t('common.delete')}</Button></span>
+                    <span data-write="1" className="ms-auto flex gap-1"><Button variant="ghost" onClick={() => rename(c)}>{t('syl.rename')}</Button><Button variant="ghost" onClick={() => remove(c)}>{t('common.delete')}</Button></span>
                   </div>
                   <ul className="flex flex-col gap-1 ps-6">
                     {list.filter(u => u.parent_id === c.id).map(u => (
                       <li key={u.id} className="flex flex-wrap items-center gap-2 text-sm"><span dir="auto">{u.title}</span>{u.planned_periods != null && <span className="text-xs text-content-muted">· {t('syl.periods_n', { n: u.planned_periods })}</span>}
-                        <span className="ms-auto flex gap-1"><Button variant="ghost" onClick={() => rename(u)}>{t('syl.rename')}</Button><Button variant="ghost" onClick={() => remove(u)}>{t('common.delete')}</Button></span></li>
+                        <span data-write="1" className="ms-auto flex gap-1"><Button variant="ghost" onClick={() => rename(u)}>{t('syl.rename')}</Button><Button variant="ghost" onClick={() => remove(u)}>{t('common.delete')}</Button></span></li>
                     ))}
                   </ul>
-                  <form className="flex flex-wrap items-end gap-2 ps-6" onSubmit={async (e) => { e.preventDefault(); if (await add(c.id, lesson[c.id] ?? {})) setLesson({ ...lesson, [c.id]: { title: '' } }) }}>
+                  <form data-write="1" className="flex flex-wrap items-end gap-2 ps-6" onSubmit={async (e) => { e.preventDefault(); if (await add(c.id, lesson[c.id] ?? {})) setLesson({ ...lesson, [c.id]: { title: '' } }) }}>
                     <Input name={`lesson-${c.id}`} label={t('syl.new_lesson')} value={lesson[c.id]?.title ?? ''} onChange={(e) => setLesson({ ...lesson, [c.id]: { ...(lesson[c.id] ?? {}), title: e.target.value } })} required maxLength={200} />
                     <Button type="submit" variant="secondary" data-action="add-lesson">{t('syl.add')}</Button>
                   </form>
@@ -108,7 +109,7 @@ function Units() {
               ))}
             </ul>
           )}
-          <form className="flex flex-wrap items-end gap-2 border-t border-line pt-3" data-testid="chapter-form" onSubmit={async (e) => { e.preventDefault(); if (await add(null, f)) setF({ title: '', term: '', planned_periods: '' }) }}>
+          <form data-write="1" className="flex flex-wrap items-end gap-2 border-t border-line pt-3" data-testid="chapter-form" onSubmit={async (e) => { e.preventDefault(); if (await add(null, f)) setF({ title: '', term: '', planned_periods: '' }) }}>
             <Input name="title" label={t('syl.new_chapter')} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} required maxLength={200} />
             <Input name="term" label={t('syl.term')} value={f.term} onChange={(e) => setF({ ...f, term: e.target.value })} maxLength={20} className="w-32" />
             <Input name="planned_periods" label={t('syl.periods')} inputMode="numeric" ltr value={f.planned_periods} onChange={(e) => setF({ ...f, planned_periods: e.target.value })} className="w-28" />
@@ -164,13 +165,14 @@ function Plans() {
 function Settings() {
   const { t } = useTranslation()
   const qc = useQueryClient()
+  const viewOnly = usePageAccess() === 'view'   // D353 (3): the tick box saves at once
   const q = useQuery({ queryKey: ['syllabus', 'settings'], queryFn: () => api.get('/syllabus/settings').then(r => r.data.data) })
   if (q.isPending) return <Loader type="skeleton" rows={2} />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const set = async (v) => { try { await api.put('/syllabus/settings', { show_parents: v }); qc.invalidateQueries({ queryKey: ['syllabus', 'settings'] }) } catch { /* the interceptor shows it */ } }
   return (
     <Card className="flex flex-col gap-2" data-testid="syllabus-settings">
-      <label className="flex items-center gap-2"><input type="checkbox" name="show_parents" checked={q.data.show_parents} onChange={(e) => set(e.target.checked)} className="h-4 w-4" />{t('syl.show_parents')}</label>
+      <label className="flex items-center gap-2"><input type="checkbox" name="show_parents" checked={q.data.show_parents} disabled={viewOnly} onChange={(e) => set(e.target.checked)} className="h-4 w-4" />{t('syl.show_parents')}</label>
       <p className="text-sm text-content-muted">{t('syl.show_parents_hint')}</p>
     </Card>
   )

@@ -72,8 +72,8 @@ export default function RoutineBuilder() {
         {programId && list.isError && <ErrorState onRetry={() => list.refetch()} />}
         {programId && list.data && <WeekView rows={list.data} render={r => (
           <span className="mt-1 flex gap-1">
-            <Button variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.subject}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
-            <Button variant="ghost" onClick={() => remove({ ...r, name: `${r.subject} ${r.start_time}` })} aria-label={`${t('common.delete')} ${r.subject}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
+            <Button write variant="ghost" onClick={() => open(r)} aria-label={`${t('common.edit')} ${r.subject}`}><Pencil aria-hidden="true" className="h-4 w-4" /></Button>
+            <Button write variant="ghost" onClick={() => remove({ ...r, name: `${r.subject} ${r.start_time}` })} aria-label={`${t('common.delete')} ${r.subject}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
           </span>
         )} />}
       </div>

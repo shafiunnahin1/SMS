@@ -6,6 +6,7 @@ use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, Exam, ExamMarkSubmission, ExamSubject, Result, User};
 use App\Notifications\GeneralNotification;
 use App\Services\ExamService;
+use App\Support\AdminPanel;
 
 /**
  * D162: a teacher keeps an exam subject's marks as a draft, submits them to the head (admin) when every sitting student has a mark
@@ -32,7 +33,7 @@ class MarkSubmissionService
     /** a teacher's (or staff's) save is refused once the subject is submitted; the admin may always edit before publishing */
     public function assertEditable(ExamSubject $es, User $user): void
     {
-        if ($user->role === 'admin') return;
+        if (AdminPanel::isHead($user)) return;
         if (in_array($this->stateOf($es)['status'], self::LOCKED, true)) throw new BusinessException('marks are submitted', 'marks_submitted', 422);
     }
 
@@ -48,7 +49,7 @@ class MarkSubmissionService
         if ($exam->status === 'published') throw new BusinessException('exam is published', 'exam_published', 422);
         $row = ExamMarkSubmission::firstOrNew(['exam_subject_id' => $es->id], ['status' => 'draft']);
         $status = $row->status ?? 'draft';
-        $admin = $user->role === 'admin';
+        $admin = AdminPanel::isHead($user);   // a person with the exams page ticked asks like a teacher; the head decides
         $refuse = fn () => throw new BusinessException('not allowed in this state', 'marks_submission_state', 422, ['status' => $status]);
         $now = now();
         switch ($action) {

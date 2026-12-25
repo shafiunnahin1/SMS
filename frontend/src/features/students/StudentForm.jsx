@@ -120,10 +120,10 @@ export default function StudentForm({ student, initial, extra = null, onSubmit, 
             <Input label={t('upc.dob')} type="date" ltr error={err(`younger.${i}.dob`)} {...register(`younger.${i}.dob`)} />
             <Input label={t('upc.class_label')} hint={t('upc.class_hint')} {...register(`younger.${i}.class`)} />
           </>}
-          <Button type="button" variant="ghost" onClick={() => arr.remove(i)}>{t('saf.sib.remove')}</Button>
+          <Button write type="button" variant="ghost" onClick={() => arr.remove(i)}>{t('saf.sib.remove')}</Button>
         </div>
       ))}
-      <div><Button type="button" variant="secondary" onClick={() => arr.append(side === 'younger' ? { name: '', detail: '', institution: '', dob: '', class: '' } : { name: '', detail: '', institution: '' })} data-action={`add-${side}`}>{t('saf.sib.add')}</Button></div>
+      <div><Button write type="button" variant="secondary" onClick={() => arr.append(side === 'younger' ? { name: '', detail: '', institution: '', dob: '', class: '' } : { name: '', detail: '', institution: '' })} data-action={`add-${side}`}>{t('saf.sib.add')}</Button></div>
     </div>
   )
 

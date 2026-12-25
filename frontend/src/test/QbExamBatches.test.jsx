@@ -34,6 +34,20 @@ describe('exam batches and validity (D165)', () => {
     expect(buildNav('super_admin').flatMap(i => i.children ?? [i]).map(i => i.path)).toContain('/super-admin/qb/exam-batches')
   })
 
+  // the server sends the end date as its first moment in Dhaka: opening and saving a batch moved the date (and every purchase) back a day
+  it('keeps the end date of a batch that is opened and saved', async () => {
+    const batch = { id: 4, name: 'SSC 2027', kind: 'ssc', class_level_ids: [9], exam_ends_on: '2027-05-19T18:00:00.000000Z', is_active: true }
+    api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/super/qb/exam-batches' ? [batch] : classes } }))
+    api.put.mockResolvedValue({ data: { data: { id: 4 } } })
+    const { container } = wrap(<QbExamBatches />)
+    expect(await screen.findAllByText('2027-05-20')).not.toHaveLength(0)
+    fireEvent.click(container.querySelector('[data-action="edit"]'))
+    const form = await screen.findByTestId('exam-batch-form')
+    expect(form.querySelector('[name="exam_ends_on"]')).toHaveValue('2027-05-20')
+    fireEvent.submit(form)
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/super/qb/exam-batches/4', expect.objectContaining({ exam_ends_on: '2027-05-20' })))
+  })
+
   it('lets a learner pick a batch and shows the validity before buying', async () => {
     api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/learner/profile'
       ? { qb_class_level_id: 9, qb_exam_batch_id: null, batches: [{ id: 4, name: 'SSC 2027', kind: 'ssc', exam_ends_on: '2027-05-20' }] }

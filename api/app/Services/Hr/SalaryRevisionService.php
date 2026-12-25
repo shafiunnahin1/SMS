@@ -92,7 +92,7 @@ class SalaryRevisionService
                 $policy=$snapshot['policy'];
                 if($row->proposed_by===$actor->id){
                     $count=User::where('institution_id',Tenancy::current()->id)->where('role','admin')->where('is_active',true)->count();
-                    if($count!==1 || $policy['allow_self_approval']==='never') throw new AuthorizationException();
+                    if($count!==1 || $policy['allow_self_approval']==='never' || \App\Support\AdminPanel::active($fresh)) throw new AuthorizationException();   // D359 PGR.1: the sole admin only
                     $self=true;
                 }
                 $hasAck=$row->acknowledged_path && Storage::disk('private')->exists($row->acknowledged_path);

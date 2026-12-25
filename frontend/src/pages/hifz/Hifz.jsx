@@ -122,7 +122,7 @@ export function Timeline({ data, locale, onDelete }) {
               <span>{fmtDate(r.record_date, locale)} · {t(`hifz.kinds.${r.kind}`)} · <Ltr>{r.from[0]}:{r.from[1]} – {r.to[0]}:{r.to[1]}</Ltr>
                 {r.pages != null ? ` · ${t('hifz.n_pages', { n: r.pages })}` : ''}{r.quality != null ? ` · ${t('hifz.quality_n', { n: r.quality })}` : ''}{r.mistakes != null ? ` · ${t('hifz.mistakes_n', { n: r.mistakes })}` : ''}
                 {r.remarks ? ` · ${r.remarks}` : ''}</span>
-              {onDelete && <Button variant="ghost" onClick={() => onDelete(r)} data-action="delete">{t('hifz.delete')}</Button>}
+              {onDelete && <Button write variant="ghost" onClick={() => onDelete(r)} data-action="delete">{t('hifz.delete')}</Button>}
             </li>
           ))}
         </ul>

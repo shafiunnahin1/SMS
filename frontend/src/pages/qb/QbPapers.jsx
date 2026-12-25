@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowUp, FileText, Folder, FolderPlus, MoreVertical, Plus } from 'lucide-react'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageAccess, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -20,7 +20,8 @@ export default function QbPapers() {
   const navigate = useNavigate()
   const location = useLocation()
   const qc = useQueryClient()
-  const role = useAuthStore(s => s.user?.role)
+  const role = usePageRole()
+  const viewOnly = usePageAccess() === 'view'   // D353 (3): moving a paper or a folder saves at once
   const base = location.pathname.replace(/\/$/, '')
   const [folderId, setFolderId] = useState(null)
   const [folderName, setFolderName] = useState('')
@@ -113,7 +114,7 @@ export default function QbPapers() {
           </span>)}
           {currentFolder && <Button variant="secondary" onClick={() => setFolderId(currentFolder.parent_id ?? null)} data-action="back"><ArrowUp aria-hidden="true" className="h-4 w-4" />{t('qbpf.back')}</Button>}
         </div>
-        <form className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={e => { e.preventDefault(); if (folderName.trim()) createFolder() }}>
+        <form data-write="1" className="flex flex-col gap-2 sm:flex-row sm:items-end" onSubmit={e => { e.preventDefault(); if (folderName.trim()) createFolder() }}>
           <Input className="flex-1" label={t('qbpf.new')} name="folder_name" maxLength={150} value={folderName} onChange={e => setFolderName(e.target.value)} />
           <Button type="submit" variant="secondary" disabled={!folderName.trim()} data-action="new-folder"><FolderPlus aria-hidden="true" className="h-4 w-4" />{t('qbpf.new_button')}</Button>
         </form>
@@ -135,12 +136,12 @@ export default function QbPapers() {
                     <Folder aria-hidden="true" className="mx-auto h-8 w-8 text-primary-fg" />
                     <span className="break-words font-semibold text-content" dir="auto">{folder.name}</span>
                   </button>
-                  <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('qbpf.actions', { name: folder.name })} aria-expanded={openMenu === key} onClick={() => setOpenMenu(openMenu === key ? '' : key)} data-action="folder-menu"><MoreVertical aria-hidden="true" className="h-5 w-5" /></button>
+                  <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('qbpf.actions', { name: folder.name })} aria-expanded={openMenu === key} onClick={() => setOpenMenu(openMenu === key ? '' : key)} data-action="folder-menu" data-write="1"><MoreVertical aria-hidden="true" className="h-5 w-5" /></button>
                 </div>
                 <p className="text-center text-sm text-content-muted">{t('qbpf.item_count', { n: folder.papers + nested })}</p>
                 {openMenu === key && <div className="flex flex-col gap-2 rounded-token bg-surface-muted p-3" data-testid="qb-paper-folder-menu">
                   <Button variant="ghost" onClick={() => { setFolderId(folder.id); setOpenMenu('') }} data-action="open">{t('qbpf.open')}</Button>
-                  <Select label={t('qbpf.move')} aria-label={t('qbpf.move')} name={`move-folder-${folder.id}`} value={folder.parent_id ? String(folder.parent_id) : ''} onChange={e => moveFolder(folder, e.target.value)} options={folderTreeOptions(descendants(folder.id))} />
+                  <Select label={t('qbpf.move')} aria-label={t('qbpf.move')} name={`move-folder-${folder.id}`} disabled={viewOnly} value={folder.parent_id ? String(folder.parent_id) : ''} onChange={e => moveFolder(folder, e.target.value)} options={folderTreeOptions(descendants(folder.id))} />
                   {empty && <Button variant="danger" onClick={() => confirmDeleteFolder(folder)} data-action="delete-folder">{t('qbpf.delete')}</Button>}
                 </div>}
               </Card>
@@ -155,7 +156,7 @@ export default function QbPapers() {
                     <FileText aria-hidden="true" className="mx-auto h-8 w-8 text-primary-fg" />
                     <span className="break-words font-semibold text-content" dir="auto">{paper.title}</span>
                   </button>
-                  <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('qbpp.actions', { name: paper.title })} aria-expanded={openMenu === key} onClick={() => setOpenMenu(openMenu === key ? '' : key)} data-action="paper-menu"><MoreVertical aria-hidden="true" className="h-5 w-5" /></button>
+                  <button type="button" className="rounded-token p-2 text-content-muted hover:bg-surface-muted" aria-label={t('qbpp.actions', { name: paper.title })} aria-expanded={openMenu === key} onClick={() => setOpenMenu(openMenu === key ? '' : key)} data-action="paper-menu" data-write="1"><MoreVertical aria-hidden="true" className="h-5 w-5" /></button>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-2 text-sm text-content-muted">
                   <span data-status={paper.status}>{t(`qbpp.status.${paper.status}`)}</span>
@@ -165,7 +166,7 @@ export default function QbPapers() {
                 </div>
                 {openMenu === key && <div className="flex flex-col gap-2 rounded-token bg-surface-muted p-3" data-testid="qb-paper-menu">
                   <Button variant="ghost" onClick={() => { navigate(`${base}/${paper.id}`); setOpenMenu('') }} data-action="open">{t('qbpp.open')}</Button>
-                  <Select label={t('qbpp.move')} aria-label={t('qbpp.move')} name={`move-paper-${paper.id}`} value={paper.qb_paper_folder_id ? String(paper.qb_paper_folder_id) : ''} onChange={e => movePaper(paper, e.target.value)} options={folderTreeOptions()} />
+                  <Select label={t('qbpp.move')} aria-label={t('qbpp.move')} name={`move-paper-${paper.id}`} disabled={viewOnly} value={paper.qb_paper_folder_id ? String(paper.qb_paper_folder_id) : ''} onChange={e => movePaper(paper, e.target.value)} options={folderTreeOptions()} />
                   {paper.status === 'draft' && <Button variant="danger" onClick={() => confirmDeletePaper(paper)} data-action="delete-paper">{t('qbpp.delete')}</Button>}
                 </div>}
               </Card>

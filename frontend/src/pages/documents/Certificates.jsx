@@ -48,7 +48,7 @@ export default function Certificates() {
   return (
     <div className="flex flex-col gap-4" data-testid="certificates">
       <PageHeader title={t('cert.title')} />
-      <Card className="flex flex-col gap-3" data-testid="cert-form">
+      <Card data-write="1" className="flex flex-col gap-3" data-testid="cert-form">
         {!student ? (
           <>
             <Input label={t('ptc.find')} value={q} onChange={e => setQ(e.target.value)} name="q" />
@@ -80,7 +80,7 @@ export default function Certificates() {
                 <span className="inline-flex items-center gap-2">
                   {c.revoked && <StatusBadge status="memo_cancelled" />}
                   <Button variant="secondary" onClick={() => preview(`/certificates/${c.id}/pdf`)} data-action="print">{t('ptc.print')}</Button>
-                  {!c.revoked && <Button variant="ghost" onClick={() => cancel(c)} data-action="cancel">{t('memo.cancel')}</Button>}
+                  {!c.revoked && <Button write variant="ghost" onClick={() => cancel(c)} data-action="cancel">{t('memo.cancel')}</Button>}
                 </span>
               </li>
             ))}

@@ -66,7 +66,7 @@ function PeoplePanel() {
   }
   return (
     <div className="flex flex-col gap-4" data-testid="site-people-admin">
-      <Card>
+      <Card data-write="1">
         <form onSubmit={save} className="flex flex-col gap-3" noValidate>
           <h2 className="font-semibold">{t('site_admin.add_person')}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -94,7 +94,7 @@ function PeoplePanel() {
               <p className="text-sm text-content-muted" dir="auto">{t(`site_people.kind.${p.kind}`)}{p.position ? ` · ${p.position}` : ''}{p.year_from ? ' · ' : ''}{p.year_from && <Ltr>{[p.year_from, p.year_to].filter(Boolean).join(' - ')}</Ltr>}</p>
             </div>
             <StatusBadge status={p.is_public ? 'active' : 'inactive'} />
-            <Button variant="secondary" onClick={() => toggle(p)}>{t(p.is_public ? 'site_admin.hide' : 'site_admin.show')}</Button>
+            <Button write variant="secondary" onClick={() => toggle(p)}>{t(p.is_public ? 'site_admin.hide' : 'site_admin.show')}</Button>
             <Button variant="danger" onClick={() => remove(p)}>{t('site_admin.remove')}</Button>
           </li>
         )}</List>
@@ -166,7 +166,7 @@ export function AchieversPanel() {
   }
   return (
     <div className="flex flex-col gap-4" data-testid="site-achievers-admin">
-      <Card>
+      <Card data-write="1">
         <form onSubmit={save} className="flex flex-col gap-3" noValidate>
           <h2 className="font-semibold">{t('site_admin.add_achiever')}</h2>
           <p className="text-sm text-content-muted">{t('ach.hint')}</p>
@@ -201,7 +201,7 @@ export function AchieversPanel() {
               <p className="font-medium" dir="auto">{a.name}{!a.is_public && <span className="text-sm text-content-muted"> · {t('ach.hidden')}</span>}</p>
               <p className="text-sm text-content-muted" dir="auto">{achieverText(a, t)} · <Ltr>{a.year}</Ltr></p>
             </div>
-            <Button variant="secondary" onClick={() => toggle(a)} data-action="toggle-achiever">{a.is_public ? t('site_admin.hide') : t('site_admin.show')}</Button>
+            <Button write variant="secondary" onClick={() => toggle(a)} data-action="toggle-achiever">{a.is_public ? t('site_admin.hide') : t('site_admin.show')}</Button>
             <Button variant="danger" onClick={() => remove(a)}>{t('site_admin.remove')}</Button>
           </li>
         )}</List>
@@ -226,8 +226,8 @@ function TestimonialsPanel() {
           <p className="text-sm text-content-muted" dir="auto">{c.parent_name} · {c.class_label ? t('site_people.guardian_of', { label: c.class_label }) : t('site_people.guardian')}</p>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={c.status === 'approved' ? 'active' : c.status === 'rejected' ? 'inactive' : 'pending'} />
-            {c.status !== 'approved' && <Button onClick={() => review(c, 'approved')}>{t('site_admin.approve')}</Button>}
-            {c.status !== 'rejected' && <Button variant="secondary" onClick={() => review(c, 'rejected')}>{t('site_admin.reject')}</Button>}
+            {c.status !== 'approved' && <Button write onClick={() => review(c, 'approved')}>{t('site_admin.approve')}</Button>}
+            {c.status !== 'rejected' && <Button write variant="secondary" onClick={() => review(c, 'rejected')}>{t('site_admin.reject')}</Button>}
             <Button variant="danger" onClick={() => remove({ ...c, name: c.parent_name })}>{t('site_admin.remove')}</Button>
           </div>
         </li>
@@ -255,7 +255,7 @@ function TeacherRow({ teacher }) {
           options={['male', 'female', 'other'].map(g => ({ value: g, label: t(`site_admin.gender_${g}`) }))} />
         <Textarea label={t('site_admin.public_bio')} rows={2} maxLength={500} value={f.public_bio} onChange={e => setF({ ...f, public_bio: e.target.value })} />
       </div>
-      <div><Button loading={busy} onClick={save}>{t('common.save')}</Button></div>
+      <div><Button write loading={busy} onClick={save}>{t('common.save')}</Button></div>
     </li>
   )
 }

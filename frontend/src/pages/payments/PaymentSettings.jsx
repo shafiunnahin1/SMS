@@ -48,8 +48,8 @@ export default function PaymentSettings() {
           <Card key={g.key} className="flex flex-col gap-3 sm:max-w-xl" data-gateway={g.key}>
             <h2 className="font-semibold">{g.label[locale] ?? g.label.bn}</h2>
             <p className="text-sm" data-testid={`state-${g.key}`}>{t(`opay.gateway_states.${row?.status ?? 'none'}`)}{row?.last_error ? ` · ${row.last_error}` : ''}</p>
-            {active ? <div><Button variant="ghost" onClick={() => off(g)} data-action="off">{t('opay.switch_off')}</Button></div> : (
-              <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); on(g) }}>
+            {active ? <div><Button write variant="ghost" onClick={() => off(g)} data-action="off">{t('opay.switch_off')}</Button></div> : (
+              <form data-write="1" className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); on(g) }}>
                 {g.credential_fields.map(fd => (
                   <Input key={fd.key} name={`cred-${fd.key}`} type={fd.secret ? 'password' : 'text'} autoComplete="off" label={fd.label[locale] ?? fd.label.bn} required maxLength={255}
                     value={form(g.key).credentials[fd.key] ?? ''} onChange={(e) => setForm(g.key, { credentials: { ...form(g.key).credentials, [fd.key]: e.target.value } })} />

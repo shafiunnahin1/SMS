@@ -6,7 +6,7 @@ import { Plus, FileDown } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
-import { fmtMoney } from '../../i18n/format'
+import { dayOf, fmtMoney } from '../../i18n/format'
 import { usePrint } from '../../hooks/usePrint'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -83,14 +83,20 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
   const [form, setForm] = useState(null)   // { mode: 'create'|'edit'|'action', row, action }
   const list = useQuery({ queryKey: [endpoint, params ?? {}], queryFn: () => api.get(`/${endpoint}`, { params }).then(r => r.data.data) })
 
-  const send = async (method, url, values, setError) => {
+  // `values` may be a function: a form that first asks the server for something (the preview of an increment batch) is refused like the rest
+  const send = async (method, url, values, setError, fields = []) => {
     try {
-      await api[method](url, expand(values))
+      await api[method](url, expand(typeof values === 'function' ? await values() : values))
       toast(t('common.saved'))
       qc.invalidateQueries({ queryKey: [endpoint] })
       return true
     } catch (e) {
-      Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError?.(f, { message: m[0] }))
+      const errors = Object.entries(e.response?.data?.errors ?? {})
+      errors.forEach(([f, m]) => setError?.(f, { message: m[0] }))
+      // a refusal that no field of the form shows (a stale preview, nobody due an increment) is told in the server's own words;
+      // the interceptor tells the rest (no network, 401, 403, 419, 429, 5xx)
+      if ([400, 404, 409, 422].includes(e.response?.status) && !errors.some(([f]) => fields.some(x => x.name === f)))
+        toast(errors[0]?.[1]?.[0] ?? e.response.data?.message ?? t('common.error'), 'error')
       return false
     }
   }
@@ -104,14 +110,14 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
     const v = typeof c.value === 'function' ? c.value(r) : r[c.key]
     if (c.kind === 'money') return <Ltr>{v === null || v === undefined ? '—' : fmtMoney(v, locale)}</Ltr>
     if (c.kind === 'status') return <StatusBadge status={v} />
-    if (c.kind === 'date') return <Ltr>{v ? String(v).slice(0, 10) : '—'}</Ltr>
+    if (c.kind === 'date') return <Ltr>{v ? dayOf(v) : '—'}</Ltr>
     if (c.kind === 'bool') return v ? t('r3.yes') : t('r3.no')
     if (c.kind === 'enum') return t(`r3.values.${v}`, { defaultValue: v ?? '—' })
     return <span dir="auto">{v ?? '—'}</span>
   }
   const rowActions = (r) => [
-    ...(edit ? [<Button key="edit" variant="ghost" onClick={() => setForm({ mode: 'edit', row: r })}>{t('common.edit')}</Button>] : []),
-    ...actions.filter(a => !a.when || a.when(r)).map(a => <Button key={a.key} variant={a.danger ? 'danger' : 'ghost'} onClick={() => run(a, r)}>{t(a.label)}</Button>),
+    ...(edit ? [<Button key="edit" write variant="ghost" onClick={() => setForm({ mode: 'edit', row: r })}>{t('common.edit')}</Button>] : []),
+    ...actions.filter(a => !a.when || a.when(r)).map(a => <Button key={a.key} write variant={a.danger ? 'danger' : 'ghost'} onClick={() => run(a, r)}>{t(a.label)}</Button>),
     ...pdfs.filter(p => !p.when || p.when(r)).map(p => (
       <Button key={p.key} variant="ghost" loading={print.loading} onClick={() => print.preview(p.path(r))} aria-label={t(p.label)}><FileDown aria-hidden="true" className="h-4 w-4" />{t(p.label)}</Button>)),
   ]
@@ -121,11 +127,11 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
   ]
   const rows = Array.isArray(list.data) ? list.data : (list.data?.data ?? [])
   const modal = form?.mode === 'action'
-    ? { title: t(form.action.label), fields: form.action.fields, defaults: {}, submit: async (v, se) => send(form.action.method ?? 'post', form.action.path(form.row), form.action.prepare ? await form.action.prepare(form.row, clean(v)) : { ...(form.action.body?.(form.row) ?? {}), ...clean(v) }, se) }
+    ? { title: t(form.action.label), fields: form.action.fields, defaults: {}, submit: (v, se) => send(form.action.method ?? 'post', form.action.path(form.row), () => (form.action.prepare ? form.action.prepare(form.row, clean(v)) : { ...(form.action.body?.(form.row) ?? {}), ...clean(v) }), se, form.action.fields) }
     : form?.mode === 'edit'
-      ? { title: t('common.edit'), fields: edit.fields, defaults: Object.fromEntries(edit.fields.map(f => [f.name, form.row[f.name] ?? ''])),
-          submit: (v, se) => send(edit.method ?? 'put', edit.path ? edit.path(form.row) : `/${endpoint}/${form.row.id}`, clean(v), se) }
-      : form ? { title: t(create.label), fields: create.fields, defaults: create.defaults ?? {}, submit: async (v, se) => send('post', create.path ?? `/${endpoint}`, create.transform ? await create.transform(clean(v)) : clean(v), se) } : null
+      ? { title: t('common.edit'), fields: edit.fields, defaults: Object.fromEntries(edit.fields.map(f => [f.name, f.kind === 'date' && form.row[f.name] ? dayOf(form.row[f.name]) : form.row[f.name] ?? ''])),
+          submit: (v, se) => send(edit.method ?? 'put', edit.path ? edit.path(form.row) : `/${endpoint}/${form.row.id}`, clean(v), se, edit.fields) }
+      : form ? { title: t(create.label), fields: create.fields, defaults: create.defaults ?? {}, submit: (v, se) => send('post', create.path ?? `/${endpoint}`, () => (create.transform ? create.transform(clean(v)) : clean(v)), se, create.fields) } : null
   return (
     <div>
       <PageHeader title={t(title)} subtitle={intro ? t(intro) : undefined}

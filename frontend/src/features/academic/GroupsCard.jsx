@@ -42,9 +42,9 @@ export default function GroupsCard() {
       <List columns={[
         { key: 'name', label: t('academic.name'), primary: true, render: g => <span dir="auto">{g.name}</span> },
         { key: 'is_active', label: t('academic.status'), render: g => <StatusBadge status={g.is_active ? 'active' : 'inactive'} /> },
-        { key: 'actions', label: t('common.actions'), action: true, render: g => <Button variant="ghost" onClick={() => toggle(g)}>{g.is_active ? t('groups.turn_off') : t('groups.turn_on')}</Button> },
+        { key: 'actions', label: t('common.actions'), action: true, render: g => <Button write variant="ghost" onClick={() => toggle(g)}>{g.is_active ? t('groups.turn_off') : t('groups.turn_on')}</Button> },
       ]} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} />
-      <form onSubmit={add} className="flex flex-wrap items-end gap-2" noValidate>
+      <form data-write="1" onSubmit={add} className="flex flex-wrap items-end gap-2" noValidate>
         <Input label={t('groups.new')} className="flex-1 min-w-40" value={name} onChange={e => setName(e.target.value)} error={error} />
         <Button type="submit" loading={busy}>{t('groups.add')}</Button>
       </form>

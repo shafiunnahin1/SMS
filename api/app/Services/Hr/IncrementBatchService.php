@@ -2,7 +2,7 @@
 namespace App\Services\Hr;
 use App\Exceptions\BusinessException;
 use App\Models\{LeaveApplication,SalaryRevision,SalaryStructure,StaffMember,Teacher,User};
-use App\Support\{Money,Tenancy};
+use App\Support\{AdminPanel,DepartmentMode,Money,Tenancy};
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\{Crypt,DB,Validator};
 use Illuminate\Support\Str;
@@ -28,9 +28,12 @@ class IncrementBatchService
     private function rows(User $actor,array $data): array
     {
         $out=[];$date=CarbonImmutable::parse($data['effective_from']);
+        // D206 / D353 (4): a person working by a page tick or in department mode never proposes their own raise - here no more than in hr/revisions
+        $self=AdminPanel::active($actor)||DepartmentMode::active($actor)?(int)$actor->id:null;
         foreach($data['payee_types'] as $type){
             $model=$type==='teacher'?Teacher::class:StaffMember::class;
             foreach($model::whereIn('status',['active','on_leave'])->orderBy('id')->get() as $payee){
+                if($self!==null && (int)$payee->user_id===$self) continue;
                 if(collect($data['exclude'])->contains(fn($e)=>$e['type']===$type && (int)$e['id']===$payee->id)) continue;
                 $old=SalaryStructure::where('payee_type',$type)->where('payee_id',$payee->id)->where('effective_from','<',$data['effective_from'])->orderByDesc('effective_from')->first();
                 if(!$old || $old->effective_to || $old->effective_from->copy()->addMonthsNoOverflow($data['min_months_since_last'])->gt($date)) continue;

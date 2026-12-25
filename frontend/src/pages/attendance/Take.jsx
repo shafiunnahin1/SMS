@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useTerms } from '../../hooks/useTerms'
-import { useAuthStore } from '../../store/authStore'
+import { usePageAccess, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useAttendanceSheet } from '../../features/attendance/useAttendanceSheet'
 import AttendanceReport from '../../features/attendance/AttendanceReport'
 import PageSlot from '../../ui/PageSlot'
@@ -31,7 +31,7 @@ async function staffBatches() {
 export default function AttendanceTakePage() {
   const { t } = useTranslation()
   const term = useTerms()
-  const role = useAuthStore(s => s.role)
+  const role = usePageRole()   // D353 (3): at /admin/attendance a ticked teacher or staff member has every class, as the admin
   const source = role === 'teacher' ? '/teacher/batches' : role === 'institution_staff' ? 'staff' : '/batches'
   const batches = useQuery({ queryKey: ['batches', source], queryFn: () => role === 'institution_staff' ? staffBatches() : api.get(source).then(r => r.data.data) })
   const [tab, setTab] = useState('take')
@@ -59,6 +59,7 @@ export default function AttendanceTakePage() {
 function TakeSheet({ batchSelect, batchId, date, setDate }) {
   const { t } = useTranslation()
   const sheet = useAttendanceSheet(batchId, date)
+  const readOnly = usePageAccess() === 'view'   // D353 (3): the page ticked "view" shows the marks, nothing to change
   return (
     <>
       <Card className="grid gap-3 sm:grid-cols-2">
@@ -68,7 +69,7 @@ function TakeSheet({ batchSelect, batchId, date, setDate }) {
       {sheet.query.isPending ? <Card><Loader type="skeleton" rows={6} /></Card>
         : sheet.query.isError ? <ErrorState onRetry={sheet.query.refetch} />
         : sheet.data.holiday ? <EmptyState title={t('attendance.holiday', { title: sheet.data.holiday })} />
-        : <PageSlot name="attendance.take" state={sheet.state} data={sheet.data} actions={sheet.actions} />}
+        : <PageSlot name="attendance.take" state={{ ...sheet.state, readOnly }} data={sheet.data} actions={sheet.actions} />}
     </>
   )
 }

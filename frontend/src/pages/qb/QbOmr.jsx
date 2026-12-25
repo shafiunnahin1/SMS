@@ -16,6 +16,7 @@ import { Input, Select } from '../../components/FormField'
 import Tabs from '../../ui/variants/Tabs'
 import { multipart } from '../../features/students/formData'
 import OmrDesigner from '../../features/qb/OmrDesigner'
+import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { MAX_BYTES, MAX_SHEETS, bitmapToImageData, canvasToBlob, heicToJpeg, isHeic, pdfPages, readSheet } from '../../features/qb/omrSheet'
 
 // R2.1.6 (D127/D128/D129) /admin|teacher/question-bank/papers/:id/omr: qbank's OMR screens in its order - form settings, sheet
@@ -28,6 +29,7 @@ export default function QbOmr() {
   const { t } = useTranslation()
   const { id } = useParams()
   const [tab, setTab] = useState('form')
+  const viewOnly = usePageAccess() === 'view'   // D353 (3)
   const form = useQuery({ queryKey: ['qb-omr', id], retry: false,
     queryFn: () => api.get(`/question-bank/papers/${id}/omr-form`).then(r => r.data.data).catch(e => { if (e.response?.status === 404) return null; throw e }) })
   if (form.isPending) return <Loader type="page" />
@@ -37,7 +39,7 @@ export default function QbOmr() {
     <div className="flex flex-col gap-4" data-testid="qb-omr">
       <PageHeader title={t('qbomr.title')} />
       <Tabs items={['form', 'scan', 'review', 'results'].map(k => ({ key: k, label: t(`qbomr.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('qbomr.title')} />
-      {tab === 'form' && <OmrDesigner id={id} form={form.data} onSaved={form.refetch} />}
+      {tab === 'form' && <OmrDesigner id={id} form={form.data} onSaved={form.refetch} viewOnly={viewOnly} />}
       {tab !== 'form' && !ready && <EmptyState title={t('qbomr.generate_first')} />}
       {tab === 'scan' && ready && <ScanTab id={id} form={form.data} />}
       {tab === 'review' && ready && <ReviewTab id={id} form={form.data} />}
@@ -121,11 +123,11 @@ function ScanTab({ id, form }) {
       <p className="text-sm text-content-muted">{t('qbomr.scan_hint', { n: MAX_SHEETS })}</p>
       <p className="text-sm text-content-muted">{t('qbomr.photo_tips')}</p>
       <div className="flex flex-wrap gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Upload aria-hidden="true" className="h-4 w-4" />{t('qbomr.upload')}
+        <label data-write="1" className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Upload aria-hidden="true" className="h-4 w-4" />{t('qbomr.upload')}
           <input type="file" className="sr-only" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf" name="sheets" onChange={e => { add([...e.target.files], 'upload'); e.target.value = '' }} /></label>
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Camera aria-hidden="true" className="h-4 w-4" />{t('qbomr.camera')}
+        <label data-write="1" className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Camera aria-hidden="true" className="h-4 w-4" />{t('qbomr.camera')}
           <input type="file" className="sr-only" accept="image/*" capture="environment" name="camera" onChange={e => { add([...e.target.files], 'camera'); e.target.value = '' }} /></label>
-        <Button onClick={send} loading={busy} disabled={sheets.length === 0 || saved === sheets.length} data-action="send">{t('qbomr.send', { n: sheets.length - saved })}</Button>
+        <Button write onClick={send} loading={busy} disabled={sheets.length === 0 || saved === sheets.length} data-action="send">{t('qbomr.send', { n: sheets.length - saved })}</Button>
       </div>
       {busy && <Loader />}
       {sheets.length === 0 ? <EmptyState title={t('qbomr.no_sheets')} /> : (
@@ -192,7 +194,8 @@ function ScanDetail({ scan, form, onDone }) {
   const [img, setImg] = useState(null)
   const [v, setV] = useState({ roll: scan.roll ?? '', set_code: scan.set_code ?? '', student_id: scan.matched_student_id ? String(scan.matched_student_id) : '', answers: scan.answers, duplicate_decision: scan.comparison?.duplicate_decision ?? '' })
   const labels = form.settings.option_labels ?? []
-  const open = scan.status === 'needs_review'
+  const viewOnly = usePageAccess() === 'view'   // D353 (3)
+  const open = scan.status === 'needs_review' && !viewOnly
   useEffect(() => {
     let href = null
     if (scan.image_available) api.get(`/question-bank/omr-scans/${scan.id}/image`, { responseType: 'blob' }).then(r => { href = URL.createObjectURL(r.data); setImg(href) }).catch(() => {})
@@ -242,7 +245,7 @@ function ScanDetail({ scan, form, onDone }) {
       </ol>
       {scan.status === 'graded' && <p className="text-sm">{t('qbomr.graded', { correct: scan.correct_count, marks: scan.obtained_marks })}</p>}
       {open && (
-        <div className="flex flex-wrap gap-2">
+        <div data-write="1" className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={save} data-action="save-scan">{t('common.save')}</Button>
           <Button onClick={() => act('approve')} disabled={reasons.length > 0} data-action="approve"><Check aria-hidden="true" className="h-4 w-4" />{t('qbomr.approve')}</Button>
           <Button variant="secondary" onClick={() => act('cancel')} data-action="cancel-scan"><X aria-hidden="true" className="h-4 w-4" />{t('qbomr.cancel')}</Button>

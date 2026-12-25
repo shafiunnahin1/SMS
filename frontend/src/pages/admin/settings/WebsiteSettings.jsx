@@ -13,6 +13,7 @@ import { Input, Select, Textarea } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { useInstitutionStore } from '../../../store/institutionStore'
 import { useTerms } from '../../../hooks/useTerms'
+import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 import InstitutionLogoCard from '../../../features/brand/InstitutionLogoCard'
 import BrandIcons from '../../../features/brand/BrandIcons'
 import SitePeopleAdmin, { SITE_TABS } from './SitePeopleAdmin'
@@ -122,7 +123,7 @@ function GeneralSettings() {
               ? <img src={q.data.hero_url} alt="" className="aspect-[3/1] w-full rounded-token object-cover" data-testid="hero-img" />
               : <div className="flex aspect-[3/1] w-full flex-col items-center justify-center gap-1 rounded-token bg-surface-muted text-sm text-content-muted" data-testid="hero-empty">
                   <ImageIcon aria-hidden="true" className="h-6 w-6" />{t('website.hero_none')}</div>}
-            <label className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${uploading ? 'opacity-60' : ''}`}>
+            <label data-write="1" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${uploading ? 'opacity-60' : ''}`}>
               <ImagePlus aria-hidden="true" className="h-4 w-4 shrink-0" />{t(uploading ? 'website.uploading' : q.data.hero_url ? 'website.hero_change' : 'website.hero_add')}
               <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e => upload(e.target.files?.[0])} data-testid="hero-input" />
             </label>
@@ -200,7 +201,10 @@ const DESIGNS = ['classic', 'modern', 'campus', 'atlas', 'discover', 'glossy', '
 export default function WebsiteSettings() {
   const { t } = useTranslation()
   const [tab, setTab] = useState('general')
-  const tabs = ['general', ...SITE_TABS]
+  // D353 (3): the achievers are a page of their own on the access page (/admin/achievers); their tab here needs that tick
+  const here = usePageAccess()
+  const achievers = usePageAccess('achievers')
+  const tabs = ['general', ...SITE_TABS.filter(k => k !== 'achievers' || !here || achievers)]
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 min-w-0">
       <div role="tablist" aria-label={t('site_admin.tabs')} className="flex flex-wrap gap-1">

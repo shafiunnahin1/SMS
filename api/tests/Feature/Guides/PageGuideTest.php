@@ -66,6 +66,23 @@ class PageGuideTest extends TestCase
         $this->assertSame($i->id, Tenancy::as($i, fn () => GuideDismissal::first()->institution_id));
     }
 
+    public function test_a_staff_member_reads_guides_and_keeps_their_own_choices_like_everybody(): void
+    {
+        $i = $this->makeInstitution('gde4');
+        $h = $this->hostOf($i);
+        $super = $this->makeUser(null, 'super_admin');
+        $staff = $this->makeUser($i, 'institution_staff');
+        $admin = $this->makeUser($i, 'admin');
+        $this->api('PUT', $this->central(), 'platform/page-guides/admin/students', $super, self::BODY)->assertOk();
+        $this->api('GET', $h, 'page-guides/admin/students', $staff)->assertOk()->assertJsonPath('data.title', 'ছাত্রছাত্রী');
+        $this->api('PUT', $h, 'guide-dismissals/admin/students', $staff, ['text_version' => '1'])->assertOk();
+        $this->assertEquals(['admin/students' => '1'], $this->api('GET', $h, 'guide-dismissals', $staff)->assertOk()->json('data'));
+        $this->assertEquals([], $this->api('GET', $h, 'guide-dismissals', $admin)->assertOk()->json('data'));   // only their own
+        $this->api('DELETE', $h, 'guide-dismissals/admin/students', $staff)->assertOk();
+        $this->assertEquals([], $this->api('GET', $h, 'guide-dismissals', $staff)->json('data'));
+        $this->api('GET', $h, 'students', $staff)->assertForbidden();   // the business pages stay closed without a tick or a duty
+    }
+
     public function test_the_seeder_fills_empty_pages_only_and_never_overwrites_an_edited_text(): void
     {
         $super = $this->makeUser(null, 'super_admin');

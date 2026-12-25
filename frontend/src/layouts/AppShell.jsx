@@ -2,7 +2,7 @@ import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
 import { Suspense, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, pageKeyOf, accessOf } from '../features/admin-panel/adminPanel'
+import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, accessAt } from '../features/admin-panel/adminPanel'
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
 import { buildNav, MENU, foldTabs, tabsFor } from '../nav/menu'
 import PageTabs from '../features/nav/PageTabs'
@@ -34,7 +34,7 @@ export default function AppShell() {
   const { t } = useTranslation()
   // D322 ACC.3: a page ticked "view" shows a note and hides add / edit / delete
   const portalKey = ['student', 'parent'].includes(user.role) ? (MENU[user.role] ?? []).flatMap(i => i.children ?? [i]).find(i => i.path && location.pathname.startsWith(i.path))?.key : null
-  const viewOnly = (panel && accessOf(pages, user.admin_page_access, pageKeyOf(pages, location.pathname)) === 'view')
+  const viewOnly = (panel && accessAt(pages, user.admin_page_access, location.pathname) === 'view')
     || (portalKey && user.portal_pages?.[portalKey] === 'view')   // D322 ACC.7: a portal page set to view only
   const narrow = useMediaQuery('(max-width: 1023px)')
   // THEMING.md edge cases: Super Admin (and the D65 writers - no institution theme) always gets the default; students and parents below 1024px always get the app-like tab bar

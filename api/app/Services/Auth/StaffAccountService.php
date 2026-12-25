@@ -4,7 +4,7 @@ namespace App\Services\Auth;
 use App\Exceptions\BusinessException;
 use App\Models\{AccountActivationRequest, AuditLog, Institution, InstitutionRegistration, OtpToken, User};
 use App\Rules\PolicyPassword;
-use App\Support\{Tenancy, UserAvatar};
+use App\Support\{AdminPanel, Tenancy, UserAvatar};
 use Illuminate\Support\Facades\{DB, Validator};
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -95,7 +95,7 @@ class StaffAccountService
             if (!$request || !hash_equals($request->public_id, $publicId) || $request->status !== 'pending'
                 || !$this->bound($request, $user) || $request->expires_at->lte(now())) return $this->invalid();
             $authorizer = User::inTenant()->whereKey($request->authorized_by)->lockForUpdate()->first();
-            if (!$authorizer || !$authorizer->is_active || $authorizer->role !== 'admin' || ($authorizer->locked_until && $authorizer->locked_until->isFuture())) return $this->invalid();
+            if (!AdminPanel::standing($authorizer, 'people-access') || ($authorizer->locked_until && $authorizer->locked_until->isFuture())) return $this->invalid();   // D359 PGR.1
             $token = OtpToken::where('user_id', $user->id)->whereKey($request->otp_token_id)->lockForUpdate()->first();
             if (!$token || $token->used_at || $token->expires_at->lte(now())) return $this->invalid();
             if (!$this->otp->find($user, $this->binding($request), $code, $token->id)) {
@@ -155,7 +155,7 @@ class StaffAccountService
     {
         if (!Tenancy::current() || Tenancy::current()->status !== 'active' || in_array('impersonated', $actor->currentAccessToken()?->abilities ?? [], true)) throw $this->forbidden();
         $q = User::inTenant()->whereKey($actor->id);
-        $fresh = ($lock ? $q->lockForUpdate() : $q)->first();
+        $fresh = AdminPanel::asAdmin(($lock ? $q->lockForUpdate() : $q)->first());   // D359 PGR.1: the access page ticked
         if (!$fresh || !$fresh->is_active || $fresh->role !== 'admin' || ($fresh->locked_until && $fresh->locked_until->isFuture())) throw $this->forbidden();
         return $fresh;
     }

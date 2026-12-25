@@ -66,7 +66,7 @@ export function BuyDomain({ onBought }) {
 
   const reason = quote && !quote.available ? (REASONS.includes(quote.reason) ? t(`domain.reason.${quote.reason}`) : t('domain.reason.other')) : null
   return (
-    <Card className="flex flex-col gap-3" data-testid="buy-domain">
+    <Card data-write="1" className="flex flex-col gap-3" data-testid="buy-domain">
       <h2 className="font-semibold">{t('domain.buy_title')}</h2>
       <p className="text-sm text-content-muted">{t('domain.buy_hint')}</p>
       <form onSubmit={handleSubmit((f) => check(f.buy_domain.trim()))} className="flex flex-col gap-3 sm:flex-row sm:items-end" noValidate>

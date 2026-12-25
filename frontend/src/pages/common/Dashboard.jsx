@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
+import { usePageEdit } from '../../features/admin-panel/usePageRole'
 import { useTerms } from '../../hooks/useTerms'
 import { useTeacherFeatures } from '../../hooks/useTeacherFeatures'
 import { useLocale } from '../../ui/I18nProvider'
@@ -129,6 +130,10 @@ function TeacherView({ d }) {
   const { t } = useTranslation()
   const term = useTerms()
   const { on } = useTeacherFeatures()   // D205 PERM.2: no link into a switched-off feature
+  // D353 (2)(3): attendance and marks are done on their admin pages - a link only for a teacher who has that page to edit (without it
+  // the link led back here), and straight to the class list / the mark sheet
+  const attendance = usePageEdit('attendance')
+  const marks = usePageEdit('exams')
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Card>
@@ -138,7 +143,7 @@ function TeacherView({ d }) {
             {d.batches.map(b => (
               <li key={b.id} className="flex items-center justify-between h-row gap-2 text-sm">
                 <span dir="auto">{b.program ? `${b.program} — ` : ''}{b.name}</span>
-                {b.attendance_taken ? <StatusBadge status="completed" /> : !on('attendance') ? null : <Link to="/teacher/attendance" className="text-primary-fg underline">{t('attendance.take')}</Link>}
+                {b.attendance_taken ? <StatusBadge status="completed" /> : !attendance || !on('attendance') ? null : <Link to="/admin/attendance" className="text-primary-fg underline">{t('attendance.take')}</Link>}
               </li>
             ))}
           </ul>
@@ -150,7 +155,7 @@ function TeacherView({ d }) {
           <ul className="flex flex-col divide-y divide-line">
             {d.marks_pending.map(p => (
               <li key={`${p.exam_id}-${p.subject_id}`} className="h-row flex items-center text-sm">
-                {on('marks') ? <Link to={`/teacher/marks/${p.exam_id}/${p.subject_id}`} className="text-primary-fg underline" dir="auto">{p.exam} — {p.subject}</Link> : <span dir="auto">{p.exam} — {p.subject}</span>}
+                {marks && on('marks') ? <Link to={`/admin/exams/${p.exam_id}/entry/${p.subject_id}`} className="text-primary-fg underline" dir="auto">{p.exam} — {p.subject}</Link> : <span dir="auto">{p.exam} — {p.subject}</span>}
               </li>
             ))}
           </ul>

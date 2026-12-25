@@ -47,7 +47,7 @@ export default function Letters() {
   return (
     <div className="flex flex-col gap-4" data-testid="letters">
       <PageHeader title={t('letters.title')} />
-      <Card className="flex flex-col gap-3" data-testid="letter-form">
+      <Card data-write="1" className="flex flex-col gap-3" data-testid="letter-form">
         <Textarea label={t('letters.recipient')} rows={3} value={f.recipient} onChange={set('recipient')} error={errors.recipient} name="recipient" maxLength={255} />
         <Input label={t('letters.subject')} value={f.subject} onChange={set('subject')} error={errors.subject} name="subject" maxLength={200} />
         <Textarea label={t('letters.body')} rows={8} value={f.body} onChange={set('body')} error={errors.body} name="body" maxLength={10000} />
@@ -66,7 +66,7 @@ export default function Letters() {
                 <span className="inline-flex items-center gap-2">
                   {l.status === 'cancelled' && <StatusBadge status="memo_cancelled" />}
                   <Button variant="secondary" onClick={() => preview(`/letters/${l.id}/pdf`)} data-action="print">{t('ptc.print')}</Button>
-                  {l.status === 'issued' && <Button variant="ghost" onClick={() => cancel(l)} data-action="cancel">{t('memo.cancel')}</Button>}
+                  {l.status === 'issued' && <Button write variant="ghost" onClick={() => cancel(l)} data-action="cancel">{t('memo.cancel')}</Button>}
                 </span>
               </li>
             ))}

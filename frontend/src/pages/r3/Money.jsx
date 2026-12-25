@@ -15,7 +15,7 @@ import { Input } from '../../components/FormField'
 import { ErrorState } from '../../components/StateViews'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
-import { useAuthStore } from '../../store/authStore'
+import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useInstitutionStore } from '../../store/institutionStore'
 import DateRangePicker from '../../components/DateRangePicker'
 import { FileDown, Printer, Share2, Image as ImageIcon } from 'lucide-react'
@@ -142,7 +142,9 @@ function CashDayClose({ date }) {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const toast = useUiStore.getState().addToast
-  const role = useAuthStore(s => s.user?.role)
+  // D353 (3): the admin, or a person with this page ticked "edit", closes and reopens a day; the accountant's own page closes; "view" reads
+  const role = usePageRole()
+  const edit = usePageEdit()
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm()
   const q = useQuery({ queryKey: ['cashbook', date], queryFn: () => api.get('/cashbook', { params: { date } }).then(r => r.data.data), retry: false })
   const post = async (action, body) => {
@@ -160,13 +162,13 @@ function CashDayClose({ date }) {
             <div className="mb-3 flex items-center gap-2"><StatusBadge status={d.status} /></div>
             <dl className="grid gap-3 sm:grid-cols-3">{['opening_cash', 'cash_in', 'cash_out', 'expected_closing', 'counted_cash', 'difference'].map(figure)}</dl>
           </Card>
-          {d.status !== 'closed' ? (
+          {d.status !== 'closed' ? (edit || role === 'accountant') && (
             <Card><form className="grid gap-3 sm:grid-cols-3" noValidate onSubmit={handleSubmit(v => post('close', v))}>
               <Input label={t('r3.cash.counted_cash')} ltr inputMode="decimal" error={errors.counted_cash?.message} {...register('counted_cash', { required: t('r3.cash.counted_cash') })} />
               <Input label={t('r3.cash.opening_cash')} hint={t('r3.cash.opening_hint')} ltr inputMode="decimal" error={errors.opening_cash?.message} {...register('opening_cash')} />
               <div className="flex items-end"><Button type="submit" loading={isSubmitting}>{t('r3.cash.close')}</Button></div>
             </form></Card>
-          ) : role === 'admin' && (
+          ) : edit && (
             <Card><form className="grid gap-3 sm:grid-cols-3" noValidate onSubmit={handleSubmit(v => post('reopen', { reason: v.reason }))}>
               <Input label={t('r3.reason')} error={errors.reason?.message} {...register('reason', { required: t('r3.reason') })} />
               <div className="flex items-end"><Button type="submit" variant="secondary" loading={isSubmitting}>{t('r3.cash.reopen')}</Button></div>

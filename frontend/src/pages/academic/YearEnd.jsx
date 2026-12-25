@@ -15,6 +15,7 @@ import { Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import Modal from '../../ui/variants/Modal'
 import { useYears } from '../../features/academic/useYears'
+import { usePageEdit } from '../../features/admin-panel/usePageRole'
 
 // D348 YE.3: "year end and new academic year" - one summary row per class, then the six steps of the picked class with an Open
 // button each. An unfinished earlier step only warns (nothing is blocked); each step keeps its own page and permissions.
@@ -45,7 +46,9 @@ export default function YearEnd() {
   const sum = useQuery({ queryKey: ['year-end', yearId], enabled: Boolean(yearId), queryFn: () => api.get(`/academic/years/${yearId}/year-end`).then(r => r.data.data) })
   const rows = sum.data?.rows ?? []
   const row = rows.find(r => r.program.id === programId)
-  // D349 YE.4: "create next year" (D300 (1), admin only) moved here from the sections page; shown while no coming year exists
+  // D349 YE.4: "create next year" (D300 (1), admin only) moved here from the sections page; shown while no coming year exists.
+  // D353 (3): also for a person with the next-year page ticked "edit" (that is the page this button belongs to)
+  const mayCreate = usePageEdit('next-year')
   const qc = useQueryClient()
   const nextYear = () => useUiStore.getState().openConfirm({
     title: t('academic.years.next_confirm'), description: t('academic.years.next_hint'), confirmLabel: t('academic.years.next'),
@@ -56,7 +59,7 @@ export default function YearEnd() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('year_end.title')} actions={area === 'admin' && years.data && !open.length
+      <PageHeader title={t('year_end.title')} actions={mayCreate && years.data && !open.length
         ? <Button variant="secondary" onClick={nextYear} data-testid="year-end-create"><Plus aria-hidden="true" className="h-4 w-4" />{t('academic.years.next')}</Button> : null} />
       <Card className="flex flex-wrap items-end gap-3">
         <Select label={t('year_end.year')} value={yearId} onChange={e => { setPicked(e.target.value); setProgramId(null) }}

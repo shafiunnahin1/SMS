@@ -44,12 +44,12 @@ export default function RoutineBlocks({ programId }) {
           {q.data.map(b => (
             <li key={b.id} className="flex items-center justify-between h-row gap-2" data-testid="routine-block">
               <span><strong dir="auto">{b.label || t(`routine_blocks.kinds.${b.kind}`)}</strong> · <Ltr>{b.start_time}–{b.end_time}</Ltr> · {b.day_of_week ? t(`routine.days.${b.day_of_week}`) : t('routine_blocks.every_day')}{!b.program_id && <> · {t('routine_blocks.all_programs')}</>}</span>
-              <Button variant="ghost" aria-label={t('common.delete')} onClick={() => remove(b.id)}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
+              <Button write variant="ghost" aria-label={t('common.delete')} onClick={() => remove(b.id)}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>
             </li>
           ))}
         </ul>
       )}
-      <div className="grid gap-2 sm:grid-cols-3">
+      <div data-write="1" className="grid gap-2 sm:grid-cols-3">
         <Select label={t('routine_blocks.kind')} value={f.kind} onChange={e => setF(x => ({ ...x, kind: e.target.value }))} options={KINDS.map(k => ({ value: k, label: t(`routine_blocks.kinds.${k}`) }))} />
         <Input label={t('routine_blocks.label')} value={f.label} onChange={e => setF(x => ({ ...x, label: e.target.value }))} />
         <Select label={t('routine_blocks.day')} value={f.day_of_week} onChange={e => setF(x => ({ ...x, day_of_week: e.target.value }))}
@@ -58,7 +58,7 @@ export default function RoutineBlocks({ programId }) {
         <Input type="time" ltr label={t('routine_blocks.end')} value={f.end_time} onChange={e => setF(x => ({ ...x, end_time: e.target.value }))} />
         {programId && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" checked={f.only_this} onChange={e => setF(x => ({ ...x, only_this: e.target.checked }))} />{t('routine_blocks.only_this', { program: term('program') })}</label>}
       </div>
-      <div className="flex justify-end"><Button onClick={add} disabled={!f.start_time || !f.end_time}>{t('routine_blocks.add')}</Button></div>
+      <div data-write="1" className="flex justify-end"><Button onClick={add} disabled={!f.start_time || !f.end_time}>{t('routine_blocks.add')}</Button></div>
       {inside.length > 0 && <p className="text-sm" data-testid="block-inside">{t('routine_blocks.inside', { n: inside.length })} {inside.map(r => <span key={r.routine_id} dir="auto">{t(`routine.days.${r.day_of_week}`)} <Ltr>{r.start_time}</Ltr> {r.subject}; </span>)}</p>}
     </Card>
   )
