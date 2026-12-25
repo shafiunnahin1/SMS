@@ -57,6 +57,8 @@ export default function AppShell() {
     [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, pages],
   )
 
+  const outlet = useMemo(() => ({ nav }), [nav])   // D365 BELL.2: a bell message opens a page of this person's own menu
+
   return (
     <Suspense fallback={<Loader type="page" fullScreen />}>
       <Layout nav={foldTabs(nav, (l) => navLabel(l, locale))} user={user} institution={institution} theme={theme}>
@@ -70,8 +72,8 @@ export default function AppShell() {
         {ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
           : ownRedirect(user.role, pages, location.pathname) ? <Navigate to={ownRedirect(user.role, pages, location.pathname)} replace />
           : panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
-          : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>
-          : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}
+          : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense></div>
+          : <Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense>}
         </div>
         </div>
       </Layout>

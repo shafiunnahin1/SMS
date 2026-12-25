@@ -160,6 +160,8 @@ const SmsSettings = lazy(() => import('../pages/admin/settings/SmsSettings'))
 const Reports     = lazy(() => import('../pages/reports/Reports'))
 const ParentFees  = lazy(() => import('../pages/parent/Fees'))
 const Attendance  = lazy(() => import('../pages/attendance/Take'))
+const Notifications = lazy(() => import('../pages/notifications/Notifications'))   // D365 BELL.2
+const OpenNotification = lazy(() => import('../pages/notifications/OpenNotification'))
 const ParentHome  = lazy(() => import('../pages/parent/Home'))
 const ParentAttendance = lazy(() => import('../pages/parent/Attendance'))
 const StudentProfile = lazy(() => import('../pages/admin/students/StudentProfile'))
@@ -410,6 +412,9 @@ export const tenantRoutes = [
   // D193 NTC.1: one notice board for the reader roles (the menu links /notices for each of them)
   // D202 PUB.3: signed out, /notices is the public site's notice page (when the site is on); signed in, the readers' board
   { path: '/notices', element: S(NoticesEntry, { board: <ProtectedRoute role={['teacher', 'student', 'parent', 'accountant']}><AppShell /></ProtectedRoute> }), children: [{ index: true, element: S(NoticeBoard) }] },
+  // D365 BELL.2: the bell's own page, for all six roles of an institution; the app opens a push at /notifications/open/{id}
+  { path: '/notifications', element: <ProtectedRoute role={['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent']}><AppShell /></ProtectedRoute>,
+    children: [{ index: true, element: S(Notifications) }, { path: 'open/:id', element: S(OpenNotification) }] },
   { path: '/admission', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAdmission /></PublicGate></Suspense> },
   { path: '/calendar', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicCalendar /></PublicGate></Suspense> },   // D213 CAL.2: the public calendar
   { path: '/alumni', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAlumni /></PublicGate></Suspense> },   // D243 ALM.2: verified alumni, no contact data

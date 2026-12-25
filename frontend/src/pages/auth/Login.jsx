@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../../store/authStore'
 import { ROLE_HOME } from '../../router/roleHome'
 import AuthFrame from './AuthFrame'
@@ -8,6 +8,9 @@ import LoginForm from './LoginForm'
 export default function Login() {
   const { t } = useTranslation()
   const { isAuthenticated, role } = useAuthStore()
-  if (isAuthenticated) return <Navigate to={ROLE_HOME[role] ?? '/'} replace />
+  // D365 BELL.2: a bell message opened signed out (the phone app's push) comes back to that message; every other login goes home as before
+  const from = useLocation().state?.from?.pathname
+  const message = from?.startsWith('/notifications/open/') ? from : null
+  if (isAuthenticated) return <Navigate to={message ?? ROLE_HOME[role] ?? '/'} replace />
   return <AuthFrame title={t('auth.title')}><LoginForm /></AuthFrame>
 }

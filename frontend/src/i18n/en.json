@@ -526,6 +526,8 @@
    "signup_soon": "Sign-up for new institutions opens soon. Please contact the platform for now."
   },
   "notifications": {
+   "all": "See all",
+   "older": "Older",
    "title": "Notifications ({{count}} unread)",
    "heading": "Notifications",
    "read_all": "Mark all read",
