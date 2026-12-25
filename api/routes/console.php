@@ -32,6 +32,9 @@ Artisan::command('ops:alert-test', function () {
 // D166 (5) AI-Q5: chat photos are kept one day
 \Illuminate\Support\Facades\Schedule::command('ai:attachments-purge')->hourly()->withoutOverlapping();
 
+// D365 BELL.1: a notice written for a later time is announced once, when its time comes
+\Illuminate\Support\Facades\Schedule::command('notices:announce')->everyMinute()->withoutOverlapping();
+
 // D187 SUB.1: module subscriptions' trial / grace / read-only state
 \Illuminate\Support\Facades\Schedule::command('subscriptions:refresh')->dailyAt('00:40')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('academic:switch-years')->dailyAt('00:25')->withoutOverlapping();   // D300 (4) AY.5

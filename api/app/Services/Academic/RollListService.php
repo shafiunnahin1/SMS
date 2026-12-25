@@ -36,6 +36,7 @@ class RollListService
                 'section' => $p->batch ? __('years.section', ['name' => $p->batch->name]) : ''];
             $body = __('years.roll_body', $vars);
             foreach (array_filter([$s?->user, ...($s?->parents ?? [])]) as $u) {
+                if (!$u->is_active) continue;   // D365 BELL.1
                 $u->notify(new GeneralNotification(__('years.roll_title'), $body, 'roll_published', ['academic_year_id' => $year->id]));
                 $users++;
             }

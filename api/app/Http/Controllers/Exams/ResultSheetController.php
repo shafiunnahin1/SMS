@@ -81,6 +81,7 @@ class ResultSheetController extends Controller
         if (\App\Support\GradingScale::incomplete()) throw new BusinessException('fill the grade ranges first', 'grading_incomplete', 422);   // D214 MAD.4
         $s->update(['status' => 'published', 'published_at' => now()]);
         AuditLog::record('result_sheet.published', $s, ['reason' => $reason, 'version' => $s->version]);
+        \App\Jobs\AnnounceResultJob::dispatch('sheet', $s->id, (int) \App\Support\Tenancy::current()->id)->afterCommit();   // D365 BELL.1
         return response()->json(['success' => true, 'data' => $this->row($s->fresh(['program:id,name', 'batch:id,name']))]);
     }
 

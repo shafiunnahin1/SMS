@@ -58,12 +58,14 @@ class AttendanceService
         return $teacher && ((int) $batch->teacher_id === $teacher->id || BatchTeacher::where('batch_id', $batch->id)->where('teacher_id', $teacher->id)->exists());
     }
 
-    /** NotifyAbsentParentsJob: one SMS per absent student's guardian, in the guardian's language */
+    /** NotifyAbsentParentsJob: one SMS per absent student's guardian, in the guardian's language, and a bell row for each parent (D365
+     *  BELL.1: once per student, batch and day, whatever the SMS setting; none when the sheet was corrected meanwhile) */
     public function notifyAbsentParents(array $studentIds, string $date, Batch $batch): void
     {
         $when = Carbon::parse($date)->format('d/m/Y');
         $sms = app(SmsService::class);
-        Student::with(['user:id,name', 'parents'])->whereIn('id', $studentIds)->get()->each(function (Student $s) use ($when, $batch, $sms) {
+        $absent = Attendance::where('batch_id', $batch->id)->where('date', $date)->where('status', 'absent')->whereIn('student_id', $studentIds)->pluck('student_id')->flip();
+        Student::with(['user:id,name', 'parents'])->whereIn('id', $studentIds)->get()->each(function (Student $s) use ($when, $batch, $sms, $absent, $date) {
             $parent = $s->parents->firstWhere('pivot.is_primary', true) ?? $s->parents->first();
             $prefs = $parent?->notification_preferences ?? [];
             if (($prefs['sms'] ?? true) && ($prefs['absent_alert'] ?? true)) {
@@ -71,6 +73,8 @@ class AttendanceService
                 $text = __('sms.absent', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
                 app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('attendance_absent', $s->guardian_phone, $text);   // D208
             }
+            if ($absent->has($s->id)) app(\App\Services\Notifications\Bell::class)->later($s->parents->modelKeys(), 'attendance_absent', 'bell.absent',
+                ['name' => $s->user?->name ?? $s->student_id, 'date' => $when, 'batch' => $batch->name], ['student_id' => $s->id, 'date' => $date], "absent:{$batch->id}:{$date}:{$s->id}");
         });
     }
 

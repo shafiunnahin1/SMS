@@ -100,6 +100,7 @@ class ExamService
         if (!Result::where('exam_id', $exam->id)->exists()) throw new BusinessException('no marks yet', 'no_results', 422);
         if (\App\Support\GradingScale::incomplete()) throw new BusinessException('fill the grade ranges first', 'grading_incomplete', 422);   // D214 MAD.4
         $exam->update(['status' => 'published']);
+        \App\Jobs\AnnounceResultJob::dispatch('exam', $exam->id, (int) \App\Support\Tenancy::current()->id)->afterCommit();   // D365 BELL.1
         return $exam;
     }
 

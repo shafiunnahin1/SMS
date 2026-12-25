@@ -429,7 +429,7 @@ CREATE TABLE notices (
     institution_id BIGINT UNSIGNED NOT NULL,
     title VARCHAR(150) NOT NULL,
     content TEXT NOT NULL,
-    target ENUM('all','students','teachers','parents') DEFAULT 'all',
+    target ENUM('all','students','teachers','parents','staff') DEFAULT 'all',   -- D365: staff = accountants and staff
     program_id BIGINT UNSIGNED,
     batch_id BIGINT UNSIGNED NULL,               -- R6: NULL = whole program; set = one batch only (see docs/modules/academic-structure.md "Targeting Rule")
     published_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
