@@ -3,7 +3,7 @@
 namespace Tests\Feature\Substitution;
 
 use App\Exceptions\BusinessException;
-use App\Jobs\SendSubstitutionSmsJob;
+use App\Jobs\{SendPushJob, SendSubstitutionSmsJob};
 use App\Models\{LeaveType, Routine, Teacher, User};
 use App\Services\SmsService;
 use App\Support\Tenancy;
@@ -48,7 +48,12 @@ class SubstitutionSmsTest extends TestCase
         // the leave's own SMS (requested / approved, D85) is transactional; a cover SMS never is - count only those
         $cover = function () use (&$sent) { return array_values(array_filter($sent, fn ($a) => $a[3] === false)); };
         $run = fn (SendSubstitutionSmsJob $j) => Tenancy::as($s['i'], fn () => $j->handle(app(SmsService::class)));
-        Queue::fake([SendSubstitutionSmsJob::class]);
+        Queue::fake([SendSubstitutionSmsJob::class, SendPushJob::class]);
+
+        // D365 PUSH.1: with push on, a phone gets one push for that notice
+        config(['services.fcm.project_id' => 'demo', 'services.fcm.credentials' => __FILE__]);
+        $s['i']->forceFill(['settings' => array_replace($s['i']->fresh()->settings ?? [], ['push' => ['enabled' => true]])])->save();
+        $this->api('PUT', $h, 'push-device', $freeUser, ['device_uuid' => '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => 'tok'])->assertOk();
 
         // the approval offers Free: one notice with sms = pending and one queued job for it
         $leave = $this->api('POST', $h, 'hr/leaves', $s['admin'], ['user_id' => $s['karimUser']->id, 'leave_type_id' => $type->id, 'from_date' => '2030-01-06', 'to_date' => '2030-01-06', 'reason' => 'SECRET-REASON'])->assertCreated()->json('data.id');
@@ -63,6 +68,8 @@ class SubstitutionSmsTest extends TestCase
         Queue::assertPushed(SendSubstitutionSmsJob::class, 1);
         $job = new SendSubstitutionSmsJob($freeUser->id, (string) $offer->id, $s['i']->id);
         Queue::assertPushed(SendSubstitutionSmsJob::class, fn ($j) => $j->userId === $freeUser->id && $j->notificationId === (string) $offer->id);
+
+        Queue::assertPushed(SendPushJob::class, fn ($j) => $j->userId === $freeUser->id && $j->type === 'leave_substitution' && $j->notificationId === (string) $offer->id);
 
         // the job sends it once - the same text as the notice, never the reason, as an ordinary (not transactional) SMS
         $run($job); $run($job);

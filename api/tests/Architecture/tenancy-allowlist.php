@@ -45,4 +45,5 @@ return [
     'app/Console/Commands/DomainsPurchases.php' => 'D281 CDM.3: the 10-minute scheduler fan-out lists every institution\'s pending/registered domain purchases; each is then handled inside Tenancy::as of its institution',
     'app/Http/Controllers/Admin/SuperDomainPurchaseController.php' => 'D281 CDM.3: the Super Admin list of every institution\'s domain purchases (central host, read only)',
     'app/Console/Commands/DomainsRecheckActive.php' => 'D270 CDM.1: the daily scheduler fan-out lists every institution\'s active domains; each is rechecked inside Tenancy::as of its institution',
+    'app/Services/Push/PushPhones.php' => 'D365 (2)-(3) PUSH.1: one push token belongs to one person, so registering it clears it from any other row, whichever institution (anyInstitution, by the token itself, two columns); the daily job forgets idle phones of every institution; a person\'s phones are forgotten inside their own institution (Tenancy::as)',
 ];

@@ -111,6 +111,7 @@ final class NoticeCatalog
         'portal_page_settings.parent' => self::SETTINGS,
         'portal_page_settings.student' => self::SETTINGS,
         'risk.settings' => self::SETTINGS,
+        'push_settings.updated' => self::SETTINGS,
         'sms_events.updated' => self::SETTINGS,
         'sms_sender.removed' => self::SETTINGS,
         'sms_sender.updated' => self::SETTINGS,

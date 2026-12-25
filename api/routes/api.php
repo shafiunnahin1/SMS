@@ -335,6 +335,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications',              [NotificationController::class, 'index']);
         Route::patch('/notifications/read-all',   [NotificationController::class, 'markAllRead']);
         Route::patch('/notifications/{id}/read',  [NotificationController::class, 'markRead']);
+        // D365 (2) PUSH.1: the phone the IPS Live app runs on, the signed-in person's own
+        Route::put('/push-device',                [\App\Http\Controllers\Push\PushDeviceController::class, 'store']);
+        Route::delete('/push-device',             [\App\Http\Controllers\Push\PushDeviceController::class, 'destroy']);
+        Route::get('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'show'])->middleware('role:admin');
+        Route::put('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'update'])->middleware('role:admin');
 
         Route::get('/batches',                    [BatchController::class, 'index']);   // Step 4.1 (also the admission form's list)
         Route::get('/programs',                   [ProgramController::class, 'index']);

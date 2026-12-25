@@ -60,3 +60,4 @@ Artisan::command('ops:alert-test', function () {
 \Illuminate\Support\Facades\Schedule::command('domains:recheck-active')->dailyAt('03:00')->withoutOverlapping();
 // D281 CDM.3: bought domains - pending registrations, attach, wallet renewal cycle (the Cloudflare read is once a day per domain)
 \Illuminate\Support\Facades\Schedule::command('domains:purchases')->everyTenMinutes()->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('push:forget-idle')->dailyAt('04:20')->withoutOverlapping();   // D365 (3) PUSH.1

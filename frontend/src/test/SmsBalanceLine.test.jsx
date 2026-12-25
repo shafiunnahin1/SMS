@@ -9,6 +9,7 @@ import PlatformSettings from '../pages/super/PlatformSettings'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), put: vi.fn(), post: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
 vi.mock('../pages/admin/settings/SmsEventSwitches', () => ({ default: () => null }))
+vi.mock('../pages/admin/settings/PushSwitches', () => ({ default: () => null }))
 vi.mock('../features/landing/LandingVideoCard', () => ({ default: () => null }))
 vi.mock('../features/brand/PlatformLogoCard', () => ({ default: () => null }))
 

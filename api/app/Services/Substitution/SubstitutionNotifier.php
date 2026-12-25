@@ -39,6 +39,7 @@ class SubstitutionNotifier
         $vars = ['date' => Carbon::parse($e->occurrence_date)->format('d/m/Y'), 'time' => substr((string) $e->source_start_time, 0, 5) . '-' . substr((string) $e->source_end_time, 0, 5),
             'class' => trim(($names['program'] ?? '') . ($names['batch'] ? ' ' . $names['batch'] : '')), 'subject' => (string) $names['subject'],
             'original' => (string) $teacher($e->original_teacher_id), 'substitute' => (string) $teacher($e->substitute_teacher_id ?? $oldTarget)];
+        $phones = app(\App\Services\Push\Push::class)->reachable(array_keys($told), 'leave_substitution');   // D365 PUSH.1
         foreach (User::inTenant()->whereIn('id', array_keys($told))->where('is_active', true)->get() as $u) {
             $text = $told[$u->id];
             $key = "leave-substitution:{$institution->id}:{$e->id}:{$u->id}:database";
@@ -56,6 +57,7 @@ class SubstitutionNotifier
                 ['delivery_key' => $key, 'leave_id' => $e->leave_application_id, 'slot_id' => $e->leave_substitution_slot_id, 'version' => $e->version, 'status' => $text === $type ? $e->result_status : 'unassigned', 'sms' => $sms]);
             $notice->id = (string) \Illuminate\Support\Str::uuid();   // set here: the sender only fills the id on its own clone
             $u->notify($notice);
+            if (isset($phones[$u->id])) app(\App\Services\Push\Push::class)->tell($u, 'leave_substitution', $notice->id);
             if ($sms === 'pending') \App\Jobs\SendSubstitutionSmsJob::dispatch($u->id, (string) $notice->id, $institution->id)->afterCommit();
             if ($sms === 'manual') app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('substitution', $u->phone, __('substitution.' . $text, $vars, $loc));
         }

@@ -516,6 +516,9 @@ Fee collection (`docs/templates/laravel-core-files.md` → "Revision 6.2 FeeServ
 ### SMS Sender ID — docs/modules/notifications.md
 ```
 GET|PUT|DELETE /admin/settings/sms-sender
+GET|PUT /admin/settings/push                   admin; {enabled?, events?: {<event>: bool}} -> {enabled, ready, events}; ready = Firebase is set on the server (D365 PUSH.1)
+PUT  /push-device                              every signed-in person of an institution, own phone; {device_uuid, platform, app_version, push_token|null} -> {registered}; 409 device_revoked; never returns the token (D365 PUSH.1)
+DELETE /push-device                            {device_uuid} -> {registered: false}
 GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-sender/approve | /reject
 ```
 

@@ -14,6 +14,7 @@ import { Input } from '../../../components/FormField'
 import { secretInputProps } from '../../../components/secretInput'
 import Ltr from '../../../components/bidi/Ltr'
 import SmsEventSwitches from './SmsEventSwitches'
+import PushSwitches from './PushSwitches'
 import SmsBalanceLine from './SmsBalanceLine'
 
 // D59 /admin/settings/sms: two switches (the universal API, charged from the SMS wallet; the institution's own BulkSMSBD API,
@@ -76,6 +77,7 @@ export default function SmsSettings() {
         </div>
       </Card>
       <SmsEventSwitches />
+      <PushSwitches />
     </div>
   )
 }
