@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { ChevronDown, FolderPlus, RotateCcw, Save, Search, X } from 'lucide-react'
+import { ChevronDown, FolderPlus, RotateCcw, Save, Search, SlidersHorizontal, X } from 'lucide-react'
 import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
 import { useUiStore } from '../../store/uiStore'
@@ -55,6 +55,8 @@ export default function QbAllQuestions() {
   const keptFilters = useMemo(() => readFilters(filterKey('all', useAuthStore.getState().user?.id), EMPTY_FILTERS), [])   // D177: back after a reload
   const [f, setF] = useState(keptFilters.filters)
   const [page, setPage] = useState(keptFilters.page)
+  const [drawer, setDrawer] = useState(false)               // owner 2026-12-25: below xl the filter is a drawer at the inline end
+  const filterBox = useDrawerFocus(drawer, () => setDrawer(false))
   const [perPage, setPerPage] = useState(() => storedPerPage(PER_PAGE_KEY))
   const keptKey = selectionKey('all', useAuthStore(s => s.user?.id))
   const [picked, setPicked] = useState(() => new Map())     // id -> the question row (type and marks are needed to build the paper)
@@ -186,6 +188,10 @@ export default function QbAllQuestions() {
               <p className="font-semibold"><Ltr>{meta?.total ?? 0}</Ltr> {t('qbaq.questions')}</p>
               {meta && meta.total > 0 && <p className="text-sm text-content-muted"><Ltr>{(meta.current_page - 1) * meta.per_page + 1}–{(meta.current_page - 1) * meta.per_page + rows.length}</Ltr> {t('qbaq.displayed')}</p>}
             </div>
+            <Button variant="secondary" className="xl:hidden" onClick={() => setDrawer(true)} aria-haspopup="dialog" data-action="open-filter">
+              <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />{t('qbaq.filter')}
+              {active > 0 && <span className="rounded-full bg-primary px-2 text-xs text-on-primary"><Ltr>{active}</Ltr></span>}
+            </Button>
             <Select className="w-28" label={t('qbaq.per_page')} name="per_page" value={String(perPage)}
               onChange={e => { const n = Number(e.target.value); setPerPage(n); setPage(1); storePerPage(PER_PAGE_KEY, n) }}
               options={PER_PAGE_OPTIONS.map(n => ({ value: String(n), label: String(n) }))} />
@@ -254,13 +260,16 @@ export default function QbAllQuestions() {
           )}
         </section>
 
-        <aside className="flex flex-col gap-3 xl:sticky xl:top-4 xl:self-start" data-testid="qb-filter">
-          <Card className="flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto p-4 shadow-sm">
+        {drawer && <div aria-hidden="true" className="fixed inset-0 z-40 bg-black/40 xl:hidden" onClick={() => setDrawer(false)} data-testid="qb-filter-backdrop" />}
+        <aside ref={filterBox} {...(drawer ? { role: 'dialog', 'aria-modal': true, 'aria-label': t('qbaq.search_questions') } : {})} data-testid="qb-filter"
+          className={`${drawer ? 'fixed inset-y-0 end-0 z-50 flex w-80 max-w-[85vw]' : 'hidden'} flex-col gap-3 xl:sticky xl:inset-y-auto xl:top-4 xl:z-auto xl:flex xl:w-auto xl:max-w-none xl:self-start`}>
+          <Card className="flex h-full flex-col gap-3 overflow-y-auto overscroll-contain p-4 shadow-sm xl:h-auto xl:max-h-[calc(100vh-2rem)]">
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-token bg-primary text-on-primary"><Search aria-hidden="true" className="h-4 w-4" /></span>
               <div className="flex-1"><p className="text-xs font-semibold uppercase text-primary-fg">{t('qbaq.filter')}</p><h2 className="font-semibold">{t('qbaq.search_questions')}</h2></div>
               {active > 0 && <span className="rounded-token bg-primary-soft px-2 text-xs">{t('qbaq.active_n', { n: active })}</span>}
               <Button variant="ghost" onClick={reset} aria-label={t('qbaq.reset')} data-action="reset"><RotateCcw aria-hidden="true" className="h-4 w-4" /></Button>
+              {drawer && <Button variant="ghost" className="xl:hidden" onClick={() => setDrawer(false)} aria-label={t('common.close')} data-action="close-filter"><X aria-hidden="true" className="h-5 w-5" /></Button>}
             </div>
             <Input label={t('qbaq.search')} name="q" value={f.q} onChange={e => set('q', e.target.value)} placeholder={t('qbaq.search_hint')} />
             <Multi label={t('qbaq.class')} name="class" value={f.class_level_ids} onChange={v => set('class_level_ids', v)} options={(tree.data.class_levels ?? []).map(c => ({ value: c.id, label: nm(c) }))} />
@@ -275,6 +284,9 @@ export default function QbAllQuestions() {
             <Multi label={t('qbaq.type')} name="type" value={f.question_type_ids} onChange={v => set('question_type_ids', v)} options={facets.question_types.map(x => ({ value: x.id, label: nm(x) }))} />
             <Multi label={t('qbaq.source')} name="source" value={f.source_types} onChange={v => set('source_types', v)} options={facets.source_types.map(x => ({ value: x, label: x }))} />
             <Multi label={t('qbaq.year')} name="year" value={f.years} onChange={v => set('years', v)} options={facets.years.map(x => ({ value: x, label: String(x) }))} />
+            {drawer && <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto border-t bg-surface p-4 xl:hidden">
+              <Button className="w-full" onClick={() => setDrawer(false)} data-action="show-results">{t('qbaq.show_results', { n: meta?.total ?? 0 })}</Button>
+            </div>}
           </Card>
         </aside>
       </div>
@@ -288,14 +300,43 @@ export default function QbAllQuestions() {
           </Card>
         )}
         {/* the name field never closes from this button (a second or double click used to hide it): open -> save a named paper, else focus the name */}
-        <Button onClick={() => (picked.size === 0 ? toast(t('qbaq.pick_first'), 'error') : paper.data ? save() : !naming ? setNaming(true)
-          : name.trim() ? save() : document.querySelector('input[name="paper_name"]')?.focus())} loading={busy && Boolean(paper.data)} className="shadow-lg" data-action="create-paper">
-          <FolderPlus aria-hidden="true" className="h-4 w-4" />{paper.data ? t('qbaq.update_paper') : t('qbaq.create_paper')}
-          <span className="rounded-full bg-surface px-2 text-xs text-content"><Ltr>{picked.size}</Ltr></span>
-        </Button>
+        <div className="flex max-w-full items-center gap-2">
+          <Button variant="secondary" className="relative shadow-lg xl:hidden" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-label={t('qbaq.search_questions')} data-action="open-filter-floating">
+            <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />
+            {active > 0 && <span className="absolute -end-1 -top-2 rounded-full bg-primary px-1.5 text-xs text-on-primary"><Ltr>{active}</Ltr></span>}
+          </Button>
+          <Button onClick={() => (picked.size === 0 ? toast(t('qbaq.pick_first'), 'error') : paper.data ? save() : !naming ? setNaming(true)
+            : name.trim() ? save() : document.querySelector('input[name="paper_name"]')?.focus())} loading={busy && Boolean(paper.data)} className="shadow-lg" data-action="create-paper">
+            <FolderPlus aria-hidden="true" className="h-4 w-4" />{paper.data ? t('qbaq.update_paper') : t('qbaq.create_paper')}
+            <span className="rounded-full bg-surface px-2 text-xs text-content"><Ltr>{picked.size}</Ltr></span>
+          </Button>
+        </div>
       </div>}
     </div>
   )
+}
+
+/** While the filter drawer is open: the focus goes in and stays in, Esc closes it, and the focus goes back to the button that opened it */
+function useDrawerFocus(open, onClose) {
+  const box = useRef(null)
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose })
+  useEffect(() => {
+    if (!open) return undefined
+    const before = document.activeElement
+    const inside = () => [...(box.current?.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled])') ?? [])]
+    box.current?.querySelector('[data-action="close-filter"]')?.focus()
+    const onKey = (e) => {
+      if (e.key === 'Escape') close.current()
+      if (e.key !== 'Tab') return
+      const all = inside()
+      if (e.shiftKey && document.activeElement === all[0]) { e.preventDefault(); all.at(-1).focus() }
+      else if (!e.shiftKey && document.activeElement === all.at(-1)) { e.preventDefault(); all[0].focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); before?.focus?.() }
+  }, [open])
+  return box
 }
 
 /** qbank's multi-select dropdown: the chosen values as chips, a search box and a checkbox list */

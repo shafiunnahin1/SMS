@@ -1498,6 +1498,7 @@
    "no_source": "Source not set",
    "page_of": "Page {{page}} of {{last}} · {{n}} questions on this page",
    "filter": "Filter",
+   "show_results": "Show {{n}} questions",
    "search_questions": "Search questions",
    "active_n": "{{n}} active",
    "reset": "Reset filters",

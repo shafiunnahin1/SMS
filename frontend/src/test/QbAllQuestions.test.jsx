@@ -36,6 +36,29 @@ describe('question bank all questions design', () => {
     expect(screen.getByTestId('qb-create-paper')).toHaveTextContent('1')
   })
 
+  it('opens the filter as a drawer on a phone and closes it by the button, Esc and the backdrop', async () => {
+    renderPage()
+    const filter = await screen.findByTestId('qb-filter')
+    const open = document.querySelector('[data-action="open-filter"]')
+    expect(filter).toHaveClass('hidden', 'xl:flex')          // a phone shows no filter below the list; the desktop keeps it beside
+    expect(open).toHaveClass('xl:hidden')
+    open.focus()
+    fireEvent.click(open)
+    expect(screen.getByRole('dialog', { name: 'প্রশ্ন খুঁজুন' })).toBe(filter)
+    expect(filter).toHaveClass('fixed', 'end-0')
+    expect(filter.querySelector('[data-action="close-filter"]')).toHaveFocus()
+    expect(await screen.findByRole('button', { name: '2টি প্রশ্ন দেখুন' })).toBeInTheDocument()
+    fireEvent.click(filter.querySelector('[data-action="show-results"]'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(open).toHaveFocus()
+    fireEvent.click(document.querySelector('[data-action="open-filter-floating"]'))
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(open)
+    fireEvent.click(screen.getByTestId('qb-filter-backdrop'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('opens the paper name field when a new paper is created from the picked questions', async () => {
     renderPage()
     await waitFor(() => expect(screen.getByTestId('qb-filter')).toBeInTheDocument())
