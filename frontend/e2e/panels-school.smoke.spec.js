@@ -55,3 +55,39 @@ for (const [role, creds, ticks] of ROLES) {
     noErrors()
   })
 }
+
+// D365 PUSH.2: the site inside the IPS Live app, played by a stand-in for the app's window.IPSLivePush. No push is sent here (no Firebase).
+test('the app\'s phone is registered at the login and forgotten at the logout; the push choice is kept', async ({ browser }, testInfo) => {
+  const { baseURL } = testInfo.project.use
+  const admin = await (await browser.newContext({ baseURL })).newPage()
+  await login(admin, ...TENANTS.school.admin)
+  await admin.goto('/admin/settings/sms')
+  const main = admin.locator('input[name="push_enabled"]')
+  await expect(main).toBeEnabled()
+  if (!(await main.isChecked())) await main.click()
+  await expect(main).toBeChecked()
+
+  const page = await (await browser.newContext({ baseURL })).newPage()
+  const noErrors = watchConsole(page)
+  await page.addInitScript(() => {
+    window.IPSLivePush = { requestPermission() {}, getInfo: () => JSON.stringify({ device_uuid: '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', platform: 'android', app_version: '1.1.0', permission: 'granted', push_token: 'e2e-token' }) }
+  })
+  const answer = (method) => page.waitForResponse(r => r.url().endsWith('/push-device') && r.request().method() === method)
+  const registered = answer('PUT')
+  await login(page, '01900000001', 'Parent@1234', { fresh: true })
+  expect(await (await registered).json()).toEqual({ success: true, data: { registered: true } })
+  await page.goto('/notifications')
+  const choice = page.locator('input[name="push_on"]')
+  await expect(choice).toBeChecked()
+  await choice.click()
+  await expect(choice).not.toBeChecked()
+  await page.reload()
+  await expect(choice).not.toBeChecked()
+  await choice.click()
+  await expect(choice).toBeChecked()
+  const forgotten = answer('DELETE')
+  await page.locator('[data-testid="logout"]').click()
+  expect((await forgotten).status()).toBe(200)
+  await expect(page).toHaveURL(/\/login/)
+  noErrors()
+})

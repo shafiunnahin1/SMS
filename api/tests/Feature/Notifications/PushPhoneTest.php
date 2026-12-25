@@ -208,4 +208,30 @@ class PushPhoneTest extends TestCase
             $this->assertEqualsCanonicalizing(array_merge(...array_map(fn ($e) => ["{$e}_title", "{$e}_body"], Push::EVENTS)), array_keys(require lang_path("{$l}/push.php")));
         }
     }
+
+    public function test_each_role_chooses_push_for_themselves_and_the_other_choices_stay(): void
+    {
+        Queue::fake();
+        $this->setPush(['enabled' => true]);
+        foreach (['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent'] as $n => $role) {
+            $u = $this->makeUser($this->i, $role);
+            $u->forceFill(['notification_preferences' => ['sms' => false]])->save();
+            $this->register($u, "tok-{$n}");
+            $this->api('GET', $this->host, 'push-preference', $u)->assertOk()->assertExactJson(['success' => true, 'data' => ['offered' => true, 'on' => true]]);
+            $this->api('PUT', $this->host, 'push-preference', $u, ['on' => false])->assertOk()->assertJsonPath('data.on', false);
+            $this->assertSame(['sms' => false, 'push' => false], $u->fresh()->notification_preferences);
+            $tell = fn (string $key) => Tenancy::as($this->i->fresh(), fn () => app(Bell::class)->tell([$u->id], 'holiday_new', 'calendar.holiday', ['title' => 'T', 'dates' => 'D'], [], $key));
+            $this->assertSame(1, $tell("off:{$n}"), 'the bell row comes all the same');
+            Queue::assertPushed(SendPushJob::class, $n);
+            $this->api('PUT', $this->host, 'push-preference', $u, ['on' => true])->assertOk();
+            $tell("on:{$n}");
+            Queue::assertPushed(SendPushJob::class, $n + 1);
+            $this->assertSame(["tok-{$n}"], $this->tokens($u), 'the choice does not forget the phone');
+        }
+        $this->api('PUT', $this->host, 'push-preference', $u, [])->assertStatus(422);
+        $this->api('GET', $this->host, 'push-preference')->assertUnauthorized();
+        $this->api('PUT', $this->hostOf($this->makeInstitution('push-z')), 'push-preference', $u, ['on' => false])->assertForbidden();
+        $this->setPush(['enabled' => false]);
+        $this->api('GET', $this->host, 'push-preference', $u)->assertJsonPath('data.offered', false);
+    }
 }

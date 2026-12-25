@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Push;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Push\PushDeviceRequest;
-use App\Services\Push\PushPhones;
+use App\Services\Push\{Push, PushPhones};
 use Illuminate\Http\Request;
 
 // D365 (2) PUSH.1: the site inside the IPS Live app hands over the phone it runs on. Only the signed-in person's own phone; the answer
@@ -19,13 +19,30 @@ class PushDeviceController extends Controller
     public function store(PushDeviceRequest $request)
     {
         // a head office admin visiting a branch (D250) keeps their phone at the head office
-        if ((int) $request->user()->institution_id !== (int) app('currentInstitution')->id) return response()->json(['success' => true, 'data' => ['registered' => false]]);
+        if ($request->user()->headOfficeId !== null) return response()->json(['success' => true, 'data' => ['registered' => false]]);
         // 409, not 401: a revoked phone gets no push, but its person stays signed in on the site
         if (!$this->phones->register($request->user(), $request->validated())) {
             return response()->json(['success' => false, 'error' => 'device_revoked', 'message' => __('errors.device_revoked')], 409);
         }
         if ($request->hasSession()) $request->session()->put(self::SESSION_KEY, $request->input('device_uuid'));
         return response()->json(['success' => true, 'data' => ['registered' => $request->input('push_token') !== null]]);
+    }
+
+    /** GET /push-preference: does this institution push at all, and does this person want it */
+    public function preference(Request $request, Push $push)
+    {
+        return response()->json(['success' => true, 'data' => ['offered' => $push->switchedOn(app('currentInstitution')), 'on' => (bool) (($request->user()->notification_preferences ?? [])['push'] ?? true)]]);
+    }
+
+    /** PUT /push-preference {on}: D365 (8) PUSH.2, the person's own choice for all their phones; the other choices in the column stay */
+    public function setPreference(Request $request, Push $push)
+    {
+        $on = $request->validate(['on' => 'required|boolean'])['on'];
+        $u = $request->user();
+        // a head office admin visiting a branch (D250) changes their own row at the head office
+        abort_if($u->headOfficeId !== null, 403);
+        $u->forceFill(['notification_preferences' => array_merge($u->notification_preferences ?? [], ['push' => (bool) $on])])->save();
+        return $this->preference($request, $push);
     }
 
     /** DELETE /push-device {device_uuid} */

@@ -12,6 +12,7 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import { ErrorState } from '../../components/StateViews'
 import { toFormData, multipart } from '../students/formData'
 import PhotoField from '../photo/PhotoField'
+import PushChoice from '../push/PushChoice'
 
 const PUBLIC = ['qualification', 'bio', 'phone']
 const errorOf = (e, t) => e?.response?.data?.message ?? t('common.error')
@@ -86,6 +87,7 @@ export default function OwnProfile() {
           <p className="mt-2 text-xs text-content-muted">{t('prf.public_always')}</p>
         </Card>
       )}
+      <PushChoice />
     </div>
   )
 }

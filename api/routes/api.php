@@ -338,6 +338,8 @@ Route::prefix('v1')->group(function () {
         // D365 (2) PUSH.1: the phone the IPS Live app runs on, the signed-in person's own
         Route::put('/push-device',                [\App\Http\Controllers\Push\PushDeviceController::class, 'store']);
         Route::delete('/push-device',             [\App\Http\Controllers\Push\PushDeviceController::class, 'destroy']);
+        Route::get('/push-preference',            [\App\Http\Controllers\Push\PushDeviceController::class, 'preference']);   // D365 (8) PUSH.2
+        Route::put('/push-preference',            [\App\Http\Controllers\Push\PushDeviceController::class, 'setPreference']);
         Route::get('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'show'])->middleware('role:admin');
         Route::put('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'update'])->middleware('role:admin');
 

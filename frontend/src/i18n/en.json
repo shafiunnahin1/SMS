@@ -526,6 +526,7 @@
    "signup_soon": "Sign-up for new institutions opens soon. Please contact the platform for now."
   },
   "notifications": {
+    "push": {"title": "Push messages on the phone", "on": "I want push on my phone", "hint": "For all your phones signed in to the IPS Live app. With this off, bell messages still come.", "ask": "This phone has not been given permission yet, so messages will not show.", "allow": "Give permission", "denied": "Messages are not allowed on this phone. Turn them on in the phone's Settings → Apps → IPS Live → Notifications."},
    "all": "See all",
    "older": "Older",
    "title": "Notifications ({{count}} unread)",
