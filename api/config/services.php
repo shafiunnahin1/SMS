@@ -71,6 +71,15 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
     ],
 
+    // D273 RM.5: phone push through FCM HTTP v1. `credentials` is the path of the Google service-account JSON on the server, never in the
+    // repository; without both values nobody gets a push. `retry_after`: seconds before the 2nd and 3rd try when Google is busy
+    'fcm' => [
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials' => env('FCM_CREDENTIALS'),
+        'timeout' => 10,
+        'retry_after' => [60, 300],
+    ],
+
     // D164 (6) AI-P1.6: the small CPU model (llama.cpp `llama-server`, OpenAI-compatible) that rephrases composed answers.
     // No URL = off: the template answer is shown as it is. Local: http://127.0.0.1:8080; later the VPS's internal address.
     'ai_llm' => [

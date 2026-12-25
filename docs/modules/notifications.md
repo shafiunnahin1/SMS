@@ -220,6 +220,12 @@ class SmsService
 - ঘটনার transaction rollback হলে push যায় না (`afterCommit`)।
 - অন্য প্রতিষ্ঠানের ব্যবহারকারীর ফোনে কখনো নয় (D25)।
 
+### P.6ক সার্ভারে যেভাবে বানানো (RM.5, D365)
+- `App\Services\Push\Push::tell()` ঠিক করে কে পাবেন: প্রতিষ্ঠানে push চালু (`institutions.settings.push.enabled`, ডিফল্ট বন্ধ), Firebase-এর দুটি মান সার্ভারে আছে, মডিউল চালু, ব্যক্তি সক্রিয় ও push বন্ধ করেননি।
+- লেখা প্রতি ঘটনায় একটিই ছোট নির্দিষ্ট লেখা: `lang/{bn,en}/push.php`, ভেতরে কোনো মান বসে না। যে ধরনের লেখা নেই, তার push যায় না।
+- "SMS-এর বদলে push": `institutions.settings.push.instead_of_sms` (ঘটনার তালিকা, ডিফল্ট খালি)। তখন SMS ধরে রাখা হয়; কোনো ফোনে না পৌঁছালে আগের নিয়মে যায়।
+- `SendPushJob` ব্যস্ত উত্তরে শুধু ওই ফোনে আবার চেষ্টা করে (`services.fcm.retry_after`: ৬০ ও ৩০০ সেকেন্ড পরে)। `INVALID_ARGUMENT` বার্তার নিজের ভুলে এলে (token-এর নয়) ফোনের token মোছে না।
+
 ### P.7 মালিকের খোলা সিদ্ধান্ত
 - Firebase project ও service account (মালিকের Google অ্যাকাউন্টে; key repository-তে নয়)।
 - পুনরায়-চেষ্টার সংখ্যা ও বিরতি।
