@@ -12,7 +12,9 @@ use App\Models\User;
 use App\Services\Auth\GoogleSignInService;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\OtpService;
+use App\Http\Controllers\Push\PushDeviceController;
 use App\Services\Auth\TokenService;
+use App\Services\Push\PushPhones;
 use App\Support\Tenancy;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -92,6 +94,9 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        // D365 (3) PUSH.1: the phone this session registered gets no more push, also when the app's own DELETE did not arrive
+        $phone = $request->hasSession() ? $request->session()->get(PushDeviceController::SESSION_KEY) : null;
+        if ($phone && Tenancy::current()) app(PushPhones::class)->forget($request->user(), $phone);
         $request->user()->currentAccessToken()->delete();
         if ($request->hasSession()) $request->session()->invalidate();   // D51: the web session ends with its token
         return response()->json(['success' => true, 'message' => __('messages.logged_out')]);

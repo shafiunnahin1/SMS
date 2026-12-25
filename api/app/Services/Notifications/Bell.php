@@ -6,6 +6,7 @@ use App\Jobs\SendBellJob;
 use App\Models\User;
 use App\Notifications\GeneralNotification;
 use App\Services\{ModuleGate, SmsService};
+use App\Services\Push\Push;
 use App\Support\{NoticeCatalog, Tenancy};
 use Illuminate\Database\UniqueConstraintViolationException;
 use Ramsey\Uuid\Uuid;
@@ -27,7 +28,9 @@ class Bell
         $module = NoticeCatalog::MODULES[$type] ?? null;
         if (!$userIds || ($module && !app(ModuleGate::class)->allows($i, $module))) return 0;
         $n = 0;
+        $push = app(Push::class);
         foreach (array_chunk(array_values(array_unique(array_map('intval', $userIds))), 500) as $ids) {
+            $phones = $push->reachable($ids, $type);   // D365 PUSH.1
             foreach (User::inTenant()->whereIn('id', $ids)->where('is_active', true)->get() as $u) {
                 $loc = app(SmsService::class)->localeFor($u, $i);
                 $row = new GeneralNotification(__("{$text}_title", $vars, $loc), __("{$text}_body", $vars, $loc), $type, $data);
@@ -35,6 +38,7 @@ class Bell
                 try {
                     $u->notify($row);
                     $n++;
+                    if (isset($phones[$u->id])) $push->tell($u, $type, $row->id);   // only with a new row, so a repeated job pushes nothing again
                 } catch (UniqueConstraintViolationException) {
                     // already told
                 }

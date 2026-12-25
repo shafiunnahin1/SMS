@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Push;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Push\PushDeviceRequest;
+use App\Services\Push\PushPhones;
+use Illuminate\Http\Request;
+
+// D365 (2) PUSH.1: the site inside the IPS Live app hands over the phone it runs on. Only the signed-in person's own phone; the answer
+// never holds the token.
+class PushDeviceController extends Controller
+{
+    public const SESSION_KEY = 'push_device_uuid';   // so that a logout forgets this phone even when the app's own call did not arrive
+
+    public function __construct(private PushPhones $phones) {}
+
+    /** PUT /push-device */
+    public function store(PushDeviceRequest $request)
+    {
+        // a head office admin visiting a branch (D250) keeps their phone at the head office
+        if ((int) $request->user()->institution_id !== (int) app('currentInstitution')->id) return response()->json(['success' => true, 'data' => ['registered' => false]]);
+        // 409, not 401: a revoked phone gets no push, but its person stays signed in on the site
+        if (!$this->phones->register($request->user(), $request->validated())) {
+            return response()->json(['success' => false, 'error' => 'device_revoked', 'message' => __('errors.device_revoked')], 409);
+        }
+        if ($request->hasSession()) $request->session()->put(self::SESSION_KEY, $request->input('device_uuid'));
+        return response()->json(['success' => true, 'data' => ['registered' => $request->input('push_token') !== null]]);
+    }
+
+    /** DELETE /push-device {device_uuid} */
+    public function destroy(Request $request)
+    {
+        $data = $request->validate(['device_uuid' => 'required|uuid']);
+        $this->phones->forget($request->user(), $data['device_uuid']);
+        return response()->json(['success' => true, 'data' => ['registered' => false]]);
+    }
+}

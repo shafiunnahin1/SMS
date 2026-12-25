@@ -154,6 +154,7 @@ class PushNotificationTest extends TestCase
         $this->parent->forceFill(['notification_preferences' => null, 'is_active' => false])->save();
         $this->tell();
         $this->parent->forceFill(['is_active' => true])->save();
+        $this->phone($this->parent, 'tok-1');                                                      // D365 (3) PUSH.1: switching the account off forgot the phone; the app registers it again
         config(['services.fcm.credentials' => null]);
         $this->tell();
         Http::assertNothingSent();
@@ -253,5 +254,15 @@ class PushNotificationTest extends TestCase
             foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(base_path($dir), \FilesystemIterator::SKIP_DOTS)) as $f) $files[] = $f->getPathname();
         }
         foreach ($files as $f) $this->assertDoesNotMatchRegularExpression('~fcm/send|fcm_server_key|fcm\.server_key~i', file_get_contents($f), $f);
+    }
+
+    public function test_the_key_check_asks_google_and_sends_nothing(): void
+    {
+        $this->artisan('push:check')->expectsOutputToContain('ok')->assertSuccessful();
+        $this->assertSame([], $this->pushed());
+        config(['services.fcm.credentials' => __FILE__]);
+        $this->artisan('push:check')->expectsOutputToContain('refused')->assertFailed();
+        config(['services.fcm.credentials' => '/nowhere.json']);
+        $this->artisan('push:check')->expectsOutputToContain('not set')->assertFailed();
     }
 }

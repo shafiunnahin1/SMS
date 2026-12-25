@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Academic;
 
-use App\Jobs\SendSmsJob;
+use App\Jobs\{SendPushJob, SendSmsJob};
 use App\Models\{AcademicYear, Batch, Program, Student, User, YearStudent};
 use App\Support\Tenancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ class RollListTest extends TestCase
             $seven = Program::create(['name' => '৭ম']);
             $a = Batch::create(['program_id' => $seven->id, 'name' => 'ক', 'academic_year_id' => $y27->id]);
             $kid = User::create(['name' => 'Rahim', 'phone' => '01700000001', 'password' => 'x', 'role' => 'student']);
-            $mom = User::create(['name' => 'Mother', 'phone' => '01700000002', 'password' => 'x', 'role' => 'parent']);
+            $mom = User::create(['name' => 'Mother', 'phone' => '01700000002', 'password' => 'x', 'role' => 'parent', 'institution_id' => Tenancy::current()->id]);
             $one = Student::create(['student_id' => 'S-1', 'user_id' => $kid->id, 'guardian_phone' => '01711111111']);
             $one->parents()->attach($mom->id, ['relationship' => 'mother', 'is_primary' => true, 'institution_id' => \App\Support\Tenancy::current()->id]);
             $two = Student::create(['student_id' => 'S-2', 'guardian_phone' => '01722222222']);
@@ -53,6 +53,7 @@ class RollListTest extends TestCase
 
         $this->api('POST', $host, "$url/publish", $teacher, ['program_id' => $s['seven']->id])->assertOk()
             ->assertJsonPath('data.students', 2)->assertJsonPath('data.notified', 2)->assertJsonPath('data.sms', 2);
+        Queue::assertNotPushed(SendPushJob::class);   // D365 PUSH.1: off by default
         $this->assertSame(1, $s['kid']->notifications()->where('data->type', 'roll_published')->count());
         $this->assertSame(1, $s['mom']->notifications()->where('data->type', 'roll_published')->count());
         Queue::assertPushed(SendSmsJob::class, fn ($j) => $j->eventKey === 'roll_published' && $j->phone === '01711111111');
@@ -61,5 +62,13 @@ class RollListTest extends TestCase
         // the SMS event switched off: the app still tells them, no SMS
         $i->forceFill(['settings' => array_replace($i->settings ?? [], ['sms_events' => ['roll_published' => 'off']])])->save();
         $this->api('POST', $host, "$url/publish", $teacher, ['program_id' => $s['seven']->id])->assertOk()->assertJsonPath('data.sms', 0)->assertJsonPath('data.notified', 2);
+
+        // D365 PUSH.1: push on - the one with a phone gets one for the new row
+        config(['services.fcm.project_id' => 'demo', 'services.fcm.credentials' => __FILE__]);
+        $i->forceFill(['settings' => array_replace($i->settings ?? [], ['push' => ['enabled' => true]])])->save();
+        $this->api('PUT', $host, 'push-device', $s['mom'], ['device_uuid' => '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => 'tok'])->assertOk();
+        $this->api('POST', $host, "$url/publish", $teacher, ['program_id' => $s['seven']->id])->assertOk();
+        Queue::assertPushed(SendPushJob::class, 1);
+        Queue::assertPushed(SendPushJob::class, fn ($j) => $s['mom']->notifications()->whereKey($j->notificationId)->where('data->type', 'roll_published')->exists());
     }
 }

@@ -69,6 +69,18 @@ class FcmClient
         return 'fcm:access:' . sha1((string) config('services.fcm.credentials'));
     }
 
+    /** does Google accept the service account? null = no answer now; the kept token is not used, so a changed key is really asked about */
+    public function signsIn(): ?bool
+    {
+        Cache::forget($this->cacheKey());
+        try {
+            $access = $this->accessToken();
+        } catch (ConnectionException) {
+            return null;
+        }
+        return $access === null ? null : is_string($access);
+    }
+
     /** the OAuth access token; null = Google did not answer now, false = the service account is unusable */
     private function accessToken(): string|false|null
     {

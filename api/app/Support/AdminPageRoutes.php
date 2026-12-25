@@ -43,7 +43,7 @@ final class AdminPageRoutes
         // ONEP.1 (D353 (3)): what a page's own screen shows or saves opens with that page's tick too, not only with the page the record
         // belongs to. A list a form picks from is opened to read only; one part of a record: PARTS below
         ['GET admin/settings/general', ['general', 'madrasa', 'students', 'teachers', 'admission', 'leads', 'next-year', 'programs', 'batches', 'subjects']],   // the second-language name
-        ['* admin/settings/calendar', ['general', 'madrasa']], ['* admin/settings/sms-events', ['sms', 'sms-sender']], ['POST admin/theme/logo', ['appearance', 'website']],
+        ['* admin/settings/calendar', ['general', 'madrasa']], ['* admin/settings/sms-events', ['sms', 'sms-sender']], ['* admin/settings/push', ['sms-sender']], ['POST admin/theme/logo', ['appearance', 'website']],
         ['* students/{id}/due-block*', ['dues', 'students']], ['GET attendance/report', ['attendance', 'reports']],
         ['GET events', ['calendar', 'events']], ['POST events', ['calendar', 'events']], ['PUT events/{id}', ['calendar', 'events']], ['DELETE events/{id}', ['calendar', 'events']],
         ['GET events/{id}/registrations', ['calendar', 'events']], ['* academic-years*', ['calendar', 'next-year']], ['* exams/{id}/seat-plan*', ['calendar', 'exams']],

@@ -3,22 +3,49 @@
 namespace App\Services\Push;
 
 use App\Jobs\SendPushJob;
-use App\Models\{Institution, User};
+use App\Models\{Institution, MobileDevice, User};
 use App\Services\ModuleGate;
 use App\Services\Sms\SmsEventPolicy;
 use App\Support\{NoticeCatalog, Tenancy};
-use Illuminate\Support\Facades\Lang;
 
 // D273 RM.5, D365 (5)-(7): decides who gets a push and what becomes of the event's SMS. The text is a fixed short one per event
-// (lang/*/push.php), so an amount, a mark or a reason cannot reach a lock screen; a type without a text gets no push. Off per
+// (lang/*/push.php), so an amount, a mark or a reason cannot reach a lock screen; a type that is not in EVENTS gets no push. Off per
 // institution until it is switched on (institutions.settings.push.enabled).
 class Push
 {
+    /** the events that can be pushed, each with its own switch; a new one also needs its texts in push.php of lang/bn and lang/en */
+    public const EVENTS = ['attendance_absent', 'fee_paid', 'fee_due_reminder', 'result_published', 'notice_new', 'homework_new', 'holiday_new', 'roll_published',
+        'staff_leave', 'leave_substitution'];
+
     public function __construct(private FcmClient $fcm, private SmsEventPolicy $sms) {}
 
-    public function enabled(Institution $i): bool
+    /** the institution's own switch */
+    public function switchedOn(Institution $i): bool { return (bool) (($i->settings ?? [])['push']['enabled'] ?? false); }
+
+    /** the platform's Firebase values are on the server */
+    public function ready(): bool { return $this->fcm->configured(); }
+
+    /** event => on or off; on unless the admin switched it off */
+    public function events(Institution $i): array
     {
-        return (bool) (($i->settings ?? [])['push']['enabled'] ?? false) && $this->fcm->configured();
+        $stored = (array) (($i->settings ?? [])['push']['events'] ?? []);
+        $out = [];
+        foreach (self::EVENTS as $type) $out[$type] = (bool) ($stored[$type] ?? true);
+        return $out;
+    }
+
+    public function enabled(Institution $i): bool { return $this->switchedOn($i) && $this->ready(); }
+
+    /**
+     * Which of these people have a phone to push this event to, so that a message to a whole school makes jobs only for them.
+     *
+     * @return array<int,true> by user id
+     */
+    public function reachable(array $userIds, string $type): array
+    {
+        $i = Tenancy::current();
+        if (!$i || !$this->enabled($i) || !($this->events($i)[$type] ?? false)) return [];
+        return MobileDevice::whereIn('user_id', $userIds)->whereNull('revoked_at')->whereNotNull('push_token')->distinct()->pluck('user_id')->mapWithKeys(fn ($id) => [(int) $id => true])->all();
     }
 
     /** "push instead of SMS" (P.4): only an event of the D208 list can be on it, so an OTP or a password reset never is */
@@ -33,7 +60,7 @@ class Push
         if (!$i || (int) $u->institution_id !== (int) $i->id || !$u->is_active || !$this->enabled($i)) return false;   // D25
         $module = NoticeCatalog::MODULES[$type] ?? null;
         $prefs = $u->notification_preferences ?? [];
-        return Lang::has("push.{$type}_title", 'en') && (!$module || app(ModuleGate::class)->allows($i, $module)) && ($prefs['push'] ?? true) && ($prefs[$type] ?? true);
+        return ($this->events($i)[$type] ?? false) && (!$module || app(ModuleGate::class)->allows($i, $module)) && ($prefs['push'] ?? true) && ($prefs[$type] ?? true);
     }
 
     /**
