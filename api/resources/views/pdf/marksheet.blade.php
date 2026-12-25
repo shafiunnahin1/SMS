@@ -7,7 +7,7 @@
 <style>
   .meta { width: 100%; margin-bottom: 8px; } .meta td { padding: 2px 8px 2px 0; }
   table.marks { width: 100%; border-collapse: collapse; }
-  table.marks th, table.marks td { border: 1px solid #cccccc; padding: 4px 6px; text-align: start; }
+  table.marks th, table.marks td { border: 1px solid #000000; padding: 4px 6px; text-align: start; }
   table.marks th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.marks td.num, table.marks th.num { text-align: end; }
   .parts { font-size: 10px; color: #555555; }

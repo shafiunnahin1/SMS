@@ -4,7 +4,7 @@
 @section('content')
 <style>
   table.r { width: 100%; border-collapse: collapse; @if (!empty($report['compact'])) font-size: 9px; @endif }
-  table.r th, table.r td { border: 1px solid #cccccc; padding: {{ !empty($report['compact']) ? '2px' : '4px 6px' }}; text-align: start; vertical-align: top; }
+  table.r th, table.r td { border: 1px solid #000000; padding: {{ !empty($report['compact']) ? '2px' : '4px 6px' }}; text-align: start; vertical-align: top; }
   table.r th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.r tr.total td { font-weight: bold; }
   .filters { color: #555555; margin: 0 0 8px; }
