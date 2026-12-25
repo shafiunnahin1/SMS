@@ -4,7 +4,7 @@
 @section('content')
 <style>
   table.rt { width: 100%; border-collapse: collapse; font-size: 10px; }
-  table.rt th, table.rt td { border: 1px solid #cccccc; padding: 4px; text-align: start; vertical-align: top; }
+  table.rt th, table.rt td { border: 1px solid #000000; padding: 4px; text-align: start; vertical-align: top; }
   table.rt th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   .slot { margin-bottom: 3px; } .muted { color: #555555; }
   td.block { background: #e5e5e5; color: #444444; text-align: center; }

@@ -38,9 +38,9 @@
   .cols-4 { column-count: 4; } .cols-4 .q { break-inside: avoid; } .cols-4 .q .text, .cols-4 .opts { font-size: 11px; }
   .cols-auto { column-count: 1; font-size: clamp(12px, 1.4vw, 13px); } .cols-auto .q .text, .cols-auto .opts { font-size: inherit; }   {{-- auto sizes with the page, never below 12px; question and options alike --}}
   .cols-auto .q { break-inside: avoid; }
-  .key { page-break-before: always; } .key table { border-collapse: collapse; } .key td, .key th { border: 1px solid #999999; padding: 2px 8px; font-size: 12px; }
+  .key { page-break-before: always; } .key table { border-collapse: collapse; } .key td, .key th { border: 1px solid #000000; padding: 2px 8px; font-size: 12px; }
   .qmx-align-center { text-align: center; } .qmx-align-right { text-align: right; } .qmx-align-justify { text-align: justify; }
-  table.qmx-table { border-collapse: collapse; } table.qmx-table th, table.qmx-table td { border: 1px solid #999; padding: 2px 6px; }   {{-- D72 --}}
+  table.qmx-table { border-collapse: collapse; } table.qmx-table th, table.qmx-table td { border: 1px solid #000000; padding: 2px 6px; }   {{-- D72 --}}
   .paper-page { page-break-after: always; }
   .paper-page:last-child { page-break-after: auto; }
   .paper-page::after { content: counter(page); counter-increment: page; float: right; font-size: 10px; }
