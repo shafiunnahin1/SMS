@@ -49,22 +49,29 @@ services:
       - "INTERNAL_IPS=127.0.0.1,::1,172.16.0.0/12"   # docker-setup.md: the compose network may call /api/internal/
       - "PDF_CHROME_NO_SANDBOX=true"                 # Chromium inside a container
       - "PDF_QBANK_TOOLS_PATH=/opt/qbank-tools"      # D118 (4): qbank's graph/diagram renderers for printed papers
+      - "LOG_STACK=daily"                            # the logs outlive a deploy (api_logs), so a file per day, 14 days kept (LOG_DAILY_DAYS)
     volumes:
       - api_storage:/var/www/api/storage/app
+      - api_logs:/var/www/api/storage/logs           # one log for the api, the worker and the scheduler; it survives a new container
       - ./frontend/public/vendor/qbank:/opt/qbank-tools:ro   # the manifest-pinned copy (D119), read-only
       - frontend_build:/var/www/frontend/dist:ro    # PUB.4: the SEO shell reads the built index.html (../frontend/dist from /var/www/api)
     depends_on: [mysql, redis]
     restart: unless-stopped
     deploy: { replicas: 2 }
 
+  # The worker and the scheduler run as the php-fpm pool's user: a file on the private disk is 0600, so one written by root (the pages and
+  # pictures of a ZIP of questions) could not be read by the site. The entrypoint's caches go to folders the image gives to www-data.
   queue-worker:
     image: sms-api:${IMAGE_TAG:-latest}
+    user: www-data
     env_file: ./api/.env.production
     environment:
       - "PDF_CHROME_NO_SANDBOX=true"
       - "PDF_QBANK_TOOLS_PATH=/opt/qbank-tools"
+      - "LOG_STACK=daily"
     volumes:
       - api_storage:/var/www/api/storage/app
+      - api_logs:/var/www/api/storage/logs
       - ./frontend/public/vendor/qbank:/opt/qbank-tools:ro
     command: php artisan queue:work redis --queue=default,sms,notifications --tries=3 --max-time=3600
     depends_on: [mysql, redis]
@@ -73,8 +80,11 @@ services:
 
   scheduler:
     image: sms-api:${IMAGE_TAG:-latest}
+    user: www-data
     env_file: ./api/.env.production
-    volumes: [api_storage:/var/www/api/storage/app]
+    environment:
+      - "LOG_STACK=daily"
+    volumes: [api_storage:/var/www/api/storage/app, api_logs:/var/www/api/storage/logs]
     command: php artisan schedule:work
     depends_on: [mysql, redis]
     restart: unless-stopped
@@ -91,4 +101,4 @@ services:
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
     restart: unless-stopped
 
-volumes: { mysql_data: {}, redis_data: {}, frontend_build: {}, caddy_data: {}, caddy_config: {}, api_storage: {} }
+volumes: { mysql_data: {}, redis_data: {}, frontend_build: {}, caddy_data: {}, caddy_config: {}, api_storage: {}, api_logs: {} }

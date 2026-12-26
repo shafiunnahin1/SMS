@@ -25,8 +25,8 @@ a="$*"; a="${a#compose -p sms-local-staging -f docker-compose.prod.yml -f docker
 echo "$a" >> "$T/calls"
 case "$a" in
   run*'migrate:status --pending')                     cat "$T/pending"; exit "$(cat "$T/pending.code")" ;;
-  'exec -T api php artisan migrate:status --pending') cat "$T/left" ;;
-  'exec -T api php artisan migrate --force')          exit "$(cat "$T/migrate.code")" ;;
+  'exec -T -u www-data api php artisan migrate:status --pending') cat "$T/left" ;;
+  'exec -T -u www-data api php artisan migrate --force') exit "$(cat "$T/migrate.code")" ;;
   *mysqldump*)                                        cat "$T/dump"; exit "$(cat "$T/dump.code")" ;;
   'ps -aq '*)                                         echo "id-${a##* }" ;;
   'wait id-frontend-build')                           cat "$T/build.code" ;;
@@ -37,7 +37,8 @@ case "$a" in
   'exec -T api sh -c for i'*)                         exit "$(cat "$T/start.code")" ;;
   'logs --tail 30 api')                               echo "php: why it does not start" ;;
   *'cat /var/www/frontend/dist/index.html')           echo '<script type="module" crossorigin src="/assets/index-NEW_1-x.js"></script>' ;;
-  'exec -T api sh -c cat storage/logs/*.log')         cat "$T/laravel.log" ;;
+  'exec -T api sh -c cd storage/logs '*)              cat "$T/laravel.log" ;;
+  'exec -T -u www-data api php -r '*)                 exit "$(cat "$T/read.code")" ;;
   *schoolapp_error.log)                               cat "$T/nginx.log" ;;
 esac
 FAKE
@@ -59,7 +60,7 @@ t() {
   NAME="$1"; N=$((N+1)); H="$T/home$N"; ANSWER=yes; mkdir "$H"; tr -d '\r' < "$T/repo/owner/deploy-live.sh" > "$H/deploy-live.sh"; : > "$T/calls"
   printf '\n   INFO  No pending migrations.  \n' > "$T/pending"; cp "$T/pending" "$T/left"; echo 0 > "$T/pending.code"; echo 0 > "$T/migrate.code"; echo 0 > "$T/start.code"
   printf -- '-- MySQL dump\nCREATE TABLE x;\n-- Dump completed on 2027-02-01  1:02:03\n' > "$T/dump"; echo 0 > "$T/dump.code"
-  echo 0 > "$T/build.code"; echo "running 0" > "$T/worker"; printf 401 > "$T/guest"; printf 200 > "$T/login"; printf index-NEW_1-x > "$T/served"; : > "$T/laravel.log"; : > "$T/nginx.log"
+  echo 0 > "$T/build.code"; echo 0 > "$T/read.code"; echo "running 0" > "$T/worker"; printf 401 > "$T/guest"; printf 200 > "$T/login"; printf index-NEW_1-x > "$T/served"; : > "$T/laravel.log"; : > "$T/nginx.log"
 }
 pending() { { printf '\n  Migration name ........ Batch / Status  \n'; printf '  %s ........ Pending  \n' "$@"; } > "$T/pending"; }
 run() { ( cd "$T/repo" && printf '%s\n' "$ANSWER" | PATH="$T/bin:$PATH" HOME="$H" bash "$H/deploy-live.sh" "$@" ) > "$T/out" 2>&1; CODE=$?; }
@@ -107,7 +108,7 @@ t "half a backup";                printf -- '-- MySQL dump\nCREATE TA' > "$T/dum
 t "no migration";                 run "${SHA:0:8}"; code 0; says "সব যাচাই ঠিক আছে।"; says "migration: এবার কোনোটি ছিল না"; says "লাইভে আছে: ${SHA:0:7}"; quiet 'সতর্কতা|gallery|গ্যালারি|D364'; didnot ATE-THE-ANSWER
   [ "$(find "$H/sms-backups" -name "before-${SHA:0:8}-*.sql" | wc -l)" = 1 ] || no "no backup file"
 t "two migrations, by number and by full name"; pending 2027_02_01_000001_add_first 2027_02_01_000002_add_second; run "$SHA" 2027_02_01_000001 2027_02_01_000002_add_second.php; code 0; says "migration চলেছে: 2027_02_01_000002_add_second"
-  before "build api" "run --rm"; before "run --rm" mysqldump; before mysqldump "up -d --no-deps --force-recreate api queue-worker scheduler"; before "up -d --no-deps --force-recreate api" "php-fpm /proc/1/comm"; before "php-fpm /proc/1/comm" "migrate --force"
+  before "build api" "run --rm"; before "run --rm" mysqldump; before "storage/logs && rm -f .seen" "up -d --no-deps --force-recreate api"; before "chown -R www-data:www-data storage" "migrate --force"; before mysqldump "up -d --no-deps --force-recreate api queue-worker scheduler"; before "up -d --no-deps --force-recreate api" "php-fpm /proc/1/comm"; before "php-fpm /proc/1/comm" "migrate --force"
   before "migrate --force" "db:seed --class=PageGuideSeeder"; before "cache:clear" "frontend-build"; before "wait id-frontend-build" "force-recreate nginx"; did "db:seed --class=CashBookGuideSeeder"; did "storage:link"; did "route:clear"
 t "a Windows folder (CRLF, every file executable)"; find "$T/repo" -type f -not -path '*/.git/*' -exec sed -i 's/$/\r/' {} + -exec chmod 777 {} +; run "${SHA:0:8}"; code 0; says "commit-এর বাইরে কোনো বদল নেই।"; find "$T/repo" -type f -not -path '*/.git/*' -exec sed -i 's/\r$//' {} +
 
@@ -123,6 +124,7 @@ t "the site shows an old build";  printf index-OLD > "$T/served"; run "${SHA:0:8
 t "a migration is still waiting"; echo "2027_02_01_000001_add_first ... Pending" > "$T/left"; run "${SHA:0:8}"; code 1; says "এখনো migration বাকি দেখাচ্ছে"
 t "a worker keeps restarting";    echo "running 4" > "$T/worker"; run "${SHA:0:8}"; code 1; says "queue-worker ঠিকমতো চলছে না (4 বার বন্ধ হয়ে আবার চালু হয়েছে)"; says "1 টি সতর্কতা আছে"
 t "a worker is not running";      echo "exited 0" > "$T/worker"; run "${SHA:0:8}"; code 1; says "queue-worker ঠিকমতো চলছে না (exited)"
+t "the site cannot read a worker's file"; echo 1 > "$T/read.code"; run "${SHA:0:8}"; code 1; says "queue-worker-এর লেখা ফাইল সাইট পড়তে পারছে না"; says "2 টি সতর্কতা আছে"
 t "errors in the log, without anybody's data"
   cat > "$T/laravel.log" <<'LOG'
 [2027-02-01 01:02:03] production.INFO: all is well {"phone":"01700000000"}
