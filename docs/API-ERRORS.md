@@ -193,5 +193,4 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 |------|-----|-----------|
 | 422 | তালিকায় পাঠানোর মতো কেউ নেই | `sms_campaign_empty` |
 | 409 | খসড়া আর খসড়া নেই, বা শেষ হওয়া ক্যাম্পেইন বাতিল করা যায় না | `sms_campaign_state` |
-| 422 | এক দিনের সীমা (`settings.sms.daily_cap`, ১,০০০) পেরোবে | `sms_daily_cap` |
 | 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |

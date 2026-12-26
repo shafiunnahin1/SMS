@@ -137,7 +137,7 @@ class SmsCampaignTest extends TestCase
         $this->call_($s, $id, 'cancel')->assertStatus(409);
     }
 
-    public function test_a_short_wallet_a_switched_off_sms_an_empty_list_and_the_day_limit_block_it(): void
+    public function test_a_short_wallet_a_switched_off_sms_and_an_empty_list_block_it(): void
     {
         $s = $this->open('cmpblock', ['sms_balance' => '0.79']);
         $id = $this->draft($s);
@@ -145,10 +145,10 @@ class SmsCampaignTest extends TestCase
         $this->call_($s, $id, 'send')->assertStatus(402)->assertJsonPath('error', 'sms_quota_exceeded');
         $s['i']->forceFill(['sms_balance' => '9.00', 'sms_universal_enabled' => false])->save();
         $this->call_($s, $id, 'send')->assertStatus(409)->assertJsonPath('error', 'sms_disabled');
-        $s['i']->forceFill(['sms_universal_enabled' => true, 'settings' => ['sms' => ['daily_cap' => 3]] + $s['i']->settings])->save();
+        $s['i']->forceFill(['sms_universal_enabled' => true, 'settings' => ['sms' => ['daily_cap' => 1]] + $s['i']->settings])->save();
         $this->call_($s, $id, 'send')->assertOk();
-        $this->call_($s, $next = $this->draft($s), 'send')->assertStatus(422)->assertJsonPath('error', 'sms_daily_cap');
-        $this->call_($s, $next, 'schedule', ['scheduled_at' => '2030-03-11T10:00'])->assertOk();
+        $this->call_($s, $next = $this->draft($s), 'send')->assertOk();      // the owner: no limit a day, whatever the settings hold
+        $this->call_($s, $this->draft($s), 'schedule', ['scheduled_at' => '2030-03-11T10:00'])->assertOk();
         $this->call_($s, $this->draft($s, ['type' => 'dues']), 'send')->assertStatus(422)->assertJsonPath('error', 'sms_campaign_empty');
     }
 
