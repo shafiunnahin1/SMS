@@ -140,3 +140,25 @@ describe('communication menu tab groups (D360 MENU.12)', () => {
     expect(tabsFor(panelNav(buildNav('admin', co), ['letters']), '/admin/letters')).toEqual([])
   })
 })
+
+describe('staff and salary menu tab groups (D360 MENU.14)', () => {
+  const hr = { modules: ['hr_payroll', 'teacher_attendance', 'cpd'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'hr').children
+  it('folds the fourteen pages into six lines and loses none', () => {
+    const nav = buildNav('admin', hr)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/access', '/admin/hr/salary-components', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave', '/admin/hr/training'])
+    expect(tabsFor(nav, '/admin/handover').map(i => i.path)).toEqual(['/admin/access', '/admin/handover'])
+    expect(tabsFor(nav, '/admin/hr/increments').map(i => i.path)).toEqual(['/admin/hr/salary-components', '/admin/hr/revisions', '/admin/hr/increments'])
+    expect(tabsFor(nav, '/admin/hr/reports').map(i => i.path)).toEqual(['/admin/hr/payroll', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/reports'])
+    expect(tabsFor(nav, '/admin/hr/attendance').map(i => i.path)).toEqual(['/admin/hr/leave', '/admin/hr/attendance'])
+    expect(tabsFor(nav, '/admin/hr/pf')).toEqual([])
+    expect(lines(nav)).toHaveLength(14)
+  })
+  it('gives a person ticked for one page only that page', () => {
+    for (const [key, path] of [['hr-advances', '/admin/hr/advances'], ['leave', '/admin/hr/leave'], ['people-access', '/admin/access'], ['hr-revisions', '/admin/hr/revisions']]) {
+      const nav = panelNav(buildNav('admin', hr), [key])
+      expect(tabsFor(nav, path)).toEqual([])
+      expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([path])
+    }
+  })
+})
