@@ -503,6 +503,7 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/students/{id}/health' => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/health/reports/{programId}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Program::value('id') ?? \App\Models\Program::create(['name' => 'HLT-P'])->id),
             'GET api/v1/parent/children/{id}/health' => null,   // parent only: CrossTenantRouteTest plan
+            'PUT api/v1/sms/templates/{code}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\SmsTemplate::firstOrCreate(['code' => 'own_isolation'], ['name' => 'T', 'category' => 'promotional', 'body' => ['bn' => 'x']])->code),   // D374 CPL.1
             'PUT api/v1/meetings/{id}' => fn (array $other) => $this->seedMeeting($other),   // D235 MTG.1
             'PATCH api/v1/meetings/{id}/cancel' => fn (array $other) => $this->seedMeeting($other),
             'PATCH api/v1/meetings/{id}/complete' => fn (array $other) => $this->seedMeeting($other),
@@ -1131,7 +1132,7 @@ class TenantIsolationTest extends TestCase
                     $this->api($method, $this->hostOf($me['institution']), $path, $me['admin'], ['code' => 'VALID', 'name' => 'Valid fixture', 'permission_keys' => ['staff.dashboard.accountant']])->assertNotFound();
                     continue;
                 }
-                $path = str_replace('{id}', (string) $id, substr($uri, strlen('api/v1/')));
+                $path = str_replace(['{id}', '{code}'], (string) $id, substr($uri, strlen('api/v1/')));
                 if (str_starts_with($uri, 'api/v1/hr/people/')) $path = str_replace('{type}', 'staff', $path);
                 if ($uri === 'POST api/v1/hr/advances/{id}/{action}') $path = str_replace('{action}', 'approve', $path);
                 if ($uri === 'POST api/v1/hr/payroll-runs/{id}/{action}') $path = str_replace('{action}', 'review', $path);

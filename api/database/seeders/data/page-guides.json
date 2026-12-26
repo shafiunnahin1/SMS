@@ -2752,18 +2752,22 @@
   "title_bn": "SMS টেমপ্লেট",
   "title_en": "SMS templates",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "তালিকা থেকে একটি SMS বেছে নিন, লেখা বদলান; নিচে নমুনা, অংশ ও খরচ দেখা যাবে।",
+   "শব্দের বোতামে চাপলে নাম, তারিখ বা টাকার জায়গা লেখায় বসে; * চিহ্নেরগুলো রাখতেই হবে।",
+   "\"নতুন টেমপ্লেট\" দিয়ে নিজের লেখা বার্তা জমা রাখুন।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "Choose an SMS from the list and change its text; the sample, the parts and the price stand below.",
+   "A word button puts the place of a name, date or amount in the text; those marked * must stay.",
+   "Keep a message of your own with \"New template\"."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "লম্বা বাংলা লেখায় অংশ বাড়ে, তাই খরচও বাড়ে।",
+   "ভুল হলে \"আগের লেখায় ফিরুন\" চাপুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "A long Bangla text takes more parts and costs more.",
+   "If it went wrong press \"Back to the text of before\"."
   ]
  },
  "admin/transport/live": {

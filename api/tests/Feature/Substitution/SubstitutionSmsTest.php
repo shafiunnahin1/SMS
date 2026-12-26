@@ -108,8 +108,18 @@ class SubstitutionSmsTest extends TestCase
 
         // a recipient who switched this kind of notice off, or has no phone, gets the in-app notice only
         $freeUser->forceFill(['notification_preferences' => ['leave_substitution' => false]])->save();
+        $this->api('PUT', $h, 'sms/templates/cover_leave_cancelled', $s['admin'], ['body' => ['bn' => 'আর লাগবে না: {class}, {date}, {time}']])->assertOk();   // D374 CPL.1
         $this->api('PATCH', $h, "hr/leaves/{$leave}/cancel", $s['admin'], ['reason' => 'Plans changed'])->assertOk();
         $this->assertSame('skipped', $this->notice($freeUser, 'cancelled')->data['data']['sms']);
         Queue::assertPushed(SendSubstitutionSmsJob::class, 4);                         // only the applicant's cancellation notice
+
+        // D374 CPL.1: the institution's own wording goes by SMS; the notice in the app keeps its text
+        $answer = true;
+        $told = $this->notice($s['karimUser'], 'cancelled');
+        $run(new SendSubstitutionSmsJob($s['karimUser']->id, (string) $told->id, $s['i']->id));
+        $text = $cover()[2][1];
+        $this->assertStringStartsWith('আর লাগবে না: ', $text);
+        $this->assertStringContainsString('06/01/2030, 09:00-09:45', $text);
+        $this->assertNotSame($text, $told->data['body']);
     }
 }

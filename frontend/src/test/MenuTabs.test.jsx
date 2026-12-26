@@ -133,8 +133,8 @@ describe('communication menu tab groups (D360 MENU.12)', () => {
     const paths = lines(foldTabs(nav)).map(i => i.path)
     expect(paths).toEqual(['/admin/notices', '/admin/sms', '/admin/meetings', '/admin/events'])
     expect(tabsFor(nav, '/admin/letters').map(i => i.path)).toEqual(['/admin/notices', '/admin/letters'])
-    // SMS templates, campaigns and the emergency message are not built yet: hidden, so SMS has no tabs of its own for now
-    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual([])
+    // D374: the templates stand next to the SMS list; campaigns and the emergency message are not built yet, so hidden
+    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual(['/admin/sms', '/admin/sms/templates'])
     expect(lines(nav).map(i => i.path)).not.toContain('/admin/sms/emergency')
   })
   it('gives a letters-only tick no notices tab', () => {

@@ -54,7 +54,7 @@ class SalaryRevisionService
                 $notice=$user!==null;
                 $phone=$user?->phone??$payee->phone??null;
                 if($phone && (($user?->notification_preferences??[])['sms']??true)){
-                    app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('salary',$phone,__('salary.decrement_notice',[],$user?->locale??'bn'),$actor->id,true);   // D208
+                    app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('salary',$phone,app(\App\Services\Sms\SmsTemplates::class)->text('salary_decrement',[],$user?->locale??'bn'),$actor->id,true);   // D208
                     $notice=true;
                 }
             }

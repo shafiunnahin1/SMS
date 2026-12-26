@@ -306,7 +306,7 @@ class FeeService
     private function tellPaid(Student $s, string $amount, string $receipt, ?int $by): void
     {
         $locale = app(SmsService::class)->localeFor($s->primaryParent(), Tenancy::current());
-        app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, __('sms.fee_received', ['amount' => $amount, 'receipt' => $receipt], $locale), $by, true);
+        app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_paid', $s->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('fee_receipt', ['amount' => $amount, 'receipt' => $receipt], $locale), $by, true);
         app(\App\Services\Notifications\Bell::class)->later($s->parents()->pluck('users.id')->all(), 'fee_paid', 'bell.fee_paid',
             ['name' => $s->user?->name ?? $s->student_id, 'amount' => $amount, 'receipt' => $receipt], ['receipt_no' => $receipt, 'student_id' => $s->id], "fee_paid:{$receipt}");
     }

@@ -46,7 +46,7 @@ class RollListService
                 if (isset($phones[$u->id])) $push->tell($u, 'roll_published', $row->id);
                 $users++;
             }
-            if ($smsOn && $s?->guardian_phone && $policy->dispatch('roll_published', $s->guardian_phone, __('years.roll_sms', ['name' => Str::limit((string) $vars['name'], 40)] + $vars), $actorId) !== 'off') $sms++;
+            if ($smsOn && $s?->guardian_phone && $policy->dispatch('roll_published', $s->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('roll_published', ['name' => Str::limit((string) $vars['name'], 40)] + $vars), $actorId) !== 'off') $sms++;
         }
         AuditLog::record('roll_list.published', $program);
         return ['students' => $places->count(), 'notified' => $users, 'sms' => $sms];

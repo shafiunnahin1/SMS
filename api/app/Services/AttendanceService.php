@@ -80,7 +80,7 @@ class AttendanceService
             $prefs = $parent?->notification_preferences ?? [];
             if (($prefs['sms'] ?? true) && ($prefs['absent_alert'] ?? true)) {
                 $name = $s->user?->name ?? $s->student_id;
-                $text = __('sms.absent', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
+                $text = app(\App\Services\Sms\SmsTemplates::class)->text('absent_alert', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
                 app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('attendance_absent', $s->guardian_phone, $text);   // D208
             }
             if ($absent->has($s->id) && !in_array($s->id, $known)) app(\App\Services\Notifications\Bell::class)->later($s->parents->modelKeys(), 'attendance_absent', 'bell.absent',

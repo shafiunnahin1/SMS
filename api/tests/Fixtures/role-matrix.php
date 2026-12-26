@@ -547,6 +547,10 @@ return [
     'PUT api/v1/push-preference' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
     'GET api/v1/admin/settings/push' => ['admin'],
     'PUT api/v1/admin/settings/push' => ['admin'],
+    'GET api/v1/sms/templates' => ['admin'],   // D374 CPL.1
+    'POST api/v1/sms/templates' => ['admin'],
+    'POST api/v1/sms/templates/preview' => ['admin'],
+    'PUT api/v1/sms/templates/{code}' => ['admin'],
     'GET api/v1/admin/settings/sms-events' => ['admin'],   // D208 SMSC.3
     'PUT api/v1/admin/settings/sms-events' => ['admin'],
     'POST api/v1/sms-logs/send-pending' => ['admin', 'accountant'],

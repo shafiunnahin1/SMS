@@ -19,7 +19,7 @@ class LedgerAnnouncer
         'accounting.settings.updated' => 'accounting', 'admission_fee_methods.updated' => 'admission', 'ai.review_setting' => 'ai', 'calendar.settings' => 'madrasa', 'hifz.settings' => 'madrasa',
         'hostel.mess_settings' => 'hostel', 'institution.updated' => 'general', 'library.settings' => 'library', 'memo_settings.updated' => 'memo', 'payment_gateway.disabled' => 'payments',
         'payment_gateway.saved' => 'payments', 'portal_page_settings.parent' => 'parent-portal', 'portal_page_settings.student' => 'student-portal', 'risk.settings' => 'risk', 'push_settings.updated' => 'sms-sender',
-        'sms_events.updated' => 'sms-sender', 'sms_sender.removed' => 'sms-sender', 'sms_sender.updated' => 'sms-sender', 'subscription.auto_renew' => 'subscription', 'syllabus.settings' => 'syllabus',
+        'sms_events.updated' => 'sms-sender', 'sms_sender.removed' => 'sms-sender', 'sms_sender.updated' => 'sms-sender', 'sms_template.created' => 'sms-templates', 'sms_template.updated' => 'sms-templates', 'subscription.auto_renew' => 'subscription', 'syllabus.settings' => 'syllabus',
         'teacher_features.institution' => 'teacher-features', 'teacher_features.user' => 'teacher-features', 'theme.updated' => 'appearance', 'website.hero_uploaded' => 'website', 'website.updated' => 'website',
         'fee_structure.class_amounts' => 'categories', 'leave_type.created' => 'leave', 'leave_type.updated' => 'leave',
     ];

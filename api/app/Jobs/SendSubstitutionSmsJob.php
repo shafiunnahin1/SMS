@@ -31,7 +31,8 @@ class SendSubstitutionSmsJob implements ShouldQueue
         if (!$user) return;
         $row = fn () => $user->notifications()->whereKey($this->notificationId);
         if ($row()->where('data->data->sms', 'pending')->update(['data->data->sms' => 'sending']) !== 1) return;   // someone else has it, or it is done
-        $body = $row()->first()?->data['body'] ?? null;
+        $data = $row()->first()?->data ?? [];
+        $body = $data['data']['sms_text'] ?? $data['body'] ?? null;   // D374 CPL.1: the institution's own wording, when it has one
         $ok = false;
         try {
             // not transactional: the consent, credit and sender rules of every ordinary SMS apply

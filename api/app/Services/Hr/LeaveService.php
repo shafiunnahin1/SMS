@@ -197,7 +197,7 @@ class LeaveService
             $recipient = $person instanceof StaffMember && $person->user_id
                 ? User::where('institution_id', Tenancy::current()->id)->whereKey($person->user_id)->first() : $person;
             if (!$person->phone || !(($recipient?->notification_preferences ?? [])['sms'] ?? true)) continue;
-            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('staff_leave', $person->phone, __('hr.sms_'.$state, [], $recipient?->locale ?? Tenancy::current()->default_language ?? 'bn'), null, true);   // D208
+            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('staff_leave', $person->phone, app(\App\Services\Sms\SmsTemplates::class)->text('staff_leave_'.$state, [], $recipient?->locale ?? Tenancy::current()->default_language ?? 'bn'), null, true);   // D208
         }
     }
 }
