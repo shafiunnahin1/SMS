@@ -337,9 +337,13 @@ PATCH /user/whatsapp                   → WhatsApp number & enable
 
 ### Bulk Operations
 ```
-POST /fees/reminder/preview            → Due students preview
-POST /fees/reminder/send               → Bulk SMS dispatch
-GET  /fees/reminder/history            → SMS reminder log
+GET  /fees/reminders?page=             → আগের রিমাইন্ডার ও পাতার অপশন   [admin বা টিক দেওয়া ব্যক্তি; module:fees; DUE.1, D377]
+GET  /fees/reminders/students?program_id=&batch_id=&min= → যাদের বকেয়া আছে, অঙ্ক ও শেষ রিমাইন্ডারসহ (একবারে এক শ্রেণি বা শাখা)
+POST /fees/reminders/estimate { ids }  → কত জন পাবেন, SMS-এর সর্বোচ্চ খরচ ও ওয়ালেট; কিছু সংরক্ষণ হয় না
+POST /fees/reminders { ids, sms: none|unseen|now, days?: 1-7, confirm? } → বেল ও পুশ এখনই; SMS বাছাইমতো
+GET  /fees/reminders/{id}/report?status=&page=   GET /fees/reminders/{id}/people?seen=yes|no&page=
+POST /fees/reminders/{id}/estimate   POST /fees/reminders/{id}/sms { confirm? } → না-দেখাদের SMS এখনই
+POST /fees/reminders/{id}/cancel       → যে SMS এখনো যায়নি তা বাতিল
 POST /students/import/sync   [SUPERSEDED R16 -> /imports kind=students] → Excel student import (sync)
 GET  /students/import/template   [SUPERSEDED R16 -> /imports kind=students] → Import template download
 GET  /students/import/logs   [SUPERSEDED R16 -> /imports kind=students] → Import history

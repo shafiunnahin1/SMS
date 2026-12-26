@@ -10,6 +10,7 @@ return [
         'absent_alert' => 'Absence',
         'fee_receipt' => 'Fee receipt',
         'installment_before' => 'Installment due soon',
+        'fee_due' => 'Reminder of unpaid fees',
         'installment_overdue' => 'Installment overdue',
         'fee_refund' => 'Fee refund',
         'result' => 'Exam result',

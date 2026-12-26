@@ -10,6 +10,7 @@ return [
         'absent_alert' => 'অনুপস্থিতির খবর',
         'fee_receipt' => 'ফি-র রসিদ',
         'installment_before' => 'কিস্তির তারিখ আসছে',
+        'fee_due' => 'বকেয়ার রিমাইন্ডার',
         'installment_overdue' => 'কিস্তির তারিখ পেরিয়েছে',
         'fee_refund' => 'ফি ফেরত',
         'result' => 'পরীক্ষার ফলাফল',

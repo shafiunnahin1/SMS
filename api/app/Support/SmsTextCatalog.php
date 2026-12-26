@@ -16,6 +16,7 @@ final class SmsTextCatalog
         'fee_receipt'         => ['fee_paid', 'sms.fee_received', ['amount' => 'amount', 'receipt_no' => 'receipt'], ['amount', 'receipt_no']],
         'installment_before'  => ['fee_due_reminder', 'sms.installment_before', ['installment_no' => 'no', 'amount' => 'amount', 'date' => 'date'], ['amount', 'date']],
         'installment_overdue' => ['fee_due_reminder', 'sms.installment_overdue', ['installment_no' => 'no', 'amount' => 'amount', 'date' => 'date'], ['amount', 'date']],
+        'fee_due'             => [null, 'sms.fee_due', ['student_name' => 'name', 'due_amount' => 'amount'], ['student_name', 'due_amount']],   // D377 DUE.1: sent from its own page, no D208 mode
         'fee_refund'          => ['fee_refund', 'refund.sms', ['amount' => 'amount', 'receipt_no' => 'receipt'], ['amount', 'receipt_no']],
         'result'              => ['result_published', 'sms.result', ['institution' => 'institution', 'student_name' => 'name', 'exam' => 'exam', 'total' => 'total', 'full_marks' => 'full',
             'percentage' => 'percentage', 'rank' => 'rank'], ['student_name', 'exam']],

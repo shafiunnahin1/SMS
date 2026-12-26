@@ -9,6 +9,7 @@ use App\Services\{ModuleGate, SmsService};
 use App\Services\Push\Push;
 use App\Support\{NoticeCatalog, Tenancy};
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Notifications\DatabaseNotification;
 use Ramsey\Uuid\Uuid;
 
 // D365 BELL.1: one in-app row (the site bell) per person and message, whatever the SMS or push setting. Only active accounts of the
@@ -34,7 +35,7 @@ class Bell
             foreach (User::inTenant()->whereIn('id', $ids)->where('is_active', true)->get() as $u) {
                 $loc = app(SmsService::class)->localeFor($u, $i);
                 $row = (new GeneralNotification(__("{$text}_title", $vars, $loc), __("{$text}_body", $vars, $loc), $type, $data))->pushedBySender();
-                $row->id = Uuid::uuid5(Uuid::NAMESPACE_URL, "bell:{$i->id}:{$key}:{$u->id}")->toString();
+                $row->id = self::rowId($i->id, $key, $u->id);
                 try {
                     $u->notify($row);
                     $n++;
@@ -45,6 +46,21 @@ class Bell
             }
         }
         return $n;
+    }
+
+    private static function rowId(int $institution, string $key, int $user): string { return Uuid::uuid5(Uuid::NAMESPACE_URL, "bell:{$institution}:{$key}:{$user}")->toString(); }
+
+    /** D377: who of these people got the message $key, and when each opened it (null = not yet) @return array<int, ?string> */
+    public function readBy(array $userIds, string $key): array
+    {
+        $i = Tenancy::current();
+        $of = [];
+        foreach ($userIds as $id) $of[self::rowId($i->id, $key, (int) $id)] = (int) $id;
+        $out = [];
+        foreach (array_chunk(array_keys($of), 1000) as $ids) {
+            foreach (DatabaseNotification::whereIn('id', $ids)->get(['id', 'read_at']) as $n) $out[$of[$n->id]] = $n->read_at?->toIso8601String();
+        }
+        return $out;
     }
 
     /** the same through the queue, once the surrounding transaction has committed: a bell problem never undoes the work

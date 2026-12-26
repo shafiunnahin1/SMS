@@ -788,6 +788,18 @@ Route::prefix('v1')->group(function () {
                 Route::get('/fees/receipt/{id}',          [FeeController::class, 'receipt'])->whereNumber('id');
                 Route::get('/fees/payments',              [FeeController::class, 'payments']);
             });
+            // D377 DUE.1: reminders of unpaid fees
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/fees/reminders', [\App\Http\Controllers\Fees\FeeReminderController::class, 'index']);
+                Route::get('/fees/reminders/students', [\App\Http\Controllers\Fees\FeeReminderController::class, 'students']);
+                Route::post('/fees/reminders/estimate', [\App\Http\Controllers\Fees\FeeReminderController::class, 'estimate'])->middleware('throttle:30,1');
+                Route::post('/fees/reminders', [\App\Http\Controllers\Fees\FeeReminderController::class, 'store'])->middleware('throttle:10,1');
+                Route::get('/fees/reminders/{id}/report', [\App\Http\Controllers\Fees\FeeReminderController::class, 'report'])->whereNumber('id');
+                Route::get('/fees/reminders/{id}/people', [\App\Http\Controllers\Fees\FeeReminderController::class, 'people'])->whereNumber('id');
+                Route::post('/fees/reminders/{id}/estimate', [\App\Http\Controllers\Fees\FeeReminderController::class, 'rest'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::post('/fees/reminders/{id}/sms', [\App\Http\Controllers\Fees\FeeReminderController::class, 'sendRest'])->whereNumber('id')->middleware('throttle:10,1');
+                Route::post('/fees/reminders/{id}/cancel', [\App\Http\Controllers\Fees\FeeReminderController::class, 'cancel'])->whereNumber('id')->middleware('throttle:10,1');
+            });
             // D325 RCT.3: cancel a receipt - the admin; a person with the receipts page to edit through the admin panel
             Route::post('/fees/receipts/cancel', [FeeController::class, 'cancelReceipt'])->middleware('role:admin');
             // D275 ADF.3: discounts - the admin gives; accountant / staff (staff.fee_waiver.*, D206 teachers in department mode) list and request

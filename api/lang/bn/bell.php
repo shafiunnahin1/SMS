@@ -63,6 +63,7 @@ return [
     'stock_low_title' => 'স্টকে মাল কম', 'stock_low_body' => '":item" স্টকে কমে এসেছে।',
     'domain_active_title' => 'নিজস্ব ডোমেইন চালু', 'domain_active_body' => ':domain ডোমেইনটি চালু হয়েছে।',
     'domain_failed_title' => 'নিজস্ব ডোমেইন চালু হয়নি', 'domain_failed_body' => ':domain ডোমেইনটি চালু করা যায়নি। ডোমেইনের পাতায় কারণ দেখুন।',
+    'fee_due_title' => 'বকেয়ার কথা', 'fee_due_body' => ':name-এর মোট বকেয়া :amount টাকা। অনুগ্রহ করে পরিশোধ করুন।',   // D377 DUE.1
     'emergency_alert_title' => 'জরুরি বার্তা', 'emergency_alert_body' => ':text', 'emergency_clear_title' => 'সব ঠিক আছে', 'emergency_clear_body' => ':text',   // D374 CPL.3: the text the admin wrote
     'message_new_title' => 'নতুন বার্তা', 'message_new_body' => ':name আপনাকে একটি বার্তা লিখেছেন।',
     'admin_new_title' => 'নতুন অ্যাডমিন', 'admin_new_body' => ':name-কে নতুন অ্যাডমিন করা হয়েছে।',

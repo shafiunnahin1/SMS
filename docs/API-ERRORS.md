@@ -195,3 +195,4 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 409 | খসড়া আর খসড়া নেই, বা শেষ হওয়া ক্যাম্পেইন বাতিল করা যায় না, বা "সব ঠিক আছে" আগেই গেছে | `sms_campaign_state` |
 | 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
 | 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
+| 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |

@@ -28,9 +28,10 @@ class SmsAudience
     }
 
     /**
+     * @param  int[]  $seen  students whose family gets no SMS
      * @return array{to: array<string, string>, no_number: int, refused: int} phone => its text; people without a usable number; phones that switched SMS off
      */
-    public function build(array $audience, string $body, Institution $i, string $locale, bool $askConsent = true): array
+    public function build(array $audience, string $body, Institution $i, string $locale, bool $askConsent = true, array $seen = []): array
     {
         $people = $audience['type'] === 'staff' ? $this->staff() : $this->guardians($audience);
         $byPhone = [];
@@ -40,6 +41,8 @@ class SmsAudience
             if (!$phone || !preg_match('/^01[3-9]\d{8}$/', $phone)) { $noNumber++; continue; }
             $byPhone[$phone][] = $p;
         }
+        // D377: a family that has seen the message in the app; one child is enough for the phone
+        if ($seen) $byPhone = array_filter($byPhone, fn ($group) => !array_intersect(array_column($group, 'student_id'), $seen));
         $refused = 0;
         if ($askConsent) {
             $off = Consent::where('type', 'sms')->where('status', 'revoked')->whereNotNull('guardian_phone')->pluck('guardian_phone')->flip();
@@ -95,11 +98,12 @@ class SmsAudience
     {
         $rows = Enrollment::where('status', 'active')->when($a['type'] === 'batch', fn ($q) => $q->whereIn('batch_id', $a['ids']))
             ->when($a['type'] === 'program', fn ($q) => $q->whereIn('program_id', $a['ids']))
+            ->when($a['type'] === 'students', fn ($q) => $q->whereIn('student_id', $a['ids']))      // D377: chosen ones, with their dues already worked out
             ->whereHas('student', fn ($q) => $q->where('status', 'active'))
             ->with(['student', 'student.user:id,name', 'batch:id,name', 'program:id,name'])->orderByDesc('is_primary')->orderBy('id')->get();
         return $rows->groupBy('student_id')->map(function ($places) use ($a) {
             $s = $places[0]->student;
-            $due = $a['type'] === 'dues' ? $this->fees->dueLines($s)->sum(fn ($l) => Money::toPaisa($l['amount'])) : 0;
+            $due = $a['type'] === 'dues' ? $this->fees->dueLines($s)->sum(fn ($l) => Money::toPaisa($l['amount'])) : ($a['due'][$s->id] ?? 0);
             if ($a['type'] === 'dues' && $due <= 0) return null;
             return ['student_id' => $s->id, 'phone' => $s->guardian_phone, 'student_name' => $s->user?->name, 'guardian_name' => $s->guardian_name ?: $s->father_name ?: $s->mother_name, 'due' => $due,
                 'program' => $places->pluck('program.name')->filter()->unique()->implode(', '), 'batch' => $places->pluck('batch.name')->filter()->unique()->implode(', ')];

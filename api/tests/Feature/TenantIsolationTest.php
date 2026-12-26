@@ -504,6 +504,11 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/health/reports/{programId}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Program::value('id') ?? \App\Models\Program::create(['name' => 'HLT-P'])->id),
             'GET api/v1/parent/children/{id}/health' => null,   // parent only: CrossTenantRouteTest plan
             'PUT api/v1/sms/templates/{code}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\SmsTemplate::firstOrCreate(['code' => 'own_isolation'], ['name' => 'T', 'category' => 'promotional', 'body' => ['bn' => 'x']])->code),   // D374 CPL.1
+            'GET api/v1/fees/reminders/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'GET api/v1/fees/reminders/{id}/people' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/estimate' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/sms' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
             'POST api/v1/sms/emergency/{id}/all-clear' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),   // D374 CPL.3
             'GET api/v1/sms/emergency/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),
             'POST api/v1/sms/campaigns/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other),   // D374 CPL.2
