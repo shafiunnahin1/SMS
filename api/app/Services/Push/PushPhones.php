@@ -6,7 +6,7 @@ use App\Models\{Institution, MobileDevice, User};
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
 
-// D365 (2)-(3) PUSH.1: which phone gets a person's push messages when they use the IPS Live app, which signs in with the web session. One
+// D365 (2)-(3) PUSH.1: which phone (or browser, D378) gets a person's push messages when they use the IPS Live app or the site, with the web session. One
 // push token belongs to one person: when somebody else signs in on the phone it moves to them. Nothing here returns or logs a token (D38).
 class PushPhones
 {

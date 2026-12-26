@@ -4,7 +4,7 @@ namespace App\Jobs;
 
 use App\Models\{Institution, MobileDevice, User};
 use App\Services\Push\{FcmClient, Push};
-use App\Services\SmsService;
+use App\Services\{DomainService, SmsService};
 use App\Support\Tenancy;
 use App\Traits\TenantAwareJob;
 use Illuminate\Bus\Queueable;
@@ -13,9 +13,9 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
 
-// D273 RM.5: one event to every active phone of one person, one message per phone. A phone that Google could not take now is tried again
+// D273 RM.5, D378 WPUSH.1: one event to every active phone and browser of one person, one message per phone. A phone that Google could not take now is tried again
 // by a new job of its own, so a phone already reached never gets the message twice. When the institution chose push instead of SMS
-// the job carries that SMS and sends it once it is clear that no phone was reached.
+// the job carries that SMS and sends it once it is clear that no phone was reached; a browser alone does not count, it may be a shared computer.
 class SendPushJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, TenantAwareJob;
@@ -34,6 +34,7 @@ class SendPushJob implements ShouldQueue
     {
         $u = User::inTenant()->find($this->userId);
         $again = [];
+        $phoneAgain = false;
         if ($u && $push->allows($u, $this->type)) {
             $loc = $languages->localeFor($u, Tenancy::current());
             $event = Push::eventOf($this->type);
@@ -41,21 +42,25 @@ class SendPushJob implements ShouldQueue
             $body = __("push.{$event}_body", [], $loc);
             $phones = MobileDevice::where('user_id', $u->id)->whereNull('revoked_at')->whereNotNull('push_token')
                 ->when($this->deviceIds !== null, fn ($q) => $q->whereIn('id', $this->deviceIds))->orderBy('id')->get();
+            // a browser opens the message on the person's own institution's address
+            $link = $phones->contains(fn ($p) => $p->isBrowser()) ? app(DomainService::class)->primaryUrl(Tenancy::current()) . '/notifications/open/' . $this->notificationId : null;
             foreach ($phones as $phone) {
-                $result = $fcm->send($phone->push_token, $title, $body, ['notification_id' => $this->notificationId, 'type' => $this->type]);
+                $result = $fcm->send($phone->push_token, $title, $body, ['notification_id' => $this->notificationId, 'type' => $this->type], $phone->isBrowser() ? $link : null);
                 Log::info('push', ['type' => $this->type, 'device_id' => $phone->id, 'result' => $result, 'try' => $this->try]);
-                if ($result === FcmClient::SENT) $this->sms = null;   // reached: no SMS instead
-                if ($result === FcmClient::RETRY) $again[] = $phone->id;
+                if ($result === FcmClient::SENT && !$phone->isBrowser()) $this->sms = null;   // reached: no SMS instead
+                if ($result === FcmClient::RETRY) {
+                    $again[] = $phone->id;
+                    $phoneAgain = $phoneAgain || !$phone->isBrowser();
+                }
                 // only the token that was refused: the app may have registered a new one meanwhile
                 if ($result === FcmClient::GONE) MobileDevice::whereKey($phone->id)->where('push_token', $phone->push_token)->update(['push_token' => null, 'push_token_updated_at' => now()]);
             }
         }
         $waits = (array) config('services.fcm.retry_after');
-        if ($again && isset($waits[$this->try - 1])) {
-            self::dispatch($this->userId, $this->type, $this->notificationId, $this->institutionId, $this->sms, $again, $this->try + 1)->delay((int) $waits[$this->try - 1]);
-        } elseif ($this->sms) {
-            $push->sms($this->sms);
-        }
+        $more = $again && isset($waits[$this->try - 1]);
+        $held = $more && $phoneAgain ? $this->sms : null;   // the SMS waits only while a phone may still be reached
+        if ($more) self::dispatch($this->userId, $this->type, $this->notificationId, $this->institutionId, $held, $again, $this->try + 1)->delay((int) $waits[$this->try - 1]);
+        if ($this->sms && !$held) $push->sms($this->sms);
     }
 
     /** the job itself broke: the person still gets the SMS that was held for them */

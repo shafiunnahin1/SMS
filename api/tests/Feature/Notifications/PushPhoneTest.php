@@ -78,9 +78,38 @@ class PushPhoneTest extends TestCase
         }
         foreach (['info', 'warning', 'error', 'debug'] as $level) $log->shouldNotHaveReceived($level);
         $this->api('PUT', $this->host, 'push-device', null, self::body())->assertUnauthorized();
-        foreach ([['device_uuid' => 'x'], ['platform' => 'web'], ['app_version' => str_repeat('1', 21)], ['push_token' => str_repeat('a', 256)]] as $bad) {
+        foreach ([['device_uuid' => 'x'], ['platform' => 'windows'], ['app_version' => str_repeat('1', 21)], ['push_token' => str_repeat('a', 256)]] as $bad) {
             $this->api('PUT', $this->host, 'push-device', $u, $bad + self::body())->assertStatus(422);
         }
+    }
+
+    public function test_a_browser_is_registered_by_the_same_rules_and_stays_out_of_the_mobile_api(): void
+    {
+        $a = $this->makeUser($this->i, 'teacher');
+        $b = $this->makeUser($this->i, 'parent');
+        $web = fn (User $u, ?string $token, string $uuid = self::OTHER) => $this->api('PUT', $this->host, 'push-device', $u, ['platform' => 'web'] + self::body($token, $uuid));
+        $this->register($a, 'tok-phone');
+        $this->assertStringNotContainsString('tok-web', $web($a, 'tok-web')->assertOk()->assertJsonPath('data.registered', true)->getContent());
+        $rows = MobileDevice::anyInstitution()->where('user_id', $a->id)->orderBy('id')->pluck('platform')->all();
+        $this->assertSame(['android', 'web'], $rows);
+        $web($b, 'tok-web')->assertOk();                                   // the next person on the same browser
+        $this->assertSame([['tok-phone', null], ['tok-web']], [$this->tokens($a), $this->tokens($b)]);
+        $this->api('DELETE', $this->host, 'push-device', $a, ['device_uuid' => self::OTHER])->assertOk();
+        $this->assertSame(['tok-web'], $this->tokens($b), 'only the own row');
+        $this->api('DELETE', $this->host, 'push-device', $b, ['device_uuid' => self::OTHER])->assertOk();
+        $this->assertSame([null], $this->tokens($b));
+
+        // not listed, not revoked and not signed in through /api/mobile/v1
+        $id = MobileDevice::anyInstitution()->where('user_id', $a->id)->where('platform', 'web')->value('id');
+        [$list, $revoke] = Tenancy::as($this->i, function () use ($a, $id) {
+            $c = app(\App\Http\Controllers\Mobile\DeviceController::class);
+            $req = tap(\Illuminate\Http\Request::create('/x'))->setUserResolver(fn () => $a);
+            try { $c->revoke($req, $id); $gone = false; } catch (\Illuminate\Database\Eloquent\ModelNotFoundException) { $gone = true; }
+            return [$c->index($req)->getData(true)['data'], $gone];
+        });
+        $this->assertSame(['android'], array_column($list, 'platform'));
+        $this->assertTrue($revoke);
+        $this->assertSame('sometimes|in:android,ios', (new \App\Http\Requests\Mobile\MobileLoginRequest)->rules()['platform']);
     }
 
     public function test_one_phone_two_people_the_token_follows_the_last_one_and_a_null_token_clears(): void

@@ -23,7 +23,7 @@ class DeviceController extends Controller
         if ($userId !== (int) $me->id && $me->role !== 'admin') {
             return response()->json(['success' => false, 'error' => 'forbidden', 'message' => __('errors.forbidden')], 403);
         }
-        $rows = MobileDevice::where('user_id', $userId)->orderByDesc('last_seen_at')->orderByDesc('id')->get();
+        $rows = MobileDevice::phones()->where('user_id', $userId)->orderByDesc('last_seen_at')->orderByDesc('id')->get();
         return response()->json(['success' => true, 'data' => MobileDeviceResource::collection($rows)]);
     }
 
@@ -31,7 +31,7 @@ class DeviceController extends Controller
     public function revoke(Request $request, int $id)
     {
         $me = $request->user();
-        $device = MobileDevice::findOrFail($id);   // another institution's phone: 404 (tenant scope)
+        $device = MobileDevice::phones()->findOrFail($id);   // another institution's phone: 404 (tenant scope)
         if ((int) $device->user_id !== (int) $me->id && $me->role !== 'admin') {
             return response()->json(['success' => false, 'error' => 'forbidden', 'message' => __('errors.forbidden')], 403);
         }
