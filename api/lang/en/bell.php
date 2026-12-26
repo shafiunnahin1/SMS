@@ -74,4 +74,20 @@ return [
     'account_password_title' => 'Password changed', 'account_password_body' => 'The password of your account has changed. If it was not you, tell the office.',
     'account_phone_title' => 'Phone number changed', 'account_phone_body' => 'The phone number of your account has changed. If it was not you, tell the office.',
     'account_email_title' => 'Email changed', 'account_email_body' => 'The email of your account has changed. If it was not you, tell the office.',
+    // PUSH.3 part 4
+    'present_title' => 'Attendance', 'present_body' => ':name is present on :date (:batch).',
+    'late_title' => 'Came late', 'late_body' => ':name came late on :date (:batch).',
+    'hifz_entry_title' => 'Hifz', 'hifz_entry_body' => 'Today\'s hifz of :name was written down.',
+    'cashbook_closed_title' => 'Cash book closed', 'cashbook_closed_body' => 'The cash book of :date was closed.',
+    'cashbook_reopened_title' => 'Cash book reopened', 'cashbook_reopened_body' => 'The cash book of :date was opened again.',
+    'voucher_reversed_title' => 'Voucher reversed', 'voucher_reversed_body' => 'Voucher :no was reversed.',
+    'finance_daily_title' => 'Expenses and vouchers of the day', 'finance_daily_body' => 'New in the last day: expenses :expenses, vouchers :vouchers.',
+    'settings_changed_title' => 'Settings changed', 'settings_changed_body' => ':name changed the settings ":page".',
+    'platform' => 'The platform',
+    'setting_pages' => [
+        'accounting' => 'Accounting', 'admission' => 'Admission fee payment', 'ai' => 'AI assistant', 'madrasa' => 'Madrasa', 'hostel' => 'Hostel', 'general' => 'Institution details',
+        'library' => 'Library', 'memo' => 'Memo numbers', 'payments' => 'Online payment', 'parent-portal' => 'Parent portal', 'student-portal' => 'Student portal',
+        'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',
+        'appearance' => 'Theme and appearance', 'website' => 'Website', 'categories' => 'Fee categories', 'leave' => 'Leave types',
+    ],
 ];

@@ -19,12 +19,13 @@ final class NoticeCatalog
         'homework_submitted' => 'homework', 'transport_seat' => 'transport', 'hostel_seat' => 'hostel',
         'result_corrected' => 'exams', 'online_exam_graded' => 'online_quiz', 'online_exam_retimed' => 'online_quiz', 'online_exam_restored' => 'online_quiz', 'seat_plan' => 'exams', 'hostel_bill' => 'hostel',
         'exam_tomorrow' => 'exams', 'event_tomorrow' => 'academic_calendar', 'book_due' => 'library', 'notice_reminder' => 'notices', 'cpd_cancelled' => 'cpd', 'stock_low' => 'inventory',
+        'attendance_present' => 'attendance', 'attendance_late' => 'attendance', 'hifz_entry' => 'hifz', 'cashbook_closed' => 'cashbook', 'cashbook_reopened' => 'cashbook', 'voucher_reversed' => 'accounting',
     ];
 
     /** action => [task, who is told] */
     public const TOLD = [
         // the first ten events (D365 (4))
-        'attendance.marked' => ['BELL.1', 'parents of an absent child; PUSH.3 also present or late'],
+        'attendance.marked' => ['BELL.1', 'parents: absent, present or late, on a changed status'],
         'installment.paid' => ['BELL.1', 'parents'],
         'result_sheet.published' => ['BELL.1', 'students with a result, their parents'],
         'notice.created' => ['BELL.1', 'the audience of the notice, at its publish time'],
@@ -106,14 +107,14 @@ final class NoticeCatalog
         'auth.locked' => ['now', 'the account owner'], 'profile.contact_changed' => ['now', 'the account owner'],
 
         // part F
-        'hifz.created' => ['PUSH.3', 'parents, once a day'], 'hifz.updated' => ['PUSH.3', 'parents, once a day'],
-        'cashbook.closed' => ['PUSH.3', 'admins and accountants'],
-        'cashbook.reopened' => ['PUSH.3', 'admins and accountants'],
-        'accounting.voucher.reversed' => ['PUSH.3', 'admins and accountants'],
-        'accounting.voucher.created' => ['PUSH.3', 'admins and accountants, one count a day'], 'expense.created' => ['PUSH.3', 'admins and accountants, one count a day'],
+        'hifz.created' => ['now', 'parents, once a day'], 'hifz.updated' => ['now', 'parents, once a day'],
+        'cashbook.closed' => ['now', 'admins and accountants'],
+        'cashbook.reopened' => ['now', 'admins and accountants'],
+        'accounting.voucher.reversed' => ['now', 'admins and accountants'],
+        'accounting.voucher.created' => ['now', 'admins and accountants, one count a day'], 'expense.created' => ['now', 'admins and accountants, one count a day'],
         'accounting.settings.updated' => self::SETTINGS, 'admission_fee_methods.updated' => self::SETTINGS, 'ai.review_setting' => self::SETTINGS, 'calendar.settings' => self::SETTINGS,
         'hifz.settings' => self::SETTINGS, 'hostel.mess_settings' => self::SETTINGS, 'institution.updated' => self::SETTINGS, 'library.settings' => self::SETTINGS,
-        'memo_settings.updated' => self::SETTINGS, 'online_quiz.fees_set' => self::SETTINGS, 'payment_gateway.disabled' => self::SETTINGS, 'payment_gateway.saved' => self::SETTINGS,
+        'memo_settings.updated' => self::SETTINGS, 'payment_gateway.disabled' => self::SETTINGS, 'payment_gateway.saved' => self::SETTINGS,
         'portal_page_settings.parent' => self::SETTINGS,
         'portal_page_settings.student' => self::SETTINGS,
         'risk.settings' => self::SETTINGS,
@@ -147,7 +148,7 @@ final class NoticeCatalog
         'qb.withdrawal.requested' => ['BELL.3', 'the super admin'],
     ];
 
-    private const SETTINGS = ['PUSH.3', 'every admin: who changed which page, never a value'];
+    private const SETTINGS = ['now', 'every admin: who changed which page, never a value'];
     private const WRITER = ['BELL.3', 'the question-bank writer'];
     private const MODERATOR = ['BELL.3', 'the moderators'];
 
@@ -206,7 +207,7 @@ final class NoticeCatalog
         ],
         'work of the platform itself, no institution user is concerned' => [
             'ai.platform_settings', 'coupon.active', 'coupon.created', 'coupon.paused', 'coupon.redeemed', 'institution.activated', 'institution.suspended', 'landing.video_set',
-            'lead_payment.cash', 'lead_payment.reversed', 'migration.qbank.platform_account', 'module_price.set', 'page_guide.updated', 'platform.logo_set', 'platform.sms_settings',
+            'lead_payment.cash', 'lead_payment.reversed', 'migration.qbank.platform_account', 'module_price.set', 'online_quiz.fees_set', 'page_guide.updated', 'platform.logo_set', 'platform.sms_settings',
             'platform.super_admin_created', 'platform.super_admin_updated', 'sms_wallet.adjusted', 'wallet.bangla_qr_set', 'wallet.channel_qr_set', 'wallet.channel_set', 'wallet.instructions_updated',
         ],
         'question-bank editing, seen on its own page' => [

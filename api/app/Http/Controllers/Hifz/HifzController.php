@@ -40,6 +40,7 @@ class HifzController extends Controller
         if ($teacher && !$this->hifz->teacherHas($teacher, $d['student_id'])) abort(404);
         $r = HifzRecord::create($d + ['teacher_id' => $teacher?->id]);
         AuditLog::record('hifz.created', $r, ['student_id' => $r->student_id]);
+        app(\App\Services\Notifications\LedgerAnnouncer::class)->hifz((int) $r->student_id, $r->record_date->toDateString());   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($r->load('student.user:id,name'))], 201);
     }
 
@@ -49,6 +50,7 @@ class HifzController extends Controller
         $d = $this->validated($request, $r->student_id);
         $r->update($d);
         AuditLog::record('hifz.updated', $r, ['student_id' => $r->student_id]);
+        app(\App\Services\Notifications\LedgerAnnouncer::class)->hifz((int) $r->student_id, $r->record_date->toDateString());   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($r->load('student.user:id,name'))]);
     }
 

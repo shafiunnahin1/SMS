@@ -68,6 +68,16 @@ describe('the page a message opens (D365 BELL.2)', () => {
     expect([go('seat_plan', 'student'), go('certificate_issued', 'student'), go('promotion', 'parent'), go('access_changed', 'teacher'), go('account_security', 'teacher'), go('request_waiting', 'admin')]).toEqual([null, null, null, null, null, null])
   })
 
+  it('the messages of PUSH.3 part 4', () => {
+    expect([go('attendance_present', 'parent'), go('attendance_late', 'parent'), go('hifz_entry', 'parent')]).toEqual(['/parent/attendance', '/parent/attendance', '/parent/hifz'])
+    expect([go('cashbook_closed', 'admin'), go('cashbook_reopened', 'accountant', ['cashbook']), go('voucher_reversed', 'admin'), go('voucher_reversed', 'accountant')]).toEqual(['/admin/fees/cashbook', '/admin/fees/cashbook', '/admin/accounting/vouchers', null])
+    expect([go('finance_daily', 'admin', [], { expenses: 2, vouchers: 1 }), go('finance_daily', 'admin', [], { expenses: 0, vouchers: 1 }), go('finance_daily', 'accountant', ['expenses'], { expenses: 0, vouchers: 1 })]).toEqual(['/admin/expenses', '/admin/accounting/vouchers', '/admin/expenses'])
+    // each page the server names (LedgerAnnouncer::SETTING_PAGES); two have no page of their own
+    const pages = ['admission', 'ai', 'madrasa', 'hostel', 'general', 'library', 'memo', 'payments', 'parent-portal', 'student-portal', 'risk', 'sms-sender', 'subscription', 'syllabus', 'appearance', 'website', 'categories', 'leave']
+    expect(pages.filter(page => !go('settings_changed', 'admin', [], { page })?.startsWith('/admin/'))).toEqual([])
+    expect([go('settings_changed', 'admin', [], { page: 'teacher-features' }), go('settings_changed', 'admin', [], { page: 'accounting' }), go('settings_changed', 'admin')]).toEqual([null, null, null])
+  })
+
   it('no page: an unknown type, a module that is off, a staff member\'s notice', () => {
     expect(go('something_new', 'admin')).toBeNull()
     expect(go('notice_new', 'institution_staff')).toBeNull()

@@ -36,6 +36,8 @@ class AuditLog extends Model
             if (!app()->bound('branch.actor')) return;
             $log->new_data = (is_array($log->new_data) ? $log->new_data : []) + ['by_head_office' => app('branch.actor')];
         });
+        // D365 PUSH.3: a changed settings page is told to the admins
+        static::created(fn (AuditLog $log) => app(\App\Services\Notifications\LedgerAnnouncer::class)->setting($log));
     }
 
     /** Actor = the logged-in user, else the given actor (a queued job's starter, FIX.1), or the subject itself for system actions (lockout); the row belongs to the subject's institution */

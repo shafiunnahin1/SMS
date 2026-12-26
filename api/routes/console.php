@@ -66,3 +66,4 @@ Artisan::command('ops:alert-test', function () {
 \Illuminate\Support\Facades\Schedule::command('attendance:missing')->dailyAt('15:00')->timezone('Asia/Dhaka')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('attendance:missing --evening')->dailyAt('21:00')->timezone('Asia/Dhaka')->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('reminders:tomorrow')->dailyAt('18:30')->timezone('Asia/Dhaka')->withoutOverlapping();   // D365 (4a) PUSH.3
+\Illuminate\Support\Facades\Schedule::command('finance:daily-count')->dailyAt('20:00')->timezone('Asia/Dhaka')->withoutOverlapping();   // D365 (4a) PUSH.3

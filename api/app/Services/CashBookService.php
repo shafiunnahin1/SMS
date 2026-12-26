@@ -111,6 +111,7 @@ class CashBookService
                 'cash_in' => $day['cash_in'], 'cash_out' => $day['cash_out'], ...$math, 'counted_cash' => $counted,
                 'status' => 'closed', 'note' => $input['note'] ?? null, 'closed_by' => $by, 'closed_at' => now()]);
             AuditLog::record('cashbook.closed', $row);
+            app(\App\Services\Notifications\LedgerAnnouncer::class)->cashBook($row);   // D365 PUSH.3
             return $row;
         });
     }
@@ -126,6 +127,7 @@ class CashBookService
             $row = CashBookClosing::create($data + ['date' => $date, 'revision' => $latest->revision + 1,
                 'status' => 'reopened', 'reopened_by' => $by, 'reopened_at' => now(), 'reopen_reason' => $reason]);
             AuditLog::record('cashbook.reopened', $row, ['previous_id' => $latest->id]);
+            app(\App\Services\Notifications\LedgerAnnouncer::class)->cashBook($row);
             return $row;
         });
     }
