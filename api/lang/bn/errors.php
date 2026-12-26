@@ -112,6 +112,7 @@ return [
     'not_enrolled'          => 'Student #:student এই :batch-এ ভর্তি নন।',
     'theme_not_allowed'     => 'এই থিম এই ধরনের প্রতিষ্ঠানের জন্য নয়।',
     'ui_pack_layout'        => '":pack" UI Pack ":layout" লেআউটের সাথে চলে না।',
+    'theme_preset_in_use'   => 'এই প্রিসেট কোনো প্রতিষ্ঠান ব্যবহার করছে, তাই মোছা যাবে না। চাইলে বন্ধ করে রাখুন।',   // D260 SAP.2
     'bn_required'           => 'বাংলা (bn) বন্ধ করা যায় না।',
     'locale_not_enabled'    => 'এই ভাষা আপনার প্রতিষ্ঠানে চালু নেই।',
     'due_not_applicable'    => 'বকেয়াটি আর প্রযোজ্য নয়।',

@@ -208,7 +208,7 @@ final class NoticeCatalog
         'work of the platform itself, no institution user is concerned' => [
             'ai.platform_settings', 'coupon.active', 'coupon.created', 'coupon.paused', 'coupon.redeemed', 'institution.activated', 'institution.suspended', 'landing.video_set',
             'lead_payment.cash', 'lead_payment.reversed', 'migration.qbank.platform_account', 'module_price.set', 'online_quiz.fees_set', 'page_guide.updated', 'platform.logo_set', 'platform.sms_settings',
-            'platform.super_admin_created', 'platform.super_admin_updated', 'sms_wallet.adjusted', 'wallet.bangla_qr_set', 'wallet.channel_qr_set', 'wallet.channel_set', 'wallet.instructions_updated',
+            'platform.super_admin_created', 'platform.super_admin_updated', 'sms_wallet.adjusted', 'theme_preset.created', 'theme_preset.deleted', 'theme_preset.updated', 'wallet.bangla_qr_set', 'wallet.channel_qr_set', 'wallet.channel_set', 'wallet.instructions_updated',
         ],
         'question-bank editing, seen on its own page' => [
             'qb.blueprint.created', 'qb.bought', 'qb.chapters.created', 'qb.chapters.deleted', 'qb.chapters.updated', 'qb.class-levels.created', 'qb.class-levels.deleted', 'qb.class-levels.updated',

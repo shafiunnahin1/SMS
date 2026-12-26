@@ -94,6 +94,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/institutions/{id}/admin-handovers', [\App\Http\Controllers\Admin\AdminHandoverController::class, 'forSuper'])->whereNumber('id');   // D287 (4) ADH.1
         Route::get('/sms-settings',                   [UniversalSmsController::class, 'show']);
         Route::get('/sms-senders',                    [UniversalSmsController::class, 'senders']);   // D261 SAP.1 (read-only)
+        // D260 SAP.2: the ready-made looks (docs/THEMING.md)
+        Route::get('/theme-presets',                  [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'index']);
+        Route::post('/theme-presets',                 [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'store']);
+        Route::put('/theme-presets/{id}',             [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'update'])->whereNumber('id');
+        Route::delete('/theme-presets/{id}',          [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'destroy'])->whereNumber('id');
         // D250 MB.1: head offices and branches
         Route::get('/branches',                       [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'index']);
         Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);

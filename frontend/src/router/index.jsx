@@ -112,6 +112,7 @@ const WalletRecharge = lazy(() => import('../pages/wallet/WalletRecharge'))   //
 const StudentWallet = lazy(() => import('../pages/wallet/StudentWallet'))   // D218 WAL.3
 const WalletRecharges = lazy(() => import('../pages/super/WalletRecharges'))
 const SmsSenders = lazy(() => import('../pages/super/SmsSenders'))
+const ThemePresets = lazy(() => import('../pages/super/ThemePresets'))
 const PaymentSettings = lazy(() => import('../pages/payments/PaymentSettings'))
 const HifzParent = lazy(() => import('../pages/hifz/HifzParent'))
 const MadrasaSettings = lazy(() => import('../pages/admin/MadrasaSettings'))
@@ -453,6 +454,7 @@ export const centralRoutes = [
     { path: 'online-payments', element: S(OnlinePayments, { mode: 'super' }) },   // D217 OPAY.3
     { path: 'wallet-recharges', element: S(WalletRecharges) },   // D218 WAL.1
     { path: 'sms-senders', element: S(SmsSenders) },   // D261 SAP.1 (read-only)
+    { path: 'theme-presets', element: S(ThemePresets) },   // D260 SAP.2
     { path: 'exports', element: S(SuperExports) },   // D193 EXP.1
     { path: 'qb/quizzes', element: S(QbQuizAdmin) },   // QB.10
     { path: 'qb/withdrawals', element: S(QbWithdrawals) },   // QB.10b
