@@ -98,11 +98,11 @@ final class NoticeCatalog
         'cpd.training_cancelled' => ['now', 'the teachers in it'],
         'refund.requested' => ['now', 'people who may decide'], 'scholarship.applied' => ['now', 'people who may decide'],
         'site.testimonial_sent' => ['now', 'people who may decide'], 'cpd.self_reported' => ['now', 'people who may decide'],
-        'online_payment.needs_review' => ['now', 'admins; BELL.3 the super admin'],
+        'online_payment.needs_review' => ['now', 'admins and the super admin'],
         'inventory.issue' => ['now', 'admins, when the stock reaches the reorder level'], 'inventory.sale' => ['now', 'admins, when the stock reaches the reorder level'],
         'inventory.damage' => ['now', 'admins, when the stock reaches the reorder level'],
         'domain.activated' => ['now', 'admins'], 'domain.failed' => ['now', 'admins'],
-        'admin.handover.created' => ['now', 'admins; BELL.3 the super admin'],
+        'admin.handover.created' => ['now', 'admins and the super admin'],
         'import.run' => ['now', 'the person who started it (finished or failed)'],
         'auth.locked' => ['now', 'the account owner'], 'profile.contact_changed' => ['now', 'the account owner'],
 
@@ -134,9 +134,9 @@ final class NoticeCatalog
         'leave_type.updated' => self::SETTINGS,
         'qb.concept.published' => self::WRITER, 'qb.concept.rejected' => self::WRITER, 'qb.question.published' => self::WRITER, 'qb.question.rejected' => self::WRITER,
         'qb.resource.published' => self::WRITER, 'qb.resource.rejected' => self::WRITER, 'qb.withdrawal.paid' => self::WRITER, 'qb.withdrawal.rejected' => self::WRITER,
-        'qb.caps.updated' => self::WRITER, 'qb.writer.updated' => self::WRITER, 'qb.writer_settings.updated' => self::WRITER,
+        'qb.writer.updated' => self::WRITER, 'qb.writer_settings.updated' => self::WRITER,
         'qb.concept.submitted' => self::MODERATOR, 'qb.question.submitted' => self::MODERATOR, 'qb.resource.submitted' => self::MODERATOR, 'qb.import.submitted' => self::MODERATOR,
-        'institution.created' => ['BELL.3', 'the super admin'], 'wallet.recharge_requested' => ['BELL.3', 'the super admin'],
+        'institution.created' => ['now', 'the super admin'], 'wallet.recharge_requested' => ['now', 'the super admin'],
         'domain_purchase.expired' => ['now', 'the admins of the institution and the super admin'],
         'domain_purchase.paid' => ['now', 'the admins of the institution and the super admin'],
         'domain_purchase.refunded' => ['now', 'the admins of the institution and the super admin'],
@@ -145,12 +145,12 @@ final class NoticeCatalog
         'domain_purchase.renewal_paid' => ['now', 'the admins of the institution and the super admin'],
         'domain_purchase.renewed' => ['now', 'the admins of the institution and the super admin'],
         'domain_purchase.settings_set' => ['now', 'the admins of the institution and the super admin'],
-        'qb.withdrawal.requested' => ['BELL.3', 'the super admin'],
+        'qb.withdrawal.requested' => ['now', 'the super admin'],
     ];
 
     private const SETTINGS = ['now', 'every admin: who changed which page, never a value'];
-    private const WRITER = ['BELL.3', 'the question-bank writer'];
-    private const MODERATOR = ['BELL.3', 'the moderators'];
+    private const WRITER = ['now', 'the question-bank writer'];
+    private const MODERATOR = ['now', 'the moderators, together every four hours'];
 
     /** why nobody is told => actions */
     public const NONE = [
@@ -164,7 +164,7 @@ final class NoticeCatalog
             'roll_setup.applied', 'roll_setup.locked', 'roll_setup.manual', 'roll_setup.saved', 'roll_setup.unlocked', 'salary.revision.approved', 'subscription.paid', 'teacher_payout.approved',
         ],
         "not in the owner's list of D365: the change is seen on its own page (a message needs a new decision)" => [
-            'exam.marks_deleted',
+            'exam.marks_deleted', 'qb.caps.updated',
             'behavior.corrected', 'certificate.cancelled', 'cpd.training_corrected', 'department_duty_assignment.revoked', 'department_membership.created', 'department_membership.updated',
             'domain.disabled', 'enrollment.roll_changed', 'event.attendance', 'event.result_corrected', 'event.result_removed', 'expense.cancelled', 'expense.corrected', 'fee_waiver.ended',
             'fees.due_block_exempted', 'fees.due_block_exemption_removed', 'hifz.deleted', 'homework.deleted', 'homework.updated', 'hostel.mess_adjusted', 'installment.due_changed',

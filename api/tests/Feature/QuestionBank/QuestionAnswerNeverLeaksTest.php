@@ -42,6 +42,7 @@ class QuestionAnswerNeverLeaksTest extends TestCase
         'app/Services/Learner/StudentPackService.php' => 'D165 ST.3: reads only the subject / chapter of questions to decide which ids a pack opens; never returns a question',
         'app/Console/Commands/AiEvaluate.php' => "D164 (5): the owner-run quality gate samples published question texts for its set and counts hits; prints counts only, never an answer",
         'app/Services/Ai/AssistantService.php' => "D164 (2): the assistant finds matching published questions (FULLTEXT ids, finder score); every question goes out through QbQuestionPublicResource, answers only when unlocked, free or within the daily free quota",
+        'app/Services/Notifications/CentralAnnouncer.php' => 'D365 BELL.3: reads only who wrote a question (created_by) to tell its writer; no text of a question goes into a message',
         'app/Http/Controllers/QuestionBank/QbPublicQuizController.php' => "QB.10: the public page filters question ids to the quiz and to published ones; questions go out through QbQuizService::paper, marks only",
     ];
 

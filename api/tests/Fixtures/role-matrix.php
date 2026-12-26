@@ -32,6 +32,9 @@ return [
     'GET api/v1/guide-dismissals' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
     'PUT api/v1/guide-dismissals/{page}' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
     'DELETE api/v1/guide-dismissals/{page}' => ['admin', 'teacher', 'accountant', 'parent', 'student', 'institution_staff'],
+    'GET api/v1/writer/notifications' => ['content_writer', 'content_moderator', 'super_admin'],   // D365 BELL.3: the own rows only
+    'PATCH api/v1/writer/notifications/read-all' => ['content_writer', 'content_moderator', 'super_admin'],
+    'PATCH api/v1/writer/notifications/{id}/read' => ['content_writer', 'content_moderator', 'super_admin'],
     'GET api/v1/platform/page-guides' => ['super_admin'],
     'PUT api/v1/platform/page-guides/{page}' => ['super_admin'],
     'GET api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
