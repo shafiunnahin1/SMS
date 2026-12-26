@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { expect } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { TENANTS } from '../playwright.config.js'
 
 export const tenantOf = (testInfo) => TENANTS[testInfo.project.metadata.tenant]
@@ -9,7 +9,8 @@ export const tenantOf = (testInfo) => TENANTS[testInfo.project.metadata.tenant]
 // failed requests are judged below by URL instead, because the line carries no URL.
 const IGNORED = [/WebSocket connection to 'ws:\/\/[^']+' failed/, /\[vite\]/, /^Failed to load resource/]
 // Expected answers: the signed-out session probe on the login page (D51: GET /auth/me says 401 until someone logs in)
-const EXPECTED_HTTP = [{ method: 'GET', path: '/api/v1/auth/me', status: 401 }]
+// and the login limit, which login() below waits out (the login must still succeed)
+const EXPECTED_HTTP = [{ method: 'GET', path: '/api/v1/auth/me', status: 401 }, { method: 'POST', path: '/api/v1/auth/login', status: 429 }]
 
 /** Fails the test on a console error, an uncaught page error or an unexpected 4xx/5xx API answer (E2E-TESTING.md F1) */
 export function watchConsole(page) {
@@ -64,7 +65,20 @@ export async function login(page, identifier, password, { fresh = false } = {}) 
   const fields = page.locator('form input')
   await fields.nth(0).fill(identifier)
   await fields.nth(1).fill(password)
-  await page.locator('form button[type="submit"]').click()
+  const submit = async () => {
+    const answer = page.waitForResponse(r => r.url().endsWith('/auth/login'))
+    await page.locator('form button[type="submit"]').click()
+    return answer
+  }
+  // the API takes 5 logins a minute for one name: a test that failed and runs again starts without the kept sessions, so the
+  // logins of that minute can pass the limit - wait as long as the API says, once
+  const answer = await submit()
+  if (answer.status() === 429) {
+    const wait = (Number(answer.headers()['retry-after'] ?? 60) + 1) * 1000
+    test.setTimeout(test.info().timeout + wait)
+    await page.waitForTimeout(wait)
+    await submit()
+  }
   await expect(page).not.toHaveURL(/\/login/)
   sessions.set(key, await page.context().cookies())
 }
