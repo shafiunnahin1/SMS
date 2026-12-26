@@ -73,7 +73,7 @@ class QbQuestionFinderService
 
     public static function normalize(string $text): string
     {
-        $t = preg_replace('/\[\[qmx-(?:graph|diagram):[A-Za-z0-9_-]+\]\]/', ' ', $text);
+        $t = preg_replace('/\[\[qmx-(?:graph|diagram):[A-Za-z0-9_-]+\]\]|\[\[\s*image\s*:[^\[\]\r\n]*\]\]/i', ' ', $text);
         $t = strip_tags(preg_replace('/<br\s*\/?>|<\/(?:div|p|li|td|th)>/i', ' ', $t));
         $t = html_entity_decode($t, ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $t = strtr($t, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9', '\\(' => ' ', '\\)' => ' ', '$' => ' ']);
