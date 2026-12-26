@@ -53,7 +53,7 @@ class RollListTest extends TestCase
 
         $this->api('POST', $host, "$url/publish", $teacher, ['program_id' => $s['seven']->id])->assertOk()
             ->assertJsonPath('data.students', 2)->assertJsonPath('data.notified', 2)->assertJsonPath('data.sms', 2);
-        Queue::assertNotPushed(SendPushJob::class);   // D365 PUSH.1: off by default
+        Queue::assertNotPushed(SendPushJob::class);   // D365 PUSH.1: no Firebase key here, and nobody has a phone
         $this->assertSame(1, $s['kid']->notifications()->where('data->type', 'roll_published')->count());
         $this->assertSame(1, $s['mom']->notifications()->where('data->type', 'roll_published')->count());
         Queue::assertPushed(SendSmsJob::class, fn ($j) => $j->eventKey === 'roll_published' && $j->phone === '01711111111');

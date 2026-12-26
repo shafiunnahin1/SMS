@@ -9,8 +9,8 @@ use App\Services\Sms\SmsEventPolicy;
 use App\Support\{NoticeCatalog, Tenancy};
 
 // D273 RM.5, D365 (5)-(7): decides who gets a push and what becomes of the event's SMS. The text is a fixed short one per event
-// (lang/*/push.php), so an amount, a mark or a reason cannot reach a lock screen; a type that is not in EVENTS gets no push. Off per
-// institution until it is switched on (institutions.settings.push.enabled).
+// (lang/*/push.php), so an amount, a mark or a reason cannot reach a lock screen; a type that is not in EVENTS gets no push. On for
+// every institution and event until the admin switches it off (institutions.settings.push), and for a person until they do (D372).
 class Push
 {
     /** the events that can be pushed, each with its own switch; a new one also needs its texts in push.php of lang/bn and lang/en */
@@ -19,8 +19,8 @@ class Push
 
     public function __construct(private FcmClient $fcm, private SmsEventPolicy $sms) {}
 
-    /** the institution's own switch */
-    public function switchedOn(Institution $i): bool { return (bool) (($i->settings ?? [])['push']['enabled'] ?? false); }
+    /** the institution's own switch: on unless the admin switched it off (D372) */
+    public function switchedOn(Institution $i): bool { return (bool) (($i->settings ?? [])['push']['enabled'] ?? true); }
 
     /** the platform's Firebase values are on the server */
     public function ready(): bool { return $this->fcm->configured(); }

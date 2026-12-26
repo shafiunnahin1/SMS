@@ -8,7 +8,7 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 
-// D365 (7) PUSH.1: push messages to phones - one switch for the institution (off at first) and one per event. Saved per change.
+// D365 (4b), D372: push messages to phones - one switch for the institution (on at first) and one per event. Saved per change.
 export default function PushSwitches() {
   const { t } = useTranslation()
   const qc = useQueryClient()

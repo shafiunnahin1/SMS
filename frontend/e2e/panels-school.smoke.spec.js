@@ -64,7 +64,7 @@ test('the app\'s phone is registered at the login and forgotten at the logout; t
   await admin.goto('/admin/settings/sms')
   const main = admin.locator('input[name="push_enabled"]')
   await expect(main).toBeEnabled()
-  if (!(await main.isChecked())) await main.click()
+  // on by default (D372)
   await expect(main).toBeChecked()
 
   const page = await (await browser.newContext({ baseURL })).newPage()
