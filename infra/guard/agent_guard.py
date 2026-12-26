@@ -177,6 +177,7 @@ R21_APPROVED.update({'GAL.3': ('D369', ['GAL.2'])})   # D369: the modern design 
 R21_APPROVED.update({'WEBD.8': ('D370', ['WEBD.7'])})   # D370: the Facebook page and the map load when the visitor is near
 R21_APPROVED.update({'WEBD.9': ('D371', ['WEBD.8'])})   # D371: the map's own place field, empty = the address
 R21_APPROVED.update({'PUSH.4': ('D372', ['PUSH.2'])})   # D372: push on by default, whoever does not want it turns it off
+R21_APPROVED.update({'QBZ.1': ('D373', ['BELL.3'])})   # D373: questions and their pictures in one ZIP
 R21_APPROVED.update({'CONS.2': ('D367', ['CONS.1'])})   # D367: no photo consent in the parent portal
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
