@@ -111,6 +111,7 @@ return [
     'holiday_date'          => 'Attendance cannot be taken on a holiday (:date).',
     'not_enrolled'          => 'Student #:student is not enrolled in this :batch.',
     'theme_not_allowed'     => 'This theme is not for this type of institution.',
+    'theme_preset_off'      => 'This preset is switched off. Choose another one.',
     'ui_pack_layout'        => 'The ":pack" UI pack does not work with the ":layout" layout.',
     'theme_preset_in_use'   => 'An institution uses this preset, so it cannot be deleted. You can switch it off instead.',   // D260 SAP.2
     'bn_required'           => 'Bengali (bn) cannot be switched off.',

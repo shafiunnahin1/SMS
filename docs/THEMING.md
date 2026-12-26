@@ -75,13 +75,14 @@ Super Admin UI থেকে নতুন preset তৈরি/সম্পাদ�
 GET   /theme/public                         → effective theme object (same as bootstrap.theme)
 
 # Institution Admin
-GET   /admin/theme                          → effective theme + raw overrides + available presets + available_packs[{key,label,layouts}]
-PUT   /admin/theme                          → brand colors, theme_mode            (plan: custom_branding)
-PUT   /admin/theme/tokens                   → { tokens: {...} }                   (plan: custom_branding)
-PUT   /admin/theme/layout                   → { layout_key }                      (plan: custom_branding)
-PUT   /admin/theme/pack                     → { ui_pack }                         (plan: custom_branding; layout-এর সাথে সঙ্গত হতে হবে - docs/UI-PACKS.md)
-POST  /admin/theme/preset                   → { preset_key }   free presets: every plan; premium: custom_branding
-POST  /admin/theme/logo | /favicon          → multipart                           (plan: custom_branding)
+# D374 (2): every institution has all of these, no plan gate; "premium" on a preset is a label only
+GET   /admin/theme                          → { theme, overrides, presets, layouts, available_packs[{key,label,layouts}], token_values }
+PUT   /admin/theme                          → brand colors, theme_mode
+PUT   /admin/theme/tokens                   → { tokens: {...} }   only the keys sent change; a value equal to the preset's is not kept
+PUT   /admin/theme/layout                   → { layout_key, ui_pack? }   the pair must fit (422)
+PUT   /admin/theme/pack                     → { ui_pack }         (layout-এর সাথে সঙ্গত হতে হবে - docs/UI-PACKS.md)
+POST  /admin/theme/preset                   → { preset_key }      an active preset of this type; the current one again = back to the preset
+POST  /admin/theme/logo                     → multipart           (favicon and square icon: /admin/settings/website/favicon | /icon, D364)
 
 # Super Admin (any institution, regardless of plan)
 GET|PUT  /super/institutions/{id}/theme            (existing — now also accepts layout_key, ui_pack, tokens, preset_key)
@@ -90,7 +91,7 @@ GET      /super/institutions/{id}/theme/history                       (existing)
 GET|POST /super/theme-presets
 PUT|DELETE /super/theme-presets/{id}        → DELETE refused (422) while any institution uses it
 ```
-প্রতিটি পরিবর্তন `institution_theme_logs`-এ old/new JSON সহ লেখা হয় (বিদ্যমান audit) এবং cache key `bootstrap:{id}` ও `theme:{id}` মুছে যায়।
+প্রতিটি পরিবর্তন `audit_logs`-এ `theme.updated` হিসেবে লেখা হয় (D374: `institution_theme_logs` বানানো হয় না) এবং cache key `bootstrap:{id}` ও `theme:{id}` মুছে যায়।
 
 ### Effective Theme Object (Response Shape — Fixed Contract)
 ```json
@@ -499,8 +500,8 @@ Props: `{ nav, user, institution, theme, children }`। প্রতিটি la
 2. **Layout** — চারটি layout-এর wireframe thumbnail থেকে বাছাই।
 2b. **UI Pack** (চেহারার গঠন) — `available_packs` থেকে বাছাই, প্রতিটির কার্ড: নাম, কী বদলায় (ট্যাব/মোডাল/তালিকা/পাতার সাজ) ও পূর্বরূপ; layout-এর সাথে অসঙ্গত pack ধূসর ও কারণসহ।
 3. **Colors** — তিনটি color picker + ৮টি তৈরি palette; primary খুব হালকা/খুব গাঢ় হলে contrast সতর্কতা (text স্বয়ংক্রিয় `on_primary`)।
-4. **Style** — font, radius, density, card style, sidebar style, table style, login template: প্রতিটি segmented control।
-5. **Logo & Favicon** — upload (PNG/SVG/WebP, ≤ 1MB; favicon ≤ 200KB)।
+4. **Style** — (font দেওয়া হয় না: D252) radius, density, card style, sidebar style, table style, login template: প্রতিটি segmented control।
+5. **Logo & Favicon** — `/admin/settings/website`-এ (D364); এখানে শুধু সেখানে যাওয়ার লিংক।
 6. **Live preview** — ডানে একটি ছোট নকল dashboard, যা form state থেকে `ThemeProvider`-এর মতোই CSS variable নেয় — Save-এর আগে পরিবর্তন দেখা যায়। "Reset to preset" বাটন।
 
 Super Admin-এর বাড়তি পেজ `/super-admin/theme-presets`: preset CRUD (একই editor + `allowed_types`, `is_premium`, preview image)।
@@ -508,6 +509,8 @@ Super Admin-এর বাড়তি পেজ `/super-admin/theme-presets`: pr
 ---
 
 ## Subscription Plan Gating
+> **D374 (2), D47 (5):** এই টেবিল আর প্রযোজ্য নয়। `/admin/settings/appearance`-এর সবকিছু প্রতিটি প্রতিষ্ঠান পায়; premium শুধু একটি লেবেল। `white_label` আগের মতোই আলাদা।
+
 | Capability | Tutor / Coaching / Basic | Pro | Enterprise |
 |---|---|---|---|
 | Free preset থেকে বাছাই (layout সহ) | ✅ | ✅ | ✅ |

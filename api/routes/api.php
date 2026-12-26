@@ -438,6 +438,10 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/theme',                    [ThemeController::class, 'show']);
             Route::put('/admin/theme',                    [ThemeController::class, 'update']);
             Route::post('/admin/theme/logo',              [ThemeController::class, 'logo']);
+            Route::put('/admin/theme/tokens',             [ThemeController::class, 'tokens']);      // D374 THM.1
+            Route::put('/admin/theme/layout',             [ThemeController::class, 'layout']);
+            Route::put('/admin/theme/pack',               [ThemeController::class, 'pack']);
+            Route::post('/admin/theme/preset',            [ThemeController::class, 'preset']);
             // D205 PERM.1: teacher feature switches - for every teacher, and one teacher's exceptions
             Route::get('/admin/teacher-features',             [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'institution']);
             Route::put('/admin/teacher-features',             [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'updateInstitution']);

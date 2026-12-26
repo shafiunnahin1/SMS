@@ -113,6 +113,7 @@ const StudentWallet = lazy(() => import('../pages/wallet/StudentWallet'))   // D
 const WalletRecharges = lazy(() => import('../pages/super/WalletRecharges'))
 const SmsSenders = lazy(() => import('../pages/super/SmsSenders'))
 const Terminology = lazy(() => import('../pages/admin/settings/Terminology'))   // D374 TERM.1
+const Appearance = lazy(() => import('../pages/admin/settings/Appearance'))   // D374 THM.1
 const ThemePresets = lazy(() => import('../pages/super/ThemePresets'))
 const SuperDomains = lazy(() => import('../pages/super/SuperDomains'))   // D260 SAP.3
 const PaymentSettings = lazy(() => import('../pages/payments/PaymentSettings'))
@@ -319,6 +320,7 @@ export const tenantRoutes = [
     { path: 'settings/memo', element: S(MemoSettings) },   // D210 MEMO.1
     { path: 'settings/madrasa', element: S(MadrasaSettings) },   // D214 MAD.1
     { path: 'settings/terminology', element: S(Terminology) },   // D374 TERM.1
+    { path: 'settings/appearance', element: S(Appearance) },   // D374 THM.1
     { path: 'hifz', element: S(Hifz) },
     { path: 'analytics', element: S(Analytics, { mode: 'admin' }) },   // D248 ANL.2
     { path: 'devices', element: S(AttendanceDevices, { mode: 'admin' }) },   // D249 ADV.3
