@@ -423,8 +423,8 @@ These menu lines open a "not built yet" page: the menu lists them, but there is 
 | Admin | জরুরি বার্তা | /admin/sms/emergency | hidden (since R4, PR 64) | docs/modules/communication-plus.md, docs/modules/extended-features.md |
 | Admin | থিম ও চেহারা | /admin/settings/appearance | shown | docs/modules/panels-and-features.md |
 | Admin | শব্দ-কোষ (terminology) | /admin/settings/terminology | shown | docs/modules/panels-and-features.md, docs/modules/institution-types.md |
-| Super admin | Payout অ্যাকাউন্ট | /super-admin/payout-accounts | shown | docs/modules/online-fee-payment.md, docs/modules/panels-and-features.md |
-| Super admin | Settlement | /super-admin/settlements | shown | docs/modules/subscription.md, docs/modules/platform-ops.md |
+| Super admin | Payout অ্যাকাউন্ট | /super-admin/payout-accounts | hidden (since R4, SAP.7) | docs/modules/online-fee-payment.md, docs/modules/panels-and-features.md |
+| Super admin | Settlement | /super-admin/settlements | hidden (since R4, SAP.7) | docs/modules/subscription.md, docs/modules/platform-ops.md |
 | Super admin | কাস্টম ডোমেইন | /super-admin/domains | shown | docs/modules/custom-domain.md |
 | Super admin | থিম প্রিসেট | /super-admin/theme-presets | shown | docs/modules/panels-and-features.md, docs/modules/subscription.md |
 - Also to check: /admin/transport/live (module gps) has no page either; it is probably hidden by the module gate (gps is not in config/release.php).
