@@ -14,6 +14,7 @@ use App\Support\Pdf\PdfQuestionSplitter;
 use App\Support\Pdf\PdfTextExtractor;
 use App\Support\Toon\ToonDecoder;
 use App\Support\Toon\ToonException;
+use Illuminate\Http\File;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -26,28 +27,52 @@ class QbImportService
 {
     public const SCHEMA_V5 = 'exam-management.universal-content-json.v5';
 
-    public function __construct(private QbImportNormalizer $normalizer, private QbQuestionWriter $writer) {}
+    public function __construct(private QbImportNormalizer $normalizer, private QbQuestionWriter $writer, private QbImportPictures $pictures) {}
 
     /**
-     * @param list<array{name:string, bytes:string}> $files pasted text arrives as one file named "pasted.json" / "pasted.toon"
+     * @param list<array{name:string, bytes?:string, path?:string}> $files an upload by its path (it is never read whole here); pasted text as
+     *        the bytes of one file named "pasted.json" / "pasted.toon"
      */
     public function create(User $user, array $files, ?string $format = null, ?int $pageFrom = null, ?int $pageTo = null): array
     {
         if ($files === []) throw new BusinessException('nothing to import', 'qb_import_empty', 422);
         $max = (int) config('qb_import.max_files');
         if (count($files) > $max) throw new BusinessException("at most {$max} files", 'qb_import_too_many_files', 422, ['max' => $max]);
-        $format ??= $this->format($files[0]['name'], $files[0]['bytes']);
-        $list = array_map(fn ($f) => ['name' => mb_substr($f['name'], 0, 200), 'sha256' => hash('sha256', $f['bytes']), 'bytes' => strlen($f['bytes'])], $files);
+        $format ??= $this->format($files[0]['name'], $files[0]['bytes'] ?? (string) file_get_contents($files[0]['path'], false, null, 0, 1024));
+        $list = array_map(fn ($f) => ['name' => mb_substr($f['name'], 0, 200), 'sha256' => isset($f['path']) ? hash_file('sha256', $f['path']) : hash('sha256', $f['bytes']),
+            'bytes' => isset($f['path']) ? filesize($f['path']) : strlen($f['bytes'])], $files);
         $source = hash('sha256', $format . '|' . implode('|', array_column($list, 'sha256')) . ($format === 'pdf' ? "|{$pageFrom}-{$pageTo}" : ''));
 
-        $existing = QbImportBatch::where('created_by', $user->id)->where('source_sha256', $source)->where('status', '!=', 'failed')->latest('id')->first();
-        if ($existing) return [$existing, false];                       // the same upload again: the batch already made from it
+        if ($existing = $this->same($user, $source)) return [$existing, false];
 
         $batch = QbImportBatch::create(['uuid' => (string) Str::uuid(), 'format' => $format, 'files' => $list, 'source_sha256' => $source,
             'status' => 'parsing', 'created_by' => $user->id] + ($format === 'pdf' ? ['page_from' => $pageFrom, 'page_to' => $pageTo] : []));
-        foreach ($files as $i => $f) Storage::disk('private')->put($this->path($batch, $i), $f['bytes']);
+        foreach ($files as $i => $f) {
+            if (isset($f['path'])) Storage::disk('private')->putFileAs(dirname($this->path($batch, $i)), new File($f['path']), basename($this->path($batch, $i)));
+            else Storage::disk('private')->put($this->path($batch, $i), $f['bytes']);
+        }
         ParseQbImportBatch::dispatch($batch->id);
         return [$batch->fresh(), true];
+    }
+
+    /** D373: one ZIP - its table of contents is checked now (a refusal is told at once), its files are taken out in the queue */
+    public function createZip(User $user, string $name, string $path): array
+    {
+        $source = hash('sha256', 'zip|' . hash_file('sha256', $path));
+        if ($existing = $this->same($user, $source)) return [$existing, false];
+        $found = $this->pictures->inspect($path);
+        $files = array_map(fn ($r) => ['name' => mb_substr($name, 0, 100) . '/' . $r['name'], 'bytes' => $r['bytes']], $found['records']);
+        $uuid = (string) Str::uuid();
+        if (!Storage::disk('private')->putFileAs("platform/qb-imports/{$uuid}", new File($path), 'source.zip')) throw new \RuntimeException('the ZIP could not be stored');
+        $batch = QbImportBatch::create(['uuid' => $uuid, 'format' => 'zip', 'files' => $files, 'source_sha256' => $source, 'status' => 'parsing', 'created_by' => $user->id]);
+        ParseQbImportBatch::dispatch($batch->id);
+        return [$batch->fresh(), true];
+    }
+
+    /** the same upload again: the batch already made from it */
+    private function same(User $user, string $source): ?QbImportBatch
+    {
+        return QbImportBatch::where('created_by', $user->id)->where('source_sha256', $source)->where('status', '!=', 'failed')->latest('id')->first();
     }
 
     /** the first job: read every file once, check the totals, then queue the chunks */
@@ -58,6 +83,7 @@ class QbImportService
         $chunks = [];
         try {
             if ($batch->format === 'pdf' && !$this->extractPdf($batch)) return;
+            if ($batch->format === 'zip') $this->pictures->extract($batch);
             foreach ($batch->files as $i => $f) {
                 [$records, $document, $v] = $this->read($batch, $i);
                 $version ??= $v;
@@ -87,6 +113,7 @@ class QbImportService
             $n = is_array($raw) ? $this->normalizer->normalize($raw, $document)
                 : ['payload' => [], 'errors' => [['path' => '', 'message' => 'a question must be an object']], 'warnings' => [], 'type_slug' => null, 'has_math' => false];
             if ($batch->format === 'pdf') $n = $this->pdfNotes($batch, is_array($raw) ? $raw : [], $n);
+            $n['errors'] = array_merge($n['errors'], $this->pictures->errors($batch, $n['payload']));   // D373
             $rows[$index] = $n + ['page_number' => is_array($raw) && is_int($raw['page_number'] ?? null) ? $raw['page_number'] : null];
         }
         $dupes = $this->duplicates($rows);
@@ -169,6 +196,7 @@ class QbImportService
         if (array_key_exists('subject', $changes) && !array_key_exists('chapter', $changes)) unset($payload['chapter'], $payload['topic']);
         if (array_key_exists('chapter', $changes) && !array_key_exists('topic', $changes)) unset($payload['topic']);
         $n = $this->normalizer->normalize(array_filter($payload, fn ($v) => $v !== null), [], $sourceIndexes);
+        $n['errors'] = array_merge($n['errors'], $this->pictures->errors($record->batch, $n['payload']));
         $dupes = $this->duplicates([0 => $n]);
         $dupe = $dupes[0] ?? null;
         $status = $dupe === null ? 'none' : ($record->duplicate_question_id === $dupe && $record->duplicate_status !== 'none' ? $record->duplicate_status : 'possible');
@@ -214,7 +242,7 @@ class QbImportService
                 $body = $this->normalizer->editorBody($locked->payload ?? [], function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
                 if ($errors) return ['errors' => $errors];
 
-                $in = $this->writer->placed($body);
+                $in = $this->writer->placed($this->pictures->place($locked->batch, $body));
                 $question = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
                     + ['language' => $locked->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'draft', 'created_by' => $user->id]);
                 $this->writer->children($question, $in, $user);
@@ -248,7 +276,7 @@ class QbImportService
         $result = ['imported' => 0, 'invalid' => 0, 'duplicate_unresolved' => 0, 'skipped' => 0, 'failed' => 0];
         $batchId = $batch->id;
         QbImportRecord::where('qb_import_batch_id', $batchId)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
-            ->chunkById(200, function ($records) use ($batchId, $user, &$result) {
+            ->chunkById(200, function ($records) use ($batch, $batchId, $user, &$result) {
                 foreach ($records as $r) {
                     if ($r->errors) { $result['invalid']++; continue; }
                     if ($r->duplicate_status === 'possible') { $result['duplicate_unresolved']++; continue; }
@@ -257,8 +285,8 @@ class QbImportService
                     $body = $this->normalizer->editorBody($r->payload, function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
                     if ($errors) { $r->update(['errors' => $errors, 'selected' => false]); $result['invalid']++; continue; }
                     try {
-                        DB::transaction(function () use ($batchId, $r, $body, $user) {
-                            $in = $this->writer->placed($body);
+                        DB::transaction(function () use ($batch, $batchId, $r, $body, $user) {
+                            $in = $this->writer->placed($this->pictures->place($batch, $body));
                             $q = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
                                 + ['language' => $r->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'review', 'created_by' => $user->id]);
                             $this->writer->children($q, $in, $user);
@@ -301,7 +329,7 @@ class QbImportService
             return [$records, [], 'pdf'];
         }
         $bytes = Storage::disk('private')->get($this->path($batch, $fileIndex)) ?? '';
-        $data = $batch->format === 'toon' ? ToonDecoder::decode($bytes) : json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $bytes), true, 64, JSON_THROW_ON_ERROR);
+        $data = pathinfo($this->path($batch, $fileIndex), PATHINFO_EXTENSION) === 'toon' ? ToonDecoder::decode($bytes) : json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $bytes), true, 64, JSON_THROW_ON_ERROR);
         if (!is_array($data)) throw new BusinessException('the file is not a question list', 'qb_import_shape', 422);
         if (array_is_list($data)) return [$data, [], self::SCHEMA_V5];
         if (!array_key_exists('questions', $data) || !is_array($data['questions'])) throw new BusinessException('the file has no "questions" list', 'qb_import_shape', 422);
@@ -371,6 +399,7 @@ class QbImportService
 
     private function path(QbImportBatch $batch, int $i): string
     {
-        return "platform/qb-imports/{$batch->uuid}/{$i}." . $batch->format;
+        $ext = $batch->format === 'zip' ? strtolower(pathinfo($batch->files[$i]['name'], PATHINFO_EXTENSION)) : $batch->format;
+        return "platform/qb-imports/{$batch->uuid}/{$i}.{$ext}";
     }
 }
