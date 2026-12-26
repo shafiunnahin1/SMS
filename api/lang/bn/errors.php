@@ -111,6 +111,7 @@ return [
     'holiday_date'          => 'ছুটির দিনে উপস্থিতি নেওয়া যায় না (:date)।',
     'not_enrolled'          => 'Student #:student এই :batch-এ ভর্তি নন।',
     'theme_not_allowed'     => 'এই থিম এই ধরনের প্রতিষ্ঠানের জন্য নয়।',
+    'theme_preset_off'      => 'এই সাজটি এখন বন্ধ, অন্য একটি বেছে নিন।',
     'ui_pack_layout'        => '":pack" UI Pack ":layout" লেআউটের সাথে চলে না।',
     'theme_preset_in_use'   => 'এই প্রিসেট কোনো প্রতিষ্ঠান ব্যবহার করছে, তাই মোছা যাবে না। চাইলে বন্ধ করে রাখুন।',   // D260 SAP.2
     'bn_required'           => 'বাংলা (bn) বন্ধ করা যায় না।',

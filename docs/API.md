@@ -418,7 +418,7 @@ POST  /super/institutions/{id}/theme/favicon → Super Admin: upload institution
 GET   /super/institutions/{id}/theme/history → Theme change audit log
 POST  /super/institutions/{id}/theme/reset   → Reset to default theme
 GET   /admin/theme                      → Institution Admin: view own theme
-PUT   /admin/theme                      → Institution Admin: update own theme (Pro+ only)
+PUT   /admin/theme                      → Institution Admin: update own theme (every institution, D374)
 GET   /theme/public                     → Public: unauthenticated, used by Login page
 ```
 
@@ -459,8 +459,8 @@ POST     /subscription/sms-credits       → buy prepaid SMS credits
 
 ### Theme & Layout — docs/THEMING.md
 ```
-GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout
-POST     /admin/theme/preset             POST /admin/theme/logo | /favicon
+GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout | /pack
+POST     /admin/theme/preset             POST /admin/theme/logo
 GET|POST /super/theme-presets            PUT|DELETE /super/theme-presets/{id}
 ```
 
@@ -543,7 +543,7 @@ Request header: Accept-Language (sent by the SPA); response header: Content-Lang
 
 ### Revision 8 — UI Pack
 ```
-PUT  /admin/theme/pack          { ui_pack }      [admin, feature custom_branding]   - must be compatible with the effective layout_key (422 otherwise)
+PUT  /admin/theme/pack          { ui_pack }      [admin, every institution: D374]   - must be compatible with the effective layout_key (422 otherwise)
 GET  /admin/theme               → …, available_packs:[{key,label,layouts}]
 (Super Admin: PUT /super/institutions/{id}/theme also accepts ui_pack)
 ```
