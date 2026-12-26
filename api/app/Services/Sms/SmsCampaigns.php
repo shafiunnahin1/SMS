@@ -19,7 +19,6 @@ use Illuminate\Validation\ValidationException;
 class SmsCampaigns
 {
     public const CONFIRM_FROM = 500;
-    private const DAILY_CAP = 1000;
     private const ZONE = 'Asia/Dhaka';
 
     public function __construct(private SmsAudience $audience, private SmsService $sms) {}
@@ -30,7 +29,7 @@ class SmsCampaigns
     public function options(): array
     {
         $loc = $this->locale();
-        return ['locale' => $loc, 'confirm_from' => self::CONFIRM_FROM, 'daily_cap' => $this->cap(),
+        return ['locale' => $loc, 'confirm_from' => self::CONFIRM_FROM,
             'audiences' => collect(SmsAudience::TYPES)->map(fn ($t) => ['type' => $t, 'label' => $this->audience->name($t),
                 'words' => array_map(fn ($w) => ['word' => $w, 'label' => __("sms_templates.words.{$w}")], SmsAudience::words($t))])->all(),
             'templates' => SmsTemplate::where('is_system', false)->where('is_active', true)->where('category', 'promotional')->orderBy('name')->get()
@@ -73,7 +72,7 @@ class SmsCampaigns
         $total = count($n['to']);
         return ['recipients' => $total, 'refused' => $n['refused'], 'no_number' => $n['no_number'], 'parts' => $n['parts'], 'sample' => reset($n['to']) ?: null,
             'own_route' => $n['own'], 'enabled' => $n['enabled'], 'cost' => $n['own'] ? null : Money::format($n['cost']), 'balance' => $n['own'] ? null : Money::format($n['balance']),
-            'enough' => $n['cost'] <= $n['balance'] || $n['own'], 'typed' => $total >= self::CONFIRM_FROM, 'cap_left' => max(0, $this->cap() - $this->usedOn(now())),
+            'enough' => $n['cost'] <= $n['balance'] || $n['own'], 'typed' => $total >= self::CONFIRM_FROM,
             'goes_at' => $this->afterQuiet(now())->toIso8601String()];
     }
 
@@ -91,7 +90,6 @@ class SmsCampaigns
         }
         if (!$n['own'] && $n['cost'] > $n['balance']) throw new BusinessException('SMS wallet balance too low', 'sms_quota_exceeded', 402);
         $when = $this->afterQuiet($at ?? now());
-        if ($this->usedOn($when) + $total > $this->cap()) throw new BusinessException('daily SMS limit', 'sms_daily_cap', 422, ['max' => $this->cap()]);
         $now = $when->lte(now());
         // the state is changed in one step, so two clicks never send twice
         $changed = SmsCampaign::whereKey($c->id)->where('status', 'draft')->update(['status' => $now ? 'sending' : 'scheduled', 'scheduled_at' => $when->copy()->setTimezone(config('app.timezone')),
@@ -196,16 +194,6 @@ class SmsCampaigns
     {
         $q = (Tenancy::current()?->settings ?? [])['sms']['quiet_hours'] ?? null;
         return is_array($q) && preg_match('/^\d\d:\d\d$/', $q[0] ?? '') && preg_match('/^\d\d:\d\d$/', $q[1] ?? '') ? [$q[0], $q[1]] : ['22:00', '07:00'];
-    }
-
-    private function cap(): int { return max(1, (int) ((Tenancy::current()?->settings ?? [])['sms']['daily_cap'] ?? self::DAILY_CAP)); }
-
-    /** SMS of the campaigns of that day: planned ones with all their recipients, a cancelled one only with what had gone */
-    private function usedOn(CarbonInterface $day): int
-    {
-        $from = $day->copy()->setTimezone(self::ZONE)->startOfDay()->setTimezone(config('app.timezone'));
-        return (int) SmsCampaign::where('kind', 'campaign')->whereIn('status', ['scheduled', 'sending', 'done', 'cancelled'])->where('scheduled_at', '>=', $from)
-            ->where('scheduled_at', '<', $from->copy()->addDay())->sum(DB::raw("CASE WHEN status = 'cancelled' THEN sent_count ELSE total_recipients END"));
     }
 
     /** the typed number, in Bangla or English digits */
