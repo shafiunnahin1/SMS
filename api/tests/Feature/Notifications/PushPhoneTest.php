@@ -169,20 +169,23 @@ class PushPhoneTest extends TestCase
         $tell = fn (string $key, string $type = 'notice_new') => Tenancy::as($this->i->fresh(), fn () => app(Bell::class)->tell([$with->id, $without->id], $type, 'bell.notice', ['title' => 'T', 'content' => 'C'], ['notice_id' => 1], $key));
 
         $this->assertSame(2, $tell('n:1'));
-        Queue::assertNothingPushed();                                             // off by default
+        Queue::assertPushed(SendPushJob::class, 1);                               // on by default (D372)
+        $this->setPush(['enabled' => false]);
+        $tell('n:off');
+        Queue::assertPushed(SendPushJob::class, 1);                               // the institution switched it off
         $this->setPush(['enabled' => true, 'events' => ['notice_new' => false]]);
         $tell('n:2');
-        Queue::assertNothingPushed();                                             // this event is off
+        Queue::assertPushed(SendPushJob::class, 1);                                          // this event is off
         $this->setPush(['enabled' => true]);
         $this->assertSame(2, $tell('n:3'));
         $this->assertSame(0, $tell('n:3'), 'the job ran again');
         $tell('n:4', 'fee_refund');                                               // not an event of the push list
-        Queue::assertPushed(SendPushJob::class, 1);
-        $row = $with->notifications()->where('id', Queue::pushed(SendPushJob::class)->first()->notificationId)->sole();
+        Queue::assertPushed(SendPushJob::class, 2);
+        $row = $with->notifications()->where('id', Queue::pushed(SendPushJob::class)->last()->notificationId)->sole();
         $this->assertSame('notice_new', $row->data['type'], 'the push carries the id of the bell row');
         config(['services.fcm.project_id' => null]);
         $this->assertSame(2, $tell('n:5'), 'no Firebase: the bell as ever');
-        Queue::assertPushed(SendPushJob::class, 1);
+        Queue::assertPushed(SendPushJob::class, 2);
         Queue::assertNotPushed(SendBellJob::class);
     }
 
@@ -190,16 +193,16 @@ class PushPhoneTest extends TestCase
     {
         $admin = $this->makeUser($this->i, 'admin');
         $all = array_fill_keys(Push::EVENTS, true);
-        $this->api('GET', $this->host, 'admin/settings/push', $admin)->assertOk()->assertExactJson(['success' => true, 'data' => ['enabled' => false, 'ready' => true, 'events' => $all]]);
-        $this->api('PUT', $this->host, 'admin/settings/push', $admin, ['enabled' => true])->assertOk()->assertJsonPath('data.enabled', true);
+        $this->api('GET', $this->host, 'admin/settings/push', $admin)->assertOk()->assertExactJson(['success' => true, 'data' => ['enabled' => true, 'ready' => true, 'events' => $all]]);   // D372
+        $this->api('PUT', $this->host, 'admin/settings/push', $admin, ['enabled' => false])->assertOk()->assertJsonPath('data.enabled', false);
         $this->api('PUT', $this->host, 'admin/settings/push', $admin, ['events' => ['fee_paid' => false]])->assertOk()
-            ->assertJsonPath('data.events', array_replace($all, ['fee_paid' => false]))->assertJsonPath('data.enabled', true);
+            ->assertJsonPath('data.events', array_replace($all, ['fee_paid' => false]))->assertJsonPath('data.enabled', false);   // stays as chosen
         $this->assertSame(2, AuditLog::anyInstitution()->where('action', 'push_settings.updated')->count());
         foreach ([[], ['events' => ['otp' => true]], ['events' => ['fee_paid' => 'loud']], ['enabled' => 'x']] as $bad) $this->api('PUT', $this->host, 'admin/settings/push', $admin, $bad)->assertStatus(422);
         foreach (['teacher', 'accountant', 'institution_staff', 'student', 'parent'] as $role) {
-            $this->api('PUT', $this->host, 'admin/settings/push', $this->makeUser($this->i, $role), ['enabled' => false])->assertForbidden();
+            $this->api('PUT', $this->host, 'admin/settings/push', $this->makeUser($this->i, $role), ['enabled' => true])->assertForbidden();
         }
-        $this->assertTrue((bool) $this->i->fresh()->settings['push']['enabled']);
+        $this->assertFalse((bool) $this->i->fresh()->settings['push']['enabled']);
     }
 
     public function test_every_event_has_its_texts(): void
@@ -211,8 +214,7 @@ class PushPhoneTest extends TestCase
 
     public function test_each_role_chooses_push_for_themselves_and_the_other_choices_stay(): void
     {
-        Queue::fake();
-        $this->setPush(['enabled' => true]);
+        Queue::fake();                                                            // the institution chose nothing: on (D372)
         foreach (['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent'] as $n => $role) {
             $u = $this->makeUser($this->i, $role);
             $u->forceFill(['notification_preferences' => ['sms' => false]])->save();

@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-// D365 (4b), (7) PUSH.1: the institution's push switch (off until switched on) and one switch per event; institutions.settings.push
+// D365 (4b), D372: the institution's push switch (on until switched off) and one switch per event; institutions.settings.push
 class PushSettingController extends Controller
 {
     public function __construct(private Push $push) {}
