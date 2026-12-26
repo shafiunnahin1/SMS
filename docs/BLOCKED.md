@@ -429,6 +429,9 @@ These menu lines open a "not built yet" page: the menu lists them, but there is 
 | Super admin | থিম প্রিসেট | /super-admin/theme-presets | shown | docs/modules/panels-and-features.md, docs/modules/subscription.md |
 - Also to check: /admin/transport/live (module gps) has no page either; it is probably hidden by the module gate (gps is not in config/release.php).
 - Needed from the owner: which of these to build first; then a D-row approving the task (as with D360), after which each is built in its own PR.
+
+- Update 2026-12-26 (SAP.2): theme presets are built. Custom domains (SAP.3) needs no new decision either (D260). The draft D374 (branch `claude/d374-draft`) covers terminology, appearance, messages, SMS templates, campaigns and the emergency message; payout accounts and settlements wait for a real gateway with platform collection (D217).
+
 ## 2026-12-24 · ONEP.1 · A ticked person still gets less than the admin on some pages (D353 (3))
 D353 (3): a page ticked "edit" is the admin's whole page. Exams, homework, online class and parents' meeting did not work for a ticked teacher and are fixed (ONEP.1 follow-up of this date). Found on the way and left as they are, because each one changes what a person may see or do:
 | Page | What a ticked person meets now | Why |
