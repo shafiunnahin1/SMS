@@ -177,6 +177,13 @@ export default function QbQuestionEdit() {
     }
     track(e)
   }
+  // the selection is set at once; the focus waits a frame, so a dialog can close first. A writer who has selected or typed something else
+  // by then keeps that: the late step must not put the old selection back
+  const putCursor = (el, start, end) => {
+    el.setSelectionRange(start, end)
+    const [value, from, to] = [el.value, el.selectionStart, el.selectionEnd]
+    requestAnimationFrame(() => { if (active.current?.el === el && el.value === value && el.selectionStart === from && el.selectionEnd === to) el.focus() })
+  }
   const run = (fn, ...args) => {
     const a = active.current
     if (!a) { useUiStore.getState().addToast(t('qbed.pick_field'), 'error'); return }
@@ -186,7 +193,7 @@ export default function QbQuestionEdit() {
     valueSnapshots.current.set(a.name, r.value)
     setValue(a.name, r.value, { shouldDirty: true })
     active.current = { ...a, start: r.start, end: r.end }
-    requestAnimationFrame(() => { a.el.focus(); a.el.setSelectionRange(r.start, r.end) })
+    putCursor(a.el, r.start, r.end)
   }
   const applyHistory = (direction) => {
     const a = active.current
@@ -198,7 +205,7 @@ export default function QbQuestionEdit() {
     valueSnapshots.current.set(a.name, step.entry.value)
     setValue(a.name, step.entry.value, { shouldDirty: true })
     active.current = { ...a, start: step.entry.start, end: step.entry.end }
-    requestAnimationFrame(() => { a.el.focus(); a.el.setSelectionRange(step.entry.start, step.entry.end) })
+    putCursor(a.el, step.entry.start, step.entry.end)
   }
   // D118: qbank's graph tool opens on the field the writer was last in; its token goes in through run(), like every ribbon action
   const insertGraph = async () => {
