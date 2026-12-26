@@ -13,7 +13,7 @@ final class AdminPages
         'attendance-group' => ['attendance', 'period-att', 'student-leave', 'devices'],
         'academic' => ['programs', 'batches', 'next-year', 'roll-setup', 'year-sections', 'subjects', 'routine', 'substitution', 'calendar', 'syllabus', 'homework', 'online-class', 'promotion'],
         'exam-group' => ['results', 'exams', 'question-bank', 'ai', 'qb-papers', 'study-materials', 'qb-spending', 'admit-cards', 'merit-list', 'result-sheets', 'quiz'],
-        'fees' => ['collect', 'dues', 'receipts', 'installments', 'categories', 'waivers', 'online', 'refunds', 'scholarships', 'expenses', 'cashbook', 'teacher_payouts', 'payouts', 'acc-vouchers', 'acc-accounts', 'acc-budgets', 'acc-bank', 'acc-reports'],
+        'fees' => ['collect', 'dues', 'fee-reminders', 'receipts', 'installments', 'categories', 'waivers', 'online', 'refunds', 'scholarships', 'expenses', 'cashbook', 'teacher_payouts', 'payouts', 'acc-vouchers', 'acc-accounts', 'acc-budgets', 'acc-bank', 'acc-reports'],
         'communication' => ['notices', 'letters', 'sms', 'sms-templates', 'sms-campaigns', 'emergency', 'meetings', 'events'],
         'hr' => ['people-access', 'hr-components', 'hr-revisions', 'hr-increments', 'hr-bonus', 'hr-adjustments', 'hr-advances', 'hr-payroll', 'hr-pf', 'leave', 't-att', 'hr-reports', 'cpd'],
         'campus' => ['library', 'transport', 'gps', 'hostel', 'inventory', 'visitors'],

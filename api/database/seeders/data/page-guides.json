@@ -1596,6 +1596,34 @@
    "Pressing \"Take installment\" without taking the cash."
   ]
  },
+ "admin/fees/reminders": {
+  "title_bn": "বকেয়ার রিমাইন্ডার",
+  "title_en": "Reminders of unpaid fees",
+  "steps_bn": [
+   "কী কাজে: যাদের বেতন বা অন্য ফি বাকি, তাদের অভিভাবককে মনে করানো।",
+   "শ্রেণি ও শাখা বেছে \"তালিকা দেখুন\" চাপুন। খালি রাখলে সবার তালিকা আসে।",
+   "সবাইকে বা কয়েকজনকে টিক দিন।",
+   "কীভাবে যাবে বাছুন: আগে অ্যাপে ও পরে না-দেখাদের SMS, শুধু অ্যাপে, অথবা এখনই সবাইকে SMS।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে মিলিয়ে নিন, তারপর \"রিমাইন্ডার পাঠান\" চাপুন।",
+   "নিচের তালিকায় চাপলে কে দেখেছেন আর কে দেখেননি তা দেখা যায়; সেখান থেকেই বাকিদের এখনই SMS দেওয়া বা অপেক্ষার SMS বাতিল করা যায়।"
+  ],
+  "steps_en": [
+   "What for: reminding the guardians of students with unpaid fees.",
+   "Choose the class and section and press \"Show the list\". Left empty, everybody is listed.",
+   "Tick everybody or some.",
+   "Choose how it goes: the app first and later an SMS to who has not seen it, only the app, or an SMS to all now.",
+   "Press \"See recipients and cost\", check it, then press \"Send the reminder\".",
+   "Press a line of the list below to see who has seen it; there you can also send the SMS to the rest now, or cancel the SMS that wait."
+  ],
+  "mistakes_bn": [
+   "টাকা নেওয়ার পর রসিদ না কাটা; তখন তালিকায় বকেয়া থেকে যায় এবং রিমাইন্ডার চলে যায়।",
+   "ওয়ালেটে টাকা কম রাখা; SMS-এর সময় সবার জন্য টাকা না থাকলে একটিও SMS যায় না।"
+  ],
+  "mistakes_en": [
+   "Taking money without making the receipt; the student stays in the list and is reminded.",
+   "Keeping too little in the wallet; if it cannot pay for all when the SMS are due, none goes."
+  ]
+ },
  "admin/fees/receipts": {
   "title_bn": "রসিদ",
   "title_en": "Receipts",

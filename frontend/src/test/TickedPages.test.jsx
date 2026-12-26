@@ -22,6 +22,7 @@ import Reports from '../pages/reports/Reports'
 import SmsCenter from '../pages/admin/sms/SmsCenter'
 import SmsTemplates from '../pages/admin/sms/SmsTemplates'
 import SmsCampaigns from '../pages/admin/sms/SmsCampaigns'
+import FeeReminders from '../pages/admin/fees/FeeReminders'
 import SmsEmergency from '../pages/admin/sms/SmsEmergency'
 import Behavior from '../pages/behavior/Behavior'
 import QbPapers from '../pages/qb/QbPapers'
@@ -77,6 +78,9 @@ const PAGES = [
   { key: 'admission', name: 'admission: the list of the chosen', path: '/admin/admission', el: AdmissionCycles, open: ['applications'], data: { '/admission/cycles': d([cycle({ id: 8, status: 'listing' })]), '/admission/cycles/8/applications': d([applicant({ list_status: 'selected' }), applicant({ id: 32, application_no: 'A-2', list_status: 'waiting' })], { meta: { status: 'listing', application_fee: '0.00', methods: [] } }) } },
   { key: 'waivers', path: '/admin/fees/waivers', el: FeeWaivers, data: { '/fees/waivers': d([waiver(1, 'pending'), waiver(2, 'approved', true)], { meta: { current_page: 1, last_page: 1 } }) } },
   { key: 'dues', path: '/admin/fees/dues', el: FeeLedger, data: { '/fees/report': d({ month: '2026-12', collected: '100.00', receipts: 1, waived: '0.00', outstanding: '0.00', by_method: [], by_category: [], defaulters: [] }), '/fees/payments': d([], { meta: { current_page: 1, last_page: 1 } }) } },
+  { key: 'fee-reminders', path: '/admin/fees/reminders', el: FeeReminders, open: ['open-1'], data: { '/fees/reminders': d({ options: { days: 2, max_days: 7, sms: true },
+    reminders: [{ id: 1, students: 2, sms: 'unseen', status: 'scheduled', rest_open: true, sent: 0, failed: 0, recipients: 0, scheduled_at: '2026-12-28T04:00:00Z', created_at: '2026-12-26T04:00:00Z' }] }, { meta: { page: 1, last_page: 1 } }),
+    '/fees/reminders/1/report': d({ told: 1, seen: 0, cost: '0.00', rows: [] }), '/fees/reminders/1/people': d([], { meta: { page: 1, last_page: 1 } }), '/programs': d([]), '/batches': d([]) } },
   { key: 'library', path: '/admin/library', el: Library, data: { '/library/books': d([{ id: 4, title: 'Gitanjali', author: 'Tagore', isbn: null, category: 'Poetry', shelf_location: 'A1', total_copies: 2, available_copies: 1, published_year: null }], { meta: { categories: ['Poetry'] } }), '/library/overdue': d([fined]), '/library/settings': d({ loan_days: 14, fine_per_day: '5.00', max_books: 2 }) } },
   { key: 'visitors', path: '/admin/visitors', el: Visitors, data: { '/visitors': d({ date: '2026-11-21', inside: [v({})], left: [v({ id: 2, visitor_name: 'Rahima', check_out: '2026-11-21T04:00:00Z' })] }), '/visitors/today': d({ date: '2026-11-21', inside: [v({})], left: [v({ id: 2, visitor_name: 'Rahima', check_out: '2026-11-21T04:00:00Z' })] }), '/visitors/report': d({ from: '2026-11-21', to: '2026-11-21', total: 2, per_day: {}, per_purpose: {}, entries: [v({})] }) } },
   { key: 'alumni', path: '/admin/alumni', el: Alumni, data: { '/alumni': d([rafi]), '/alumni/candidates': d([{ id: 8, name: 'Nila', student_id: '2501010002', last_class: 'Class 10', status: 'completed', graduation_year: 2026 }]), '/alumni/stats': d({ total: 1, years: [{ year: 2025, total: 1, verified: 0 }] }), '/alumni/settings': d({ directory: false }) } },
@@ -133,6 +137,7 @@ const READS = {
   sms: ['field Status'],
   'sms-templates': ['button English', 'button text-absent_alert', 'button text-own_a', 'button বাংলা', 'field body_bn (read only)', 'field category (off)', 'field is_active (off)', 'field name (read only)'],
   'sms-campaigns': ['button open-1', 'button open-2', 'field report_status'],
+  'fee-reminders': ['button open-1', 'button show-dues', 'field min', 'field program', 'field seen'],
   emergency: ['button open-1', 'field report_status'],
   'behavior: one student': ['button find', 'field student_code', 'field type_filter'],
   'qb-papers': ['button Question papers', 'button open-folder', 'button open-paper'],

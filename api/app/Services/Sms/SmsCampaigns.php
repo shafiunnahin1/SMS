@@ -63,9 +63,14 @@ class SmsCampaigns
     /** the recipients with their texts, and what they cost now */
     private function count(SmsCampaign $c): array
     {
+        return $this->price($this->audience->build($c->audience, $c->body, Tenancy::current(), $this->locale()));
+    }
+
+    /** @param array $r what SmsAudience::build() gave: the same with the parts, the cost in paisa and the balance of now */
+    public function price(array $r): array
+    {
         $i = Tenancy::current()->fresh();
         $own = $this->sms->ownRoute($i);
-        $r = $this->audience->build($c->audience, $c->body, $i, $this->locale());
         $parts = 0;
         foreach ($r['to'] as $text) $parts += SmsSegments::billable($this->sms->compose($text, $own ?? $this->sms->universalRoute(), $i));
         $cost = $own ? 0 : $parts * Money::toPaisa($this->sms->rate());
@@ -75,12 +80,15 @@ class SmsCampaigns
     /** what the admin sees before anything is sent */
     public function estimate(SmsCampaign $c): array
     {
-        $n = $this->count($c);
+        return $this->priceView($this->count($c)) + ['goes_at' => $this->afterQuiet(now())->toIso8601String()];
+    }
+
+    public function priceView(array $n, bool $on = true): array
+    {
         $total = count($n['to']);
         return ['recipients' => $total, 'refused' => $n['refused'], 'no_number' => $n['no_number'], 'parts' => $n['parts'], 'sample' => reset($n['to']) ?: null,
-            'own_route' => $n['own'], 'enabled' => $n['enabled'], 'cost' => $n['own'] ? null : Money::format($n['cost']), 'balance' => $n['own'] ? null : Money::format($n['balance']),
-            'enough' => $n['cost'] <= $n['balance'] || $n['own'], 'typed' => $total >= self::CONFIRM_FROM,
-            'goes_at' => $this->afterQuiet(now())->toIso8601String()];
+            'own_route' => $n['own'], 'enabled' => $on && $n['enabled'], 'cost' => $n['own'] ? null : Money::format($n['cost']), 'balance' => $n['own'] ? null : Money::format($n['balance']),
+            'enough' => $n['cost'] <= $n['balance'] || $n['own'], 'typed' => $total >= self::CONFIRM_FROM];
     }
 
     /** Send now ($at = null) or at a set time. In the quiet hours it waits for 07:00. */
@@ -92,9 +100,7 @@ class SmsCampaigns
         $total = count($n['to']);
         if (!$total) throw new BusinessException('nobody to send to', 'sms_campaign_empty', 422);
         if (!$n['enabled']) throw new BusinessException('SMS is switched off for this institution', 'sms_disabled', 409);
-        if ($total >= self::CONFIRM_FROM && $this->digits($confirm) !== (string) $total) {
-            throw ValidationException::withMessages(['confirm' => __('sms_campaigns.type_count', ['count' => $total])]);
-        }
+        $this->checkTyped($total, $confirm);
         if (!$n['own'] && $n['cost'] > $n['balance']) throw new BusinessException('SMS wallet balance too low', 'sms_quota_exceeded', 402);
         $when = $this->afterQuiet($at ?? now());
         $now = $when->lte(now());
@@ -106,6 +112,12 @@ class SmsCampaigns
         AuditLog::record($now ? 'sms_campaign.sent' : 'sms_campaign.scheduled', $c, ['recipients' => $total, 'parts' => $n['parts']]);
         if ($now) RunSmsCampaignJob::dispatch($c->id, $c->institution_id)->afterCommit();
         return $c;
+    }
+
+    /** many recipients: their number has to be typed */
+    public function checkTyped(int $total, ?string $confirm): void
+    {
+        if ($total >= self::CONFIRM_FROM && $this->digits($confirm) !== (string) $total) throw ValidationException::withMessages(['confirm' => __('sms_campaigns.type_count', ['count' => $total])]);
     }
 
     /** before it starts: nothing goes; while it runs: the rest does not go */
@@ -125,7 +137,7 @@ class SmsCampaigns
             ->update(['status' => 'done', 'finished_at' => now(), 'failed_count' => DB::raw('GREATEST(0, total_recipients - sent_count)')]);
         if ($this->isQuiet(now())) return 0;
         $n = 0;
-        foreach (SmsCampaign::where('kind', 'campaign')->where('status', 'scheduled')->where('scheduled_at', '<=', now())->orderBy('id')->get() as $c) {
+        foreach (SmsCampaign::whereIn('kind', ['campaign', 'reminder'])->where('status', 'scheduled')->where('scheduled_at', '<=', now())->orderBy('id')->get() as $c) {
             if (!SmsCampaign::whereKey($c->id)->where('status', 'scheduled')->update(['status' => 'sending'])) continue;
             RunSmsCampaignJob::dispatch($c->id, $c->institution_id);
             $n++;
@@ -136,8 +148,12 @@ class SmsCampaigns
     /** the start: the people of this moment, one job for each phone. A wallet that has become too short stops it before the first SMS. */
     public function run(SmsCampaign $c): void
     {
-        if ($c->status !== 'sending') return;
-        $n = $this->count($c);
+        if ($c->status === 'sending') $this->start($c, $this->count($c));
+    }
+
+    /** @param array $n the priced people */
+    public function start(SmsCampaign $c, array $n): void
+    {
         if (!$n['enabled']) { $this->stop($c, 'disabled'); return; }
         if (!$n['own'] && $n['cost'] > $n['balance']) { $this->stop($c, 'balance'); return; }
         $c->update(['total_recipients' => count($n['to']), 'segments_total' => $n['parts']]);

@@ -163,6 +163,7 @@ const ParentResults = lazy(() => import('../pages/parent/Results'))
 const SmsCenter   = lazy(() => import('../pages/admin/sms/SmsCenter'))
 const SmsTemplates = lazy(() => import('../pages/admin/sms/SmsTemplates'))   // D374 CPL.1
 const SmsCampaigns = lazy(() => import('../pages/admin/sms/SmsCampaigns'))   // D374 CPL.2
+const FeeReminders = lazy(() => import('../pages/admin/fees/FeeReminders'))   // D377 DUE.1
 const SmsEmergency = lazy(() => import('../pages/admin/sms/SmsEmergency'))   // D374 CPL.3
 const SmsSettings = lazy(() => import('../pages/admin/settings/SmsSettings'))
 const Reports     = lazy(() => import('../pages/reports/Reports'))
@@ -294,6 +295,7 @@ export const tenantRoutes = [
     { path: 'settings/imports', element: S(Imports) },
     { path: 'fees/collect', element: S(FeeCollect) },
     { path: 'fees/categories', element: S(FeeCategories) },
+    { path: 'fees/reminders', element: S(FeeReminders) },   // D377 DUE.1
     { path: 'fees/waivers', element: S(FeeWaivers) },   // D275 ADF.4
     { path: 'notices', element: S(AdminNotices) },
     { path: 'exams/admit-cards', element: S(AdmitCards) }, { path: 'exams/result-sheets', element: S(ResultSheets) }, { path: 'leave/students', element: S(StudentLeaves) }, { path: 'students/id-cards', element: S(IdCards) },
