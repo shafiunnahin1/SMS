@@ -97,6 +97,9 @@ return [
     'invalid_otp'           => 'The code is wrong or has expired.',
     'invalid_token'         => 'The link or code is wrong or has expired.',
     'sms_quota_exceeded'    => 'Not enough money in the SMS wallet - please recharge.',
+    'sms_campaign_empty'    => 'There is nobody in this list to send an SMS to.',   // D374 CPL.2
+    'sms_campaign_state'    => 'This campaign has moved on. Please look at the page again.',
+    'sms_daily_cap'         => 'Campaigns can send at most :max SMS a day. Split it by class or section over other days.',
     'sms_disabled'          => 'SMS is switched off for this institution - turn on the universal or your own sender in Settings.',
     'sms_own_incomplete'    => 'Give both the API key and the sender ID to switch on your own SMS.',
     'bkash_mode_mismatch'   => 'With sandbox on the live address (pay.bka.sh) is not allowed, and with sandbox off the sandbox address is not allowed.',

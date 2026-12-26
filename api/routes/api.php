@@ -928,6 +928,16 @@ Route::prefix('v1')->group(function () {
                 Route::post('/sms/templates/preview',     [\App\Http\Controllers\Sms\SmsTemplateController::class, 'preview'])->middleware('throttle:120,1');
                 Route::put('/sms/templates/{code}',       [\App\Http\Controllers\Sms\SmsTemplateController::class, 'update'])->where('code', '[a-z0-9_]{1,40}')->middleware('throttle:60,1');
             });
+            // D374 CPL.2: one SMS for many people
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/campaigns',                [\App\Http\Controllers\Sms\SmsCampaignController::class, 'index']);
+                Route::post('/sms/campaigns',               [\App\Http\Controllers\Sms\SmsCampaignController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/sms/campaigns/{id}/estimate', [\App\Http\Controllers\Sms\SmsCampaignController::class, 'estimate'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::post('/sms/campaigns/{id}/send',     [\App\Http\Controllers\Sms\SmsCampaignController::class, 'send'])->whereNumber('id')->middleware('throttle:20,1');
+                Route::post('/sms/campaigns/{id}/schedule', [\App\Http\Controllers\Sms\SmsCampaignController::class, 'schedule'])->whereNumber('id')->middleware('throttle:20,1');
+                Route::post('/sms/campaigns/{id}/cancel',   [\App\Http\Controllers\Sms\SmsCampaignController::class, 'cancel'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::get('/sms/campaigns/{id}/report',    [\App\Http\Controllers\Sms\SmsCampaignController::class, 'report'])->whereNumber('id');
+            });
             Route::get('/subscription/sms-credits',       [SmsCreditController::class, 'balance'])->middleware('role:admin');
             // D218 WAL.1: a manual top-up of the central wallet with the receipt
             Route::get('/wallet/recharge-requests',       [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'index'])->middleware('role:admin');

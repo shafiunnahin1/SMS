@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Services\Sms;
+
+use App\Models\{Batch, Consent, Enrollment, Institution, Program, StaffMember, Teacher, User};
+use App\Services\FeeService;
+use App\Support\{Money, SmsTextCatalog};
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * D374 (5) CPL.2: who gets an SMS written for many - all guardians, a class, a section, guardians with dues, or the staff. One phone gets
+ * one SMS: a guardian of three children is one recipient, with the three names in {student_name} and their dues together.
+ */
+class SmsAudience
+{
+    public const TYPES = ['all_parents', 'program', 'batch', 'dues', 'staff'];
+
+    private const STAFF_WORDS = ['date', 'institution', 'short_name'];
+
+    public function __construct(private FeeService $fees) {}
+
+    /** the words a text for this audience may use: nothing about a child for the staff, the amount only where dues are asked for @return string[] */
+    public static function words(string $type): array
+    {
+        if ($type === 'staff') return self::STAFF_WORDS;
+        return $type === 'dues' ? SmsTextCatalog::OWN_WORDS : array_values(array_diff(SmsTextCatalog::OWN_WORDS, ['due_amount']));
+    }
+
+    /**
+     * @return array{to: array<string, string>, no_number: int, refused: int} phone => its text; people without a usable number; phones that switched SMS off
+     */
+    public function build(array $audience, string $body, Institution $i, string $locale, bool $askConsent = true): array
+    {
+        $people = $audience['type'] === 'staff' ? $this->staff() : $this->guardians($audience);
+        $byPhone = [];
+        $noNumber = 0;
+        foreach ($people as $p) {
+            $phone = User::normalisePhone($p['phone']);
+            if (!$phone || !preg_match('/^01[3-9]\d{8}$/', $phone)) { $noNumber++; continue; }
+            $byPhone[$phone][] = $p;
+        }
+        $refused = 0;
+        if ($askConsent) {
+            $off = Consent::where('type', 'sms')->where('status', 'revoked')->whereNotNull('guardian_phone')->pluck('guardian_phone')->flip();
+            $all = count($byPhone);
+            $byPhone = array_filter($byPhone, fn ($phone) => !$off->has($phone), ARRAY_FILTER_USE_KEY);
+            $refused = $all - count($byPhone);
+        }
+        $fixed = ['{institution}' => $i->name, '{short_name}' => ($i->settings ?? [])['sms_short_name'] ?? Str::limit($i->name, 30, ''), '{date}' => now()->format('d/m/Y')];
+        $to = [];
+        foreach ($byPhone as $phone => $group) {
+            $join = fn (string $k) => implode(', ', array_unique(array_filter(array_column($group, $k))));
+            $words = $fixed;
+            foreach (['student_name', 'program', 'batch'] as $k) $words['{' . $k . '}'] = $join($k);
+            $words['{guardian_name}'] = (array_values(array_filter(array_column($group, 'guardian_name')))[0] ?? null) ?: __('sms_campaigns.guardian', [], $locale);
+            $words['{due_amount}'] = Money::format(array_sum(array_column($group, 'due')));
+            $to[(string) $phone] = strtr($body, $words);
+        }
+        return ['to' => $to, 'no_number' => $noNumber, 'refused' => $refused];
+    }
+
+    /** the audience in words, for the list and the report */
+    public function label(array $audience): string
+    {
+        $names = match ($audience['type']) {
+            'program' => Program::whereIn('id', $audience['ids'])->orderBy('id')->pluck('name')->all(),
+            'batch' => Batch::with('program:id,name')->whereIn('id', $audience['ids'])->orderBy('id')->get()->map(fn ($b) => trim("{$b->program?->name} {$b->name}"))->all(),
+            default => [],
+        };
+        return $names ? implode(', ', $names) : $this->name($audience['type']);
+    }
+
+    public function name(string $type): string
+    {
+        return __("sms_campaigns.audiences.{$type}", ['program' => term('program'), 'batch' => term('batch')]);
+    }
+
+    private function guardians(array $a): Collection
+    {
+        $rows = Enrollment::where('status', 'active')->when($a['type'] === 'batch', fn ($q) => $q->whereIn('batch_id', $a['ids']))
+            ->when($a['type'] === 'program', fn ($q) => $q->whereIn('program_id', $a['ids']))
+            ->whereHas('student', fn ($q) => $q->where('status', 'active'))
+            ->with(['student', 'student.user:id,name', 'batch:id,name', 'program:id,name'])->orderByDesc('is_primary')->orderBy('id')->get();
+        return $rows->groupBy('student_id')->map(function ($places) use ($a) {
+            $s = $places[0]->student;
+            $due = $a['type'] === 'dues' ? $this->fees->dueLines($s)->sum(fn ($l) => Money::toPaisa($l['amount'])) : 0;
+            if ($a['type'] === 'dues' && $due <= 0) return null;
+            return ['phone' => $s->guardian_phone, 'student_name' => $s->user?->name, 'guardian_name' => $s->guardian_name ?: $s->father_name ?: $s->mother_name, 'due' => $due,
+                'program' => $places->pluck('program.name')->filter()->unique()->implode(', '), 'batch' => $places->pluck('batch.name')->filter()->unique()->implode(', ')];
+        })->filter()->values();
+    }
+
+    /** working teachers, office staff and everyone on the staff list */
+    private function staff(): Collection
+    {
+        $users = User::inTenant()->where('is_active', true)->where(fn ($q) => $q->whereIn('role', ['accountant', 'institution_staff'])
+            ->orWhereIn('id', Teacher::where('status', '!=', 'inactive')->whereNotNull('user_id')->pluck('user_id')))->get(['id', 'phone']);
+        $members = StaffMember::where('status', '!=', 'inactive')->when($users->isNotEmpty(), fn ($q) => $q->where(fn ($w) => $w->whereNull('user_id')->orWhereNotIn('user_id', $users->pluck('id'))))->get(['id', 'phone']);
+        return $users->concat($members)->map(fn ($p) => ['phone' => $p->phone, 'due' => 0]);
+    }
+}

@@ -85,8 +85,8 @@ export const MENU = {
       it('letters', '/admin/letters', 'অফিসিয়াল চিঠি', { icon: 'FileText', module: 'notices', tab: 'notice-letter' }),   // D210 LTR.1
       it('sms',     '/admin/sms',     'SMS', { icon: 'MessageSquare', module: 'sms', tab: 'sms-all' }),
       it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', tab: 'sms-all' }),
-      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', since: 'R4', tab: 'sms-all' }),
-      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R4', tab: 'sms-all' }),   // these two pages are not built yet: hidden until they are (R4)
+      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', tab: 'sms-all' }),
+      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R4', tab: 'sms-all' }),   // not built yet: hidden until it is (R4)
       it('meetings', '/admin/meetings', 'অভিভাবক সভা', { module: 'parent_meeting' }),
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},

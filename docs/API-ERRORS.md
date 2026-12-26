@@ -186,3 +186,12 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 503 | Cloudflare পাওয়া যাচ্ছে না; টাকা কাটা হলে পুরোটা ফেরত | `domain_provider_unavailable` |
 
 `failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।
+
+**SMS ক্যাম্পেইন (`/sms/campaigns`; D374 (5), CPL.2):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | তালিকায় পাঠানোর মতো কেউ নেই | `sms_campaign_empty` |
+| 409 | খসড়া আর খসড়া নেই, বা শেষ হওয়া ক্যাম্পেইন বাতিল করা যায় না | `sms_campaign_state` |
+| 422 | এক দিনের সীমা (`settings.sms.daily_cap`, ১,০০০) পেরোবে | `sms_daily_cap` |
+| 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |

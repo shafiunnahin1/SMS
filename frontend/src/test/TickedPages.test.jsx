@@ -21,6 +21,7 @@ import Risk from '../pages/risk/Risk'
 import Reports from '../pages/reports/Reports'
 import SmsCenter from '../pages/admin/sms/SmsCenter'
 import SmsTemplates from '../pages/admin/sms/SmsTemplates'
+import SmsCampaigns from '../pages/admin/sms/SmsCampaigns'
 import Behavior from '../pages/behavior/Behavior'
 import QbPapers from '../pages/qb/QbPapers'
 import CoverDesk from '../pages/substitution/CoverDesk'
@@ -89,6 +90,8 @@ const PAGES = [
   { key: 'sms-templates', path: '/admin/sms/templates', el: SmsTemplates, open: ['text-absent_alert', 'text-own_a'], data: { '/sms/templates': d({ locales: ['bn', 'en'], modes: { attendance_absent: 'auto' }, own_words: [{ word: 'due_amount', label: 'Due amount' }], own_categories: ['promotional', 'emergency'],
     own: [{ code: 'own_a', name: 'Camp', category: 'promotional', is_active: true, body: { bn: 'x' } }],
     system: [{ code: 'absent_alert', name: 'Absence', event: 'attendance_absent', words: [{ word: 'date', label: 'Date' }], required: ['date'], body: { bn: { text: 'a {date}', original: 'b {date}', changed: true }, en: { text: 'c {date}', original: 'c {date}', changed: false } } }] }) } },
+  { key: 'sms-campaigns', path: '/admin/sms/campaigns', el: SmsCampaigns, open: ['open-1', 'open-2'], data: { '/sms/campaigns': d({ options: { locale: 'bn', audiences: [], templates: [] },
+    campaigns: [{ id: 1, title: 'Draft', body: 'x', audience: { type: 'staff' }, audience_label: 'Staff', status: 'draft' }, { id: 2, title: 'Running', body: 'x', audience: { type: 'staff' }, audience_label: 'Staff', status: 'sending', sent: 1, failed: 0, recipients: 2, scheduled_at: '2026-12-01T05:00:00Z' }] }), '/sms/campaigns/2/report': d({ rows: [], cost: '0.00' }) } },
   { key: 'behavior', name: 'behavior: one student', open: ['find'], path: '/admin/behavior', el: Behavior, data: { '/behavior': d([entry({})]), '/behavior/find': d(pupil), '/students/7/behavior': d({ student: pupil, summary: { positive: 1, negative: 1, neutral: 0 }, entries: [entry({})] }) } },
   { key: 'qb-papers', path: '/admin/question-bank/papers', el: QbPapers, data: { '/question-bank/paper-folders': d([{ id: 1, parent_id: null, name: 'Exam', papers: 1 }]), '/question-bank/papers': d([{ id: 9, title: 'Draft paper', status: 'draft', total_marks: '10.00', qb_paper_folder_id: null }, { id: 10, title: 'Final paper', status: 'final', total_marks: '20.00', qb_paper_folder_id: null }]) } },
   { key: 'substitution', path: '/admin/academic/substitutions', el: CoverDesk, data: { '/hr/substitution-slots': d({ total: 1, slots: [slot] }), '/hr/leaves/4/substitution-slots/9/candidates': d([{ id: 7, name: 'Free teacher' }]) } },
@@ -126,6 +129,7 @@ const READS = {
   reports: ['button pdf', 'button pdf (off)', 'button xlsx', 'button xlsx (off)', 'field Month', 'field batch', 'field program'],
   sms: ['field Status'],
   'sms-templates': ['button English', 'button text-absent_alert', 'button text-own_a', 'button বাংলা', 'field body_bn (read only)', 'field category (off)', 'field is_active (off)', 'field name (read only)'],
+  'sms-campaigns': ['button open-1', 'button open-2', 'field report_status'],
   'behavior: one student': ['button find', 'field student_code', 'field type_filter'],
   'qb-papers': ['button Question papers', 'button open-folder', 'button open-paper'],
   substitution: ['button All periods of this leave', 'field From', 'field Show', 'field To'],
