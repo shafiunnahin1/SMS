@@ -63,8 +63,8 @@ class PushNotificationTest extends TestCase
 
     private function phone(User $u, string $token, array $more = []): MobileDevice
     {
-        return Tenancy::as(Institution::find($u->institution_id), fn () => tap((new MobileDevice)->forceFill(['institution_id' => $u->institution_id, 'user_id' => $u->id,
-            'device_uuid' => fake()->uuid(), 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => $token] + $more))->save());
+        return Tenancy::as(Institution::find($u->institution_id), fn () => tap((new MobileDevice)->forceFill($more + ['institution_id' => $u->institution_id, 'user_id' => $u->id,
+            'device_uuid' => fake()->uuid(), 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => $token]))->save());
     }
 
     private function tell(string $type = 'fee_paid', ?array $sms = null, ?User $u = null): void
@@ -200,6 +200,49 @@ class PushNotificationTest extends TestCase
         $job = new SendPushJob($this->parent->id, 'fee_paid', self::ROW, $this->i->id, self::SMS);
         $job->failed(new \RuntimeException('x'));
         $this->assertSame(5, $this->smsCount(), 'the job broke: the SMS');
+    }
+
+    /** the message sent to one push token */
+    private function messageTo(string $token): array
+    {
+        return Http::recorded(fn (Request $r) => str_contains($r->url(), 'messages:send') && $r['message']['token'] === $token)->last()[0]['message'];
+    }
+
+    public function test_a_browser_gets_the_same_text_with_a_link_on_the_own_institutions_address(): void
+    {
+        $this->phone($this->parent, 'tok-phone');
+        $this->phone($this->parent, 'tok-web', ['platform' => 'web']);
+        $this->tell();
+        [$phone, $web] = [$this->messageTo('tok-phone'), $this->messageTo('tok-web')];
+        $this->assertSame([$phone['notification'], $phone['data']], [$web['notification'], $web['data']]);
+        $this->assertSame([true, false, false, true], [isset($phone['android']), isset($phone['webpush']), isset($web['android']), isset($web['webpush'])]);
+        $own = 'https://push-a.' . config('tenancy.base_domain');
+        $this->assertSame(['notification' => ['tag' => self::ROW], 'fcm_options' => ['link' => "{$own}/notifications/open/" . self::ROW]], $web['webpush']);
+
+        Tenancy::as($this->i, fn () => (new \App\Models\InstitutionDomain)->forceFill(['institution_id' => $this->i->id, 'domain' => 'www.own-school.test', 'status' => 'active', 'is_primary' => 1])->save());
+        $this->tell();
+        $this->assertSame('https://www.own-school.test/notifications/open/' . self::ROW, $this->messageTo('tok-web')['webpush']['fcm_options']['link']);
+    }
+
+    public function test_a_browser_alone_does_not_replace_the_sms(): void
+    {
+        $this->i->forceFill(['sms_balance' => '100.00', 'sms_universal_enabled' => true])->save();
+        $this->settings(['enabled' => true, 'instead_of_sms' => ['fee_paid']]);
+        $this->phone($this->parent, 'tok-web', ['platform' => 'web']);
+        $this->tell('fee_paid', self::SMS);
+        $this->assertSame([1, 1], [count($this->pushed()), $this->smsCount()], 'only the browser: the SMS goes too');
+
+        $this->answers = ['tok-web' => [503, 'UNAVAILABLE', null]];
+        $this->tell('fee_paid', self::SMS);
+        $this->assertSame([4, 2], [count($this->pushed()), $this->smsCount()], 'a busy browser is tried again, the SMS goes once');
+
+        $this->phone($this->parent, 'tok-phone');
+        $this->tell('fee_paid', self::SMS);
+        $this->assertSame(2, $this->smsCount(), 'the phone was reached');
+
+        $this->answers = ['tok-web' => null, 'tok-phone' => [503, 'UNAVAILABLE', null]];
+        $this->tell('fee_paid', self::SMS);
+        $this->assertSame(3, $this->smsCount(), 'the browser was reached, the phone never: one SMS');
     }
 
     public function test_otp_and_password_reset_can_never_be_push_instead_of_sms(): void

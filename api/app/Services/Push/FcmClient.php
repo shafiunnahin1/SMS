@@ -6,7 +6,7 @@ use Firebase\JWT\JWT;
 use Illuminate\Http\Client\{ConnectionException, Response};
 use Illuminate\Support\Facades\{Cache, Http};
 
-// D273 RM.5 (docs/modules/notifications.md P.2): one message to one phone through FCM HTTP v1. The Google service account is a file on the
+// D273 RM.5 (docs/modules/notifications.md P.2): one message to one phone or browser through FCM HTTP v1. The Google service account is a file on the
 // server only (services.fcm.credentials, G17); its short-lived access token is kept in the cache until it runs out. Nothing here
 // writes a log line: the caller logs the kind of event, the phone's row id and the result, never the push token or the text (D38, G9).
 class FcmClient
@@ -25,9 +25,13 @@ class FcmClient
         return filled(config('services.fcm.project_id')) && is_file((string) config('services.fcm.credentials'));
     }
 
-    /** @param  array<string,string>  $data */
-    public function send(string $pushToken, string $title, string $body, array $data): string
+    /**
+     * @param  array<string,string>  $data
+     * @param  string|null  $link  only for a browser (D378 WPUSH.1): the full https address its message opens; null = a phone
+     */
+    public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null): string
     {
+        $tag = (string) ($data['notification_id'] ?? '');
         try {
             $access = $this->accessToken();
             if (!is_string($access)) return $access === null ? self::RETRY : self::FAILED;
@@ -36,8 +40,9 @@ class FcmClient
                     'token' => $pushToken,
                     'notification' => ['title' => $title, 'body' => $body],
                     'data' => array_map('strval', $data),
-                    'android' => ['notification' => ['channel_id' => 'ips_general', 'tag' => (string) ($data['notification_id'] ?? '')]],
-                ]]);
+                ] + ($link === null
+                    ? ['android' => ['notification' => ['channel_id' => 'ips_general', 'tag' => $tag]]]
+                    : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]])]);
         } catch (ConnectionException) {
             return self::RETRY;
         }
