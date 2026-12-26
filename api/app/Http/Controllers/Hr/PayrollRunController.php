@@ -2,7 +2,7 @@
 namespace App\Http\Controllers\Hr;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PayrollResource;
-use App\Models\{AuditLog,PayrollItem,PayrollRun,SalaryPayAccount,StaffMember,Teacher,User};
+use App\Models\{AuditLog,PayrollItem,PayrollRun,SalaryPayAccount};
 use App\Services\Hr\{PayrollPaymentService,PayrollRunService,SalaryAccess};
 use App\Services\PdfService;
 use Illuminate\Http\Request;
@@ -27,7 +27,9 @@ class PayrollRunController extends Controller
     public function show(Request $request, int $id, SalaryAccess $access)
     {
         $access->actor($request->user());
-        return (new PayrollResource(PayrollRun::with('items')->findOrFail($id)))->additional(['success' => true]);
+        $run = PayrollRun::with('items')->findOrFail($id);
+        \App\Support\PayeeNames::on($run->items);
+        return (new PayrollResource($run))->additional(['success' => true]);
     }
 
     /** POST /hr/payroll-runs/{id}/{recompute|review|approve|reject|cancel|pay} */
@@ -45,7 +47,7 @@ class PayrollRunController extends Controller
         if (!in_array($file, ['disbursement.csv', 'register.pdf'], true)) abort(404);
         if (!in_array($run->status, ['approved', 'paid'], true)) abort(409);
         AuditLog::create(['institution_id' => $run->institution_id, 'user_id' => $actor->id, 'action' => 'salary.payroll.downloaded', 'model' => 'PayrollRun', 'model_id' => $run->id, 'new_data' => ['file' => $file]]);
-        $names = $this->names($run->items);
+        $names = \App\Support\PayeeNames::of($run->items);
         if ($file === 'register.pdf') {
             $rows = $run->items->map(fn ($i) => [$i->slip_no, $names[$i->payee_type.':'.$i->payee_id] ?? '', $i->gross, $i->total_deductions, $i->net, $i->status])->all();
             $report = ['title' => __('salary.register').' '.$run->month, 'headings' => ['#', __('salary.payee'), __('salary.gross'), __('salary.deductions'), __('salary.net'), ''],
@@ -63,15 +65,5 @@ class PayrollRunController extends Controller
         }
         rewind($out); $csv = stream_get_contents($out); fclose($out);
         return response($csv, 200, ['Content-Type' => 'text/csv; charset=UTF-8', 'Content-Disposition' => 'attachment; filename="disbursement-'.$run->month.'.csv"', 'Cache-Control' => 'no-store']);
-    }
-
-    private function names($items): array
-    {
-        $out = [];
-        $teachers = Teacher::whereIn('id', $items->where('payee_type', 'teacher')->pluck('payee_id'))->get(['id', 'user_id']);
-        $users = User::inTenant()->whereIn('id', $teachers->pluck('user_id')->filter())->pluck('name', 'id');
-        foreach ($teachers as $t) $out['teacher:'.$t->id] = $users[$t->user_id] ?? '';
-        foreach (StaffMember::whereIn('id', $items->where('payee_type', 'staff')->pluck('payee_id'))->get(['id', 'name']) as $s) $out['staff:'.$s->id] = $s->name;
-        return $out;
     }
 }

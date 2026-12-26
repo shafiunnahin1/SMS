@@ -12,6 +12,6 @@ class PayrollResource extends JsonResource
             if ($this->resource->relationLoaded('items')) $data['items'] = PayrollResource::collection($this->resource->items)->toArray($request);
             return $data;
         }
-        return $this->resource->only(['id','run_id','payee_type','payee_id','days_in_month','paid_days','absent_days','lwp_days','late_count','basic','gross','total_earnings','total_deductions','tax','net','breakdown','status','hold_reason','payment_method','paid_reference','paid_at','slip_no']);
+        return $this->resource->only(['id','run_id','payee_type','payee_id','payee_name','days_in_month','paid_days','absent_days','lwp_days','late_count','basic','gross','total_earnings','total_deductions','tax','net','breakdown','status','hold_reason','payment_method','paid_reference','paid_at','slip_no']);
     }
 }

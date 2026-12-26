@@ -5,6 +5,7 @@ class LeaveResource extends JsonResource
 {
     public function toArray($request): array
     {
-        return $this->resource->only(['id','user_id','staff_id','leave_type_id','from_date','to_date','total_days','reason','status','approved_by']);
+        return $this->resource->only(['id','user_id','staff_id','leave_type_id','from_date','to_date','total_days','reason','status','approved_by'])
+            + ['name'=>$this->staff?->name ?? $this->user?->name,'leave_type'=>$this->type?->name];
     }
 }

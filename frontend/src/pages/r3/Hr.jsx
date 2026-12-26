@@ -1,25 +1,29 @@
 import { useState } from 'react'
+export { default as StaffAttendance } from '../../features/r3/StaffAttendanceSheet'
 import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 import { useLocale } from '../../ui/I18nProvider'
-import { fmtMoney } from '../../i18n/format'
+import { dayOf, fmtMoney } from '../../i18n/format'
 import ResourcePage from '../../features/r3/ResourcePage'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import List from '../../ui/variants/List'
+import Modal from '../../ui/variants/Modal'
+import StatusBadge from '../../components/StatusBadge'
+import { EmptyState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 
 // R3.4-R3.8 HR and payroll pages (docs/modules/staff-payroll.md, staff-leave.md). Salary data is sensitive (D33): the API alone decides
 // who sees it; these pages only show what it returns. Every amount comes from the server's calculator.
 const thisMonth = () => new Date().toISOString().slice(0, 7)
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
 // the server refuses these without a reason, so the form asks for it
 const REASON = [{ name: 'reason', label: 'r3.reason', required: true, wide: true }]
-const PAYEE = [{ key: 'payee_type', label: 'r3.hr.payee_type', kind: 'enum' }, { key: 'payee_id', label: 'r3.hr.payee_id' }]
+const PAYEE = [{ key: 'payee_name', label: 'r3.name', value: r => r.payee_name || r.payee_id }, { key: 'payee_type', label: 'r3.hr.payee_type', kind: 'enum' }]
 
 export function Staff() {
   const f = [{ name: 'employee_id', label: 'r3.hr.employee_id', required: true }, { name: 'name', label: 'r3.name', required: true }, { name: 'designation', label: 'r3.hr.designation' },
@@ -91,16 +95,37 @@ export function Advances() {
       act('write-off', r => r.status === 'active', [{ name: 'reason', label: 'r3.reason', required: true, wide: true }])]} />
 }
 
+/** who gets how much in one run - before the approval too, when it can still be sent back */
+function RunItems({ run, onClose }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const q = useQuery({ queryKey: ['hr/payroll-runs', run.id, 'items'], queryFn: () => api.get(`/hr/payroll-runs/${run.id}`).then(r => r.data.data.items ?? []) })
+  const money = (key, label) => ({ key, label: t(label), numeric: true, render: r => <Ltr>{fmtMoney(r[key], locale)}</Ltr> })
+  return (
+    <Modal open onClose={onClose} title={`${t('r3.hr.run_items')} · ${run.month}`} size="wide">
+      <List rows={q.data} loading={q.isPending} error={q.isError} onRetry={q.refetch} columns={[
+        { key: 'payee_name', label: t('r3.name'), primary: true, render: r => <span dir="auto">{r.payee_name || r.payee_id}</span> },
+        money('net', 'r3.hr.net'), { key: 'status', label: t('r3.status'), render: r => <><StatusBadge status={r.status} />{r.status === 'held' && r.hold_reason && <span className="ms-1 text-xs text-content-muted">{holdReason(t, r.hold_reason)}</span>}</> },
+        { key: 'days', label: t('r3.hr.paid_days'), render: r => <Ltr>{r.paid_days} / {r.days_in_month}</Ltr> },
+        money('gross', 'r3.hr.gross'), money('total_deductions', 'r3.values.deduction')]} />
+    </Modal>
+  )
+}
+// the server's own two reasons have words; any other is what a person wrote
+const holdReason = (t, v) => t(`r3.hr.hold.${v}`, { defaultValue: v })
+
 export function Payroll() {
+  const [open, setOpen] = useState(null)
   const tr = (a, when, danger) => ({ key: a, label: `r3.hr.run.${a}`, when, danger, fields: ['reject', 'cancel'].includes(a) ? REASON : undefined, path: r => `/hr/payroll-runs/${r.id}/${a}` })
-  return <ResourcePage title="r3.hr.payroll" endpoint="hr/payroll-runs" intro="r3.hr.payroll_hint"
+  return <>{open && <RunItems run={open} onClose={() => setOpen(null)} />}<ResourcePage title="r3.hr.payroll" endpoint="hr/payroll-runs" intro="r3.hr.payroll_hint"
     columns={[{ key: 'month', label: 'r3.hr.month' }, { key: 'kind', label: 'r3.type', kind: 'enum' }, { key: 'label', label: 'r3.title' },
       { key: 'total_net', label: 'r3.hr.total_net', kind: 'money' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
     create={{ label: 'r3.hr.new_run', defaults: { month: thisMonth(), kind: 'regular' }, fields: [{ name: 'month', label: 'r3.hr.month', required: true },
       { name: 'kind', label: 'r3.type', kind: 'select', options: ['regular', 'bonus'] }, { name: 'label', label: 'r3.title' }] }}
     actions={[tr('recompute', r => r.status === 'draft'), tr('review', r => r.status === 'draft'), tr('approve', r => r.status === 'reviewed'),
       tr('reject', r => r.status === 'reviewed', true), tr('pay', r => r.status === 'approved'), tr('cancel', r => ['draft', 'reviewed'].includes(r.status), true)]}
-    pdfs={[{ key: 'register', label: 'r3.hr.register', when: r => ['approved', 'paid'].includes(r.status), path: r => `/hr/payroll-runs/${r.id}/register.pdf` }]} />
+    pdfs={[{ key: 'register', label: 'r3.hr.register', when: r => ['approved', 'paid'].includes(r.status), path: r => `/hr/payroll-runs/${r.id}/register.pdf` }]}
+    views={[{ key: 'items', label: 'r3.hr.run_items', onOpen: setOpen }]} /></>
 }
 
 export function ProvidentFund() {
@@ -112,29 +137,36 @@ export function ProvidentFund() {
     pdfs={[{ key: 'statement', label: 'r3.don.statement', path: r => `/hr/pf/${r.payee_type}/${r.payee_id}/statement.pdf` }]} />
 }
 
+const LEAVE_COLS = [{ key: 'leave_type', label: 'r3.type' }, { key: 'from_date', label: 'r3.from', kind: 'date' }, { key: 'to_date', label: 'r3.to', kind: 'date' },
+  { key: 'total_days', label: 'r3.hr.days' }, { key: 'reason', label: 'r3.reason' }, { key: 'status', label: 'r3.status', kind: 'status' }]
+const LEAVE_DATES = [{ name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true }]
+
 export function Leave() {
   const tr = (a, when, danger) => ({ key: a, label: `r3.hr.leave.${a}`, when, danger, method: 'patch', fields: a === 'cancel' ? REASON : undefined, path: r => `/hr/leaves/${r.id}/${a}` })
+  const typeFields = [{ name: 'name', label: 'r3.name', required: true }, { name: 'max_days_per_year', label: 'r3.hr.max_days', required: true }, { name: 'is_paid', label: 'r3.hr.paid_leave', kind: 'checkbox' }]
   // D201 SUBM.1: a pending Teacher leave with class periods is approved together with its substitutes (panel above the list)
-  return <><LeaveCoverApproval /><ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
-    columns={[{ key: 'user_name', label: 'r3.name', value: r => r.user?.name ?? r.staff?.name ?? r.user_name ?? r.staff_id }, { key: 'from_date', label: 'r3.from', kind: 'date' },
-      { key: 'to_date', label: 'r3.to', kind: 'date' }, { key: 'total_days', label: 'r3.hr.days' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
-    create={{ label: 'r3.hr.new_leave', fields: [{ name: 'staff_id', label: 'r3.hr.staff_member', kind: 'select', optionsFrom: 'hr/staff' },
-      { name: 'leave_type_id', label: 'r3.type', kind: 'select', optionsFrom: 'hr/leave-types', required: true },
-      { name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true }] }}
-    actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true), tr('cancel', r => ['pending', 'approved'].includes(r.status), true)]} /></>
+  return <div className="flex flex-col gap-6"><LeaveCoverApproval /><ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
+    columns={[{ key: 'name', label: 'r3.name' }, ...LEAVE_COLS]}
+    create={{ label: 'r3.hr.new_leave', fields: [{ name: 'who', label: 'r3.hr.payee', kind: 'leaver' },
+      { name: 'leave_type_id', label: 'r3.type', kind: 'select', optionsFrom: 'hr/leave-types', required: true }, ...LEAVE_DATES],
+      transform: ({ who, ...v }) => ({ ...v, [who.startsWith('teacher:') ? 'user_id' : 'staff_id']: Number(who.split(':')[1]) }) }}
+    // an approved leave can be cancelled only before it starts (LeaveService)
+    actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true),
+      tr('cancel', r => r.status === 'pending' || (r.status === 'approved' && dayOf(r.from_date) > today()), true)]} />
+    <ResourcePage title="r3.hr.leave_types" endpoint="hr/leave-types" intro="r3.hr.leave_types_hint"
+      columns={[{ key: 'name', label: 'r3.name' }, { key: 'max_days_per_year', label: 'r3.hr.max_days' }, { key: 'is_paid', label: 'r3.hr.paid_leave', kind: 'bool' }]}
+      create={{ label: 'r3.hr.new_leave_type', defaults: { is_paid: true }, fields: typeFields }} edit={{ fields: typeFields }} /></div>
 }
 
-export function StaffAttendance() {
+/** /teacher/leave: the teacher's own requests (the API answers with their own only, and with the kinds of leave to choose from) */
+export function MyLeave() {
   const { t } = useTranslation()
-  const [date, setDate] = useState(today)
-  return (
-    <div>
-      <PageHeader title={t('r3.hr.attendance')} actions={<Input label={t('r3.date')} type="date" ltr value={date} onChange={e => setDate(e.target.value)} />} />
-      <ResourcePage key={date} title="r3.hr.attendance_list" endpoint="hr/staff-attendance" params={{ date }}
-        columns={[{ key: 'name', label: 'r3.name', value: r => r.staff?.name ?? r.user?.name ?? r.name }, { key: 'status', label: 'r3.status', kind: 'status' },
-          { key: 'check_in', label: 'r3.hr.check_in' }, { key: 'check_out', label: 'r3.hr.check_out' }]} />
-    </div>
-  )
+  const types = useQuery({ queryKey: ['teacher/leave', 'types'], queryFn: () => api.get('/teacher/leave').then(r => r.data.types ?? []) })
+  if (types.data && !types.data.length) return <><PageHeader title={t('r3.hr.my_leave')} /><EmptyState title={t('r3.hr.no_leave_types')} /></>
+  return <ResourcePage title="r3.hr.my_leave" endpoint="teacher/leave" columns={LEAVE_COLS}
+    create={{ label: 'r3.hr.ask_leave', fields: [{ name: 'leave_type_id', label: 'r3.type', kind: 'select', required: true, wide: true,
+      choices: (types.data ?? []).map(o => ({ value: String(o.id), label: `${o.name} (${t('r3.hr.days_a_year', { n: o.max_days_per_year })})` })) }, ...LEAVE_DATES] }}
+    actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]} />
 }
 
 const HR_REPORTS = ['register', 'held', 'monthly-cost']
@@ -144,8 +176,12 @@ export function HrReports() {
   const [name, setName] = useState('register')
   const [month, setMonth] = useState(thisMonth)
   const q = useQuery({ queryKey: ['hr/reports', name, month], queryFn: () => api.get(`/hr/reports/${name}`, { params: { month } }).then(r => r.data.data), retry: false })
-  const rows = Array.isArray(q.data) ? q.data : (q.data?.rows ?? q.data?.items ?? [])
-  const keys = rows[0] ? Object.keys(rows[0]).filter(k => typeof rows[0][k] !== 'object') : []
+  // the register comes run by run: one line per person, then the total of the run
+  const rows = (q.data ?? []).flatMap((r, i) => (r.run
+    ? [...r.items.map(x => ({ id: x.id, name: x.payee_name || x.payee_id, slip_no: x.slip_no, gross: x.gross, total_deductions: x.total_deductions, net: x.net, status: x.status })),
+      { id: `total-${r.run.id}`, name: t('r3.hr.run_total', { title: r.run.label || r.run.month }), net: r.net }]
+    : name === 'held' ? [{ id: r.id, name: r.payee_name || r.payee_id, net: r.net, reason: holdReason(t, r.hold_reason) }] : [{ id: i, ...r, kind: t(`r3.values.${r.kind}`, { defaultValue: r.kind }) }]))
+  const keys = rows[0] ? Object.keys(rows[0]).filter(k => k !== 'id') : []
   const money = (k) => /amount|gross|net|basic|total|cost|earnings|deductions/.test(k)
   return (
     <div>
@@ -155,7 +191,7 @@ export function HrReports() {
         <Input label={t('r3.hr.month')} ltr value={month} onChange={e => setMonth(e.target.value)} />
       </div></Card>
       <Card><List rows={rows} loading={q.isFetching} error={q.isError} onRetry={q.refetch} columns={keys.map((k, i) => ({ key: k, label: t(`r3.cols.${k}`, { defaultValue: k }), primary: i === 0, numeric: money(k),
-        render: r => money(k) ? <Ltr>{fmtMoney(r[k], locale)}</Ltr> : <span dir="auto">{r[k] ?? '—'}</span> }))} /></Card>
+        render: r => k === 'status' ? (r[k] ? <StatusBadge status={r[k]} /> : null) : money(k) ? <Ltr>{r[k] == null ? '—' : fmtMoney(r[k], locale)}</Ltr> : <span dir="auto">{r[k] ?? '—'}</span> }))} /></Card>
     </div>
   )
 }
