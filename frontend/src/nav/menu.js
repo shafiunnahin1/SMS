@@ -92,19 +92,19 @@ export const MENU = {
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},
     { key: 'hr', label: 'কর্মচারী ও বেতন', icon: 'Briefcase', children: [
-      it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3' }),   // D205 PERM.3
-      it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3' }),   // D287 ADH.1
-      it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll' }),
-      it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll' }),
-      it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll' }),
-      it('hr-bonus',      '/admin/hr/bonus',             'বোনাস', { module: 'hr_payroll' }),
-      it('hr-adjustments','/admin/hr/adjustments',       'সমন্বয় (জরিমানা/ওভারটাইম)', { module: 'hr_payroll' }),
-      it('hr-advances',   '/admin/hr/advances',          'অগ্রিম ও ঋণ', { module: 'hr_payroll' }),
-      it('hr-payroll',    '/admin/hr/payroll',           'বেতন প্রদান (Payroll)', { module: 'hr_payroll' }),
+      it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3', tab: 'duty' }),   // D205 PERM.3
+      it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3', tab: 'duty' }),   // D287 ADH.1
+      it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-payroll',    '/admin/hr/payroll',           'বেতন প্রদান (Payroll)', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-bonus',      '/admin/hr/bonus',             'বোনাস', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-adjustments','/admin/hr/adjustments',       'সমন্বয় (জরিমানা/ওভারটাইম)', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-advances',   '/admin/hr/advances',          'অগ্রিম ও ঋণ', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-reports',    '/admin/hr/reports',           'বেতন-রিপোর্ট', { module: 'hr_payroll', tab: 'payroll' }),
       it('hr-pf',         '/admin/hr/pf',                'ভবিষ্যৎ তহবিল', { module: 'hr_payroll' }),
-      it('leave',         '/admin/hr/leave',             'ছুটি', { module: 'hr_payroll' }),
-      it('t-att',         '/admin/hr/attendance',        'শিক্ষক-কর্মচারী উপস্থিতি', { module: 'teacher_attendance' }),
-      it('hr-reports',    '/admin/hr/reports',           'বেতন-রিপোর্ট', { module: 'hr_payroll' }),
+      it('leave',         '/admin/hr/leave',             'ছুটি', { module: 'hr_payroll', tab: 'staff-days' }),
+      it('t-att',         '/admin/hr/attendance',        'শিক্ষক-কর্মচারী উপস্থিতি', { module: 'teacher_attendance', tab: 'staff-days' }),
       it('cpd',           '/admin/hr/training',          'শিক্ষক-প্রশিক্ষণ (CPD)', { module: 'cpd' }),
     ]},
     { key: 'campus', label: 'ক্যাম্পাস', icon: 'Building2', children: [
@@ -357,7 +357,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   attendance: 'উপস্থিতি',   // MENU.6: daily and period attendance
   routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC',   // MENU.8: class and teaching
   qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation',   // MENU.10: exams
-  'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS' }   // MENU.12: communication
+  'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS',   // MENU.12: communication
+  duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি' }   // MENU.14: staff and salary
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {
