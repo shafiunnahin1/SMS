@@ -113,7 +113,11 @@ D81: manual expenses require a positive decimal amount. Correction/cancellation 
 |--------|----------|-------------|
 | GET/POST/PUT/DELETE | /notices | নোটিশ CRUD |
 | POST | /sms/send | SMS পাঠানো |
-| GET/POST | /messages | মেসেজিং |
+| GET | /messages | D374 MSG.1 (parent, teacher): এখন যাঁকে লেখা যায় ও পুরোনো কথোপকথনের তালিকা `{user_id, name, children, can_write, unread, last_at}` |
+| GET | /messages/{id}?before= | একটি কথোপকথন (৫০টি করে) `{person, can_write, messages, more, opened_by_admin: [তারিখ]}`; খুললে অন্য পক্ষের বার্তা পড়া হয়েছে ধরা হয় |
+| POST | /messages | `{to_user_id, body (≤ 1000)}`; সন্তানকে এখন না পড়ালে 403 `message_not_allowed` |
+| GET | /admin/messages/people?search= | D375 (শুধু প্রতিষ্ঠানের অ্যাডমিন): বাছার জন্য অভিভাবক ও শিক্ষক; কে কাকে লিখেছেন তা বলে না |
+| POST | /admin/messages/open | D375: `{parent_user_id, teacher_user_id, reason (≤ 255)}`; একটি কথোপকথন, শুধু পড়ার জন্য; প্রতিবার অডিট লগে `messages.opened` |
 
 ## Payment Gateway
 | Method | Endpoint | Description |

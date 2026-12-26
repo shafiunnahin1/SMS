@@ -63,6 +63,7 @@ return [
     'stock_low_title' => 'Stock is low', 'stock_low_body' => 'The stock of ":item" is low.',
     'domain_active_title' => 'Own domain is active', 'domain_active_body' => 'The domain :domain is active.',
     'domain_failed_title' => 'Own domain not active', 'domain_failed_body' => 'The domain :domain could not be activated. See the reason on the domain page.',
+    'message_new_title' => 'New message', 'message_new_body' => ':name wrote you a message.',
     'admin_new_title' => 'New admin', 'admin_new_body' => ':name was made an admin.',
     'import_done_title' => 'List upload finished', 'import_done_body' => 'The list you uploaded is finished. :count rows were added.',
     'import_failed_title' => 'List upload failed', 'import_failed_body' => 'The list you uploaded could not be finished. See the upload page.',

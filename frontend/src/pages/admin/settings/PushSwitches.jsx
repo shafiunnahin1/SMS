@@ -12,7 +12,7 @@ import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 // Everything not named here is for the students and parents, so a new event always shows somewhere.
 const STAFF = ['staff_leave', 'leave_substitution', 'student_leave', 'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'ai_review', 'routine_changed', 'homework_submitted', 'duty_new', 'access_changed']
 const OFFICE = ['admission_lead', 'device_silent', 'syllabus_digest', 'subscription', 'wallet_recharge', 'domain_purchase', 'support_reply', 'attendance_missing', 'fee_waiver', 'payroll_waiting', 'sms_low', 'request_waiting', 'payment_review', 'stock_low', 'admin_new', 'import_finished', 'cash_book', 'finance_daily', 'settings_changed']
-const EVERYONE = ['account_security']
+const EVERYONE = ['account_security', 'message_new']
 const groupOf = (key) => (STAFF.includes(key) ? 'staff' : OFFICE.includes(key) ? 'office' : EVERYONE.includes(key) ? 'everyone' : 'parents')
 
 export default function PushSwitches() {

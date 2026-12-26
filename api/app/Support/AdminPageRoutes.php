@@ -22,7 +22,7 @@ final class AdminPageRoutes
         ['* admin/departments*', ['people-access']], ['* admin/department-memberships*', ['people-access']],
         ['* admin/domains*', ['domain']], ['* admin/domain-purchases*', ['domain']], ['* admin/exports*', ['exports']],   // D322 ACC.8: grantable
        
-        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL],   // D322 ACC.7
+        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL], ['* admin/messages*', self::PRINCIPAL],   // D322 ACC.7
         ['* admin/staff-mode*', ['people-access']],
         ['* admin/staff*', ['people-access']], ['* admin/teacher-features*', ['people-access']], ['* admin/users/*', ['people-access']],
         ['GET subscription/sms-credits', ['subscription', 'sms', 'wallet']], ['POST subscription/sms-credits', ['subscription', 'wallet']],   // ONEP.1: the SMS balance on the SMS page, buying SMS from the wallet

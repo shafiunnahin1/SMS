@@ -13,6 +13,7 @@ export const PAGES = {
   student_leave: (data, role) => (role === 'parent' ? ['leave'] : ['student-leave']),
   online_class_scheduled: ['online-class'], online_class_retimed: ['online-class'], online_class_cancelled: ['online-class'],
   online_exam_published: ['quiz'], online_exam_cancelled: ['quiz'], library_overdue: ['library'], hostel_absent: ['hostel'],
+  message_new: ['mine:messages', 'messages'],
   meeting_requested: ['meetings'], meeting_confirmed: ['meetings'], meeting_retimed: ['meetings'], meeting_cancelled: ['meetings'],
   meeting_parent_requested: ['meetings'], meeting_parent_retime: ['meetings'], meeting_parent_cancelled: ['meetings'], meeting_reminder: ['meetings'],
   behavior_note: ['behavior'], scholarship_decision: ['scholarships'], event_result: ['awards'], exam_marks: MARKS, marks_reminder: MARKS,

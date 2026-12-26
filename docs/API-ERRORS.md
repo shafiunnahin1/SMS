@@ -140,6 +140,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 
 | Code | কখন | Error Code |
 |------|-----|-----------|
+| 403 | বার্তা (D374): অন্য পক্ষ এখন সন্তানের শিক্ষক / শিক্ষার্থীর অভিভাবক নন | `message_not_allowed` |
 | 403 | ভর্তি অসম্পূর্ণ ছাত্র বা তার অভিভাবকের login / portal-এর অনুরোধ (ভর্তি ফি পরিশোধ বা মওকুফ হয়নি) | `admission_incomplete` |
 | 403 | admin ছাড়া কেউ `POST /fees/collect`-এ লাইনে `discount` পাঠাল (অনুরোধ করতে হবে) | `discount_needs_approval` |
 | 422 | `monthly` category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন | `completes_admission_frequency` |

@@ -859,6 +859,11 @@ return [
     'GET api/v1/parent/children/{id}/hostel/visitors' => ['parent'],
     'GET api/v1/student/hostel/attendance' => ['student'],
     // D235 MTG.1
+    'GET api/v1/messages' => ['teacher', 'parent'],   // D374 MSG.1
+    'GET api/v1/messages/{id}' => ['teacher', 'parent'],
+    'POST api/v1/messages' => ['teacher', 'parent'],
+    'GET api/v1/admin/messages/people' => ['admin'],   // D375
+    'POST api/v1/admin/messages/open' => ['admin'],
     'GET api/v1/meetings' => ['admin', 'teacher', 'institution_staff'],
     'POST api/v1/meetings' => ['admin', 'teacher', 'institution_staff'],
     'PUT api/v1/meetings/{id}' => ['admin', 'teacher', 'institution_staff'],

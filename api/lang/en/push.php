@@ -19,6 +19,7 @@ return [
     'online_exam_title' => 'Online exam', 'online_exam_body' => 'There is news about an online exam.',
     'library_overdue_title' => 'Library', 'library_overdue_body' => 'There is a message about a library book.',
     'hostel_absent_title' => 'Hostel', 'hostel_absent_body' => 'There is a message about hostel attendance.',
+    'message_new_title' => 'New message', 'message_new_body' => 'There is a new message for you.',
     'meeting_title' => 'Parent meeting', 'meeting_body' => 'There is news about a parent meeting.',
     'behavior_note_title' => 'New message', 'behavior_note_body' => 'There is a message about your child.',
     'scholarship_decision_title' => 'Scholarship', 'scholarship_decision_body' => 'There is a message about a scholarship application.',

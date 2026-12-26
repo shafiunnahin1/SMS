@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 // D322 (6) ACC.7: the student and parent portal pages (keys as frontend/src/nav/menu.js) and the API paths each page uses.
 // A page set "off" leaves the menu and its API answers 403 portal_page_off; "view" answers 403 portal_page_view_only to a change.
 // No setting = "respond" (everything on, as before). Dashboard is always on. Pages whose API is shared with other roles (routine,
-// calendar, notices, AI, messages, the student's class page) are hidden from the menu when off; the paths below are the portal's own.
+// calendar, notices, AI, the student's class page) are hidden from the menu when off; the paths below are the portal's own.
 final class PortalPages
 {
     public const MODES = ['off', 'view', 'respond'];
@@ -30,7 +30,7 @@ final class PortalPages
             'homework' => '#^parent/homework#', 'calendar' => null, 'syllabus' => '#^parent/children/\d+/syllabus#',
             'online-class' => '#^parent/children/\d+/online-classes#', 'results' => '#^parent/children/\d+/(results|final-results)#',
             'quiz' => '#^parent/children/\d+/online-exams#', 'ai' => null, 'fees' => '#^parent/(fees|online-payments)#',
-            'scholarships' => '#^parent/children/\d+/scholarships#', 'awards' => '#^parent/children/\d+/awards#', 'messages' => null,
+            'scholarships' => '#^parent/children/\d+/scholarships#', 'awards' => '#^parent/children/\d+/awards#', 'messages' => '#^messages#',
             'testimonial' => '#^parent/testimonials#', 'notices' => null, 'meetings' => '#^parent/meetings#',
             'library' => '#^parent/children/\d+/library#', 'transport' => '#^parent/children/\d+/transport#',
             'hostel' => '#^parent/children/\d+/hostel#', 'hifz' => '#^parent/children/\d+/hifz#',

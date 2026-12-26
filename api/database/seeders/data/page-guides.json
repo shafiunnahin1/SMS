@@ -4192,18 +4192,22 @@
   "title_bn": "বার্তা",
   "title_en": "Messages",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+   "তালিকা থেকে অভিভাবক বেছে নিন; যাঁদের সন্তানকে এখন পড়ান শুধু তাঁরাই থাকেন।",
+   "নিচের ঘরে বার্তা লিখে \"পাঠান\" চাপুন (সর্বোচ্চ ১,০০০ অক্ষর)।",
+   "অভিভাবক বেলে ও ফোনে জানবেন যে নতুন বার্তা এসেছে; SMS যায় না।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, use notices and the office to communicate."
+   "Choose a parent from the list; only parents of students you teach now are there.",
+   "Write the message and press \"Send\" (at most 1,000 characters).",
+   "The parent is told in the bell and on the phone that there is a new message; no SMS is sent."
   ],
   "mistakes_bn": [
-   "এখানে বার্তা পাঠানো হয়েছে ভাবা; এখনো হয় না।"
+   "পাঠানো বার্তা বদলানো বা মোছা যায় না; পাঠানোর আগে একবার পড়ে নিন।",
+   "অভিযোগ হলে প্রতিষ্ঠানের অ্যাডমিন কথোপকথনটি খুলে দেখতে পারেন।"
   ],
   "mistakes_en": [
-   "Thinking a message was sent here; it is not yet possible."
+   "A sent message cannot be changed or deleted; read it once before sending.",
+   "After a complaint the admin of the institution can open the conversation."
   ]
  },
  "accountant/accounting": {
@@ -6144,18 +6148,22 @@
   "title_bn": "বার্তা",
   "title_en": "Messages",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+   "তালিকা থেকে শিক্ষক বেছে নিন; যাঁরা এখন আপনার সন্তানকে পড়ান তাঁরাই থাকেন।",
+   "নিচের ঘরে বার্তা লিখে \"পাঠান\" চাপুন (সর্বোচ্চ ১,০০০ অক্ষর)।",
+   "শিক্ষক উত্তর দিলে বেলে ও ফোনে জানতে পারবেন।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, use notices and the office."
+   "Choose a teacher from the list; the teachers who teach your child now are there.",
+   "Write the message and press \"Send\" (at most 1,000 characters).",
+   "When the teacher answers you are told in the bell and on the phone."
   ],
   "mistakes_bn": [
-   "এখানে বার্তা পাঠানো হয়েছে ভাবা।"
+   "পাঠানো বার্তা বদলানো বা মোছা যায় না; পাঠানোর আগে একবার পড়ে নিন।",
+   "অভিযোগ হলে প্রতিষ্ঠানের অ্যাডমিন কথোপকথনটি খুলে দেখতে পারেন।"
   ],
   "mistakes_en": [
-   "Thinking a message was sent here."
+   "A sent message cannot be changed or deleted; read it once before sending.",
+   "After a complaint the admin of the institution can open the conversation."
   ]
  },
  "student/dashboard": {
