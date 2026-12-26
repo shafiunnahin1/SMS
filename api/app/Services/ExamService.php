@@ -42,6 +42,7 @@ class ExamService
         $marks = $this->markCount($exam, $subjectId);
         $this->assertDeletable($exam, $user, $marks, $confirm, 'subject_has_marks');
         if (ExamSubject::where('exam_id', $exam->id)->count() <= 1) throw new BusinessException('last subject', 'last_exam_subject', 422);
+        $routine = app(\App\Services\Notifications\Announcer::class)->examRoutine($exam);   // D365 PUSH.3
         DB::transaction(function () use ($exam, $es, $marks) {
             Result::where('exam_id', $exam->id)->where('subject_id', $es->subject_id)->delete();
             \App\Models\ExamPaper::where('exam_subject_id', $es->id)->delete();               // the paper stays in the question bank
@@ -49,6 +50,7 @@ class ExamService
             $es->delete();
             \App\Models\AuditLog::record('exam.subject_removed', $exam, ['subject_id' => $es->subject_id, 'marks' => $marks, 'published' => $exam->status === 'published']);
         });
+        if ($routine !== null) app(\App\Services\Notifications\Announcer::class)->examRoutineSaved($exam, $routine);
     }
 
     /** D340 (1)(2)(3)(5): delete an exam (also one class's exam inside a group) with what hangs on it; same rules as removeSubject */
@@ -57,6 +59,7 @@ class ExamService
         $marks = $this->markCount($exam);
         $this->assertDeletable($exam, $user, $marks, $confirm, 'in_use');
         DB::transaction(function () use ($exam, $marks) {
+            app(\App\Services\Notifications\Announcer::class)->examCancelled($exam);   // D365 PUSH.3
             $ids = ExamSubject::where('exam_id', $exam->id)->pluck('id');
             \App\Models\ExamPaper::whereIn('exam_subject_id', $ids)->delete();
             \App\Models\ExamMarkSubmission::whereIn('exam_subject_id', $ids)->delete();
@@ -111,6 +114,7 @@ class ExamService
     public function updateSubjects(Exam $exam, array $rows): Collection
     {
         $this->assertOpen($exam);
+        $routine = app(\App\Services\Notifications\Announcer::class)->examRoutine($exam);   // D365 PUSH.3
         $allowed = Subject::where('program_id', $exam->program_id)->pluck('id')->all();
         $own = collect($rows)->flatMap(fn ($r) => $r['components'] ?? [])->reject(fn ($c) => in_array($c['key'], self::PART_KINDS, true))->pluck('label')->all();
         $out = DB::transaction(function () use ($exam, $rows, $allowed) {
@@ -134,6 +138,7 @@ class ExamService
             }
             return $this->subjectsOf($exam);
         });
+        app(\App\Services\Notifications\Announcer::class)->examRoutineSaved($exam, $routine);
         if ($own) app(InstitutionSettings::class)->rememberPartKinds(\App\Support\Tenancy::current(), $own);   // D338 (4): only once saved
         return $out;
     }

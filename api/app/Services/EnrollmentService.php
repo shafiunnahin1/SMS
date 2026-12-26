@@ -126,7 +126,9 @@ class EnrollmentService
     {
         return DB::transaction(function () use ($from, $to, $data) {
             $this->end($from, 'transferred');
-            return $this->enroll($from->student, $to, $data + ['fee_override' => $from->fee_override]);
+            $new = $this->enroll($from->student, $to, $data + ['fee_override' => $from->fee_override]);
+            if ((int) $from->program_id === (int) $to->program_id) app(\App\Services\Notifications\Announcer::class)->sectionChanged($from->student, $to);   // D365 PUSH.3
+            return $new;
         });
     }
 

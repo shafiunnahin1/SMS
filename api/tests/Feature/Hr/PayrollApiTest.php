@@ -20,7 +20,10 @@ class PayrollApiTest extends PayrollRunTestCase
         [$teacherUser,$teacher]=$this->teacherPayee($i,$admin,'1');[$otherUser,$other]=$this->teacherPayee($i,$admin,'2');
         $id=$this->api('POST',$host,'hr/payroll-runs',$accountant,['month'=>'2026-10'])->assertCreated()->assertJsonPath('data.status','draft')->json('data.id');
         $this->api('GET',$host,'hr/payroll-runs',$accountant)->assertOk()->assertJsonPath('data.0.id',$id);
+        \Illuminate\Support\Facades\Queue::fake([\App\Jobs\SendBellJob::class]);
         $this->api('POST',$host,"hr/payroll-runs/$id/review",$accountant)->assertOk()->assertJsonPath('data.status','reviewed');
+        $told=\Illuminate\Support\Facades\Queue::pushed(\App\Jobs\SendBellJob::class,fn($j)=>$j->type==='payroll_waiting')->sole();   // D365 PUSH.3: it waits for the admin
+        $this->assertSame([[$admin->id],['month'=>'2026-10']],[$told->userIds,$told->vars]);
         $this->api('POST',$host,"hr/payroll-runs/$id/approve",$accountant)->assertForbidden();
         $this->api('POST',$host,"hr/payroll-runs/$id/approve",$admin)->assertOk()->assertJsonPath('data.status','approved');
         $this->api('POST',$host,"hr/payroll-runs/$id/recompute",$accountant)->assertStatus(422);

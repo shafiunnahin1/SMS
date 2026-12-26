@@ -47,9 +47,10 @@ class Bell
         return $n;
     }
 
-    /** the same through the queue, once the surrounding transaction has committed: a bell problem never undoes the work itself */
-    public function later(array $userIds, string $type, string $text, array $vars, array $data, string $key): void
+    /** the same through the queue, once the surrounding transaction has committed: a bell problem never undoes the work
+     *  itself. $at: not before this time */
+    public function later(array $userIds, string $type, string $text, array $vars, array $data, string $key, ?\DateTimeInterface $at = null): void
     {
-        if ($userIds) SendBellJob::dispatch(array_values($userIds), $type, $text, $vars, $data, $key, (int) Tenancy::current()->id)->afterCommit();
+        if ($userIds) SendBellJob::dispatch(array_values($userIds), $type, $text, $vars, $data, $key, (int) Tenancy::current()->id)->delay($at)->afterCommit();
     }
 }

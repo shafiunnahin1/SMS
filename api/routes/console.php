@@ -61,3 +61,7 @@ Artisan::command('ops:alert-test', function () {
 // D281 CDM.3: bought domains - pending registrations, attach, wallet renewal cycle (the Cloudflare read is once a day per domain)
 \Illuminate\Support\Facades\Schedule::command('domains:purchases')->everyTenMinutes()->withoutOverlapping();
 \Illuminate\Support\Facades\Schedule::command('push:forget-idle')->dailyAt('04:20')->withoutOverlapping();   // D365 (3) PUSH.1
+// D365 (4a) PUSH.3: birthday greeting at 08:00 (owner); classes without attendance once a day, evening institutions later
+\Illuminate\Support\Facades\Schedule::command('birthdays:greet')->dailyAt('08:00')->timezone('Asia/Dhaka')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('attendance:missing')->dailyAt('15:00')->timezone('Asia/Dhaka')->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('attendance:missing --evening')->dailyAt('21:00')->timezone('Asia/Dhaka')->withoutOverlapping();

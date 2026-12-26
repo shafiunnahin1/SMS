@@ -71,8 +71,9 @@ class YearSectionService
                 if ($g === 'male') $to[$p->id] = $boys; elseif ($g === 'female') $to[$p->id] = $girls;
             }
         }
-        DB::transaction(function () use ($to) {
+        DB::transaction(function () use ($to, $places) {
             foreach ($to as $id => $b) YearStudent::whereKey($id)->update(['batch_id' => $b]);
+            app(\App\Services\Notifications\Announcer::class)->yearSectionsChanged($places->whereIn('id', array_keys($to))->values());   // D365 PUSH.3
         });
         AuditLog::record('year_section.divided', $year);
         return $this->show($year, $programId, $groupId);
@@ -91,6 +92,7 @@ class YearSectionService
         }
         YearStudent::whereIn('id', $places->pluck('id'))->update(['batch_id' => $batch->id]);
         AuditLog::record('year_section.transferred', $batch);
+        app(\App\Services\Notifications\Announcer::class)->yearSectionsChanged($places);   // D365 PUSH.3
         return $places->count();
     }
 

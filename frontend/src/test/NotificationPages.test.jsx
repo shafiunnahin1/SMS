@@ -50,6 +50,15 @@ describe('the page a message opens (D365 BELL.2)', () => {
     expect([go('salary_revision', 'teacher', ['hr-payroll']), go('exam_marks', 'teacher', ['exams']), go('exam_marks', 'teacher')]).toEqual(['/teacher/salary', '/admin/exams', null])
   })
 
+  it('the messages of PUSH.3 part 2', () => {
+    expect(['student', 'parent'].map(r => go('exam_routine', r))).toEqual(['/student/calendar', '/parent/calendar'])
+    expect([go('routine_changed', 'teacher'), go('routine_changed', 'teacher', ['routine']), go('homework_submitted', 'teacher', ['homework'])]).toEqual([null, '/admin/academic/routine', '/admin/homework'])   // D353: one page, and only with a tick
+    expect([go('fee_waiver', 'admin'), go('attendance_missing', 'admin'), go('sms_low', 'admin'), go('event_notice', 'admin')]).toEqual(['/admin/fees/waivers', '/admin/attendance', '/admin/wallet', '/admin/academic/calendar'])
+    expect([go('payroll_waiting', 'admin', [], { of: 'payroll' }), go('payroll_waiting', 'admin', [], { of: 'payouts' })]).toEqual(['/admin/hr/payroll', '/admin/teacher-payouts'])
+    expect([go('transport_seat', 'student'), go('hostel_seat', 'student'), go('receipt_cancelled', 'parent'), go('salary_advance', 'teacher', ['hr-payroll'])]).toEqual(['/student/transport', '/student/hostel', '/parent/fees', '/teacher/salary'])
+    expect([go('birthday', 'student'), go('section_changed', 'parent'), go('duty_new', 'teacher')]).toEqual([null, null, null])
+  })
+
   it('no page: an unknown type, a module that is off, a staff member\'s notice', () => {
     expect(go('something_new', 'admin')).toBeNull()
     expect(go('notice_new', 'institution_staff')).toBeNull()

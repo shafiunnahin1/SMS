@@ -20,6 +20,11 @@ export const PAGES = {
   admission_lead: ['leads'], device_silent: ['devices'], syllabus_digest: ['syllabus'], domain_purchase: ['domain'], wallet_recharge: ['wallet'],
   subscription_invoice: SUBSCRIPTION, subscription_grace: SUBSCRIPTION, subscription_renew_remind: SUBSCRIPTION, subscription_renew_short: SUBSCRIPTION,
   support_reply: ['support'], ai_review: ['ai'],
+  // PUSH.3 part 2 (a birthday, a duty and a section have no page of their own)
+  exam_routine: ['calendar'], routine_changed: ['routine'], event_notice: ['calendar'], salary_advance: ['mine:salary', 'mine:hr-payroll'],
+  attendance_missing: ['attendance'], receipt_cancelled: ['fees'], fee_waiver: ['waivers'], homework_submitted: ['homework'],
+  payroll_waiting: (data) => (data?.of === 'payouts' ? ['admin:teacher_payouts', 'admin:payouts'] : ['admin:hr-payroll']),
+  transport_seat: ['transport'], hostel_seat: ['hostel'], sms_low: ['wallet'],
 }
 
 const bare = (key) => key.replace(/^(admin|mine):/, '')
