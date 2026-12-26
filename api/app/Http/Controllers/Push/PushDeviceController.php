@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Push;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Push\PushDeviceRequest;
-use App\Services\Push\{Push, PushPhones};
+use App\Services\Push\{FcmClient, Push, PushPhones};
 use Illuminate\Http\Request;
 
 // D365 (2) PUSH.1: the site inside the IPS Live app hands over the phone it runs on. Only the signed-in person's own phone; the answer
@@ -28,10 +28,11 @@ class PushDeviceController extends Controller
         return response()->json(['success' => true, 'data' => ['registered' => $request->input('push_token') !== null]]);
     }
 
-    /** GET /push-preference: does this institution push at all, and does this person want it */
+    /** GET /push-preference: does this institution push at all, does this person want it, and the public values for a browser (D378 WPUSH.2) or null */
     public function preference(Request $request, Push $push)
     {
-        return response()->json(['success' => true, 'data' => ['offered' => $push->switchedOn(app('currentInstitution')), 'on' => (bool) (($request->user()->notification_preferences ?? [])['push'] ?? true)]]);
+        return response()->json(['success' => true, 'data' => ['offered' => $push->switchedOn(app('currentInstitution')), 'on' => (bool) (($request->user()->notification_preferences ?? [])['push'] ?? true),
+            'web' => app(FcmClient::class)->web()]]);
     }
 
     /** PUT /push-preference {on}: D365 (8) PUSH.2, the person's own choice for all their phones; the other choices in the column stay */

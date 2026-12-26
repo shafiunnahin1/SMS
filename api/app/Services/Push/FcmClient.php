@@ -25,6 +25,13 @@ class FcmClient
         return filled(config('services.fcm.project_id')) && is_file((string) config('services.fcm.credentials'));
     }
 
+    /** what a browser needs to ask Google for its push token (D378 WPUSH.2), all of it public; null = not set on this server */
+    public function web(): ?array
+    {
+        $web = ['project_id' => config('services.fcm.project_id')] + (array) config('services.fcm.web');
+        return $this->configured() && !in_array(false, array_map(filled(...), $web), true) ? $web : null;
+    }
+
     /**
      * @param  array<string,string>  $data
      * @param  string|null  $link  only for a browser (D378 WPUSH.1): the full https address its message opens; null = a phone

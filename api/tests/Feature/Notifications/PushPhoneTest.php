@@ -295,7 +295,7 @@ class PushPhoneTest extends TestCase
             $u = $this->makeUser($this->i, $role);
             $u->forceFill(['notification_preferences' => ['sms' => false]])->save();
             $this->register($u, "tok-{$n}");
-            $this->api('GET', $this->host, 'push-preference', $u)->assertOk()->assertExactJson(['success' => true, 'data' => ['offered' => true, 'on' => true]]);
+            $this->api('GET', $this->host, 'push-preference', $u)->assertOk()->assertExactJson(['success' => true, 'data' => ['offered' => true, 'on' => true, 'web' => null]]);
             $this->api('PUT', $this->host, 'push-preference', $u, ['on' => false])->assertOk()->assertJsonPath('data.on', false);
             $this->assertSame(['sms' => false, 'push' => false], $u->fresh()->notification_preferences);
             $tell = fn (string $key) => Tenancy::as($this->i->fresh(), fn () => app(Bell::class)->tell([$u->id], 'holiday_new', 'calendar.holiday', ['title' => 'T', 'dates' => 'D'], [], $key));
@@ -307,6 +307,12 @@ class PushPhoneTest extends TestCase
             $this->assertSame(["tok-{$n}"], $this->tokens($u), 'the choice does not forget the phone');
         }
         $this->api('PUT', $this->host, 'push-preference', $u, [])->assertStatus(422);
+        // D378 WPUSH.2: the public values for a browser come only when every one of them is on the server
+        $web = ['api_key' => 'pub-1', 'app_id' => 'pub-2', 'sender_id' => '3', 'vapid_key' => 'pub-4'];
+        config(['services.fcm.web' => ['vapid_key' => ''] + $web]);
+        $this->api('GET', $this->host, 'push-preference', $u)->assertJsonPath('data.web', null);
+        config(['services.fcm.web' => $web]);
+        $this->api('GET', $this->host, 'push-preference', $u)->assertJsonPath('data.web', ['project_id' => 'demo'] + $web);
         $this->api('GET', $this->host, 'push-preference')->assertUnauthorized();
         $this->api('PUT', $this->hostOf($this->makeInstitution('push-z')), 'push-preference', $u, ['on' => false])->assertForbidden();
         $this->setPush(['enabled' => false]);

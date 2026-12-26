@@ -527,7 +527,7 @@ GET|PUT|DELETE /admin/settings/sms-sender
 GET|PUT /admin/settings/push                   admin; {enabled?, events?: {<event>: bool}} -> {enabled, ready, events}; ready = Firebase is set on the server (D365 PUSH.1)
 PUT  /push-device                              every signed-in person of an institution, own phone or browser; {device_uuid, platform: android|ios|web, app_version, push_token|null} -> {registered}; 409 device_revoked; never returns the token (D365 PUSH.1, D378 WPUSH.1)
 DELETE /push-device                            {device_uuid} -> {registered: false}
-GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on}; offered = the institution's push switch is on (D365 PUSH.2)
+GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)
 GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-sender/approve | /reject
 ```
 
