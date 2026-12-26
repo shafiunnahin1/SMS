@@ -103,6 +103,7 @@ jobs:
         with:
           php-version: '8.2'
           extensions: mbstring, xml, pdo_mysql, redis, gd, zip
+          ini-values: opcache.jit=disable, opcache.jit_buffer_size=0   # D376: with JIT on the development server drops requests
           coverage: none
       - uses: actions/setup-node@v4
         with:
