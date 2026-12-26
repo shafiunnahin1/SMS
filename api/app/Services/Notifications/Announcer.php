@@ -3,19 +3,19 @@
 namespace App\Services\Notifications;
 
 use App\Jobs\AnnounceExamRoutineJob;
-use App\Models\{AdminPageGrant, Batch, Exam, FeeReceiptCancellation, FeePayment, FeeWaiver, Homework, HostelAllocation, InstitutionDepartment, InstitutionEvent, Routine, SalaryAdvance, StaffMember, Student,
+use App\Models\{Batch, Exam, FeeReceiptCancellation, FeePayment, FeeWaiver, Homework, HostelAllocation, InstitutionDepartment, InstitutionEvent, Routine, SalaryAdvance, StaffMember, Student,
     StudentTransport, Teacher, TransportRoute, User, YearStudent};
 use App\Models\{DepartmentMembership, Holiday, HostelRoom, PayrollRun};
-use App\Support\{AdminPanel, Tenancy};
+use App\Support\Tenancy;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
 // D365 PUSH.3 (part 2): who hears of an event the bell did not know before, and with which words. Everything goes through the queue
 // after the surrounding transaction has committed, so a rolled back event tells nobody. Several changes of one thing within ten
-// minutes (a routine being typed in) are one message, sent when the ten minutes are over: `settled`.
+// minutes (a routine being typed in) are one message, sent when the ten minutes are over: `slot`.
 class Announcer
 {
-    private const SETTLE_MINUTES = 10;
+    use FindsPeople;
 
     /** an SMS wallet is low when it no longer pays for this many SMS (DECISIONS 2026-12-26) */
     public const LOW_SMS = 100;
@@ -248,50 +248,5 @@ class Announcer
         $names = $batches->take(10)->map(fn ($b) => $b->label())->implode(', ') . ($batches->count() > 10 ? ' …' : '');
         $this->bell->later($this->deciders('attendance', null, false), 'attendance_missing', 'bell.attendance_missing', ['count' => $batches->count(), 'classes' => $names], ['date' => $date], "attendance-missing:{$date}");
         return $batches->count();
-    }
-
-    // ── who ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-
-    private function students(?\Closure $of = null): Collection
-    {
-        $q = Student::active()->with('parents:id');
-        return ($of ? $of($q) : $q)->get(['id', 'user_id', 'institution_id']);
-    }
-
-    /** @return int[] user ids of the students and their parents */
-    public function families(Collection $students, bool $self = true, bool $parents = true): array
-    {
-        return $students->flatMap(fn ($s) => [...($self && $s->user_id ? [(int) $s->user_id] : []), ...($parents ? $s->parents->modelKeys() : [])])->unique()->values()->all();
-    }
-
-    /** one message about one student, to the student and the parents; `name` is always at hand */
-    private function family(Student $s, string $type, string $text, array $vars, string $key): void
-    {
-        $s->loadMissing(['user:id,name', 'parents:id']);
-        $this->bell->later($this->families(collect([$s])), $type, $text, ['name' => $this->name($s)] + $vars, ['student_id' => $s->id], $key);
-    }
-
-    private function name(?Student $s): string { return (string) ($s?->user?->name ?? $s?->student_id); }
-
-    /** @return int[] */
-    private function staff(array $roles): array { return User::inTenant()->where('is_active', true)->whereIn('role', $roles)->pluck('id')->all(); }
-
-    /** @return int[] */
-    private function admins(?int $but = null): array { return array_values(array_diff($this->staff(['admin']), [$but])); }
-
-    /** @return int[] the admins and whoever holds the page (to edit, when something is to be decided there) */
-    private function deciders(string $page, ?int $but, bool $edit = true): array
-    {
-        $granted = User::inTenant()->where('is_active', true)->whereIn('role', AdminPanel::ROLES)
-            ->whereIn('id', AdminPageGrant::where('page_key', $page)->when($edit, fn ($q) => $q->where('access', 'edit'))->select('user_id'))->pluck('id')->all();
-        return array_values(array_diff([...$this->staff(['admin']), ...$granted], [$but]));
-    }
-
-    /** @return array{0:int,1:\Carbon\CarbonInterface} the running ten minutes and when they are over */
-    private function slot(): array
-    {
-        $len = self::SETTLE_MINUTES * 60;
-        $slot = intdiv(now()->getTimestamp(), $len);
-        return [$slot, now()->setTimestamp(($slot + 1) * $len)];
     }
 }

@@ -37,6 +37,7 @@ class SeatPlanService
                 }
             }
             AuditLog::record('seat_plan.generated', $exam, ['rooms' => count($rooms), 'students' => $enr->count()]);
+            app(\App\Services\Notifications\StudentAnnouncer::class)->seats($exam);   // D365 PUSH.3
         });
         return $enr->count();
     }
@@ -50,6 +51,7 @@ class SeatPlanService
             if ($plan->first(fn ($p) => $p->room_name === $room && $p->seat_number === $seat && $p->id !== $row->id)) throw new BusinessException('seat taken', 'seat_taken', 422);
             $row->update(['room_name' => $room, 'seat_number' => $seat, 'seat_row' => null, 'column_number' => null]);
             AuditLog::record('seat_plan.moved', $exam, ['student_id' => $studentId]);
+            app(\App\Services\Notifications\StudentAnnouncer::class)->seats($exam, $studentId);   // D365 PUSH.3
             return $row;
         });
     }

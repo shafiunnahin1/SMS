@@ -52,4 +52,17 @@ return [
     'fee_waiver_title' => 'Fees', 'fee_waiver_body' => 'There is a message about a fee waiver.',
     'payroll_waiting_title' => 'Approval', 'payroll_waiting_body' => 'A list waits for approval.',
     'sms_low_title' => 'SMS balance', 'sms_low_body' => 'The SMS balance is low.',
+    // PUSH.3 part 3
+    'seat_plan_title' => 'Exam', 'seat_plan_body' => 'There is a message about an exam seat.',
+    'certificate_issued_title' => 'Certificate', 'certificate_issued_body' => 'A certificate is ready.',
+    'promotion_title' => 'Promotion', 'promotion_body' => 'There is a message about the class.',
+    'hostel_bill_title' => 'Hostel', 'hostel_bill_body' => 'The monthly meal bill is ready.',
+    'day_before_title' => 'Tomorrow', 'day_before_body' => 'A reminder of something tomorrow.',
+    'access_changed_title' => 'Your access', 'access_changed_body' => 'Your access has changed.',
+    'request_waiting_title' => 'New request', 'request_waiting_body' => 'A request or entry waits to be looked at.',
+    'payment_review_title' => 'Online payment', 'payment_review_body' => 'A payment needs a check.',
+    'stock_low_title' => 'Stock', 'stock_low_body' => 'The stock of an item is low.',
+    'admin_new_title' => 'Admin', 'admin_new_body' => 'A new admin was added.',
+    'import_finished_title' => 'List upload', 'import_finished_body' => 'There is news about an uploaded list.',
+    'account_security_title' => 'Your account', 'account_security_body' => 'There is a message about the security of your account.',
 ];

@@ -163,6 +163,7 @@ class MessService
                 HostelMessBill::create(['mess_month_id' => $m->id, 'student_id' => $sid, 'kind' => 'bill', 'meals' => Money::format($w[$sid]), 'amount' => Money::format($paisa), 'created_by' => $by?->id]);
             }
             AuditLog::record('hostel.mess_closed', $m, ['members' => count($counts)]);
+            app(\App\Services\Notifications\StudentAnnouncer::class)->messBills($m);   // D365 PUSH.3
             return $m;
         });
     }

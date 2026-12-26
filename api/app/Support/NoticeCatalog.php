@@ -17,6 +17,8 @@ final class NoticeCatalog
         'salary_paid' => 'hr_payroll', 'fee_refund' => 'fees',
         'exam_routine' => 'exams', 'routine_changed' => 'routine', 'event_notice' => 'academic_calendar', 'salary_advance' => 'hr_payroll', 'attendance_missing' => 'attendance', 'receipt_cancelled' => 'fees', 'fee_waiver' => 'fees',
         'homework_submitted' => 'homework', 'transport_seat' => 'transport', 'hostel_seat' => 'hostel',
+        'result_corrected' => 'exams', 'online_exam_graded' => 'online_quiz', 'online_exam_retimed' => 'online_quiz', 'online_exam_restored' => 'online_quiz', 'seat_plan' => 'exams', 'hostel_bill' => 'hostel',
+        'exam_tomorrow' => 'exams', 'event_tomorrow' => 'academic_calendar', 'book_due' => 'library', 'notice_reminder' => 'notices', 'cpd_cancelled' => 'cpd', 'stock_low' => 'inventory',
     ];
 
     /** action => [task, who is told] */
@@ -82,26 +84,26 @@ final class NoticeCatalog
         'hostel.allocated' => ['now', 'student and parents'], 'hostel.checked_out' => ['now', 'student and parents; a move is told once, as the new room'],
 
         // part E
-        'exam.result_corrected' => ['PUSH.3', 'student and parents'],
-        'online_exam.graded' => ['PUSH.3', 'student and parents'], 'online_exam.updated' => ['PUSH.3', 'students and parents, when a published exam gets another time'],
-        'online_exam.attempt_restored' => ['PUSH.3', 'student and parents'],
-        'seat_plan.generated' => ['PUSH.3', 'student and parents'], 'seat_plan.moved' => ['PUSH.3', 'student and parents'],
-        'certificate.issued' => ['PUSH.3', 'student and parents'], 'tc.issued' => ['PUSH.3', 'student and parents'],
-        'students.promoted' => ['PUSH.3', 'student and parents'],
-        'year_student.promotion' => ['PUSH.3', 'student and parents'],
-        'year_student.special_promotion' => ['PUSH.3', 'student and parents'],
-        'hostel.mess_closed' => ['PUSH.3', 'parents (the monthly bill)'],
-        'admin_page_grants.user' => ['PUSH.3', 'the person'], 'attendance.grant_given' => ['PUSH.3', 'the person'], 'attendance.grant_revoked' => ['PUSH.3', 'the person'],
-        'cpd.training_cancelled' => ['PUSH.3', 'the teachers in it'],
-        'refund.requested' => ['PUSH.3', 'people who may decide'], 'scholarship.applied' => ['PUSH.3', 'people who may decide'],
-        'site.testimonial_sent' => ['PUSH.3', 'people who may decide'], 'cpd.self_reported' => ['PUSH.3', 'people who may decide'],
-        'online_payment.needs_review' => ['PUSH.3', 'admins; BELL.3 the super admin'],
-        'inventory.issue' => ['PUSH.3', 'admins, when the stock reaches the reorder level'], 'inventory.sale' => ['PUSH.3', 'admins, when the stock reaches the reorder level'],
-        'inventory.damage' => ['PUSH.3', 'admins, when the stock reaches the reorder level'],
-        'domain.activated' => ['PUSH.3', 'admins'], 'domain.failed' => ['PUSH.3', 'admins'],
-        'admin.handover.created' => ['PUSH.3', 'admins; BELL.3 the super admin'],
-        'import.run' => ['PUSH.3', 'the person who started it (finished or failed)'],
-        'auth.locked' => ['PUSH.3', 'the account owner'], 'profile.contact_changed' => ['PUSH.3', 'the account owner'],
+        'exam.result_corrected' => ['now', 'student and parents'],
+        'online_exam.graded' => ['now', 'student and parents'], 'online_exam.updated' => ['now', 'students and parents, when a published exam gets another time'],
+        'online_exam.attempt_restored' => ['now', 'student and parents'],
+        'seat_plan.generated' => ['now', 'student and parents'], 'seat_plan.moved' => ['now', 'student and parents'],
+        'certificate.issued' => ['now', 'student and parents'], 'tc.issued' => ['now', 'student and parents'],
+        'students.promoted' => ['now', 'student and parents'],
+        'year_student.promotion' => ['now', 'student and parents'],
+        'year_student.special_promotion' => ['now', 'student and parents'],
+        'hostel.mess_closed' => ['now', 'parents (the monthly bill)'],
+        'admin_page_grants.user' => ['now', 'the person'], 'attendance.grant_given' => ['now', 'the person'], 'attendance.grant_revoked' => ['now', 'the person'],
+        'cpd.training_cancelled' => ['now', 'the teachers in it'],
+        'refund.requested' => ['now', 'people who may decide'], 'scholarship.applied' => ['now', 'people who may decide'],
+        'site.testimonial_sent' => ['now', 'people who may decide'], 'cpd.self_reported' => ['now', 'people who may decide'],
+        'online_payment.needs_review' => ['now', 'admins; BELL.3 the super admin'],
+        'inventory.issue' => ['now', 'admins, when the stock reaches the reorder level'], 'inventory.sale' => ['now', 'admins, when the stock reaches the reorder level'],
+        'inventory.damage' => ['now', 'admins, when the stock reaches the reorder level'],
+        'domain.activated' => ['now', 'admins'], 'domain.failed' => ['now', 'admins'],
+        'admin.handover.created' => ['now', 'admins; BELL.3 the super admin'],
+        'import.run' => ['now', 'the person who started it (finished or failed)'],
+        'auth.locked' => ['now', 'the account owner'], 'profile.contact_changed' => ['now', 'the account owner'],
 
         // part F
         'hifz.created' => ['PUSH.3', 'parents, once a day'], 'hifz.updated' => ['PUSH.3', 'parents, once a day'],
@@ -230,9 +232,9 @@ final class NoticeCatalog
         'own class routine changed' => ['now', 'the teacher'],
         'classes without attendance' => ['now', 'admins and people with the attendance page, once a day'],
         'birthday' => ['now', 'student and parents, 08:00'],
-        'day-before reminder: exam, event, book due' => ['PUSH.3', 'student and parents'],
-        'notice not read before its deadline' => ['PUSH.3', 'the person'],
-        'SMS balance low' => ['now', 'admins'], 'password changed' => ['PUSH.3', 'the account owner'],
+        'day-before reminder: exam, event, book due' => ['now', 'student and parents; an event: everybody it is for'],
+        'notice not read before its deadline' => ['now', 'the person'],
+        'SMS balance low' => ['now', 'admins'], 'password changed' => ['now', 'the account owner'],
     ];
 
     /** the line for an action: [task, who] when somebody is told, the reason when nobody is, null when the action is not listed */

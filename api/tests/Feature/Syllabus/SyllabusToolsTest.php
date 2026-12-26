@@ -119,7 +119,7 @@ class SyllabusToolsTest extends TestCase
 
         $this->api('POST', $host, 'lesson-plans', $teacher, ['batch_id' => $d['a']->id, 'subject_id' => $d['math']->id, 'unit_id' => $d['l1']->id, 'planned_date' => '2026-11-05'])->assertCreated();
         Artisan::call('syllabus:digest');
-        $n = $admin->fresh()->notifications()->sole();
+        $n = $admin->fresh()->notifications()->where('data->type', 'syllabus_digest')->sole();
         $this->assertSame('syllabus_digest', $n->data['type']);
         $this->assertSame(1, $n->data['data']['behind']);
         $this->assertSame(0, $teacher->fresh()->notifications()->count(), 'the admins only');

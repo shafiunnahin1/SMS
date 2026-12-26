@@ -116,6 +116,7 @@ class FeeRefundService
             $this->validateLines($data);
             $root = FeeRefund::create($data + ['revision' => 1, 'status' => 'requested', 'requested_by' => $by]);
             AuditLog::record('refund.requested', $root);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->refundRequested($root->id, (int) $root->student_id, $by);   // D365 PUSH.3
             return $this->find($root->id);
         });
     }

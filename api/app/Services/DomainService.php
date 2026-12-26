@@ -87,6 +87,7 @@ class DomainService
             if ($d->status === 'pending_dns' && $d->check_attempts >= self::MAX_PENDING_CHECKS) {
                 $d->status = 'failed';
                 AuditLog::record('domain.failed', $d);
+                app(\App\Services\Notifications\OfficeAnnouncer::class)->domain($d, 'failed');   // D365 PUSH.3
             }
         }
         $d->save();
@@ -166,6 +167,7 @@ class DomainService
         if (!InstitutionDomain::forInstitution($d->institution_id)->where('is_primary', 1)->exists()) $d->forceFill(['is_primary' => 1])->save();
         $this->resolver->forget($d->domain);
         AuditLog::record('domain.activated', $d, $by ? ['approved_by' => $by] : []);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->domain($d, 'active');   // D365 PUSH.3
     }
 
     private function register(string $domain): array

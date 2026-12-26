@@ -31,6 +31,7 @@ class CertificateService
             $c->save();
             $this->memos->attach($memo, 'certificate:' . $c->id);
             AuditLog::record('certificate.issued', $c, ['certificate_no' => $no, 'type' => $c->type, 'memo_no' => $memo->memo_no]);
+            app(\App\Services\Notifications\StudentAnnouncer::class)->paperIssued('certificate', $c->id, $student);   // D365 PUSH.3
             return $c;
         });
     }

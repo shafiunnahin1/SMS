@@ -52,4 +52,17 @@ return [
     'fee_waiver_title' => 'ফি', 'fee_waiver_body' => 'ফি মওকুফ নিয়ে একটি বার্তা আছে।',
     'payroll_waiting_title' => 'অনুমোদন', 'payroll_waiting_body' => 'একটি তালিকা অনুমোদনের অপেক্ষায় আছে।',
     'sms_low_title' => 'SMS ব্যালেন্স', 'sms_low_body' => 'SMS ব্যালেন্স কমে এসেছে।',
+    // PUSH.3 part 3
+    'seat_plan_title' => 'পরীক্ষা', 'seat_plan_body' => 'পরীক্ষার আসন নিয়ে একটি বার্তা আছে।',
+    'certificate_issued_title' => 'সনদ', 'certificate_issued_body' => 'একটি সনদ তৈরি হয়েছে।',
+    'promotion_title' => 'উত্তীর্ণ', 'promotion_body' => 'শ্রেণি নিয়ে একটি বার্তা আছে।',
+    'hostel_bill_title' => 'হোস্টেল', 'hostel_bill_body' => 'খাবারের মাসিক বিল তৈরি হয়েছে।',
+    'day_before_title' => 'আগামীকাল', 'day_before_body' => 'আগামীকালের একটি কাজ মনে করিয়ে দেওয়া হলো।',
+    'access_changed_title' => 'আপনার অনুমতি', 'access_changed_body' => 'আপনার অনুমতিতে বদল এসেছে।',
+    'request_waiting_title' => 'নতুন আবেদন', 'request_waiting_body' => 'একটি আবেদন বা তথ্য দেখার অপেক্ষায় আছে।',
+    'payment_review_title' => 'অনলাইন পেমেন্ট', 'payment_review_body' => 'একটি পেমেন্ট যাচাই করা দরকার।',
+    'stock_low_title' => 'স্টক', 'stock_low_body' => 'একটি জিনিস স্টকে কমে এসেছে।',
+    'admin_new_title' => 'অ্যাডমিন', 'admin_new_body' => 'নতুন অ্যাডমিন যোগ হয়েছে।',
+    'import_finished_title' => 'তালিকা আপলোড', 'import_finished_body' => 'আপলোড করা তালিকার একটি খবর আছে।',
+    'account_security_title' => 'আপনার অ্যাকাউন্ট', 'account_security_body' => 'আপনার অ্যাকাউন্টের নিরাপত্তা নিয়ে একটি বার্তা আছে।',
 ];
