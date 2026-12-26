@@ -53,13 +53,15 @@ class SubstitutionNotifier
             $mode = app(\App\Services\Sms\SmsEventPolicy::class)->mode('substitution', $institution);
             if ($sms === 'pending' && $mode === 'off') $sms = 'skipped';
             if ($sms === 'pending' && $mode === 'manual') $sms = 'manual';
-            $notice = (new GeneralNotification(__('substitution.title', [], $loc), __('substitution.' . $text, $vars, $loc), 'leave_substitution',
-                ['delivery_key' => $key, 'leave_id' => $e->leave_application_id, 'slot_id' => $e->leave_substitution_slot_id, 'version' => $e->version, 'status' => $text === $type ? $e->result_status : 'unassigned', 'sms' => $sms]))->pushedBySender();
+            $body = __('substitution.' . $text, $vars, $loc);
+            $words = app(\App\Services\Sms\SmsTemplates::class)->text('cover_' . preg_replace('/^cover_/', '', $text), $vars, $loc);   // D374 CPL.1
+            $notice = (new GeneralNotification(__('substitution.title', [], $loc), $body, 'leave_substitution',
+                ['delivery_key' => $key, 'leave_id' => $e->leave_application_id, 'slot_id' => $e->leave_substitution_slot_id, 'version' => $e->version, 'status' => $text === $type ? $e->result_status : 'unassigned', 'sms' => $sms] + ($words !== $body ? ['sms_text' => $words] : [])))->pushedBySender();
             $notice->id = (string) \Illuminate\Support\Str::uuid();   // set here: the sender only fills the id on its own clone
             $u->notify($notice);
             if (isset($phones[$u->id])) app(\App\Services\Push\Push::class)->tell($u, 'leave_substitution', $notice->id);
             if ($sms === 'pending') \App\Jobs\SendSubstitutionSmsJob::dispatch($u->id, (string) $notice->id, $institution->id)->afterCommit();
-            if ($sms === 'manual') app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('substitution', $u->phone, __('substitution.' . $text, $vars, $loc));
+            if ($sms === 'manual') app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('substitution', $u->phone, $words);
         }
     }
 

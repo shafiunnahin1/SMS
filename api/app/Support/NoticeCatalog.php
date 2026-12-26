@@ -120,6 +120,7 @@ final class NoticeCatalog
         'risk.settings' => self::SETTINGS,
         'push_settings.updated' => self::SETTINGS,
         'sms_events.updated' => self::SETTINGS,
+        'sms_template.created' => self::SETTINGS, 'sms_template.updated' => self::SETTINGS,   // D374 CPL.1
         'sms_sender.removed' => self::SETTINGS,
         'sms_sender.updated' => self::SETTINGS,
         'subscription.auto_renew' => self::SETTINGS,

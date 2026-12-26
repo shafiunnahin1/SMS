@@ -29,7 +29,7 @@ class RiskNotifier
             foreach (collect([$teacher, ...$admins])->filter()->unique('id') as $u) {
                 $u->notify(new GeneralNotification(__('risk.notice_title'), $body, 'risk_high', ['risk_flag_id' => $f->id, 'student_id' => $student->id]));
             }
-            if ($parents && $student->guardian_phone) $this->sms->dispatch('risk_parent_notice', $student->guardian_phone, __('risk.parent_sms', ['name' => $student->user?->name]));
+            if ($parents && $student->guardian_phone) $this->sms->dispatch('risk_parent_notice', $student->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('risk_parent_notice', ['name' => $student->user?->name]));
             $n++;
         }
         return $n;

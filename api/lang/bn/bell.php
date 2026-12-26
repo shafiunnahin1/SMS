@@ -88,7 +88,7 @@ return [
     'setting_pages' => [
         'accounting' => 'হিসাবরক্ষণ', 'admission' => 'ভর্তি ফি জমা', 'ai' => 'AI সহকারী', 'madrasa' => 'মাদ্রাসা', 'hostel' => 'হোস্টেল', 'general' => 'প্রতিষ্ঠানের তথ্য',
         'library' => 'লাইব্রেরি', 'memo' => 'স্মারক নম্বর', 'payments' => 'অনলাইন পেমেন্ট', 'parent-portal' => 'অভিভাবক পোর্টাল', 'student-portal' => 'শিক্ষার্থী পোর্টাল',
-        'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',
+        'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'sms-templates' => 'SMS টেমপ্লেট', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',
         'appearance' => 'থিম ও চেহারা', 'website' => 'ওয়েবসাইট', 'categories' => 'ফি-র খাত', 'leave' => 'ছুটির ধরন',
     ],
     // BELL.3: the central host

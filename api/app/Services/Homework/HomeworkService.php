@@ -58,7 +58,7 @@ class HomeworkService
         app(Bell::class)->tell(array_values($users), 'homework_new', 'homework.new', $vars, ['homework_id' => $hw->id], "homework:{$hw->id}");
         $policy = app(SmsEventPolicy::class);
         if ($policy->mode('homework_new') === 'off') return;
-        $sms = __('homework.sms', ['subject' => $hw->subject?->name, 'title' => Str::limit($hw->title, 60), 'date' => $hw->due_date?->format('d/m/Y') ?? '-']);
+        $sms = app(\App\Services\Sms\SmsTemplates::class)->text('homework_new', ['subject' => $hw->subject?->name, 'title' => Str::limit($hw->title, 60), 'date' => $hw->due_date?->format('d/m/Y') ?? '-']);
         foreach (array_keys($phones) as $phone) $policy->dispatch('homework_new', $phone, $sms);
     }
 

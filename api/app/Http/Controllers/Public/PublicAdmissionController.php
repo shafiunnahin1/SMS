@@ -52,7 +52,7 @@ class PublicAdmissionController extends Controller
             $admin->notify(new GeneralNotification(__('messages.public_admission_title'), __('messages.public_admission_body', ['name' => $lead->name]), 'admission_lead', ['lead_id' => $lead->id]));
         }
         if ($s['alert_sms'] && $i->phone) {
-            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('admission_new_lead', $i->phone, __('messages.public_admission_sms', ['name' => $lead->name, 'phone' => $lead->phone]));   // D208
+            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('admission_new_lead', $i->phone, app(\App\Services\Sms\SmsTemplates::class)->text('admission_new_lead', ['name' => $lead->name, 'phone' => $lead->phone]));   // D208
         }
         return response()->json(['ok' => true, 'message' => $thanks, 'application_no' => $lead->application_no], 201);
     }

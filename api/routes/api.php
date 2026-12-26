@@ -921,6 +921,13 @@ Route::prefix('v1')->group(function () {
                 Route::post('/sms-logs/{id}/send',        [SmsLogController::class, 'send'])->whereNumber('id')->middleware('throttle:60,1');
                 Route::post('/sms-logs/{id}/discard',     [SmsLogController::class, 'discard'])->whereNumber('id');
             });
+            // D374 CPL.1: the texts of the SMS
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/templates',              [\App\Http\Controllers\Sms\SmsTemplateController::class, 'index']);
+                Route::post('/sms/templates',             [\App\Http\Controllers\Sms\SmsTemplateController::class, 'store'])->middleware('throttle:30,1');
+                Route::post('/sms/templates/preview',     [\App\Http\Controllers\Sms\SmsTemplateController::class, 'preview'])->middleware('throttle:120,1');
+                Route::put('/sms/templates/{code}',       [\App\Http\Controllers\Sms\SmsTemplateController::class, 'update'])->where('code', '[a-z0-9_]{1,40}')->middleware('throttle:60,1');
+            });
             Route::get('/subscription/sms-credits',       [SmsCreditController::class, 'balance'])->middleware('role:admin');
             // D218 WAL.1: a manual top-up of the central wallet with the receipt
             Route::get('/wallet/recharge-requests',       [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'index'])->middleware('role:admin');

@@ -109,7 +109,7 @@ class InstallmentService
                 $s = $it->plan?->student;
                 if (!$s?->guardian_phone) continue;
                 $loc = app(SmsService::class)->localeFor($s->primaryParent(), $i);
-                $policy->dispatch('fee_due_reminder', $s->guardian_phone, __("sms.{$key}", ['no' => $it->installment_no, 'amount' => $it->amount, 'date' => $it->due_date->format('d/m/Y')], $loc));
+                $policy->dispatch('fee_due_reminder', $s->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text($key, ['no' => $it->installment_no, 'amount' => $it->amount, 'date' => $it->due_date->format('d/m/Y')], $loc));
                 $it->update([$col => now()]);
                 $sent++;
             }

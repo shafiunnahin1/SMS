@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
             default        => new LogSmsGateway(),
         });
         $this->app->scoped(\App\Services\Substitution\LeaveCoverService::class);   // D200 SUBL.3: one per request (it carries the approval's gap list)
+        $this->app->scoped(\App\Services\Sms\SmsTemplates::class);   // D374 CPL.1: reads the reworded texts once per request or job
         foreach ([SmsService::class, PdfService::class, NotificationService::class, ThemeService::class, ModuleGate::class] as $service) {
             $this->app->singleton($service);
         }

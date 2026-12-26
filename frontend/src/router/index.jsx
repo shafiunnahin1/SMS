@@ -161,6 +161,7 @@ const MarksEntry  = lazy(() => import('../pages/exams/MarksEntry'))
 const MyMarks     = lazy(() => import('../pages/teacher/MyMarks'))
 const ParentResults = lazy(() => import('../pages/parent/Results'))
 const SmsCenter   = lazy(() => import('../pages/admin/sms/SmsCenter'))
+const SmsTemplates = lazy(() => import('../pages/admin/sms/SmsTemplates'))   // D374 CPL.1
 const SmsSettings = lazy(() => import('../pages/admin/settings/SmsSettings'))
 const Reports     = lazy(() => import('../pages/reports/Reports'))
 const ParentFees  = lazy(() => import('../pages/parent/Fees'))
@@ -343,7 +344,7 @@ export const tenantRoutes = [
     { path: 'memo-register', element: S(MemoRegister) },
     { path: 'fees/dues', element: S(FeeLedger) },
     { path: 'fees/receipts', element: S(FeeReceipts) },   // D325 RCT.2
-    { path: 'sms', element: S(SmsCenter) },
+    { path: 'sms', element: S(SmsCenter) }, { path: 'sms/templates', element: S(SmsTemplates) },
     { path: 'wallet', element: S(WalletRecharge) },   // D218 WAL.1
     { path: 'subscription', element: S(Subscription) },   // D187 SUB.3
     { path: 'settings/sms', element: S(SmsSettings) },

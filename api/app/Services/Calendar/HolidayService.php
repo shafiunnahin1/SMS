@@ -52,7 +52,7 @@ class HolidayService
         app(Bell::class)->tell($users, 'holiday_new', 'calendar.holiday', ['title' => $title, 'dates' => $range], ['date' => $from->toDateString()], "holiday:{$first->id}");
         $policy = app(SmsEventPolicy::class);
         if ($policy->mode('holiday_new') === 'off') return;
-        $sms = __('calendar.holiday_sms', ['title' => Str::limit($title, 60), 'dates' => $range]);
+        $sms = app(\App\Services\Sms\SmsTemplates::class)->text('holiday_new', ['title' => Str::limit($title, 60), 'dates' => $range]);
         foreach (array_keys($phones) as $phone) $policy->dispatch('holiday_new', $phone, $sms);
     }
 }

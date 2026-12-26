@@ -11,6 +11,13 @@
 - **ভাষা:** প্রাপকের ভাষায় (`docs/I18N.md` §৭); সেই ভাষার বডি না থাকলে fallback চেইন (`ar→bn→en`)।
 - **category-র অর্থ:** `transactional` (হাজিরা-সতর্কতা, রসিদ, OTP) — সম্মতি-পরীক্ষা নেই (D27 অনুযায়ী), নীরব-সময় প্রযোজ্য নয় OTP/রসিদে; `promotional` (বিজ্ঞপ্তি, ঘোষণা, ফি-স্মারক-ধরনের তথ্য) — `consents.sms` + নীরব-সময় + দৈনিক-সীমা প্রযোজ্য; `emergency` — §৪।
 
+### ১.১ যা বানানো হয়েছে (D374 (4), CPL.1)
+- পাতা `/admin/sms/templates`। সিস্টেম-লেখার তালিকা, শব্দ ও আবশ্যিক শব্দ কোডে: `App\Support\SmsTextCatalog` (৩৬টি)। নিরাপত্তার বার্তা (কোড, ফোন বা ইমেইল বদল) এখানে নেই।
+- কোনো লেখা না বদলালে `sms_templates`-এ সারি থাকে না এবং SMS আগের ভাষা-ফাইলের লেখাতেই যায়। সারিতে শুধু বদলানো ভাষাগুলো থাকে; সব ভাষা আগের লেখায় ফিরলে সারি উঠে যায়।
+- সব প্রেরক `App\Services\Sms\SmsTemplates::text()` থেকে লেখা নেয়। অ্যাপের বেল ও পুশের লেখা এতে বদলায় না।
+- নিজের টেমপ্লেট (`own_…`): ধরন `promotional` বা `emergency`; শব্দ `{student_name} {guardian_name} {program} {batch} {due_amount} {date} {institution} {short_name}`। মোছার বদলে "ব্যবহার করা যাবে" টিক তুলে দেওয়া যায়।
+- প্রিভিউয়ের অংশ = যত অংশের দাম কাটে (`SmsSegments::billable`), প্রতিষ্ঠানের নামের suffix-সহ। সীমা `settings.sms.max_segments` (৩); আগের লেখাটিই এর বেশি হলে সেটির সমান পর্যন্ত চলে।
+
 ## ২. ক্যাম্পেইন ও নির্ধারিত পাঠানো (`sms_campaigns`)
 `kind` (`campaign|reminder|emergency`; নির্ধারিত = `scheduled_at` আছে), `title`, `template_id`/`body`, `audience` (JSON ফিল্টার), `status` (`draft|scheduled|sending|done|cancelled`), `scheduled_at`, কাউন্টার (`total_recipients`, `sent_count`, `failed_count`, `segments_total`)।
 - **দর্শক-নির্মাণ:** সব অভিভাবক · program · batch · "ফি বকেয়া ≥ X" · "আজ অনুপস্থিত" · "নোটিশ-অস্বীকৃত" · শিক্ষক/কর্মচারী · কাস্টম তালিকা। opt-out (`promotional`-এ `consents.sms` নেই) বাদ।

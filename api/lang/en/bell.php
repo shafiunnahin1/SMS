@@ -88,7 +88,7 @@ return [
     'setting_pages' => [
         'accounting' => 'Accounting', 'admission' => 'Admission fee payment', 'ai' => 'AI assistant', 'madrasa' => 'Madrasa', 'hostel' => 'Hostel', 'general' => 'Institution details',
         'library' => 'Library', 'memo' => 'Memo numbers', 'payments' => 'Online payment', 'parent-portal' => 'Parent portal', 'student-portal' => 'Student portal',
-        'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',
+        'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'sms-templates' => 'SMS templates', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',
         'appearance' => 'Theme and appearance', 'website' => 'Website', 'categories' => 'Fee categories', 'leave' => 'Leave types',
     ],
     // BELL.3: the central host
