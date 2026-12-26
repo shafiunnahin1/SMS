@@ -27,6 +27,7 @@ class SubmissionService
                 ['text_answer' => $text, 'file_path' => $path ?? ($text ? null : $old), 'submitted_at' => now(), 'status' => $this->late($hw) ? 'late' : 'submitted']);
             if ($old && $old !== $sub->file_path) Storage::disk('private')->delete($old);
             AuditLog::record('homework.submitted', $sub, ['homework_id' => $hw->id]);
+            app(\App\Services\Notifications\Announcer::class)->homeworkSubmitted($hw);   // D365 PUSH.3
             return $sub;
         });
     }

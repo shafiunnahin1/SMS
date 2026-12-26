@@ -117,10 +117,12 @@ class SmsService
         if ($costPaisa <= 0) return;
         DB::transaction(function () use ($i, $log, $parts, $costPaisa) {
             $locked = Institution::whereKey($i->id)->lockForUpdate()->first();
-            $balance = max(0, Money::toPaisa((string) $locked->sms_balance) - $costPaisa);
+            $before = Money::toPaisa((string) $locked->sms_balance);
+            $balance = max(0, $before - $costPaisa);
             $locked->forceFill(['sms_balance' => Money::format($balance)])->save();
             SmsCreditTransaction::create(['type' => 'usage', 'quantity' => -$parts, 'amount' => Money::format(-$costPaisa),
                 'balance_after' => Money::format($balance), 'reference' => "sms_log:{$log->id}"]);
+            app(\App\Services\Notifications\Announcer::class)->smsBalance($before, $balance, Money::toPaisa($this->rate()));   // D365 PUSH.3
         });
     }
 

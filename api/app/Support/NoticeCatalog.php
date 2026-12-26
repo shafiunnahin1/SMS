@@ -15,6 +15,8 @@ final class NoticeCatalog
         'attendance_absent' => 'attendance', 'fee_paid' => 'fees', 'fee_due_reminder' => 'fees', 'result_published' => 'exams', 'notice_new' => 'notices',
         'homework_new' => 'homework', 'holiday_new' => 'academic_calendar', 'staff_leave' => 'hr_payroll', 'leave_substitution' => 'substitution',
         'salary_paid' => 'hr_payroll', 'fee_refund' => 'fees',
+        'exam_routine' => 'exams', 'routine_changed' => 'routine', 'event_notice' => 'academic_calendar', 'salary_advance' => 'hr_payroll', 'attendance_missing' => 'attendance', 'receipt_cancelled' => 'fees', 'fee_waiver' => 'fees',
+        'homework_submitted' => 'homework', 'transport_seat' => 'transport', 'hostel_seat' => 'hostel',
     ];
 
     /** action => [task, who is told] */
@@ -63,21 +65,21 @@ final class NoticeCatalog
         // parts B and C
         'salary.payroll.paid' => ['now', 'the employees paid'],
         'refund.processed' => ['now', 'parents'],
-        'event.created' => ['PUSH.3', 'the people the event is for'],
-        'salary.advance.approved' => ['PUSH.3', 'the employee'],
+        'event.created' => ['now', 'the people the event is for'],
+        'salary.advance.approved' => ['now', 'the employee'], 'salary.advance.rejected' => ['now', 'the employee'],
 
         // part D
-        'fee_receipt.cancelled' => ['PUSH.3', 'parents (cancelled or corrected)'], 'fee_receipt.corrected' => ['PUSH.3', 'parents (cancelled or corrected)'],
-        'fee_waiver.created' => ['PUSH.3', 'admins'], 'fee_waiver.approved' => ['PUSH.3', 'the person who asked'], 'fee_waiver.rejected' => ['PUSH.3', 'the person who asked'],
-        'holiday.updated' => ['PUSH.3', 'the people told before'], 'holiday.deleted' => ['PUSH.3', 'the people told before'],
-        'event.updated' => ['PUSH.3', 'the people told before'], 'event.deleted' => ['PUSH.3', 'the people told before'],
-        'exam.deleted' => ['PUSH.3', 'the people told of its routine'],
-        'homework.submitted' => ['PUSH.3', 'the teacher, once a day for each homework'],
-        'salary.payroll.reviewed' => ['PUSH.3', 'admins (waiting for approval)'], 'teacher_payout.generated' => ['PUSH.3', 'admins (waiting for approval)'],
-        'department_duty_assignment.granted' => ['PUSH.3', 'the person'],
-        'year_section.transferred' => ['PUSH.3', 'student and parents'], 'year_section.divided' => ['PUSH.3', 'students and parents moved to another section'],
-        'transport.assigned' => ['PUSH.3', 'student and parents'], 'transport.ended' => ['PUSH.3', 'student and parents'],
-        'hostel.allocated' => ['PUSH.3', 'student and parents'], 'hostel.checked_out' => ['PUSH.3', 'student and parents'],
+        'fee_receipt.cancelled' => ['now', 'parents'], 'fee_receipt.corrected' => ['now', 'parents: the new receipt is told as a payment'],
+        'fee_waiver.created' => ['now', 'who may decide, when it is a request'], 'fee_waiver.approved' => ['now', 'the person who asked'], 'fee_waiver.rejected' => ['now', 'the person who asked'],
+        'holiday.updated' => ['now', 'the people told before'], 'holiday.deleted' => ['now', 'the people told before'],
+        'event.updated' => ['now', 'the people told before'], 'event.deleted' => ['now', 'the people told before'],
+        'exam.deleted' => ['now', 'the people told of its routine'],
+        'homework.submitted' => ['now', 'the teacher, once a day for each homework'],
+        'salary.payroll.reviewed' => ['now', 'admins (waiting for approval)'], 'teacher_payout.generated' => ['now', 'admins (waiting for approval)'],
+        'department_duty_assignment.granted' => ['now', 'the person'],
+        'year_section.transferred' => ['now', 'student and parents who know the old section from the roll list'], 'year_section.divided' => ['now', 'the same'],
+        'transport.assigned' => ['now', 'student and parents'], 'transport.ended' => ['now', 'student and parents; a move is told once, as the new route'],
+        'hostel.allocated' => ['now', 'student and parents'], 'hostel.checked_out' => ['now', 'student and parents; a move is told once, as the new room'],
 
         // part E
         'exam.result_corrected' => ['PUSH.3', 'student and parents'],
@@ -224,13 +226,13 @@ final class NoticeCatalog
         'student at risk' => ['now', 'the class teacher'],
         'library book overdue' => ['now', 'student and parents'],
         'meeting reminder' => ['now', 'the parent'],
-        'exam routine published' => ['PUSH.3', 'students and parents'],
-        'own class routine changed' => ['PUSH.3', 'the teacher'],
-        'classes without attendance' => ['PUSH.3', 'admins and people with the attendance page, once a day'],
-        'birthday' => ['PUSH.3', 'student and parents, 08:00'],
+        'exam routine published' => ['now', 'students and parents'],
+        'own class routine changed' => ['now', 'the teacher'],
+        'classes without attendance' => ['now', 'admins and people with the attendance page, once a day'],
+        'birthday' => ['now', 'student and parents, 08:00'],
         'day-before reminder: exam, event, book due' => ['PUSH.3', 'student and parents'],
         'notice not read before its deadline' => ['PUSH.3', 'the person'],
-        'SMS balance low' => ['PUSH.3', 'admins'], 'password changed' => ['PUSH.3', 'the account owner'],
+        'SMS balance low' => ['now', 'admins'], 'password changed' => ['PUSH.3', 'the account owner'],
     ];
 
     /** the line for an action: [task, who] when somebody is told, the reason when nobody is, null when the action is not listed */

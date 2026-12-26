@@ -54,6 +54,7 @@ class FeeReceiptCancelService
             }
             $row = FeeReceiptCancellation::create(['receipt_no' => $receiptNo, 'reversal_receipt_no' => $reversal, 'reason' => $reason, 'cancelled_by' => $by->id]);
             AuditLog::record('fee_receipt.cancelled', $row, ['receipt_no' => $receiptNo, 'reversal_receipt_no' => $reversal]);
+            app(\App\Services\Notifications\Announcer::class)->receiptCancelled($row);   // D365 PUSH.3
             return $row;
         });
     }

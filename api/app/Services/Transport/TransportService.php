@@ -39,6 +39,7 @@ class TransportService
             $this->feeCategory();
             $row = StudentTransport::create(['student_id' => $student->id, 'route_id' => $r->id, 'stop_id' => $stop?->id, 'direction' => $direction, 'started_on' => $start]);
             AuditLog::record('transport.assigned', $row);
+            app(\App\Services\Notifications\Announcer::class)->transport($row);   // D365 PUSH.3: a move is one message, the new route
             return $row;
         });
     }
@@ -52,6 +53,7 @@ class TransportService
             if ($end < $row->started_on->toDateString()) throw \Illuminate\Validation\ValidationException::withMessages(['ended_on' => __('transport.end_before_start')]);
             $row->update(['ended_on' => $end]);
             AuditLog::record('transport.ended', $row);
+            app(\App\Services\Notifications\Announcer::class)->transport($row);   // D365 PUSH.3
             return $row;
         });
     }

@@ -6,6 +6,7 @@ use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{AuditLog, EventRegistration, InstitutionEvent, Student};
 use App\Services\Calendar\CalendarService;
+use App\Services\Notifications\Announcer;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ use Illuminate\Validation\Rule;
 // registered; every module role reads the month calendar and the upcoming events meant for them; a student registers or cancels.
 class InstitutionEventController extends Controller
 {
-    public function __construct(private CalendarService $calendar) {}
+    public function __construct(private CalendarService $calendar, private Announcer $announcer) {}
 
     /** GET /events?month=YYYY-MM (admin) */
     public function index(Request $request)
@@ -32,6 +33,7 @@ class InstitutionEventController extends Controller
         $d = $this->validated($request);
         $e = InstitutionEvent::create($d + ['created_by' => $request->user()->id]);
         AuditLog::record('event.created', $e);
+        $this->announcer->eventCreated($e, $this->announcer->eventAudience($e));   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($e->refresh()->loadCount('registrations'))], 201);
     }
 
@@ -42,8 +44,10 @@ class InstitutionEventController extends Controller
         $count = $e->registrations()->count();
         if ($count && !$d['registration_required']) throw new BusinessException('students have registered', 'event_has_registrations', 422);
         if (!empty($d['max_participants']) && $d['max_participants'] < $count) throw new BusinessException('below the registered count', 'event_limit_below_registered', 422, ['count' => $count]);
+        [$old, $told] = [clone $e, $this->announcer->eventAudience($e)];   // D365 PUSH.3: those told before hear of the change
         $e->update($d);
         AuditLog::record('event.updated', $e);
+        $this->announcer->eventUpdated($e, $old, $told);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($e->loadCount('registrations'))]);
     }
 
@@ -57,6 +61,7 @@ class InstitutionEventController extends Controller
             $e->delete();
         });
         AuditLog::record('event.deleted', $e);
+        $this->announcer->eventCancelled($e);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 

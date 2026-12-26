@@ -102,6 +102,7 @@ class PayrollRunService
         if ($run->status !== $from) $this->conflict();
         $run->fill(['status' => $to] + $extra)->save();
         $this->approval->audit($actor, $run, 'payroll.'.$to);
+        if ($to === 'reviewed') app(\App\Services\Notifications\Announcer::class)->payrollWaiting($run, $actor);   // D365 PUSH.3
         return $run->load('items');
     }
 

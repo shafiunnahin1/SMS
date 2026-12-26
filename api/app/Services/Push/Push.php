@@ -20,7 +20,9 @@ class Push
         // PUSH.3: the messages the bell had already, then salary paid and fee refund
         'homework_graded', 'student_leave', 'online_class', 'online_exam', 'library_overdue', 'hostel_absent', 'meeting', 'behavior_note', 'scholarship_decision', 'event_result',
         'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'fee_refund', 'admission_lead', 'device_silent', 'syllabus_digest', 'subscription',
-        'wallet_recharge', 'domain_purchase', 'support_reply', 'ai_review'];
+        'wallet_recharge', 'domain_purchase', 'support_reply', 'ai_review',
+        // PUSH.3 part 2: what the bell did not know before
+        'exam_routine', 'routine_changed', 'event_notice', 'birthday', 'receipt_cancelled', 'section_changed', 'transport_seat', 'hostel_seat', 'homework_submitted', 'duty_new', 'attendance_missing', 'fee_waiver', 'payroll_waiting', 'sms_low'];
 
     /** bell message types that share the switch and the text of one event; every other type is its own event */
     public const EVENT_OF = [
@@ -28,7 +30,7 @@ class Push
         'online_exam_published' => 'online_exam', 'online_exam_cancelled' => 'online_exam',
         'meeting_requested' => 'meeting', 'meeting_confirmed' => 'meeting', 'meeting_retimed' => 'meeting', 'meeting_cancelled' => 'meeting', 'meeting_reminder' => 'meeting',
         'meeting_parent_requested' => 'meeting', 'meeting_parent_retime' => 'meeting', 'meeting_parent_cancelled' => 'meeting',
-        'marks_reminder' => 'exam_marks', 'salary_revision' => 'salary', 'salary_paid' => 'salary',
+        'marks_reminder' => 'exam_marks', 'salary_revision' => 'salary', 'salary_paid' => 'salary', 'salary_advance' => 'salary',
         'subscription_invoice' => 'subscription', 'subscription_grace' => 'subscription', 'subscription_renew_remind' => 'subscription', 'subscription_renew_short' => 'subscription',
     ];
 
