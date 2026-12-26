@@ -27,7 +27,7 @@ class SendPushJob implements ShouldQueue
         public ?array $deviceIds = null, public int $try = 1)
     {
         $this->institutionId = $institutionId;
-        $this->onQueue('notifications');
+        $this->onQueue($type === 'emergency_alert' ? 'sms' : 'notifications');      // CPL.3: never behind a long campaign
     }
 
     public function handle(FcmClient $fcm, Push $push, SmsService $languages): void

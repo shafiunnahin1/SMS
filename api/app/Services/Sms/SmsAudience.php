@@ -2,7 +2,7 @@
 
 namespace App\Services\Sms;
 
-use App\Models\{Batch, Consent, Enrollment, Institution, Program, StaffMember, Teacher, User};
+use App\Models\{Batch, Consent, Enrollment, Institution, Program, StaffMember, Student, Teacher, User};
 use App\Services\FeeService;
 use App\Support\{Money, SmsTextCatalog};
 use Illuminate\Support\Collection;
@@ -47,7 +47,7 @@ class SmsAudience
             $byPhone = array_filter($byPhone, fn ($phone) => !$off->has($phone), ARRAY_FILTER_USE_KEY);
             $refused = $all - count($byPhone);
         }
-        $fixed = ['{institution}' => $i->name, '{short_name}' => ($i->settings ?? [])['sms_short_name'] ?? Str::limit($i->name, 30, ''), '{date}' => now()->format('d/m/Y')];
+        $fixed = $this->fixed($i);
         $to = [];
         foreach ($byPhone as $phone => $group) {
             $join = fn (string $k) => implode(', ', array_unique(array_filter(array_column($group, $k))));
@@ -58,6 +58,21 @@ class SmsAudience
             $to[(string) $phone] = strtr($body, $words);
         }
         return ['to' => $to, 'no_number' => $noNumber, 'refused' => $refused];
+    }
+
+    private function fixed(Institution $i): array
+    {
+        return ['{institution}' => $i->name, '{short_name}' => ($i->settings ?? [])['sms_short_name'] ?? Str::limit($i->name, 30, ''), '{date}' => now()->format('d/m/Y')];
+    }
+
+    /** a text that names nobody (CPL.3) */
+    public function fill(string $body, Institution $i): string { return strtr($body, $this->fixed($i)); }
+
+    /** the same people's accounts, for the bell and push (CPL.3): the parents of the students, or the staff @return int[] */
+    public function accounts(array $audience): array
+    {
+        if ($audience['type'] === 'staff') return $this->staff()->pluck('user_id')->filter()->values()->all();
+        return Student::whereIn('id', $this->guardians($audience)->pluck('student_id'))->with('parents:id')->get(['id'])->flatMap(fn ($s) => $s->parents->modelKeys())->unique()->values()->all();
     }
 
     /** the audience in words, for the list and the report */
@@ -86,7 +101,7 @@ class SmsAudience
             $s = $places[0]->student;
             $due = $a['type'] === 'dues' ? $this->fees->dueLines($s)->sum(fn ($l) => Money::toPaisa($l['amount'])) : 0;
             if ($a['type'] === 'dues' && $due <= 0) return null;
-            return ['phone' => $s->guardian_phone, 'student_name' => $s->user?->name, 'guardian_name' => $s->guardian_name ?: $s->father_name ?: $s->mother_name, 'due' => $due,
+            return ['student_id' => $s->id, 'phone' => $s->guardian_phone, 'student_name' => $s->user?->name, 'guardian_name' => $s->guardian_name ?: $s->father_name ?: $s->mother_name, 'due' => $due,
                 'program' => $places->pluck('program.name')->filter()->unique()->implode(', '), 'batch' => $places->pluck('batch.name')->filter()->unique()->implode(', ')];
         })->filter()->values();
     }
@@ -96,7 +111,7 @@ class SmsAudience
     {
         $users = User::inTenant()->where('is_active', true)->where(fn ($q) => $q->whereIn('role', ['accountant', 'institution_staff'])
             ->orWhereIn('id', Teacher::where('status', '!=', 'inactive')->whereNotNull('user_id')->pluck('user_id')))->get(['id', 'phone']);
-        $members = StaffMember::where('status', '!=', 'inactive')->when($users->isNotEmpty(), fn ($q) => $q->where(fn ($w) => $w->whereNull('user_id')->orWhereNotIn('user_id', $users->pluck('id'))))->get(['id', 'phone']);
-        return $users->concat($members)->map(fn ($p) => ['phone' => $p->phone, 'due' => 0]);
+        $members = StaffMember::where('status', '!=', 'inactive')->when($users->isNotEmpty(), fn ($q) => $q->where(fn ($w) => $w->whereNull('user_id')->orWhereNotIn('user_id', $users->pluck('id'))))->get(['id', 'user_id', 'phone']);
+        return $users->map(fn ($u) => ['user_id' => $u->id, 'phone' => $u->phone, 'due' => 0])->toBase()->concat($members->map(fn ($m) => ['user_id' => $m->user_id, 'phone' => $m->phone, 'due' => 0]));
     }
 }

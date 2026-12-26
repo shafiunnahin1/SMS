@@ -36,14 +36,21 @@ class SmsCampaigns
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'text' => $r->body[$loc] ?? null])->filter(fn ($r) => $r['text'])->values()->all()];
     }
 
-    public function save(?SmsCampaign $c, array $d, int $by): SmsCampaign
+    /** the people as they are kept: a type, and for classes and sections the ones of this institution */
+    public function checkAudience(array $given): array
     {
-        $a = ['type' => $d['audience']['type']];
+        $a = ['type' => $given['type']];
         if (in_array($a['type'], ['program', 'batch'], true)) {
-            $a['ids'] = array_values(array_unique(array_map('intval', $d['audience']['ids'] ?? [])));
+            $a['ids'] = array_values(array_unique(array_map('intval', $given['ids'] ?? [])));
             $model = $a['type'] === 'program' ? Program::class : Batch::class;
             if (!$a['ids'] || $model::whereIn('id', $a['ids'])->count() !== count($a['ids'])) throw ValidationException::withMessages(['audience.ids' => __('sms_campaigns.choose')]);
         }
+        return $a;
+    }
+
+    public function save(?SmsCampaign $c, array $d, int $by): SmsCampaign
+    {
+        $a = $this->checkAudience($d['audience']);
         $body = trim(str_replace("\r\n", "\n", $d['body']));
         app(SmsTemplates::class)->checkOwn($this->locale(), $body, SmsAudience::words($a['type']));
         if (!empty($d['template_id'])) SmsTemplate::where('is_system', false)->findOrFail($d['template_id']);
@@ -114,7 +121,7 @@ class SmsCampaigns
     public function sweep(): int
     {
         // a run whose last jobs were lost never stays "sending"
-        SmsCampaign::where('kind', 'campaign')->where('status', 'sending')->where('scheduled_at', '<', now()->subHours(30))
+        SmsCampaign::where('status', 'sending')->where('scheduled_at', '<', now()->subHours(30))
             ->update(['status' => 'done', 'finished_at' => now(), 'failed_count' => DB::raw('GREATEST(0, total_recipients - sent_count)')]);
         if ($this->isQuiet(now())) return 0;
         $n = 0;

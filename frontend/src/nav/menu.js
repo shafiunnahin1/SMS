@@ -86,7 +86,7 @@ export const MENU = {
       it('sms',     '/admin/sms',     'SMS', { icon: 'MessageSquare', module: 'sms', tab: 'sms-all' }),
       it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', tab: 'sms-all' }),
       it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', tab: 'sms-all' }),
-      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R4', tab: 'sms-all' }),   // not built yet: hidden until it is (R4)
+      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', tab: 'sms-all' }),
       it('meetings', '/admin/meetings', 'অভিভাবক সভা', { module: 'parent_meeting' }),
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},

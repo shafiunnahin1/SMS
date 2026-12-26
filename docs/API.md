@@ -671,7 +671,8 @@ GET|POST /imports   GET /imports/{id}   PUT /imports/{id}/mapping   POST /import
 GET|POST /sms/templates   PUT /sms/templates/{code}   POST /sms/templates/preview { code?, locale, text }   [admin বা টিক দেওয়া ব্যক্তি; CPL.1, D374 (4)]
 GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
 POST /sms/campaigns/{id}/estimate|send { confirm? }|schedule { scheduled_at: Y-m-dTH:i (Asia/Dhaka), confirm? }|cancel   GET /sms/campaigns/{id}/report?status=sent|failed&page=
-GET  /sms/emergency/estimate   POST /sms/emergency { template_id|body, audience, confirm_word }   [admin]      POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
+GET /sms/emergency   POST /sms/emergency/estimate { body, audience }   POST /sms/emergency { body, template_id?, audience, confirm_word }   POST /sms/emergency/{id}/all-clear   GET /sms/emergency/{id}/report?status=sent|failed&page=   [admin বা টিক দেওয়া ব্যক্তি; CPL.3, D374 (6)]
+POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
 POST /notices/{id}/ack   GET /notices/{id}/receipts   POST /notices/{id}/remind-missing
 # quick-wins
 GET  /public/verify/{code}   (certificate / TC verification, throttled)      PUT /auth/ui-preferences { font_scale, high_contrast, dyslexia_font, reduce_motion, wide_spacing }

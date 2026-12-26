@@ -551,6 +551,11 @@ return [
     'POST api/v1/sms/templates' => ['admin'],
     'POST api/v1/sms/templates/preview' => ['admin'],
     'PUT api/v1/sms/templates/{code}' => ['admin'],
+    'GET api/v1/sms/emergency' => ['admin'],   // D374 CPL.3
+    'POST api/v1/sms/emergency' => ['admin'],
+    'POST api/v1/sms/emergency/estimate' => ['admin'],
+    'POST api/v1/sms/emergency/{id}/all-clear' => ['admin'],
+    'GET api/v1/sms/emergency/{id}/report' => ['admin'],
     'GET api/v1/sms/campaigns' => ['admin'],   // D374 CPL.2
     'POST api/v1/sms/campaigns' => ['admin'],
     'POST api/v1/sms/campaigns/{id}/cancel' => ['admin'],
