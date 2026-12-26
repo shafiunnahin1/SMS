@@ -107,3 +107,14 @@ test('theme presets: add, edit and delete one', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: /মুছুন|Delete/ }).click()
   await expect(card).toHaveCount(0)
 })
+
+// D260 SAP.3: the page opens on the waiting list; a real address needs Cloudflare, so the actions are covered by SuperDomainsTest
+test('custom domains: the waiting list opens and the filter works', async ({ page }) => {
+  await loginSuper(page)
+  await page.goto('/super-admin/domains')
+  await expect(page.getByTestId('super-domains')).toBeVisible()
+  await expect(page.locator('select[name=status]')).toHaveValue('dns_verified')
+  const answer = page.waitForResponse(r => /\/super\/domains\?.*status=active/.test(r.url()))
+  await page.locator('select[name=status]').selectOption('active')
+  expect((await answer).status()).toBe(200)
+})

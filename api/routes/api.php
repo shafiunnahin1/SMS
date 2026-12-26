@@ -99,6 +99,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/theme-presets',                 [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'store']);
         Route::put('/theme-presets/{id}',             [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'update'])->whereNumber('id');
         Route::delete('/theme-presets/{id}',          [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'destroy'])->whereNumber('id');
+        // D260 SAP.3: every institution's own domains (docs/modules/custom-domain.md, D270)
+        Route::get('/domains', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'index']);
+        Route::post('/domains/{id}/approve', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'approve'])->whereNumber('id');
+        Route::post('/domains/{id}/reject', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'reject'])->whereNumber('id');
+        Route::post('/domains/{id}/disable', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'disable'])->whereNumber('id');
+        Route::post('/domains/{id}/recheck', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'recheck'])->whereNumber('id')->middleware('throttle:30,1');
         // D250 MB.1: head offices and branches
         Route::get('/branches',                       [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'index']);
         Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);
