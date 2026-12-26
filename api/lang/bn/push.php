@@ -65,4 +65,9 @@ return [
     'admin_new_title' => 'অ্যাডমিন', 'admin_new_body' => 'নতুন অ্যাডমিন যোগ হয়েছে।',
     'import_finished_title' => 'তালিকা আপলোড', 'import_finished_body' => 'আপলোড করা তালিকার একটি খবর আছে।',
     'account_security_title' => 'আপনার অ্যাকাউন্ট', 'account_security_body' => 'আপনার অ্যাকাউন্টের নিরাপত্তা নিয়ে একটি বার্তা আছে।',
+    'attendance_present_title' => 'উপস্থিতি', 'attendance_present_body' => 'আপনার সন্তানের উপস্থিতি লেখা হয়েছে।',
+    'hifz_entry_title' => 'হিফজ', 'hifz_entry_body' => 'আজকের হিফজের পড়া লেখা হয়েছে।',
+    'cash_book_title' => 'হিসাবের খাতা', 'cash_book_body' => 'ক্যাশবুক বা ভাউচারে একটি বদল এসেছে।',
+    'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'নতুন খরচ ও ভাউচারের দিনের হিসাব এসেছে।',
+    'settings_changed_title' => 'সেটিংস', 'settings_changed_body' => 'প্রতিষ্ঠানের একটি সেটিংস বদলেছে।',
 ];

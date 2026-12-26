@@ -71,7 +71,10 @@ class DevicePunchProcessor
         if ($status === null) return 'matched';
         if (StudentLeaveRequest::where('student_id', $studentId)->where('status', 'approved')->where('from_date', '<=', $date)->where('to_date', '>=', $date)->exists()) $status = 'leave';
         $exists = Attendance::where('student_id', $studentId)->where('batch_id', $batch->id)->whereDate('date', $date)->exists();
-        if (!$exists) Attendance::create(['student_id' => $studentId, 'program_id' => $batch->program_id, 'batch_id' => $batch->id, 'date' => $date, 'status' => $status, 'note' => 'device', 'taken_by' => null]);
+        if (!$exists) {
+            Attendance::create(['student_id' => $studentId, 'program_id' => $batch->program_id, 'batch_id' => $batch->id, 'date' => $date, 'status' => $status, 'note' => 'device', 'taken_by' => null]);
+            if ($status !== 'leave' && $date === today('Asia/Dhaka')->toDateString()) \App\Jobs\AnnounceAttendanceJob::dispatch([$studentId => $status], $date, $batch->id, now()->getTimestamp(), (int) \App\Support\Tenancy::current()->id)->afterCommit();   // D365 PUSH.3
+        }
         return 'processed';
     }
 

@@ -74,4 +74,20 @@ return [
     'account_password_title' => 'পাসওয়ার্ড বদল', 'account_password_body' => 'আপনার অ্যাকাউন্টের পাসওয়ার্ড বদলেছে। আপনি না করে থাকলে অফিসে জানান।',
     'account_phone_title' => 'ফোন নম্বর বদল', 'account_phone_body' => 'আপনার অ্যাকাউন্টের ফোন নম্বর বদলেছে। আপনি না করে থাকলে অফিসে জানান।',
     'account_email_title' => 'ইমেইল বদল', 'account_email_body' => 'আপনার অ্যাকাউন্টের ইমেইল বদলেছে। আপনি না করে থাকলে অফিসে জানান।',
+    // PUSH.3 part 4
+    'present_title' => 'উপস্থিতি', 'present_body' => ':name :date তারিখে উপস্থিত (:batch)।',
+    'late_title' => 'দেরিতে উপস্থিত', 'late_body' => ':name :date তারিখে দেরিতে উপস্থিত হয়েছে (:batch)।',
+    'hifz_entry_title' => 'হিফজের পড়া', 'hifz_entry_body' => ':name-এর আজকের হিফজের পড়া লেখা হয়েছে।',
+    'cashbook_closed_title' => 'ক্যাশবুক বন্ধ', 'cashbook_closed_body' => ':date তারিখের ক্যাশবুক বন্ধ করা হয়েছে।',
+    'cashbook_reopened_title' => 'ক্যাশবুক আবার খোলা', 'cashbook_reopened_body' => ':date তারিখের ক্যাশবুক আবার খোলা হয়েছে।',
+    'voucher_reversed_title' => 'ভাউচার উল্টানো', 'voucher_reversed_body' => ':no নম্বর ভাউচারটি উল্টানো হয়েছে।',
+    'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'গত এক দিনে নতুন লেখা হয়েছে: খরচ :expensesটি, ভাউচার :vouchersটি।',
+    'settings_changed_title' => 'সেটিংস বদল', 'settings_changed_body' => ':name ":page" সেটিংস বদলেছেন।',
+    'platform' => 'প্ল্যাটফর্ম কর্তৃপক্ষ',
+    'setting_pages' => [
+        'accounting' => 'হিসাবরক্ষণ', 'admission' => 'ভর্তি ফি জমা', 'ai' => 'AI সহকারী', 'madrasa' => 'মাদ্রাসা', 'hostel' => 'হোস্টেল', 'general' => 'প্রতিষ্ঠানের তথ্য',
+        'library' => 'লাইব্রেরি', 'memo' => 'স্মারক নম্বর', 'payments' => 'অনলাইন পেমেন্ট', 'parent-portal' => 'অভিভাবক পোর্টাল', 'student-portal' => 'শিক্ষার্থী পোর্টাল',
+        'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',
+        'appearance' => 'থিম ও চেহারা', 'website' => 'ওয়েবসাইট', 'categories' => 'ফি-র খাত', 'leave' => 'ছুটির ধরন',
+    ],
 ];

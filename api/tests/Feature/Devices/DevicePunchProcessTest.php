@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Devices;
 
-use App\Jobs\ProcessDevicePunches;
+use App\Jobs\{AnnounceAttendanceJob, ProcessDevicePunches};
 use App\Models\{Attendance, AttendanceDevice, DevicePunch, PersonCredential, StaffAttendance, StaffMember, StudentLeaveRequest, Teacher, TeacherAttendance};
 use App\Services\Devices\{AttendanceDeviceService, DevicePunchProcessor};
 use App\Support\Tenancy;
@@ -116,6 +116,9 @@ class DevicePunchProcessTest extends TestCase
         $this->api('POST', $h, 'person-credentials', $admin, ['person_type' => 'student', 'person_id' => $other->id, 'kind' => 'qr', 'value' => 'NEW'])->assertCreated();
         $this->api('POST', $h, 'device-punches/reprocess', $admin)->assertOk()->assertJsonPath('data.reprocessed', 1)->assertJsonPath('data.unmatched', 0);
         $this->assertSame('present', $att($other, '2026-11-18')->status);
+        // D365 PUSH.3: the parents hear of today's punch only, not of the days that were caught up
+        $told = Queue::pushed(AnnounceAttendanceJob::class);
+        $this->assertSame([[[$other->id => 'present'], '2026-11-18']], $told->map(fn ($j) => [$j->statuses, $j->date])->all());
 
         // a device silent for 15 minutes in school hours tells the admins once
         Tenancy::as($i, fn () => $dev->forceFill(['last_seen_at' => now()->subMinutes(20)])->save());

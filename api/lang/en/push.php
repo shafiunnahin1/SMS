@@ -65,4 +65,9 @@ return [
     'admin_new_title' => 'Admin', 'admin_new_body' => 'A new admin was added.',
     'import_finished_title' => 'List upload', 'import_finished_body' => 'There is news about an uploaded list.',
     'account_security_title' => 'Your account', 'account_security_body' => 'There is a message about the security of your account.',
+    'attendance_present_title' => 'Attendance', 'attendance_present_body' => 'The attendance of your child was written down.',
+    'hifz_entry_title' => 'Hifz', 'hifz_entry_body' => 'Today\'s hifz was written down.',
+    'cash_book_title' => 'Accounts', 'cash_book_body' => 'The cash book or a voucher has changed.',
+    'finance_daily_title' => 'Expenses and vouchers', 'finance_daily_body' => 'The daily count of new expenses and vouchers is here.',
+    'settings_changed_title' => 'Settings', 'settings_changed_body' => 'A setting of the institution was changed.',
 ];

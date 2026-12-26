@@ -32,7 +32,7 @@ class NoticeCatalogTest extends TestCase
         $names = array_merge(array_keys(NoticeCatalog::TOLD), ...array_values(NoticeCatalog::NONE));
         $this->assertSame([], array_values(array_diff_assoc($names, array_unique($names))), 'one line for each action');
         foreach (NoticeCatalog::TOLD + NoticeCatalog::UNAUDITED as $name => [$task, $who]) {
-            $this->assertContains($task, ['now', 'BELL.1', 'BELL.3', 'PUSH.3'], $name);
+            $this->assertContains($task, ['now', 'BELL.1', 'BELL.3'], $name);
             $this->assertNotSame('', $who, $name);
         }
         $this->assertNull(NoticeCatalog::find('no.such_action'));

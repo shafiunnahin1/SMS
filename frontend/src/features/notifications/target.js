@@ -31,6 +31,9 @@ export const PAGES = {
   notice_reminder: (data, role) => (role === 'accountant' ? ['/notices'] : ['mine:notices', 'notices']), cpd_cancelled: ['training', 'cpd'],
   request_waiting: (data) => ({ refund: ['refunds'], scholarship: ['admin:scholarships'], testimonial: ['website'], training: ['cpd'] })[data?.of] ?? [],
   payment_review: ['online'], stock_low: ['inventory'], domain_state: ['domain'], admin_new: ['handover'], import_finished: ['imports'],
+  // PUSH.3 part 4 (settings_changed carries the menu key of the page)
+  attendance_present: ['attendance'], attendance_late: ['attendance'], hifz_entry: ['hifz'], cashbook_closed: ['cashbook'], cashbook_reopened: ['cashbook'], voucher_reversed: ['acc-vouchers'],
+  finance_daily: (data) => (data?.expenses ? ['expenses', 'acc-vouchers'] : ['acc-vouchers', 'expenses']), settings_changed: (data) => (data?.page ? [data.page] : []),
 }
 
 const bare = (key) => key.replace(/^(admin|mine):/, '')
