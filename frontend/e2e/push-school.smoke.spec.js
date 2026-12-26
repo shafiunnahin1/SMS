@@ -4,7 +4,8 @@ import { login, loginSuper, tenantOf, watchConsole } from './helpers.js'
 const ROW = '0b8f3c1e-0000-4000-8000-000000000001'
 
 // The demo sites are plain http, where a browser has no service worker; the live sites are https. This one origin is treated as such here
-test.use({ launchOptions: [async ({ launchOptions }, use, info) => {
+// - and only the full Chromium listens to that switch; the small headless shell that Playwright takes by itself does not
+test.use({ channel: 'chromium', launchOptions: [async ({ launchOptions }, use, info) => {
   await use({ ...launchOptions, args: [...(launchOptions.args ?? []), `--unsafely-treat-insecure-origin-as-secure=${new URL(info.project.use.baseURL).origin}`] })
 }, { scope: 'worker' }] })
 
