@@ -4883,6 +4883,23 @@ CREATE TABLE page_guides (
   FOREIGN KEY (updated_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
+-- D378 (5) WPUSH.3: browsers of the platform's own people (question-bank writers, moderators, the Super Admin) that take push on the central
+-- host. They have no institution, so no institution_id and never in a tenant's rows; an institution's people are in mobile_devices.
+CREATE TABLE platform_push_devices (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  device_uuid CHAR(36) NOT NULL,                -- made by the browser, random
+  app_version VARCHAR(20) NOT NULL,
+  push_token VARCHAR(255) NULL,                 -- FCM registration token; never returned or logged; cleared on logout/UNREGISTERED/90 idle days
+  push_token_updated_at TIMESTAMP NULL,
+  last_seen_at TIMESTAMP NULL,
+  revoked_at TIMESTAMP NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  UNIQUE KEY unique_platform_push_device (user_id, device_uuid),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
 -- D350 GDE.2: a user's "do not show this page's guide automatically" choice (one row per user and page; deleting the row
 -- turns automatic showing back on - not a money row). text_version = the guide version that was turned off.
 CREATE TABLE guide_dismissals (

@@ -37,7 +37,7 @@ export const PAGES = {
   finance_daily: (data) => (data?.expenses ? ['expenses', 'acc-vouchers'] : ['acc-vouchers', 'expenses']), settings_changed: (data) => (data?.page ? [data.page] : []),
 }
 
-// BELL.3: the messages of the platform's own people on the central host; they have no push, so they are kept apart
+// BELL.3: the messages of the platform's own people on the central host; their push has its own list of events (PlatformPush, D378 WPUSH.3), so they are kept apart
 export const CENTRAL_PAGES = {
   qb_reviewed: (data) => [`${data?.of}s`], qb_waiting: (data) => [data?.of === 'question' ? 'review' : `review-${data?.of}s`], qb_withdrawal: ['earnings'], qb_rates: ['earnings'],
   qb_withdrawal_new: ['qb-withdrawals'], institution_new: ['institutions'], admin_changed: ['institutions'], wallet_request: ['wallet-recharges'], support_new: ['support'], support_urgent: ['support'],

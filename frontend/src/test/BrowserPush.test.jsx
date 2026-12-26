@@ -38,7 +38,7 @@ describe('push in the browser (D378 WPUSH.2)', () => {
     calls = []; preference = { offered: true, on: true, web }; answer = () => ({ registered: true })
     api.defaults.adapter = async (config) => {
       calls.push([config.method, config.url, config.data ? JSON.parse(config.data) : null])
-      const data = config.url === '/push-preference' ? preference : config.url === '/push-device' ? answer() : {}
+      const data = config.url.endsWith('/push-preference') ? preference : config.url.endsWith('/push-device') ? answer() : {}
       return { status: 200, headers: {}, config, statusText: '', data: { data } }
     }
     unsubscribe = vi.fn(async () => true)
@@ -169,6 +169,22 @@ describe('push in the browser (D378 WPUSH.2)', () => {
       await act(() => vi.advanceTimersByTimeAsync(3100))
       expect(useAuthStore.getState().user).toBeNull()
     } finally { vi.useRealTimers() }
+  })
+
+  it('the platform\'s own people use the addresses of the central host (WPUSH.3), and an iPhone gets no steps there', async () => {
+    await signIn({ id: 7, role: 'content_writer' })
+    const page = wrap(<PushChoice />)
+    fireEvent.click(await screen.findByText('Turn on in this browser'))
+    await screen.findByText('Messages are on in this browser.')
+    fireEvent.click(screen.getByText('Turn off in this browser'))
+    await screen.findByText('Turn on in this browser')
+    expect(calls.map(c => c.slice(0, 2))).toEqual([['get', '/writer/push-preference'], ['put', '/writer/push-device'], ['delete', '/writer/push-device']])
+    page.unmount()
+    vi.unstubAllGlobals(); delete window.PushManager
+    userAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1')
+    wrap(<PushChoice />)
+    await screen.findByTestId('push-choice')
+    expect(screen.queryByTestId('browser-push')).toBeNull()
   })
 
   it('only the lazy file imports Firebase, and only its app and messaging parts', () => {
