@@ -179,6 +179,9 @@ R21_APPROVED.update({'WEBD.8': ('D370', ['WEBD.7'])})   # D370: the Facebook pag
 R21_APPROVED.update({'WEBD.9': ('D371', ['WEBD.8'])})   # D371: the map's own place field, empty = the address
 R21_APPROVED.update({'PUSH.4': ('D372', ['PUSH.2'])})   # D372: push on by default, whoever does not want it turns it off
 R21_APPROVED.update({'QBZ.1': ('D373', ['BELL.3'])})   # D373: questions and their pictures in one ZIP
+R21_APPROVED.update({'TERM.1': ('D374', ['SAP.2']), 'THM.1': ('D374', ['TERM.1']), 'MSG.1': ('D374', ['THM.1']), 'CPL.1': ('D374', ['MSG.1']), 'CPL.2': ('D374', ['CPL.1']), 'CPL.3': ('D374', ['CPL.2']), 'SAP.7': ('D374', ['SAP.2'])})   # D374: the menu pages not built yet
+R21_TABLES.update({'MSG.1': {'messages': 'D374'}, 'CPL.1': {'sms_templates': 'D374'}, 'CPL.2': {'sms_campaigns': 'D374', 'sms_logs': 'D374'}})
+R21_CONTROLLERS.update({'MSG.1': {'MessageController': 'D374'}, 'CPL.1': {'SmsTemplateController': 'D374'}, 'CPL.2': {'SmsCampaignController': 'D374'}, 'CPL.3': {'EmergencyController': 'D374'}})
 R21_APPROVED.update({'CONS.2': ('D367', ['CONS.1'])})   # D367: no photo consent in the parent portal
 # D340: DEL.1 deleting exams, subjects, class exams and marks
 R21_APPROVED.update({'DEL.1': ('D340', ['SWA.1'])})
