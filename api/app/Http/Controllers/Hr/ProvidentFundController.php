@@ -19,7 +19,7 @@ class ProvidentFundController extends Controller
         $rows = ProvidentFundEntry::query()->when($f['payee_type'] ?? null, fn ($q, $t) => $q->where('payee_type', $t))
             ->when($f['payee_id'] ?? null, fn ($q, $id) => $q->where('payee_id', $id))->when($f['month'] ?? null, fn ($q, $m) => $q->where('month', $m))
             ->orderByDesc('month')->orderByDesc('id')->paginate($f['per_page'] ?? 25);
-        return response()->json(['success' => true, 'data' => collect($rows->items())->map->only(['id', 'payee_type', 'payee_id', 'month', 'kind', 'amount', 'payroll_item_id', 'note', 'created_at']),
+        return response()->json(['success' => true, 'data' => collect(\App\Support\PayeeNames::on($rows)->items())->map->only(['id', 'payee_type', 'payee_id', 'payee_name', 'month', 'kind', 'amount', 'payroll_item_id', 'note', 'created_at']),
             'meta' => ['total' => $rows->total(), 'current_page' => $rows->currentPage()]]);
     }
 

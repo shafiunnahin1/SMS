@@ -114,6 +114,7 @@ const PAGES = [
   { key: 'qb-papers', name: 'qb-papers: the scanned answer sheets', path: '/admin/question-bank/papers/9/omr', route: '/admin/question-bank/papers/:id/omr', el: QbOmr, data: { '/question-bank/papers/9': d({ id: 9, title: 'Test', sections: [] }), '/question-bank/papers/9/omr-form': d({ ...omr, locked_at: '2026-12-01' }), '/question-bank/papers/9/omr-form/scans': d([scan], { meta: { last_page: 1 } }) } },
   { key: 'hr-components', path: '/admin/hr/components', el: Hr.Components, data: { '/hr/salary-components': d([{ id: 1, code: 'BASIC', name: { en: 'Basic' }, type: 'earning', calc: 'fixed', is_active: true }]) } },
   { key: 'hr-increments', path: '/admin/hr/increments', el: Hr.Increments, data: { '/hr/revisions': d([{ id: 1, kind: 'increment', status: 'proposed', payee_type: 'staff', payee_id: 2, payee_name: 'S', basic_old: '1.00', basic_new: '2.00', effective_from: '2027-01-01' }]) } },
+  { key: 'leave', path: '/admin/hr/leave', el: Hr.Leave, data: { '/hr/leaves': d([{ id: 1, name: 'S', leave_type: 'Casual', from_date: '2099-01-01', to_date: '2099-01-01', status: 'pending' }]), '/hr/leave-types': d([{ id: 1, name: 'Casual', max_days_per_year: 10, is_paid: true }]) } },
   { key: 'hr-payroll', path: '/admin/hr/payroll', el: Hr.Payroll, data: { '/hr/payroll-runs': d([{ id: 1, month: '2026-12', status: 'draft', gross_total: '0.00', net_total: '0.00' }, { id: 2, month: '2026-11', status: 'approved' }]) } },
 ]
 
@@ -153,8 +154,9 @@ const READS = {
   cashbook: ['button JPG', 'button PDF', 'button Print', 'button Share', 'field Close date', 'field From', 'field To'],
   'cashbook: an open day': ['button JPG', 'button PDF', 'button Print', 'button Share', 'field Close date', 'field From', 'field To'],
   'hr-components': ['button BASICName:BasicType:Earning'],
-  'hr-increments': ['button StaffID:2Effective from:2027-01-01'],
-  'hr-payroll': ['button 2026-11Type:—Title:—', 'button 2026-12Type:—Title:—', 'button Register'],
+  'hr-increments': ['button SPerson type:StaffEffective from:2027-01-01'],
+  'hr-payroll': ['button 2026-11Type:—Title:—', 'button 2026-12Type:—Title:—', 'button Register', 'button items'],
+  leave: ['button CasualMost days a year:10Paid leave:Yes', 'button SType:CasualFrom:2099-01-01'],
 }
 
 const CONTROLS = 'button, a[href], input, select, textarea'

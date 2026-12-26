@@ -10,7 +10,7 @@ class LeaveController extends Controller
 {
     public function index(HrQueryRequest $request)
     {
-        $data=$request->validated(); $query=LeaveApplication::query();
+        $data=$request->validated(); $query=LeaveApplication::with(['user:id,name','staff:id,name','type:id,name']);
         foreach(['status','leave_type_id'] as $field) if(isset($data[$field])) $query->where($field,$data[$field]);
         if(isset($data['type'],$data['id'])) $query->where($data['type']==='teacher'?'user_id':'staff_id',$data['id']);
         if(isset($data['month'])) {
@@ -21,7 +21,8 @@ class LeaveController extends Controller
     }
     public function mine(HrQueryRequest $request)
     {
-        return LeaveResource::collection(LeaveApplication::where('user_id',$request->user()->id)->orderByDesc('id')->paginate($request->integer('per_page',25)))->additional(['success'=>true]);
+        return LeaveResource::collection(LeaveApplication::with(['user:id,name','staff:id,name','type:id,name'])->where('user_id',$request->user()->id)->orderByDesc('id')->paginate($request->integer('per_page',25)))
+            ->additional(['success'=>true,'types'=>\App\Http\Resources\LeaveTypeResource::collection(LeaveType::orderBy('id')->get())]);   // the teacher's own page asks for one of these
     }
     public function store(LeaveRequest $request,LeaveService $service)
     {

@@ -20,15 +20,26 @@ import { clean } from '../academic/useCrud'
 
 // R3.12: one list page for the R3 money/HR screens. The page config names the endpoint, the columns, the create form and the row
 // actions; the server decides everything (roles, module, amounts) - a refused action shows the server's message, nothing is computed here.
+// `views`: a row button that only shows something (`onOpen(row)`), so it stays for a person who may only read.
 // Column kinds: money (taka, LTR), status (StatusBadge), date (LTR), text (dir=auto). Field kinds: text, money, date, select, checkbox, textarea.
-export function useOptions(endpoint, label = 'name') {
-  const q = useQuery({ queryKey: [endpoint, 'options'], queryFn: () => api.get(`/${endpoint}`).then(r => r.data.data), enabled: Boolean(endpoint) })
-  return (q.data ?? []).map(o => ({ value: String(o.id), label: typeof label === 'function' ? label(o) : o[label] }))
+// every row of a paged list (25 a page by default): a chooser that stops at the 25th person would hide the rest
+export async function everyRow(endpoint, params = {}) {
+  const rows = []
+  for (let page = 1, last = 1; page <= last; page++) {
+    const { data } = await api.get(`/${endpoint}`, { params: { ...params, per_page: 100, ...(page > 1 ? { page } : {}) } })
+    rows.push(...(data.data ?? []))
+    last = data.meta?.last_page ?? 1
+  }
+  return rows
+}
+export function useOptions(endpoint, label = 'name', value = 'id') {
+  const q = useQuery({ queryKey: [endpoint, 'options'], queryFn: () => everyRow(endpoint), enabled: Boolean(endpoint) })
+  return (q.data ?? []).map(o => ({ value: String(o[value]), label: typeof label === 'function' ? label(o) : o[label] }))
 }
 
 // a teacher or staff member as one select value "teacher:12" / "staff:7", sent as payee_type + payee_id
-function usePayees(enabled) {
-  const teachers = useOptions(enabled ? 'teachers' : null)
+function usePayees(enabled, teacherKey) {
+  const teachers = useOptions(enabled ? 'teachers' : null, 'name', teacherKey)
   const staff = useOptions(enabled ? 'hr/staff' : null)
   return [...teachers.map(o => ({ ...o, value: `teacher:${o.value}` })), ...staff.map(o => ({ ...o, value: `staff:${o.value}` }))]
 }
@@ -41,12 +52,13 @@ const expand = (v) => {
 
 function Field({ f, register, errors, t }) {
   const options = useOptions(f.optionsFrom, f.optionLabel)
-  const payees = usePayees(f.kind === 'payee')
-  if (f.kind === 'payee') return <Select label={t(f.label)} placeholder="—" options={payees} error={errors[f.name]?.message} {...register(f.name, { required: t(f.label) })} />
+  const payees = usePayees(f.kind === 'payee', 'id')
+  const leavers = usePayees(f.kind === 'leaver', 'user_id')   // a teacher's leave names the login, a staff member's the staff record
+  if (f.kind === 'payee' || f.kind === 'leaver') return <Select label={t(f.label)} placeholder="—" options={f.kind === 'payee' ? payees : leavers} error={errors[f.name]?.message} {...register(f.name, { required: t(f.label) })} />
   const label = t(f.label)
   const rules = f.required ? { required: label } : {}
   if (f.kind === 'select') {
-    const opts = f.options ? f.options.map(o => ({ value: o, label: t(`${f.optionPrefix ?? 'r3.values'}.${o}`, { defaultValue: o }) })) : options
+    const opts = f.choices ? f.choices : f.options ? f.options.map(o => ({ value: o, label: t(`${f.optionPrefix ?? 'r3.values'}.${o}`, { defaultValue: o }) })) : options
     return <Select label={label} placeholder={f.required ? undefined : '—'} options={opts} error={errors[f.name]?.message} {...register(f.name, rules)} />
   }
   if (f.kind === 'checkbox') return (
@@ -74,7 +86,7 @@ function FormModal({ open, title, fields, defaults, onClose, onSubmit }) {
   )
 }
 
-export default function ResourcePage({ title, endpoint, params, columns, create, edit, actions = [], pdfs = [], intro }) {
+export default function ResourcePage({ title, endpoint, params, columns, create, edit, actions = [], views = [], pdfs = [], intro }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const qc = useQueryClient()
@@ -118,12 +130,13 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
   const rowActions = (r) => [
     ...(edit ? [<Button key="edit" write variant="ghost" onClick={() => setForm({ mode: 'edit', row: r })}>{t('common.edit')}</Button>] : []),
     ...actions.filter(a => !a.when || a.when(r)).map(a => <Button key={a.key} write variant={a.danger ? 'danger' : 'ghost'} onClick={() => run(a, r)}>{t(a.label)}</Button>),
+    ...views.filter(v => !v.when || v.when(r)).map(v => <Button key={v.key} variant="ghost" onClick={() => v.onOpen(r)} data-action={v.key}>{t(v.label)}</Button>),
     ...pdfs.filter(p => !p.when || p.when(r)).map(p => (
       <Button key={p.key} variant="ghost" loading={print.loading} onClick={() => print.preview(p.path(r))} aria-label={t(p.label)}><FileDown aria-hidden="true" className="h-4 w-4" />{t(p.label)}</Button>)),
   ]
   const cols = [
     ...columns.map((c, i) => ({ key: c.key, label: t(c.label), primary: i === 0, numeric: c.kind === 'money', render: r => cell(c, r) })),
-    ...(edit || actions.length || pdfs.length ? [{ key: 'actions', label: t('common.actions'), action: true, render: r => <div className="flex flex-wrap gap-1">{rowActions(r)}</div> }] : []),
+    ...(edit || actions.length || views.length || pdfs.length ? [{ key: 'actions', label: t('common.actions'), action: true, render: r => <div className="flex flex-wrap gap-1">{rowActions(r)}</div> }] : []),
   ]
   const rows = Array.isArray(list.data) ? list.data : (list.data?.data ?? [])
   const modal = form?.mode === 'action'

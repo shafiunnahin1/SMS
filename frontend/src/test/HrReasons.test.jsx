@@ -24,7 +24,7 @@ describe('sending back or cancelling asks for the reason', () => {
   it.each([
     ['payroll sent back', Payroll, [{ id: 7, month: '2026-12', status: 'reviewed' }], 'Send back', 'post', '/hr/payroll-runs/7/reject'],
     ['payroll cancelled', Payroll, [{ id: 7, month: '2026-12', status: 'draft' }], 'Cancel', 'post', '/hr/payroll-runs/7/cancel'],
-    ['leave cancelled', Leave, [{ id: 9, staff_id: 2, from_date: '2026-12-01', to_date: '2026-12-02', status: 'approved' }], 'Cancel', 'patch', '/hr/leaves/9/cancel'],
+    ['leave cancelled', Leave, [{ id: 9, staff_id: 2, from_date: '2099-12-01', to_date: '2099-12-02', status: 'approved' }], 'Cancel', 'patch', '/hr/leaves/9/cancel'],
   ])('%s', async (_, Page, data, button, method, path) => {
     rows(data)
     wrap(<Page />)
