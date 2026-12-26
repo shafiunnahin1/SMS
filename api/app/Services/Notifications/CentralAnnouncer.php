@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\{Cache, DB};
 use Ramsey\Uuid\Uuid;
 
 // D365 BELL.3: the bell of the central host, for the platform's own people only: question-bank writers, moderators and the super admin.
-// No push (the app opens one institution). Never an amount, an account, a reason or a person's contact in the words; whoever did the
+// The push to their browsers follows from the row (PlatformPush, D378 WPUSH.3). Never an amount, an account, a reason or a person's contact in the words; whoever did the
 // thing is not told of it.
 class CentralAnnouncer
 {

@@ -164,15 +164,16 @@ describe('the bell and its pages', () => {
     await at('/notices')
   })
 
-  it('BELL.3: on the central host the bell and the page read their own address, without the push choice', async () => {
+  it('BELL.3: on the central host the bell, the page and the push choice (D378 WPUSH.3) read their own address', async () => {
     useInstitutionStore.setState({ isCentral: true })
+    useAuthStore.setState({ user: { id: 1, name: 'W', role: 'content_writer' } })
     show('/start')
     fireEvent.click(screen.getByTestId('bell'))
     fireEvent.click(await screen.findByText('See all'))
     await screen.findByText('B-b')
     fireEvent.click(screen.getByText('Mark all read'))
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/writer/notifications/read-all'))
-    expect([...new Set(api.get.mock.calls.map(c => c[0]))]).toEqual(['/writer/notifications'])
+    expect([...new Set(api.get.mock.calls.map(c => c[0]))].sort()).toEqual(['/writer/notifications', '/writer/push-preference'])
   })
 
   it('signed out: the login first, with the message to come back to', async () => {

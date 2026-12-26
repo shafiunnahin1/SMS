@@ -1,6 +1,6 @@
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
-import { browserLogin, browserLogout } from './browserPush'
+import { browserLogin, browserLogout, PLATFORM_ROLES } from './browserPush'
 
 // D365 (2), (8) PUSH.2: the link with the IPS Live app, which opens this site inside itself. The names (window.IPSLivePush, the event
 // 'ipslive-push') are the contract in owner/push-github-session-brief.md. In a browser browserPush.js takes over
@@ -36,7 +36,7 @@ export function startAppPush() {
   const stop = useAuthStore.subscribe((now, before) => {
     if (now.user === before.user) return
     register()
-    if (now.user && ROLES.includes(now.user.role)) browserLogin(now.user)
+    if (now.user && [...ROLES, ...PLATFORM_ROLES].includes(now.user.role)) browserLogin(now.user)
   })
   window.addEventListener(APP_EVENT, register)
   return () => { stop(); window.removeEventListener(APP_EVENT, register) }
@@ -45,6 +45,6 @@ export function startAppPush() {
 /** just before the logout; a slow or failed answer does not hold it up (the server forgets the phone at the logout too) */
 export async function forgetAppPhone() {
   const phone = appPhone()
-  if (!phone) return browserLogout()
+  if (!phone) return browserLogout(useAuthStore.getState().user)
   await api.delete('/push-device', { data: { device_uuid: phone.device_uuid }, background: true, timeout: 3000 }).catch(() => {})
 }

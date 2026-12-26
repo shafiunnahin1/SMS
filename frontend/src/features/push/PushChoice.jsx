@@ -7,7 +7,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { useAuthStore } from '../../store/authStore'
 import { APP_EVENT, appPhone, askPermission } from './appPush'
-import { browserPushState, turnOff, turnOn } from './browserPush'
+import { browserPushState, pushUrl, turnOff, turnOn } from './browserPush'
 
 // D378 (3)-(4) WPUSH.2: this browser's own part; nothing is asked before the button is pressed
 function BrowserPart({ web }) {
@@ -19,7 +19,7 @@ function BrowserPart({ web }) {
   const on = state === 'on'
   const press = async () => {
     setBusy(true)
-    if (on) { await turnOff(); setState('off') } else setState(await turnOn(user, web))
+    if (on) { await turnOff(user); setState('off') } else setState(await turnOn(user, web))
     setBusy(false)
   }
   const text = { on: 'browser_on', off: 'browser_off', failed: 'browser_failed', denied: 'browser_denied', ios: 'ios' }[state]
@@ -38,6 +38,7 @@ function BrowserPart({ web }) {
 export default function PushChoice() {
   const { t } = useTranslation()
   const qc = useQueryClient()
+  const user = useAuthStore(s => s.user)
   const [saving, setSaving] = useState(false)
   const [permission, setPermission] = useState(() => appPhone()?.permission)
   useEffect(() => {
@@ -45,12 +46,12 @@ export default function PushChoice() {
     window.addEventListener(APP_EVENT, read)
     return () => window.removeEventListener(APP_EVENT, read)
   }, [])
-  const q = useQuery({ queryKey: ['push', 'preference'], queryFn: () => api.get('/push-preference', { background: true }).then(r => r.data.data) })
+  const q = useQuery({ queryKey: ['push', 'preference'], queryFn: () => api.get(pushUrl(user, '/push-preference'), { background: true }).then(r => r.data.data) })
   if (!q.data?.offered) return null
   const change = async (on) => {
     setSaving(true)
     try {
-      const r = await api.put('/push-preference', { on })
+      const r = await api.put(pushUrl(user, '/push-preference'), { on })
       qc.setQueryData(['push', 'preference'], r.data.data)
       useUiStore.getState().addToast(t('common.saved'))
     } catch { /* the interceptor shows the error */ } finally { setSaving(false) }

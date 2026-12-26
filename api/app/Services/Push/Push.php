@@ -96,8 +96,13 @@ class Push
      */
     public function rowWritten(User $u, GeneralNotification $row): void
     {
-        if ($row->bySender) return;
         try {
+            // D378 WPUSH.3: the central host's messages are written many at a time but looked up one by one, so `bySender` says nothing here
+            if ($u->institution_id === null) {
+                app(PlatformPush::class)->tell($u, $row->type(), $row->id);
+                return;
+            }
+            if ($row->bySender) return;
             if ($this->reachable([$u->id], $row->type())) $this->tell($u, $row->type(), $row->id);
         } catch (\Throwable $e) {
             report($e);

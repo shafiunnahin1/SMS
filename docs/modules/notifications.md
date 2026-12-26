@@ -269,7 +269,7 @@ class SmsService
   - সেটিংস বদল: `AuditLog`-এর সারি থেকে, সব অ্যাডমিনকে, কে ও কোন পাতা; একই পাতা দশ মিনিটে একবার। প্ল্যাটফর্ম বদলালে ব্যক্তির নাম নয়, "প্ল্যাটফর্ম কর্তৃপক্ষ"। নতুন সেটিংসের action যোগ করলে `LedgerAnnouncer::SETTING_PAGES`-এও লিখতে হয়।
 
 ### P.6ঙ মূল সাইটের ঘণ্টা (BELL.3, D365 (4a))
-- প্রশ্নব্যাংকের লেখক, যাচাইকারী ও super admin মূল সাইটে একই ঘণ্টা ও "সব দেখুন" পাতা পান। ঠিকানা `GET /writer/notifications`, `PATCH /writer/notifications/read-all`, `PATCH /writer/notifications/{id}/read`; শুধু নিজের সারি। পুশ নেই (অ্যাপ শুধু একটি প্রতিষ্ঠান খোলে)।
+- প্রশ্নব্যাংকের লেখক, যাচাইকারী ও super admin মূল সাইটে একই ঘণ্টা ও "সব দেখুন" পাতা পান। ঠিকানা `GET /writer/notifications`, `PATCH /writer/notifications/read-all`, `PATCH /writer/notifications/{id}/read`; শুধু নিজের সারি। অ্যাপে পুশ নেই (অ্যাপ শুধু একটি প্রতিষ্ঠান খোলে); ব্রাউজারের পুশ P.6জ-এ।
 - কে কী পায় তা `App\Services\Notifications\CentralAnnouncer`-এ, অডিট লগ ধরে; লেখা `lang/*/bell.php`-এর `central_*`। যিনি কাজটি করেছেন তিনি নিজে বার্তা পান না।
   - লেখক: পাঠানো প্রশ্ন, কনসেপ্ট বা স্লাইড/বই/PDF প্রকাশিত বা ফেরত (প্রতি ধরনে দশ মিনিটের সব মিলিয়ে একটি), টাকা তোলার আবেদন পরিশোধ বা নামঞ্জুর, লেখকের ভাগ বা সর্বনিম্ন সীমা বদল, নিজের অ্যাকাউন্টের তথ্য বদল।
   - যাচাইকারী: যাচাইয়ের জন্য নতুন কিছু জমা হলে, প্রতি ধরনে চার ঘণ্টায় একটি বার্তা, সময়টি শেষ হলে।
@@ -288,6 +288,14 @@ class SmsService
 - `frontend/public/push-sw.js`: শুধু বার্তা দেখানো ও চাপলে খোলা; `fetch` handler ও cache নেই। `.js` ফাইল এক বছর রাখা হয় বলে ফাইলটি বদলালে `browserPush.js`-এর `?v=` বাড়াতে হবে (`PushWorker.test.js` মনে করিয়ে দেয়)।
 - IPS Live অ্যাপের ভেতরে (`window.IPSLivePush` বা user agent-এ `IPSLiveAndroid`) এর কিছুই চলে না।
 - iPhone/iPad: `GET /public/manifest`-এ `display: standalone`; Home Screen থেকে না খুললে বোতামের বদলে "Share → Add to Home Screen" নিয়ম দেখায়।
+
+### P.6জ মূল সাইটে ব্রাউজারের পুশ (WPUSH.3, D378 (5))
+- প্রশ্নব্যাংকের লেখক, যাচাইকারী ও super admin মূল সাইটের "সব বার্তা" পাতায় একই বোতাম পান (P.6ছ)। ঠিকানা `PUT|DELETE /writer/push-device`, `GET|PUT /writer/push-preference`; শুধু `platform: web`।
+- তাঁদের কোনো প্রতিষ্ঠান নেই, তাই ব্রাউজার থাকে আলাদা টেবিলে, `platform_push_devices` (`institution_id` নেই); কখনো কোনো প্রতিষ্ঠানের সারিতে নয়। প্রতিষ্ঠানের মানুষ এই টেবিলে কখনো নয়। কোড: `App\Services\Push\PlatformPush`, `SendPlatformPushJob`।
+- ঘণ্টায় নতুন সারি লেখা হলে তবেই পুশ যায় (P.6ঙ-এর বার্তা ও জরুরি সাপোর্ট টিকিট)। লেখা নির্দিষ্ট, `lang/*/push_platform.php`; নাম, প্রতিষ্ঠান, টাকার অঙ্ক বা কারণ নেই। চাপলে মূল সাইটেই `/notifications/open/{id}` খোলে।
+- প্রতিষ্ঠানের পুশ-সুইচ এখানে খাটে না; লাগে সার্ভারের Firebase মান ও নিজের পছন্দ (না বদলালে চালু)।
+- token মোছে একই নিয়মে: লগআউট, পাসওয়ার্ড বদল, অ্যাকাউন্ট বন্ধ, ৯০ দিন না খোলা (`push:forget-idle`), Google-এর UNREGISTERED উত্তর, বা একই ব্রাউজারে অন্য কেউ চালু করলে।
+- মূল সাইটের manifest নেই, তাই iPhone/iPad-এ এখানে বোতাম বা "Add to Home Screen" নিয়ম দেখায় না।
 
 ### P.7 মালিকের খোলা সিদ্ধান্ত
 - Firebase project ও service account (মালিকের Google অ্যাকাউন্টে; key repository-তে নয়)।

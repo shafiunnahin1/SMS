@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Push;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Push\PushDeviceRequest;
-use App\Services\Push\{FcmClient, Push, PushPhones};
+use App\Services\Push\{FcmClient, PlatformPush, Push, PushPhones};
 use Illuminate\Http\Request;
 
 // D365 (2) PUSH.1: the site inside the IPS Live app hands over the phone it runs on. Only the signed-in person's own phone; the answer
-// never holds the token.
+// never holds the token. On the central host (/writer/...) the same for the browser of a writer, moderator or the Super Admin (D378 WPUSH.3).
 class PushDeviceController extends Controller
 {
     public const SESSION_KEY = 'push_device_uuid';   // so that a logout forgets this phone even when the app's own call did not arrive
@@ -31,6 +31,10 @@ class PushDeviceController extends Controller
     /** GET /push-preference: does this institution push at all, does this person want it, and the public values for a browser (D378 WPUSH.2) or null */
     public function preference(Request $request, Push $push)
     {
+        if ($request->user()->institution_id === null) {   // no institution, so no institution switch: offered once the server's values are there
+            $web = app(FcmClient::class)->web();
+            return response()->json(['success' => true, 'data' => ['offered' => $web !== null, 'on' => app(PlatformPush::class)->wants($request->user()), 'web' => $web]]);
+        }
         return response()->json(['success' => true, 'data' => ['offered' => $push->switchedOn(app('currentInstitution')), 'on' => (bool) (($request->user()->notification_preferences ?? [])['push'] ?? true),
             'web' => app(FcmClient::class)->web()]]);
     }

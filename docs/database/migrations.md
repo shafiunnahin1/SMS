@@ -497,6 +497,7 @@ php artisan make:migration add_next_due_date_to_fee_payments_table
 
 ```bash
 php artisan make:migration add_web_to_mobile_devices_platform      # WPUSH.1: ENUM gains `web`
+php artisan make:migration create_platform_push_devices_table         # WPUSH.3: browsers of the platform's own people (no institution_id)
 ```
 
 ## D276 — RM sync `updated_at` (amends D273 (4))

@@ -223,6 +223,11 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications',                  [NotificationController::class, 'index']);
         Route::patch('/notifications/read-all',       [NotificationController::class, 'markAllRead']);
         Route::patch('/notifications/{id}/read',      [NotificationController::class, 'markRead']);
+        // D378 (5) WPUSH.3: push to the own browser on the central host
+        Route::put('/push-device',                    [\App\Http\Controllers\Push\PushDeviceController::class, 'store']);
+        Route::delete('/push-device',                 [\App\Http\Controllers\Push\PushDeviceController::class, 'destroy']);
+        Route::get('/push-preference',                [\App\Http\Controllers\Push\PushDeviceController::class, 'preference']);
+        Route::put('/push-preference',                [\App\Http\Controllers\Push\PushDeviceController::class, 'setPreference']);
         Route::get('/dashboard',                      [QbWriterController::class, 'dashboard']);   // R2.1.1 (D110)
         // D164 (3) AI-P1.4: the review of the AI assistant's answers
         Route::get('/ai-reviews',                     [\App\Http\Controllers\Ai\AiReviewController::class, 'index']);

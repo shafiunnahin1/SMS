@@ -10,7 +10,6 @@ import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { useNotificationsUrl } from '../../features/notifications/useNotificationsUrl'
-import { useInstitutionStore } from '../../store/institutionStore'
 import PushChoice from '../../features/push/PushChoice'
 
 // D365 BELL.2 /notifications: every bell message of the signed-in person, older ones too; a row opens its page and is marked read
@@ -19,7 +18,6 @@ export default function Notifications() {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const url = useNotificationsUrl()
-  const central = useInstitutionStore(s => s.isCentral)
   const q = useInfiniteQuery({
     queryKey: ['notifications', 'all'], initialPageParam: 1,
     queryFn: ({ pageParam }) => api.get(url, { params: { per_page: 20, page: pageParam } }).then(r => r.data),
@@ -32,7 +30,7 @@ export default function Notifications() {
   return (
     <div>
       <PageHeader title={t('notifications.heading')} actions={unread > 0 && <Button variant="secondary" onClick={readAll}>{t('notifications.read_all')}</Button>} />
-      {!central && <PushChoice />}
+      <PushChoice />
       {q.isPending && <Loader />}
       {q.isError && !rows.length && <ErrorState onRetry={() => q.refetch()} />}
       {q.isSuccess && !rows.length && <EmptyState title={t('notifications.empty')} />}

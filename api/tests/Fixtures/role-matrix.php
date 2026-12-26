@@ -35,6 +35,10 @@ return [
     'GET api/v1/writer/notifications' => ['content_writer', 'content_moderator', 'super_admin'],   // D365 BELL.3: the own rows only
     'PATCH api/v1/writer/notifications/read-all' => ['content_writer', 'content_moderator', 'super_admin'],
     'PATCH api/v1/writer/notifications/{id}/read' => ['content_writer', 'content_moderator', 'super_admin'],
+    'PUT api/v1/writer/push-device' => ['content_writer', 'content_moderator', 'super_admin'],   // D378 WPUSH.3: the own browser only
+    'DELETE api/v1/writer/push-device' => ['content_writer', 'content_moderator', 'super_admin'],
+    'GET api/v1/writer/push-preference' => ['content_writer', 'content_moderator', 'super_admin'],
+    'PUT api/v1/writer/push-preference' => ['content_writer', 'content_moderator', 'super_admin'],
     'GET api/v1/platform/page-guides' => ['super_admin'],
     'PUT api/v1/platform/page-guides/{page}' => ['super_admin'],
     'GET api/v1/profile' => ['admin', 'teacher', 'institution_staff'],
