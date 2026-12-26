@@ -95,6 +95,7 @@ class InventoryService
             $movement = InventoryMovement::forceCreate($row + ['created_at' => now()]);
             $item->forceFill(['stock' => Money::format($after), 'avg_cost' => Money::format($avg)])->save();
             AuditLog::record('inventory.' . $type, $movement);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->stock($item, $stock, $after, Money::toPaisa((string) $item->reorder_level));   // D365 PUSH.3
             return $movement->fresh();
         });
     }

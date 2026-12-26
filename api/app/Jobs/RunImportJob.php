@@ -30,6 +30,7 @@ class RunImportJob implements ShouldQueue
             $imports->run($job);
         } catch (\Throwable $e) {
             $job->update(['status' => 'failed', 'summary' => ($job->summary ?? []) + ['failure' => mb_substr($e->getMessage(), 0, 200)]]);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->importEnded($job);   // D365 PUSH.3
             throw $e;
         }
     }

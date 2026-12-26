@@ -25,6 +25,12 @@ export const PAGES = {
   attendance_missing: ['attendance'], receipt_cancelled: ['fees'], fee_waiver: ['waivers'], homework_submitted: ['homework'],
   payroll_waiting: (data) => (data?.of === 'payouts' ? ['admin:teacher_payouts', 'admin:payouts'] : ['admin:hr-payroll']),
   transport_seat: ['transport'], hostel_seat: ['hostel'], sms_low: ['wallet'],
+  // PUSH.3 part 3 (a seat, a certificate, a promotion, changed access and the account have no page of their own)
+  result_corrected: ['results'], online_exam_graded: ['quiz'], online_exam_retimed: ['quiz'], online_exam_restored: ['quiz'], hostel_bill: ['fees'],
+  exam_tomorrow: ['calendar'], event_tomorrow: ['calendar'], book_due: ['library'],
+  notice_reminder: (data, role) => (role === 'accountant' ? ['/notices'] : ['mine:notices', 'notices']), cpd_cancelled: ['training', 'cpd'],
+  request_waiting: (data) => ({ refund: ['refunds'], scholarship: ['admin:scholarships'], testimonial: ['website'], training: ['cpd'] })[data?.of] ?? [],
+  payment_review: ['online'], stock_low: ['inventory'], domain_state: ['domain'], admin_new: ['handover'], import_finished: ['imports'],
 }
 
 const bare = (key) => key.replace(/^(admin|mine):/, '')

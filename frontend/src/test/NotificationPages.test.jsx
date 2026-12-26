@@ -59,6 +59,15 @@ describe('the page a message opens (D365 BELL.2)', () => {
     expect([go('birthday', 'student'), go('section_changed', 'parent'), go('duty_new', 'teacher')]).toEqual([null, null, null])
   })
 
+  it('the messages of PUSH.3 part 3', () => {
+    expect([go('result_corrected', 'student'), go('online_exam_retimed', 'parent'), go('online_exam_graded', 'student'), go('hostel_bill', 'parent')]).toEqual(['/student/results', '/parent/quiz', '/student/quiz', '/parent/fees'])
+    expect([go('exam_tomorrow', 'student'), go('event_tomorrow', 'admin'), go('book_due', 'parent'), go('notice_reminder', 'accountant')]).toEqual(['/student/calendar', '/admin/academic/calendar', '/parent/library', '/notices'])
+    expect(['refund', 'scholarship', 'testimonial', 'training'].map(of => go('request_waiting', 'admin', [], { of }))).toEqual(['/admin/fees/refunds', '/admin/scholarships', '/admin/settings/website', '/admin/hr/training'])
+    expect(['payment_review', 'stock_low', 'admin_new', 'import_finished'].map(k => go(k, 'admin'))).toEqual(['/admin/payments', '/admin/inventory', '/admin/handover', '/admin/settings/imports'])
+    expect(targetOf({ type: 'domain_state' }, 'admin', [{ key: 'domain', path: '/admin/settings/domain' }])).toBe('/admin/settings/domain')   // in the menu only with the own-domain feature
+    expect([go('seat_plan', 'student'), go('certificate_issued', 'student'), go('promotion', 'parent'), go('access_changed', 'teacher'), go('account_security', 'teacher'), go('request_waiting', 'admin')]).toEqual([null, null, null, null, null, null])
+  })
+
   it('no page: an unknown type, a module that is off, a staff member\'s notice', () => {
     expect(go('something_new', 'admin')).toBeNull()
     expect(go('notice_new', 'institution_staff')).toBeNull()

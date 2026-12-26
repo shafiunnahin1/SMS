@@ -41,6 +41,7 @@ class YearStudentService
                 if ((int) $row->program_id !== $program->id) throw new BusinessException('placed in another class', 'already_in_year', 422);
                 $row->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'regular']);
                 AuditLog::record('year_student.promotion', $row);
+                app(\App\Services\Notifications\StudentAnnouncer::class)->promotedToYear($row);   // D365 PUSH.3
                 return $this->sync($row->refresh());
             }
             if ($row && $row->status !== 'cancelled') throw new BusinessException('already placed', 'already_in_year', 422);
@@ -50,6 +51,7 @@ class YearStudentService
                 'promotion_kind' => $source === 'promotion' ? 'regular' : null, 'special_reason' => null];
             $row ? $row->update($data) : $row = YearStudent::create($data + ['academic_year_id' => $year->id, 'student_id' => $student->id]);
             AuditLog::record('year_student.' . $source, $row);
+            if ($source === 'promotion') app(\App\Services\Notifications\StudentAnnouncer::class)->promotedToYear($row);   // D365 PUSH.3
             return $this->sync($row->refresh());
         });
     }
@@ -128,6 +130,7 @@ class YearStudentService
         if ($y->promoted_at) throw new BusinessException('already promoted', 'already_promoted', 422);
         $y->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'special', 'special_reason' => $reason]);
         AuditLog::record('year_student.special_promotion', $y, ['promotion_kind' => 'special']);   // the reason stays on the row, not in the log
+        app(\App\Services\Notifications\StudentAnnouncer::class)->promotedToYear($y);   // D365 PUSH.3
         return $this->sync($y->refresh());
     }
 

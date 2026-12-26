@@ -64,7 +64,10 @@ class OnlineExamController extends Controller
         $f = $this->validated($request, false, $e);
         if ($e->status !== 'draft' && array_key_exists('proctor_mode', $f) && $f['proctor_mode'] !== $e->proctor_mode) throw new BusinessException('the camera mode is fixed once published', 'oe_proctor_fixed', 422);
         $this->checkTarget($request, $f + $e->only(['program_id', 'batch_id', 'subject_id']));
+        $when = fn () => [$e->start_time?->getTimestamp(), $e->end_time?->getTimestamp(), (int) $e->duration_minutes];
+        $before = $when();
         $e->update($f);
+        if ($e->status === 'published' && $when() !== $before) app(\App\Services\Notifications\StudentAnnouncer::class)->onlineExamRetimed($e);   // D365 PUSH.3
         AuditLog::record('online_exam.updated', $e, ['fields' => array_keys($f)]);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => self::row($e->fresh(['program:id,name', 'batch:id,name', 'subject:id,name']))]);
     }
@@ -145,9 +148,11 @@ class OnlineExamController extends Controller
             $answers['q'][(string) $qid]['marks'] = (int) $m;
         }
         $a->answers = $answers;
+        $before = [$a->status, (string) $a->score];
         $done = $short->every(fn ($q) => isset($answers['q'][(string) $q->id]['marks']) || (($answers['q'][(string) $q->id]['a'] ?? '') === ''));
         $a->forceFill($this->svc->score($a, $e) + ['status' => $done ? 'graded' : 'submitted'])->save();
         AuditLog::record('online_exam.graded', $a, ['questions' => array_keys($f['marks'])]);
+        if ($done && $before !== ['graded', (string) $a->score]) app(\App\Services\Notifications\StudentAnnouncer::class)->onlineExamGraded($a, $e);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['status' => $a->status, 'score' => $a->score, 'percentage' => $a->percentage]]);
     }
 

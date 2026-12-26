@@ -39,6 +39,7 @@ class AdminHandoverService
             $password = $this->temporaryPassword($user);
             $user->forceFill(['password' => $password, 'must_change_password' => true])->save();
             AuditLog::record('admin.handover.created', $user, ['by' => $me->id, 'new_admin_id' => $user->id]);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->adminAdded($user);   // D365 PUSH.3
             return ['admin' => ['id' => $user->id, 'name' => $user->name, 'phone' => $user->phone, 'email' => $user->email], 'temporary_password' => $password];
         });
     }

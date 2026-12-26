@@ -120,6 +120,7 @@ class OwnProfileService
         $old = $user->{$kind};
         AuditLog::record('profile.contact_changed', $user, ['field' => $kind]);
         $user->forceFill([$kind => $value])->save();
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->account($user, $kind);   // D365 PUSH.3
         $this->notifyOld($kind, $old);
         return ['kind' => $kind, 'signed_out' => true];
     }

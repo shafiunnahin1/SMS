@@ -10,9 +10,10 @@ import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 
 // D365 (4b), D372: push messages to phones - one switch for the institution (on at first) and one per event. Saved per change.
 // Everything not named here is for the students and parents, so a new event always shows somewhere.
-const STAFF = ['staff_leave', 'leave_substitution', 'student_leave', 'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'ai_review', 'routine_changed', 'homework_submitted', 'duty_new']
-const OFFICE = ['admission_lead', 'device_silent', 'syllabus_digest', 'subscription', 'wallet_recharge', 'domain_purchase', 'support_reply', 'attendance_missing', 'fee_waiver', 'payroll_waiting', 'sms_low']
-const groupOf = (key) => (STAFF.includes(key) ? 'staff' : OFFICE.includes(key) ? 'office' : 'parents')
+const STAFF = ['staff_leave', 'leave_substitution', 'student_leave', 'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'ai_review', 'routine_changed', 'homework_submitted', 'duty_new', 'access_changed']
+const OFFICE = ['admission_lead', 'device_silent', 'syllabus_digest', 'subscription', 'wallet_recharge', 'domain_purchase', 'support_reply', 'attendance_missing', 'fee_waiver', 'payroll_waiting', 'sms_low', 'request_waiting', 'payment_review', 'stock_low', 'admin_new', 'import_finished']
+const EVERYONE = ['account_security']
+const groupOf = (key) => (STAFF.includes(key) ? 'staff' : OFFICE.includes(key) ? 'office' : EVERYONE.includes(key) ? 'everyone' : 'parents')
 
 export default function PushSwitches() {
   const { t } = useTranslation()
@@ -45,7 +46,7 @@ export default function PushSwitches() {
       <div className="flex flex-col divide-y divide-line">
         {toggle('push_enabled', t('sms.push.enabled'), enabled, on => ({ enabled: on }))}
       </div>
-      {['parents', 'staff', 'office'].map(group => {
+      {['parents', 'staff', 'office', 'everyone'].map(group => {
         const rows = Object.entries(events).filter(([key]) => groupOf(key) === group)
         return rows.length > 0 && (
           <section key={group} className="ps-4">
