@@ -1605,7 +1605,9 @@
    "সবাইকে বা কয়েকজনকে টিক দিন।",
    "কীভাবে যাবে বাছুন: আগে অ্যাপে ও পরে না-দেখাদের SMS, শুধু অ্যাপে, অথবা এখনই সবাইকে SMS।",
    "\"প্রাপক ও খরচ দেখুন\" চেপে মিলিয়ে নিন, তারপর \"রিমাইন্ডার পাঠান\" চাপুন।",
-   "নিচের তালিকায় চাপলে কে দেখেছেন আর কে দেখেননি তা দেখা যায়; সেখান থেকেই বাকিদের এখনই SMS দেওয়া বা অপেক্ষার SMS বাতিল করা যায়।"
+   "নিচের তালিকায় চাপলে কে দেখেছেন আর কে দেখেননি তা দেখা যায়; সেখান থেকেই বাকিদের এখনই SMS দেওয়া বা অপেক্ষার SMS বাতিল করা যায়।",
+   "শুধু অ্যাডমিন: \"স্বয়ংক্রিয় রিমাইন্ডার\"-এ মাসের এক বা দুই দিন ও সময় ঠিক করে চালু করলে নিজে থেকেই যাবে। SMS-এর সুইচ আলাদা।",
+   "তালিকায় টিক দিয়ে কাউকে স্বয়ংক্রিয় রিমাইন্ডারে বেছে রাখা বা বাদ দেওয়া যায়।"
   ],
   "steps_en": [
    "What for: reminding the guardians of students with unpaid fees.",
@@ -1613,7 +1615,9 @@
    "Tick everybody or some.",
    "Choose how it goes: the app first and later an SMS to who has not seen it, only the app, or an SMS to all now.",
    "Press \"See recipients and cost\", check it, then press \"Send the reminder\".",
-   "Press a line of the list below to see who has seen it; there you can also send the SMS to the rest now, or cancel the SMS that wait."
+   "Press a line of the list below to see who has seen it; there you can also send the SMS to the rest now, or cancel the SMS that wait.",
+   "The admin only: in \"Automatic reminders\" set one or two days of the month and the hour and switch it on; it then goes by itself. SMS has its own switch.",
+   "Tick students in the list to choose them for the automatic reminders or to leave them out."
   ],
   "mistakes_bn": [
    "টাকা নেওয়ার পর রসিদ না কাটা; তখন তালিকায় বকেয়া থেকে যায় এবং রিমাইন্ডার চলে যায়।",

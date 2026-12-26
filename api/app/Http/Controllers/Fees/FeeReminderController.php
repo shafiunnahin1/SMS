@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Fees;
 
 use App\Http\Controllers\Controller;
-use App\Models\SmsCampaign;
-use App\Services\Fees\FeeReminders;
+use App\Models\{SmsCampaign, Student};
+use App\Services\Fees\{AutoFeeReminders, FeeReminders};
 use App\Services\Sms\SmsCampaigns;
-use App\Support\Tenancy;
+use App\Support\{AdminPanel, Tenancy};
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -81,6 +81,36 @@ class FeeReminderController extends Controller
     public function cancel(int $id, SmsCampaigns $campaigns)
     {
         return $this->reply($campaigns->cancel($this->find($id)));
+    }
+
+    /** GET /fees/reminders/settings: the automatic reminders (D377 (3)), with who is chosen and who is left out */
+    public function settings(AutoFeeReminders $auto) { return response()->json(['success' => true, 'data' => $auto->view()]); }
+
+    /** PUT /fees/reminders/settings: the admin only, never by a ticked page (D377 (8)) */
+    public function saveSettings(Request $request, AutoFeeReminders $auto)
+    {
+        abort_unless(AdminPanel::isHead($request->user()), 403);
+        $d = $request->validate(['on' => 'required|boolean', 'days' => 'required|array|min:1|max:2', 'days.*' => 'integer|between:1,28|distinct', 'hour' => 'required|integer|between:7,21', 'who' => 'required|in:all,ticked',
+            'sms' => 'required|boolean', 'sms_days' => 'required|integer|between:1,' . FeeReminders::MAX_DAYS]);
+        $auto->save(['on' => $request->boolean('on'), 'sms' => $request->boolean('sms'), 'hour' => (int) $d['hour'], 'sms_days' => (int) $d['sms_days']] + $d);
+        return $this->settings($auto);
+    }
+
+    /** PUT /fees/reminders/choice {ids, choice: include|exclude|null}: the admin only */
+    public function choose(Request $request, AutoFeeReminders $auto)
+    {
+        abort_unless(AdminPanel::isHead($request->user()), 403);
+        $d = $request->validate(['ids' => 'required|array|min:1|max:10000', 'ids.*' => 'integer', 'choice' => 'nullable|in:include,exclude']);
+        $ids = array_values(array_unique($d['ids']));
+        abort_unless(Student::whereIn('id', $ids)->count() === count($ids), 404);
+        $auto->choose($ids, $d['choice'] ?? null, $request->user()->id);
+        return $this->settings($auto);
+    }
+
+    /** GET /fees/reminders/next: what the automatic reminder would cost if it went today; the page has just asked for the dues class by class */
+    public function next(AutoFeeReminders $auto)
+    {
+        return response()->json(['success' => true, 'data' => $this->reminders->estimate($auto->students(), fresh: false)]);
     }
 
     private function find(int $id): SmsCampaign { return SmsCampaign::where('kind', 'reminder')->findOrFail($id); }

@@ -3054,7 +3054,7 @@ CREATE TABLE sms_campaigns (
     title VARCHAR(120) NOT NULL,
     template_id BIGINT UNSIGNED NULL,
     body TEXT NOT NULL,
-    audience JSON NOT NULL,                       -- {"type":"batch|program|all_parents|dues|custom", "ids":[...]}
+    audience JSON NOT NULL,                       -- {"type":"batch|program|all_parents|dues|custom|students", "ids":[...]}; a reminder (D377): type students, + sms, days, auto (the date of an automatic run)
     status ENUM('draft','scheduled','sending','done','cancelled') NOT NULL DEFAULT 'draft',
     scheduled_at TIMESTAMP NULL,
     total_recipients INT NOT NULL DEFAULT 0,
@@ -3065,6 +3065,19 @@ CREATE TABLE sms_campaigns (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     finished_at TIMESTAMP NULL,
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
+);
+-- D377 (10) DUE.2: a student chosen for the automatic reminders of unpaid fees (include) or left out of them (exclude); no row = neither
+CREATE TABLE fee_reminder_students (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_id BIGINT UNSIGNED NOT NULL,
+    choice ENUM('include','exclude') NOT NULL,
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_fee_reminder_student (institution_id, student_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- ---------- accounting ----------

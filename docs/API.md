@@ -344,6 +344,10 @@ POST /fees/reminders { ids, sms: none|unseen|now, days?: 1-7, confirm? } → ব
 GET  /fees/reminders/{id}/report?status=&page=   GET /fees/reminders/{id}/people?seen=yes|no&page=
 POST /fees/reminders/{id}/estimate   POST /fees/reminders/{id}/sms { confirm? } → না-দেখাদের SMS এখনই
 POST /fees/reminders/{id}/cancel       → যে SMS এখনো যায়নি তা বাতিল
+GET  /fees/reminders/settings          → { settings: {on, days, hour, who: all|ticked, sms, sms_days}, next_at, chosen: [{id, name, choice}] }   [DUE.2, D377 (3)]
+PUT  /fees/reminders/settings { on, days: [1-28], hour: 7-21, who, sms, sms_days: 1-7 }   [শুধু অ্যাডমিন নিজে; পাতায় টিক পাওয়া কেউ নন]
+PUT  /fees/reminders/choice { ids, choice: include|exclude|null }   [শুধু অ্যাডমিন নিজে]
+GET  /fees/reminders/next              → আজ গেলে কত জন পেতেন ও SMS-এর সর্বোচ্চ খরচ; কিছু সংরক্ষণ হয় না
 POST /students/import/sync   [SUPERSEDED R16 -> /imports kind=students] → Excel student import (sync)
 GET  /students/import/template   [SUPERSEDED R16 -> /imports kind=students] → Import template download
 GET  /students/import/logs   [SUPERSEDED R16 -> /imports kind=students] → Import history

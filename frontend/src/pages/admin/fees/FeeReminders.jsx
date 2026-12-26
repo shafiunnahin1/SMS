@@ -14,6 +14,7 @@ import DataTable from '../../../components/DataTable'
 import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
+import AutoReminders, { ChooseFor, useAuto, useIsAdmin } from '../../../features/fees/AutoReminders'
 import { Fact, firstError, Pager } from '../../../features/sms/CampaignParts'
 
 const KEY = ['fees', 'reminders']
@@ -35,6 +36,7 @@ export default function FeeReminders() {
     <div className="flex flex-col gap-4" data-testid="fee-reminders">
       <PageHeader title={t('duer.title')} />
       <p className="text-sm text-content-muted">{t('duer.hint')}</p>
+      <AutoReminders options={options} />
       <Owing options={options} edit={edit} done={(id) => { setPage(1); setOpen(id) }} />
       <Card>
         <h2 className="font-semibold pb-2">{t('duer.before')}</h2>
@@ -51,6 +53,8 @@ export default function FeeReminders() {
 
 /** the list: a class at a time from the server, so a whole school never waits for one long answer */
 function Owing({ options, edit, done }) {
+  const { choices } = useAuto()
+  const admin = useIsAdmin()
   const { t } = useTranslation()
   const { locale } = useLocale()
   const terms = useTerms()
@@ -94,9 +98,10 @@ function Owing({ options, edit, done }) {
             <span data-testid="picked">{edit ? t('duer.picked', { n: n(picked.size), sum: fmtMoney(sum(chosen), locale) }) : t('duer.total', { n: n(rows.length), sum: fmtMoney(sum(rows), locale) })}</span>
           </div>
           {edit && <Send ids={[...picked]} options={options} done={(id) => { setPicked(new Set()); done(id) }} />}
+          {admin && picked.size > 0 && <ChooseFor ids={[...picked]} />}
           <DataTable data={rows} columns={[
             ...(edit ? [{ key: 'pick', label: '', action: true, render: r => <input type="checkbox" name={`pick-${r.id}`} aria-label={r.name} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /> }] : []),
-            { key: 'name', label: t('duer.student'), render: r => `${r.name}${r.roll ? ` (${n(r.roll)})` : ''}` },
+            { key: 'name', label: t('duer.student'), render: r => `${r.name}${r.roll ? ` (${n(r.roll)})` : ''}${choices[r.id] ? ` · ${t(`duer.auto.${choices[r.id]}`)}` : ''}` },
             { key: 'due', label: t('duer.due'), numeric: true, render: r => fmtMoney(r.due, locale) },
             { key: 'place', label: terms('batch'), render: r => [r.program, r.batch].filter(Boolean).join(' · ') },
             { key: 'last_at', label: t('duer.last'), render: r => (r.last_at ? fmtDate(r.last_at, locale) : '—') },
@@ -189,7 +194,7 @@ function Run({ c, open, toggle, edit }) {
   return (
     <>
       <button type="button" onClick={toggle} aria-expanded={open} data-action={`open-${c.id}`} className="w-full text-start flex flex-col gap-1 hover:bg-surface-muted rounded-token px-2 py-1">
-        <span className="font-medium">{time(c.created_at)} · {t('duer.for', { n: n(c.students) })}</span>
+        <span className="font-medium">{time(c.created_at)} · {t('duer.for', { n: n(c.students) })}{c.auto && ` · ${t('duer.auto.title')}`}</span>
         <span className="text-sm text-content-muted">{state}</span>
         {c.stopped && <span className="text-sm text-red-600">{t(`smsc.stopped.${c.stopped}`)}</span>}
       </button>

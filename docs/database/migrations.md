@@ -355,6 +355,7 @@ php artisan make:migration create_import_rows_table
 php artisan make:migration create_notice_receipts_table
 php artisan make:migration create_sms_templates_table
 php artisan make:migration create_sms_campaigns_table
+php artisan make:migration create_fee_reminder_students_table   # D377 DUE.2
 php artisan make:migration create_ledger_accounts_table
 php artisan make:migration create_vouchers_table
 php artisan make:migration create_voucher_lines_table

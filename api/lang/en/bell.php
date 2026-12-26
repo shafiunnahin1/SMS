@@ -63,6 +63,7 @@ return [
     'stock_low_title' => 'Stock is low', 'stock_low_body' => 'The stock of ":item" is low.',
     'domain_active_title' => 'Own domain is active', 'domain_active_body' => 'The domain :domain is active.',
     'domain_failed_title' => 'Own domain not active', 'domain_failed_body' => 'The domain :domain could not be activated. See the reason on the domain page.',
+    'fee_due_short_title' => 'The SMS about unpaid fees did not go', 'fee_due_short_body' => 'The wallet could not pay for all, so no SMS of the reminder went. Recharge it, then send them from the page Reminders of unpaid fees.',   // D377 DUE.2
     'fee_due_title' => 'Unpaid fees', 'fee_due_body' => 'Unpaid fees of :name: BDT :amount. Please pay.',   // D377 DUE.1
     'emergency_alert_title' => 'Emergency message', 'emergency_alert_body' => ':text', 'emergency_clear_title' => 'All is well', 'emergency_clear_body' => ':text',   // D374 CPL.3: the text the admin wrote
     'message_new_title' => 'New message', 'message_new_body' => ':name wrote you a message.',
@@ -87,7 +88,7 @@ return [
     'finance_daily_title' => 'Expenses and vouchers of the day', 'finance_daily_body' => 'New in the last day: expenses :expenses, vouchers :vouchers.',
     'settings_changed_title' => 'Settings changed', 'settings_changed_body' => ':name changed the settings ":page".',
     'platform' => 'The platform',
-    'setting_pages' => [
+    'setting_pages' => ['fee-reminders' => 'Reminders of unpaid fees',
         'accounting' => 'Accounting', 'admission' => 'Admission fee payment', 'ai' => 'AI assistant', 'madrasa' => 'Madrasa', 'hostel' => 'Hostel', 'general' => 'Institution details',
         'library' => 'Library', 'memo' => 'Memo numbers', 'payments' => 'Online payment', 'parent-portal' => 'Parent portal', 'student-portal' => 'Student portal',
         'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'sms-templates' => 'SMS templates', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',
