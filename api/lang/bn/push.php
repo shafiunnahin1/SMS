@@ -19,6 +19,7 @@ return [
     'online_exam_title' => 'অনলাইন পরীক্ষা', 'online_exam_body' => 'একটি অনলাইন পরীক্ষা নিয়ে নতুন খবর আছে।',
     'library_overdue_title' => 'লাইব্রেরি', 'library_overdue_body' => 'লাইব্রেরির একটি বই নিয়ে বার্তা আছে।',
     'hostel_absent_title' => 'হোস্টেল', 'hostel_absent_body' => 'হোস্টেলের হাজিরার একটি বার্তা আছে।',
+    'emergency_alert_title' => 'জরুরি বার্তা', 'emergency_alert_body' => 'প্রতিষ্ঠান থেকে একটি জরুরি বার্তা এসেছে। এখনই পড়ুন।',
     'message_new_title' => 'নতুন বার্তা', 'message_new_body' => 'আপনার জন্য একটি নতুন বার্তা এসেছে।',
     'meeting_title' => 'অভিভাবক সভা', 'meeting_body' => 'একটি অভিভাবক সভা নিয়ে নতুন খবর আছে।',
     'behavior_note_title' => 'নতুন বার্তা', 'behavior_note_body' => 'আপনার সন্তানকে নিয়ে একটি বার্তা আছে।',

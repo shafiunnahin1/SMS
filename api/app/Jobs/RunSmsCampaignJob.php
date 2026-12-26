@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\{Institution, SmsCampaign};
-use App\Services\Sms\SmsCampaigns;
+use App\Services\Sms\{SmsCampaigns, SmsEmergency};
 use App\Support\Tenancy;
 use App\Traits\TenantAwareJob;
 use Illuminate\Bus\Queueable;
@@ -25,9 +25,9 @@ class RunSmsCampaignJob implements ShouldQueue
         $this->onQueue('sms');
     }
 
-    public function handle(SmsCampaigns $campaigns): void
+    public function handle(SmsCampaigns $campaigns, SmsEmergency $emergency): void
     {
-        if ($c = SmsCampaign::find($this->campaignId)) $campaigns->run($c);
+        if ($c = SmsCampaign::find($this->campaignId)) $c->kind === 'emergency' ? $emergency->run($c) : $campaigns->run($c);
     }
 
     public function failed(?\Throwable $e): void

@@ -26,17 +26,18 @@ class SendCampaignSmsJob implements ShouldQueue
     public function __construct(public int $campaignId, public string $phone, public string $text, int $institutionId, public int $try = 1)
     {
         $this->institutionId = $institutionId;
-        $this->onQueue('sms');
+        $this->onQueue('notifications');      // the last queue: a long campaign holds up no code, no absence SMS and no emergency message (CPL.3)
     }
 
     public function handle(SmsCampaigns $campaigns, SmsService $sms, ConsentService $consent): void
     {
         $c = SmsCampaign::find($this->campaignId);
         if (!$c || $c->status !== 'sending') return;
-        if ($campaigns->isQuiet(now())) { $this->again($campaigns->afterQuiet(now()), $this->try); return; }
-        if (!$consent->allowsSms($this->phone)) { $this->refused($c, 'sms_refused'); $campaigns->tick($c, false); return; }
+        $urgent = $c->kind === 'emergency';      // D374 (6): also at night, and whatever a guardian chose for ordinary SMS
+        if (!$urgent && $campaigns->isQuiet(now())) { $this->again($campaigns->afterQuiet(now()), $this->try); return; }
+        if (!$urgent && !$consent->allowsSms($this->phone)) { $this->refused($c, 'sms_refused'); $campaigns->tick($c, false); return; }
         try {
-            $ok = $sms->send($this->phone, $this->text, $c->created_by, campaignId: $c->id);
+            $ok = $sms->send($this->phone, $this->text, $c->created_by, transactional: $urgent, campaignId: $c->id);
         } catch (BusinessException $e) {          // the wallet is empty or SMS was switched off: asking again changes nothing
             $this->refused($c, $e->errorCode);
             $campaigns->tick($c, false);
@@ -54,7 +55,7 @@ class SendCampaignSmsJob implements ShouldQueue
 
     private function again(\DateTimeInterface $at, int $try): void
     {
-        self::dispatch($this->campaignId, $this->phone, $this->text, $this->institutionId, $try)->delay($at);
+        self::dispatch($this->campaignId, $this->phone, $this->text, $this->institutionId, $try)->onQueue($this->queue)->delay($at);
     }
 
     private function refused(SmsCampaign $c, string $why): void

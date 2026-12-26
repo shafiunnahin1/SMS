@@ -504,6 +504,8 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/health/reports/{programId}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Program::value('id') ?? \App\Models\Program::create(['name' => 'HLT-P'])->id),
             'GET api/v1/parent/children/{id}/health' => null,   // parent only: CrossTenantRouteTest plan
             'PUT api/v1/sms/templates/{code}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\SmsTemplate::firstOrCreate(['code' => 'own_isolation'], ['name' => 'T', 'category' => 'promotional', 'body' => ['bn' => 'x']])->code),   // D374 CPL.1
+            'POST api/v1/sms/emergency/{id}/all-clear' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),   // D374 CPL.3
+            'GET api/v1/sms/emergency/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),
             'POST api/v1/sms/campaigns/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other),   // D374 CPL.2
             'POST api/v1/sms/campaigns/{id}/estimate' => fn (array $other) => $this->seedSmsCampaign($other),
             'GET api/v1/sms/campaigns/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other),
@@ -736,9 +738,9 @@ class TenantIsolationTest extends TestCase
         return Tenancy::as($t['institution'], fn () => \App\Models\BehaviorLog::firstOrCreate(['title' => 'BHV-B'], ['student_id' => $student, 'reported_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'type' => 'negative', 'date' => '2026-10-01'])->id);
     }
 
-    private function seedSmsCampaign(array $other): int
+    private function seedSmsCampaign(array $other, string $kind = 'campaign'): int
     {
-        return Tenancy::as($other['institution'], fn () => \App\Models\SmsCampaign::create(['title' => 'T', 'body' => 'x', 'audience' => ['type' => 'all_parents'], 'status' => 'draft'])->id);
+        return Tenancy::as($other['institution'], fn () => \App\Models\SmsCampaign::create(['kind' => $kind, 'title' => 'T', 'body' => 'x', 'audience' => ['type' => 'all_parents'], 'status' => 'draft'])->id);
     }
 
     private function seedMeeting(array $t): int

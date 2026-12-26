@@ -2740,18 +2740,24 @@
   "title_bn": "জরুরি বার্তা",
   "title_en": "Emergency message",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কাকে পাঠাবেন বাছুন, তারপর লেখা লিখুন বা টেমপ্লেট নিন।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে সংখ্যা ও খরচ দেখুন।",
+   "\"জরুরি\" শব্দটি লিখে \"এখনই পাঠান\" চাপুন।",
+   "বিপদ কেটে গেলে বার্তাটি খুলে \"সব ঠিক আছে\" জানান।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "Choose who gets it, then write the text or take a template.",
+   "Press \"See recipients and cost\" and check the number and the cost.",
+   "Type the word EMERGENCY and press \"Send now\".",
+   "When the danger is over, open the message and tell them all is well."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "সাধারণ খবরের জন্য ব্যবহার করা; এটি রাতেও যায় এবং SMS বন্ধ রাখা অভিভাবকও পান।",
+   "ওয়ালেটে টাকা কম থাকলে সবাই SMS পান না; কার যায়নি তা রিপোর্টে দেখুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Using it for ordinary news; it goes at night too, and to guardians who switched SMS off.",
+   "With too little in the wallet not everybody gets the SMS; the report shows who did not."
   ]
  },
  "admin/sms/templates": {

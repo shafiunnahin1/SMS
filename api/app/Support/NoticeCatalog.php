@@ -12,6 +12,7 @@ final class NoticeCatalog
 {
     /** in-app message type => the module it belongs to (module off = nobody is told) */
     public const MODULES = [
+        'emergency_alert' => 'sms',   // D374 CPL.3
         'attendance_absent' => 'attendance', 'fee_paid' => 'fees', 'fee_due_reminder' => 'fees', 'result_published' => 'exams', 'notice_new' => 'notices',
         'homework_new' => 'homework', 'holiday_new' => 'academic_calendar', 'staff_leave' => 'hr_payroll', 'leave_substitution' => 'substitution',
         'salary_paid' => 'hr_payroll', 'fee_refund' => 'fees',
@@ -24,6 +25,7 @@ final class NoticeCatalog
 
     /** action => [task, who is told] */
     public const TOLD = [
+        'sms_emergency.sent' => ['now', 'the parents or the staff it is for, by SMS, bell and push'], 'sms_emergency.all_clear' => ['now', 'the same people'],   // D374 CPL.3
         // the first ten events (D365 (4))
         'attendance.marked' => ['BELL.1', 'parents: absent, present or late, on a changed status'],
         'installment.paid' => ['BELL.1', 'parents'],

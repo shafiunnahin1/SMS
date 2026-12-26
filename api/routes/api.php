@@ -928,6 +928,14 @@ Route::prefix('v1')->group(function () {
                 Route::post('/sms/templates/preview',     [\App\Http\Controllers\Sms\SmsTemplateController::class, 'preview'])->middleware('throttle:120,1');
                 Route::put('/sms/templates/{code}',       [\App\Http\Controllers\Sms\SmsTemplateController::class, 'update'])->where('code', '[a-z0-9_]{1,40}')->middleware('throttle:60,1');
             });
+            // D374 CPL.3: the emergency message
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/emergency',                 [\App\Http\Controllers\Sms\EmergencyController::class, 'index']);
+                Route::post('/sms/emergency/estimate',       [\App\Http\Controllers\Sms\EmergencyController::class, 'estimate'])->middleware('throttle:30,1');
+                Route::post('/sms/emergency',                [\App\Http\Controllers\Sms\EmergencyController::class, 'store'])->middleware('throttle:10,1');
+                Route::post('/sms/emergency/{id}/all-clear', [\App\Http\Controllers\Sms\EmergencyController::class, 'allClear'])->whereNumber('id')->middleware('throttle:10,1');
+                Route::get('/sms/emergency/{id}/report',     [\App\Http\Controllers\Sms\EmergencyController::class, 'report'])->whereNumber('id');
+            });
             // D374 CPL.2: one SMS for many people
             Route::middleware('role:admin')->group(function () {
                 Route::get('/sms/campaigns',                [\App\Http\Controllers\Sms\SmsCampaignController::class, 'index']);

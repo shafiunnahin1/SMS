@@ -98,6 +98,7 @@ return [
     'invalid_token'         => 'The link or code is wrong or has expired.',
     'sms_quota_exceeded'    => 'Not enough money in the SMS wallet - please recharge.',
     'sms_campaign_empty'    => 'There is nobody in this list to send an SMS to.',   // D374 CPL.2
+    'sms_emergency_repeated' => 'This message has just been sent. To send it again, try after 2 minutes.',
     'sms_campaign_state'    => 'This campaign has moved on. Please look at the page again.',
     'sms_disabled'          => 'SMS is switched off for this institution - turn on the universal or your own sender in Settings.',
     'sms_own_incomplete'    => 'Give both the API key and the sender ID to switch on your own SMS.',

@@ -105,7 +105,7 @@ final class AdminPageRoutes
         ['* accounting/reports/*', ['acc-reports']], ['* accounting/*', ['acc-accounts']],
 
         // communication
-        ['* notices*', ['notices']], ['* letters*', ['letters']], ['* sms-logs*', ['sms']], ['POST sms/templates/preview', ['sms-templates', 'sms-campaigns']], ['* sms/templates*', ['sms-templates']], ['* sms/campaigns*', ['sms-campaigns']], ['* meetings*', ['meetings']],
+        ['* notices*', ['notices']], ['* letters*', ['letters']], ['* sms-logs*', ['sms']], ['POST sms/templates/preview', ['sms-templates', 'sms-campaigns', 'emergency']], ['* sms/templates*', ['sms-templates']], ['* sms/campaigns*', ['sms-campaigns']], ['* sms/emergency*', ['emergency']], ['* meetings*', ['meetings']],
         ['* events*', ['events']], ['* event-results/*', ['events']],
 
         // staff and salary

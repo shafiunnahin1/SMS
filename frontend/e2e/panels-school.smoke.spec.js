@@ -19,7 +19,7 @@ const ROLES = [
 
 for (const [role, creds, ticks] of ROLES) {
   test(`4.7 ${role}: dashboard and every menu item open`, async ({ browser }, testInfo) => {
-    test.setTimeout(120_000)
+    test.setTimeout(240_000)      // the admin has about 75 pages: 90 s on a free machine
     if (ticks) {
       const admin = await (await browser.newContext({ baseURL: testInfo.project.use.baseURL })).newPage()
       await login(admin, ...TENANTS.school.admin)
