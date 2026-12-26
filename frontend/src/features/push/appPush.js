@@ -1,8 +1,10 @@
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
+import { browserLogin, browserLogout } from './browserPush'
 
 // D365 (2), (8) PUSH.2: the link with the IPS Live app, which opens this site inside itself. The names (window.IPSLivePush, the event
-// 'ipslive-push') are the contract in owner/push-github-session-brief.md. In a browser, or in an older app, nothing here does anything.
+// 'ipslive-push') are the contract in owner/push-github-session-brief.md. In a browser browserPush.js takes over
+// (D378 WPUSH.2); in an older app nothing happens.
 // The push token goes from the app to our server only: it is not kept, shown or logged here.
 const ROLES = ['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent']   // an institution's own host only
 export const APP_EVENT = 'ipslive-push'
@@ -31,7 +33,11 @@ function register() {
 /** After a login, when the app opens (the login is restored) and when the token or the permission changes. A changed password forgets the
  *  phone on the server and updates the user here, so any new user object registers again. */
 export function startAppPush() {
-  const stop = useAuthStore.subscribe((now, before) => { if (now.user !== before.user) register() })
+  const stop = useAuthStore.subscribe((now, before) => {
+    if (now.user === before.user) return
+    register()
+    if (now.user && ROLES.includes(now.user.role)) browserLogin(now.user)
+  })
   window.addEventListener(APP_EVENT, register)
   return () => { stop(); window.removeEventListener(APP_EVENT, register) }
 }
@@ -39,6 +45,6 @@ export function startAppPush() {
 /** just before the logout; a slow or failed answer does not hold it up (the server forgets the phone at the logout too) */
 export async function forgetAppPhone() {
   const phone = appPhone()
-  if (!phone) return
+  if (!phone) return browserLogout()
   await api.delete('/push-device', { data: { device_uuid: phone.device_uuid }, background: true, timeout: 3000 }).catch(() => {})
 }

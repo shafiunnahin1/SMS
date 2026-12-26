@@ -78,6 +78,14 @@ return [
         'credentials' => env('FCM_CREDENTIALS'),
         'timeout' => 10,
         'retry_after' => [60, 300],
+        // D378 WPUSH.2: push in the browser. These four are public by nature (Firebase console, "web app" and "web push certificates");
+        // one of them empty = the site shows nothing about it
+        'web' => [
+            'api_key' => env('FCM_WEB_API_KEY'),
+            'app_id' => env('FCM_WEB_APP_ID'),
+            'sender_id' => env('FCM_WEB_SENDER_ID'),
+            'vapid_key' => env('FCM_WEB_VAPID_KEY'),
+        ],
     ],
 
     // D164 (6) AI-P1.6: the small CPU model (llama.cpp `llama-server`, OpenAI-compatible) that rephrases composed answers.

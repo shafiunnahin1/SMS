@@ -281,6 +281,14 @@ class SmsService
 - বার্তা ফোনের মতোই: একই ছোট লেখা, একই `data`। ব্রাউজারে `android`-এর বদলে `webpush` যায়: `tag` = ঘণ্টার সারি, `link` = ওই ব্যক্তির প্রতিষ্ঠানের নিজের ঠিকানায় `/notifications/open/{id}` (নিজস্ব ডোমেইন মূল হলে সেটিতে)।
 - "SMS-এর বদলে push": শুধু ব্রাউজারে পৌঁছালে তা "পৌঁছেছে" ধরা হয় না, SMS যায় (স্কুলের কম্পিউটার অনেকের হতে পারে)। কোনো ফোনে আবার চেষ্টা বাকি থাকলে তবেই SMS অপেক্ষা করে।
 
+### P.6ছ ব্রাউজারে পুশ: বোতাম (WPUSH.2, D378 (3)-(4))
+- "সব বার্তা" পাতা ও প্রোফাইলের পুশ-ঘরে (`PushChoice`) "এই ব্রাউজারে চালু করুন"। চাপার আগে কিছুই চাওয়া বা জমা হয় না। কোড: `frontend/src/features/push/browserPush.js`; Firebase (`firebase/app`, `firebase/messaging`) শুধু `firebasePush.js`-এ, দরকার হলে তবেই নামে।
+- চারটি প্রকাশ্য মান `.env`-এ (`FCM_WEB_API_KEY`, `FCM_WEB_APP_ID`, `FCM_WEB_SENDER_ID`, `FCM_WEB_VAPID_KEY`; বসানো: `owner/set-web-push.sh`), সাইট পায় `GET /push-preference`-এর `web`-এ। একটি খালি থাকলেও বোতাম দেখায় না।
+- ব্রাউজারে থাকে শুধু এলোমেলো `device_uuid` ও কে চালু করেছেন; token রাখা হয় না। একই ব্যক্তি পরে সাইট খুললে বা আবার লগইন করলে নিজে থেকে নতুন করে জমা হয়। লগআউটে, বা অন্য কেউ লগইন করলে, আগের জনের বার্তা ওই ব্রাউজারে বন্ধ হয়।
+- `frontend/public/push-sw.js`: শুধু বার্তা দেখানো ও চাপলে খোলা; `fetch` handler ও cache নেই। `.js` ফাইল এক বছর রাখা হয় বলে ফাইলটি বদলালে `browserPush.js`-এর `?v=` বাড়াতে হবে (`PushWorker.test.js` মনে করিয়ে দেয়)।
+- IPS Live অ্যাপের ভেতরে (`window.IPSLivePush` বা user agent-এ `IPSLiveAndroid`) এর কিছুই চলে না।
+- iPhone/iPad: `GET /public/manifest`-এ `display: standalone`; Home Screen থেকে না খুললে বোতামের বদলে "Share → Add to Home Screen" নিয়ম দেখায়।
+
 ### P.7 মালিকের খোলা সিদ্ধান্ত
 - Firebase project ও service account (মালিকের Google অ্যাকাউন্টে; key repository-তে নয়)।
 - পুনরায়-চেষ্টার সংখ্যা ও বিরতি।

@@ -5,10 +5,36 @@ import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import { useAuthStore } from '../../store/authStore'
 import { APP_EVENT, appPhone, askPermission } from './appPush'
+import { browserPushState, turnOff, turnOn } from './browserPush'
+
+// D378 (3)-(4) WPUSH.2: this browser's own part; nothing is asked before the button is pressed
+function BrowserPart({ web }) {
+  const { t } = useTranslation()
+  const user = useAuthStore(s => s.user)
+  const [state, setState] = useState(() => browserPushState(user))
+  const [busy, setBusy] = useState(false)
+  if (state === 'none') return null
+  const on = state === 'on'
+  const press = async () => {
+    setBusy(true)
+    if (on) { await turnOff(); setState('off') } else setState(await turnOn(user, web))
+    setBusy(false)
+  }
+  const text = { on: 'browser_on', off: 'browser_off', failed: 'browser_failed', denied: 'browser_denied', ios: 'ios' }[state]
+  return (
+    <div className="flex flex-col items-start gap-2 border-t border-line pt-3" data-testid="browser-push">
+      <h3 className="font-semibold">{t('notifications.push.browser')}</h3>
+      <p className="text-sm" role={state === 'failed' ? 'alert' : undefined}>{t(`notifications.push.${text}`)}</p>
+      {state !== 'denied' && state !== 'ios' && <Button type="button" variant={on ? 'secondary' : 'primary'} loading={busy} onClick={press}>{t(on ? 'notifications.push.browser_turn_off' : 'notifications.push.browser_turn_on')}</Button>}
+    </div>
+  )
+}
 
 // D365 (8) PUSH.2: the person's own push choice, on the profile and on the notifications page (students, parents and accountants have no
-// profile page). Shown only where the institution uses push; inside the app it also says when the phone itself does not allow messages.
+// profile page). Shown only where the institution uses push; inside the app it also says when the phone itself does not allow messages; in a browser it has the
+// button for that browser.
 export default function PushChoice() {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -43,6 +69,7 @@ export default function PushChoice() {
         </div>
       )}
       {q.data.on && permission === 'denied' && <p className="border-s-4 border-primary ps-3 text-sm">{t('notifications.push.denied')}</p>}
+      {q.data.on && q.data.web && <BrowserPart web={q.data.web} />}
     </Card>
   )
 }

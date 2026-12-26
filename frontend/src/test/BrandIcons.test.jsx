@@ -48,6 +48,7 @@ describe('brand icons (D364 LOGO.2)', () => {
     document.head.insertAdjacentHTML('beforeend', '<link rel="icon" sizes="32x32" href="/f.ico"><link rel="icon" href="/f.png">')
     const href = (rel) => document.head.querySelector(`link[rel='${rel}']`)?.getAttribute('href')
     applyIcons({ logo_url: null }, null); expect(href('manifest')).toBeUndefined()
+    applyIcons({ logo_url: null }, null, true); expect([href('manifest'), href('apple-touch-icon')]).toEqual(['/api/v1/public/manifest', undefined])   // D378 (4)
     applyIcons({ logo_url: '/logo.png' }, null); expect(href('apple-touch-icon')).toBe('/logo.png')
     applyTheme({ ...base, logo_url: '/logo.png', favicon_url: '/f.png' }); applyIcons({ logo_url: '/logo.png' }, URLS)
     expect([href('apple-touch-icon'), href('manifest'), href('icon')]).toEqual(['/i-180.png', '/api/v1/public/manifest', '/f.png'])
