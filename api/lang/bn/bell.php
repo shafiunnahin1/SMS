@@ -12,4 +12,6 @@ return [
     'leave_approved_title' => 'ছুটি মঞ্জুর', 'leave_approved_body' => ':from থেকে :to পর্যন্ত আপনার ছুটি মঞ্জুর হয়েছে (:days দিন)।',
     'leave_rejected_title' => 'ছুটি নামঞ্জুর', 'leave_rejected_body' => ':from থেকে :to পর্যন্ত আপনার ছুটির আবেদন নামঞ্জুর হয়েছে।',
     'leave_cancelled_title' => 'ছুটি বাতিল', 'leave_cancelled_body' => ':from থেকে :to পর্যন্ত আপনার ছুটি বাতিল হয়েছে।',
+    'salary_paid_title' => 'বেতন পরিশোধ', 'salary_paid_body' => ':month মাসের বেতন পরিশোধ হয়েছে।',
+    'fee_refund_title' => 'ফি ফেরত', 'fee_refund_body' => ':name-এর :amount টাকা ফেরত দেওয়া হয়েছে। রসিদ: :receipt',
 ];

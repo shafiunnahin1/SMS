@@ -40,7 +40,7 @@ class RollListService
             $body = __('years.roll_body', $vars);
             foreach (array_filter([$s?->user, ...($s?->parents ?? [])]) as $u) {
                 if (!$u->is_active) continue;   // D365 BELL.1
-                $row = new GeneralNotification(__('years.roll_title'), $body, 'roll_published', ['academic_year_id' => $year->id]);
+                $row = (new GeneralNotification(__('years.roll_title'), $body, 'roll_published', ['academic_year_id' => $year->id]))->pushedBySender();
                 $row->id = (string) Str::uuid();
                 $u->notify($row);
                 if (isset($phones[$u->id])) $push->tell($u, 'roll_published', $row->id);

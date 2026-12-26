@@ -12,4 +12,6 @@ return [
     'leave_approved_title' => 'Leave approved', 'leave_approved_body' => 'Your leave from :from to :to is approved (:days days).',
     'leave_rejected_title' => 'Leave not approved', 'leave_rejected_body' => 'Your leave request from :from to :to was not approved.',
     'leave_cancelled_title' => 'Leave cancelled', 'leave_cancelled_body' => 'Your leave from :from to :to is cancelled.',
+    'salary_paid_title' => 'Salary paid', 'salary_paid_body' => 'Your salary for :month is paid.',
+    'fee_refund_title' => 'Fee refund', 'fee_refund_body' => 'Tk :amount is refunded for :name. Receipt: :receipt',
 ];

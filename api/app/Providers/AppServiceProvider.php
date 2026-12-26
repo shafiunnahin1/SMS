@@ -44,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\InventoryMovement::created(function ($m) use ($post) { if (in_array($m->type, ['sale', 'return'], true)) $post('store', $m); });
         \App\Models\Donation::created(fn ($m) => $post('donation', $m));
 
+        // D365 PUSH.3: a row in the bell is also a push, where the person has a phone and the switches allow it
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($e) {
+            if ($e->channel === 'database' && $e->notification instanceof \App\Notifications\GeneralNotification && $e->notifiable instanceof \App\Models\User) app(\App\Services\Push\Push::class)->rowWritten($e->notifiable, $e->notification);
+        });
+
         // Step 9.1 (D64): queue alerts - a backlog over QUEUE_ALERT_DEPTH (queue:monitor, scheduled) and a job that failed for good
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Queue\Events\QueueBusy::class, fn ($e) => app(\App\Services\Ops\AlertService::class)
             ->send('Queue backlog', ['queue' => $e->connection . ':' . $e->queue, 'jobs waiting' => $e->size, 'limit' => config('monitoring.queue_depth')], "queue-busy:{$e->connection}:{$e->queue}"));

@@ -5,7 +5,8 @@ namespace App\Support;
 /**
  * D365 (4d): one list of everything the system records (the `AuditLog` action names) with who is told about it in the bell and by
  * push, or why nobody is. A new audited action must be added here: NoticeCatalogTest and tests/TestCase.php fail without it.
- * Names are written in full. The task beside a line is the one that sends the message; `now` = it was sent before D365.
+ * Names are written in full. The task beside a line is the one that sends the message; `now` = it is sent (before D365, or built
+ * since by PUSH.3).
  */
 final class NoticeCatalog
 {
@@ -13,6 +14,7 @@ final class NoticeCatalog
     public const MODULES = [
         'attendance_absent' => 'attendance', 'fee_paid' => 'fees', 'fee_due_reminder' => 'fees', 'result_published' => 'exams', 'notice_new' => 'notices',
         'homework_new' => 'homework', 'holiday_new' => 'academic_calendar', 'staff_leave' => 'hr_payroll', 'leave_substitution' => 'substitution',
+        'salary_paid' => 'hr_payroll', 'fee_refund' => 'fees',
     ];
 
     /** action => [task, who is told] */
@@ -59,8 +61,8 @@ final class NoticeCatalog
         'wallet.recharge_approved' => ['now', 'the person who asked'], 'wallet.recharge_rejected' => ['now', 'the person who asked'],
 
         // parts B and C
-        'salary.payroll.paid' => ['PUSH.3', 'the employees paid'],
-        'refund.processed' => ['PUSH.3', 'parents'],
+        'salary.payroll.paid' => ['now', 'the employees paid'],
+        'refund.processed' => ['now', 'parents'],
         'event.created' => ['PUSH.3', 'the people the event is for'],
         'salary.advance.approved' => ['PUSH.3', 'the employee'],
 

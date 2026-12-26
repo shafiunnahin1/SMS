@@ -3,8 +3,9 @@
 namespace App\Services\Hr;
 
 use App\Exceptions\BusinessException;
-use App\Models\{PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdjustment, SalaryAdvance, SalaryPayAccount, User};
+use App\Models\{PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdjustment, SalaryAdvance, SalaryPayAccount, StaffMember, Teacher, User};
 use App\Services\{CashBookService, ExpenseService};
+use App\Services\Notifications\Bell;
 use App\Support\Money;
 use Illuminate\Support\Facades\{DB, Validator};
 use Illuminate\Validation\ValidationException;
@@ -48,6 +49,9 @@ class PayrollPaymentService
                 $item->fill(['status' => 'paid', 'payment_method' => $method, 'paid_reference' => $data['reference'] ?? null,
                     'paid_at' => now(), 'paid_by' => $actor->id])->save();
                 $byMethod[$method] = ($byMethod[$method] ?? 0) + Money::toPaisa((string) $item->net);
+                // D365 PUSH.3 (part B): the person hears it without an amount; paid again after the bank returned it = told again
+                $who = ($item->payee_type === 'teacher' ? Teacher::class : StaffMember::class)::whereKey($item->payee_id)->value('user_id');
+                if ($who) app(Bell::class)->later([(int) $who], 'salary_paid', 'bell.salary_paid', ['month' => $run->month], ['payroll_item_id' => $item->id], "salary-paid:{$item->id}:{$item->paid_at->getTimestamp()}");
             }
             ksort($byMethod);
             foreach ($byMethod as $method => $paisa) if ($paisa > 0) $this->expenses->recordPayroll($run, $method, $paisa, $date, $actor, 'Payroll '.$run->month.' #'.$run->id);
