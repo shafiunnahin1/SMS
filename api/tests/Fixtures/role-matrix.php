@@ -308,6 +308,11 @@ return [
     'POST api/v1/super/theme-presets' => ['super_admin'],
     'PUT api/v1/super/theme-presets/{id}' => ['super_admin'],
     'DELETE api/v1/super/theme-presets/{id}' => ['super_admin'],
+    'GET api/v1/super/domains' => ['super_admin'],   // D260 SAP.3
+    'POST api/v1/super/domains/{id}/approve' => ['super_admin'],
+    'POST api/v1/super/domains/{id}/reject' => ['super_admin'],
+    'POST api/v1/super/domains/{id}/disable' => ['super_admin'],
+    'POST api/v1/super/domains/{id}/recheck' => ['super_admin'],
     'GET api/v1/super/sms-senders' => ['super_admin'],                             // D261 SAP.1 (read-only)
     'GET api/v1/super/ai-settings' => ['super_admin'],                              // D164 AI-P1.5
     'PUT api/v1/super/ai-settings' => ['super_admin'],
