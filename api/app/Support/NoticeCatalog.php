@@ -195,7 +195,7 @@ final class NoticeCatalog
             'salary.bonus.saved', 'salary.component.deleted', 'salary.component.saved', 'salary.payroll.approved', 'salary.payroll.created', 'salary.payroll.downloaded', 'salary.payroll.final_started', 'salary.payroll.recomputed',
             'salary.pf.interest', 'salary.pf.statement', 'salary.revision.proposed', 'scholarship.closed', 'scholarship.created', 'scholarship.updated', 'site.achiever_added', 'site.achiever_removed',
             'site.achiever_updated', 'site.album_added', 'site.album_deleted', 'site.album_updated', 'site.person_added', 'site.person_removed', 'site.person_updated', 'site.photo_added',
-            'site.photo_deleted', 'site.testimonial_removed', 'sms.discarded', 'sms.sent_manually', 'staff.created', 'staff.deleted', 'staff.updated', 'staff_account.activated',
+            'site.photo_deleted', 'site.testimonial_removed', 'sms.discarded', 'sms.sent_manually', 'sms_campaign.cancelled', 'sms_campaign.scheduled', 'sms_campaign.sent', 'sms_campaign.stopped', 'staff.created', 'staff.deleted', 'staff.updated', 'staff_account.activated',
             'staff_account.activation_issued', 'staff_account.created', 'staff_account.profile_updated', 'staff_account.updated', 'student.anonymized', 'student.exported', 'student.id_converted',
             'student.referrer_changed', 'syllabus.cloned', 'syllabus.covered', 'syllabus.from_question_bank', 'syllabus.uncovered', 'syllabus.unit_created', 'syllabus.unit_deleted',
             'syllabus.unit_updated', 'teacher_payout.edited', 'transport.route_added', 'transport.route_removed', 'transport.route_updated', 'transport.stop_added', 'transport.stop_removed',

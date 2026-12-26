@@ -551,6 +551,13 @@ return [
     'POST api/v1/sms/templates' => ['admin'],
     'POST api/v1/sms/templates/preview' => ['admin'],
     'PUT api/v1/sms/templates/{code}' => ['admin'],
+    'GET api/v1/sms/campaigns' => ['admin'],   // D374 CPL.2
+    'POST api/v1/sms/campaigns' => ['admin'],
+    'POST api/v1/sms/campaigns/{id}/cancel' => ['admin'],
+    'POST api/v1/sms/campaigns/{id}/estimate' => ['admin'],
+    'GET api/v1/sms/campaigns/{id}/report' => ['admin'],
+    'POST api/v1/sms/campaigns/{id}/schedule' => ['admin'],
+    'POST api/v1/sms/campaigns/{id}/send' => ['admin'],
     'GET api/v1/admin/settings/sms-events' => ['admin'],   // D208 SMSC.3
     'PUT api/v1/admin/settings/sms-events' => ['admin'],
     'POST api/v1/sms-logs/send-pending' => ['admin', 'accountant'],

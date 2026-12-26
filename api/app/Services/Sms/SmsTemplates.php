@@ -110,6 +110,14 @@ class SmsTemplates
         return $out;
     }
 
+    /** CPL.2: the text of a campaign - as an own text, with only the words this audience has @param string[] $words */
+    public function checkOwn(string $locale, string $text, array $words): void
+    {
+        $this->check(null, $locale, $text);
+        preg_match_all('/\{([^{}]*)\}/u', $text, $m);
+        if ($no = array_diff($m[1], $words)) throw ValidationException::withMessages(["body.{$locale}" => __('sms_campaigns.word_not_here', ['word' => __('sms_templates.words.' . reset($no))])]);
+    }
+
     /** unknown words, a brace left open, and a required word that is gone are refused */
     private function words(?string $code, string $loc, string $text): void
     {

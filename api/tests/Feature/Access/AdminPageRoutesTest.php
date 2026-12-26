@@ -11,7 +11,7 @@ use Tests\TestCase;
 class AdminPageRoutesTest extends TestCase
 {
     /** grantable pages with no admin route of their own yet (their screens are not built) */
-    private const NO_ROUTES_YET = ['sms-campaigns', 'emergency'];
+    private const NO_ROUTES_YET = ['emergency'];
 
     public function test_every_admin_route_is_classified(): void
     {

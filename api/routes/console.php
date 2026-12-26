@@ -34,6 +34,7 @@ Artisan::command('ops:alert-test', function () {
 
 // D365 BELL.1: a notice written for a later time is announced once, when its time comes
 \Illuminate\Support\Facades\Schedule::command('notices:announce')->everyMinute()->withoutOverlapping();
+\Illuminate\Support\Facades\Schedule::command('sms:dispatch')->everyMinute()->withoutOverlapping();   // D374 (5) CPL.2
 
 // D187 SUB.1: module subscriptions' trial / grace / read-only state
 \Illuminate\Support\Facades\Schedule::command('subscriptions:refresh')->dailyAt('00:40')->withoutOverlapping();

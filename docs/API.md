@@ -669,7 +669,8 @@ Public:  GET /public/admission/status?application_no=&phone=   GET /public/admis
 GET|POST /imports   GET /imports/{id}   PUT /imports/{id}/mapping   POST /imports/{id}/dry-run|run|rollback   GET /imports/{id}/errors.xlsx   GET /imports/templates/{kind}.xlsx
 # communication-plus  (module sms / notices)
 GET|POST /sms/templates   PUT /sms/templates/{code}   POST /sms/templates/preview { code?, locale, text }   [admin বা টিক দেওয়া ব্যক্তি; CPL.1, D374 (4)]
-GET|POST /sms/campaigns   POST /sms/campaigns/{id}/estimate|schedule|send|cancel   GET /sms/campaigns/{id}/report
+GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
+POST /sms/campaigns/{id}/estimate|send { confirm? }|schedule { scheduled_at: Y-m-dTH:i (Asia/Dhaka), confirm? }|cancel   GET /sms/campaigns/{id}/report?status=sent|failed&page=
 GET  /sms/emergency/estimate   POST /sms/emergency { template_id|body, audience, confirm_word }   [admin]      POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
 POST /notices/{id}/ack   GET /notices/{id}/receipts   POST /notices/{id}/remind-missing
 # quick-wins

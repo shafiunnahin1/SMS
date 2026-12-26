@@ -2716,18 +2716,24 @@
   "title_bn": "SMS ক্যাম্পেইন",
   "title_en": "SMS campaigns",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "\"নতুন ক্যাম্পেইন\" চেপে কাকে পাঠাবেন তা বাছুন ও লেখা লিখুন।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে সংখ্যা, অংশ, খরচ ও ব্যালেন্স মিলিয়ে নিন।",
+   "এখনই পাঠান, অথবা তারিখ ও সময় ঠিক করে দিন।",
+   "পাঠানোর পর একই পাতায় কতজনকে গেছে, কার যায়নি দেখুন।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "Press \"New campaign\", choose who gets it and write the text.",
+   "Press \"See recipients and cost\" and check the number, parts, cost and balance.",
+   "Send it now, or set a date and time.",
+   "Afterwards the same page shows how many went and who did not get it."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "রাত ১০টা থেকে সকাল ৭টার মধ্যে SMS যায় না; সকাল ৭টায় যায়।",
+   "ওয়ালেটে টাকা কম থাকলে পাঠানো যায় না, আগে রিচার্জ করুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "No SMS goes between 10 pm and 7 am; it goes at 7 am.",
+   "With too little in the wallet it cannot be sent; recharge first."
   ]
  },
  "admin/sms/emergency": {

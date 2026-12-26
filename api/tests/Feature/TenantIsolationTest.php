@@ -504,6 +504,11 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/health/reports/{programId}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Program::value('id') ?? \App\Models\Program::create(['name' => 'HLT-P'])->id),
             'GET api/v1/parent/children/{id}/health' => null,   // parent only: CrossTenantRouteTest plan
             'PUT api/v1/sms/templates/{code}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\SmsTemplate::firstOrCreate(['code' => 'own_isolation'], ['name' => 'T', 'category' => 'promotional', 'body' => ['bn' => 'x']])->code),   // D374 CPL.1
+            'POST api/v1/sms/campaigns/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other),   // D374 CPL.2
+            'POST api/v1/sms/campaigns/{id}/estimate' => fn (array $other) => $this->seedSmsCampaign($other),
+            'GET api/v1/sms/campaigns/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other),
+            'POST api/v1/sms/campaigns/{id}/schedule' => fn (array $other) => $this->seedSmsCampaign($other),
+            'POST api/v1/sms/campaigns/{id}/send' => fn (array $other) => $this->seedSmsCampaign($other),
             'PUT api/v1/meetings/{id}' => fn (array $other) => $this->seedMeeting($other),   // D235 MTG.1
             'PATCH api/v1/meetings/{id}/cancel' => fn (array $other) => $this->seedMeeting($other),
             'PATCH api/v1/meetings/{id}/complete' => fn (array $other) => $this->seedMeeting($other),
@@ -729,6 +734,11 @@ class TenantIsolationTest extends TestCase
     {
         $student = $this->seedStudent($t);
         return Tenancy::as($t['institution'], fn () => \App\Models\BehaviorLog::firstOrCreate(['title' => 'BHV-B'], ['student_id' => $student, 'reported_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'type' => 'negative', 'date' => '2026-10-01'])->id);
+    }
+
+    private function seedSmsCampaign(array $other): int
+    {
+        return Tenancy::as($other['institution'], fn () => \App\Models\SmsCampaign::create(['title' => 'T', 'body' => 'x', 'audience' => ['type' => 'all_parents'], 'status' => 'draft'])->id);
     }
 
     private function seedMeeting(array $t): int
