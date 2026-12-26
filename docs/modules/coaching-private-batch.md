@@ -66,7 +66,7 @@ POST   /teacher-payouts/{id}/approve | /pay  → on pay: creates an `expenses` r
 
 নিয়ম:
 - এগুলো **নতুন page নয়** — coaching/school-এর একই page ও একই API; পার্থক্য শুধু layout, মেনু ও লুকানো field (Program, Section, Academic Year, Roll)।
-- দ্রুত ভর্তি form-এ বাধ্যতামূলক field মাত্র তিনটি: নাম, `guardian_phone`, batch। `student_id` স্বয়ংক্রিয় তৈরি হয়।
+- দ্রুত ভর্তি form-এ বাধ্যতামূলক field মাত্র দুটি: নাম, batch (D274: `guardian_phone` ঐচ্ছিক, পরে প্রোফাইলে যোগ করা যায়)। `student_id` স্বয়ংক্রিয় তৈরি হয়।
 - Student/Parent portal default বন্ধ; চালু করলে student `username` = `student_id` দিয়ে login করে।
 - Fee reminder: "সব বকেয়াকে SMS" এক বাটন; SMS quota/credit শেষ হলে credit কেনার prompt।
 

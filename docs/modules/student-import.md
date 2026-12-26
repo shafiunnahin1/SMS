@@ -15,7 +15,7 @@ Maatwebsite/Excel প্যাকেজ দিয়ে implement করা হ�
 
 ### "Students" Sheet (main data)
 ```
-| name*       | program_id* | batch_id | roll_no | date_of_birth | gender* | father_name | mother_name | guardian_phone* | address | admission_date |
+| name*       | program_id* | batch_id | roll_no | date_of_birth | gender* | father_name | mother_name | guardian_phone | address | admission_date |
 |-------------|----------------|------------|---------|---------------|---------|-------------|-------------|-----------------|---------|----------------|
 | Raju Ahmed  | 3              | 5          | 12      | 2010-05-15    | male    | Abdul Karim | Fatema      | 01711111111     | Dhaka   | 2025-01-01     |
 ```
@@ -122,6 +122,7 @@ class StudentImport implements
                 }
 
                 // Parent account only when the institution type has a parent role AND the portal is on (see docs/modules/fees-advanced.md linkParent)
+                // D274: and only when the row has a guardian_phone; added later on the profile, the parent is linked then
                 $this->studentService->linkParent($student->id, ['guardian_phone' => $row['guardian_phone'], 'father_name' => $row['father_name'] ?? 'Guardian']);
 
                 $this->importedCount++;
@@ -140,7 +141,7 @@ class StudentImport implements
             'batch_id'       => ['required', 'string'],            // one id, or ids separated by commas (coaching: several batches)
             'program_id'     => ['nullable', 'integer'],           // optional cross-check only; the batch decides the program
             'gender'         => ['required', Rule::in(['male','female','other'])],
-            'guardian_phone' => ['required', 'string', 'max:20'],
+            'guardian_phone' => ['nullable', 'string', 'max:20'],   // D274: optional
             'date_of_birth'  => ['nullable', 'date'],
             'roll_no'        => ['nullable', 'integer', 'min:1'],
             'admission_date' => ['nullable', 'date'],
@@ -152,7 +153,6 @@ class StudentImport implements
         return [
             'name.required'           => 'Row :attribute: Name is required',
             'batch_id.required'       => 'Row :attribute: ' . term('batch') . ' ID is required',
-            'guardian_phone.required' => 'Row :attribute: Guardian phone is required',
             'gender.in'               => 'Row :attribute: Gender must be male/female/other',
         ];
     }
@@ -197,7 +197,7 @@ class StudentsSheet implements FromArray, WithHeadings, WithStyles, WithColumnWi
         return [
             'name*', 'program_id*', 'batch_id',
             'roll_no', 'date_of_birth', 'gender*',
-            'father_name', 'mother_name', 'guardian_phone*',
+            'father_name', 'mother_name', 'guardian_phone',
             'address', 'admission_date',
         ];
     }
@@ -279,7 +279,7 @@ class InstructionsSheet implements FromArray, WithTitle
             ['  name*          — Student full name'],
             ['  program_id* — Use ID from "Class List" sheet'],
             ['  gender*        — Must be exactly: male / female / other'],
-            ['  guardian_phone*— 11-digit BD mobile number'],
+            ['  guardian_phone — optional, 11-digit BD mobile number (can be added later)'],
             [''],
             ['OPTIONAL COLUMNS:'],
             ['  batch_id     — Use ID from "Class List" sheet'],
@@ -728,7 +728,7 @@ export default function StudentImport() {
       <div className="bg-primary-soft border border-primary rounded-token p-5">
         <h3 className="font-semibold text-primary-fg mb-2">📋 Import Rules</h3>
         <ul className="text-sm text-primary-fg space-y-1">
-          <li>• Required: <b>name, program_id, gender, guardian_phone</b></li>
+          <li>• Required: <b>name, program_id, gender</b></li>
           <li>• Use program_id from the "Class List" sheet in the template</li>
           <li>• gender must be exactly: <b>male</b> / <b>female</b> / <b>other</b></li>
           <li>• date_of_birth format: <b>YYYY-MM-DD</b> (e.g. 2010-05-15)</li>

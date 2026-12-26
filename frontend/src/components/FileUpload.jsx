@@ -22,7 +22,7 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
     onUpload?.(multiple ? files : files.slice(0, 1))
   }
   return (
-    <div className="flex flex-col gap-2">
+    <div data-write="1" className="flex flex-col gap-2">
       <label htmlFor={id} onDragOver={e => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)}
         onDrop={e => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
         className={`flex flex-col items-center justify-center gap-2 rounded-token p-density text-center cursor-pointer [border:2px_dashed_var(--line)] ${over ? 'bg-primary-soft' : 'bg-surface'}`}>

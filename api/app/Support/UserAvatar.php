@@ -5,21 +5,14 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 
 final class UserAvatar
 {
     public static function store(User $user, UploadedFile $file): string
     {
-        // Decode/re-encode raster pixels: EXIF/GPS and appended non-image payloads never reach storage.
-        $image = @imagecreatefromstring($file->get());
-        if (!$image) throw ValidationException::withMessages(['avatar' => __('errors.activation_invalid')]);
-        $png = $file->getMimeType() === 'image/png';
-        ob_start();
-        try { $ok = $png ? imagepng($image) : imagejpeg($image, null, 90); $bytes = ob_get_contents(); }
-        finally { ob_end_clean(); imagedestroy($image); }
-        if (!$ok || !is_string($bytes)) throw ValidationException::withMessages(['avatar' => __('errors.activation_invalid')]);
-        $path = 'institutions/'.$user->institution_id.'/users/'.$user->id.'/avatar-'.Str::uuid().($png ? '.png' : '.jpg');
+        // Decode/re-encode raster pixels: EXIF/GPS and appended non-image payloads never reach storage. D355: JPEG, <= 300 KB
+        $bytes = ProfilePhoto::jpeg($file, 'avatar', __('errors.activation_invalid'));
+        $path = 'institutions/'.$user->institution_id.'/users/'.$user->id.'/avatar-'.Str::uuid().'.jpg';
         if (!Storage::disk('private')->put($path, $bytes, ['visibility' => 'private'])) throw new \RuntimeException('Avatar storage unavailable');
         return $path;
     }

@@ -23,14 +23,18 @@ class StudentErasureService
                 'father_name' => null, 'mother_name' => null, 'address' => null, 'guardian_phone' => '00000000000',
                 'date_of_birth' => null, 'blood_group' => null, 'religion' => null, 'photo' => null, 'studying_at' => null,
                 'board_reg_no' => null, 'board_roll_no' => null, 'status' => 'inactive', 'anonymized_at' => now(),
-            ])->save();
+            ] + array_fill_keys(\App\Support\StudentAdmissionForm::columns(), null))->save();   // D294: the admission form goes too
             if ($s->user) {
                 $s->user->forceFill(['name' => 'Anonymized #' . $s->id, 'email' => null, 'phone' => null, 'username' => 'anon-' . $s->id,
                     'avatar' => null, 'is_active' => false, 'password' => Str::random(40)])->save();
                 app(TokenService::class)->revokeAll($s->user);
+                \App\Http\Controllers\Ai\AiAttachmentController::forget($s->user->id);   // D166 (5): chat photos at once
             }
             StudentFiles::deleteAll($s);                                                    // photo and every other file of this student
             Consent::where('student_id', $s->id)->delete();
+            // D286 WEB.1: a successful-student card and the parent comments about this child go too (photo first)
+            foreach (\App\Models\SiteAchiever::where('student_id', $s->id)->get() as $a) { \App\Support\PublicImage::delete($a->photo_path); $a->delete(); }
+            \App\Models\SiteTestimonial::where('student_id', $s->id)->delete();
             // the raw spreadsheet row that created this student still holds the name and phones
             ImportRow::where('created_table', 'students')->where('created_id', $s->id)->update(['data' => null]);
 
@@ -59,7 +63,8 @@ class StudentErasureService
             'student' => ['student_id' => $s->student_id, 'name' => $s->user?->name, 'date_of_birth' => $s->date_of_birth?->toDateString(), 'gender' => $s->gender,
                 'blood_group' => $s->blood_group, 'religion' => $s->religion, 'father_name' => $s->father_name, 'mother_name' => $s->mother_name,
                 'guardian_phone' => $s->guardian_phone, 'address' => $s->address, 'admission_date' => $s->admission_date?->toDateString(), 'status' => $s->status,
-                'studying_at' => $s->studying_at, 'board_reg_no' => $s->board_reg_no, 'board_roll_no' => $s->board_roll_no, 'has_photo' => (bool) $s->photo],
+                'studying_at' => $s->studying_at, 'board_reg_no' => $s->board_reg_no, 'board_roll_no' => $s->board_roll_no, 'has_photo' => (bool) $s->photo]
+                + $s->only(\App\Support\StudentAdmissionForm::columns()),   // D294: the admission form
             'enrollments' => Enrollment::where('student_id', $s->id)->with(['program:id,name', 'batch:id,name'])->orderBy('id')->get()
                 ->map(fn ($e) => ['program' => $e->program?->name, 'batch' => $e->batch?->name, 'roll_no' => $e->roll_no, 'status' => $e->status])->values(),
             'attendance' => Attendance::where('student_id', $s->id)->orderBy('date')->get(['date', 'status'])

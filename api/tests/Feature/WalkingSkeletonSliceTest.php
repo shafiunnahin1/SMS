@@ -36,7 +36,7 @@ class WalkingSkeletonSliceTest extends TestCase
 
     private function admit(Institution $inst, User $admin, Batch $batch, string $name, string $phone = '01711111111'): array
     {
-        return $this->api('POST', $this->hostOf($inst), 'students', $admin, ['name' => $name, 'guardian_phone' => $phone, 'father_name' => "বাবা {$name}", 'batch_id' => $batch->id])
+        return $this->api('POST', $this->hostOf($inst), 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => $name, 'guardian_phone' => $phone, 'father_name' => "বাবা {$name}", 'batch_id' => $batch->id])
             ->assertCreated()->json('data');
     }
 
@@ -46,15 +46,15 @@ class WalkingSkeletonSliceTest extends TestCase
         $host = $this->hostOf($inst);
 
         $s = $this->admit($inst, $admin, $a, 'রাহিম');
-        $this->assertSame('DHA-' . date('Y') . '-0001', $s['student_id']);
+        $this->assertSame(date('ymd') . '0001', $s['student_id']);   // D160: today's YYmmdd + the day's first global serial
         $this->assertSame(['A', 'রাহিম'], [$s['batch']['name'], $s['name']]);
-        $this->assertSame('DHA-' . date('Y') . '-0002', $this->admit($inst, $admin, $a, 'করিম', '01711111111')['student_id']);
+        $this->assertSame(date('ymd') . '0002', $this->admit($inst, $admin, $a, 'করিম', '01711111111')['student_id']);
         $this->assertSame(1, Tenancy::as($inst, fn () => User::inTenant()->where('role', 'parent')->count()), 'siblings share one parent account');
         $this->assertSame(2, Tenancy::as($inst, fn () => ParentStudent::count()));
 
         $this->api('POST', $host, 'enrollments', $admin, ['student_id' => $s['id'], 'batch_id' => $b->id])->assertStatus(422);
         $this->api('GET', $host, 'students?q=রাহিম', $admin)->assertOk()->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.student_id', $s['student_id']);
-        $this->api('POST', $host, 'students', $admin, ['name' => 'x', 'guardian_phone' => '123'])->assertStatus(422);
+        $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'x', 'guardian_phone' => '123'])->assertStatus(422);
     }
 
     public function test_coaching_student_in_two_batches_pays_two_dues_on_one_receipt_and_gets_a_pdf(): void

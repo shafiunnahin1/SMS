@@ -18,6 +18,7 @@ class FeeStructure extends Model
         'fee_category_id',
         'amount',
         'academic_year_id',
+        'gender',   // D324 FEE.1
     ];
 
     protected $casts = [

@@ -140,6 +140,231 @@ def run_guard(d, base, head):
     r = subprocess.run([sys.executable, GUARD, '--root', d, '--base', base, '--head', head], capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.returncode, r.stdout + r.stderr
 
+def d139_probe():
+    d = make_base()
+    decisions = DECISIONS + '| D138 | Flexible curriculum | approved |\n| D139 | Language curriculum task | approved |\n| D144 | Class-scoped language curricula | approved |\n| D145 | Class-scoped curriculum version mapping | approved |\n'
+    progress = PROGRESS + '\n- [x] R2.1.2 — accepted D114 scope\n'
+    write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+    write(d, 'docs/PROGRESS.md', progress)
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approved D139 base')
+    git(d, 'tag', 'd139base')
+    write(d, 'api/app/Services/Curriculum.php', "<?php\nclass Curriculum {}\n")
+    write(d, 'api/database/migrations/2026_10_21_000001_create_qb_curriculum_version_class_level.php', MIG % 'qb_curriculum_version_class_level')
+    write(d, 'docs/PROGRESS.md', progress + '- [ ] R2.1.2-language-curriculum — in progress\n')
+    git(d, 'add', '-A')
+    git(d, 'commit', '-q', '-m', 'feat: D145 class mapping slice\n\nTask: R2.1.2-language-curriculum\nChange-Request: D145')
+    code, out = run_guard(d, 'd139base', 'HEAD')
+    shutil.rmtree(d, ignore_errors=True)
+    return code, out
+
+def d142_probe():
+    d = make_base()
+    decisions = DECISIONS + '| D142 | Inline gap-fill authoring | approved |\n'
+    progress = PROGRESS + '\n- [x] R2.1.2 — accepted D114 scope\n'
+    write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+    write(d, 'docs/PROGRESS.md', progress)
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approved D142 base')
+    git(d, 'tag', 'd142base')
+    write(d, 'frontend/src/features/qb/Structured.jsx', 'export const inlineGaps = true\n')
+    write(d, 'docs/PROGRESS.md', progress + '- [ ] R2.1.2-gap-fill-authoring — in progress\n')
+    git(d, 'add', '-A')
+    git(d, 'commit', '-q', '-m', 'feat: D142 inline gaps\n\nTask: R2.1.2-gap-fill-authoring\nChange-Request: D142')
+    code, out = run_guard(d, 'd142base', 'HEAD')
+    shutil.rmtree(d, ignore_errors=True)
+    return code, out
+
+def d146_probe():
+    d = make_base()
+    decisions = DECISIONS + '| D146 | Graph tool viewport | approved |\n'
+    progress = PROGRESS + '\n- [x] R2.1.2 — accepted D114 scope\n'
+    write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+    write(d, 'docs/PROGRESS.md', progress)
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approved D146 base')
+    git(d, 'tag', 'd146base')
+    write(d, 'frontend/src/GraphViewport.jsx', 'export const graphViewport = true\n')
+    write(d, 'docs/PROGRESS.md', progress + '- [ ] R2.1.2-graph-tool-viewport — in progress\n')
+    git(d, 'add', '-A')
+    git(d, 'commit', '-q', '-m', 'feat: D146 graph viewport\n\nTask: R2.1.2-graph-tool-viewport\nChange-Request: D146')
+    code, out = run_guard(d, 'd146base', 'HEAD')
+    shutil.rmtree(d, ignore_errors=True)
+    return code, out
+
+def d150_probe():
+    results = []
+    for task_id, trailers, expected in [
+        ('R2.1.3-json-toon-import', '\nChange-Request: D123\nChange-Request: D150', None),
+        ('R2.1.3-json-toon-import', '\nChange-Request: D123', 'C9'),
+        ('R2.1.3', '\nChange-Request: D123\nChange-Request: D150', 'C9'),
+    ]:
+        d = make_base()
+        decisions = DECISIONS + '| D123 | JSON/TOON import | approved |\n| D150 | Bulk source attribution | approved |\n'
+        progress = PROGRESS + '\n- [x] R2.1.2 — accepted prerequisite\n'
+        write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+        write(d, 'docs/PROGRESS.md', progress)
+        git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approve D123 and D150')
+        git(d, 'tag', 'd150base')
+        write(d, 'api/app/Services/QbImportService.php', "<?php\nclass QbImportService {}\n")
+        write(d, 'docs/PROGRESS.md', progress + '- D150 source-attribution slice in progress\n')
+        git(d, 'add', '-A')
+        git(d, 'commit', '-q', '-m', f'feat: D150 source attribution\n\nTask: {task_id}' + trailers)
+        code, out = run_guard(d, 'd150base', 'HEAD')
+        good = code == 0 if expected is None else code == 1 and expected in out
+        results.append((good, expected, code, out))
+        shutil.rmtree(d, ignore_errors=True)
+    details = '\n'.join(out for good, _, _, out in results if not good)
+    return (0 if all(good for good, _, _, _ in results) else 1), details or 'D150 requires both D123/D150 trailers and accepted R2.1.2 dependency'
+
+def d151_probe():
+    results = []
+    for trailers, expected in [('\nChange-Request: D151', None), ('', 'C9')]:
+        d = make_base()
+        decisions = DECISIONS + '| D151 | Live curriculum AI prompt modal | approved |\n'
+        progress = PROGRESS + '\n- [x] R2.1.2 — accepted prerequisite\n'
+        write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+        write(d, 'docs/PROGRESS.md', progress)
+        git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approve D151')
+        git(d, 'tag', 'd151base')
+        write(d, 'frontend/src/pages/writer/QbImports.jsx', 'export const aiPrompt = true\n')
+        write(d, 'docs/PROGRESS.md', progress + '- [ ] R2.1.2-ai-prompt-library — in progress\n')
+        git(d, 'add', '-A')
+        git(d, 'commit', '-q', '-m', 'feat: D151 AI prompt modal\n\nTask: R2.1.2-ai-prompt-library' + trailers)
+        code, out = run_guard(d, 'd151base', 'HEAD')
+        good = code == 0 if expected is None else code == 1 and expected in out
+        results.append((good, expected, code, out))
+        shutil.rmtree(d, ignore_errors=True)
+    details = '\n'.join(out for good, _, _, out in results if not good)
+    return (0 if all(good for good, _, _, _ in results) else 1), details or 'D151 requires its decision trailer and accepted R2.1.2 dependency'
+
+def d152_probe():
+    results = []
+    for trailers, expected in [('\nChange-Request: D152', None), ('', 'C9')]:
+        d = make_base()
+        # D152 was committed as a plain decision row without the table's leading pipe.
+        decisions = DECISIONS + 'D152 | JSON v5 language curriculum metadata | approved |\n'
+        progress = PROGRESS + '\n- [x] R2.1.2 — accepted prerequisite\n'
+        write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+        write(d, 'docs/PROGRESS.md', progress)
+        git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approve D152')
+        git(d, 'tag', 'd152base')
+        write(d, 'api/app/Services/QbImportService.php', '<?php class QbImportService {}\n')
+        write(d, 'docs/PROGRESS.md', progress + '- [ ] R2.1.2-json-v5-language-curriculum-import — in progress\n')
+        git(d, 'add', '-A')
+        git(d, 'commit', '-q', '-m', 'feat: v5 language curriculum import\n\nTask: R2.1.2-json-v5-language-curriculum-import' + trailers)
+        code, out = run_guard(d, 'd152base', 'HEAD')
+        good = code == 0 if expected is None else code == 1 and expected in out
+        results.append((good, expected, code, out))
+        shutil.rmtree(d, ignore_errors=True)
+    details = '\n'.join(out for good, _, _, out in results if not good)
+    return (0 if all(good for good, _, _, _ in results) else 1), details or 'D152 requires its trailer and accepts the committed decision row format'
+
+def d170_probe():
+    results = []
+    cases = [
+        ('D170.1 passes after STW.2 with D170 trailer', 'D170.1', True, True, '\nChange-Request: D170', None),
+        ('D170.1 requires Change-Request D170', 'D170.1', True, True, '', 'Change-Request'),
+        ('D170.1 requires STW.2 first', 'D170.1', False, False, '\nChange-Request: D170', 'STW.2'),
+        ('STW.3 waits for D170.1 even when STW.2 is done', 'STW.3', True, False, '\nChange-Request: D169', 'D170.1'),
+        ('STW.3 passes after D170.1', 'STW.3', True, True, '\nChange-Request: D169', None),
+    ]
+    for label, task_id, stw2_done, d170_done, trailers, expected in cases:
+        d = make_base()
+        decisions = DECISIONS + '| D169 | Staff work pages | approved |\n| D170 | Direct first-admin activation | approved |\n'
+        progress = re.sub(r'(?m)^- \[x\] STW\.2\b.*\n?', '', PROGRESS) + '\n- [x] STW.1 — accepted\n'
+        progress += '- [x] STW.2 — accepted\n' if stw2_done else '- [ ] STW.2 — pending\n'
+        progress += '- [x] D170.1 — accepted\n' if d170_done else '- [ ] D170.1 — pending\n'
+        progress += '- [ ] STW.3 — pending\n'
+        write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+        write(d, 'docs/PROGRESS.md', progress)
+        git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approve D169 and D170 base')
+        git(d, 'tag', 'd170base')
+        write(d, 'api/app/Services/Auth/PrincipalProvisioningService.php', '<?php\nclass PrincipalProvisioningService {}\n')
+        write(d, 'docs/PROGRESS.md', progress + '\nD170 guard probe evidence\n')
+        git(d, 'add', '-A')
+        git(d, 'commit', '-q', '-m', f'feat: activation scope probe\n\nTask: {task_id}' + trailers)
+        code, out = run_guard(d, 'd170base', 'HEAD')
+        good = code == 0 if expected is None else code == 1 and expected in out
+        results.append((good, label, code, out))
+        shutil.rmtree(d, ignore_errors=True)
+    details = '\n'.join(f'{label}: exit={code}\n{out}' for good, label, code, out in results if not good)
+    return (0 if all(good for good, _, _, _ in results) else 1), details or 'D170.1 requires STW.2 and D170; STW.3 waits for D170.1'
+
+def d155_probe():
+    d = make_base()
+    decisions = DECISIONS + '| D155 | Push worktree safety | approved |\n'
+    write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approve D155')
+    remote = os.path.join(d, '..', 'd155-origin.git')
+    git(d, 'init', '--bare', '-q', remote)
+    git(d, 'remote', 'add', 'origin', remote)
+    git(d, 'checkout', '-q', '-B', 'feature')
+    write(d, 'frontend/src/Feature.jsx', 'export const feature = true\n')
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'feat: feature')
+    git(d, 'push', '-q', '-u', 'origin', 'feature')
+    head = subprocess.check_output(['git', '-C', d, 'rev-parse', 'HEAD'], text=True).strip()
+    push_line = f'refs/heads/feature {head} refs/heads/feature {head}\n'
+
+    def push_guard(input_text=push_line):
+        script = os.path.join(HERE, 'pre_push_guard.py')
+        return subprocess.run([sys.executable, script], cwd=d, input=input_text, text=True, capture_output=True)
+
+    r = push_guard(); good_clean = r.returncode == 0
+    clean_error = r.stderr
+    write(d, 'frontend/src/Dirty.jsx', 'export const dirty = true\n')
+    r = push_guard(); good_untracked = r.returncode != 0 and 'working tree is not clean' in r.stderr
+    os.remove(os.path.join(d, 'frontend/src/Dirty.jsx'))
+    write(d, 'frontend/src/Feature.jsx', 'export const stashed = true\n')
+    git(d, 'stash', 'push', '-q', '-m', 'D155 UI work')
+    stash_before = subprocess.check_output(['git', '-C', d, 'stash', 'list', '--format=%gd%x09%gs'], text=True)
+    r = push_guard(); good_stash = r.returncode != 0 and 'stash entries belong' in r.stderr
+    stash_after = subprocess.check_output(['git', '-C', d, 'stash', 'list', '--format=%gd%x09%gs'], text=True)
+    good_stash_mutation = stash_after == stash_before
+    git(d, 'stash', 'pop', '-q'); write(d, 'frontend/src/Feature.jsx', 'export const feature = true\n')
+    git(d, 'checkout', '-q', '--', 'frontend/src/Feature.jsx')
+    # D167: a fast-forward push (the remote tip is an ancestor) passes; a remote with commits the push lacks fails with the
+    # clear message; an unknown remote object is a real Git error, shown with its exit code
+    write(d, 'frontend/src/Next.jsx', 'export const next = true\n')
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'feat: next')
+    ahead = subprocess.check_output(['git', '-C', d, 'rev-parse', 'HEAD'], text=True).strip()
+    r = push_guard(f'refs/heads/feature {ahead} refs/heads/feature {head}\n'); good_ff = r.returncode == 0
+    ff_error = r.stderr
+    git(d, 'checkout', '-q', '-b', 'other', head)
+    write(d, 'frontend/src/Other.jsx', 'export const other = true\n')
+    git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'feat: other')
+    other = subprocess.check_output(['git', '-C', d, 'rev-parse', 'HEAD'], text=True).strip()
+    git(d, 'checkout', '-q', 'feature')
+    r = push_guard(f'refs/heads/feature {ahead} refs/heads/feature {other}\n'); good_diverged = r.returncode != 0 and 'has commits missing' in r.stderr
+    r = push_guard(f'refs/heads/feature {ahead} refs/heads/feature {"1" * 40}\n'); good_git_error = r.returncode != 0 and 'merge-base --is-ancestor failed (exit' in r.stderr
+    shutil.rmtree(d, ignore_errors=True)
+    good = good_clean and good_untracked and good_stash and good_stash_mutation and good_ff and good_diverged and good_git_error
+    details = '' if good else f'clean={good_clean} untracked={good_untracked} stash={good_stash} ff={good_ff} diverged={good_diverged} git_error={good_git_error} clean_error={clean_error} ff_error={ff_error}'
+    return (0 if good else 1), details or 'D155 pre-push clean/dirty/stash cases; D167 fast-forward, diverged and Git-error cases'
+
+
+def d148_probe():
+    results = []
+    for path, expected in [
+        ('api/database/migrations/2026_10_22_000001_create_qb_curriculum_version_class_level.php', None),
+        ('api/database/migrations/2026_01_01_000000_create_users_table.php', 'C2'),
+    ]:
+        d = make_base()
+        decisions = DECISIONS + '| D145 | Class-scoped curriculum version mapping | approved |\n| D148 | D145 mapping migration MySQL identifier fix | approved |\n'
+        progress = PROGRESS + '\n- [x] R2.1.2 — accepted D114 scope\n- [ ] R2.1.2-language-curriculum — in progress\n'
+        write(d, 'docs/LOCKED-DECISIONS.md', decisions)
+        write(d, 'docs/PROGRESS.md', progress)
+        write(d, 'api/database/migrations/2026_10_22_000001_create_qb_curriculum_version_class_level.php', MIG % 'qb_curriculum_version_class_level')
+        git(d, 'add', '-A'); git(d, 'commit', '-q', '-m', 'owner: approved D145/D148 base')
+        git(d, 'tag', 'd148base')
+        write(d, path, (MIG % ('qb_curriculum_version_class_level' if expected is None else 'users')) + '// explicit FK names\n')
+        write(d, 'docs/PROGRESS.md', progress + '- 2026-10-22 · D148 MySQL migration fix verification\n')
+        git(d, 'add', '-A')
+        git(d, 'commit', '-q', '-m', 'fix: D148 MySQL migration identifier\n\nTask: R2.1.2-language-curriculum\nChange-Request: D145\nChange-Request: D148')
+        code, out = run_guard(d, 'd148base', 'HEAD')
+        good = code == 0 if expected is None else code == 1 and expected in out
+        results.append((good, path, code, out))
+        shutil.rmtree(d, ignore_errors=True)
+    details = '\n'.join(f'{path}: exit={code}\n{out}' for good, path, code, out in results if not good)
+    return (0 if all(good for good, _, _, _ in results) else 1), details or 'D148 exact migration path is exempt; other migration edits remain blocked'
+
 def main():
     if subprocess.run(['git', '--version'], capture_output=True).returncode != 0: print('git is not installed - cannot run the guard self-test'); return 2
     base_dir = make_base(); bad = 0; n = 0
@@ -161,6 +386,51 @@ def main():
         print(('ok    ' if good else 'WRONG ') + sc.name + ('' if good else f'  (exit {code}, fails {sorted(fails)}, expected {sorted(sc.expect_fail) or "pass"})\n' + out[-400:]))
         bad += 0 if good else 1
         git(base_dir, 'checkout', '-q', 'main')
+    n += 1
+    code, out = d139_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D145 custom task, dependency and new-table allowlist' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d170_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D170.1 follows STW.2 and blocks STW.3 until accepted' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d142_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D142 custom task, accepted dependency and zero-new-object allowlist' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d146_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D146 custom task, accepted dependency and zero-new-object allowlist' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d150_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D150 custom task requires D123/D150 trailers and accepted dependency' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d151_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D151 custom task requires its trailer and accepted dependency' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d152_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D152 custom task accepts committed decision row and requires its trailer' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d155_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D155 pre-push rejects dirty work and matching stashes without mutation' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
+    n += 1
+    code, out = d148_probe()
+    good = code == 0
+    print(('ok    ' if good else 'WRONG ') + 'D148 permits only the named D145 MySQL migration correction' + ('' if good else f' (exit {code})\n' + out[-500:]))
+    bad += 0 if good else 1
     # stage two: a done line exists, then someone un-checks it
     git(base_dir, 'checkout', '-q', '-b', 'stage2', 'base'); write(base_dir, 'api/app/Foo.php', "<?php\nclass Foo {}\n"); write(base_dir, 'docs/PROGRESS.md', check_off(TASK0)); git(base_dir, 'add', '-A'); git(base_dir, 'commit', '-q', '-m', ok_msg)
     git(base_dir, 'tag', 'base2'); n += 1

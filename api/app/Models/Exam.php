@@ -13,6 +13,7 @@ class Exam extends Model
 
     protected $fillable = [
         'institution_id',
+        'exam_group_id',   // D297 (2)
         'name',
         'program_id',
         'batch_id',
@@ -20,6 +21,8 @@ class Exam extends Model
         'academic_year',
         'start_date',
         'end_date',
+        'start_time',
+        'end_time',
         'status',
         'admit_card_available',
         'admit_card_from',
@@ -34,6 +37,7 @@ class Exam extends Model
         'admit_card_from' => 'date',
     ];
 
+    public function group() { return $this->belongsTo(ExamGroup::class, 'exam_group_id'); }   // D297
     public function program() { return $this->belongsTo(Program::class); }
     public function batch() { return $this->belongsTo(Batch::class); }
     public function subjects() { return $this->hasMany(ExamSubject::class); }

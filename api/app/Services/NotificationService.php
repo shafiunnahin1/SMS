@@ -11,14 +11,18 @@ use App\Support\Tenancy;
 // WhatsApp and mobile push are later releases (push / mobile app: R7).
 class NotificationService
 {
-    public function notify(User $user, string $type, string $title, string $body, array $data = []): void
+    /** $sms: the text of the SMS when it is worded apart from the notice (D374 CPL.1); null = the same text */
+    public function notify(User $user, string $type, string $title, string $body, array $data = [], ?string $sms = null): void
     {
+        $sms ??= $body;
         $prefs = $user->notification_preferences ?? [];
 
         $user->notify(new GeneralNotification($title, $body, $type, $data));          // in-app: always
 
         if (($prefs['sms'] ?? true) && ($prefs[$type] ?? true) && $user->phone) {
-            SendSmsJob::dispatch($user->phone, $body, Tenancy::current()->id)->afterCommit();
+            // D208: a listed SMS event follows the institution's off / auto / manual choice; any other type (marks reminders) as before
+            if (in_array($type, \App\Services\Sms\SmsEventPolicy::keys(), true)) app(\App\Services\Sms\SmsEventPolicy::class)->dispatch($type, $user->phone, $sms);
+            else SendSmsJob::dispatch($user->phone, $sms, Tenancy::current()->id)->afterCommit();
         }
     }
 

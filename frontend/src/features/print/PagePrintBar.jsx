@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import { FileDown, Image as ImageIcon, Printer, Share2 } from 'lucide-react'
+import Button from '../../components/Button'
+import { useUiStore } from '../../store/uiStore'
+import { useInstitutionStore } from '../../store/institutionStore'
+import { pageJpg, pagePdf, save, sharePage } from './pageExport'
+
+// D360 MENU.2: Print, PDF, JPG and Share above the page. D361 PRB.1: only where there is something to print - a list (a table)
+// or a receipt or other document marked data-printable; not on dashboards, profile, settings or the AI chat. The cash book and
+// the question paper preview keep their own buttons, so the bar stays away from them.
+const OWN = ['/admin/fees/cashbook', '/accountant/cashbook']
+// the student list has its own print page (all students, A4 tables); the screen list would print only its first page (D361)
+const OWN_RE = [/\/question-bank\/papers\/\d+\/preview$/, /\/students$/]
+export const hasPrintable = (area) => !!area?.querySelector('table, [data-printable]')
+
+export const printAreaOf = (bar) => bar?.closest('[data-print-root]')?.querySelector('[data-print-area]')
+
+export default function PagePrintBar() {
+  const { t, i18n } = useTranslation()
+  const { pathname } = useLocation()
+  const institution = useInstitutionStore(s => s.institution)
+  const [busy, setBusy] = useState(false)
+  const [printable, setPrintable] = useState(false)
+  const ref = useRef(null)
+  const toast = useUiStore.getState().addToast
+  useEffect(() => {   // the page loads its list later, so watch the page for a table or document to appear or go
+    const area = printAreaOf(ref.current)
+    if (!area) return undefined
+    const check = () => setPrintable(hasPrintable(area))
+    check()
+    const watch = new MutationObserver(check)
+    watch.observe(area, { childList: true, subtree: true })
+    return () => watch.disconnect()
+  }, [pathname])
+  if (OWN.some(p => pathname === p || pathname.startsWith(p + '/')) || OWN_RE.some(r => r.test(pathname))) return null
+  const meta = (area) => ({
+    institution: institution?.name ?? '',
+    title: area.querySelector('h1')?.textContent ?? document.title,
+    date: new Date().toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'bn-BD'),
+  })
+  const name = () => `${(pathname.split('/').filter(Boolean).pop() || 'page')}-${new Date().toISOString().slice(0, 10)}`
+  const run = (fn) => async (e) => {
+    const area = printAreaOf(e.currentTarget)
+    if (!area) return
+    setBusy(true)
+    try { await fn(area) } catch (e) { toast(t(e?.message === 'too_long' ? 'page_print.too_long' : 'page_print.failed'), 'error') } finally { setBusy(false) }
+  }
+  const print = () => {
+    document.body.classList.add('printing-page')
+    const done = () => { document.body.classList.remove('printing-page'); window.removeEventListener('afterprint', done) }
+    window.addEventListener('afterprint', done)
+    window.print()
+  }
+  if (!printable) return <span ref={ref} hidden />
+  return (
+    <div ref={ref} className="mb-3 flex flex-wrap justify-end gap-2" data-noprint data-testid="page-print-bar">
+      <Button variant="secondary" onClick={print}><Printer aria-hidden="true" className="h-4 w-4" />{t('page_print.print')}</Button>
+      <Button variant="secondary" loading={busy} onClick={run(async (a) => save(await pagePdf(a, meta(a)), `${name()}.pdf`))}><FileDown aria-hidden="true" className="h-4 w-4" />{t('page_print.pdf')}</Button>
+      <Button variant="secondary" loading={busy} onClick={run(async (a) => save(await pageJpg(a, meta(a)), `${name()}.jpg`))}><ImageIcon aria-hidden="true" className="h-4 w-4" />{t('page_print.jpg')}</Button>
+      <Button variant="secondary" loading={busy} onClick={run(async (a) => { if (!(await sharePage(a, meta(a), name()))) save(await pagePdf(a, meta(a)), `${name()}.pdf`) })}><Share2 aria-hidden="true" className="h-4 w-4" />{t('page_print.share')}</Button>
+    </div>
+  )
+}

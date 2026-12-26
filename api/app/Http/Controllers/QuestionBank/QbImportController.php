@@ -4,6 +4,7 @@ namespace App\Http\Controllers\QuestionBank;
 
 use App\Http\Controllers\Controller;
 use App\Models\{AuditLog, QbImportBatch, QbImportRecord};
+use App\Services\QbImportPictures;
 use App\Services\QbImportService;
 use App\Support\QbImportExamples;
 use App\Support\Toon\ToonEncoder;
@@ -16,18 +17,23 @@ use Illuminate\Http\Response;
 // Admin all. Nothing here writes a question.
 class QbImportController extends Controller
 {
-    public function __construct(private QbImportService $imports) {}
+    public function __construct(private QbImportService $imports, private QbImportPictures $pictures) {}
 
     /** GET /writer/imports */
     public function index(Request $request): JsonResponse
     {
-        $rows = $this->visible($request)->latest('id')->limit(50)->get();
+        $rows = $this->visible($request)->latest('created_at')->latest('id')->limit(50)->get();
         return response()->json(['success' => true, 'data' => $rows->map(fn ($b) => $this->view($b))->values()]);
     }
 
-    /** POST /writer/imports {files[]} | {text, format?} */
+    /** POST /writer/imports {files[]} | {text, format?} | {pdf} | {zip} */
     public function store(Request $request): JsonResponse
     {
+        if ($request->hasFile('zip')) {                                 // D373: the questions and their pictures in one ZIP
+            $in = $request->validate(['zip' => ['required', 'file', 'extensions:zip', 'max:' . (int) config('qb_import.max_zip_kb')]]);
+            [$batch, $new] = $this->imports->createZip($request->user(), $in['zip']->getClientOriginalName(), $in['zip']->getRealPath());
+            return $this->stored($batch, $new);
+        }
         $kb = (int) config('qb_import.max_file_kb');
         $pdf = $request->hasFile('pdf');
         $in = $request->validate($pdf ? [                               // D124: one PDF a batch, with an optional page range
@@ -43,11 +49,16 @@ class QbImportController extends Controller
         if ($pdf && !str_starts_with((string) file_get_contents($in['pdf']->getRealPath(), false, null, 0, 5), '%PDF-')) {
             throw \Illuminate\Validation\ValidationException::withMessages(['pdf' => __('validation.mimes', ['attribute' => 'pdf', 'values' => 'pdf'])]);
         }
-        $files = $pdf ? [['name' => $in['pdf']->getClientOriginalName(), 'bytes' => (string) file_get_contents($in['pdf']->getRealPath())]]
+        $files = $pdf ? [['name' => $in['pdf']->getClientOriginalName(), 'path' => $in['pdf']->getRealPath()]]
             : (isset($in['files'])
-                ? array_map(fn ($f) => ['name' => $f->getClientOriginalName(), 'bytes' => (string) file_get_contents($f->getRealPath())], $in['files'])
+                ? array_map(fn ($f) => ['name' => $f->getClientOriginalName(), 'path' => $f->getRealPath()], $in['files'])
                 : [['name' => 'pasted.' . ($in['format'] ?? 'json'), 'bytes' => $in['text']]]);
         [$batch, $new] = $this->imports->create($request->user(), $files, $pdf ? 'pdf' : ($in['format'] ?? null), $in['page_from'] ?? null, $in['page_to'] ?? null);
+        return $this->stored($batch, $new);
+    }
+
+    private function stored(QbImportBatch $batch, bool $new): JsonResponse
+    {
         if ($new) AuditLog::record('qb.import.created', $batch, ['format' => $batch->format, 'files' => count($batch->files)]);
         return response()->json(['success' => true, 'data' => $this->view($batch->fresh()), 'reused' => !$new], $new ? 201 : 200);
     }
@@ -58,9 +69,10 @@ class QbImportController extends Controller
         return response()->json(QbImportExamples::schema(), 200, [], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
     }
 
-    /** GET /writer/imports/example.json | example.toon: the same questions in both encodings */
+    /** GET /writer/imports/example.json | example.toon: the same questions in both encodings; example.zip: two questions with pictures */
     public function example(string $format): Response
     {
+        if ($format === 'zip') return response(QbImportExamples::zip(), 200, ['Content-Type' => 'application/zip', 'Content-Disposition' => 'attachment; filename="question-import-example.zip"']);
         $data = QbImportExamples::example();
         return $format === 'toon'
             ? response(ToonEncoder::encode($data), 200, ['Content-Type' => 'text/plain; charset=UTF-8'])
@@ -70,7 +82,7 @@ class QbImportController extends Controller
     /** GET /writer/imports/{id} */
     public function show(Request $request, string $uuid): JsonResponse
     {
-        return response()->json(['success' => true, 'data' => $this->view($this->find($request, $uuid))]);
+        return response()->json(['success' => true, 'data' => $this->view($batch = $this->find($request, $uuid)) + ['pictures' => $this->pictures->summary($batch)]]);
     }
 
     /** GET /writer/imports/{id}/records?filter=valid|invalid|duplicate&page= */
@@ -115,6 +127,18 @@ class QbImportController extends Controller
         return response()->json(['success' => true, 'data' => $this->record($batch, $r->fresh())]);
     }
 
+    /** POST /writer/imports/{id}/records/{record}/open-editor: D153 creates/reuses one draft without finalizing other selected rows. */
+    public function openEditor(Request $request, string $uuid, int $record): JsonResponse
+    {
+        $batch = $this->find($request, $uuid);
+        if ($batch->status !== 'ready') throw new \App\Exceptions\BusinessException('the import is still being read', 'qb_import_not_ready', 422);
+        $staged = QbImportRecord::where('qb_import_batch_id', $batch->id)->findOrFail($record);
+        $question = $this->imports->openEditorDraft($staged, $request->user());
+        $this->imports->recount($batch);
+        AuditLog::record('qb.import.editor_draft_opened', $question, ['batch_id' => $batch->id, 'record_id' => $staged->id]);
+        return response()->json(['success' => true, 'data' => ['question_id' => $question->id, 'record' => $this->record($batch, $staged->fresh())]]);
+    }
+
     /** POST /writer/imports/{id}/settings {record_ids[] | selected: true, changes{...}}: qbank's bulk settings */
     public function settings(Request $request, string $uuid): JsonResponse
     {
@@ -122,6 +146,7 @@ class QbImportController extends Controller
         $in = $request->validate(['record_ids' => 'required_without:selected|array|max:1000', 'record_ids.*' => 'integer', 'selected' => 'nullable|boolean']);
         $changes = $this->changes($request, 'changes.');
         $rows = QbImportRecord::where('qb_import_batch_id', $batch->id)->whereNull('qb_question_id')
+            ->when(array_key_exists('source_occurrence', $changes), fn ($q) => $q->where('selected', true)->whereNull('errors'))
             ->when(isset($in['record_ids']), fn ($q) => $q->whereIn('id', $in['record_ids']), fn ($q) => $q->where('selected', true))->get();
         foreach ($rows as $r) $this->imports->edit($r, $changes);
         $this->imports->recount($batch);
@@ -194,8 +219,10 @@ class QbImportController extends Controller
             $prefix . 'marks' => 'sometimes|nullable|numeric|min:0|max:100',
             $prefix . 'subject' => ['sometimes', ...$ref], $prefix . 'chapter' => ['sometimes', ...$ref], $prefix . 'topic' => ['sometimes', ...$ref],
             $prefix . 'class_levels' => 'sometimes|array|max:30',
+            $prefix . 'curriculum_node_ids' => 'sometimes|array|max:30', $prefix . 'curriculum_node_ids.*' => 'integer|distinct|exists:qb_curriculum_nodes,id',
             $prefix . 'options' => 'sometimes|array|max:8', $prefix . 'creative_parts' => 'sometimes|array|max:4',
             $prefix . 'stimuli' => 'sometimes|array|max:5', $prefix . 'items' => 'sometimes|array|max:40', $prefix . 'occurrences' => 'sometimes|array|max:20',
+            $prefix . 'source_occurrence' => 'sometimes|array',
         ]);
         $changes = $prefix === '' ? $in : ($in['changes'] ?? []);
         foreach (['subject', 'chapter', 'topic'] as $k) {
@@ -208,10 +235,12 @@ class QbImportController extends Controller
 
     private function record(QbImportBatch $batch, QbImportRecord $r): array
     {
+        $payload = $r->payload ?? [];
+        unset($payload['source_occurrence_indexes']);
         return ['id' => $r->id, 'file' => $batch->files[$r->file_index]['name'] ?? '', 'record' => $r->record_index + 1, 'page' => $r->page_number,
-            'type' => $r->type_slug, 'payload' => $r->payload, 'errors' => $r->errors ?? [], 'warnings' => $r->warnings ?? [], 'has_math' => $r->has_math,
+            'type' => $r->type_slug, 'payload' => $payload, 'errors' => $r->errors ?? [], 'warnings' => $r->warnings ?? [], 'has_math' => $r->has_math,
             'duplicate_status' => $r->duplicate_status, 'duplicate_question_id' => $r->duplicate_question_id, 'selected' => $r->selected,
-            'qb_question_id' => $r->qb_question_id];
+            'qb_question_id' => $r->qb_question_id, 'pictures' => $this->pictures->shown($batch, $payload)];
     }
 
     private function visible(Request $request)

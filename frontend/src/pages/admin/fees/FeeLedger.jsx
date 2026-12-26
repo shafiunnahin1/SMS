@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, keepPreviousData } from '@tanstack/react-query'
 import { FileDown } from 'lucide-react'
 import api from '../../../api/axios'
-import { useAuthStore } from '../../../store/authStore'
+import { usePageRole } from '../../../features/admin-panel/usePageRole'
 import { useLocale } from '../../../ui/I18nProvider'
 import { fmtDate, fmtMoney, fmtNumber } from '../../../i18n/format'
 import { useReceiptPdf } from '../../../features/fees/useReceiptPdf'
@@ -16,7 +16,6 @@ import Loader from '../../../components/Loader'
 import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
-import Tabs from '../../../ui/variants/Tabs'
 import StatCard from '../../../ui/variants/StatCard'
 
 const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
@@ -25,13 +24,12 @@ const METHODS = ['cash', 'bkash', 'nagad', 'card', 'bank_transfer', 'cheque']
 // the month report (GET /fees/report). A student's own dues are on the collect page (GET /fees/dues needs a student).
 export default function FeeLedger() {
   const { t } = useTranslation()
-  const isAdmin = useAuthStore(s => s.role) === 'admin'
-  const [tab, setTab] = useState('receipts')
+  const isAdmin = usePageRole() === 'admin'   // D353 (3): also a person with the page ticked
+  // D360 MENU.1: for the admin the receipts list is its own tab next to this page (the Receipts page), so this page opens on its report
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('fees.ledger_title')} />
-      {isAdmin && <Tabs items={[{ key: 'receipts', label: t('fees.receipts') }, { key: 'report', label: t('fees.report_title') }]} value={tab} onChange={setTab} label={t('fees.ledger_title')} />}
-      {tab === 'report' && isAdmin ? <FeeReport /> : <Receipts />}
+      {isAdmin ? <FeeReport /> : <Receipts />}
     </div>
   )
 }
@@ -53,7 +51,10 @@ function Receipts() {
     { key: 'paid_at', label: t('fees.paid_at'), render: r => r.paid_at && fmtDate(r.paid_at, locale) },
     { key: 'payment_method', label: t('fees.method'), render: r => t(`fees.methods.${r.payment_method}`, { defaultValue: r.payment_method }) },
     { key: 'pdf', label: t('fees.open_pdf'), action: true, render: r => (
-      <Button variant="ghost" onClick={() => pdf.open(r.id)} aria-label={`${t('fees.open_pdf')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4" /></Button>
+      <span className="inline-flex gap-1">
+        <Button variant="ghost" onClick={() => pdf.open(r.id, false, 1, r.receipt_no)} aria-label={`${t('fees.open_pdf')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4" /></Button>
+        <Button variant="ghost" onClick={() => pdf.open(r.id, true, 1, r.receipt_no)} aria-label={`${t('fees.open_pdf_bw')} ${r.receipt_no}`}><FileDown aria-hidden="true" className="h-4 w-4 text-content-muted" /></Button>
+      </span>
     ) },
   ]
   return (

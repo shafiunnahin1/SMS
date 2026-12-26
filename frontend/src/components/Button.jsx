@@ -8,9 +8,11 @@ const VARIANT = {
   danger: 'bg-red-600 text-white hover:opacity-90',
 }
 
-export default function Button({ variant = 'primary', loading = false, disabled, className = '', children, type = 'button', ...props }) {
+// D322 ACC.3, D353 (3): `write` marks a change, which a view-only page hides. Every danger button and every form's submit is one
+// (a form that only looks something up says write={false})
+export default function Button({ variant = 'primary', loading = false, disabled, className = '', children, type = 'button', write = type === 'submit', ...props }) {
   return (
-    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined}
+    <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} data-write={write || variant === 'danger' ? '1' : undefined}
       className={`inline-flex items-center justify-center gap-2 rounded-token px-4 h-10 text-sm font-medium transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg ${VARIANT[variant]} ${className}`}
       {...props}>
       {loading && <Loader type="spinner" />}

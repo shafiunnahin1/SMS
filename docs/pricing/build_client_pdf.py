@@ -97,9 +97,35 @@ def load_features():
     rows = list(csv.DictReader(open(os.path.join(HERE, 'features.csv'), encoding='utf-8-sig')))
     return rows
 
+def billing_features(S=None):
+    """D285: features.csv stays keyed by code module (the generated release documents count it that way); the price list shows them
+    under the billing module: every feature of a "replaces" module, and the features a billing module names in "features_from"."""
+    if S is None: S = P.load()[0]
+    bk = S.get('billing_keys') or {}; out = []
+    for f in load_features():
+        f = dict(f)
+        named = [k for k, m in bk.items() if [f['module'], f['evidence']] in (m.get('features_from') or [])]
+        whole = [k for k, m in bk.items() if f['module'] in (m.get('replaces') or [])]
+        if named or whole: f['module'] = (named or whole)[0]
+        out.append(f)
+    return out
+
 def facts():
     S, mods = P.load(); cm, it, scope, rel, led, prop = C.facts()
     index = {r[0].strip('`'): r for r in cm}
+    # D285: a billing module may stand for code modules of the index. "replaces": the listed index modules are sold only inside it
+    # (student_reg = students + enrollments); "like": it takes that index module's roadmap step and institution types (staff_reg = students').
+    bk = S.get('billing_keys') or {}; idx0 = dict(index); it0 = {ty: list(v['modules']) for ty, v in it.items()}
+    for k, m in bk.items():
+        src = m.get('replaces') or [m.get('like')]
+        index[k] = idx0[src[0]]
+        for ty in it:
+            have = [x for x in src if x in it0[ty]]
+            if have and k not in it[ty]['modules']: it[ty]['modules'] = it[ty]['modules'] + [k]
+    for k, m in bk.items():
+        for old in m.get('replaces') or []:
+            index.pop(old, None)
+            for ty in it: it[ty]['modules'] = [x for x in it[ty]['modules'] if x != old]
     return S, mods, it, scope, index
 
 def phase_of(index, scope, key):
@@ -110,7 +136,7 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     if S is None: S, mods, it, scope, index = facts()
     approved = bool(S.get('approved')); T = S['tiers']; cur = S['currency']; name = esc(S['product_name'])
     complete = S.get('launch_mode', 'complete') == 'complete'; LAUNCH = 'সম্পূর্ণ প্রকাশে'
-    feats = load_features(); fbm = {}
+    feats = billing_features(S); fbm = {}
     for f in feats: fbm.setdefault(f['module'], []).append(f)
     fph = {id(f): resolve(f['evidence'], f['phase'])[0] for f in feats}
     nF = len(feats); nM = len({f['module'] for f in feats if f['module'] != 'platform'}); nR1 = sum(1 for f in feats if fph[id(f)] == 'R1')
@@ -155,12 +181,36 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     w('<h1 class="sec"><span class="num">২</span>মূল্য কীভাবে হিসাব হয়</h1>')
     w('<ol class="rules"><li><b>প্রতিটি মডিউলের একটি মূল্য,</b> সবার জন্য একই — ছোট বা বড় প্রতিষ্ঠান বলে কোনো ভেদ নেই।</li>'
       '<li><b>যেকোনো একটি মডিউল</b> নিতে পারেন, বা যতগুলো দরকার; পরে আরও যোগ করা যায়। কিছু মডিউল অন্য মডিউল ছাড়া চলে না — সেগুলোর পাশে "এর সাথে লাগে" লেখা (§৪)।</li>'
-      '<li><b>ভিত্তি যেকোনো মডিউলের সাথে বিনামূল্যে:</b> ছাত্র-তালিকা, শ্রেণি-শাখা, মৌলিক প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা (§৩)।</li>'
-      '<li><b>কোনো সীমা নেই:</b> ছাত্র, শিক্ষক, ব্যবহারকারী, ব্যাচ বা স্টোরেজের কোনো সংখ্যার সীমা নেই।</li>'
+      '<li><b>ভিত্তি যেকোনো মডিউলের সাথে বিনামূল্যে:</b> মৌলিক প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা, তথ্য-আমদানি (§৩)।</li>'
+      '<li><b>কোনো সীমা নেই:</b> ছাত্র, শিক্ষক, ব্যবহারকারী বা ব্যাচের কোনো সংখ্যার সীমা নেই; মাসিক প্ল্যানে স্টোরেজও সীমাহীন।</li>'
       '<li><b>ব্যবহার-ভিত্তিক খরচ আলাদা:</b> SMS-ক্রেডিট, অনলাইন-পেমেন্টের গেটওয়ে-ফি ও AI-ব্যবহার (§৭)।</li>'
       '<li><b>একবারের সেবা:</b> সেটআপ, প্রশিক্ষণ, পুরনো তথ্য আনা (§৬)।</li></ol>')
     w(f'<div class="note"><b>উদাহরণ:</b> হাজিরা ও ফি নিলে মাসে = হাজিরা {tk(exm["attendance"], S)} + ফি {tk(exm["fees"], S)} = <b>{tk(ex["monthly"], S)}</b> (SMS-ক্রেডিট আলাদা)। বার্ষিক অগ্রিম দিলে {bn(S["annual_discount_percent"])}% ছাড়ে বছরে <b>{tk(ex["annual"], S)}</b>।{"" if approved else " <span class=dim>(নমুনা-সংখ্যা)</span>"}</div>')
     w('<p>নিজের সার্ভারে নিতে চাইলে একই মডিউলের কোড নেওয়ার আলাদা লাইসেন্স-তালিকা আছে।</p>')
+    # D290: two plans - monthly (above) or buy once + storage rent
+    pp = S['purchase_plan']; pm = int(pp['months']); st = pp['storage']; ym = int(st['yearly_months'])
+    allq = P.quote(S, mods, list(mods)); core = P.quote(S, mods, S['bundles'][0]['modules'])
+    w('<h3>দুই রকম প্ল্যান — যেটা সুবিধা</h3>')
+    w('<table class="t small"><tr><th>প্ল্যান</th><th>কী দেবেন</th><th style="width:18%">সব মডিউল</th><th style="width:18%">' + esc(S['bundles'][0]['name']) + '</th></tr>'
+      f'<tr><td><b>মাসিক</b></td><td>প্রতিটি নেওয়া মডিউলের মাসিক দাম; স্টোরেজ সীমাহীন</td><td class="price">{tk(allq["monthly"], S)} / মাস</td><td class="price">{tk(core["monthly"], S)} / মাস</td></tr>'
+      f'<tr><td><b>একবারে কেনা</b></td><td>মডিউল একবারে কিনে নেওয়া (মাসিক দাম × {bn(pm)}), আমাদের সার্ভারেই চলে; সাথে স্টোরেজ ভাড়া (নিচে)</td><td class="price">{tk(P.purchase_total(S, mods, list(mods)), S)}</td><td class="price">{tk(P.purchase_total(S, mods, S["bundles"][0]["modules"]), S)}</td></tr></table>')
+    rows = ''.join(f'<tr><td>{bn(g)} GB</td><td class="price">{tk(P.storage_rent(S, g), S)}</td><td class="price">{tk(P.storage_rent(S, g, True), S)}</td></tr>' for g in (1, 2, 3, 5, 10))
+    w(f'<p><b>স্টোরেজ ভাড়া (শুধু একবারে কেনার প্ল্যানে):</b> প্রথম ১ GB মাসে {tk(st["first_gb_monthly"], S)}, তারপর প্রতিটি বাড়তি GB মাসে {tk(st["extra_gb_monthly"], S)}; ১ GB করে বাড়ানো যায়। বার্ষিক নিলে {bn(ym)} মাসের দামে ১২ মাস।</p>'
+      f'<table class="t small"><tr><th>স্টোরেজ</th><th style="width:30%">মাসিক ভাড়া</th><th style="width:30%">বার্ষিক ভাড়া</th></tr>{rows}</table>'
+      '<p class="dim">স্টোরেজ ভরে গেলে নতুন ছবি বা ফাইল তোলা বন্ধ থাকে, বাকি সব কাজ চলে; অ্যাডমিনকে আপগ্রেড করতে বলা হয়। নিজে থেকে আপগ্রেড বা হঠাৎ বেশি বিল হয় না।</p>'
+      f'<div class="note" data-d291="1"><b>নিজের সার্ভারে?</b> {pp["own_server_note"]}</div>')   # D291
+    # which plan pays off when (computed, 2 GB storage assumed)
+    w('<h3>কোন প্ল্যানে কখন লাভ</h3>')
+    for title, keys in (('সব মডিউল', list(mods)), (S['bundles'][0]['name'], S['bundles'][0]['modules'])):
+        c = P.plan_compare(S, P.quote(S, mods, keys)['monthly'])
+        rows = ''.join(f'<tr><td>{bn(y)} বছর</td><td class="price">{tk(a, S)}</td><td class="price">{tk(b, S)}</td><td>{"মাসিক" if a < b else "একবারে কেনা"}</td></tr>' for y, a, b in c['rows'])
+        w(f'<p><b>{esc(title)}</b> — একবারে কেনায় লাভ শুরু: মাসে মাসে দিলে {P.months_bn(c["even_monthly"])} পর, বার্ষিক অগ্রিমে দিলে {P.months_bn(c["even_yearly"])} পর।</p>'
+          f'<table class="t small"><tr><th>কত দিন চালাবেন</th><th style="width:26%">মাসিক প্ল্যান (বার্ষিক অগ্রিমে)</th><th style="width:26%">একবারে কেনা + {bn(c["gb"])} GB ভাড়া</th><th style="width:16%">কম খরচ</th></tr>{rows}</table>')
+    one = P.plan_compare(S, P.module_price(S, mods['fees']))
+    w('<ul class="b"><li><b>অল্প দিন বা অল্প মডিউল:</b> মাসিক প্ল্যান — শুরুতে খরচ কম, স্টোরেজের চিন্তা নেই, চালিয়ে দেখে সিদ্ধান্ত নেওয়া যায়।</li>'
+      '<li><b>৩ বছরের বেশি, অনেক মডিউল:</b> একবারে কেনা — একবার টাকা দেওয়ার পর শুধু স্টোরেজ ভাড়া, বছর যত যায় সাশ্রয় তত বাড়ে।</li>'
+      f'<li><b>এক-দুটি মডিউল:</b> একবারে কেনায় লাভ হয় না — যেমন শুধু ফি ও রসিদ মাসে {tk(P.module_price(S, mods["fees"]), S)}, অথচ {bn(one["gb"])} GB স্টোরেজ ভাড়াই মাসে {tk(one["rent"], S)}।</li></ul>'
+      f'<p class="dim">হিসাবে {bn(2)} GB স্টোরেজ ধরা হয়েছে; ছবি-ফাইল বেশি হলে ভাড়া বাড়ে, তখন সাশ্রয় কিছুটা কমে।</p>')
     # ---------------- 3 foundation + no limits
     w('<h1 class="sec"><span class="num">৩</span>ভিত্তি ও সীমাহীন ব্যবহার</h1>')
     w(f'<div class="note"><b>কোনো সীমা নেই।</b> {esc(S["unlimited_note"])}</div>')
@@ -198,7 +248,8 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
         w(f'<h3>{esc(b["name"])}</h3><table class="t small"><tr><th>মডিউল</th><th style="width:22%">কখন পাবেন</th><th style="width:20%">মাসিক</th></tr>{body}'
           f'<tr class="tot"><td colspan="2">সব মডিউল চালু হলে মাসিক মোট</td><td class="price">{tk(q["monthly"], S)}</td></tr>'
           + ('' if complete else f'<tr class="tot2"><td colspan="2">প্রথম সংস্করণে (শুধু যা এখন প্রকাশযোগ্য) মাসিক</td><td class="price">{tk(now, S)}</td></tr>') +
-          f'<tr><td colspan="2">বার্ষিক অগ্রিম ({bn(d)}% ছাড়ের পর)</td><td class="price">{tk(q["annual"], S)}</td></tr></table>')
+          f'<tr><td colspan="2">বার্ষিক অগ্রিম ({bn(d)}% ছাড়ের পর)</td><td class="price">{tk(q["annual"], S)}</td></tr>'
+          f'<tr><td colspan="2">একবারে কিনলে (স্টোরেজ ভাড়া আলাদা)</td><td class="price">{tk(q["monthly"] * int(S["purchase_plan"]["months"]), S)}</td></tr></table>')
     w('<p class="dim">যে মডিউল এখনো প্রকাশিত নয়, তার বিল হয় না — প্রকাশের পর আপনি চাইলে চালু করবেন।</p>')
     # ---------------- 6 one-time
     w('<h1 class="sec"><span class="num">৬</span>একবারের সেবা</h1>')
@@ -227,7 +278,7 @@ def build_html(S=None, mods=None, it=None, scope=None, index=None):
     rows = ''
     for gname, rels in groups:
         ks = [r['name_bn'] for k, r in mods.items() if r['category'] != 'base' and (C.module_release(index[k], scope, None) or '') in [x or '' for x in rels]]
-        if gname == 'প্রথম সংস্করণে': ks = ['ভিত্তি (ছাত্র, শ্রেণি-শাখা, প্রতিবেদন, অভিভাবক-পোর্টাল)'] + ks
+        if gname == 'প্রথম সংস্করণে': ks = ['ভিত্তি (প্রতিবেদন, লগইন-নিরাপত্তা, সহায়তা)'] + ks
         if ks: rows += f'<tr><td><b>{esc(gname)}</b></td><td>{esc(" · ".join(ks))}</td></tr>'
     cnts = {k: sum(1 for f in feats if fph[id(f)] == k) for k in PH_ORDER}
     crow = ''.join(f'<tr><td>{esc(PHASE[k])}</td><td class="price">{bn(cnts[k])}টি ফিচার</td></tr>' for k in PH_ORDER if cnts[k])
@@ -276,11 +327,13 @@ def check():
     bad += P.structure_problems(S, mods, it)
     if S.get('launch_mode', 'complete') not in ('complete', 'staged'): bad.append('launch_mode must be "complete" or "staged"')
     if not 0 <= float(S['annual_discount_percent']) < 100: bad.append('annual discount must be in [0, 100)')
+    note = S.get('purchase_plan', {}).get('own_server_note', '')   # D291
+    if 'স্টোরেজ ভাড়া লাগে না' not in note or 'শুধু আপনার প্রতিষ্ঠানের তথ্য' not in note: bad.append('purchase_plan.own_server_note must say: no storage rent on an own server, only own data (D291)')
     for b in S['bundles']:
         for k in b['modules']:
             if k not in mods: bad.append(f'bundle {b["name"]}: unknown module {k}')
             elif k not in it[b['type']]['modules']: bad.append(f'bundle {b["name"]}: module {k} does not exist for institution type {b["type"]}')
-    feats = load_features(); fk = set(mods) | {'platform'}; seen = set(); per = {}
+    feats = billing_features(S); fk = set(mods) | {'platform'}; seen = set(); per = {}
     for f in feats:
         if f['module'] not in fk: bad.append(f'features.csv: unknown module {f["module"]}'); continue
         key = (f['module'], f['feature_bn'])

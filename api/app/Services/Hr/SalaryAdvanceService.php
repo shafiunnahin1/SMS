@@ -72,7 +72,8 @@ class SalaryAdvanceService
             }
             if($input)$this->invalid();$state=match($action){'approve'=>'approved','reject'=>'rejected',default=>null};if(!$state)$this->conflict();if($row->status===$state)return $row;
             if($row->status!=='requested')$this->conflict();if($action==='approve')$this->reviewed($actor,$row);
-            $row->status=$state;if($action==='approve')$row->approved_by=$actor->id;$row->save();$this->approval->audit($actor,$row,'advance.'.$state,['self_approved'=>$self]);return $row;
+            $row->status=$state;if($action==='approve')$row->approved_by=$actor->id;$row->save();$this->approval->audit($actor,$row,'advance.'.$state,['self_approved'=>$self]);
+            app(\App\Services\Notifications\Announcer::class)->advanceDecided($row);return $row;   // D365 PUSH.3
         });
     }
     public function recovery(User $actor,int $id,string $month,string $net): array

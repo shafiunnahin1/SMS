@@ -88,10 +88,12 @@ test('QB.10b a sale pays the writer, who withdraws it', async ({ page, browser }
   const school = await (await browser.newContext({ baseURL: `http://${TENANTS.school.slug}.${BASE}` })).newPage()
   await login(school, ...TENANTS.school.admin)
   await school.goto('/admin/question-bank')
-  await school.locator('[data-testid="qb-library-list"]').getByText(tag).first().click()
-  await school.locator('[data-testid="qb-question-view"] [data-action="buy"]').click()
+  await school.locator('[data-testid="qb-filter"] input[name="q"]').fill(tag)
+  const question = school.locator('[data-question]').filter({ hasText: tag }).first()
+  await question.locator('[data-action="buy"]').click()
   await school.getByRole('alertdialog').getByRole('button').last().click()
-  await expect(school.locator('[data-testid="qb-answer"]')).toContainText(tag)
+  await question.locator('[data-action="toggle-answer"]').click()
+  await expect(question.locator('[data-testid="qb-answer"]')).toContainText(tag)
 
   await writer.goto('/writer/earnings')
   await expect(writer.locator('[data-testid="earnings-balance"]')).toHaveText('৳0.50')
@@ -103,7 +105,15 @@ test('QB.10b a sale pays the writer, who withdraws it', async ({ page, browser }
   await expect(writer.locator('[data-testid="earnings-held"]')).toHaveText('৳0.50')
   await expect(writer.locator('[data-testid="earnings-available"]')).toHaveText('৳0.00')
 
-  await page.goto('/super-admin/qb/withdrawals')
+  // D365 BELL.3: the Super Admin hears of the request, and the message opens the page of the requests
+  const heard = page.locator('[data-testid="bell-panel"] a', { hasText: `Lekhok ${tag}` }).first()
+  await expect(async () => {   // the message comes through the queue
+    await page.goto('/super-admin/dashboard')
+    await page.locator('[data-testid="bell"]').click()
+    await expect(heard).toBeVisible({ timeout: 2000 })
+  }).toPass({ timeout: 20000 })
+  await heard.click()
+  await expect(page).toHaveURL(/\/super-admin\/qb\/withdrawals/)
   const row = page.locator('[data-testid="withdrawal-queue"]').locator('tr, li', { hasText: `Lekhok ${tag}` }).first()
   await row.locator('[data-action="pay"]').click()
   const pay = page.locator('[data-testid="process-form"]')
@@ -115,4 +125,9 @@ test('QB.10b a sale pays the writer, who withdraws it', async ({ page, browser }
   await writer.reload()
   await expect(writer.locator('[data-testid="earnings-balance"]')).toHaveText('৳0.00')
   await expect(writer.locator('[data-testid="withdrawal-list"] [data-status="paid"]').first()).toBeVisible()
+  await writer.locator('[data-testid="bell"]').click()
+  await writer.locator('[data-testid="bell-panel"] a[href="/notifications"]').click()
+  await expect(async () => {
+    await expect(writer.locator('[data-testid="notification-list"]')).toContainText('টাকা পাঠানো হয়েছে', { timeout: 2000 }).catch(async (e) => { await writer.reload(); throw e })
+  }).toPass({ timeout: 20000 })
 })

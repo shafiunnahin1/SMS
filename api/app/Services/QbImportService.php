@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\BusinessException;
 use App\Jobs\ParseQbImportBatch;
 use App\Jobs\ParseQbImportChunk;
+use App\Models\AuditLog;
 use App\Models\QbImportBatch;
 use App\Models\QbImportRecord;
 use App\Models\QbQuestion;
@@ -13,6 +14,7 @@ use App\Support\Pdf\PdfQuestionSplitter;
 use App\Support\Pdf\PdfTextExtractor;
 use App\Support\Toon\ToonDecoder;
 use App\Support\Toon\ToonException;
+use Illuminate\Http\File;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -25,28 +27,52 @@ class QbImportService
 {
     public const SCHEMA_V5 = 'exam-management.universal-content-json.v5';
 
-    public function __construct(private QbImportNormalizer $normalizer, private QbQuestionWriter $writer) {}
+    public function __construct(private QbImportNormalizer $normalizer, private QbQuestionWriter $writer, private QbImportPictures $pictures) {}
 
     /**
-     * @param list<array{name:string, bytes:string}> $files pasted text arrives as one file named "pasted.json" / "pasted.toon"
+     * @param list<array{name:string, bytes?:string, path?:string}> $files an upload by its path (it is never read whole here); pasted text as
+     *        the bytes of one file named "pasted.json" / "pasted.toon"
      */
     public function create(User $user, array $files, ?string $format = null, ?int $pageFrom = null, ?int $pageTo = null): array
     {
         if ($files === []) throw new BusinessException('nothing to import', 'qb_import_empty', 422);
         $max = (int) config('qb_import.max_files');
         if (count($files) > $max) throw new BusinessException("at most {$max} files", 'qb_import_too_many_files', 422, ['max' => $max]);
-        $format ??= $this->format($files[0]['name'], $files[0]['bytes']);
-        $list = array_map(fn ($f) => ['name' => mb_substr($f['name'], 0, 200), 'sha256' => hash('sha256', $f['bytes']), 'bytes' => strlen($f['bytes'])], $files);
+        $format ??= $this->format($files[0]['name'], $files[0]['bytes'] ?? (string) file_get_contents($files[0]['path'], false, null, 0, 1024));
+        $list = array_map(fn ($f) => ['name' => mb_substr($f['name'], 0, 200), 'sha256' => isset($f['path']) ? hash_file('sha256', $f['path']) : hash('sha256', $f['bytes']),
+            'bytes' => isset($f['path']) ? filesize($f['path']) : strlen($f['bytes'])], $files);
         $source = hash('sha256', $format . '|' . implode('|', array_column($list, 'sha256')) . ($format === 'pdf' ? "|{$pageFrom}-{$pageTo}" : ''));
 
-        $existing = QbImportBatch::where('created_by', $user->id)->where('source_sha256', $source)->where('status', '!=', 'failed')->latest('id')->first();
-        if ($existing) return [$existing, false];                       // the same upload again: the batch already made from it
+        if ($existing = $this->same($user, $source)) return [$existing, false];
 
         $batch = QbImportBatch::create(['uuid' => (string) Str::uuid(), 'format' => $format, 'files' => $list, 'source_sha256' => $source,
             'status' => 'parsing', 'created_by' => $user->id] + ($format === 'pdf' ? ['page_from' => $pageFrom, 'page_to' => $pageTo] : []));
-        foreach ($files as $i => $f) Storage::disk('private')->put($this->path($batch, $i), $f['bytes']);
+        foreach ($files as $i => $f) {
+            if (isset($f['path'])) Storage::disk('private')->putFileAs(dirname($this->path($batch, $i)), new File($f['path']), basename($this->path($batch, $i)));
+            else Storage::disk('private')->put($this->path($batch, $i), $f['bytes']);
+        }
         ParseQbImportBatch::dispatch($batch->id);
         return [$batch->fresh(), true];
+    }
+
+    /** D373: one ZIP - its table of contents is checked now (a refusal is told at once), its files are taken out in the queue */
+    public function createZip(User $user, string $name, string $path): array
+    {
+        $source = hash('sha256', 'zip|' . hash_file('sha256', $path));
+        if ($existing = $this->same($user, $source)) return [$existing, false];
+        $found = $this->pictures->inspect($path);
+        $files = array_map(fn ($r) => ['name' => mb_substr($name, 0, 100) . '/' . $r['name'], 'bytes' => $r['bytes']], $found['records']);
+        $uuid = (string) Str::uuid();
+        if (!Storage::disk('private')->putFileAs("platform/qb-imports/{$uuid}", new File($path), 'source.zip')) throw new \RuntimeException('the ZIP could not be stored');
+        $batch = QbImportBatch::create(['uuid' => $uuid, 'format' => 'zip', 'files' => $files, 'source_sha256' => $source, 'status' => 'parsing', 'created_by' => $user->id]);
+        ParseQbImportBatch::dispatch($batch->id);
+        return [$batch->fresh(), true];
+    }
+
+    /** the same upload again: the batch already made from it */
+    private function same(User $user, string $source): ?QbImportBatch
+    {
+        return QbImportBatch::where('created_by', $user->id)->where('source_sha256', $source)->where('status', '!=', 'failed')->latest('id')->first();
     }
 
     /** the first job: read every file once, check the totals, then queue the chunks */
@@ -57,6 +83,7 @@ class QbImportService
         $chunks = [];
         try {
             if ($batch->format === 'pdf' && !$this->extractPdf($batch)) return;
+            if ($batch->format === 'zip') $this->pictures->extract($batch);
             foreach ($batch->files as $i => $f) {
                 [$records, $document, $v] = $this->read($batch, $i);
                 $version ??= $v;
@@ -86,6 +113,7 @@ class QbImportService
             $n = is_array($raw) ? $this->normalizer->normalize($raw, $document)
                 : ['payload' => [], 'errors' => [['path' => '', 'message' => 'a question must be an object']], 'warnings' => [], 'type_slug' => null, 'has_math' => false];
             if ($batch->format === 'pdf') $n = $this->pdfNotes($batch, is_array($raw) ? $raw : [], $n);
+            $n['errors'] = array_merge($n['errors'], $this->pictures->errors($batch, $n['payload']));   // D373
             $rows[$index] = $n + ['page_number' => is_array($raw) && is_int($raw['page_number'] ?? null) ? $raw['page_number'] : null];
         }
         $dupes = $this->duplicates($rows);
@@ -138,22 +166,56 @@ class QbImportService
 
     /** the fields a reviewer may change on a staged record (quick edit and bulk settings) */
     public const EDITABLE = ['type', 'question_text', 'answer_text', 'explanation_text', 'language', 'difficulty', 'marks', 'subject', 'chapter', 'topic',
-        'class_levels', 'options', 'creative_parts', 'stimuli', 'items', 'occurrences'];
+        'class_levels', 'curriculum_node_ids', 'options', 'creative_parts', 'stimuli', 'items', 'occurrences'];
 
     /** quick edit / bulk settings: change the staged record only, then check it again exactly as on upload */
     public function edit(QbImportRecord $record, array $changes): QbImportRecord
     {
         if ($record->qb_question_id) throw new BusinessException('this record is already imported', 'qb_import_done', 422);
-        $payload = array_merge($record->payload ?? [], array_intersect_key($changes, array_flip(self::EDITABLE)));
+        $payload = $record->payload ?? [];
+        $sourceIndexes = $payload['source_occurrence_indexes'] ?? [];
+        unset($payload['source_occurrence_indexes']);
+        if (array_key_exists('source_occurrence', $changes)) {
+            $source = $changes['source_occurrence'];
+            unset($changes['source_occurrence']);
+            $occurrences = $payload['occurrences'] ?? [];
+            $occurrences = is_array($occurrences) ? array_values($occurrences) : [];
+            if (!is_array($source)) $source = [];
+            $sourceFields = ['note', 'institution_name', 'board', 'exam_type', 'year', 'question_number', 'set_label', 'page_reference'];
+            $source = array_intersect_key($source, array_flip($sourceFields));
+            $existingIndex = collect($occurrences)->search(fn ($occurrence) => is_array($occurrence) && $this->occurrenceKey($occurrence) === $this->occurrenceKey($source));
+            if ($existingIndex === false) {
+                $sourceIndexes[] = count($occurrences);
+                $occurrences[] = $source;
+            } else {
+                $sourceIndexes[] = $existingIndex;
+            }
+            $changes['occurrences'] = $occurrences;
+        }
+        $payload = array_merge($payload, array_intersect_key($changes, array_flip(self::EDITABLE)));
         if (array_key_exists('subject', $changes) && !array_key_exists('chapter', $changes)) unset($payload['chapter'], $payload['topic']);
         if (array_key_exists('chapter', $changes) && !array_key_exists('topic', $changes)) unset($payload['topic']);
-        $n = $this->normalizer->normalize(array_filter($payload, fn ($v) => $v !== null));
+        $n = $this->normalizer->normalize(array_filter($payload, fn ($v) => $v !== null), [], $sourceIndexes);
+        $n['errors'] = array_merge($n['errors'], $this->pictures->errors($record->batch, $n['payload']));
         $dupes = $this->duplicates([0 => $n]);
         $dupe = $dupes[0] ?? null;
         $status = $dupe === null ? 'none' : ($record->duplicate_question_id === $dupe && $record->duplicate_status !== 'none' ? $record->duplicate_status : 'possible');
         $record->update(['type_slug' => $n['type_slug'], 'payload' => $n['payload'], 'errors' => $n['errors'] ?: null, 'warnings' => $n['warnings'] ?: null,
             'has_math' => $n['has_math'], 'duplicate_status' => $status, 'duplicate_question_id' => $dupe, 'selected' => $record->selected && !$n['errors']]);
         return $record;
+    }
+
+    private function occurrenceKey(array $occurrence): string
+    {
+        $fields = ['note', 'institution_name', 'board', 'exam_type', 'year', 'question_number', 'set_label', 'page_reference'];
+        $normalized = [];
+        foreach ($fields as $field) {
+            $value = $occurrence[$field] ?? null;
+            $normalized[$field] = $field === 'year'
+                ? ($value === null || $value === '' ? null : (int) $value)
+                : (is_scalar($value) && trim((string) $value) !== '' ? trim((string) $value) : null);
+        }
+        return json_encode($normalized, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     }
 
     /** D124: rejecting marks the record with a "rejected" error (so it can never be selected or imported); un-rejecting checks it again */
@@ -165,18 +227,56 @@ class QbImportService
 
     public const REJECTED = 'rejected by the reviewer';
 
+    /** Create or reuse the draft for exactly one valid staged record and open it in the canonical editor. */
+    public function openEditorDraft(QbImportRecord $record, User $user): QbQuestion
+    {
+        try {
+            $result = DB::transaction(function () use ($record, $user) {
+                $locked = QbImportRecord::query()->lockForUpdate()->findOrFail($record->id);
+                if ($locked->qb_question_id) return ['question' => QbQuestion::findOrFail($locked->qb_question_id)];
+                if ($locked->errors) throw new BusinessException('only a valid staged question can open in the full editor', 'qb_import_invalid_record', 422);
+                if ($locked->duplicate_status === 'possible') throw new BusinessException('resolve the possible duplicate before opening the full editor', 'qb_import_duplicate_unresolved', 422);
+                if ($locked->duplicate_status === 'skip') throw new BusinessException('a skipped duplicate cannot open in the full editor', 'qb_import_duplicate_skipped', 422);
+
+                $errors = [];
+                $body = $this->normalizer->editorBody($locked->payload ?? [], function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
+                if ($errors) return ['errors' => $errors];
+
+                $in = $this->writer->placed($this->pictures->place($locked->batch, $body));
+                $question = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
+                    + ['language' => $locked->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'draft', 'created_by' => $user->id]);
+                $this->writer->children($question, $in, $user);
+                $this->writer->revision($question, $user);
+                $locked->update(['qb_question_id' => $question->id, 'selected' => false]);
+                return ['question' => $question];
+            }, 5);
+        } catch (ValidationException $e) {
+            $errors = collect($e->errors())->map(fn ($messages, $path) => ['path' => $path, 'message' => $messages[0] ?? 'invalid value'])->values()->all();
+            $record->update(['errors' => $errors, 'selected' => false]);
+            throw $e;
+        }
+
+        if (isset($result['errors'])) {
+            $record->update(['errors' => $result['errors'], 'selected' => false]);
+            $messages = [];
+            foreach ($result['errors'] as $error) $messages[$error['path'] ?: 'question'][] = $error['message'];
+            throw ValidationException::withMessages($messages);
+        }
+        return $result['question'];
+    }
+
     public function sourceBytes(QbImportBatch $batch): string
     {
         return Storage::disk('private')->get($this->path($batch, 0)) ?? '';
     }
 
-    /** "import selected": every selected, valid, not-yet-imported record whose duplicate question is resolved becomes a DRAFT of the
-     *  importing writer, saved through the editor's own steps; each in its own transaction, so one failure never undoes another */
+    /** D154: "import selected" saves each selected, valid record as a review item owned by the importing writer. */
     public function finalize(QbImportBatch $batch, User $user): array
     {
         $result = ['imported' => 0, 'invalid' => 0, 'duplicate_unresolved' => 0, 'skipped' => 0, 'failed' => 0];
-        QbImportRecord::where('qb_import_batch_id', $batch->id)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
-            ->chunkById(200, function ($records) use ($user, &$result) {
+        $batchId = $batch->id;
+        QbImportRecord::where('qb_import_batch_id', $batchId)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
+            ->chunkById(200, function ($records) use ($batch, $batchId, $user, &$result) {
                 foreach ($records as $r) {
                     if ($r->errors) { $result['invalid']++; continue; }
                     if ($r->duplicate_status === 'possible') { $result['duplicate_unresolved']++; continue; }
@@ -185,13 +285,16 @@ class QbImportService
                     $body = $this->normalizer->editorBody($r->payload, function ($path, $message) use (&$errors) { $errors[] = ['path' => $path, 'message' => $message]; });
                     if ($errors) { $r->update(['errors' => $errors, 'selected' => false]); $result['invalid']++; continue; }
                     try {
-                        DB::transaction(function () use ($r, $body, $user) {
-                            $in = $this->writer->placed($body);
+                        DB::transaction(function () use ($batch, $batchId, $r, $body, $user) {
+                            $in = $this->writer->placed($this->pictures->place($batch, $body));
                             $q = QbQuestion::create(collect($in)->except(QbQuestionWriter::CHILDREN)->all()
-                                + ['language' => $r->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'draft', 'created_by' => $user->id]);
+                                + ['language' => $r->payload['language'] ?? 'und', 'content_mode' => 'mixed', 'status' => 'review', 'created_by' => $user->id]);
                             $this->writer->children($q, $in, $user);
                             $this->writer->revision($q, $user);
                             $r->update(['qb_question_id' => $q->id, 'selected' => false]);
+                            // D154 / D172: the importing writer is the actor, also when no request is logged in (a queued or console finalize)
+                            AuditLog::create(['institution_id' => $q->institution_id ?? null, 'user_id' => $user->id, 'action' => 'qb.import.submitted', 'model' => 'QbQuestion',
+                                'model_id' => $q->id, 'new_data' => ['batch_id' => $batchId, 'record_id' => $r->id, 'from' => 'draft', 'to' => 'review'], 'ip_address' => request()?->ip()]);
                         });
                         $result['imported']++;
                     } catch (ValidationException $e) {
@@ -226,7 +329,7 @@ class QbImportService
             return [$records, [], 'pdf'];
         }
         $bytes = Storage::disk('private')->get($this->path($batch, $fileIndex)) ?? '';
-        $data = $batch->format === 'toon' ? ToonDecoder::decode($bytes) : json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $bytes), true, 64, JSON_THROW_ON_ERROR);
+        $data = pathinfo($this->path($batch, $fileIndex), PATHINFO_EXTENSION) === 'toon' ? ToonDecoder::decode($bytes) : json_decode(preg_replace('/^\xEF\xBB\xBF/', '', $bytes), true, 64, JSON_THROW_ON_ERROR);
         if (!is_array($data)) throw new BusinessException('the file is not a question list', 'qb_import_shape', 422);
         if (array_is_list($data)) return [$data, [], self::SCHEMA_V5];
         if (!array_key_exists('questions', $data) || !is_array($data['questions'])) throw new BusinessException('the file has no "questions" list', 'qb_import_shape', 422);
@@ -296,6 +399,7 @@ class QbImportService
 
     private function path(QbImportBatch $batch, int $i): string
     {
-        return "platform/qb-imports/{$batch->uuid}/{$i}." . $batch->format;
+        $ext = $batch->format === 'zip' ? strtolower(pathinfo($batch->files[$i]['name'], PATHINFO_EXTENSION)) : $batch->format;
+        return "platform/qb-imports/{$batch->uuid}/{$i}.{$ext}";
     }
 }

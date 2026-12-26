@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
-use App\Jobs\{NotifyAbsentParentsJob, SendSmsJob};
+use App\Jobs\{AnnounceAttendanceJob, NotifyAbsentParentsJob};
 use App\Models\{Attendance, Batch, BatchTeacher, Enrollment, Holiday, Student, Teacher, User};
 use App\Support\{Tenancy, TenantBulk};
 use Carbon\Carbon;
@@ -27,6 +27,7 @@ class AttendanceService
 
         $enrolled = Enrollment::where('batch_id', $batch->id)->where('status', 'active')
             ->whereIn('student_id', collect($data['records'])->pluck('student_id'))->pluck('student_id')->flip();
+        $before = Attendance::where('batch_id', $batch->id)->where('date', $date)->whereIn('student_id', $enrolled->keys())->get(['student_id', 'status', 'taken_by'])->keyBy('student_id');
         $absent = [];
 
         DB::transaction(function () use ($data, $batch, $date, $enrolled, $institution, &$absent) {
@@ -43,7 +44,17 @@ class AttendanceService
         });
 
         // the alerts are built in the queue, not in the request: saving a sheet stays a fixed handful of queries (AttendanceBulkQueryCountTest)
-        if ($absent) NotifyAbsentParentsJob::dispatch($absent, $date, $batch->id, $institution->id)->afterCommit();
+        // D197 AAD.3: a student on approved leave gets no absent SMS, whatever the sheet says
+        if ($absent) $absent = array_values(array_diff($absent, array_keys(\App\Models\StudentLeaveRequest::onLeave($absent, $date))));
+        // D365 PUSH.3 (part 4): the bell speaks of a changed status only. Told present and now absent: told again; absent on the last sheet too: known
+        $was = fn (int $id) => $before->get($id)?->status;
+        $back = array_values(array_filter($absent, fn ($id) => in_array($was($id), ['present', 'late'], true)));
+        $known = array_values(array_filter($absent, fn ($id) => $was($id) === 'absent' && $before[$id]->taken_by));
+        if ($absent) NotifyAbsentParentsJob::dispatch($absent, $date, $batch->id, $institution->id, $back, $known, now()->getTimestamp())->afterCommit();
+        // a sheet of an earlier day filled in late is no news; a correction of what was written is
+        $here = collect($data['records'])->filter(fn ($r) => in_array($r['status'], ['present', 'late'], true) && $was($r['student_id']) !== $r['status'] && ($date === today()->toDateString() || $was($r['student_id'])))
+            ->mapWithKeys(fn ($r) => [(int) $r['student_id'] => $r['status']])->all();
+        if ($here) AnnounceAttendanceJob::dispatch($here, $date, $batch->id, now()->getTimestamp(), $institution->id)->afterCommit();
         return ['saved' => count($data['records']), 'absent_count' => count($absent)];
     }
 
@@ -56,19 +67,24 @@ class AttendanceService
         return $teacher && ((int) $batch->teacher_id === $teacher->id || BatchTeacher::where('batch_id', $batch->id)->where('teacher_id', $teacher->id)->exists());
     }
 
-    /** NotifyAbsentParentsJob: one SMS per absent student's guardian, in the guardian's language */
-    public function notifyAbsentParents(array $studentIds, string $date, Batch $batch): void
+    /** NotifyAbsentParentsJob: one SMS per absent student's guardian, in the guardian's language, and a bell row for each parent (D365
+     *  BELL.1: once per student, batch and day, whatever the SMS setting; none when the sheet was corrected meanwhile).
+     *  PUSH.3: $back were present or late before and are told again; $known were told with the last sheet */
+    public function notifyAbsentParents(array $studentIds, string $date, Batch $batch, array $back = [], array $known = [], int $moment = 0): void
     {
         $when = Carbon::parse($date)->format('d/m/Y');
         $sms = app(SmsService::class);
-        Student::with(['user:id,name', 'parents'])->whereIn('id', $studentIds)->get()->each(function (Student $s) use ($when, $batch, $sms) {
+        $absent = Attendance::where('batch_id', $batch->id)->where('date', $date)->where('status', 'absent')->whereIn('student_id', $studentIds)->pluck('student_id')->flip();
+        Student::with(['user:id,name', 'parents'])->whereIn('id', $studentIds)->get()->each(function (Student $s) use ($when, $batch, $sms, $absent, $date, $back, $known, $moment) {
             $parent = $s->parents->firstWhere('pivot.is_primary', true) ?? $s->parents->first();
             $prefs = $parent?->notification_preferences ?? [];
             if (($prefs['sms'] ?? true) && ($prefs['absent_alert'] ?? true)) {
                 $name = $s->user?->name ?? $s->student_id;
-                $text = __('sms.absent', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
-                SendSmsJob::dispatch($s->guardian_phone, $text, Tenancy::current()->id);
+                $text = app(\App\Services\Sms\SmsTemplates::class)->text('absent_alert', ['name' => $name, 'date' => $when, 'batch' => $batch->name], $sms->localeFor($parent, Tenancy::current()));
+                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('attendance_absent', $s->guardian_phone, $text);   // D208
             }
+            if ($absent->has($s->id) && !in_array($s->id, $known)) app(\App\Services\Notifications\Bell::class)->later($s->parents->modelKeys(), 'attendance_absent', 'bell.absent',
+                ['name' => $s->user?->name ?? $s->student_id, 'date' => $when, 'batch' => $batch->name], ['student_id' => $s->id, 'date' => $date], "absent:{$batch->id}:{$date}:{$s->id}" . (in_array($s->id, $back) ? ":{$moment}" : ''));
         });
     }
 

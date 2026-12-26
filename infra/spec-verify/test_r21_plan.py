@@ -33,7 +33,7 @@ class R21PlanningTests(unittest.TestCase):
     def test_implementation_flag_cannot_activate_work(self):
         self.reject(lambda s, g: s.update(implementation_authorized=True), 'implementation authorization')
 
-    def test_only_the_d114_d117_dataset_slice_is_executable(self):
+    def test_d114_d117_dataset_slice_contract_is_preserved(self):
         slice_ = self.scope['approved_execution_slices'][0]
         self.assertEqual('R2.1.2', slice_['parent_task'])
         self.assertEqual(['R2.1.1'], slice_['depends_on'])
@@ -41,6 +41,80 @@ class R21PlanningTests(unittest.TestCase):
         self.assertFalse(slice_['accepted'])
         self.assertFalse(self.scope['runtime_switch']['authorized'])
         self.assertTrue(all(not task['executable'] for task in self.scope['tasks']))
+
+    def test_d139_language_curriculum_is_a_separate_approved_slice(self):
+        slice_ = self.scope['approved_execution_slices'][1]
+        self.assertEqual('R2.1.2-language-curriculum', slice_['id'])
+        self.assertEqual(['D138', 'D139', 'D144', 'D145', 'D149'], slice_['decisions'])
+        self.assertEqual(['R2.1.2'], slice_['depends_on'])
+        self.assertEqual(['qb_curriculum_versions', 'qb_curriculum_nodes',
+                          'qb_question_curriculum_nodes',
+                          'qb_curriculum_version_class_level'], slice_['tables'])
+        self.assertFalse(slice_['accepted'])
+        self.assertEqual(['qb_curriculum_versions', 'qb_curriculum_nodes',
+                          'qb_question_curriculum_nodes',
+                          'qb_curriculum_version_class_level', 'qb_paper_revisions'],
+                         self.scope['authorized_new_objects']['tables'])
+        self.assertFalse(self.scope['runtime_switch']['authorized'])
+
+    def test_d146_graph_tool_viewport_is_css_only_and_separate(self):
+        slice_ = next(s for s in self.scope['approved_execution_slices']
+                      if s['id'] == 'R2.1.2-graph-tool-viewport')
+        self.assertEqual(['D146'], slice_['decisions'])
+        self.assertEqual(['R2.1.2'], slice_['depends_on'])
+        self.assertEqual([], slice_['tables'])
+        self.assertEqual([], slice_['routes'])
+        self.assertIn('CSS-only graph-builder viewport layout', slice_['scope'])
+        self.assertFalse(slice_['accepted'])
+        self.assertFalse(self.scope['runtime_switch']['authorized'])
+
+    def test_d150_source_attribution_is_non_schema_and_leaves_parent_blocked(self):
+        slice_ = next(s for s in self.scope['approved_execution_slices']
+                      if s['id'] == 'R2.1.3-json-toon-import')
+        self.assertEqual(['D123', 'D150'], slice_['decisions'])
+        self.assertEqual('R2.1.3', slice_['parent_task'])
+        self.assertEqual(['R2.1.2'], slice_['depends_on'])
+        self.assertEqual([], slice_['tables'])
+        self.assertEqual([], slice_['routes'])
+        self.assertFalse(slice_['accepted'])
+        self.assertEqual(['GET /question-bank/papers/{id}/revisions'], self.scope['authorized_new_objects']['routes'])
+        self.assertFalse(self.scope['runtime_switch']['authorized'])
+        parent = next(t for t in self.scope['tasks'] if t['id'] == 'R2.1.3')
+        self.assertFalse(parent['executable'])
+        self.assertFalse(parent['accepted'])
+        self.assertIn('question_number', slice_['scope'])
+        self.assertIn('idempotent', slice_['done_when'])
+
+    def test_d182_qbo_tasks_are_narrow_and_dependency_gated(self):
+        self.assertEqual('D182', self.scope['scoped_execution_decision'])
+        self.assertFalse(self.scope['implementation_authorized'])
+        self.assertFalse(self.scope['runtime_switch']['authorized'])
+        slices = {s['id']: s for s in self.scope['approved_execution_slices']
+                  if s['id'] in {'QBO.1', 'QBO.2', 'QBO.3'}}
+        self.assertEqual({'QBO.1', 'QBO.2', 'QBO.3'}, set(slices))
+        self.assertEqual(['QBS.1'], slices['QBO.1']['depends_on'])
+        self.assertEqual(['QBO.1'], slices['QBO.2']['depends_on'])
+        self.assertEqual(['QBO.1'], slices['QBO.3']['depends_on'])
+        self.assertEqual(['D179'], slices['QBO.1']['decisions'])
+        self.assertEqual(['D180'], slices['QBO.2']['decisions'])
+        self.assertEqual(['D181'], slices['QBO.3']['decisions'])
+        self.assertEqual(['qb_paper_revisions'], slices['QBO.2']['tables'])
+        self.assertEqual([], slices['QBO.3']['tables'])
+        self.assertTrue(all(s['authorization_decision'] == 'D182' and
+                            s['executable'] and not s['accepted'] for s in slices.values()))
+
+    def test_d182_qbo_plan_requires_locked_authorization(self):
+        original_read = Path.read_text
+
+        def without_d182(path, *args, **kwargs):
+            text = original_read(path, *args, **kwargs)
+            if path == ROOT / 'docs/LOCKED-DECISIONS.md':
+                return text.replace('| D182 |', '| D183 |')
+            return text
+
+        with patch.object(Path, 'read_text', without_d182):
+            errors = G.validate(ROOT, self.scope, self.gaps)
+        self.assertTrue(any('D182 locked decision' in error for error in errors), errors)
 
     def test_approved_slice_cannot_gain_objects_or_scope(self):
         self.scope['approved_execution_slices'][0]['tables'].append('invented')
@@ -89,7 +163,7 @@ class R21PlanningTests(unittest.TestCase):
         self.reject(lambda s, g: s.update(source_policy='execute_tests'), 'source access policy')
 
     def test_new_objects_and_fake_existing_route_are_rejected(self):
-        self.reject(lambda s, g: s['authorized_new_objects']['tables'].append('new_table'), 'application objects')
+        self.reject(lambda s, g: s['authorized_new_objects']['tables'].append('new_table'), 'only D139/D145')
         self.scope, self.gaps = G.load(ROOT)
         self.reject(lambda s, g: s['tasks'][1]['existing_route_anchors'].append(
             'api/routes/api.php::InventedController::publish'), 'existing route')

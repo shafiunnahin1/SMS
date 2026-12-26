@@ -43,6 +43,8 @@
 - `qb_subjects` (name_bn, name_en, code), `qb_class_level_subject` (pivot)
 - `qb_chapters` (qb_subject_id, name_bn, name_en, number, sort_order), `qb_chapter_class_level` (pivot — একই অধ্যায় একাধিক শ্রেণিতে)
 - `qb_topics` (qb_chapter_id, name_bn, name_en, sort_order)
+- D139: ভাষা-পত্রের নমনীয় পাঠ্যক্রম `qb_curriculum_versions` ও `qb_curriculum_nodes`-এ থাকে। সংস্করণ বিষয়ের সাথে যুক্ত; নোড একই সংস্করণে যেকোনো গভীরতার Part/Unit/Lesson/Text/Topic/Other হতে পারে এবং `sort_order` অনুযায়ী সাজে। ঐচ্ছিক legacy chapter/topic link পুরনো ফিল্টারকে সহায়তা করে। `qb_question_curriculum_nodes` প্রশ্নের সাথে শূন্য বা একাধিক নোড যুক্ত করে; এটি প্রশ্নের ধরন বা পরীক্ষার পার্ট নয়।
+- D139: ভাষা-পত্রের নমনীয় পাঠ্যক্রম `qb_curriculum_versions` ও `qb_curriculum_nodes`-এ থাকে। সংস্করণ বিষয়ের সাথে যুক্ত; নোড একই সংস্করণে যেকোনো গভীরতার Part/Unit/Lesson/Text/Topic/Other হতে পারে এবং `sort_order` অনুযায়ী সাজে। ঐচ্ছিক legacy chapter/topic link পুরনো ফিল্টারকে সহায়তা করে। `qb_question_curriculum_nodes` প্রশ্নের সাথে শূন্য বা একাধিক নোড যুক্ত করে; এটি প্রশ্নের ধরন বা পরীক্ষার পার্ট নয়।
 
 **খ. প্রশ্ন (প্ল্যাটফর্ম)** — qbank-এর মডেল থেকে
 - `qb_question_types` (slug, name_bn, name_en, family — `mcq|creative|short|fill_gap|matching|true_false|ordering|writing|other`, ui_config JSON, is_active, sort_order) — qbank-এর ~৭৭টি slug সিড হিসেবে আসে।
@@ -50,7 +52,7 @@
 - `qb_question_options` (qb_question_id, label, content_json, content_text, is_correct, sort_order)
 - `qb_creative_parts` (qb_question_id, part_label ক/খ/গ/ঘ, cognitive_level `knowledge|understanding|application|higher_order`, marks, question_json/text, answer_json/text)
 - `qb_question_items` / `qb_question_stimuli` — ফাঁকা-পূরণ, ম্যাচিং, অনুচ্ছেদ-ভিত্তিক প্রশ্নের কাঠামো (qbank-এর structured model; task QB.4)
-- `qb_question_class_level` (pivot), `qb_question_occurrences` (board, institution_name, exam_type, year — "কোন বোর্ড-পরীক্ষায় এসেছিল")
+- `qb_question_class_level` (pivot), `qb_question_occurrences` (board, institution_name, exam_type, question_number, set_label, year, note, page_reference — "কোথায় এসেছিল")
 - `qb_question_revisions` (qb_question_id, snapshot JSON, edited_by) — লেখকের প্রতিটি সংরক্ষণ
 - `qb_media` (path on the platform's private disk, mime, size, uploaded_by) + `qb_media_links` (polymorphic) — ছবি, ডায়াগ্রাম
 
@@ -169,6 +171,23 @@
 | qbank-এর বিদ্যমান প্রশ্ন ও পাঠ্যক্রম-ডেটা | **আমদানি-কমান্ড** `qb:import-from-qbank` (qbank-এর ডেটাবেস থেকে, dry-run আগে) — মালিকের লেখা প্রশ্ন হারায় না (QB.10) |
 
 নতুন frontend লাইব্রেরি `mathlive` (গণিত-এডিটর, qbank-এ যা আছে) — মালিক অনুমোদন দিয়েছেন (D66); QB.3-এ `Change-Request: D66` সহ যোগ হয়।
+
+---
+
+### ৬.১ ছবিসহ প্রশ্ন এক ZIP-এ (D373, QBZ.1)
+`/writer/imports` পাতায় JSON/TOON/PDF-এর পাশে একটি `.zip` দেওয়া যায় (`POST /writer/imports` এর ঘর `zip`)।
+
+| বিষয় | নিয়ম |
+|---|---|
+| ZIP-এ কী থাকে | এক বা একাধিক `.json`/`.toon` (সর্বোচ্চ ১০টি, প্রতিটি ২০ MB) ও `images/` ফোল্ডারে ছবি। পুরো জিনিসটি একটি বাড়তি ফোল্ডারের ভেতরে থাকলেও চলে। অন্য ফাইল বাদ যায়, পাতায় নাম দেখায় |
+| ছবি বসানো | যেকোনো লেখায় ঠিক জায়গায় `[[image:name.png]]`; অথবা তালিকা `images: ["name.png"]` (প্রশ্নের লেখার শেষে বসে)। বড়-ছোট হাতের অক্ষরে তফাত নেই; এক প্রশ্নে সর্বোচ্চ ১০টি। শূন্যস্থানের উত্তর, মিলকরণের ডান পাশ ও টেবিলের ঘরে ছবি বসে না |
+| ছবি | jpg, png, webp, gif; ধরন দেখা হয় ভেতরের তথ্য থেকে; প্রতিটি সর্বোচ্চ ২ MB; SVG নয় |
+| সীমা | ZIP ৯০ MB, ১,০০০ ছবি, খুললে ৩০০ MB (`config/qb_import.php`)। ৯০ MB বাড়ানো যাবে না: Cloudflare Tunnel সাধারণত ১০০ MB-এর বেশি request নেয় না |
+| সঙ্গে সঙ্গে ফেরত | পাসওয়ার্ড দেওয়া ZIP, ZIP-এর ভেতরে ZIP, অনিরাপদ ঠিকানা, একই নামের দুই ছবি, প্রশ্নের ফাইল নেই, সীমার বেশি |
+| যাচাইয়ের পাতা | প্রশ্ন ছবিসহ দেখায়; উপরে তালিকা: নাম আছে ছবি নেই, নেওয়া যায়নি, কোনো প্রশ্নে বসেনি। ছবি না থাকলে বা নেওয়া না গেলে শুধু সেই প্রশ্নটি ত্রুটি |
+| প্রশ্নব্যাংকে | প্রশ্ন যাচাইয়ে পাঠালে (বা ফুল এডিটরে খুললে) তবেই ছবি `qb_media`-তে যায়, এক আমদানিতে এক ছবি একবার, মালিক আমদানিকারী। নামটি তখন এডিটরের ছবির চিহ্ন হয়ে যায়। উত্তরের ছবি উত্তরের মতোই তালাবদ্ধ |
+
+**সার্ভার:** `QbImportPictures` ZIP-টি ডিস্ক থেকে একটি একটি করে পড়ে; ভেতরের নাম দিয়ে কিছু লেখা হয় না। ছবি ও `pictures.json` থাকে private ডিস্কে `platform/qb-imports/{uuid}/`-তে; পড়া শেষে ZIP-টি মুছে যায়। nginx শুধু `/api/v1/writer/imports` ঠিকানায় ১০০ MB নেয় (বাকি সব ১০ MB); PHP-র সীমা `api/docker/php/uploads.ini`-তে, যা api image-এর ভেতরে যায়। নতুন টেবিল, কলাম বা package নেই।
 
 ---
 

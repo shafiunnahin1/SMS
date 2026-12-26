@@ -63,7 +63,7 @@ class SmsRechargeTest extends TestCase
         Http::assertSent(fn ($r) => str_ends_with($r->url(), '/checkout/create') && $r['amount'] === '500.00' && $r['currency'] === 'BDT' && $r['mode'] === '0011' && $r['payerReference'] === $ref
             && $r['callbackURL'] === "https://{$this->central}/api/v1/billing/bkash/callback?ref={$ref}");
 
-        $this->returnFromBkash($ref)->assertRedirect('http://' . $this->hostOf($i) . '/admin/sms?recharge=success');
+        $this->returnFromBkash($ref)->assertRedirect('http://' . $this->hostOf($i) . '/admin/wallet?recharge=success');
         $this->assertSame('501.00', $i->fresh()->sms_balance);
         $row = Tenancy::as($i, fn () => SmsCreditTransaction::sole());
         $this->assertSame(['purchase', '500.00', '501.00', "bkash:{$ref}"], [$row->type, $row->amount, $row->balance_after, $row->reference]);
@@ -77,16 +77,16 @@ class SmsRechargeTest extends TestCase
     {
         $this->fakeBkash();
         [$i, , $ref] = $this->start();
-        $this->returnFromBkash($ref, 'failure')->assertRedirect('http://' . $this->hostOf($i) . '/admin/sms?recharge=failed');
-        $this->returnFromBkash($ref, 'cancel')->assertRedirect('http://' . $this->hostOf($i) . '/admin/sms?recharge=cancelled');
-        $this->returnFromBkash($ref, 'success', 'OTHER')->assertRedirect('http://' . $this->hostOf($i) . '/admin/sms?recharge=failed');
+        $this->returnFromBkash($ref, 'failure')->assertRedirect('http://' . $this->hostOf($i) . '/admin/wallet?recharge=failed');
+        $this->returnFromBkash($ref, 'cancel')->assertRedirect('http://' . $this->hostOf($i) . '/admin/wallet?recharge=cancelled');
+        $this->returnFromBkash($ref, 'success', 'OTHER')->assertRedirect('http://' . $this->hostOf($i) . '/admin/wallet?recharge=failed');
         $this->returnFromBkash('NOPE123')->assertNotFound();
         $this->assertSame('1.00', $i->fresh()->sms_balance);
 
         foreach ([['transactionStatus' => 'Completed', 'amount' => '50', 'merchantInvoiceNumber' => $ref], ['transactionStatus' => 'Initiated', 'amount' => '500', 'merchantInvoiceNumber' => $ref],
                   ['statusCode' => '2056', 'statusMessage' => 'Invalid Payment State']] as $answer) {
             $this->executeAnswer = $answer;
-            $this->returnFromBkash($ref)->assertRedirect('http://' . $this->hostOf($i) . '/admin/sms?recharge=failed');
+            $this->returnFromBkash($ref)->assertRedirect('http://' . $this->hostOf($i) . '/admin/wallet?recharge=failed');
         }
         $this->assertSame(['1.00', 0], [$i->fresh()->sms_balance, Tenancy::as($i, fn () => SmsCreditTransaction::count())]);
     }
@@ -98,7 +98,7 @@ class SmsRechargeTest extends TestCase
         $host = $this->hostOf($i);
         $this->api('POST', $host, 'subscription/sms-credits', $this->makeUser($i, 'accountant'), ['amount' => 500])->assertForbidden();
         $admin = $this->makeUser($i, 'admin');
-        $this->api('POST', $host, 'subscription/sms-credits', $admin, ['amount' => 5])->assertStatus(422);
+        $this->api('POST', $host, 'subscription/sms-credits', $admin, ['amount' => '0.50'])->assertStatus(422);
         $this->api('POST', $host, 'subscription/sms-credits', $admin, ['amount' => '10.555'])->assertStatus(422);
 
         config(['services.bkash.app_key' => null]);

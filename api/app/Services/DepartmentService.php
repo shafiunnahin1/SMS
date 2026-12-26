@@ -69,6 +69,7 @@ class DepartmentService
             foreach ($existing as $assignment) {
                 if ($assignment->status === 'active' && !in_array($assignment->duty_id, $ids, true)) $this->revokeAssignment($assignment, $principal);
             }
+            $given = false;
             foreach ($ids as $dutyId) {
                 $assignment = $existing->firstWhere('duty_id', $dutyId);
                 if ($assignment?->status === 'active') continue;
@@ -76,15 +77,17 @@ class DepartmentService
                 if ($assignment) $assignment->forceFill($values)->save();
                 else $assignment = DepartmentDutyAssignment::create($values + ['membership_id' => $member->id, 'duty_id' => $dutyId]);
                 $this->auditAssignment('department_duty_assignment.granted', $assignment, $principal);
+                $given = true;
             }
+            if ($given) app(\App\Services\Notifications\Announcer::class)->dutyGiven($member);   // D365 PUSH.3: several new duties are one message
             return $member;
         });
     }
 
     private function membershipUser(int $id): User
     {
-        // Legacy roles are reviewed/mapped only in R3.6b, never silently converted here.
-        return User::inTenant()->where('role', 'institution_staff')->whereKey($id)->lockForUpdate()->firstOrFail();
+        // Legacy roles are reviewed/mapped only in R3.6b, never silently converted here. D206 TDM.1: a teacher may be a member too.
+        return User::inTenant()->whereIn('role', ['institution_staff', 'teacher'])->whereKey($id)->lockForUpdate()->firstOrFail();
     }
 
     private function validateMembership(array $input, ?DepartmentMembership $member = null): void
@@ -256,7 +259,7 @@ class DepartmentService
             $institution = Institution::whereKey($tenant->id)->lockForUpdate()->firstOrFail();
             if ($institution->status !== 'active') $this->forbidden();
             return Tenancy::as($institution, function () use ($actor, $operation) {
-                $principal = User::inTenant()->whereKey($actor->id)->lockForUpdate()->first();
+                $principal = \App\Support\AdminPanel::asAdmin(User::inTenant()->whereKey($actor->id)->lockForUpdate()->first());   // D359 PGR.1: the access page ticked
                 if (!$principal || !$principal->is_active || $principal->role !== 'admin'
                     || ($principal->locked_until && $principal->locked_until->isFuture())) $this->forbidden();
                 return $operation($principal);

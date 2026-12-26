@@ -3,9 +3,8 @@
 namespace App\Services;
 
 use App\Exceptions\BusinessException;
-use App\Jobs\SendSmsJob;
 use App\Models\{AuditLog, Expense, FeePayment, FeeRefund, Student, User};
-use App\Support\{Money, Tenancy};
+use App\Support\{AdminPanel, Money, Tenancy};
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +16,7 @@ class FeeRefundService
 
     private function actor(int $by): User
     {
-        $user = User::whereKey($by)->where('institution_id', Tenancy::current()->id)->where('is_active', true)->first();
+        $user = AdminPanel::asAdmin(User::whereKey($by)->where('institution_id', Tenancy::current()->id)->where('is_active', true)->first());   // D359 PGR.1
         if (!$user || !in_array($user->role, ['admin', 'accountant', 'institution_staff'], true)) throw new AuthorizationException();   // D101 staff: request/process only (approve/reject stay admin)
         return $user;
     }
@@ -117,6 +116,7 @@ class FeeRefundService
             $this->validateLines($data);
             $root = FeeRefund::create($data + ['revision' => 1, 'status' => 'requested', 'requested_by' => $by]);
             AuditLog::record('refund.requested', $root);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->refundRequested($root->id, (int) $root->student_id, $by);   // D365 PUSH.3
             return $this->find($root->id);
         });
     }
@@ -140,7 +140,8 @@ class FeeRefundService
             if ($latest->status !== ($action === 'process' ? 'approved' : 'requested')) $this->conflict();
             $exception = false;
             if ($action === 'approve' && (int) $root->requested_by === $by) {
-                $exception = User::where('institution_id', Tenancy::current()->id)->where('role', 'admin')->where('is_active', true)->count() === 1;
+                // the sole admin only: for a person working by a page tick there is always the admin to approve
+                $exception = !AdminPanel::active($actor) && User::where('institution_id', Tenancy::current()->id)->where('role', 'admin')->where('is_active', true)->count() === 1;
                 if (!$exception) throw new AuthorizationException();
             }
             $values = $latest->only(self::FIELDS);
@@ -174,8 +175,10 @@ class FeeRefundService
             if ($action === 'process') {
                 $student = Student::findOrFail($root->student_id);
                 $locale = app(SmsService::class)->localeFor($student->primaryParent(), Tenancy::current());
-                SendSmsJob::dispatch($student->guardian_phone, __('refund.sms', ['amount' => $snapshot->amount,
-                    'receipt' => $snapshot->reversal_receipt_no], $locale), Tenancy::current()->id, $by, transactional: true)->afterCommit();
+                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_refund', $student->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('fee_refund', ['amount' => $snapshot->amount,
+                    'receipt' => $snapshot->reversal_receipt_no], $locale), $by, true);   // D208
+                app(\App\Services\Notifications\Bell::class)->later($student->parents()->pluck('users.id')->all(), 'fee_refund', 'bell.fee_refund',
+                    ['name' => $student->user?->name ?? $student->student_id, 'amount' => $snapshot->amount, 'receipt' => $snapshot->reversal_receipt_no], ['refund_id' => $root->id], "refund:{$root->id}");   // D365 PUSH.3
             }
             return $this->find($id);
         });

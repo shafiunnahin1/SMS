@@ -2,8 +2,9 @@
 
 namespace Tests\Feature\QuestionBank;
 
-use App\Models\{QbImportBatch, QbImportRecord, QbQuestion, QbQuestionType, QbSubject, User};
+use App\Models\{AuditLog, QbCurriculumNode, QbCurriculumVersion, QbImportBatch, QbImportRecord, QbQuestion, QbQuestionType, QbSubject, User};
 use App\Services\QbImportService;
+use App\Support\Tenancy;
 use App\Support\Toon\ToonEncoder;
 use Database\Seeders\QbQuestionTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -112,6 +113,26 @@ class QbJsonToonImportTest extends TestCase
             ->assertJsonPath('data.counts.parsed', 3);
     }
 
+    public function test_import_batches_are_listed_by_creation_time_newest_first(): void
+    {
+        $firstQuestions = $this->questions();
+        $firstQuestions['document']['title'] = 'first';
+        $first = $this->upload($this->writer, 'first.json', json_encode($firstQuestions, JSON_UNESCAPED_UNICODE))->assertCreated()->json('data');
+
+        $secondQuestions = $this->questions();
+        $secondQuestions['document']['title'] = 'second';
+        $second = $this->upload($this->writer, 'second.json', json_encode($secondQuestions, JSON_UNESCAPED_UNICODE))->assertCreated()->json('data');
+
+        $firstBatch = QbImportBatch::where('uuid', $first['id'])->firstOrFail();
+        $firstBatch->created_at = now()->addMinute();
+        $firstBatch->saveQuietly();
+
+        $rows = $this->api('GET', $this->central, 'writer/imports', $this->writer)->assertOk()->json('data');
+
+        $this->assertSame([$first['id'], $second['id']], array_column($rows, 'id'));
+        $this->assertGreaterThan($rows[1]['created_at'], $rows[0]['created_at']);
+    }
+
     public function test_only_the_owner_and_the_super_admin_see_a_batch(): void
     {
         $uuid = $this->upload($this->writer, 'q.json', json_encode($this->questions()))->json('data.id');
@@ -122,6 +143,185 @@ class QbJsonToonImportTest extends TestCase
         $this->assertSame([], $this->api('GET', $this->central, 'writer/imports', $other)->json('data'));
         $this->api('GET', $this->central, "writer/imports/{$uuid}", $mod)->assertForbidden();
         $this->api('GET', $this->central, "writer/imports/{$uuid}", $super)->assertOk();
+    }
+
+    public function test_d150_bulk_source_attribution_is_additive_idempotent_and_round_trips(): void
+    {
+        $questions = $this->questions();
+        $existing = ['note' => 'board', 'institution_name' => 'Dhaka Board', 'board' => 'DB', 'exam_type' => 'SSC', 'year' => 2025,
+            'question_number' => '12', 'set_label' => 'A', 'page_reference' => 'p. 8'];
+        $questions['questions'][0]['occurrences'] = [$existing];
+        $uuid = $this->upload($this->writer, 'q.json', json_encode($questions, JSON_UNESCAPED_UNICODE))->json('data.id');
+        $record = QbImportRecord::where('record_index', 0)->firstOrFail();
+        $this->assertSame([$existing], $record->payload['occurrences']);
+
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/select", $this->writer, ['record_ids' => [$record->id], 'selected' => true])->assertOk();
+        $source = ['note' => 'school', 'institution_name' => 'North High School', 'board' => 'NHS', 'exam_type' => 'Final', 'year' => 2026,
+            'question_number' => '4(b)', 'set_label' => 'B', 'page_reference' => 'p. 19'];
+        $apply = fn () => $this->api('POST', $this->central, "writer/imports/{$uuid}/settings", $this->writer,
+            ['selected' => true, 'changes' => ['source_occurrence' => $source]])->assertOk();
+        $apply();
+        $apply();
+        $record->refresh();
+        $this->assertSame([$existing, $source], $record->payload['occurrences']);
+        $this->api('PATCH', $this->central, "writer/imports/{$uuid}/records/{$record->id}", $this->writer, ['question_text' => 'Edited after source apply'])->assertOk();
+        $record->refresh();
+        $this->assertSame([$existing, $source], $record->payload['occurrences'], 'quick edit preserves source history');
+
+        $result = $this->api('POST', $this->central, "writer/imports/{$uuid}/finalize", $this->writer)->assertOk()->json('result');
+        $this->assertSame(1, $result['imported']);
+        $question = QbQuestion::findOrFail($record->fresh()->qb_question_id);
+        $this->assertSame([$existing, $source], $question->occurrences()->get()->map(fn ($row) => $row->only([
+            'note', 'institution_name', 'board', 'exam_type', 'year', 'question_number', 'set_label', 'page_reference',
+        ]))->all());
+    }
+
+    public function test_d153_opens_one_valid_staged_record_in_the_full_editor_without_finalizing_other_rows(): void
+    {
+        $questions = $this->questions();
+        $questions['questions'][0]['answer_text'] = 'The answer is 2.';
+        $questions['questions'][0]['explanation_text'] = 'Because x squared equals 4.';
+        $uuid = $this->upload($this->writer, 'editor-bridge.json', json_encode($questions, JSON_UNESCAPED_UNICODE))->json('data.id');
+        $records = QbImportRecord::whereHas('batch', fn ($q) => $q->where('uuid', $uuid))->orderBy('record_index')->get();
+        $valid = $records[0];
+
+        $first = $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$valid->id}/open-editor", $this->writer)
+            ->assertOk()->json('data');
+        $questionId = $first['question_id'];
+        $this->assertSame($questionId, $first['record']['qb_question_id']);
+        $question = QbQuestion::findOrFail($questionId);
+        $this->assertSame(['draft', $this->writer->id], [$question->status, $question->created_by]);
+        $this->assertSame('The answer is 2.', $question->answer_text);
+        $this->assertSame('Because x squared equals 4.', $question->explanation_text);
+        $this->assertTrue((bool) $question->options()->where('label', 'A')->value('is_correct'));
+
+        $again = $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$valid->id}/open-editor", $this->writer)->assertOk();
+        $this->assertSame($questionId, $again->json('data.question_id'));
+        $this->assertSame(2, QbQuestion::count(), 'reopening reuses the same draft');
+        $this->assertNull($records[1]->fresh()->qb_question_id, 'the invalid row stays staged');
+        $this->assertNull($records[2]->fresh()->qb_question_id, 'the possible duplicate stays staged');
+        $this->api('GET', $this->central, "writer/questions/{$questionId}", $this->writer)->assertOk()
+            ->assertJsonPath('data.answer_text', 'The answer is 2.')
+            ->assertJsonPath('data.explanation_text', 'Because x squared equals 4.')
+            ->assertJsonPath('data.options.0.is_correct', true);
+
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$records[1]->id}/open-editor", $this->writer)->assertUnprocessable();
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$records[2]->id}/open-editor", $this->writer)->assertUnprocessable();
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$records[2]->id}/duplicate", $this->writer, ['choice' => 'skip'])->assertOk();
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/records/{$records[2]->id}/open-editor", $this->writer)->assertUnprocessable();
+        $this->assertSame(2, QbQuestion::count());
+    }
+
+    public function test_language_paper_curriculum_node_ids_round_trip_from_json_and_toon_to_draft_questions(): void
+    {
+        $subjects = [];
+        $nodes = [];
+        foreach ([['বাংলা ১ম পত্র', 'Bangla 1st Paper', 'bn'], ['ইংরেজি ১ম পত্র', 'English 1st Paper', 'en']] as [$nameBn, $nameEn, $language]) {
+            $subject = QbSubject::create(['name_bn' => $nameBn, 'name_en' => $nameEn]);
+            $version = QbCurriculumVersion::create(['qb_subject_id' => $subject->id, 'version_key' => $language . '-paper-v1', 'name_bn' => $nameBn, 'name_en' => $nameEn]);
+            $node = QbCurriculumNode::create(['qb_curriculum_version_id' => $version->id, 'kind' => 'Unit', 'name_bn' => $nameBn . ' ইউনিট', 'name_en' => $nameEn . ' Unit']);
+            $subjects[] = [$subject, $language];
+            $nodes[] = $node;
+        }
+        $questions = ['schema_version' => QbImportService::SCHEMA_V5, 'questions' => []];
+        $questionTexts = [];
+        foreach ($subjects as $i => [$subject, $language]) {
+            $questionTexts[$i] = $language === 'bn' ? "বাংলা প্রশ্ন {$i}" : "English question {$i}";
+            $questions['questions'][] = ['question_type' => 'short', 'question_text' => $questionTexts[$i], 'language' => $language,
+                'settings' => ['subject' => ['id' => $subject->id]], 'curriculum_node_ids' => [$nodes[$i]->id]];
+        }
+        $uuid = $this->upload($this->writer, 'language.json', json_encode($questions, JSON_UNESCAPED_UNICODE))->assertCreated()->json('data.id');
+        $toonQuestions = $questions;
+        foreach ($toonQuestions['questions'] as $i => &$question) $question['question_text'] .= ' (TOON)';
+        unset($question);
+        $toonUuid = $this->api('POST', $this->central, 'writer/imports', $this->writer,
+            ['text' => ToonEncoder::encode($toonQuestions), 'format' => 'toon'])->assertCreated()->json('data.id');
+        $records = QbImportRecord::whereHas('batch', fn ($query) => $query->where('uuid', $uuid))->orderBy('record_index')->get();
+        $this->assertCount(2, $records);
+        foreach ($records as $i => $record) {
+            $this->assertSame([], $record->errors ?? []);
+            $this->assertSame([$nodes[$i]->id], $record->payload['curriculum_node_ids']);
+        }
+        $toonRecords = QbImportRecord::whereHas('batch', fn ($query) => $query->where('uuid', $toonUuid))->orderBy('record_index')->get();
+        foreach ($toonRecords as $i => $record) $this->assertSame([$nodes[$i]->id], $record->payload['curriculum_node_ids']);
+
+        $editRecord = $records[0];
+        $this->api('PATCH', $this->central, "writer/imports/{$uuid}/records/{$editRecord->id}", $this->writer,
+            ['curriculum_node_ids' => [$nodes[1]->id]])->assertOk();
+        $editRecord->refresh();
+        $this->assertContains('curriculum_node_ids.0', array_column($editRecord->errors, 'path'));
+        $this->api('PATCH', $this->central, "writer/imports/{$uuid}/records/{$editRecord->id}", $this->writer,
+            ['curriculum_node_ids' => [$nodes[0]->id]])->assertOk();
+        $editRecord->refresh();
+        $this->assertSame([], $editRecord->errors ?? []);
+        $this->assertSame([$nodes[0]->id], $editRecord->payload['curriculum_node_ids']);
+
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/select", $this->writer,
+            ['record_ids' => $records->pluck('id')->all(), 'selected' => true])->assertOk();
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/finalize", $this->writer)->assertOk()->assertJsonPath('result.imported', 2);
+        $this->api('POST', $this->central, "writer/imports/{$toonUuid}/select", $this->writer,
+            ['record_ids' => $toonRecords->pluck('id')->all(), 'selected' => true])->assertOk();
+        $this->api('POST', $this->central, "writer/imports/{$toonUuid}/finalize", $this->writer)->assertOk()->assertJsonPath('result.imported', 2);
+        foreach ($subjects as $i => [$subject, $language]) {
+            $saved = QbQuestion::where('question_text', $questionTexts[$i])->firstOrFail();
+            $this->assertSame([$nodes[$i]->id], $saved->curriculumNodes()->pluck('qb_curriculum_nodes.id')->all());
+            $this->assertSame(['review', $this->writer->id], [$saved->status, $saved->created_by], 'multi-select import submits each question for moderation');
+            $this->assertTrue(Tenancy::withoutTenancy(fn () => AuditLog::query()->where('action', 'qb.import.submitted')->where('model', 'QbQuestion')->where('model_id', $saved->id)->exists()));
+            $this->api('GET', $this->central, "writer/questions/{$saved->id}", $this->writer)->assertOk()
+                ->assertJsonPath('data.curriculum_node_ids.0', $nodes[$i]->id);
+            $toonSaved = QbQuestion::where('question_text', $questionTexts[$i] . ' (TOON)')->firstOrFail();
+            $this->assertSame([$nodes[$i]->id], $toonSaved->curriculumNodes()->pluck('qb_curriculum_nodes.id')->all());
+            $this->api('GET', $this->central, "writer/questions/{$toonSaved->id}", $this->writer)->assertOk()
+                ->assertJsonPath('data.curriculum_node_ids.0', $nodes[$i]->id);
+        }
+        $schemaNodeIds = $this->api('GET', $this->central, 'writer/imports/schema.json', $this->writer)->assertOk()->json()
+            ['$defs']['question']['properties']['curriculum_node_ids'];
+        $this->assertSame('array', $schemaNodeIds['type']);
+        $this->assertSame('integer', $schemaNodeIds['items']['type']);
+    }
+
+    public function test_d150_toon_occurrences_keep_all_fields_through_editor(): void
+    {
+        $questions = $this->questions();
+        $occurrence = ['note' => 'board', 'institution_name' => 'Dhaka Board', 'board' => 'DB', 'exam_type' => 'SSC', 'year' => 2025,
+            'question_number' => '12', 'set_label' => 'A', 'page_reference' => 'p. 8'];
+        $questions['questions'][0]['occurrences'] = [$occurrence];
+        $batch = $this->api('POST', $this->central, 'writer/imports', $this->writer,
+            ['text' => ToonEncoder::encode($questions), 'format' => 'toon'])->assertCreated()->json('data');
+        $record = QbImportRecord::where('record_index', 0)->firstOrFail();
+        $this->assertSame([$occurrence], $record->payload['occurrences']);
+
+        $this->api('POST', $this->central, "writer/imports/{$batch['id']}/select", $this->writer,
+            ['record_ids' => [$record->id], 'selected' => true])->assertOk();
+        $this->api('POST', $this->central, "writer/imports/{$batch['id']}/finalize", $this->writer)->assertOk();
+        $question = $this->api('GET', $this->central, 'writer/questions/' . $record->fresh()->qb_question_id, $this->writer)->assertOk()->json('data');
+        $this->assertEquals([$occurrence], $question['occurrences']);
+    }
+
+    public function test_d150_invalid_source_stays_visible_and_does_not_change_unselected_records(): void
+    {
+        $uuid = $this->upload($this->writer, 'q.json', json_encode($this->questions(), JSON_UNESCAPED_UNICODE))->json('data.id');
+        $selected = QbImportRecord::where('record_index', 0)->firstOrFail();
+        $unselected = QbImportRecord::where('record_index', 2)->firstOrFail();
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/select", $this->writer,
+            ['record_ids' => [$selected->id], 'selected' => true])->assertOk();
+
+        $response = $this->api('POST', $this->central, "writer/imports/{$uuid}/settings", $this->writer, [
+            'record_ids' => [$selected->id, $unselected->id], 'changes' => ['source_occurrence' => [
+                'note' => 'not-a-source-type', 'institution_name' => 'Bad source', 'board' => 'BAD', 'exam_type' => 'SSC', 'year' => 1800,
+                'question_number' => '1', 'set_label' => 'A', 'page_reference' => 'p. 2',
+            ]],
+        ])->assertOk()->assertJsonPath('changed', 1);
+        $selected->refresh();
+        $unselected->refresh();
+        $this->assertSame(['occurrences.0.note', 'occurrences.0.year'], array_column($selected->errors, 'path'));
+        $this->assertSame('not-a-source-type', $selected->payload['occurrences'][0]['note']);
+        $this->api('PATCH', $this->central, "writer/imports/{$uuid}/records/{$selected->id}", $this->writer,
+            ['question_text' => 'Edited while reviewing'])->assertOk()->assertJsonPath('data.errors.0.path', 'occurrences.0.note');
+        $selected->refresh();
+        $this->assertSame('not-a-source-type', $selected->payload['occurrences'][0]['note']);
+        $this->assertSame([], $unselected->payload['occurrences']);
+        $this->assertNull($unselected->errors);
     }
 
     public function test_review_quick_edit_bulk_settings_duplicates_and_import_selected(): void
@@ -156,10 +356,10 @@ class QbJsonToonImportTest extends TestCase
         // the draft opens in the full editor with its content
         $qid = QbImportRecord::find($mcq)->qb_question_id;
         $open = $this->api('GET', $this->central, "writer/questions/{$qid}", $this->writer)->assertOk()->json('data');
-        $this->assertSame(['draft', $this->writer->id, 'en', 'If \(x^2 = 4\), x = ?'], [$open['status'], $open['created_by'], $open['language'], $open['question_text']]);
+        $this->assertSame(['review', $this->writer->id, 'en', 'If \(x^2 = 4\), x = ?'], [$open['status'], $open['created_by'], $open['language'], $open['question_text']]);
         $this->assertSame([true, false], array_column($open['options'], 'is_correct'));
-        $this->api('PUT', $this->central, "writer/questions/{$qid}", $this->writer, ['question_text' => 'If \(x^2 = 9\), x = ?'])->assertOk();
-        $this->assertSame('If \(x^2 = 9\), x = ?', $this->api('GET', $this->central, "writer/questions/{$qid}", $this->writer)->json('data.question_text'));
+        $this->api('PUT', $this->central, "writer/questions/{$qid}", $this->writer, ['question_text' => 'If \(x^2 = 9\), x = ?'])->assertStatus(422);
+        $this->assertSame('If \(x^2 = 4\), x = ?', $this->api('GET', $this->central, "writer/questions/{$qid}", $this->writer)->json('data.question_text'));
         $this->api('PATCH', $this->central, "writer/imports/{$uuid}/records/{$mcq}", $this->writer, ['question_text' => 'x'])->assertStatus(422);
         $this->api('GET', $this->central, "writer/imports/{$uuid}", $this->writer)->assertJsonPath('data.counts.imported', 2);
     }
@@ -183,6 +383,8 @@ class QbJsonToonImportTest extends TestCase
         $toon = $this->api('GET', $this->central, 'writer/imports/example.toon', $this->writer)->assertOk()->getContent();
         $schema = $this->api('GET', $this->central, 'writer/imports/schema.json', $this->writer)->assertOk()->json();
         $this->assertContains('fill_in_the_blank', $schema['$defs']['question']['properties']['question_type']['enum']);
+        $this->assertSame('array', $schema['$defs']['question']['properties']['curriculum_node_ids']['type']);
+        $this->assertSame([], json_decode($json, true)['questions'][0]['curriculum_node_ids']);
         $a = $this->upload($this->writer, 'example.json', $json)->assertCreated()->json('data');
         $b = $this->upload($this->writer, 'example.toon', $toon)->assertCreated()->json('data');
         foreach ([$a, $b] as $batch) $this->assertSame(['ready', 6, 6, 0], [$batch['status'], $batch['counts']['total'], $batch['counts']['valid'], $batch['counts']['invalid']], json_encode(QbImportRecord::whereNotNull('errors')->pluck('errors')));

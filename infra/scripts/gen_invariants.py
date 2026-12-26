@@ -17,6 +17,7 @@ for m in re.finditer(r'CREATE TABLE (\w+) \((.*?)\n\);', t, re.S):
     for c in re.finditer(r'\n\s*(\w+)\s+ENUM\(([^)]*)\)', m.group(2)): enums[(m.group(1), c.group(1))] = re.findall(r"'([^']*)'", c.group(2))
 for m in re.finditer(r'ALTER TABLE (\w+) ADD COLUMN (\w+) ENUM\(([^)]*)\)', t): enums[(m.group(1), m.group(2))] = re.findall(r"'([^']*)'", m.group(3))
 lite = re.sub(r"ENUM\([^)]*\)", "TEXT", t)
+lite = re.sub(r"ALTER TABLE\s+\w+\s+ADD FULLTEXT INDEX[^;]*;", "", re.sub(r",\s*\n\s*FULLTEXT INDEX\s+\w+\s*\([^)]*\)(?:\s+WITH PARSER\s+\w+)?", "", lite))   # D188: MySQL FULLTEXT (D164) has no SQLite form
 lite = re.sub(r"\bBIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY\b", "INTEGER PRIMARY KEY AUTOINCREMENT", lite); lite = re.sub(r"\b(BIGINT|TINYINT|INT) UNSIGNED\b", r"\1", lite)
 lite = re.sub(r"\bON UPDATE CURRENT_TIMESTAMP\b", "", lite); lite = re.sub(r"\bUNIQUE KEY\s+\w+\s*\(", 'UNIQUE (', lite); lite = re.sub(r",?\s*\n\s*(?:INDEX|KEY)\s+\w+\s*\([^)]*\)", '', lite)
 con = sqlite3.connect(':memory:')
@@ -108,8 +109,8 @@ make('certificates', 1, {'verify_code': None})
 T('certificates without a verify code (NULL) may repeat', 'any', 'ok', fresh('certificates', 1, {'verify_code': None}))
 T('a certificate verify code is unique within an institution', 'any', 'ok', fresh('certificates', 1, {'verify_code': 'VERIFYCODE01'}))
 T('... and the same code again is rejected', 'any', 'fail', fresh('certificates', 1, {'verify_code': 'VERIFYCODE01'}).replace("'VERIFYCODE01'", "'VERIFYCODE01'"))
-make('fee_structures', 1, {'batch_id': 0, 'academic_year_id': 0})
-T('a second fee structure for one (program, batch, category, year) is rejected', 'any', 'fail', dup_key('fee_structures', 1, ['program_id', 'batch_id', 'fee_category_id', 'academic_year_id']))
+make('fee_structures', 1, {'batch_id': 0, 'academic_year_id': 0, 'gender': 'all'})
+T('a second fee structure for one (program, batch, category, year, gender) is rejected', 'any', 'fail', dup_key('fee_structures', 1, ['program_id', 'batch_id', 'fee_category_id', 'academic_year_id', 'gender']))   # D324 FEE.1: gender joined the key
 make('final_results', 1); make('consents', 1)
 T('a second final result for the same sheet and student is rejected', 'any', 'fail', dup_key('final_results', 1, ['result_sheet_id', 'student_id']))
 T('a second consent row for the same student and type is rejected', 'any', 'fail', dup_key('consents', 1, ['student_id', 'type']))

@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
+import { useAuthStore } from '../../store/authStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
 import ResourcePage from '../../features/r3/ResourcePage'
@@ -15,6 +17,8 @@ import Ltr from '../../components/bidi/Ltr'
 // who sees it; these pages only show what it returns. Every amount comes from the server's calculator.
 const thisMonth = () => new Date().toISOString().slice(0, 7)
 const today = () => new Date().toISOString().slice(0, 10)
+// the server refuses these without a reason, so the form asks for it
+const REASON = [{ name: 'reason', label: 'r3.reason', required: true, wide: true }]
 const PAYEE = [{ key: 'payee_type', label: 'r3.hr.payee_type', kind: 'enum' }, { key: 'payee_id', label: 'r3.hr.payee_id' }]
 
 export function Staff() {
@@ -58,7 +62,7 @@ export function Bonus() {
       { name: 'pay_month', label: 'r3.hr.month', required: true }, { name: 'basis', label: 'r3.hr.basis', kind: 'select', options: ['basic', 'gross', 'fixed'] },
       { name: 'value', label: 'r3.hr.value', kind: 'money', required: true }, { name: 'min_service_months', label: 'r3.hr.min_service' }, { name: 'max_amount', label: 'r3.hr.max_amount', kind: 'money' }] }}
     actions={[{ key: 'apply', label: 'r3.hr.apply', when: r => r.status === 'draft', path: r => `/hr/bonus-schemes/${r.id}/apply` },
-      { key: 'cancel', label: 'r3.hr.cancel', danger: true, when: r => r.status !== 'cancelled', path: r => `/hr/bonus-schemes/${r.id}/cancel` }]} />
+      { key: 'cancel', label: 'r3.hr.cancel', danger: true, when: r => r.status === 'draft', path: r => `/hr/bonus-schemes/${r.id}/cancel` }]} />
 }
 
 export function Adjustments() {
@@ -88,7 +92,7 @@ export function Advances() {
 }
 
 export function Payroll() {
-  const tr = (a, when, danger) => ({ key: a, label: `r3.hr.run.${a}`, when, danger, path: r => `/hr/payroll-runs/${r.id}/${a}` })
+  const tr = (a, when, danger) => ({ key: a, label: `r3.hr.run.${a}`, when, danger, fields: ['reject', 'cancel'].includes(a) ? REASON : undefined, path: r => `/hr/payroll-runs/${r.id}/${a}` })
   return <ResourcePage title="r3.hr.payroll" endpoint="hr/payroll-runs" intro="r3.hr.payroll_hint"
     columns={[{ key: 'month', label: 'r3.hr.month' }, { key: 'kind', label: 'r3.type', kind: 'enum' }, { key: 'label', label: 'r3.title' },
       { key: 'total_net', label: 'r3.hr.total_net', kind: 'money' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
@@ -109,14 +113,15 @@ export function ProvidentFund() {
 }
 
 export function Leave() {
-  const tr = (a, when, danger) => ({ key: a, label: `r3.hr.leave.${a}`, when, danger, method: 'patch', path: r => `/hr/leaves/${r.id}/${a}` })
-  return <ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
+  const tr = (a, when, danger) => ({ key: a, label: `r3.hr.leave.${a}`, when, danger, method: 'patch', fields: a === 'cancel' ? REASON : undefined, path: r => `/hr/leaves/${r.id}/${a}` })
+  // D201 SUBM.1: a pending Teacher leave with class periods is approved together with its substitutes (panel above the list)
+  return <><LeaveCoverApproval /><ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
     columns={[{ key: 'user_name', label: 'r3.name', value: r => r.user?.name ?? r.staff?.name ?? r.user_name ?? r.staff_id }, { key: 'from_date', label: 'r3.from', kind: 'date' },
       { key: 'to_date', label: 'r3.to', kind: 'date' }, { key: 'total_days', label: 'r3.hr.days' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
     create={{ label: 'r3.hr.new_leave', fields: [{ name: 'staff_id', label: 'r3.hr.staff_member', kind: 'select', optionsFrom: 'hr/staff' },
       { name: 'leave_type_id', label: 'r3.type', kind: 'select', optionsFrom: 'hr/leave-types', required: true },
       { name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true }] }}
-    actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true), tr('cancel', r => ['pending', 'approved'].includes(r.status), true)]} />
+    actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true), tr('cancel', r => ['pending', 'approved'].includes(r.status), true)]} /></>
 }
 
 export function StaffAttendance() {
@@ -157,12 +162,15 @@ export function HrReports() {
 
 // Annual increments: preview first (the server computes every new salary), then apply the previewed batch by its token
 export function Increments() {
-  return <ResourcePage title="r3.hr.increments" endpoint="hr/revisions" params={{ kind: 'increment' }} intro="r3.hr.increments_hint"
+  const head = useAuthStore(s => s.role) === 'admin'   // whoever works here by a tick never proposes their own raise (D353 (4))
+  return <ResourcePage title="r3.hr.increments" endpoint="hr/revisions" params={{ kind: 'increment' }} intro={head ? 'r3.hr.increments_hint' : 'r3.hr.increments_hint_own'}
     columns={[...PAYEE, { key: 'effective_from', label: 'r3.hr.effective_from', kind: 'date' }, { key: 'new_basic', label: 'r3.hr.new_basic', kind: 'money' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
-    create={{ label: 'r3.hr.batch_increment', path: '/hr/increment-batches', defaults: { arrears_policy: 'none' }, fields: [{ name: 'percent', label: 'r3.hr.percent' },
+    create={{ label: 'r3.hr.batch_increment', path: '/hr/increment-batches', defaults: { who: 'both', arrears_policy: 'none' }, fields: [{ name: 'who', label: 'r3.hr.payee', kind: 'select', required: true, options: ['both', 'teacher', 'staff'] },
+      { name: 'percent', label: 'r3.hr.percent' },
       { name: 'amount', label: 'r3.amount', kind: 'money' }, { name: 'effective_from', label: 'r3.hr.effective_from', kind: 'date', required: true },
       { name: 'label', label: 'r3.title' }, { name: 'arrears_policy', label: 'r3.hr.arrears', kind: 'select', options: ['none', 'auto'] }],
-      transform: async (v) => ({ preview_token: (await api.post('/hr/increment-batches/preview', v)).data.data.preview_token }) }} />
+      // payee_types (docs/modules/staff-payroll.md section 3.2) is required: without it the server refused every batch
+      transform: async ({ who, ...v }) => ({ preview_token: (await api.post('/hr/increment-batches/preview', { ...v, payee_types: who === 'both' ? ['teacher', 'staff'] : [who] })).data.data.preview_token }) }} />
 }
 
 // The teacher's own payslips (D33: own slips only, the API filters them)

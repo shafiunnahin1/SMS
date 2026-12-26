@@ -9,6 +9,7 @@ const BASE = process.env.E2E_BASE_DOMAIN ?? 'lvh.me:5173'
 test.use({ baseURL: `http://admin.${BASE}` })
 
 test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the result', async ({ page, browser }) => {
+  test.setTimeout(120_000)
   const tag = Date.now().toString(36)
   await loginSuper(page)
   await page.goto('/writer/questions/new')
@@ -16,7 +17,7 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await form.locator('select[name="qb_question_type_id"]').selectOption({ label: 'বহুনির্বাচনী প্রশ্ন' })
   await form.locator('select[name="qb_subject_id"]').selectOption({ index: 1 })
   await form.locator('textarea[name="question_text"]').fill(`৩ + ১ = ? ${tag}`)
-  for (const [i, text] of ['৪', '৫', '৬', '৭'].entries()) await form.locator(`input[name="options.${i}.content_text"]`).fill(text)   // the first is marked right
+  for (const [i, text] of ['৪', '৫', '৬', '৭'].entries()) await form.locator(`[name="options.${i}.content_text"]`).fill(text)   // the first is marked right
   await page.locator('[data-action="save"]').click()
   await expect(page).toHaveURL(/\/writer\/questions\/\d+$/)
   await page.locator('[data-action="submit"]').click()
@@ -36,6 +37,9 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await expect(page.locator('[data-testid="qb-quiz-admin-list"]')).toContainText(`যোগ কুইজ ${tag}`)
 
   const visitor = await (await browser.newContext({ baseURL: `http://admin.${BASE}` })).newPage()
+  // The guest pages of the platform share one limit per address (throttle:30,1): a quick run of the specs before this one uses it up,
+  // and the visitor is refused (429). Wait until the minute is over and there is room for the steps below.
+  await expect.poll(async () => Number((await visitor.request.get('/api/v1/public/qb/quizzes')).headers()['x-ratelimit-remaining']), { timeout: 75_000, intervals: [3000] }).toBeGreaterThan(9)
   await visitor.goto('/quizzes')
   await visitor.locator('[data-testid="public-quiz-list"]').getByText(tag).first().click()
   await visitor.locator('[data-testid="quiz-question"]').getByLabel('৪').check()
@@ -44,10 +48,10 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await expect(visitor.locator('[data-testid="public-quiz-mark"]')).toHaveText('সঠিক')
 
   const student = await (await browser.newContext({ baseURL: `http://${TENANTS.school.slug}.${BASE}` })).newPage()
-  await login(student, 'DHA-2025-0009', 'DHA-2025-0009')
+  await login(student, '2501010009', '2501010009')
   await expect(student).toHaveURL(/\/change-password/)
   const pw = student.locator('form input[type="password"]')
-  await pw.nth(0).fill('DHA-2025-0009')
+  await pw.nth(0).fill('2501010009')
   await pw.nth(1).fill('Student-pass-2026')
   await pw.nth(2).fill('Student-pass-2026')
   await student.locator('form button[type="submit"]').click()
@@ -58,6 +62,10 @@ test('QB.10 a public quiz: a visitor checks it, a student takes it and keeps the
   await expect(student.locator('[data-testid="quiz-timer"]')).toBeVisible()
   await student.locator('[data-testid="quiz-question"]').getByLabel('৪').check()
   await student.locator('[data-action="submit-quiz"]').click()
+  // D237 QZ.1: submit first shows the answered / left counts and asks to confirm
+  const confirm = student.getByRole('alertdialog')
+  await expect(confirm).toContainText('1')
+  await confirm.locator('button').last().click()
   await expect(student.locator('[data-testid="quiz-score"]')).toContainText('1.00 / 1.00')
   await expect(student.locator('[data-testid="quiz-right"]')).toContainText('ক')
 })

@@ -48,7 +48,7 @@ from schema_inventory import inventory, documentation_problems
 sch=rd('docs/database/schema.sql'); names=re.findall(r'CREATE TABLE (\w+)',sch)
 _all_tables, deployed_names, design_only_names = inventory(sch)
 ok(set(names)==_all_tables, 'strict D98/D99 canonical schema classification')
-t=re.sub(r'--[^\n]*','',sch); t=re.sub(r"ENUM\([^)]*\)","TEXT",t)
+t=re.sub(r'--[^\n]*','',sch); t=re.sub(r"ENUM\([^)]*\)","TEXT",t); t=re.sub(r"ALTER TABLE\s+\w+\s+ADD FULLTEXT INDEX[^;]*;", "", re.sub(r",\s*\n\s*FULLTEXT INDEX\s+\w+\s*\([^)]*\)(?:\s+WITH PARSER\s+\w+)?", "", t))   # D188: MySQL FULLTEXT (D164) has no SQLite form
 t=re.sub(r"\bBIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY\b","INTEGER PRIMARY KEY AUTOINCREMENT",t); t=re.sub(r"\b(BIGINT|TINYINT|INT) UNSIGNED\b",r"\1",t)
 t=re.sub(r"\bON UPDATE CURRENT_TIMESTAMP\b","",t); t=re.sub(r"\bUNIQUE KEY\s+\w+\s*\(",'UNIQUE (',t); t=re.sub(r",?\s*\n\s*(?:INDEX|KEY)\s+\w+\s*\([^)]*\)",'',t)
 con=sqlite3.connect(':memory:'); fails=[]
@@ -64,13 +64,15 @@ def uniq(tb): return [[c[2] for c in con.execute(f'PRAGMA index_info({i[1]})')] 
 def cols(tb): return [c[1] for c in con.execute(f'PRAGMA table_info({tb})')]
 # Intentional GLOBAL unique keys on tenant tables, each with the reason (anything else is a D12 violation):
 INTENDED_GLOBAL={('payments','invoice_no'),('payments','trx_id'),('subscription_invoices','invoice_number'),   # platform-issued numbers
-                 ('online_payments','gateway_ref'),('institution_domains','domain'),('institution_payout_accounts','institution_id'),
+                 ('online_payments','gateway_ref'),('institution_domains','domain'),('institution_domains','cloudflare_hostname_id'),   # D270: Cloudflare's id is platform-wide
+                 ('institution_payout_accounts','institution_id'),
                  ('institution_registrations','institution_id'),                                                 # D90: exactly one first-principal registration per institution
                  ('student_health_records','student_id'),                                                       # one record per student
                  ('attendance_devices','key_id'),                                                               # a device identifies itself BEFORE the tenant is known
                  ('support_tickets','ticket_no'),                                                               # platform-issued ticket numbers
                  ('admission_draws','cycle_id'),                                                                # one draw per cycle (a cycle belongs to one institution)
-                 ('qb_student_orders','ref')}                                                                   # D65: bKash returns only the ref, BEFORE the tenant is known
+                 ('qb_student_orders','ref'),
+                 ('exam_mark_submissions','exam_subject_id'),('ai_reviews','ai_message_id'),('learner_profiles','user_id')}   # D188 (4): one row per referenced row; the referenced id is already platform-unique                                                                   # D65: bKash returns only the ref, BEFORE the tenant is known
 glob_unique=[(tb,u) for tb in tabs if 'institution_id' in cols(tb) for u in uniq(tb) if len(u)==1 and u[0]!='id' and (tb,u[0]) not in INTENDED_GLOBAL]
 ok(not glob_unique,f'no accidental global UNIQUE on a tenant table (D12) {glob_unique[:4]}')
 for tb,c in [('students','student_id'),('teachers','employee_id'),('certificates','certificate_no'),('tc_certificates','tc_number'),('staff_members','employee_id'),('payroll_items','slip_no')]:
@@ -288,11 +290,12 @@ my=dc['services']['mysql']; cmd=' '.join(my['command'])
 ok(my['image'].startswith('mysql:8') and 'utf8mb4_unicode_ci' in cmd and 'STRICT_TRANS_TABLES' in cmd and 'healthcheck' in my,'docker-compose.dev.yml: MySQL 8 (not MariaDB), utf8mb4_unicode_ci, Laravel-strict sql_mode, healthcheck')
 ok({'mysql','redis'}<=set(dc['services']),'docker-compose.dev.yml defines mysql and redis')
 bsh=shutil.which('bash')
+_SHIM_PY='py -3.14' if os.name=='nt' else 'python3'   # D189 (1): the Windows launcher on Windows, python3 elsewhere
 if bsh:
     ok(subprocess.run([bsh,'-n',os.path.join(R,'infra/scripts/mysql-smoke.sh')]).returncode==0,'infra/scripts/mysql-smoke.sh: bash syntax')
     g=subprocess.run([sys.executable,os.path.join(R,'infra/scripts/gen_invariants.py'),R,'--check'],capture_output=True,text=True)
     ok(g.returncode==0,f'infra/scripts/invariants.tsv is generated from the current schema: {g.stdout.strip()}')
-    shimdir=tempfile.mkdtemp(); env=dict(os.environ,SMOKE_ENGINE='sqlite',MYSQL_CMD_STR='py -3.14 -m infra.scripts.sqlite_shim',SHIM_DIR=shimdir)
+    shimdir=tempfile.mkdtemp(); env=dict(os.environ,SMOKE_ENGINE='sqlite',MYSQL_CMD_STR=_SHIM_PY+' -m infra.scripts.sqlite_shim',SHIM_DIR=shimdir)
     sm=subprocess.run([bsh,os.path.join(R,'infra/scripts/mysql-smoke.sh')],capture_output=True,text=True,encoding='utf-8',errors='replace',env=env,cwd=R)
     mres=re.search(r'(\d+) passed, (\d+) failed, (\d+) skipped',sm.stdout)
     ok(sm.returncode==0 and mres and mres.group(2)=='0' and int(mres.group(1))>=20,f'smoke script DRY RUN (SQLite shim - proves the script\'s mechanics, NOT MySQL): {mres.group(0) if mres else sm.stdout[-120:]}')
@@ -314,7 +317,7 @@ for name_,tb_,cols_ in re.findall(r"^CREATE INDEX (idx_\w+) ON (\w+)\(([^)]*)\);
     if tb_ not in "\n".join(open(os.path.join(R,'infra/scripts/hot-queries.tsv'),encoding='utf-8')): unjust.append(name_)
 ok(not unjust,f'every R14 index belongs to a table that appears in the hot-query catalogue (no speculative indexes) {unjust}')
 if '--deep' in sys.argv:
-    pe=dict(os.environ,SMOKE_ENGINE='sqlite',MYSQL_CMD_STR='py -3.14 -m infra.scripts.sqlite_shim',SHIM_DIR=tempfile.mkdtemp())
+    pe=dict(os.environ,SMOKE_ENGINE='sqlite',MYSQL_CMD_STR=_SHIM_PY+' -m infra.scripts.sqlite_shim',SHIM_DIR=tempfile.mkdtemp())
     pc=subprocess.run([sys.executable,os.path.join(R,'infra/scripts/perf-check.py'),'--scale','0.04','--big-rows','10000'],capture_output=True,text=True,encoding='utf-8',errors='replace',env=pe,cwd=R)
     ok(pc.returncode==0 and 'returned 0 rows' not in pc.stdout and 'NOTE:' not in pc.stdout,f'perf-check DRY RUN (SQLite, scale 0.04 - proves the tool\'s logic, NOT MySQL timing): {pc.stdout.strip().splitlines()[-1] if pc.stdout.strip() else pc.stderr[-120:]}')
 
@@ -373,7 +376,7 @@ ok(set(r1['tables'])<=set(names),f"R1 tables all exist in schema.sql {sorted(set
 _bm=ter.build_export_map(R); emap=_bm[1]                       # derived FRESH from schema.sql; the committed JSON may be stale (a separate check demands it is fresh)
 refs_of={k:v['refs'] for k,v in emap.items() if isinstance(v,dict) and 'refs' in v}
 if not refs_of: refs_of={k:v['refs'] for k,v in emap.get('tables',{}).items()}
-meta=sqlite3.connect(':memory:'); _t=re.sub(r'--[^\n]*','',sch); _t=re.sub(r"ENUM\([^)]*\)","TEXT",_t); _t=re.sub(r"\bBIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY\b","INTEGER PRIMARY KEY AUTOINCREMENT",_t); _t=re.sub(r"\b(BIGINT|TINYINT|INT) UNSIGNED\b",r"\1",_t)
+meta=sqlite3.connect(':memory:'); _t=re.sub(r'--[^\n]*','',sch); _t=re.sub(r"ENUM\([^)]*\)","TEXT",_t); _t=re.sub(r"ALTER TABLE\s+\w+\s+ADD FULLTEXT INDEX[^;]*;", "", re.sub(r",\s*\n\s*FULLTEXT INDEX\s+\w+\s*\([^)]*\)(?:\s+WITH PARSER\s+\w+)?", "", _t)); _t=re.sub(r"\bBIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY\b","INTEGER PRIMARY KEY AUTOINCREMENT",_t); _t=re.sub(r"\b(BIGINT|TINYINT|INT) UNSIGNED\b",r"\1",_t)
 _t=re.sub(r"\bON UPDATE CURRENT_TIMESTAMP\b","",_t); _t=re.sub(r"\bUNIQUE KEY\s+\w+\s*\(",'UNIQUE (',_t); _t=re.sub(r",?\s*\n\s*(?:INDEX|KEY)\s+\w+\s*\([^)]*\)",'',_t)
 for _st in [x.strip() for x in re.sub(r'ALTER TABLE\s+\w+\s+ADD CONSTRAINT[^;]*;','',_t).split(';') if x.strip()]: meta.execute(_st)
 nn={(tb,c[1]):bool(c[3]) for tb in names for c in meta.execute(f'PRAGMA table_info({tb})')}
@@ -548,6 +551,10 @@ _r21tests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_
 _prefix_tests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_route_prefixes.py')],capture_output=True,text=True)
 ok(_prefix_tests.returncode==0,'D88 nested static/chained route-prefix regression tests: '+(_prefix_tests.stderr.strip() or _prefix_tests.stdout.strip()))
 ok(_r21tests.returncode==0,f'D83 planning mutation/freshness tests: {_r21tests.stderr.strip()[-180:]}')
+_rm=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/gen_rm_plan.py'),R,'--check'],capture_output=True,text=True)   # D271
+ok(_rm.returncode==0,f'D271 RM planning is blocked and fresh: {_rm.stdout.strip()} {_rm.stderr.strip()[:120]}')
+_rmtests=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/test_rm_plan.py')],capture_output=True,text=True)
+ok(_rmtests.returncode==0,f'D271 RM planning self-tests: {_rmtests.stderr.strip()[-180:]}')
 ok(_pc.returncode==0,f'docs/AGENT-PLAN-R3.md and r3-plan.json are generated from the current specs: {_pc.stdout.strip()[-80:]}')
 _d90=subprocess.run([sys.executable,os.path.join(R,'infra/spec-verify/gen_department_contract.py'),R,'--check'],capture_output=True,text=True)
 ok(_d90.returncode==0,f'D90 approved department contract is fresh: {_d90.stdout.strip()} {_d90.stderr.strip()[:120]}')

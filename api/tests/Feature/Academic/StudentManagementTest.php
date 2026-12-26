@@ -31,10 +31,10 @@ class StudentManagementTest extends TestCase
     public function test_admission_with_photo_and_paper_consent_then_edit_and_a_new_guardian(): void
     {
         [$i, $admin, $host, $a] = $this->setUpType('school');
-        $res = $this->api('POST', $host, 'students', $admin, ['name' => 'Rafi', 'guardian_phone' => '01711110001', 'batch_id' => $a->id,
+        $res = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Rafi', 'guardian_phone' => '01711110001', 'batch_id' => $a->id,
             'photo' => UploadedFile::fake()->image('../../evil.php.jpg', 200, 200), 'consent_data' => true, 'consent_sms' => true, 'father_name' => 'Karim'])->assertCreated();
         $id = $res->json('data.id');
-        $this->assertMatchesRegularExpression('/^SMS-\d{4}-0001$/', $res->json('data.student_id'), 'auto student ID');
+        $this->assertMatchesRegularExpression('/^\d{6}0001$/', $res->json('data.student_id'), 'auto student ID: YYmmdd + the day\'s first global serial (D160)');
         $student = Tenancy::as($i, fn () => Student::find($id));
         $this->assertMatchesRegularExpression("#^institutions/{$i->id}/students/{$id}/photo-[0-9a-f-]{36}\\.jpg$#", $student->photo, 'UUID name under the student folder');
         Storage::disk('private')->assertExists($student->photo);
@@ -55,7 +55,7 @@ class StudentManagementTest extends TestCase
     public function test_one_active_enrollment_in_a_school_two_batches_in_a_coaching_and_the_enrollment_actions(): void
     {
         [$i, $admin, $host, $a, $b] = $this->setUpType('school');
-        $sid = $this->api('POST', $host, 'students', $admin, ['name' => 'S', 'guardian_phone' => '01711110003', 'batch_id' => $a->id])->json('data.id');
+        $sid = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'S', 'guardian_phone' => '01711110003', 'batch_id' => $a->id])->json('data.id');
         $this->api('POST', $host, 'enrollments', $admin, ['student_id' => $sid, 'batch_id' => $b->id])->assertStatus(422);
 
         $eid = $this->api('GET', $host, "students/{$sid}/enrollments", $admin)->assertOk()->json('data.0.id');
@@ -69,7 +69,7 @@ class StudentManagementTest extends TestCase
         $this->assertCount(2, $this->api('GET', $host, "students/{$sid}/enrollments", $admin)->json('data'), 'history kept');
 
         [, $cAdmin, $cHost, $ca, $cb] = $this->setUpType('coaching');
-        $cs = $this->api('POST', $cHost, 'students', $cAdmin, ['name' => 'C', 'guardian_phone' => '01711110004', 'batch_id' => $ca->id])->json('data.id');
+        $cs = $this->api('POST', $cHost, 'students', $cAdmin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'C', 'guardian_phone' => '01711110004', 'batch_id' => $ca->id])->json('data.id');
         $this->api('POST', $cHost, 'enrollments', $cAdmin, ['student_id' => $cs, 'batch_id' => $cb->id])->assertCreated();
         $this->assertCount(2, $this->api('GET', $cHost, "students/{$cs}", $cAdmin)->json('data.enrollments'));
     }
@@ -77,7 +77,7 @@ class StudentManagementTest extends TestCase
     public function test_deleting_a_student_removes_all_their_files_and_switches_off_the_login(): void
     {
         [$i, $admin, $host, $a] = $this->setUpType('school');
-        $id = $this->api('POST', $host, 'students', $admin, ['name' => 'D', 'guardian_phone' => '01711110005', 'batch_id' => $a->id,
+        $id = $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'D', 'guardian_phone' => '01711110005', 'batch_id' => $a->id,
             'photo' => UploadedFile::fake()->image('p.png')])->json('data.id');
         $student = Tenancy::as($i, fn () => Student::find($id));
         Storage::disk('private')->put(StudentFiles::dir($student) . '/documents/x.pdf', 'doc');          // any other student file

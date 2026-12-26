@@ -12,9 +12,11 @@ test('F2 admission, fee, receipt and the parent sees it', async ({ page, browser
   await login(page, ...TENANTS.school.admin)
   await page.goto('/admin/students/add')
   const form = page.locator('form')
-  await form.locator('input').nth(0).fill(name)
-  await form.locator('input').nth(1).fill('01900000001')
-  await form.locator('select').first().selectOption({ index: 1 })
+  await form.locator('input[name="name"]').fill(name)
+  await form.locator('select[name="gender"]').selectOption('male')          // D315 SF.2: gender and religion are required
+  await form.locator('select[name="religion"]').selectOption('islam')
+  await form.locator('input[name="guardian_phone"]').fill('01900000001')
+  await form.locator('select[name="batch_id"]').selectOption({ index: 1 })
   await form.locator('button[type="submit"]').click()
   await expect(page).toHaveURL(/\/admin\/students$/)
 

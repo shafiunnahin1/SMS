@@ -47,13 +47,16 @@ class PasswordResetController extends Controller
         // UserObserver revokes every token (a lost device is the usual reason for a reset)
         $user->forceFill(['password' => $request->input('password'), 'must_change_password' => false,
             'failed_login_attempts' => 0, 'locked_until' => null])->save();
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->account($user, 'password');   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.password_reset')]);
     }
 
     public function changePassword(ChangePasswordRequest $request)
     {
         // UserObserver keeps the token in use and revokes the others
+        $first = (bool) $request->user()->must_change_password;   // the change asked for at the first login is no news
         $request->user()->forceFill(['password' => $request->input('password'), 'must_change_password' => false])->save();
+        if (!$first) app(\App\Services\Notifications\OfficeAnnouncer::class)->account($request->user(), 'password');   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.password_changed')]);
     }
 }

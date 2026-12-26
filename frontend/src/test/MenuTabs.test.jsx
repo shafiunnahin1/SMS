@@ -1,0 +1,164 @@
+import { describe, it, expect } from 'vitest'
+import { buildNav, foldTabs, tabsFor } from '../nav/menu'
+import { panelNav } from '../features/admin-panel/adminPanel'
+
+// D360 MENU.1: same-work pages fold into one menu line and show as tabs; each tab keeps its own page grant
+const opts = { modules: ['fees', 'fee_installment', 'scholarships', 'accounting', 'teacher_payouts', 'cashbook', 'expenses'], release: 'R3' }
+const fees = (nav) => nav.find(i => i.key === 'fees').children
+
+describe('menu tab groups (D360)', () => {
+  it('folds each group into one line and drops the second teacher payment line', () => {
+    const lines = fees(foldTabs(buildNav('admin', opts)))
+    const paths = lines.map(i => i.path)
+    expect(lines.filter(i => i.path === '/admin/teacher-payouts')).toHaveLength(1)
+    expect(paths).toContain('/admin/accounting/vouchers')
+    expect(paths).not.toContain('/admin/accounting/budgets')
+    expect(paths).not.toContain('/admin/fees/refunds')
+    expect(lines.find(i => i.path === '/admin/accounting/vouchers').label).toBe('হিসাব')
+  })
+
+  it('shows all five accounting tabs to the admin, on any of those pages', () => {
+    const nav = buildNav('admin', opts)
+    expect(tabsFor(nav, '/admin/accounting/bank').map(i => i.path)).toEqual(['/admin/accounting/vouchers', '/admin/accounting/accounts',
+      '/admin/accounting/budgets', '/admin/accounting/bank', '/admin/accounting/reports'])
+    expect(tabsFor(nav, '/admin/fees/collect')).toEqual([])
+  })
+
+  it('gives a person ticked only for vouchers no other accounting tab, and one line under the voucher page', () => {
+    const nav = panelNav(buildNav('admin', opts), ['acc-vouchers'])
+    expect(tabsFor(nav, '/admin/accounting/vouchers')).toEqual([])
+    expect(fees(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/accounting/vouchers'])
+    const two = panelNav(buildNav('admin', opts), ['acc-budgets', 'refunds'])
+    expect(tabsFor(two, '/admin/accounting/budgets')).toEqual([])
+    expect(fees(foldTabs(two)).map(i => i.path)).toEqual(['/admin/fees/refunds', '/admin/accounting/budgets'])
+    const pair = panelNav(buildNav('admin', opts), ['acc-budgets', 'acc-reports'])
+    expect(tabsFor(pair, '/admin/accounting/reports').map(i => i.path)).toEqual(['/admin/accounting/budgets', '/admin/accounting/reports'])
+  })
+})
+
+describe('the hidden second teacher payment line (D360)', () => {
+  it('still shows the teacher payment page to a person ticked for it', () => {
+    const nav = panelNav(buildNav('admin', opts), ['payouts'])
+    expect(fees(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/teacher-payouts'])
+  })
+})
+
+describe('registration menu tab groups (D360 MENU.4)', () => {
+  const reg = { modules: ['students', 'hr_payroll', 'leads', 'admission_cycle', 'id_cards', 'certificates', 'alumni'], release: 'R3', roles: ['teacher'] }
+  const lines = (nav) => nav.find(i => i.key === 'registration').children
+  it('folds officers and staff, admission, and ID cards and certificates into one line each', () => {
+    const l = lines(foldTabs(buildNav('admin', reg)))
+    expect(l.map(i => i.label)).toEqual(['ছাত্রছাত্রী', 'শিক্ষক', 'কর্মকর্তা ও কর্মচারী', 'ভর্তি', 'আইডি কার্ড ও সনদ', 'প্রাক্তন শিক্ষার্থী'])
+    expect(tabsFor(buildNav('admin', reg), '/admin/certificates').map(i => i.path)).toEqual(['/admin/students/id-cards', '/admin/certificates'])
+  })
+  it('gives a person ticked only for ID cards no certificates tab', () => {
+    const nav = panelNav(buildNav('admin', reg), ['id-cards'])
+    expect(tabsFor(nav, '/admin/students/id-cards')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/students/id-cards'])
+  })
+})
+
+describe('attendance menu tab group (D360 MENU.6)', () => {
+  const att = { modules: ['attendance', 'period_attendance', 'student_leave', 'attendance_devices'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'attendance-group').children
+  it('folds daily and period attendance into one line with two tabs', () => {
+    expect(lines(foldTabs(buildNav('admin', att))).map(i => i.path)).toEqual(['/admin/attendance', '/admin/leave/students', '/admin/devices'])
+    expect(tabsFor(buildNav('admin', att), '/admin/attendance/periods').map(i => i.path)).toEqual(['/admin/attendance', '/admin/attendance/periods'])
+    expect(tabsFor(buildNav('admin', att), '/admin/attendance').map(i => i.path)).toEqual(['/admin/attendance', '/admin/attendance/periods'])
+  })
+  it('gives a person ticked only for period attendance no daily attendance tab', () => {
+    const nav = panelNav(buildNav('admin', att), ['period-att'])
+    expect(tabsFor(nav, '/admin/attendance/periods')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/attendance/periods'])
+  })
+})
+
+describe('the daily attendance tab name (D360 MENU.7)', () => {
+  it('names the attendance tabs "দিনের হাজিরা" and "পিরিয়ড হাজিরা" while the menu line stays "উপস্থিতি"', () => {
+    const att = { modules: ['attendance', 'period_attendance'], release: 'R3' }
+    const tabs = tabsFor(buildNav('admin', att), '/admin/attendance')
+    expect(tabs.map(i => i.tabLabel ?? i.label)).toEqual(['দিনের হাজিরা', 'পিরিয়ড হাজিরা'])
+    expect(foldTabs(buildNav('admin', att)).find(i => i.key === 'attendance-group').children[0].label).toBe('উপস্থিতি')
+  })
+})
+
+describe('class and teaching menu tab groups (D360 MENU.8)', () => {
+  const ac = { modules: ['enrollments', 'routine', 'substitution', 'academic_calendar', 'syllabus', 'homework', 'online_class', 'promotion_tc'], release: 'R3', institutionType: 'school' }
+  const lines = (nav) => nav.find(i => i.key === 'academic').children
+  it('folds three pairs into one line each', () => {
+    const nav = buildNav('admin', ac)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).toContain('/admin/academic/routine')
+    expect(paths).not.toContain('/admin/academic/substitutions')
+    expect(paths).not.toContain('/admin/homework')
+    expect(paths).not.toContain('/admin/academic/promotion')
+    expect(tabsFor(nav, '/admin/homework').map(i => i.path)).toEqual(['/admin/academic/syllabus', '/admin/homework'])
+    expect(tabsFor(nav, '/admin/academic/substitutions').map(i => i.path)).toEqual(['/admin/academic/routine', '/admin/academic/substitutions'])
+  })
+  it('gives a homework-only tick no syllabus tab', () => {
+    const nav = panelNav(buildNav('admin', ac), ['homework'])
+    expect(tabsFor(nav, '/admin/homework')).toEqual([])
+  })
+})
+
+describe('year end tab for coaching (D360 MENU.8)', () => {
+  it('a coaching centre, which has no year-end page, keeps promotion as its own line', () => {
+    const nav = buildNav('admin', { modules: ['enrollments', 'promotion_tc'], release: 'R3', institutionType: 'coaching' })
+    expect(foldTabs(nav).find(i => i.key === 'academic').children.map(i => i.path)).toContain('/admin/academic/promotion')
+  })
+})
+
+describe('exams menu tab groups (D360 MENU.10)', () => {
+  const ex = { modules: ['exams', 'question_bank', 'ai_assistant', 'admit_card', 'merit_list', 'result_sheets', 'online_quiz'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.path === '/admin/exams' || i.children?.some(c => c.path === '/admin/exams')).children
+  it('folds the question bank pages and the result pages', () => {
+    const nav = buildNav('admin', ex)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).not.toContain('/admin/question-bank/papers')
+    expect(paths).not.toContain('/admin/question-bank/spending')
+    expect(paths).not.toContain('/admin/exams/result-sheets')
+    expect(tabsFor(nav, '/admin/question-bank/spending').map(i => i.path)).toEqual(['/admin/question-bank', '/admin/question-bank/papers', '/admin/question-bank/spending'])
+    expect(tabsFor(nav, '/admin/exams/merit-list').map(i => i.path)).toEqual(['/admin/exams/merit-list', '/admin/exams/result-sheets'])
+  })
+  it('gives a merit-list-only tick no tabulation tab', () => {
+    expect(tabsFor(panelNav(buildNav('admin', ex), ['merit-list']), '/admin/exams/merit-list')).toEqual([])
+  })
+})
+
+describe('communication menu tab groups (D360 MENU.12)', () => {
+  const co = { modules: ['notices', 'sms', 'parent_meeting', 'events'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'communication').children
+  it('folds notices with letters, and the SMS pages', () => {
+    const nav = buildNav('admin', co)
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    expect(paths).toEqual(['/admin/notices', '/admin/sms', '/admin/meetings', '/admin/events'])
+    expect(tabsFor(nav, '/admin/letters').map(i => i.path)).toEqual(['/admin/notices', '/admin/letters'])
+    // D374: the templates stand next to the SMS list, the campaigns and the emergency message
+    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual(['/admin/sms', '/admin/sms/templates', '/admin/sms/campaigns', '/admin/sms/emergency'])
+  })
+  it('gives a letters-only tick no notices tab', () => {
+    expect(tabsFor(panelNav(buildNav('admin', co), ['letters']), '/admin/letters')).toEqual([])
+  })
+})
+
+describe('staff and salary menu tab groups (D360 MENU.14)', () => {
+  const hr = { modules: ['hr_payroll', 'teacher_attendance', 'cpd'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'hr').children
+  it('folds the fourteen pages into six lines and loses none', () => {
+    const nav = buildNav('admin', hr)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/access', '/admin/hr/salary-components', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave', '/admin/hr/training'])
+    expect(tabsFor(nav, '/admin/handover').map(i => i.path)).toEqual(['/admin/access', '/admin/handover'])
+    expect(tabsFor(nav, '/admin/hr/increments').map(i => i.path)).toEqual(['/admin/hr/salary-components', '/admin/hr/revisions', '/admin/hr/increments'])
+    expect(tabsFor(nav, '/admin/hr/reports').map(i => i.path)).toEqual(['/admin/hr/payroll', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/reports'])
+    expect(tabsFor(nav, '/admin/hr/attendance').map(i => i.path)).toEqual(['/admin/hr/leave', '/admin/hr/attendance'])
+    expect(tabsFor(nav, '/admin/hr/pf')).toEqual([])
+    expect(lines(nav)).toHaveLength(14)
+  })
+  it('gives a person ticked for one page only that page', () => {
+    for (const [key, path] of [['hr-advances', '/admin/hr/advances'], ['leave', '/admin/hr/leave'], ['people-access', '/admin/access'], ['hr-revisions', '/admin/hr/revisions']]) {
+      const nav = panelNav(buildNav('admin', hr), [key])
+      expect(tabsFor(nav, path)).toEqual([])
+      expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([path])
+    }
+  })
+})

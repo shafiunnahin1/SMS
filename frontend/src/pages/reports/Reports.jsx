@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { FileDown, Sheet } from 'lucide-react'
 import api from '../../api/axios'
-import { useAuthStore } from '../../store/authStore'
+import { usePageRole } from '../../features/admin-panel/usePageRole'
 import { useTerms } from '../../hooks/useTerms'
 import { usePrint } from '../../hooks/usePrint'
 import { thisMonth } from '../../features/attendance/AttendanceReport'
@@ -12,6 +12,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { Input, Select } from '../../components/FormField'
 import Tabs from '../../ui/variants/Tabs'
+import { batchLabel } from '../../lib/batchLabel'
 
 // Step 4.8 /admin/reports and /accountant/reports: pick a report and its filters, open the PDF or download Excel
 // (GET /{role}/reports/{type}). The accountant gets the money reports only.
@@ -21,7 +22,7 @@ const NEEDS = { students: ['program', 'batch'], attendance: ['batch', 'month'], 
 export default function Reports() {
   const { t } = useTranslation()
   const term = useTerms()
-  const role = useAuthStore(s => s.role)
+  const role = usePageRole()   // D353 (3): at /admin/reports a person with the page ticked has the admin's reports
   const types = TYPES[role] ?? []
   const [type, setType] = useState(types[0])
   const [f, setF] = useState({ program_id: '', batch_id: '', month: thisMonth(), fee_category_id: '' })
@@ -43,7 +44,7 @@ export default function Reports() {
         {needs.includes('program') && <Select label={term('program')} placeholder={t('common.all')} value={f.program_id} onChange={set('program_id')}
           options={(programs.data ?? []).map(p => ({ value: p.id, label: p.name }))} />}
         {needs.includes('batch') && <Select label={term('batch')} placeholder={type === 'attendance' ? '—' : t('common.all')} value={f.batch_id} onChange={set('batch_id')}
-          options={(batches.data ?? []).map(b => ({ value: b.id, label: b.program ? `${b.program.name} — ${b.name}` : b.name }))} />}
+          options={(batches.data ?? []).map(b => ({ value: b.id, label: batchLabel(b) }))} />}
         {needs.includes('month') && <Input label={t('attendance.month')} type="month" ltr value={f.month} max={thisMonth()} onChange={set('month')} />}
         <p className="sm:col-span-3 text-sm text-content-muted">{t(`reports.hints.${type}`, { unit: term('batch') })}</p>
         {missing && <p className="sm:col-span-3 text-sm">{t('reports.pick_scope', { unit: term('batch') })}</p>}

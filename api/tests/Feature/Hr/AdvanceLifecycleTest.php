@@ -25,6 +25,17 @@ class AdvanceLifecycleTest extends RevisionTestCase
         $saved=$row->fresh()->getAttributes();$this->assertSame('3333.33',$s->recovery($admin,$row->id,'2026-10','28000.00')['recovery']);$this->assertSame('10000.00',$s->recovery($admin,$row->id,'2026-12','28000.00')['recovery']);$this->assertSame($saved,$row->fresh()->getAttributes());
         try{$s->transition($admin,$row->id,'disburse',['date'=>'2026-10-15','payment_method'=>'bank']);$this->fail('Conflicting retry accepted');}catch(BusinessException $e){$this->assertSame('advance_conflict',$e->errorCode);}
     }
+    public function test_the_employee_hears_the_decision_once_without_an_amount(): void
+    {
+        [$i,$admin,$staff,$s]=$this->prepare();$who=$this->makeUser($i,'institution_staff');$staff->update(['user_id'=>$who->id]);
+        \Illuminate\Support\Facades\Queue::fake();   // D365 PUSH.3
+        $row=$this->request($s,$admin,$staff);$s->transition($admin,$row->id,'reject');$s->transition($admin,$row->id,'reject');
+        $second=$this->request($s,$admin,$staff);$s->transition($admin,$second->id,'approve');
+        $jobs=\Illuminate\Support\Facades\Queue::pushed(\App\Jobs\SendBellJob::class);
+        $this->assertSame([['salary_advance','bell.advance_rejected',[$who->id]],['salary_advance','bell.advance_approved',[$who->id]]],$jobs->map(fn($j)=>[$j->type,$j->text,$j->userIds])->all());
+        $jobs->each(fn($j)=>$this->app->call([$j,'handle']));
+        $this->assertSame(2,$who->notifications()->count());$this->assertStringNotContainsString('10000',json_encode($who->notifications()->pluck('data')));
+    }
     public function test_skip_and_write_off_are_retained_and_do_not_rewrite_financial_history(): void
     {
         [$i,$admin,$staff,$s]=$this->prepare();$row=$this->request($s,$admin,$staff);$s->transition($admin,$row->id,'approve');$s->transition($admin,$row->id,'disburse',['date'=>'2026-10-15','payment_method'=>'bank']);

@@ -19,6 +19,7 @@ export const useInstitutionStore = create((set, get) => ({
   roles: [],
   theme: null,
   plan: null,
+  features: {},   // D270 CDM.2: non-module flags as the gate sees them (custom_domain)
   settings: {},
   locales: { default: 'bn', enabled: ['bn', 'en'] },
   release: { id: 'R1' },
@@ -32,7 +33,7 @@ export const useInstitutionStore = create((set, get) => ({
       const b = data.data ?? data
       const next = {
         isCentral: Boolean(b.is_central), institution: b.institution ?? null, terms: b.terms ?? {},
-        modules: b.modules ?? [], roles: b.roles ?? [], theme: b.theme, plan: b.plan ?? null,
+        modules: b.modules ?? [], roles: b.roles ?? [], theme: b.theme, plan: b.plan ?? null, features: b.features ?? {},
         settings: b.settings ?? {}, locales: b.locales ?? { default: 'bn', enabled: ['bn', 'en'] }, release: b.release ?? { id: 'R1' },
         googleClientId: b.google_client_id ?? null,
       }

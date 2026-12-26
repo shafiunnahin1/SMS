@@ -25,6 +25,7 @@ export default function BuyButton({ type, id, label }) {
             const r = await api.post('/question-bank/buy', { item_type: type, item_id: id })
             toast(r.data.data.already_owned ? t('qbb.already') : t('qbb.bought', { price: r.data.data.charged }))
             qc.invalidateQueries({ queryKey: ['qb-library'] })
+            qc.invalidateQueries({ queryKey: ['qb-all-questions'] })
           } catch (e) {
             toast(e.response?.data?.message ?? t('qbb.failed'), 'error')
           }
@@ -34,5 +35,5 @@ export default function BuyButton({ type, id, label }) {
       toast(e.response?.data?.message ?? t('qbb.failed'), 'error')
     } finally { setBusy(false) }
   }
-  return <Button onClick={start} loading={busy} data-action="buy">{label ?? t('qbb.buy')}</Button>
+  return <Button write onClick={start} loading={busy} data-action="buy">{label ?? t('qbb.buy')}</Button>
 }

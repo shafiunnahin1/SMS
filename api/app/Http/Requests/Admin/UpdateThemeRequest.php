@@ -4,7 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-// Release 1: brand colours and mode only (tokens/layout/pack/preset are the R2 theme editor)
+// Brand colours and mode; the menu style, pack, tokens and preset have their own endpoints (ThemeController)
 class UpdateThemeRequest extends FormRequest
 {
     public function authorize(): bool { return true; }

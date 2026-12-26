@@ -12,7 +12,9 @@ use App\Models\User;
 use App\Services\Auth\GoogleSignInService;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\OtpService;
+use App\Http\Controllers\Push\PushDeviceController;
 use App\Services\Auth\TokenService;
+use App\Services\Push\PushPhones;
 use App\Support\Tenancy;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
@@ -92,6 +94,9 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        // D365 (3) PUSH.1: the phone this session registered gets no more push, also when the app's own DELETE did not arrive
+        $phone = $request->hasSession() ? $request->session()->get(PushDeviceController::SESSION_KEY) : null;
+        if ($phone && (Tenancy::current() || $request->user()->institution_id === null)) app(PushPhones::class)->forget($request->user(), $phone);
         $request->user()->currentAccessToken()->delete();
         if ($request->hasSession()) $request->session()->invalidate();   // D51: the web session ends with its token
         return response()->json(['success' => true, 'message' => __('messages.logged_out')]);
@@ -102,7 +107,7 @@ class LoginController extends Controller
         $user = $request->user();
         $institution = Tenancy::current();
         return response()->json(['success' => true, 'data' => [
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'institution' => $institution ? $institution->only(['id', 'name', 'slug', 'institution_type', 'status']) : null,
         ]]);
     }
@@ -126,8 +131,25 @@ class LoginController extends Controller
         return response()->json(['success' => true, 'data' => [
             'token' => $web ? null : $token,
             'token_type' => $web ? 'session' : 'Bearer',
-            'user' => new UserResource($user),
+            'user' => self::userData($user, $request),
             'must_change_password' => (bool) $user->must_change_password,
         ]]);
+    }
+
+    /** the user, plus (D312 (5) DLG.5) the admin menu pages granted to a teacher / accountant / staff member - their "Admin panel" */
+    private static function userData(User $user, Request $request): array
+    {
+        $grants = Tenancy::current() && in_array($user->role, \App\Support\AdminPages::ROLES, true)
+            ? \App\Models\AdminPageGrant::where('user_id', $user->id)->orderBy('page_key')->pluck('access', 'page_key')->all() : [];
+        $pages = array_keys($grants);
+        // owner 2026-12-13 (SF.2): the institution's upazila / district, so whoever admits (admin, teacher, staff) starts the
+        // present address with it; /bootstrap's allow list stays as it is (public-website.md)
+        $location = Tenancy::current() && in_array($user->role, ['admin', 'teacher', 'accountant', 'institution_staff'], true)
+            ? app(\App\Services\InstitutionSettings::class)->location(Tenancy::current()) : null;
+        // D322 ACC.7: a student / parent sees which portal pages the institution set off or view only
+        $portal = Tenancy::current() && in_array($user->role, ['student', 'parent'], true) ? \App\Support\PortalPages::settings($user->role) : [];
+        if (Tenancy::current() && $user->role === 'teacher' && !\App\Services\Messages\MessageService::isOn()) $portal = ['messages' => 'off'];   // D374 MSG.1: one switch for both sides
+        return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'admin_page_access' => (object) $grants, 'institution_location' => $location,
+            'portal_pages' => (object) $portal];   // D322 ACC.1: view / edit per page
     }
 }

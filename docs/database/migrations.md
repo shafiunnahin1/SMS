@@ -143,6 +143,7 @@ php artisan make:migration create_homework_submissions_table
 php artisan make:migration create_online_exams_table
 php artisan make:migration create_exam_questions_table
 php artisan make:migration create_exam_attempts_table
+php artisan make:migration create_exam_attempt_recordings_table   # D247 OQZ.4
 
 # Student Extras
 php artisan make:migration create_behavior_logs_table
@@ -224,6 +225,37 @@ php artisan make:migration add_theme_preset_columns_to_institutions_table
 
 # Custom domains
 php artisan make:migration create_institution_domains_table
+php artisan make:migration create_domain_purchases_table   # D281: buying a domain (CDM.3)
+php artisan make:migration add_domain_type_to_sms_credit_transactions   # D281: ledger type `domain`
+
+# Public site people (D286 WEB.1): founders / committee / former staff, successful students, parent comments; teachers.gender
+php artisan make:migration add_gender_to_teachers_table
+php artisan make:migration create_site_people_table
+php artisan make:migration create_site_achievers_table
+php artisan make:migration create_site_testimonials_table
+
+# Class -> group -> section (D296 GRP.1)
+php artisan make:migration create_academic_groups_table
+php artisan make:migration add_has_groups_to_programs_table
+php artisan make:migration add_group_id_to_batches_table
+php artisan make:migration add_group_id_to_subjects_table   # D296 GRP.3: group subjects
+
+# Exam groups (D297 EXG.1)
+php artisan make:migration create_exam_groups_table
+php artisan make:migration create_exam_group_programs_table   # D297: created in the same migration file as exam_groups
+php artisan make:migration add_exam_group_id_to_exams_table  # exams.exam_group_id, start_time, end_time
+
+# Academic years (D300 AY.1-AY.3)
+php artisan make:migration place_sections_in_academic_years  # D300 AY.1: data placement, no schema change
+php artisan make:migration create_year_students_table
+php artisan make:migration create_roll_setups_table   # D300 AY.3
+php artisan make:migration create_subject_groups_table   # D308 SGRP.1 (copies subjects.group_id)
+php artisan make:migration create_admin_page_grants_table   # D312 DLG.1: admin menu pages granted to a teacher / accountant / staff member
+php artisan make:migration add_access_to_admin_page_grants_table   # D322 ACC.1: view / edit per granted page (default edit)
+php artisan make:migration create_portal_page_settings_table   # D322 ACC.7: student / parent portal pages off / view / respond
+php artisan make:migration carry_department_duties_to_page_grants   # D322 ACC.9: department duties become admin page ticks (data only)
+php artisan make:migration add_religion_to_subjects_table   # D314 REL.1: subjects.religion (a religion subject); students.religion free text mapped to keys
+php artisan make:migration add_admission_states_to_year_students_table   # D317 NYA.1: place states, repeat source, promotion fields
 
 # Teacher attendance (archived_attendances already listed above in "Academic Archive")
 php artisan make:migration create_teacher_attendances_table
@@ -254,6 +286,13 @@ php artisan make:migration create_due_block_exemptions_table
 php artisan make:migration create_period_attendances_table
 php artisan make:migration create_routine_blocks_table
 php artisan make:migration create_substitutions_table
+php artisan make:migration create_leave_substitution_slots_table        # D200 SUBL.1 (2026_11_09_000003; parents' tenant identity keys in 2026_11_09_000002)
+php artisan make:migration create_leave_substitution_operations_table   # D200 SUBL.1
+php artisan make:migration create_leave_substitution_events_table       # D200 SUBL.1
+php artisan make:migration create_teacher_feature_overrides_table       # D205 PERM.1: per-teacher exceptions to the teacher feature switches
+php artisan make:migration create_memo_files_table                    # D210 MEMO.1
+php artisan make:migration create_memo_numbers_table                  # D210 MEMO.1
+php artisan make:migration create_official_letters_table              # D210 LTR.1
 php artisan make:migration create_student_leave_requests_table
 php artisan make:migration create_staff_members_table
 php artisan make:migration create_staff_mapping_reviews_table   # D101 (shipped in 2026_10_17_000002 together with the institutions switch columns)
@@ -295,6 +334,16 @@ php artisan make:migration create_gallery_items_table
 php artisan make:migration create_site_posts_table
 php artisan make:migration create_lead_payments_table
 php artisan make:migration create_hifz_records_table
+php artisan make:migration create_wallet_recharge_requests_table   # D218 WAL.1
+php artisan make:migration add_mess_to_hostels_table   # D233 HST.3: mess mode, fee, rates, weights; allocation with_mess
+php artisan make:migration create_hostel_meal_offs_table   # D233 HST.3
+php artisan make:migration create_hostel_mess_bazar_table   # D233 HST.3
+php artisan make:migration create_hostel_mess_months_table   # D233 HST.3
+php artisan make:migration create_hostel_mess_bills_table   # D233 HST.3
+php artisan make:migration create_hostel_visitors_table   # D233 HST.4
+php artisan make:migration create_hostel_attendance_table   # D233 HST.4
+php artisan make:migration create_user_wallets_table   # D218 WAL.3 (one migration file creates user_wallets and user_wallet_transactions)
+php artisan make:migration create_user_wallet_transactions_table
 php artisan make:migration create_syllabus_units_table
 php artisan make:migration create_lesson_plans_table
 php artisan make:migration create_syllabus_coverage_table
@@ -306,6 +355,7 @@ php artisan make:migration create_import_rows_table
 php artisan make:migration create_notice_receipts_table
 php artisan make:migration create_sms_templates_table
 php artisan make:migration create_sms_campaigns_table
+php artisan make:migration create_fee_reminder_students_table   # D377 DUE.2
 php artisan make:migration create_ledger_accounts_table
 php artisan make:migration create_vouchers_table
 php artisan make:migration create_voucher_lines_table
@@ -355,6 +405,39 @@ php artisan make:migration create_qb_student_package_access_table
 php artisan make:migration create_qb_quiz_attempts_table
 php artisan make:migration create_qb_import_map_table      # D69 (QB.11): qbank row → row here, for qb:import-from-qbank
 2026_10_18_000005_create_qb_graph_datasets_table.php       # D115: platform graph datasets
+2026_10_21_000001_create_qb_flexible_curriculum.php        # D138/D139: versioned language curriculum and optional source fields
+# D188: tables migrated in R2.1 -> D187 whose migration file is not named create_<table>_table (one line per table: create_<table>_table -> file)
+# create_ai_answer_bank_table                     -> migration 2026_10_25_000001
+# create_ai_answer_reveals_table                  -> migration 2026_10_25_000003
+# create_ai_attachments_table                     -> migration 2026_11_02_000001
+# create_ai_conversations_table                   -> migration 2026_10_25_000001
+# create_ai_help_articles_table                   -> migration 2026_10_31_000001
+# create_ai_messages_table                        -> migration 2026_10_25_000001
+# create_ai_reviews_table                         -> migration 2026_10_25_000001
+# create_exam_mark_submissions_table              -> migration 2026_10_24_000004
+# create_exam_papers_table                        -> migration 2026_10_24_000001
+# create_exam_result_sms_table                    -> migration 2026_10_24_000003
+# create_institution_module_subscriptions_table   -> migration 2026_11_04_000001
+# create_learner_profiles_table                   -> migration 2026_10_26_000003
+# create_module_prices_table                      -> migration 2026_11_04_000001
+# create_qb_blueprint_items_table                 -> migration 2026_10_19_000005
+# create_qb_blueprints_table                      -> migration 2026_10_19_000005
+# create_qb_curriculum_nodes_table                -> migration 2026_10_21_000001
+# create_qb_curriculum_version_class_level_table  -> migration 2026_10_22_000001
+# create_qb_curriculum_versions_table             -> migration 2026_10_21_000001
+# create_qb_exam_batches_table                    -> migration 2026_10_27_000001
+# create_qb_import_batches_table                  -> migration 2026_10_19_000001
+# create_qb_import_records_table                  -> migration 2026_10_19_000001
+# create_qb_omr_forms_table                       -> migration 2026_10_19_000006
+# create_qb_omr_scans_table                       -> migration 2026_10_19_000007
+# create_qb_paper_folders_table                   -> migration 2026_10_19_000003
+# create_qb_paper_revisions_table                 -> migration 2026_11_03_000001
+# create_qb_paper_variants_table                  -> migration 2026_10_19_000004
+# create_qb_practice_attempts_table               -> migration 2026_10_29_000001
+# create_qb_question_curriculum_nodes_table       -> migration 2026_10_21_000001
+# create_qb_student_scope_access_table            -> migration 2026_10_28_000001
+# create_staff_attendance_grants_table            -> migration 2026_11_01_000001
+# create_subscription_invoice_lines_table         -> migration 2026_11_04_000001
 # column additions folded into their create migrations: settlements, online_payments (student_id/parent_user_id now NULL), payments (method += coupon), subscription_invoices,
 # teachers, institution_events, users, subjects, programs, batches, expenses, certificates, tc_certificates, notices, sms_logs, admission_leads
 
@@ -386,6 +469,67 @@ The new expenses create migration includes the existing schema ALTER fields and 
 
 Create users and otp_tokens, the composite users(id,institution_id) identity key, then institution_registrations and account_activation_requests in new append-only migrations. Registration review/activation state and OTP purpose/owner/generation qualification are service rules, not proven by FK existence. Existing migrations and app/demo DB remain untouched in the canonical-contract phase. Department purge is child-first; purge activation requests before otp_tokens/users and registrations before users/institutions.
 
+## D268 / D269 — RM mobile app (spec only; built only by an owner-approved RM plan task)
+
+```bash
+php artisan make:migration create_mobile_devices_table
+php artisan make:migration create_mobile_sync_operations_table
+php artisan make:migration create_sync_conflicts_table
+php artisan make:migration create_presence_networks_table
+php artisan make:migration create_presence_events_table
+php artisan make:migration create_presence_gaps_table
+php artisan make:migration create_transport_trips_table
+php artisan make:migration create_transport_boardings_table
+php artisan make:migration add_driver_user_id_to_vehicles_table      # + users.role driver (ENUM change in a new migration, G6)
+
+# Fee counter (D324): boy/girl class amounts (FEE.1), an earlier receipt's balance carried to a new receipt (FEE.2), the receipt's QR link (FEE.4)
+php artisan make:migration add_gender_to_fee_structures_table
+php artisan make:migration create_fee_receipt_carries_table
+php artisan make:migration create_fee_receipt_links_table
+
+# D325 RCT.3: a cancelled / corrected receipt (purge before fee_payments)
+php artisan make:migration create_fee_receipt_cancellations_table
+# D325 RCT.4: the next due date printed on a receipt with a balance left
+php artisan make:migration add_next_due_date_to_fee_payments_table
+```
+`vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
+
+## D378 — push in the browser
+
+```bash
+php artisan make:migration add_web_to_mobile_devices_platform      # WPUSH.1: ENUM gains `web`
+php artisan make:migration create_platform_push_devices_table         # WPUSH.3: browsers of the platform's own people (no institution_id)
+```
+
+## D276 — RM sync `updated_at` (amends D273 (4))
+
+```bash
+php artisan make:migration add_sync_updated_at_to_twelve_tables
+```
+One migration adds `updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` and index `idx_<table>_sync (institution_id, updated_at)` to `programs`, `batches`, `subjects`, `students`, `attendances`, `exams`, `exam_subjects`, `results`, `notices`, `fee_categories`, `fee_structures`, `cash_book_closings`. MySQL keeps the value on every write; no model manages it.
+
+## D350 — page guides
+
+```bash
+php artisan make:migration create_page_guides_table
+php artisan make:migration create_guide_dismissals_table   # both are in one migration file (2027_01_20_000001)
+```
+`page_guides` is platform-level (no `institution_id`, super admin edits, version raised on every save); `guide_dismissals` is per user and page, tenant scoped (purge before `users`).
+
+## D351 — rolls per class + group
+
+```bash
+php artisan make:migration add_group_to_roll_setups
+```
+Adds `roll_setups.academic_group_id` (NULL = the whole class) and the stored `group_key`; the unique key becomes `(academic_year_id, program_id, group_key)`. Existing setups and saved rolls are unchanged.
+
 ## Design-only tables (D98/D99)
 
-`leave_substitution_slots`, `leave_substitution_events`, `leave_substitution_operations` are canonical design definitions only. They are not deployed/migrated tables, operational export/import data or an executable task. No migration/backfill is authorized. D98/D99 inventory markers preserve full SQL/FK validation while keeping these definitions outside operational inventories. Runtime/dependency acceptance remains pending.
+None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tables that D98/D99 had kept design-only; they are listed with the operational tables, and the inventory markers were removed from schema.sql. The institution export does not carry them (docs/API.md D199).
+
+## D357 — cash book period close
+
+```bash
+php artisan make:migration create_cash_book_periods_table   # 2027_01_22_000001
+```
+`cash_book_periods` is tenant scoped and append-only (D32): a close row, and a later `reopen` row (`reverses_id`) to undo it. Purged with the cash book history.
