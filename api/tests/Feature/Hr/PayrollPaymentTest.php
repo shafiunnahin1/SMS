@@ -1,8 +1,10 @@
 <?php
 namespace Tests\Feature\Hr;
 use App\Exceptions\BusinessException;
+use App\Jobs\SendBellJob;
 use App\Models\{Expense,PayrollItem,SalaryAdjustment,SalaryAdvance,SalaryPayAccount};
 use App\Services\Hr\PayrollPaymentService;
+use Illuminate\Support\Facades\Queue;
 
 // staff-payroll.md §8/§17, D87/D104: partial payment; one expenses summary row per run and method; first payment applies the item's
 // adjustments and advance installments exactly once; a returned payment offsets the expense and is repayable; closed cash days refuse.
@@ -50,6 +52,25 @@ class PayrollPaymentTest extends PayrollRunTestCase
         $this->assertSame(['paid','cash'],[$item->fresh()->status,$item->fresh()->payment_method]);
         $this->assertSame(['100.00','applied'],[$advance->fresh()->recovered,$adjustment->fresh()->status]);
         $this->assertSame(3,Expense::where('source','payroll')->count(),'pay, offset, repay: append-only');
+    }
+
+    public function test_the_person_paid_is_told_once_without_an_amount_and_again_when_paid_after_a_return(): void
+    {
+        [$run,$i,$admin,$accountant,$staff]=$this->approvedRun();
+        $user=$this->makeUser($i,'institution_staff');$staff->forceFill(['user_id'=>$user->id])->save();
+        // each look runs every queued bell job again, so the counts also show that a repeat adds nothing
+        $rows=function() use($user){Queue::pushed(SendBellJob::class)->each(fn($j)=>app()->call([$j,'handle']));return $user->notifications()->reorder('created_at')->where('data->type','salary_paid')->get();};
+        $this->pay()->pay($accountant,$run->id,[]);
+        $this->pay()->pay($accountant,$run->id,['item_ids'=>[$run->items->first()->id]]);   // identical retry
+        $this->assertCount(1,$rows());
+        $item=PayrollItem::where('run_id',$run->id)->first();
+        $this->assertStringContainsString($run->month,$rows()[0]->data['body']);
+        $this->assertStringNotContainsString((string)(int)$item->net,$rows()[0]->data['title'].$rows()[0]->data['body']);
+        $this->assertSame(0,$accountant->notifications()->count()+$admin->notifications()->where('data->type','salary_paid')->count());
+        $this->pay()->fail($accountant,$item->id,['reason'=>'account closed']);
+        $this->travel(1)->minutes();
+        $this->pay()->pay($accountant,$run->id,['method'=>'bank']);
+        $this->assertCount(2,$rows());
     }
 
     public function test_partial_payment_held_items_and_unapproved_runs(): void

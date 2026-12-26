@@ -9,6 +9,11 @@ import { ErrorState } from '../../../components/StateViews'
 import { usePageAccess } from '../../../features/admin-panel/usePageRole'
 
 // D365 (4b), D372: push messages to phones - one switch for the institution (on at first) and one per event. Saved per change.
+// Everything not named here is for the students and parents, so a new event always shows somewhere.
+const STAFF = ['staff_leave', 'leave_substitution', 'student_leave', 'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'ai_review']
+const OFFICE = ['admission_lead', 'device_silent', 'syllabus_digest', 'subscription', 'wallet_recharge', 'domain_purchase', 'support_reply']
+const groupOf = (key) => (STAFF.includes(key) ? 'staff' : OFFICE.includes(key) ? 'office' : 'parents')
+
 export default function PushSwitches() {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -39,10 +44,18 @@ export default function PushSwitches() {
       {!ready && <p className="border-s-4 border-primary ps-3 text-sm" role="status">{t('sms.push.not_ready')}</p>}
       <div className="flex flex-col divide-y divide-line">
         {toggle('push_enabled', t('sms.push.enabled'), enabled, on => ({ enabled: on }))}
-        {Object.entries(events).map(([key, on]) => (
-          <div key={key} className="ps-4">{toggle(`push_${key}`, t(`sms.push.names.${key}`), on, v => ({ events: { [key]: v } }), !enabled)}</div>
-        ))}
       </div>
+      {['parents', 'staff', 'office'].map(group => {
+        const rows = Object.entries(events).filter(([key]) => groupOf(key) === group)
+        return rows.length > 0 && (
+          <section key={group} className="ps-4">
+            <h3 className="text-sm font-semibold text-content-muted">{t(`sms.push.groups.${group}`)}</h3>
+            <div className="flex flex-col divide-y divide-line">
+              {rows.map(([key, on]) => <div key={key}>{toggle(`push_${key}`, t(`sms.push.names.${key}`), on, v => ({ events: { [key]: v } }), !enabled)}</div>)}
+            </div>
+          </section>
+        )
+      })}
     </Card>
   )
 }

@@ -4,6 +4,7 @@ namespace App\Services\Push;
 
 use App\Jobs\SendPushJob;
 use App\Models\{Institution, MobileDevice, User};
+use App\Notifications\GeneralNotification;
 use App\Services\ModuleGate;
 use App\Services\Sms\SmsEventPolicy;
 use App\Support\{NoticeCatalog, Tenancy};
@@ -15,7 +16,23 @@ class Push
 {
     /** the events that can be pushed, each with its own switch; a new one also needs its texts in push.php of lang/bn and lang/en */
     public const EVENTS = ['attendance_absent', 'fee_paid', 'fee_due_reminder', 'result_published', 'notice_new', 'homework_new', 'holiday_new', 'roll_published',
-        'staff_leave', 'leave_substitution'];
+        'staff_leave', 'leave_substitution',
+        // PUSH.3: the messages the bell had already, then salary paid and fee refund
+        'homework_graded', 'student_leave', 'online_class', 'online_exam', 'library_overdue', 'hostel_absent', 'meeting', 'behavior_note', 'scholarship_decision', 'event_result',
+        'exam_marks', 'risk_high', 'cpd_enrolled', 'salary', 'teacher_payout_paid', 'fee_refund', 'admission_lead', 'device_silent', 'syllabus_digest', 'subscription',
+        'wallet_recharge', 'domain_purchase', 'support_reply', 'ai_review'];
+
+    /** bell message types that share the switch and the text of one event; every other type is its own event */
+    public const EVENT_OF = [
+        'online_class_scheduled' => 'online_class', 'online_class_retimed' => 'online_class', 'online_class_cancelled' => 'online_class',
+        'online_exam_published' => 'online_exam', 'online_exam_cancelled' => 'online_exam',
+        'meeting_requested' => 'meeting', 'meeting_confirmed' => 'meeting', 'meeting_retimed' => 'meeting', 'meeting_cancelled' => 'meeting', 'meeting_reminder' => 'meeting',
+        'meeting_parent_requested' => 'meeting', 'meeting_parent_retime' => 'meeting', 'meeting_parent_cancelled' => 'meeting',
+        'marks_reminder' => 'exam_marks', 'salary_revision' => 'salary', 'salary_paid' => 'salary',
+        'subscription_invoice' => 'subscription', 'subscription_grace' => 'subscription', 'subscription_renew_remind' => 'subscription', 'subscription_renew_short' => 'subscription',
+    ];
+
+    public static function eventOf(string $type): string { return self::EVENT_OF[$type] ?? $type; }
 
     public function __construct(private FcmClient $fcm, private SmsEventPolicy $sms) {}
 
@@ -44,7 +61,7 @@ class Push
     public function reachable(array $userIds, string $type): array
     {
         $i = Tenancy::current();
-        if (!$i || !$this->enabled($i) || !($this->events($i)[$type] ?? false)) return [];
+        if (!$i || !$this->enabled($i) || !($this->events($i)[self::eventOf($type)] ?? false)) return [];
         return MobileDevice::whereIn('user_id', $userIds)->whereNull('revoked_at')->whereNotNull('push_token')->distinct()->pluck('user_id')->mapWithKeys(fn ($id) => [(int) $id => true])->all();
     }
 
@@ -60,7 +77,21 @@ class Push
         if (!$i || (int) $u->institution_id !== (int) $i->id || !$u->is_active || !$this->enabled($i)) return false;   // D25
         $module = NoticeCatalog::MODULES[$type] ?? null;
         $prefs = $u->notification_preferences ?? [];
-        return ($this->events($i)[$type] ?? false) && (!$module || app(ModuleGate::class)->allows($i, $module)) && ($prefs['push'] ?? true) && ($prefs[$type] ?? true);
+        return ($this->events($i)[self::eventOf($type)] ?? false) && (!$module || app(ModuleGate::class)->allows($i, $module)) && ($prefs['push'] ?? true) && ($prefs[$type] ?? true);
+    }
+
+    /**
+     * PUSH.3: a bell row was written for one person (Laravel's NotificationSent, see AppServiceProvider). A sender that looks the phones
+     * up for many people at once says so with `pushedBySender()`. A push problem never stops the work that sent the message.
+     */
+    public function rowWritten(User $u, GeneralNotification $row): void
+    {
+        if ($row->bySender) return;
+        try {
+            if ($this->reachable([$u->id], $row->type())) $this->tell($u, $row->type(), $row->id);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**

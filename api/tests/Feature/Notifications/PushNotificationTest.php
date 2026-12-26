@@ -145,7 +145,7 @@ class PushNotificationTest extends TestCase
     public function test_nobody_gets_a_push_when_it_is_off_or_not_set_up(): void
     {
         $this->phone($this->parent, 'tok-1');
-        $this->tell('salary_revision');                                                            // no fixed text: no push
+        $this->tell('no_such_type');                                                               // no fixed text: no push
         $this->settings(['enabled' => false]);
         $this->tell();
         $this->settings(['enabled' => true]);

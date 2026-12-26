@@ -16,7 +16,7 @@ export const PAGES = {
   meeting_requested: ['meetings'], meeting_confirmed: ['meetings'], meeting_retimed: ['meetings'], meeting_cancelled: ['meetings'],
   meeting_parent_requested: ['meetings'], meeting_parent_retime: ['meetings'], meeting_parent_cancelled: ['meetings'], meeting_reminder: ['meetings'],
   behavior_note: ['behavior'], scholarship_decision: ['scholarships'], event_result: ['awards'], exam_marks: MARKS, marks_reminder: MARKS,
-  salary_revision: ['mine:salary', 'mine:hr-payroll'], teacher_payout_paid: ['mine:payouts', 'mine:teacher_payouts'], cpd_enrolled: ['training', 'cpd'], risk_high: ['risk'],
+  salary_revision: ['mine:salary', 'mine:hr-payroll'], salary_paid: ['mine:salary', 'mine:hr-payroll'], fee_refund: ['fees'], teacher_payout_paid: ['mine:payouts', 'mine:teacher_payouts'], cpd_enrolled: ['training', 'cpd'], risk_high: ['risk'],
   admission_lead: ['leads'], device_silent: ['devices'], syllabus_digest: ['syllabus'], domain_purchase: ['domain'], wallet_recharge: ['wallet'],
   subscription_invoice: SUBSCRIPTION, subscription_grace: SUBSCRIPTION, subscription_renew_remind: SUBSCRIPTION, subscription_renew_short: SUBSCRIPTION,
   support_reply: ['support'], ai_review: ['ai'],

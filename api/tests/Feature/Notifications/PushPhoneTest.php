@@ -4,6 +4,7 @@ namespace Tests\Feature\Notifications;
 
 use App\Jobs\{SendBellJob, SendPushJob};
 use App\Models\{AuditLog, Institution, MobileDevice, User};
+use App\Notifications\GeneralNotification;
 use App\Services\Auth\TokenService;
 use App\Services\Notifications\Bell;
 use App\Services\Push\Push;
@@ -179,7 +180,7 @@ class PushPhoneTest extends TestCase
         $this->setPush(['enabled' => true]);
         $this->assertSame(2, $tell('n:3'));
         $this->assertSame(0, $tell('n:3'), 'the job ran again');
-        $tell('n:4', 'fee_refund');                                               // not an event of the push list
+        $tell('n:4', 'no_such_type');                                             // not an event of the push list
         Queue::assertPushed(SendPushJob::class, 2);
         $row = $with->notifications()->where('id', Queue::pushed(SendPushJob::class)->last()->notificationId)->sole();
         $this->assertSame('notice_new', $row->data['type'], 'the push carries the id of the bell row');
@@ -203,6 +204,52 @@ class PushPhoneTest extends TestCase
             $this->api('PUT', $this->host, 'admin/settings/push', $this->makeUser($this->i, $role), ['enabled' => true])->assertForbidden();
         }
         $this->assertFalse((bool) $this->i->fresh()->settings['push']['enabled']);
+    }
+
+    public function test_a_message_the_bell_had_before_is_pushed_too_once_and_only_to_its_person(): void
+    {
+        Queue::fake();
+        $other = $this->makeInstitution('push-y');
+        $stranger = $this->makeUser($other, 'parent');
+        $this->register($stranger, 'tok-y');
+        $send = fn (User $u, string $type) => Tenancy::as($this->i->fresh(), fn () => $u->notify(new GeneralNotification('T', 'B', $type)));
+        foreach (['admin' => 'subscription_grace', 'teacher' => 'marks_reminder', 'accountant' => 'salary_revision', 'institution_staff' => 'cpd_enrolled', 'student' => 'online_class_scheduled', 'parent' => 'meeting_reminder'] as $role => $type) {
+            $u = $this->makeUser($this->i, $role);
+            $n = Queue::pushed(SendPushJob::class)->count();
+            $send($u, $type);
+            Queue::assertPushed(SendPushJob::class, $n);                          // no phone yet
+            $this->register($u, "tok-{$role}");
+            $send($u, $type);
+            Queue::assertPushed(SendPushJob::class, $n + 1);
+            $job = Queue::pushed(SendPushJob::class)->last();
+            $this->assertSame([$u->id, $type], [$job->userId, $job->type]);
+            $this->assertTrue($u->notifications()->whereKey($job->notificationId)->exists(), 'the push carries the id of the bell row');
+        }
+        $n = Queue::pushed(SendPushJob::class)->count();
+        $send($stranger, 'meeting_reminder');                                     // D25
+        $send($u, 'no_such_type');
+        $this->setPush(['events' => ['meeting' => false]]);                        // one switch for all messages about meetings
+        $send($u, 'meeting_reminder');
+        $send($u, 'meeting_cancelled');
+        Queue::assertPushed(SendPushJob::class, $n);
+    }
+
+    public function test_a_push_problem_never_stops_the_message_or_the_work(): void
+    {
+        $u = $this->makeUser($this->i, 'parent');
+        $this->register($u);
+        $this->partialMock(Push::class, fn ($m) => $m->shouldReceive('reachable')->andThrow(new \RuntimeException('push is down')));
+        Tenancy::as($this->i->fresh(), fn () => $u->notify(new GeneralNotification('T', 'B', 'behavior_note')));
+        $this->assertSame(1, $u->notifications()->count());
+    }
+
+    public function test_every_message_type_with_a_page_belongs_to_an_event(): void
+    {
+        $pages = explode("\n}\n", explode('export const PAGES = {', file_get_contents(base_path('../frontend/src/features/notifications/target.js')))[1])[0];
+        preg_match_all('/\b([a-z]+(?:_[a-z]+)+): /', $pages, $m);
+        $this->assertGreaterThan(40, count($m[1]));
+        $this->assertSame([], array_values(array_filter($m[1], fn ($t) => !in_array(Push::eventOf($t), Push::EVENTS, true))));
+        $this->assertSame([], array_diff(Push::EVENT_OF, Push::EVENTS));
     }
 
     public function test_every_event_has_its_texts(): void

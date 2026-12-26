@@ -36,8 +36,9 @@ class SendPushJob implements ShouldQueue
         $again = [];
         if ($u && $push->allows($u, $this->type)) {
             $loc = $languages->localeFor($u, Tenancy::current());
-            $title = __("push.{$this->type}_title", [], $loc);
-            $body = __("push.{$this->type}_body", [], $loc);
+            $event = Push::eventOf($this->type);
+            $title = __("push.{$event}_title", [], $loc);
+            $body = __("push.{$event}_body", [], $loc);
             $phones = MobileDevice::where('user_id', $u->id)->whereNull('revoked_at')->whereNotNull('push_token')
                 ->when($this->deviceIds !== null, fn ($q) => $q->whereIn('id', $this->deviceIds))->orderBy('id')->get();
             foreach ($phones as $phone) {

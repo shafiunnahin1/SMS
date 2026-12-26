@@ -33,7 +33,7 @@ class Bell
             $phones = $push->reachable($ids, $type);   // D365 PUSH.1
             foreach (User::inTenant()->whereIn('id', $ids)->where('is_active', true)->get() as $u) {
                 $loc = app(SmsService::class)->localeFor($u, $i);
-                $row = new GeneralNotification(__("{$text}_title", $vars, $loc), __("{$text}_body", $vars, $loc), $type, $data);
+                $row = (new GeneralNotification(__("{$text}_title", $vars, $loc), __("{$text}_body", $vars, $loc), $type, $data))->pushedBySender();
                 $row->id = Uuid::uuid5(Uuid::NAMESPACE_URL, "bell:{$i->id}:{$key}:{$u->id}")->toString();
                 try {
                     $u->notify($row);
