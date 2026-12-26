@@ -15,6 +15,7 @@ const ELSEWHERE = new RegExp('^(test|layouts|router|pages/(writer|student|parent
 // ... and single controls on shared screens that are not the page's own changes
 const NOT_THE_PAGE = {
   'components/NotificationBell.jsx': ['readAll'],                          // one's own notifications
+  'features/push/PushChoice.jsx': ['change('],                             // one's own push choice (D365 PUSH.2)
   'pages/notices/NoticeBoard.jsx': ['ack('],                               // one's own "I have read it"
   'pages/calendar/CalendarView.jsx': ['act('],                             // one's own registration for an event
   'features/branches/BranchSessionBanner.jsx': ['leave'],                  // leaving a branch one has entered

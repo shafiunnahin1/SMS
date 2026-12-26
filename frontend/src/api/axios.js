@@ -38,6 +38,7 @@ api.interceptors.response.use(
     const { addToast } = useUiStore.getState()
     const status = error.response?.status
     const code = error.response?.data?.error
+    if (error.config?.background) return Promise.reject(error)   // D365 PUSH.2: a call the person did not make says nothing and does not end the login
     if (!error.response) addToast(i18n.t('errors.network'), 'error')
     else if (status === 401 && !error.config?.skipAuthRedirect && !error.config?.url?.includes('/auth/login')) {
       authStore?.getState().clearAuth()                       // the session ended (logout elsewhere, idle limit, force-logout)

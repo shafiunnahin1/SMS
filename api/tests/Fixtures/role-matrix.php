@@ -527,6 +527,8 @@ return [
     'POST api/v1/admission/leads/{id}/payments' => ['admin', 'accountant'],
     'PUT api/v1/push-device' => ['admin', 'teacher', 'accountant', 'parent', 'student'],   // D365 PUSH.1
     'DELETE api/v1/push-device' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
+    'GET api/v1/push-preference' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
+    'PUT api/v1/push-preference' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
     'GET api/v1/admin/settings/push' => ['admin'],
     'PUT api/v1/admin/settings/push' => ['admin'],
     'GET api/v1/admin/settings/sms-events' => ['admin'],   // D208 SMSC.3
