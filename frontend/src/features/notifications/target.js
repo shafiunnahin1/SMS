@@ -36,11 +36,17 @@ export const PAGES = {
   finance_daily: (data) => (data?.expenses ? ['expenses', 'acc-vouchers'] : ['acc-vouchers', 'expenses']), settings_changed: (data) => (data?.page ? [data.page] : []),
 }
 
+// BELL.3: the messages of the platform's own people on the central host; they have no push, so they are kept apart
+export const CENTRAL_PAGES = {
+  qb_reviewed: (data) => [`${data?.of}s`], qb_waiting: (data) => [data?.of === 'question' ? 'review' : `review-${data?.of}s`], qb_withdrawal: ['earnings'], qb_rates: ['earnings'],
+  qb_withdrawal_new: ['qb-withdrawals'], institution_new: ['institutions'], admin_changed: ['institutions'], wallet_request: ['wallet-recharges'], support_new: ['support'], support_urgent: ['support'],
+}
+
 const bare = (key) => key.replace(/^(admin|mine):/, '')
 
 /** @param nav the person's menu as AppShell builds it (groups with children, or single items) */
 export function targetOf(message, role, nav = []) {
-  const wanted = PAGES[message?.type]
+  const wanted = PAGES[message?.type] ?? CENTRAL_PAGES[message?.type]
   if (!wanted) return null
   const items = nav.flatMap(i => i.children ?? [i]).filter(i => i.path)
   for (const key of typeof wanted === 'function' ? wanted(message.data, role) : wanted) {

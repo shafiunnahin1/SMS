@@ -13,7 +13,7 @@ import NotificationBell from '../components/NotificationBell'
 import Notifications from '../pages/notifications/Notifications'
 import Login from '../pages/auth/Login'
 import OpenNotification from '../pages/notifications/OpenNotification'
-import { PAGES, targetOf } from '../features/notifications/target'
+import { CENTRAL_PAGES, PAGES, targetOf } from '../features/notifications/target'
 import { MENU, buildNav } from '../nav/menu'
 import { mergedNav } from '../features/admin-panel/adminPanel'
 
@@ -78,6 +78,14 @@ describe('the page a message opens (D365 BELL.2)', () => {
     expect([go('settings_changed', 'admin', [], { page: 'teacher-features' }), go('settings_changed', 'admin', [], { page: 'accounting' }), go('settings_changed', 'admin')]).toEqual([null, null, null])
   })
 
+  it('BELL.3: the messages of the central host', () => {
+    expect(['question', 'concept', 'resource'].map(of => go('qb_reviewed', 'content_writer', [], { of }))).toEqual(['/writer/questions', '/writer/concepts', '/writer/resources'])
+    expect(['question', 'concept', 'resource'].map(of => go('qb_waiting', 'content_moderator', [], { of }))).toEqual(['/writer/questions', '/writer/concepts', '/writer/resources'])
+    expect([go('qb_withdrawal', 'content_writer'), go('qb_rates', 'content_writer'), go('qb_account', 'content_writer')]).toEqual(['/writer/earnings', '/writer/earnings', null])
+    expect(['qb_withdrawal_new', 'institution_new', 'admin_changed', 'wallet_request', 'support_new', 'support_urgent', 'payment_review'].map(k => go(k, 'super_admin')))
+      .toEqual(['/super-admin/qb/withdrawals', '/super-admin/institutions', '/super-admin/institutions', '/super-admin/wallet-recharges', '/super-admin/support', '/super-admin/support', '/super-admin/online-payments'])
+  })
+
   it('no page: an unknown type, a module that is off, a staff member\'s notice', () => {
     expect(go('something_new', 'admin')).toBeNull()
     expect(go('notice_new', 'institution_staff')).toBeNull()
@@ -89,9 +97,9 @@ describe('the page a message opens (D365 BELL.2)', () => {
     const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? files(path.join(d, e.name)) : e.name.endsWith('.php') ? [path.join(d, e.name)] : []))
     const code = files(path.resolve(process.cwd(), '../api/app')).map(f => fs.readFileSync(f, 'utf8')).join('\n')
     const sent = new Set([...code.matchAll(/'([a-z]+(?:_[a-z]+)+)', ?\[(?:'[a-z_]+' => [^\]]*)?\]/g)].map(m => m[1]).filter(k => code.includes(`GeneralNotification`) && new RegExp(`(GeneralNotification|notify|notice|tell|later|announce)\\([^;]*'${k}'`, 's').test(code)))
-    const elsewhere = ['roll_published', 'support_urgent']   // the list of rolls has no page of its own; the platform's own bell is BELL.3
+    const elsewhere = ['roll_published', 'qb_account']   // the list of rolls and a writer's own account have no page of their own
     expect(sent.size).toBeGreaterThan(15)
-    expect([...sent].filter(k => !(k in PAGES) && !elsewhere.includes(k))).toEqual([])
+    expect([...sent].filter(k => !(k in PAGES) && !(k in CENTRAL_PAGES) && !elsewhere.includes(k))).toEqual([])
   })
 })
 
@@ -154,6 +162,17 @@ describe('the bell and its pages', () => {
     show('/notifications/open/a')
     fireEvent.click(await screen.findByText(i18n.t('common.retry')))
     await at('/notices')
+  })
+
+  it('BELL.3: on the central host the bell and the page read their own address, without the push choice', async () => {
+    useInstitutionStore.setState({ isCentral: true })
+    show('/start')
+    fireEvent.click(screen.getByTestId('bell'))
+    fireEvent.click(await screen.findByText('See all'))
+    await screen.findByText('B-b')
+    fireEvent.click(screen.getByText('Mark all read'))
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/writer/notifications/read-all'))
+    expect([...new Set(api.get.mock.calls.map(c => c[0]))]).toEqual(['/writer/notifications'])
   })
 
   it('signed out: the login first, with the message to come back to', async () => {

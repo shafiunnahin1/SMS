@@ -481,6 +481,9 @@ export const centralRoutes = [
     { path: 'resources/:id', element: S(QbResourceEdit) },
     { path: 'earnings', element: S(QbEarnings) },   // QB.10b (content_writer)
   ]),
+  // D365 BELL.3: the bell's own page for the platform's people
+  { path: '/notifications', element: <ProtectedRoute role={['super_admin', 'content_writer', 'content_moderator']}><AppShell /></ProtectedRoute>,
+    children: [{ index: true, element: S(Notifications) }, { path: 'open/:id', element: S(OpenNotification) }] },
   { path: '*', element: <Navigate to="/login" replace /> },
 ]
 

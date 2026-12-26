@@ -208,6 +208,10 @@ Route::prefix('v1')->group(function () {
     // ─── 2b. Central host: the question-bank writers' panel (D65, QB.2) - platform content only, no tenant bound, no bypass ───
     Route::middleware(['tenant:central', 'locale', 'auth:sanctum', 'role:content_writer,content_moderator,super_admin', 'password.fresh'])->prefix('writer')->group(function () {
         Route::patch('/change-password',              [QbWriterController::class, 'changePassword']);
+        // D365 BELL.3: the bell of the platform's own people (the Super Admin too) - each sees only the own rows
+        Route::get('/notifications',                  [NotificationController::class, 'index']);
+        Route::patch('/notifications/read-all',       [NotificationController::class, 'markAllRead']);
+        Route::patch('/notifications/{id}/read',      [NotificationController::class, 'markRead']);
         Route::get('/dashboard',                      [QbWriterController::class, 'dashboard']);   // R2.1.1 (D110)
         // D164 (3) AI-P1.4: the review of the AI assistant's answers
         Route::get('/ai-reviews',                     [\App\Http\Controllers\Ai\AiReviewController::class, 'index']);
