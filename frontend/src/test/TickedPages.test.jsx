@@ -153,9 +153,11 @@ async function controls(page, user, kept = () => true) {
   api.get.mockImplementation((u) => Promise.resolve({ data: page.data?.[u] ?? COMMON[u] ?? { data: [] } }))
   useAuthStore.setState({ role: user.role, user })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  // each `act` draws what has arrived; a part drawn then may ask for its own data, so it ends when it has been quiet twice
-  const settle = async () => { for (let calm = 0; calm < 2; calm = client.isFetching() ? 0 : calm + 1) await act(() => new Promise(r => setTimeout(r, 10))) }
   const { container, unmount } = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[page.path]}><Routes><Route path={page.route ?? '*'} element={<page.el />} /></Routes></MemoryRouter></QueryClientProvider>)
+  // each `act` draws what has arrived; a part drawn then may ask for its own data, so it ends when it has been quiet twice. A skeleton
+  // still on the page is not quiet either: on a slow machine the answer is in before the page has drawn it (at most a second of that)
+  const busy = (round) => client.isFetching() || (round < 100 && container.querySelector('[aria-busy="true"]'))
+  const settle = async () => { for (let calm = 0, round = 0; calm < 2; calm = busy(++round) ? 0 : calm + 1) await act(() => new Promise(r => setTimeout(r, 10))) }
   await settle()
   const seen = () => [...container.querySelectorAll(CONTROLS)].filter(kept).map(words)
   const all = seen()
