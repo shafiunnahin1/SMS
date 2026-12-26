@@ -555,6 +555,10 @@ return [
     'POST api/v1/sms/templates' => ['admin'],
     'POST api/v1/sms/templates/preview' => ['admin'],
     'PUT api/v1/sms/templates/{code}' => ['admin'],
+    'GET api/v1/fees/reminders/settings' => ['admin'],   // D377 DUE.2
+    'PUT api/v1/fees/reminders/settings' => ['admin'],   // D377 DUE.2
+    'PUT api/v1/fees/reminders/choice' => ['admin'],   // D377 DUE.2
+    'GET api/v1/fees/reminders/next' => ['admin'],   // D377 DUE.2
     'GET api/v1/fees/reminders' => ['admin'],   // D377 DUE.1
     'GET api/v1/fees/reminders/students' => ['admin'],
     'POST api/v1/fees/reminders/estimate' => ['admin'],

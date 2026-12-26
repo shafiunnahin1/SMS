@@ -134,6 +134,7 @@
   "fee_receipt_carries",
   "fee_receipt_links",
   "fee_refunds",
+  "fee_reminder_students",
   "fee_structures",
   "fee_waivers",
   "result_sheets",
@@ -842,6 +843,13 @@
     "online_payment_id": "online_payments",
     "processed_by": "users",
     "requested_by": "users",
+    "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "fee_reminder_students": {
+   "refs": {
+    "created_by": "users",
     "student_id": "students"
    },
    "polymorphic": []

@@ -63,6 +63,7 @@ return [
     'stock_low_title' => 'স্টকে মাল কম', 'stock_low_body' => '":item" স্টকে কমে এসেছে।',
     'domain_active_title' => 'নিজস্ব ডোমেইন চালু', 'domain_active_body' => ':domain ডোমেইনটি চালু হয়েছে।',
     'domain_failed_title' => 'নিজস্ব ডোমেইন চালু হয়নি', 'domain_failed_body' => ':domain ডোমেইনটি চালু করা যায়নি। ডোমেইনের পাতায় কারণ দেখুন।',
+    'fee_due_short_title' => 'বকেয়ার SMS যায়নি', 'fee_due_short_body' => 'ওয়ালেটে সবার জন্য টাকা ছিল না, তাই বকেয়ার রিমাইন্ডারের কোনো SMS যায়নি। রিচার্জ করে বকেয়ার রিমাইন্ডার পাতা থেকে পাঠাতে পারবেন।',   // D377 DUE.2
     'fee_due_title' => 'বকেয়ার কথা', 'fee_due_body' => ':name-এর মোট বকেয়া :amount টাকা। অনুগ্রহ করে পরিশোধ করুন।',   // D377 DUE.1
     'emergency_alert_title' => 'জরুরি বার্তা', 'emergency_alert_body' => ':text', 'emergency_clear_title' => 'সব ঠিক আছে', 'emergency_clear_body' => ':text',   // D374 CPL.3: the text the admin wrote
     'message_new_title' => 'নতুন বার্তা', 'message_new_body' => ':name আপনাকে একটি বার্তা লিখেছেন।',
@@ -87,7 +88,7 @@ return [
     'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'গত এক দিনে নতুন লেখা হয়েছে: খরচ :expensesটি, ভাউচার :vouchersটি।',
     'settings_changed_title' => 'সেটিংস বদল', 'settings_changed_body' => ':name ":page" সেটিংস বদলেছেন।',
     'platform' => 'প্ল্যাটফর্ম কর্তৃপক্ষ',
-    'setting_pages' => [
+    'setting_pages' => ['fee-reminders' => 'বকেয়ার রিমাইন্ডার',
         'accounting' => 'হিসাবরক্ষণ', 'admission' => 'ভর্তি ফি জমা', 'ai' => 'AI সহকারী', 'madrasa' => 'মাদ্রাসা', 'hostel' => 'হোস্টেল', 'general' => 'প্রতিষ্ঠানের তথ্য',
         'library' => 'লাইব্রেরি', 'memo' => 'স্মারক নম্বর', 'payments' => 'অনলাইন পেমেন্ট', 'parent-portal' => 'অভিভাবক পোর্টাল', 'student-portal' => 'শিক্ষার্থী পোর্টাল',
         'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'sms-templates' => 'SMS টেমপ্লেট', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',

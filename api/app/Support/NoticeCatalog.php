@@ -25,6 +25,7 @@ final class NoticeCatalog
 
     /** action => [task, who is told] */
     public const TOLD = [
+        'fee_reminder.settings' => self::SETTINGS, 'fee_reminder.choice' => self::SETTINGS,   // D377 DUE.2
         'fee_reminder.sent' => ['now', 'the parents of the students, by bell and push; by SMS as chosen'], 'fee_reminder.sms_now' => ['now', 'the families that have not seen it, by SMS'],   // D377 DUE.1
         'sms_emergency.sent' => ['now', 'the parents or the staff it is for, by SMS, bell and push'], 'sms_emergency.all_clear' => ['now', 'the same people'],   // D374 CPL.3
         // the first ten events (D365 (4))

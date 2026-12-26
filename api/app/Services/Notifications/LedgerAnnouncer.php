@@ -21,6 +21,7 @@ class LedgerAnnouncer
         'payment_gateway.saved' => 'payments', 'portal_page_settings.parent' => 'parent-portal', 'portal_page_settings.student' => 'student-portal', 'risk.settings' => 'risk', 'push_settings.updated' => 'sms-sender',
         'sms_events.updated' => 'sms-sender', 'sms_sender.removed' => 'sms-sender', 'sms_sender.updated' => 'sms-sender', 'sms_template.created' => 'sms-templates', 'sms_template.updated' => 'sms-templates', 'subscription.auto_renew' => 'subscription', 'syllabus.settings' => 'syllabus',
         'teacher_features.institution' => 'teacher-features', 'teacher_features.user' => 'teacher-features', 'theme.updated' => 'appearance', 'website.hero_uploaded' => 'website', 'website.updated' => 'website',
+        'fee_reminder.settings' => 'fee-reminders', 'fee_reminder.choice' => 'fee-reminders',   // D377 DUE.2
         'fee_structure.class_amounts' => 'categories', 'leave_type.created' => 'leave', 'leave_type.updated' => 'leave',
     ];
 

@@ -4,7 +4,7 @@ namespace App\Services\Fees;
 
 use App\Exceptions\BusinessException;
 use App\Jobs\{RunSmsCampaignJob, SendDueBellsJob};
-use App\Models\{AuditLog, Enrollment, SmsCampaign, SmsLog, Student};
+use App\Models\{AuditLog, Enrollment, SmsCampaign, SmsLog, Student, User};
 use App\Services\{FeeService, ModuleGate};
 use App\Services\Notifications\Bell;
 use App\Services\Sms\{SmsAudience, SmsCampaigns, SmsTemplates};
@@ -21,6 +21,7 @@ class FeeReminders
 {
     public const DAYS = 2;
     public const MAX_DAYS = 7;
+    private const REST_DAYS = 3;
     private const REMEMBER = 600;      // seconds the dues of the list are used for the cost of a long list
     private const LONG = 300;          // a longer list is not worked out again while the admin waits (about 10-30 ms for each student); the bell and the SMS, in the queue, always do
 
@@ -28,7 +29,7 @@ class FeeReminders
 
     public function options(): array
     {
-        return ['days' => self::DAYS, 'max_days' => self::MAX_DAYS, 'confirm_from' => SmsCampaigns::CONFIRM_FROM, 'sms' => $this->smsOn()];
+        return ['days' => AutoFeeReminders::settings()['sms_days'], 'max_days' => self::MAX_DAYS, 'confirm_from' => SmsCampaigns::CONFIRM_FROM, 'sms' => $this->smsOn()];
     }
 
     /** the students of a class or a section with something to pay, by section and roll */
@@ -74,9 +75,9 @@ class FeeReminders
     private static function short(array $ids): bool { return count($ids) <= self::LONG; }
 
     /** who would be told and what the SMS would cost at most: nothing is kept, nothing goes */
-    public function estimate(array $ids): array
+    public function estimate(array $ids, bool $fresh = true): array
     {
-        $students = $this->owing($ids, self::short($ids));
+        $students = $this->owing($ids, $fresh && self::short($ids));
         $sms = $this->campaigns->price($this->messages($students['due']));
         return ['students' => count($students['due']), 'accounts' => count($this->families($students['list']))] + $this->campaigns->priceView($sms, $this->smsOn());
     }
@@ -116,25 +117,40 @@ class FeeReminders
         if (!$accounts && !($sms && $sms['to'])) throw new BusinessException('nobody to send to', 'sms_campaign_empty', 422);
         if ($sms) $this->mayGo($sms, $d['confirm'] ?? null, balance: $mode === 'now');
         $ids = array_keys($students['due']);
-        $audience = ['type' => 'students', 'ids' => $ids, 'sms' => $mode] + ($mode === 'unseen' ? ['days' => (int) ($d['days'] ?? self::DAYS)] : []);
+        $audience = ['type' => 'students', 'ids' => $ids, 'sms' => $mode] + ($mode === 'unseen' ? ['days' => (int) ($d['days'] ?? $this->options()['days'])] : []);
         $once = 'fee-reminder:' . Tenancy::current()->id . ':' . sha1(json_encode($ids));      // a second tap tells nobody twice
         if (!Cache::add($once, 1, 120)) throw new BusinessException('this reminder has just been sent', 'fee_reminder_repeated', 409);
         try {
-            return DB::transaction(function () use ($audience, $mode, $sms, $by, $ids) {
-                $at = $this->campaigns->afterQuiet($mode === 'unseen' ? now()->addDays($audience['days']) : now());
-                $now = $mode === 'now' && $at->lte(now());
-                $c = SmsCampaign::create(['kind' => 'reminder', 'title' => __('fee_reminders.title'), 'body' => '', 'audience' => $audience, 'created_by' => $by,
-                    'status' => $mode === 'none' ? 'done' : ($now ? 'sending' : 'scheduled'), 'scheduled_at' => $at->copy()->setTimezone(config('app.timezone')),
-                    'finished_at' => $mode === 'none' ? now() : null, 'total_recipients' => $mode === 'now' ? count($sms['to']) : 0, 'segments_total' => $mode === 'now' ? $sms['parts'] : 0])->fresh();
-                AuditLog::record('fee_reminder.sent', $c, ['students' => count($ids), 'sms' => $mode]);
-                SendDueBellsJob::dispatch($c->id, $c->institution_id)->afterCommit();
-                if ($now) RunSmsCampaignJob::dispatch($c->id, $c->institution_id)->afterCommit();
-                return $c;
-            });
+            return $this->start($audience, $sms, $by);
         } catch (\Throwable $e) {
             Cache::forget($once);
             throw $e;
         }
+    }
+
+    /** DUE.2: a run nobody pressed for; the job sees to it that there is only one a day. @param ?int $days null = no SMS @param string $day the date it is for */
+    public function auto(array $ids, ?int $days, string $day): ?SmsCampaign
+    {
+        $ids = array_keys($this->owing($ids, fresh: true)['due']);
+        if (!$ids) return null;
+        $sms = $days && $this->smsOn();
+        return $this->start(['type' => 'students', 'ids' => $ids, 'sms' => $sms ? 'unseen' : 'none', 'auto' => $day] + ($sms ? ['days' => $days] : []), null, null);
+    }
+
+    private function start(array $audience, ?array $sms, ?int $by): SmsCampaign
+    {
+        return DB::transaction(function () use ($audience, $sms, $by) {
+            $mode = $audience['sms'];
+            $at = $this->campaigns->afterQuiet($mode === 'unseen' ? now()->addDays($audience['days']) : now());
+            $now = $mode === 'now' && $at->lte(now());
+            $c = SmsCampaign::create(['kind' => 'reminder', 'title' => __('fee_reminders.title'), 'body' => '', 'audience' => $audience, 'created_by' => $by,
+                'status' => $mode === 'none' ? 'done' : ($now ? 'sending' : 'scheduled'), 'scheduled_at' => $at->copy()->setTimezone(config('app.timezone')),
+                'finished_at' => $mode === 'none' ? now() : null, 'total_recipients' => $mode === 'now' ? count($sms['to']) : 0, 'segments_total' => $mode === 'now' ? $sms['parts'] : 0])->fresh();
+            AuditLog::record('fee_reminder.sent', $c, ['students' => count($audience['ids']), 'sms' => $mode] + (isset($audience['auto']) ? ['auto' => true] : []));
+            SendDueBellsJob::dispatch($c->id, $c->institution_id)->afterCommit();
+            if ($now) RunSmsCampaignJob::dispatch($c->id, $c->institution_id)->afterCommit();
+            return $c;
+        });
     }
 
     private function mayGo(array $sms, ?string $confirm, bool $balance): void
@@ -162,7 +178,20 @@ class FeeReminders
     public function run(SmsCampaign $c): void
     {
         $due = $this->owing($c->audience['ids'], fresh: true)['due'];
-        $this->campaigns->start($c, $this->campaigns->price($this->messages($due, $this->skipped($c))));
+        $m = $this->messages($due, $this->skipped($c));
+        // D377 (5): an automatic SMS leaves out who had one about the dues in the last 3 days
+        if (isset($c->audience['auto']) && !isset($c->audience['by_hand'])) $m['to'] = array_diff_key($m['to'], $this->toldLately());
+        $this->campaigns->start($c, $this->campaigns->price($m));
+        // D377 (6): a wallet that cannot pay for all: none went, and the admins are told
+        if ($this->campaigns->view($c->refresh())['stopped'] === 'balance') {
+            $this->bell->tell(User::inTenant()->where('role', 'admin')->where('is_active', true)->pluck('id')->all(), 'sms_low', 'bell.fee_due_short', [], ['campaign_id' => $c->id], self::key($c) . ':short');
+        }
+    }
+
+    /** @return array<string, int> phones */
+    private function toldLately(): array
+    {
+        return SmsLog::where('status', 'sent')->where('sent_at', '>', now()->subDays(self::REST_DAYS))->whereIn('campaign_id', SmsCampaign::where('kind', 'reminder')->select('id'))->pluck('id', 'to_phone')->all();
     }
 
     /** @return int[] students whose family gets no SMS any more */
@@ -207,7 +236,7 @@ class FeeReminders
         $now = $at->lte(now());
         // in one step, so two taps never send twice
         $changed = SmsCampaign::whereKey($c->id)->where('status', $c->status)->where('scheduled_at', $c->scheduled_at)->update(['status' => $now ? 'sending' : 'scheduled',
-            'scheduled_at' => $at->copy()->setTimezone(config('app.timezone')), 'finished_at' => null, 'audience' => json_encode(['sms' => 'unseen'] + $c->audience), 'total_recipients' => count($sms['to']), 'segments_total' => $sms['parts']]);
+            'scheduled_at' => $at->copy()->setTimezone(config('app.timezone')), 'finished_at' => null, 'audience' => json_encode(['sms' => 'unseen', 'by_hand' => true] + $c->audience), 'total_recipients' => count($sms['to']), 'segments_total' => $sms['parts']]);
         if (!$changed) $this->wrongState();
         AuditLog::record('fee_reminder.sms_now', $c, ['recipients' => count($sms['to']), 'parts' => $sms['parts']]);
         if ($now) RunSmsCampaignJob::dispatch($c->id, $c->institution_id)->afterCommit();
@@ -217,7 +246,7 @@ class FeeReminders
     public function view(SmsCampaign $c): array
     {
         $a = $c->audience;
-        return ['students' => count($a['ids'] ?? []), 'sms' => $a['sms'] ?? 'none', 'days' => $a['days'] ?? null, 'rest_open' => $this->restOpen($c)]
+        return ['students' => count($a['ids'] ?? []), 'sms' => $a['sms'] ?? 'none', 'days' => $a['days'] ?? null, 'auto' => isset($a['auto']), 'rest_open' => $this->restOpen($c)]
             + array_diff_key($this->campaigns->view($c), array_flip(['title', 'template_id', 'body', 'audience', 'audience_label']));
     }
 
@@ -240,7 +269,7 @@ class FeeReminders
             ->with(['user:id,name', 'parents:id'])->orderBy('id')->paginate(50, ['*'], 'page', $page);
         $sms = SmsLog::where('campaign_id', $c->id)->where('status', 'sent')->pluck('to_phone')->flip();
         return ['data' => collect($rows->items())->map(fn ($s) => ['id' => $s->id, 'student_id' => $s->student_id, 'name' => $s->user?->name, 'account' => $s->parents->isNotEmpty(), 'seen_at' => $at[$s->id] ?? null,
-            'sms' => $sms->has((string) \App\Models\User::normalisePhone($s->guardian_phone))])->all(), 'meta' => ['page' => $rows->currentPage(), 'last_page' => $rows->lastPage(), 'total' => $rows->total()]];
+            'sms' => $sms->has((string) User::normalisePhone($s->guardian_phone))])->all(), 'meta' => ['page' => $rows->currentPage(), 'last_page' => $rows->lastPage(), 'total' => $rows->total()]];
     }
 
     private function wrongState(): never { throw new BusinessException('the reminder has moved on', 'sms_campaign_state', 409); }

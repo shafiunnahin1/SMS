@@ -16,3 +16,24 @@ test('DUE.1 reminders of unpaid fees: list, cost, only the app', async ({ page }
   await expect(page.getByTestId('people')).toBeVisible()
   noErrors()
 })
+
+// D377 DUE.2: the automatic reminders are switched on for the app only, and off again
+test('DUE.2 automatic reminders: on, what it would cost, off', async ({ page }, testInfo) => {
+  const noErrors = watchConsole(page)
+  await login(page, ...tenantOf(testInfo).admin)
+  await page.goto('/admin/fees/reminders')
+  const turn = async (on) => {
+    await page.locator('[data-action="auto-edit"]').click()
+    await page.locator('[name="auto-on"]').setChecked(on)
+    await page.locator('[data-action="auto-save"]').click()
+    await expect(page.getByTestId('auto-form')).toHaveCount(0)
+  }
+  const off = await page.getByTestId('auto-state').textContent()
+  await turn(true)
+  await expect(page.getByTestId('auto-state')).not.toHaveText(off)
+  await page.locator('[data-action="auto-cost"]').click()
+  await expect(page.getByTestId('auto-cost')).toBeVisible({ timeout: 30000 })
+  await turn(false)
+  await expect(page.getByTestId('auto-state')).toHaveText(off)
+  noErrors()
+})

@@ -73,7 +73,7 @@ describe('the page a message opens (D365 BELL.2)', () => {
     expect([go('cashbook_closed', 'admin'), go('cashbook_reopened', 'accountant', ['cashbook']), go('voucher_reversed', 'admin'), go('voucher_reversed', 'accountant')]).toEqual(['/admin/fees/cashbook', '/admin/fees/cashbook', '/admin/accounting/vouchers', null])
     expect([go('finance_daily', 'admin', [], { expenses: 2, vouchers: 1 }), go('finance_daily', 'admin', [], { expenses: 0, vouchers: 1 }), go('finance_daily', 'accountant', ['expenses'], { expenses: 0, vouchers: 1 })]).toEqual(['/admin/expenses', '/admin/accounting/vouchers', '/admin/expenses'])
     // each page the server names (LedgerAnnouncer::SETTING_PAGES); two have no page of their own
-    const pages = ['admission', 'ai', 'madrasa', 'hostel', 'general', 'library', 'memo', 'payments', 'parent-portal', 'student-portal', 'risk', 'sms-sender', 'subscription', 'syllabus', 'appearance', 'website', 'categories', 'leave']
+    const pages = ['admission', 'ai', 'madrasa', 'hostel', 'general', 'library', 'memo', 'payments', 'parent-portal', 'student-portal', 'risk', 'sms-sender', 'subscription', 'syllabus', 'appearance', 'website', 'categories', 'leave', 'fee-reminders']
     expect(pages.filter(page => !go('settings_changed', 'admin', [], { page })?.startsWith('/admin/'))).toEqual([])
     expect([go('settings_changed', 'admin', [], { page: 'teacher-features' }), go('settings_changed', 'admin', [], { page: 'accounting' }), go('settings_changed', 'admin')]).toEqual([null, null, null])
   })
