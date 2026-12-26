@@ -26,7 +26,8 @@ class Push
         // PUSH.3 part 3
         'seat_plan', 'certificate_issued', 'promotion', 'hostel_bill', 'day_before', 'access_changed', 'request_waiting', 'payment_review', 'stock_low', 'admin_new', 'import_finished', 'account_security',
         // PUSH.3 part 4
-        'attendance_present', 'hifz_entry', 'cash_book', 'finance_daily', 'settings_changed'];
+        'attendance_present', 'hifz_entry', 'cash_book', 'finance_daily', 'settings_changed',
+        'message_new'];   // D374 MSG.1
 
     /** bell message types that share the switch and the text of one event; every other type is its own event */
     public const EVENT_OF = [

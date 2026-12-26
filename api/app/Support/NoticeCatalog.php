@@ -202,7 +202,7 @@ final class NoticeCatalog
         ],
         'a security or access record, read in the audit log' => [
             'auth.force_logout', 'auth.tokens_revoked', 'auth.unlocked', 'branch.entry_requested', 'branch.head_office_action', 'branch.head_office_entered', 'branch.head_office_left',
-            'branch.linked', 'branch.unlinked', 'mobile_device.revoked', 'staff_mode.reviewed', 'staff_mode.switched', 'tenant.backup_requested', 'tenant.export_downloaded', 'tenant.export_requested',
+            'branch.linked', 'branch.unlinked', 'messages.opened', 'mobile_device.revoked', 'staff_mode.reviewed', 'staff_mode.switched', 'tenant.backup_requested', 'tenant.export_downloaded', 'tenant.export_requested',
             'tenant.imported', 'tenant.purged',
         ],
         'work of the platform itself, no institution user is concerned' => [
@@ -228,6 +228,7 @@ final class NoticeCatalog
         'weekly syllabus digest' => ['now', 'admins'],
         'student at risk' => ['now', 'the class teacher'],
         'library book overdue' => ['now', 'student and parents'],
+        'message between a parent and a teacher' => ['now', 'the other side; never the text'],
         'meeting reminder' => ['now', 'the parent'],
         'exam routine published' => ['now', 'students and parents'],
         'own class routine changed' => ['now', 'the teacher'],

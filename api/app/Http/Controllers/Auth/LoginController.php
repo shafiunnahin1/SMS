@@ -148,6 +148,7 @@ class LoginController extends Controller
             ? app(\App\Services\InstitutionSettings::class)->location(Tenancy::current()) : null;
         // D322 ACC.7: a student / parent sees which portal pages the institution set off or view only
         $portal = Tenancy::current() && in_array($user->role, ['student', 'parent'], true) ? \App\Support\PortalPages::settings($user->role) : [];
+        if (Tenancy::current() && $user->role === 'teacher' && !\App\Services\Messages\MessageService::isOn()) $portal = ['messages' => 'off'];   // D374 MSG.1: one switch for both sides
         return (new UserResource($user))->resolve($request) + ['admin_pages' => $pages, 'admin_page_access' => (object) $grants, 'institution_location' => $location,
             'portal_pages' => (object) $portal];   // D322 ACC.1: view / edit per page
     }

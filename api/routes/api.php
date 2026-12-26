@@ -455,6 +455,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'show'])->defaults('portal', 'parent');
             Route::put('/admin/portal-pages/student',          [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'student');
             Route::put('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'parent');
+            // D375 MSG.1: after a complaint the admin opens one conversation (real admin only)
+            Route::get('/admin/messages/people',              [\App\Http\Controllers\Messages\MessageController::class, 'complaintPeople']);
+            Route::post('/admin/messages/open',               [\App\Http\Controllers\Messages\MessageController::class, 'openForComplaint']);
             // D207 MODE.1: the D101 staff department mode switch
             Route::get('/admin/staff-mode',                   [\App\Http\Controllers\Admin\StaffModeController::class, 'show']);
             Route::post('/admin/staff-mode/reviews',          [\App\Http\Controllers\Admin\StaffModeController::class, 'review']);
@@ -1222,6 +1225,13 @@ Route::prefix('v1')->group(function () {
         });
         Route::middleware(['module:health', 'role:teacher'])->get('/health/my-students', [\App\Http\Controllers\Health\HealthRecordController::class, 'myStudents']);   // HLT.2
         Route::middleware(['module:health', 'role:parent'])->get('/parent/children/{id}/health', [\App\Http\Controllers\Health\HealthRecordController::class, 'child'])->whereNumber('id');
+
+        // ── D374 (3) MSG.1: messages between a parent and a teacher ──
+        Route::middleware('role:teacher,parent')->group(function () {
+            Route::get('/messages', [\App\Http\Controllers\Messages\MessageController::class, 'index']);
+            Route::get('/messages/{id}', [\App\Http\Controllers\Messages\MessageController::class, 'show'])->whereNumber('id');
+            Route::post('/messages', [\App\Http\Controllers\Messages\MessageController::class, 'store'])->middleware('throttle:30,1');
+        });
 
         // ── D235 MTG.1: parent meetings (extended-features.md section 14); staff with exact duty keys ──
         Route::middleware(['module:parent_meeting', 'role:admin,teacher,institution_staff'])->group(function () {

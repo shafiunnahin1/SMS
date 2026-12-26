@@ -9,6 +9,7 @@ return [
     'feature_off'           => 'Your institution has switched this off for you.',
     'own_matter'            => 'You cannot act on your own matters.',
     'page_view_only'        => 'This page is given to you to view only.',   // D322 ACC.1
+    'message_not_allowed'   => 'You cannot write to this person now. Old messages can still be read.',   // D374 MSG.1
     'portal_page_off'       => 'This page is switched off by your institution.',   // D322 ACC.7
     'portal_page_view_only' => 'This page is view only.',
     'page_not_granted'      => 'This admin page is not given to you. Ask the head teacher.',   // D312 DLG.3

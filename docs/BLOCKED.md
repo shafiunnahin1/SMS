@@ -431,6 +431,7 @@ These menu lines open a "not built yet" page: the menu lists them, but there is 
 - Needed from the owner: which of these to build first; then a D-row approving the task (as with D360), after which each is built in its own PR.
 
 - Update 2026-12-26 (SAP.2): theme presets are built. Custom domains (SAP.3) needs no new decision either (D260). The draft D374 (branch `claude/d374-draft`) covers terminology, appearance, messages, SMS templates, campaigns and the emergency message; payout accounts and settlements wait for a real gateway with platform collection (D217).
+- Update 2026-12-26 (MSG.1): terminology (TERM.1), appearance (THM.1) and both message pages (MSG.1) are built. Next: SMS templates, campaigns, emergency (CPL.1-3) and hiding the two payout lines (SAP.7).
 
 ## 2026-12-24 · ONEP.1 · A ticked person still gets less than the admin on some pages (D353 (3))
 D353 (3): a page ticked "edit" is the admin's whole page. Exams, homework, online class and parents' meeting did not work for a ticked teacher and are fixed (ONEP.1 follow-up of this date). Found on the way and left as they are, because each one changes what a person may see or do:

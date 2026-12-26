@@ -42,6 +42,7 @@ class CrossTenantRouteTest extends TestCase
             'GET api/v1/parent/children/{id}/scholarships' => ['parent', "parent/children/{$theirs['student']}/scholarships"],   // D236 SCH.1
             'GET api/v1/parent/children/{id}/awards'       => ['parent', "parent/children/{$theirs['student']}/awards"],   // D242 EVT.1
             'GET api/v1/parent/children/{id}/online-exams' => ['parent', "parent/children/{$theirs['student']}/online-exams"],   // D247 OQZ.1
+            'GET api/v1/messages/{id}'                    => ['parent', "messages/{$theirs['users']['teacher']->id}"],   // D374 MSG.1: the other person's user id
             'PATCH api/v1/parent/meetings/{id}/confirm'    => ['parent', "parent/meetings/{$theirs['meeting']}/confirm"],
             'PATCH api/v1/parent/meetings/{id}/reschedule' => ['parent', "parent/meetings/{$theirs['meeting']}/reschedule"],
             'PATCH api/v1/parent/meetings/{id}/cancel'     => ['parent', "parent/meetings/{$theirs['meeting']}/cancel"],

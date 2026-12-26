@@ -449,7 +449,9 @@ CREATE TABLE messages (
     to_user_id BIGINT UNSIGNED NOT NULL,
     body TEXT NOT NULL,
     is_read TINYINT(1) DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_messages_pair (institution_id, from_user_id, to_user_id, id),              -- D374 (3): one conversation
+    INDEX idx_messages_unread (institution_id, to_user_id, is_read, from_user_id)        -- D374 (3): unread count for each sender
 );
 
 CREATE TABLE sms_logs (

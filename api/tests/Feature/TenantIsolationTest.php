@@ -506,6 +506,7 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/meetings/{id}' => fn (array $other) => $this->seedMeeting($other),   // D235 MTG.1
             'PATCH api/v1/meetings/{id}/cancel' => fn (array $other) => $this->seedMeeting($other),
             'PATCH api/v1/meetings/{id}/complete' => fn (array $other) => $this->seedMeeting($other),
+            'GET api/v1/messages/{id}' => null,   // D374 MSG.1, parent and teacher only: CrossTenantRouteTest plan
             'PATCH api/v1/parent/meetings/{id}/confirm' => null,   // parent only: CrossTenantRouteTest plan
             'PATCH api/v1/parent/meetings/{id}/reschedule' => null,
             'PATCH api/v1/parent/meetings/{id}/cancel' => null,

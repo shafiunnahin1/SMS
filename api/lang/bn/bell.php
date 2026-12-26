@@ -63,6 +63,7 @@ return [
     'stock_low_title' => 'স্টকে মাল কম', 'stock_low_body' => '":item" স্টকে কমে এসেছে।',
     'domain_active_title' => 'নিজস্ব ডোমেইন চালু', 'domain_active_body' => ':domain ডোমেইনটি চালু হয়েছে।',
     'domain_failed_title' => 'নিজস্ব ডোমেইন চালু হয়নি', 'domain_failed_body' => ':domain ডোমেইনটি চালু করা যায়নি। ডোমেইনের পাতায় কারণ দেখুন।',
+    'message_new_title' => 'নতুন বার্তা', 'message_new_body' => ':name আপনাকে একটি বার্তা লিখেছেন।',
     'admin_new_title' => 'নতুন অ্যাডমিন', 'admin_new_body' => ':name-কে নতুন অ্যাডমিন করা হয়েছে।',
     'import_done_title' => 'তালিকা আপলোড শেষ', 'import_done_body' => 'আপনার আপলোড করা তালিকার কাজ শেষ হয়েছে। :countটি সারি যোগ হয়েছে।',
     'import_failed_title' => 'তালিকা আপলোড হয়নি', 'import_failed_body' => 'আপনার আপলোড করা তালিকার কাজ শেষ করা যায়নি। আপলোডের পাতায় দেখুন।',
