@@ -65,7 +65,15 @@ case "$HEAD" in
 esac
 # ফাইলের লেখা মেলানো হয় (diff), তারিখ বা আকার নয় (status): নইলে Windows-এর ফাইল না বদলালেও "বদলেছে" দেখাতে পারে
 echo "ফাইলগুলো commit-এর সঙ্গে মেলানো হচ্ছে (এক-দুই মিনিট লাগতে পারে)..."
-CHANGED="$("${G[@]}" diff --name-only HEAD -- "${LIVE_PATHS[@]}")"
+differs() { "${G[@]}" -c core.quotePath=false diff --name-only HEAD -- "${LIVE_PATHS[@]}"; }
+CHANGED="$(differs)"
+if [ -n "$CHANGED" ]; then
+  # WSL কখনো Windows-এর ফাইলের পুরোনো কপি মনে রাখে, তখন না বদলালেও "মেলে না" দেখায়। ধরা পড়া ফাইলগুলোর সেই কপি ছেড়ে
+  # (iflag=nocache count=0: ফাইল পড়ে না, বদলায়ও না) একবার আবার মেলানো হয়; সত্যিই বদলালে তবু থামবে।
+  echo "কিছু ফাইল মেলেনি; WSL-এর মনে রাখা পুরোনো কপি ছেড়ে আবার মেলানো হচ্ছে..."
+  while IFS= read -r f; do [ ! -f "$f" ] || dd if="$f" iflag=nocache count=0 status=none || true; done <<< "$CHANGED"
+  CHANGED="$(differs)"
+fi
 [ -z "$CHANGED" ] || stop "ফোল্ডারের এই ফাইলগুলো commit-এর সঙ্গে মেলে না; বদলগুলো লাইভে চলে যেত:" "$(printf '%s\n' "$CHANGED" | sed -n '1,20s/^/  /p')" "এই তালিকাটি আমাকে পাঠান।"
 echo "commit-এর বাইরে কোনো বদল নেই।"
 
