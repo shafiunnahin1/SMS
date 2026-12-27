@@ -72,4 +72,8 @@ return [
     'cash_book_title' => 'Accounts', 'cash_book_body' => 'The cash book or a voucher has changed.',
     'finance_daily_title' => 'Expenses and vouchers', 'finance_daily_body' => 'The daily count of new expenses and vouchers is here.',
     'settings_changed_title' => 'Settings', 'settings_changed_body' => 'A setting of the institution was changed.',
+    // D383 (6) WIFI.1: check in and check out show the bell's words, with the time (SendPushJob); these are for a row that is gone
+    'presence_in_title' => 'Check in', 'presence_in_body' => 'You were checked in.',
+    'presence_out_title' => 'Check out', 'presence_out_body' => 'You were checked out.',
+    'presence_edited_title' => 'Your attendance', 'presence_edited_body' => 'The office entered or changed your attendance.',
 ];

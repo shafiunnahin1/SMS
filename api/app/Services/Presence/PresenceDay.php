@@ -59,7 +59,9 @@ class PresenceDay
                 $all['most'] => max((int) config('presence.network_hold_minutes') * 60, $away),
                 default => $away + (int) config('presence.window_minutes') * 60,   // the others of a leaving together report within these minutes
             };
-            $held = !$all['down'] && now()->getTimestamp() < $open->occurred_at->getTimestamp() + $wait;
+            // phones report together after an outage, so a leaving also waits a few minutes from its arrival for the others
+            $from = max($open->occurred_at->getTimestamp() + $wait, $open->source === 'button' ? 0 : $open->received_at->getTimestamp() + (int) config('presence.window_minutes') * 60);
+            $held = !$all['down'] && now()->getTimestamp() < $from;
             if (!$all['down'] && !$held) $out = CarbonImmutable::instance($open->occurred_at);
         }
         return ['in' => $first ? CarbonImmutable::instance($first->occurred_at) : null, 'out' => $out, 'source' => $first?->source, 'held' => $held, 'gaps' => $gaps];

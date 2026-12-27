@@ -22,7 +22,7 @@ class DevicePunchProcessor
     public const REVIEW_MINUTES = 60;
     private const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
-    public function __construct(private LeaveService $leaves) {}
+    public function __construct(private LeaveService $leaves, private \App\Services\Hr\PayrollFreeze $freeze, private \App\Services\Notifications\PresenceAnnouncer $news) {}
 
     /** process the pending punches of the current institution (oldest first); @return int how many were looked at */
     public function processPending(int $limit = 1000): int
@@ -84,6 +84,7 @@ class DevicePunchProcessor
         $time = $local->format('H:i:s');
         $payee = $type === 'teacher' ? Teacher::find($id) : StaffMember::find($id);
         if (!$payee) return 'matched';
+        if ($this->freeze->holds($type, $id, $date)) return 'matched';                        // D383 (13): the pay of that month is approved, a person decides
         $model = $type === 'teacher' ? TeacherAttendance::class : StaffAttendance::class;
         $row = $model::where($type . '_id', $id)->whereDate('date', $date)->first();
         if ($row && $row->marked_by !== null) return 'processed';                             // marked by hand: never changed
@@ -93,11 +94,15 @@ class DevicePunchProcessor
             $late = $startAt && preg_match('/^\d{2}:\d{2}$/', $startAt)
                 && ($local->getTimestamp() - CarbonImmutable::parse($date . ' ' . $startAt, 'Asia/Dhaka')->getTimestamp()) / 60 > $this->setting('grace_minutes', 10);
             $model::create([$type . '_id' => $id, 'date' => $date, 'status' => $late ? 'late' : 'present', 'check_in' => $time, 'note' => 'device', 'marked_by' => null]);
+            $this->news->checkedIn($type, $payee, $date, $time);   // D383 (6)
             return 'processed';
         }
         $in = $row->getRawOriginal('check_in');
         if ($in === null || $time < $in) $row->forceFill(['check_in' => $time, 'check_out' => $row->getRawOriginal('check_out') ?? $in])->save();
         elseif ($time > $in && ($row->getRawOriginal('check_out') === null || $time > $row->getRawOriginal('check_out'))) $row->forceFill(['check_out' => $time])->save();
+        if ($row->wasChanged('check_out') && $payee->user_id) {
+            \App\Jobs\AnnounceCheckOutJob::dispatch($type, $id, $date, (string) $row->getAttributes()['check_out'], (int) Tenancy::current()->id)->delay($local->addMinutes(\App\Jobs\AnnounceCheckOutJob::WAIT_MINUTES))->afterCommit();
+        }
         return 'processed';
     }
 

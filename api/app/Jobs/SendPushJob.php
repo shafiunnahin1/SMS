@@ -40,6 +40,7 @@ class SendPushJob implements ShouldQueue
             $event = Push::eventOf($this->type);
             $title = __("push.{$event}_title", [], $loc);
             $body = __("push.{$event}_body", [], $loc);
+            if (in_array($this->type, Push::BELL_WORDS, true) && $row = $u->notifications()->find($this->notificationId)) [$title, $body] = [$row->data['title'] ?? $title, $row->data['body'] ?? $body];
             $phones = MobileDevice::where('user_id', $u->id)->whereNull('revoked_at')->whereNotNull('push_token')
                 ->when($this->deviceIds !== null, fn ($q) => $q->whereIn('id', $this->deviceIds))->orderBy('id')->get();
             // a browser opens the message on the person's own institution's address

@@ -196,3 +196,13 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
 | 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
 | 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
+
+**রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | হাজিরার চাবি আর চলে না; অ্যাপ চাবিটি মুছে ফেলে | `unauthenticated` |
+| 403 | শিক্ষক বা কর্মচারীর রেকর্ড নেই | `presence_not_staff` |
+| 422 | নিয়ম পড়ে রাজি জানানো হয়নি | `presence_consent_needed` |
+| 409 | ফোনটি অন্য একজনের হাজিরার ফোন | `presence_phone_taken` |
+| 409 | ফাঁকটির সিদ্ধান্ত আগেই হয়েছে | `presence_already_decided` |

@@ -17,8 +17,13 @@ class UserObserver
         // a user changing their OWN password keeps the token they are using
         $keep = ($u->wasChanged('password') && auth()->id() === $u->id) ? optional(auth()->user()->currentAccessToken())->id : null;
         app(TokenService::class)->revokeAll($u, $keep, $changed);
+        if ($u->wasChanged(['password', 'role', 'is_active'])) app(\App\Services\Presence\PresencePhones::class)->voidKeys($u);   // D383 (1) WIFI.1
         AuditLog::record('auth.tokens_revoked', $u, ['changed' => array_values(array_diff(array_keys($u->getChanges()), ['password', 'issued_password']))]);
     }
 
-    public function deleted(User $u): void { app(TokenService::class)->revokeAll($u); }
+    public function deleted(User $u): void
+    {
+        app(TokenService::class)->revokeAll($u);
+        app(\App\Services\Presence\PresencePhones::class)->voidKeys($u);
+    }
 }

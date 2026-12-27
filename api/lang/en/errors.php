@@ -405,4 +405,18 @@ return [
     'receipt_not_cancellable' => 'A refund or cancellation receipt cannot be cancelled.',   // D325 RCT.3
     'receipt_not_correctable' => 'That receipt is not a cancelled receipt of this student waiting for a correction.',   // D325 RCT.3
     'next_due_after_payment' => 'The next due date must be after the payment date.',   // D325 RCT.4
+    // D383 WIFI.1
+    'presence_not_staff' => 'This attendance is only for teachers, officers and staff.',
+    'presence_phone_only' => 'Automatic attendance works only in the IPS Live app on an Android phone.',
+    'presence_phone_taken' => 'This phone gives the attendance of another person. One phone cannot serve two people.',
+    'presence_consent_needed' => 'Please read the notice and agree first.',
+    'presence_already_decided' => 'This was decided already.',
+    'presence_no_address' => 'The address or name of a Wi-Fi must not be sent.',
+    'presence_bad_address' => 'Give the address of the router as aa:bb:cc:dd:ee:ff.',
+    'presence_router_known' => 'This router is saved already.',
+    'presence_payroll_closed' => 'The pay of this month is approved, so its attendance can no longer be changed.',
+    'presence_missing_weekly_holidays' => 'First set the weekly holidays.',
+    'presence_missing_teacher_start' => 'First set the start time of the teachers.',
+    'presence_missing_staff_start' => 'First set the start time of the staff.',
+    'presence_missing_network' => 'First save at least one router.',
 ];

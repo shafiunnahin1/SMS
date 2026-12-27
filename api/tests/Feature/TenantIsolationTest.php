@@ -90,6 +90,10 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/admission/cycles/{id}/applications' => fn (array $other) => $this->seedCycle($other),   // D209 ACY.2
             'POST api/v1/admission/cycles/{id}/test-marks' => fn (array $other) => $this->seedCycle($other),   // D209 ACY.3
             'POST api/v1/admission/leads/{id}/confirm' => fn (array $other) => $this->seedLead($other),   // D209 ACY.4
+            // D383 WIFI.1
+            'POST api/v1/presence/networks/{id}/revoke' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\PresenceNetwork::create(['bssid' => 'aa:bb:cc:00:00:01', 'registered_by' => $other['admin']->id, 'registered_at' => now()])->id),
+            'POST api/v1/presence/phones/{id}/decision' => fn (array $other) => Tenancy::as($other['institution'], fn () => tap(\App\Models\MobileDevice::create(['user_id' => $other['admin']->id, 'device_uuid' => (string) \Illuminate\Support\Str::uuid(), 'platform' => 'android', 'app_version' => '1.2.0']), fn ($d) => $d->forceFill(['attendance_status' => 'pending'])->save())->id),
+            'POST api/v1/presence/gaps/{id}/decision' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\PresenceGap::create(['user_id' => $other['admin']->id, 'date' => '2026-11-18', 'out_at' => now(), 'status' => 'auto_counted'])->id),
             'POST api/v1/students/{id}/password' => fn (array $other) => $this->seedStudent($other),   // D381 STPW.1
             'POST api/v1/students/{id}/password/show' => fn (array $other) => $this->seedStudent($other),
             'POST api/v1/students/{id}/tc' => fn (array $other) => $this->seedStudent($other),   // D210 PTC.1

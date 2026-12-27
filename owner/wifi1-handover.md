@@ -1,7 +1,8 @@
 # WIFI.1 হস্তান্তর নোট (অন্য অ্যাকাউন্ট বা সেশনের জন্য)
 
-শাখা: `claude/wifi1-presence-server` (base `claude/r216-omr-d127`, 6055a336 থেকে)। **কোড অসম্পূর্ণ; কোনো টেস্ট, মাইগ্রেশন বা lint চালানো হয়নি।** PR খোলা হয়নি।
-আগে পড়ুন: `AGENTS.md`, `docs/LOCKED-DECISIONS.md` D383, `owner/router-attendance-session-brief.md`, `owner/decision-D383-router-attendance-draft.md`, `docs/modules/mobile-app.md` §৯।
+**WIFI.1-এর কোড, টেস্ট ও নথি শেষ (2026-12-27)**; শাখা `claude/wifi1-presence-server`, PR খোলা। PR-এর CI লাল হলে সেটি আগে ঠিক করুন। merge হলে পরের কাজ WIFI.6, তারপর WIFI.2, 3, 4, 5 (D383), আর QBSRC.1, QBSRC.2 (D382 + D384)।
+কী কী বেছে নেওয়া হয়েছে: `docs/DECISIONS.md`-এ WIFI.1-এর লাইন। কোন টেস্ট চলেছে: `docs/PROGRESS.md`-এ WIFI.1-এর লাইন।
+নিচের অংশ আগের অবস্থার নোট; "বাকি" তালিকার সব কাজ হয়ে গেছে।
 
 ## লেখা হয়েছে (api/)
 - মাইগ্রেশন `2027_02_03_000001` (তিনটি presence টেবিল), `2027_02_03_000002` (`mobile_devices`-এ attendance কলাম); `config/presence.php`।

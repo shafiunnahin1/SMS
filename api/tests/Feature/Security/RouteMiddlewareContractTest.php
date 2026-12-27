@@ -145,6 +145,12 @@ class RouteMiddlewareContractTest extends TestCase
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid device boundary";
                 continue;
             }
+            // D383 WIFI.1: the attendance phone - tenant-bound, no login; its own key (presence.key), its module and a throttle per key
+            if (in_array($key, ['POST api/v1/presence/events', 'POST api/v1/presence/status'], true)) {
+                foreach (['tenant', 'locale', 'presence.key', 'module:teacher_attendance', 'throttle:presence'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid attendance phone boundary";
+                continue;
+            }
             // D324 FEE.4: a receipt's QR page - tenant-bound, no login, behind the fees module and the verify-code throttle (works without the website)
             if ($key === 'GET api/v1/public/fee-receipts/{code}') {
                 foreach (['tenant', 'locale', 'module:fees', 'throttle:verify-code'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";

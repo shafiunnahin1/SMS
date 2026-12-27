@@ -30,8 +30,19 @@ class StaffAttendanceService
                 }
                 $key=[$type.'_id'=>$payee->id,'date'=>$date];
                 $row=$model::firstOrNew($key);
-                $row->fill(array_intersect_key($input,array_flip(['status','check_in','check_out','note']))+['marked_by'=>auth()->id()])->save();
+                $new=array_intersect_key($input,array_flip(['status','check_in','check_out','note']));
+                $changed=!$row->exists;
+                foreach(['status','check_in','check_out'] as $k) {
+                    $was=$row->getRawOriginal($k); $now=$new[$k]??null;
+                    if(array_key_exists($k,$new) && ($k==='status'?$was!==$now:substr((string)$was,0,5)!==substr((string)$now,0,5))) $changed=true;
+                }
+                if(($new['note']??null) && $new['note']!==$row->getRawOriginal('note')) $changed=true;
+                // D383 WIFI.1: a whole list saved again does not take over a row the router or a device wrote and nobody touched
+                if(!$changed && $row->marked_by===null) continue;
+                if($changed && app(PayrollFreeze::class)->holds($type,$payee->id,$date)) throw ValidationException::withMessages(['date'=>__('errors.presence_payroll_closed')]);
+                $row->fill($new+['marked_by'=>auth()->id()])->save();
                 AuditLog::record('attendance.marked',$row);
+                if($changed) app(\App\Services\Notifications\PresenceAnnouncer::class)->edited($payee,$date);
             }
             return count($data['records']);
         });

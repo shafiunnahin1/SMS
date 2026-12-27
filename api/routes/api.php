@@ -327,6 +327,12 @@ Route::prefix('v1')->group(function () {
     // D249 ADV.1: signed punches from an attendance device on its institution's host - no login; the HMAC is the credential (attendance-devices.md section 3)
     Route::middleware(['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'])->post('/device/punches', [\App\Http\Controllers\Devices\DevicePunchIngestController::class, 'store']);
 
+    // D383 WIFI.1: an attendance phone's background work - no login; its own key is the credential and opens nothing else
+    Route::middleware(['tenant', 'locale', 'throttle:presence', 'presence.key', 'module:teacher_attendance'])->group(function () {
+        Route::post('/presence/events', [\App\Http\Controllers\Presence\PresenceController::class, 'events']);
+        Route::post('/presence/status', [\App\Http\Controllers\Presence\PresenceController::class, 'status']);
+    });
+
     // D90: recipient staff activation is tenant-bound but does not require an existing login.
     // D250 MB.2: the branch host exchanges a one-time head office entry code for the branch session - tenant-bound, no login
     Route::middleware(['tenant', 'locale', 'throttle:10,1'])->post('/branch-session/start', [\App\Http\Controllers\Branches\BranchSessionController::class, 'start']);
@@ -642,6 +648,25 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['role:admin','module:teacher_attendance'])->group(function () {
             Route::get('/teacher-attendance',[TeacherAttendanceController::class,'index']);
             Route::post('/teacher-attendance',[TeacherAttendanceController::class,'store']);
+        });
+        // D383 WIFI.1: attendance by the institution's router - the own phone and day of a teacher or staff member (the record is checked), the rest the admin's
+        Route::middleware(['role:admin,accountant,teacher,institution_staff', 'module:teacher_attendance'])->prefix('presence')->group(function () {
+            Route::get('/me', [\App\Http\Controllers\Presence\PresenceController::class, 'me']);
+            Route::post('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'store'])->middleware('throttle:20,1');
+            Route::delete('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'destroy']);
+        });
+        Route::middleware(['role:admin', 'module:teacher_attendance'])->prefix('presence')->group(function () {
+            Route::get('/settings', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'settings']);
+            Route::put('/settings', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'saveSettings']);
+            Route::get('/networks', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'index']);
+            Route::post('/networks', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'store']);
+            Route::post('/networks/{id}/revoke', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'revoke'])->whereNumber('id');
+            Route::get('/phones', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'index']);
+            Route::post('/phones/{id}/decision', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'decide'])->whereNumber('id');
+            Route::get('/gaps', [\App\Http\Controllers\Presence\PresenceGapController::class, 'index']);
+            Route::post('/gaps/{id}/decision', [\App\Http\Controllers\Presence\PresenceGapController::class, 'decide'])->whereNumber('id');
+            Route::get('/days', [\App\Http\Controllers\Presence\PresenceController::class, 'days']);
+            Route::get('/review', [\App\Http\Controllers\Presence\PresenceController::class, 'review']);
         });
         Route::middleware(['role:admin,accountant,institution_staff','module:hr_payroll'])->prefix('hr')->group(function () {
             Route::get('/staff',[StaffController::class,'index']);

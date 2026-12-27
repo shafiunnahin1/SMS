@@ -88,7 +88,7 @@ return [
     'finance_daily_title' => 'Expenses and vouchers of the day', 'finance_daily_body' => 'New in the last day: expenses :expenses, vouchers :vouchers.',
     'settings_changed_title' => 'Settings changed', 'settings_changed_body' => ':name changed the settings ":page".',
     'platform' => 'The platform',
-    'setting_pages' => ['fee-reminders' => 'Reminders of unpaid fees',
+    'setting_pages' => ['presence' => 'Router attendance', 'fee-reminders' => 'Reminders of unpaid fees',
         'accounting' => 'Accounting', 'admission' => 'Admission fee payment', 'ai' => 'AI assistant', 'madrasa' => 'Madrasa', 'hostel' => 'Hostel', 'general' => 'Institution details',
         'library' => 'Library', 'memo' => 'Memo numbers', 'payments' => 'Online payment', 'parent-portal' => 'Parent portal', 'student-portal' => 'Student portal',
         'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'sms-templates' => 'SMS templates', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',
@@ -114,4 +114,12 @@ return [
     'central_payment_title' => 'Check an online payment', 'central_payment_body' => 'An online payment of :institution did not match, please check it.',
     'central_admin_title' => 'New admin of an institution', 'central_admin_body' => ':institution has a new admin.',
     'central_ticket_title' => 'New support ticket', 'central_ticket_body' => 'Ticket :no came from :institution.',
+    // D383 (6) WIFI.1: the time only, never late or a reason
+    'presence_in_title' => 'Check in', 'presence_in_body' => 'You were checked in today at :time.',
+    'presence_out_title' => 'Check out', 'presence_out_body' => 'You were checked out today at :time.',
+    'presence_edited_title' => 'Your attendance', 'presence_edited_body' => 'The office entered or changed your attendance of :date.',
+    'request_presence_phone_title' => 'New attendance phone', 'request_presence_phone_body' => 'A new attendance phone of :name waits for approval.',
+    'presence_phone_approved_title' => 'Attendance phone', 'presence_phone_approved_body' => 'Your attendance phone was approved. Please open the app once.',
+    'presence_phone_refused_title' => 'Attendance phone', 'presence_phone_refused_body' => 'Your attendance phone was not approved. Please ask the office.',
+    'presence_phone_revoked_title' => 'Attendance phone', 'presence_phone_revoked_body' => 'Your attendance phone was cancelled. Please ask the office.',
 ];
