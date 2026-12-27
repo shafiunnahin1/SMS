@@ -9,7 +9,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 |--------|----------|-------------|
 | POST | /auth/login | লগিন — সব রোল |
 | POST | /auth/logout | লগআউট |
-| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট ইমেইল |
+| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট: ইমেইলে লিংক, ফোনে কোড; শিক্ষার্থীর আইডি দিলে কোড অভিভাবকের ফোনে (D381). উত্তর সবসময় একই |
 | POST | /auth/reset-password | নতুন পাসওয়ার্ড সেট |
 | GET | /auth/me | লগইন ইউজারের তথ্য |
 
