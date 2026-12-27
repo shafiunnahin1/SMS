@@ -30,7 +30,7 @@ describe('a list that comes in pages of 25', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show all (230)' }))
     await waitFor(() => expect(screen.queryByTestId('more-rows')).toBeNull())
     expect(receipts()).toBe(230)
-  })
+  }, 20000)   // draws 230 rows: over the default 5 seconds on a busy CI machine
   it('shows no buttons when the first page is everything or the server names no total', async () => {
     api.get.mockResolvedValue({ data: { data: all.slice(0, 3) } })
     show()

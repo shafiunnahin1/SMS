@@ -6,7 +6,7 @@ import api from '../../api/axios'
 import { ensureCsrf } from '../../store/authStore'
 import { useUiStore } from '../../store/uiStore'
 import Button from '../../components/Button'
-import { Input } from '../../components/FormField'
+import { Input, PasswordInput } from '../../components/FormField'
 import AuthFrame from './AuthFrame'
 
 // POST /auth/reset-password { login, token, password, password_confirmation }: from the email link (?token&login) or with the SMS code.
@@ -36,8 +36,8 @@ export default function ResetPassword() {
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
         <Input label={t('auth.login')} ltr autoComplete="username" error={errors.login?.message} {...register('login', { required: t('auth.required') })} />
         {!linkToken && <Input label={t('auth.code')} ltr inputMode="numeric" autoComplete="one-time-code" error={errors.token?.message} {...register('token', { required: t('auth.required') })} />}
-        <Input label={t('auth.new_password')} type="password" ltr autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
-        <Input label={t('auth.confirm_password')} type="password" ltr autoComplete="new-password" {...register('password_confirmation', { required: t('auth.required') })} />
+        <PasswordInput label={t('auth.new_password')} autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
+        <PasswordInput label={t('auth.confirm_password')} autoComplete="new-password" {...register('password_confirmation', { required: t('auth.required') })} />
         {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
         <Button type="submit" loading={isSubmitting} className="w-full">{t('auth.reset_submit')}</Button>
         <Link to="/login" className="text-sm text-primary-fg text-center">{t('auth.back_to_login')}</Link>

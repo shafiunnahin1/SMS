@@ -6,7 +6,7 @@ import { useAuthStore } from '../../store/authStore'
 import { useUiStore } from '../../store/uiStore'
 import { ROLE_HOME } from '../../router/roleHome'
 import Button from '../../components/Button'
-import { Input } from '../../components/FormField'
+import { PasswordInput } from '../../components/FormField'
 import AuthFrame from './AuthFrame'
 
 // PATCH /auth/change-password { current_password, password, password_confirmation }. Required on the first login (must_change_password);
@@ -31,9 +31,9 @@ export default function ChangePassword() {
     <AuthFrame title={t('auth.change_title')}>
       {user?.must_change_password && <p className="text-sm text-content-muted">{t('auth.must_change')}</p>}
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
-        <Input label={t('auth.current_password')} type="password" ltr autoComplete="current-password" error={errors.current_password?.message} {...register('current_password', { required: t('auth.required') })} />
-        <Input label={t('auth.new_password')} type="password" ltr autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
-        <Input label={t('auth.confirm_password')} type="password" ltr autoComplete="new-password" {...register('password_confirmation', { required: t('auth.required') })} />
+        <PasswordInput label={t('auth.current_password')} autoComplete="current-password" error={errors.current_password?.message} {...register('current_password', { required: t('auth.required') })} />
+        <PasswordInput label={t('auth.new_password')} autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
+        <PasswordInput label={t('auth.confirm_password')} autoComplete="new-password" {...register('password_confirmation', { required: t('auth.required') })} />
         <Button type="submit" loading={isSubmitting} className="w-full">{t('auth.change_submit')}</Button>
       </form>
     </AuthFrame>

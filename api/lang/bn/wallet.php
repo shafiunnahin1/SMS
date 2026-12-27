@@ -17,4 +17,10 @@ return [
     'renew_remind_title' => 'সাবস্ক্রিপশন শিগগির নবায়ন হবে',
     'renew_remind_body' => ':days দিন পর মডিউল নবায়নের জন্য ওয়ালেট থেকে ৳:total কাটা হবে। ওয়ালেটে আছে ৳:balance।',
     'renew_remind_off_body' => ':days দিন পর মডিউলের মেয়াদ শেষ হবে (নবায়ন ৳:total)। স্বয়ংক্রিয় নবায়ন বন্ধ: মেয়াদ শেষের আগে ওয়ালেট থেকে পরিশোধ করুন।',
+    // D380 WEX.1: the expense row of a recharge, and the SMS to the Super Admin about a manual request
+    'expense_title' => 'SN-LMS ওয়ালেট রিচার্জ',
+    'request_sms' => 'SN-LMS: :institution ওয়ালেট রিচার্জের অনুরোধ দিয়েছে। টাকা: :amount, মাধ্যম: :method। অনুমোদন করুন।',
+    'request_sms_student' => 'SN-LMS: :institution-এর একজন শিক্ষার্থী ওয়ালেট রিচার্জের অনুরোধ দিয়েছে। টাকা: :amount, মাধ্যম: :method। অনুমোদন করুন।',
+    'request_sms_no_amount' => 'রসিদে দেখুন',
+    'methods' => ['bkash' => 'বিকাশ', 'nagad' => 'নগদ', 'rocket' => 'রকেট', 'upay' => 'উপায়', 'bank' => 'ব্যাংক', 'bangla_qr' => 'বাংলা QR', 'other' => 'অন্যান্য'],
 ];

@@ -3718,7 +3718,7 @@
   "title_bn": "ওয়ালেট",
   "title_en": "Wallet",
   "steps_bn": [
-   "কী কাজে: ওয়ালেটে কত টাকা আছে দেখা ও রিচার্জ করা। SMS, প্রশ্নব্যাংক ও সাবস্ক্রিপশনের খরচ এখান থেকে কাটে।",
+   "কী কাজে: ওয়ালেটে কত টাকা আছে দেখা ও রিচার্জ করা। SMS, প্রশ্নব্যাংক ও সাবস্ক্রিপশনের খরচ এখান থেকে কাটে। রিচার্জের টাকা প্রতিষ্ঠানের খরচের তালিকায় \"SN-LMS Software Bill\" খাতে নিজে থেকে ওঠে। আলাদা করে খরচে লিখবেন না।",
    "\"bKash দিয়ে রিচার্জ\" বোতাম দেখা গেলে সেটি চেপে পে করুন; bKash নিশ্চিত করলেই টাকা যোগ হয়।",
    "অথবা \"কোথায় টাকা পাঠাবেন\" অংশের নম্বর বা QR-এ টাকা পাঠান।",
    "তারপর \"টাকা পাঠিয়েছি\" ফর্মে পদ্ধতি, অঙ্ক ও লেনদেন নম্বর লিখে বা রসিদের ছবি দিয়ে \"যাচাইয়ের জন্য পাঠান\" চাপুন।",
@@ -3727,7 +3727,7 @@
    "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে রিচার্জের অনুরোধ এবং পর্দায় থাকা লেনদেনগুলো ছাপে; পুরনোগুলো লাগলে আগে \"আরও\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "What for: seeing the wallet balance and topping it up. SMS, the question bank and the subscription are paid from it.",
+   "What for: seeing the wallet balance and topping it up. SMS, the question bank and the subscription are paid from it. A recharge goes into the institution's expenses by itself, under \"SN-LMS Software Bill\". Do not write it there again.",
    "If you see \"Top up with bKash\", press it and pay; the money is added as soon as bKash confirms.",
    "Or send the money to a number or QR under \"Where to send money\".",
    "Then in the \"I have sent money\" form give the method, amount and transaction ID, or attach the receipt, and press \"Send for checking\".",

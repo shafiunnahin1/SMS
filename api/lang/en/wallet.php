@@ -17,4 +17,10 @@ return [
     'renew_remind_title' => 'Subscription renews soon',
     'renew_remind_body' => 'In :days days ৳:total will be taken from the wallet to renew your modules. Wallet balance: ৳:balance.',
     'renew_remind_off_body' => 'Your modules\' period ends in :days days (renewal ৳:total). Automatic renewal is off: pay from the wallet before the period ends.',
+    // D380 WEX.1: the expense row of a recharge, and the SMS to the Super Admin about a manual request
+    'expense_title' => 'SN-LMS wallet recharge',
+    'request_sms' => 'SN-LMS: wallet recharge request from :institution. Amount: :amount, by :method. Please approve.',
+    'request_sms_student' => 'SN-LMS: wallet recharge request from a student of :institution. Amount: :amount, by :method. Please approve.',
+    'request_sms_no_amount' => 'see the receipt',
+    'methods' => ['bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', 'upay' => 'Upay', 'bank' => 'bank', 'bangla_qr' => 'Bangla QR', 'other' => 'other'],
 ];
