@@ -14,7 +14,7 @@ class SitePeopleService
 {
     public function teachers(Institution $i): array
     {
-        $contact = (string) ((($i->settings ?? [])['public_site'] ?? [])['contact']['email'] ?? '') ?: ($i->email ?? null);
+        $contact = app(\App\Services\InstitutionSettings::class)->contactFor($i)['email'];
         $rows = Teacher::with('user:id,name,email,phone,avatar,bio,institution_id')->where('show_public', true)->where('status', 'active')
             ->orderBy('employee_id')->get()->filter(fn ($t) => $t->user);
         $subjects = Subject::whereIn('teacher_id', $rows->pluck('id'))->orderBy('name')->get(['teacher_id', 'name'])->groupBy('teacher_id');

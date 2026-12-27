@@ -92,7 +92,7 @@ class PublicSiteService
                 })->values()->all();
             $notices = !$s['show_notices'] ? [] : $this->notices()->limit(5)->get()->map(fn ($n) => $this->notice($n, true))->values()->all();
             return [
-                'name' => $i->name, 'institution_type' => $i->institution_type,
+                'name' => $i->name, 'name_en' => app(\App\Services\InstitutionNames::class)->current($i)['name_en'], 'institution_type' => $i->institution_type,
                 'logo_url' => $i->logo_path ? Storage::disk('public')->url($i->logo_path) : null,
                 'settings' => ['headline' => $s['headline'], 'tagline' => $s['tagline'], 'about' => $s['about'], 'hero_url' => $this->heroUrl($s['hero_image_path']),
                     'admission_open' => $s['admission_open'], 'admission_message' => $s['admission_message'], 'contact' => $this->contact($i, $s['contact']),

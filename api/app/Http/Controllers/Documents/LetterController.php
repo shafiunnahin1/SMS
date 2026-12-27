@@ -32,7 +32,7 @@ class LetterController extends Controller
     public function pdf(int $id)
     {
         $l = OfficialLetter::findOrFail($id);
-        $data = ['l' => $l, 'memo_bn' => BanglaFormat::digits($l->memo_no), 'date_line' => BanglaFormat::dateLine($l->issued_date),
+        $data = ['l' => $l, 'issued' => app(\App\Services\InstitutionNames::class)->on(\App\Support\Tenancy::current(), $l->created_at ?? $l->issued_date), 'memo_bn' => BanglaFormat::digits($l->memo_no), 'date_line' => BanglaFormat::dateLine($l->issued_date),
             'signer' => User::inTenant()->whereKey($l->issued_by)->value('name')];
         return response(app(PdfService::class)->render('pdf.letter', $data, 'a4'), 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="letter-' . $l->id . '.pdf"', 'Cache-Control' => 'no-store']);

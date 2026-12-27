@@ -275,20 +275,20 @@ export const MENU = {
     it('dashboard','/accountant/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('admission','/accountant/admission','ভর্তির আবেদন-ফি',{icon:'ClipboardList',module:'admission_cycle'}),   // D209 ACY.2
     it('collect','/accountant/fees/collect','ফি আদায়',{icon:'Wallet',module:'fees',primary:true}),
-    it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true}),
-    it('waivers','/accountant/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees'}),   // D275 ADF.4
-    it('installments','/accountant/fees/installments','কিস্তি',{icon:'CalendarCheck',module:'fee_installment'}),   // D211 INST.2
+    it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true,tab:'acc-dues'}),
+    it('waivers','/accountant/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees',tab:'acc-relief'}),   // D275 ADF.4
+    it('installments','/accountant/fees/installments','কিস্তি',{icon:'CalendarCheck',module:'fee_installment',tab:'acc-dues'}),   // D211 INST.2
     it('online','/accountant/payments','অনলাইন পেমেন্ট',{icon:'CreditCard',module:'online_payment'}),   // D217 OPAY.3: the accountant's own area
-    it('refunds','/accountant/refunds','রিফান্ড',{icon:'Receipt',module:'fees'}),
+    it('refunds','/accountant/refunds','রিফান্ড',{icon:'Receipt',module:'fees',tab:'acc-relief'}),
     it('expenses','/accountant/expenses','আয়-ব্যয়',{icon:'Receipt',module:'expenses'}),
     it('cashbook','/accountant/cashbook','ক্যাশবুক',{icon:'BookOpenCheck',module:'cashbook'}),
     it('teacher_payouts','/accountant/teacher-payouts','শিক্ষকের পারিশ্রমিক',{icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2
     it('accounting','/accountant/accounting','হিসাব-খাতা',{icon:'Landmark',module:'accounting'}),
     it('donations','/accountant/donations','দান ও অনুদান',{icon:'HandHeart',module:'donations'}),
-    it('payroll','/accountant/hr/payroll','বেতন প্রদান',{icon:'Banknote',module:'hr_payroll'}),
-    it('hr-advances','/accountant/hr/advances','অগ্রিম',{icon:'Banknote',module:'hr_payroll'}),
-    it('hr-adjustments','/accountant/hr/adjustments','সমন্বয়',{icon:'SlidersHorizontal',module:'hr_payroll'}),
-    it('hr-revisions','/accountant/hr/revisions','ইনক্রিমেন্ট প্রস্তাব',{icon:'TrendingUp',module:'hr_payroll'}),
+    it('payroll','/accountant/hr/payroll','বেতন প্রদান',{icon:'Banknote',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-advances','/accountant/hr/advances','অগ্রিম',{icon:'Banknote',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-adjustments','/accountant/hr/adjustments','সমন্বয়',{icon:'SlidersHorizontal',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-revisions','/accountant/hr/revisions','ইনক্রিমেন্ট প্রস্তাব',{icon:'TrendingUp',module:'hr_payroll',tab:'acc-pay'}),
     it('inventory','/accountant/inventory','স্টোর',{icon:'Package',module:'inventory'}),
     it('ai','/accountant/ai','AI সহকারী',{icon:'MessageCircle',module:'ai_assistant'}),   // D166 AI-Q4: the help guide
     it('reports','/accountant/reports','রিপোর্ট',{icon:'BarChart3',module:'reports',primary:true}),
@@ -361,7 +361,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি',   // MENU.14: staff and salary
   transport: 'পরিবহন ও বাস ট্র্যাকিং',   // MENU.16: campus
   donation: 'দান ও তহবিল',   // MENU.18: specialised
-  basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট' }   // MENU.20: settings
+  basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট',   // MENU.20: settings
+  'acc-dues': 'বকেয়া ও কিস্তি', 'acc-relief': 'ছাড় ও রিফান্ড', 'acc-pay': 'বেতন, অগ্রিম ও সমন্বয়' }   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs)
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

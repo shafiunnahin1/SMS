@@ -1,3 +1,4 @@
+import { nameIn } from '../brand/institutionName'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -37,7 +38,7 @@ export default function PagePrintBar() {
   }, [pathname])
   if (OWN.some(p => pathname === p || pathname.startsWith(p + '/')) || OWN_RE.some(r => r.test(pathname))) return null
   const meta = (area) => ({
-    institution: institution?.name ?? '',
+    institution: nameIn(institution, i18n.language),
     title: area.querySelector('h1')?.textContent ?? document.title,
     date: new Date().toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'bn-BD'),
   })

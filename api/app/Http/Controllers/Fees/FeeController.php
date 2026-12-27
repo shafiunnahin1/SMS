@@ -104,13 +104,13 @@ class FeeController extends Controller
         // fee page (where this receipt is listed), as before
         $url = app(\App\Services\FeeReceiptLinkService::class)->urlFor($receipt['receipt_no'])
             ?? app(DomainService::class)->primaryUrl(Tenancy::current()) . '/parent/fees?receipt=' . rawurlencode($receipt['receipt_no']);
-        if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $receipt + ['qr_url' => $url, 'institution' => $this->receiptInstitution($pdf)]]);
+        if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $receipt + ['qr_url' => $url, 'institution' => $this->receiptInstitution($pdf, $receipt)]]);
 
         $qr = 'data:image/svg+xml;base64,' . base64_encode((new SvgWriter())->write(new QrCode($url, size: 160, margin: 0))->getString());
         // D325 RCT.1: one A5 portrait copy by default; ?copies=2 = "with office copy": one A4 landscape page, office + student halves (D303)
         $two = $request->query('copies') === '2';
         $footer = $this->receiptFooter();
-        return response($pdf->render('pdf.receipt', ['receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw',
+        return response($pdf->render('pdf.receipt', ['issued' => $this->receiptNames($receipt), 'receipt' => $receipt, 'qr' => $qr, 'qrUrl' => $url, 'bw' => $request->query('print') === 'bw',
             'copies' => $two ? ['office', 'student'] : ['single'], 'footer' => $footer, 'contact' => app(\App\Services\InstitutionSettings::class)->contactFor(Tenancy::current())], $two ? 'a4' : 'a5', $two ? 'landscape' : 'portrait'), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $receipt['receipt_no'] . '.pdf"',
@@ -228,11 +228,17 @@ class FeeController extends Controller
     }
 
     /** D324 FEE.4: the receipt's head - name, address, phone and the logo (data URI, so a JPG copy carries it) */
-    public function receiptInstitution(PdfService $pdf): array
+    public function receiptInstitution(PdfService $pdf, array $receipt = []): array
     {
         $i = Tenancy::current();
         $c = app(\App\Services\InstitutionSettings::class)->contactFor($i);   // D328 CONT.1
-        return ['name' => $i->name, 'address' => $c['address'], 'phone' => implode(', ', $c['phones']) ?: null, 'phones' => $c['phones'], 'email' => $c['email'], 'logo' => $pdf->logoDataUri($i->logo_path)];
+        return ['name' => $this->receiptNames($receipt)['name'] ?? $i->name, 'address' => $c['address'], 'phone' => implode(', ', $c['phones']) ?: null, 'phones' => $c['phones'], 'email' => $c['email'], 'logo' => $pdf->logoDataUri($i->logo_path)];
+    }
+
+    /** CONT.1: the institution's names on the day of the payment, when it has been renamed since */
+    private function receiptNames(array $receipt): ?array
+    {
+        return empty($receipt['paid_at']) ? null : app(\App\Services\InstitutionNames::class)->on(Tenancy::current(), \Illuminate\Support\Carbon::parse($receipt['paid_at']));
     }
 
     /** D328 RCT.5: the student's enrollment in the academic year of the payment date (the latest such), when no line carries one */

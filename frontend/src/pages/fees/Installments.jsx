@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
@@ -12,8 +12,11 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import StatusBadge from '../../components/StatusBadge'
 import Tabs from '../../ui/variants/Tabs'
+import PrintTable from '../../features/print/PrintTable'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+
+const STATE = { pending: 'due', overdue: 'late' }   // an installment's state as the badge and the paper name it
 
 // D211 /admin|accountant/fees/installments: (1) find a student, split one of their dues into monthly installments, pay an
 // installment (a normal receipt) or move an unpaid one's date; (2) the overdue installments.
@@ -57,7 +60,7 @@ function Items({ items }) {
         <li key={it.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
           <span>{t('inst.no', { no: it.installment_no })} · {fmtMoney(it.amount, locale)} · {fmtDate(it.due_date, locale)}</span>
           <span className="inline-flex items-center gap-2">
-            <StatusBadge status={it.status === 'pending' ? 'due' : it.status === 'overdue' ? 'late' : 'paid'} />
+            <StatusBadge status={STATE[it.status] ?? 'paid'} />
             {it.status !== 'paid' && <Button write onClick={() => pay(it)} data-action="pay">{t('inst.pay')}</Button>}
             {it.status !== 'paid' && <Button write variant="ghost" onClick={() => move(it)} data-action="move">{t('inst.move')}</Button>}
           </span>
@@ -96,7 +99,7 @@ function Plans() {
   const lines = (dues.data?.lines ?? [])
   return (
     <div className="flex flex-col gap-4">
-      <Card className="flex flex-col gap-3" data-testid="inst-form">
+      <Card className="flex flex-col gap-3" data-testid="inst-form" data-noprint>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-medium">{student.name} <span className="text-content-muted"><Ltr>{student.student_id}</Ltr></span></p>
           <Button variant="ghost" onClick={() => { setStudent(null); setQ('') }}>{t('inst.other_student')}</Button>
@@ -112,10 +115,14 @@ function Plans() {
         <div><Button write onClick={create} loading={busy} disabled={!f.due_key || !f.first_due_date || Number(f.installments) < 2 || inPlan.has(f.due_key)} data-action="create">{t('inst.create')}</Button></div>
       </Card>
       {plans.isPending ? <Loader type="skeleton" rows={3} /> : plans.isError ? <ErrorState onRetry={plans.refetch} /> : (plans.data ?? []).map(p => (
-        <Card key={p.id} className="flex flex-col gap-2" data-plan={p.id}>
+        <Fragment key={p.id}>
+        <PrintTable caption={`${student.name} (${student.student_id}) · ${p.category} · ${fmtMoney(p.total_amount, locale)}`} head={[t('inst.plans'), t('payouts.amount'), t('inst.due_date'), t('opay.status')]}
+          rows={p.items.map(it => [t('inst.no', { no: it.installment_no }), fmtMoney(it.amount, locale), fmtDate(it.due_date, locale), t(`status.${STATE[it.status] ?? 'paid'}`)])} />
+        <Card className="flex flex-col gap-2" data-plan={p.id} data-noprint>
           <p className="font-medium">{p.category} · {fmtMoney(p.total_amount, locale)} · {t('inst.count_n', { n: p.installments })}</p>
           <Items items={p.items} />
         </Card>
+        </Fragment>
       ))}
     </div>
   )
@@ -130,7 +137,9 @@ function Overdue() {
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   if (!q.data.length) return <EmptyState title={t('inst.none_overdue')} />
   return (
-    <Card>
+    <><PrintTable caption={t('inst.overdue')} head={[t('page_print.student'), t('page_print.id'), t('inst.due'), t('inst.plans'), t('payouts.amount'), t('inst.due_date')]}
+      rows={q.data.map(it => [it.student?.name, it.student?.student_id, it.category, t('inst.no', { no: it.installment_no }), fmtMoney(it.amount, locale), fmtDate(it.due_date, locale)])} />
+    <Card data-noprint>
       <ul className="flex flex-col divide-y divide-line" data-testid="overdue-list">
         {q.data.map(it => (
           <li key={it.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -139,6 +148,6 @@ function Overdue() {
           </li>
         ))}
       </ul>
-    </Card>
+    </Card></>
   )
 }

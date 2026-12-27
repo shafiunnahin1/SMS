@@ -3,6 +3,7 @@
 // Success messages of the API (docs/I18N.md section 6)
 return [
     'saved'              => 'Settings saved.',
+    'name_required'      => "The institution's name cannot be empty.",
     'theme_updated'      => 'Theme updated.',
     'logo_uploaded'      => 'Logo uploaded.',
     'terminology_saved'  => 'Terminology updated.',

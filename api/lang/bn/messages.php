@@ -3,6 +3,7 @@
 // Success messages of the API (docs/I18N.md section 6)
 return [
     'saved'              => 'সেটিংস সংরক্ষিত হয়েছে।',
+    'name_required'      => "প্রতিষ্ঠানের নাম খালি রাখা যাবে না।",
     'theme_updated'      => 'থিম হালনাগাদ হয়েছে।',
     'logo_uploaded'      => 'লোগো আপলোড হয়েছে।',
     'terminology_saved'  => 'পরিভাষা হালনাগাদ হয়েছে।',

@@ -7,6 +7,7 @@ import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
 import GalleryAdmin from './GalleryAdmin'
+import PrintTable from '../../../features/print/PrintTable'
 import BlankAvatar from '../../../components/BlankAvatar'
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
@@ -193,7 +194,9 @@ export function AchieversPanel() {
           <div><Button type="submit" loading={busy} disabled={!ready}>{t('site_admin.add')}</Button></div>
         </form>
       </Card>
-      <Card>
+      <PrintTable caption={t('ach.title')} head={[t('site_admin.name'), t('site_admin.achievement'), t('site_admin.year'), t('r3.status')]}
+        rows={(q.data ?? []).map(a => [a.name, achieverText(a, t), a.year, a.is_public ? '' : t('ach.hidden')])} />
+      <Card data-noprint>
         <List q={q} empty={t('site_admin.none')}>{(a) => (
           <li key={a.id} className="flex flex-wrap items-center gap-3 py-2">
             <Thumb url={a.photo_url} name={a.name} />

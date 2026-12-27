@@ -10,6 +10,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
+import PrintTable from '../../features/print/PrintTable'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
 
@@ -32,7 +33,10 @@ export default function OnlinePayments({ mode = 'institution' }) {
     <div className="flex flex-col gap-4" data-testid="online-payments">
       <PageHeader title={t('opay.title')} />
       <p className="text-sm text-content-muted">{t('opay.test_only')}</p>
-      <Card className="flex flex-col gap-3">
+      <PrintTable caption={status ? t(`opay.statuses.${status}`) : t('opay.title')} rows={(q.data ?? []).map(p => [p.initiated_at && fmtDate(p.initiated_at, locale),
+        sup ? p.institution?.name : p.student && `${p.student.name} (${p.student.student_id})`, fmtMoney(p.amount, locale), t(`opay.statuses.${p.status}`), p.channel ? `${p.gateway} / ${p.channel}` : p.gateway, p.ref, p.receipt_no])}
+        head={[t('payouts.date'), sup ? t('opay.institution') : t('page_print.student'), t('payouts.amount'), t('opay.status'), t('fees.method'), t('opay.ref'), t('opay.receipt')]} />
+      <Card className="flex flex-col gap-3" data-noprint>
         <Select name="status" label={t('opay.status')} value={status} onChange={(e) => setStatus(e.target.value)} className="sm:w-56"
           options={STATUSES.map(s => ({ value: s, label: s ? t(`opay.statuses.${s}`) : t('opay.all') }))} />
         {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <EmptyState title={t('opay.none')} /> : (

@@ -17,5 +17,5 @@
 {{ $l->recipient }}</div>
 <div class="subject">বিষয়: {{ $l->subject }}</div>
 <div class="body">{{ $l->body }}</div>
-<div class="sign">@if ($signer){{ $signer }}<br>@endif প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $institution?->name }}</div>
+<div class="sign">@if ($signer){{ $signer }}<br>@endif প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $issued['name'] ?? $institution?->name }}</div>
 @endsection

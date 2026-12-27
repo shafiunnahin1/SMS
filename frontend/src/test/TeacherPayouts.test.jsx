@@ -30,6 +30,7 @@ describe('teacher payouts (D223)', () => {
     wrap(<TeacherPayouts />)
     const list = await screen.findByTestId('payout-list')
     expect(screen.getByTestId('payouts-total')).toHaveTextContent('950.06')
+    expect(screen.getByTestId('print-table')).toHaveTextContent('950.06')   // D360 MENU.23: on paper with the total
     const [draft, approved] = within(list).getAllByTestId('payout')
     expect(draft).toHaveTextContent('3 classes')
     fireEvent.click(screen.getByRole('button', { name: 'Calculate' }))

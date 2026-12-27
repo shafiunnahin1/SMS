@@ -66,7 +66,8 @@ describe('website people admin (D286)', () => {
     api.get.mockResolvedValue({ data: { data: [{ id: 9, name: 'Rafi', exam: 'hsc', gpa: '4.50', grade: 'A', year: 2026, is_public: true }] } })
     api.post.mockResolvedValue({ data: { data: {} } })
     at(<SitePeopleAdmin tab="achievers" />)
-    expect(await screen.findByText(/HSC · GPA 4.50 \(A\)/)).toBeInTheDocument()
+    expect(await screen.findByText(/HSC · GPA 4.50 \(A\)/, { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByTestId('print-table')).toHaveTextContent('HSC · GPA 4.50 (A)')   // D360 MENU.23: the same row on paper
     fireEvent.click(screen.getByRole('button', { name: 'Hide' }))
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1))
     const [url, body] = api.post.mock.calls[0]

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -87,21 +88,21 @@ function HijriSettings() {
   )
 }
 
-// D214 MAD.3: second-language names - which language, and the institution's own second name (saved with the general settings)
+// D214 MAD.3: second-language names - which language; the institution's own names are written in the general settings only (CONT.1)
 function AltNameSettings() {
   const { t } = useTranslation()
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['settings', 'general'], queryFn: () => api.get('/admin/settings/general').then(r => r.data.data) })
   const [f, setF] = useState(null)
   const [busy, setBusy] = useState(false)
-  const cur = f ?? (q.data ? { alt_name_locale: q.data.alt_name_locale ?? '', name_alt: q.data.name_alt ?? '' } : null)
+  const cur = f ?? (q.data ? { alt_name_locale: q.data.alt_name_locale ?? '' } : null)
   if (q.isPending) return <Loader />
   if (q.isError || !cur) return <ErrorState onRetry={q.refetch} />
   const save = async (e) => {
     e.preventDefault()
     setBusy(true)
     try {
-      await api.put('/admin/settings/general', { alt_name_locale: cur.alt_name_locale || null, name_alt: cur.name_alt.trim() || null })
+      await api.put('/admin/settings/general', { alt_name_locale: cur.alt_name_locale || null })
       useUiStore.getState().addToast(t('hifz.settings_saved'))
     } catch { /* the interceptor shows the error */ } finally { setBusy(false); setF(null); qc.invalidateQueries({ queryKey: ['settings', 'general'] }) }
   }
@@ -111,7 +112,7 @@ function AltNameSettings() {
         <h2 className="font-semibold">{t('altname.title')}</h2>
         <Select name="alt_name_locale" label={t('altname.language')} value={cur.alt_name_locale} onChange={(e) => setF({ ...cur, alt_name_locale: e.target.value })}
           options={[{ value: '', label: t('altname.off') }, { value: 'ar', label: t('altname.languages.ar') }, { value: 'en', label: t('altname.languages.en') }]} />
-        {cur.alt_name_locale && <Input name="name_alt" label={t('altname.institution')} dir={cur.alt_name_locale === 'ar' ? 'rtl' : 'ltr'} maxLength={150} value={cur.name_alt} onChange={(e) => setF({ ...cur, name_alt: e.target.value })} />}
+        {cur.alt_name_locale && <p className="text-sm"><Link to="/admin/settings/general" className="text-primary-fg underline">{t('altname.where')}</Link></p>}
         <p className="text-sm text-content-muted">{t('altname.note')}</p>
         <div><Button type="submit" disabled={busy} data-action="save-altname">{t('hifz.save')}</Button></div>
       </form>

@@ -69,7 +69,8 @@ class InstitutionController extends Controller
     {
         $i = Institution::findOrFail($id);
         $in = $request->validated();
-        $changes = collect($in)->except('modules')->all();
+        if (isset($in['name'])) $i = app(\App\Services\InstitutionNames::class)->save($i, ['name' => $in['name']]);   // CONT.1: one way to rename, with its log
+        $changes = collect($in)->except(['modules', 'name'])->all();
         if (array_key_exists('modules', $in)) {
             $overrides = $i->enabled_modules ?? [];
             foreach ($in['modules'] as $m => $v) {
@@ -78,7 +79,7 @@ class InstitutionController extends Controller
             $changes['enabled_modules'] = $overrides ?: null;
         }
         $i->forceFill($changes)->save();
-        AuditLog::record('institution.updated', $i, collect($changes)->only(['institution_type', 'enabled_modules'])->all() + ['fields' => array_keys($changes)]);
+        AuditLog::record('institution.updated', $i, collect($changes)->only(['institution_type', 'enabled_modules'])->all() + ['fields' => array_values(array_diff(array_keys($in + $changes), ['modules']))]);
         app(ThemeService::class)->flush($i);           // drops theme:{id} and bootstrap:{id} - the modules list is rebuilt on the next request
         return response()->json(['success' => true, 'data' => $this->detail($i->fresh()), 'message' => __('messages.saved')]);
     }
