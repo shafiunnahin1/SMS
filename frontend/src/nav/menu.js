@@ -119,10 +119,10 @@ export const MENU = {
       it('hifz', '/admin/hifz', 'হিফজ', { module: 'hifz' }),
       it('behavior', '/admin/behavior', 'আচরণ', { module: 'behavior' }), it('health', '/admin/health', 'স্বাস্থ্য', { module: 'health' }),
       it('risk','/admin/risk','সহায়তা প্রয়োজন (ছাত্র-সতর্কতা)', { icon: 'LifeBuoy', module: 'risk_alerts' }),
-      it('don-donors',    '/admin/donations/donors',    'দাতা', { module: 'donations' }),
-      it('don-funds',     '/admin/donations/funds',     'তহবিল', { module: 'donations' }),
-      it('don-campaigns', '/admin/donations/campaigns', 'প্রচারণা', { module: 'donations' }),
-      it('don-list',      '/admin/donations',           'দান ও রসিদ', { module: 'donations' }),
+      it('don-donors',    '/admin/donations/donors',    'দাতা', { module: 'donations', tab: 'donation' }),
+      it('don-funds',     '/admin/donations/funds',     'তহবিল', { module: 'donations', tab: 'donation' }),
+      it('don-campaigns', '/admin/donations/campaigns', 'প্রচারণা', { module: 'donations', tab: 'donation' }),
+      it('don-list',      '/admin/donations',           'দান ও রসিদ', { module: 'donations', tab: 'donation' }),
       it('analytics','/admin/analytics','বিশ্লেষণ', { icon: 'LineChart', module: 'analytics' }),
       it('ai-help','/admin/ai-help','AI নির্দেশনা', { icon: 'LifeBuoy', module: 'ai_assistant' }),   // D166 AI-Q4 part 2
     ]},
@@ -359,7 +359,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation',   // MENU.10: exams
   'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS',   // MENU.12: communication
   duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি',   // MENU.14: staff and salary
-  transport: 'পরিবহন ও বাস ট্র্যাকিং' }   // MENU.16: campus
+  transport: 'পরিবহন ও বাস ট্র্যাকিং',   // MENU.16: campus
+  donation: 'দান ও তহবিল' }   // MENU.18: specialised
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {
