@@ -212,6 +212,8 @@
    "hide_password": "Hide password",
    "forgot_title": "Recover password",
    "forgot_sent": "If the account exists, a link was emailed or a code was sent to the phone.",
+   "forgot_student_hint": "With a student ID the code goes to the guardian's phone.",
+   "forgot_student_none": "If a student's code does not arrive, contact the institution; it can give a new password.",
    "have_code": "I have a code — set a new password",
    "back_to_login": "Back to login",
    "send_reset": "Send instructions",
