@@ -181,6 +181,11 @@ R21_APPROVED.update({'PUSH.4': ('D372', ['PUSH.2'])})   # D372: push on by defau
 # D378: privacy text (PRIV.1) and push in the browser (WPUSH.1-3)
 R21_APPROVED.update({'PRIV.1': ('D378', ['PUSH.2']), 'WPUSH.1': ('D378', ['PRIV.1']), 'WPUSH.2': ('D378', ['WPUSH.1']), 'WPUSH.3': ('D378', ['WPUSH.2', 'BELL.3'])})
 R21_TABLES.update({'WPUSH.1': {'mobile_devices': 'D378'}, 'WPUSH.3': {'platform_push_devices': 'D378'}})
+# D383: attendance by the institution's Wi-Fi router, lasting login on registered phones (WIFI.1-6)
+R21_APPROVED.update({'WIFI.1': ('D383', ['WPUSH.3']), 'WIFI.6': ('D383', ['WIFI.1']), 'WIFI.2': ('D383', ['WIFI.6']), 'WIFI.3': ('D383', ['WIFI.2']), 'WIFI.4': ('D383', ['WIFI.3']), 'WIFI.5': ('D383', ['WIFI.4'])})
+R21_TABLES.update({'WIFI.1': {t: 'D383' for t in ('presence_networks', 'presence_events', 'presence_gaps', 'mobile_devices')}, 'WIFI.3': {t: 'D383' for t in ('presence_networks', 'mobile_devices')}, 'WIFI.4': {'mobile_devices': 'D383'}, 'WIFI.6': {'staff_attendance_requests': 'D383', 'presence_events': 'D383'}})
+R21_CONTROLLERS.update({t: {c: 'D383' for c in ('PresenceController', 'PresenceNetworkController', 'PresenceGapController', 'PresencePhoneController')} for t in ('WIFI.1', 'WIFI.2', 'WIFI.3', 'WIFI.4')})
+R21_CONTROLLERS.update({'WIFI.6': {c: 'D383' for c in ('StaffAttendanceRequestController', 'TeacherAttendanceController', 'StaffAttendanceController')}})
 R21_APPROVED.update({'LGL.1': ('D379', ['CPL.3'])})   # D379: privacy policy and terms written in the settings
 R21_TABLES.update({'LGL.1': {'institution_legal_texts': 'D379'}})
 R21_CONTROLLERS.update({'LGL.1': {'LegalTextController': 'D379', 'PublicLegalController': 'D379'}})
