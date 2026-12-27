@@ -27,6 +27,8 @@ class CashBookGuideSeeder extends Seeder
         'admin/notices', 'admin/letters', 'admin/sms', 'admin/meetings', 'admin/events',
         // MENU.15: the staff and salary menu
         'admin/access', 'admin/handover', 'admin/hr/salary-components', 'admin/hr/revisions', 'admin/hr/increments', 'admin/hr/payroll', 'admin/hr/bonus', 'admin/hr/adjustments', 'admin/hr/advances', 'admin/hr/reports', 'admin/hr/pf', 'admin/hr/leave', 'admin/hr/attendance', 'admin/hr/training', 'teacher/leave',
+        // MENU.17: the campus menu
+        'admin/library', 'admin/transport', 'admin/transport/live', 'admin/hostel', 'admin/inventory', 'admin/visitors',
         // D364 GAL.1: the website settings
         'admin/settings/website'];
 

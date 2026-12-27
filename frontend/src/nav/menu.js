@@ -109,8 +109,8 @@ export const MENU = {
     ]},
     { key: 'campus', label: 'ক্যাম্পাস', icon: 'Building2', children: [
       it('library', '/admin/library', 'লাইব্রেরি', { module: 'library' }),
-      it('transport','/admin/transport','পরিবহন', { module: 'transport' }),
-      it('gps','/admin/transport/live','বাস ট্র্যাকিং (লাইভ)', { module: 'gps' }),
+      it('transport','/admin/transport','পরিবহন', { module: 'transport', tab: 'transport' }),
+      it('gps','/admin/transport/live','বাস ট্র্যাকিং (লাইভ)', { module: 'gps', tab: 'transport' }),
       it('hostel',  '/admin/hostel',   'হোস্টেল', { module: 'hostel' }),
       it('inventory',  '/admin/inventory',  'স্টোর / ইনভেন্টরি', { icon: 'Package', module: 'inventory' }),
       it('visitors', '/admin/visitors', 'ভিজিটর', { module: 'visitors' }),
@@ -358,7 +358,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC',   // MENU.8: class and teaching
   qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation',   // MENU.10: exams
   'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS',   // MENU.12: communication
-  duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি' }   // MENU.14: staff and salary
+  duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি',   // MENU.14: staff and salary
+  transport: 'পরিবহন ও বাস ট্র্যাকিং' }   // MENU.16: campus
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

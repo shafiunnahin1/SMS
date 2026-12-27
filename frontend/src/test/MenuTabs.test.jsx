@@ -162,3 +162,20 @@ describe('staff and salary menu tab groups (D360 MENU.14)', () => {
     }
   })
 })
+
+describe('campus menu tab groups (D360 MENU.16)', () => {
+  const co = { modules: ['library', 'transport', 'gps', 'hostel', 'inventory', 'visitors'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'campus').children
+  it('puts the bus tracking with the transport: five lines, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/library', '/admin/transport', '/admin/hostel', '/admin/inventory', '/admin/visitors'])
+    for (const p of ['/admin/transport', '/admin/transport/live']) expect(tabsFor(nav, p).map(i => i.path)).toEqual(['/admin/transport', '/admin/transport/live'])
+    expect(lines(nav)).toHaveLength(6)
+  })
+  it('shows no tab bar when only one of the two is there', () => {
+    expect(tabsFor(buildNav('admin', { ...co, modules: ['transport'] }), '/admin/transport')).toEqual([])
+    const nav = panelNav(buildNav('admin', co), ['gps'])
+    expect(tabsFor(nav, '/admin/transport/live')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/transport/live'])
+  })
+})
