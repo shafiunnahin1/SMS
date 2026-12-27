@@ -42,7 +42,7 @@ class SharedServicesTest extends TestCase
         $s = app(StudentService::class)->create(['name' => 'রাহিম', 'student_id' => 'DHA-1', 'guardian_phone' => '01711111111'], $batch, ['roll_no' => 7]);
 
         $this->assertSame([$batch->id, 7], [$s->batch_id, $s->roll_no]);
-        $this->assertSame(['student', 'DHA-1', true], [$s->user->role, $s->user->username, (bool) $s->user->must_change_password]);
+        $this->assertSame(['student', 'DHA-1', false], [$s->user->role, $s->user->username, (bool) $s->user->must_change_password]);
     }
 
     public function test_attendance_upserts_per_batch_and_date_and_alerts_absent_parents(): void

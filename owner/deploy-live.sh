@@ -142,6 +142,9 @@ step "৬ক. নির্দেশিকার লেখা (সুপার �
 dc exec -T -u www-data api php artisan db:seed --class=PageGuideSeeder --force
 dc exec -T -u www-data api php artisan db:seed --class=CashBookGuideSeeder --force
 
+step "৬খ. শিক্ষার্থীর পাসওয়ার্ড (যাদের পাসওয়ার্ড এখনো আইডি, শুধু তারা নতুনটি পায়; আবার চালালে ক্ষতি নেই)"
+dc exec -T -u www-data api php artisan students:issue-passwords </dev/null
+
 step "৭. storage-এর মালিক ঠিক করা ও cache পরিষ্কার"
 dc exec -T -u root api chown -R www-data:www-data storage
 dc exec -T -u www-data api php artisan cache:clear

@@ -36,6 +36,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /students/{id} | ছাত্রের প্রোফাইল |
 | PUT | /students/{id} | ছাত্র তথ্য আপডেট |
 | DELETE | /students/{id} | ছাত্র নিষ্ক্রিয় করা |
+| POST | /students/{id}/password/show | সিস্টেমের বানানো পাসওয়ার্ড দেখা; শিক্ষার্থী নিজে বদলালে `null` (D381) |
+| POST | /students/{id}/password | নতুন ৮ অঙ্কের পাসওয়ার্ড; সব ডিভাইস থেকে সাইন আউট (D381) |
 | POST | /students/{id}/transfer | TC ইস্যু |
 | POST | /students/promote | বাল্ক প্রমোশন |
 | GET | /students/{id}/card | আইডি কার্ড PDF |

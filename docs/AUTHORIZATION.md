@@ -814,6 +814,9 @@ Generated from the menu above. A page whose module the institution has not bough
 | teacher | ৮ অক্ষর | অক্ষর+সংখ্যা |
 | student, parent | ৬ অক্ষর | অক্ষর বা সংখ্যা; |
 সবার জন্য: ব্যবহারকারীর নাম/ফোন/ইমেইল/`username`/Student ID-এর সমান বা তা ধারণকারী নয়; সাধারণ তালিকার (`123456`, `password`, `qwerty`, ফোন-নম্বরের অংশ …) ~১০০০ প্রবেশ সংবলিত `storage/app/common-passwords.txt`-এ নেই। ঐচ্ছিক `PASSWORD_CHECK_BREACHED=false` (true করলে Laravel-এর `uncompromised()` — বাইরের k-anonymity API ডাকে, তাই default বন্ধ)। বিশেষ-চিহ্ন বাধ্যতামূলক নয়।
+
+**শিক্ষার্থীর প্রথম পাসওয়ার্ড (D381, STPW.1):** Student ID নয়; সিস্টেম ৮ অঙ্কের এলোমেলো পাসওয়ার্ড বানায়, প্রথম লগইনে বদলানো বাধ্যতামূলক নয়। শিক্ষার্থী নিজে না বদলানো পর্যন্ত তা `users.issued_password`-এ এনক্রিপ্ট করে রাখা থাকে; শিক্ষার্থীকে সম্পাদনা করতে পারেন এমন ব্যক্তি (অ্যাডমিন, "সম্পাদনা" টিক পাওয়া ব্যক্তি, অনুমতি পাওয়া কর্মী, নিজের শ্রেণির শিক্ষক) `POST /students/{id}/password/show` দিয়ে দেখেন, `POST /students/{id}/password` দিয়ে নতুন বানান। নিজে বদলালে ঘরটি খালি হয়।
+
 ```php
 // app/Rules/PolicyPassword.php (used by ChangePasswordRequest, ResetPasswordRequest, user-create requests)
 public function __construct(private User|string $roleOrUser) {}

@@ -70,7 +70,7 @@
    "নাম, আইডি বা ফোন লিখে কাউকে খুঁজুন।",
    "শ্রেণি, শাখা, গ্রুপ বা ঠিকানা (জেলা থেকে মহল্লা) দিয়ে তালিকা ছোট করুন।",
    "নতুন ভর্তির জন্য 'নতুন ভর্তি' চাপুন; ফর্মের তারকা-চিহ্নিত ঘর অবশ্যই পূরণ করুন।",
-   "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।",
+   "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।", "শিক্ষার্থীর পাতায় \"পাসওয়ার্ড দেখুন\" চাপলে লগইনের পাসওয়ার্ড দেখা যায়; ভুলে গেলে \"নতুন পাসওয়ার্ড\" চেপে বানিয়ে শিক্ষার্থীকে দিন। লগইন হয় শিক্ষার্থীর আইডি দিয়ে।",
    "'ভর্তি অসম্পূর্ণ' ফিল্টারে যাদের ভর্তি ফি বাকি তাদের দেখুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
@@ -79,7 +79,7 @@
    "Find someone by name, ID or phone.",
    "Narrow the list by class, section, group or address (district down to area).",
    "Press New admission to admit; fill every box marked with a star.",
-   "Press a name to see the profile, fees, attendance and results.",
+   "Press a name to see the profile, fees, attendance and results.", "On the student's page \"Show password\" shows the sign-in password; if it is forgotten press \"New password\" and give it to the student. The student signs in with the student ID.",
    "Use the Incomplete admissions filter to see who still owes the admission fee.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],

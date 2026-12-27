@@ -29,6 +29,8 @@ class User extends Authenticatable
             if ($u->adminPanel && $u->isDirty('role')) $u->role = $u->getOriginal('role');   // D312 DLG.3
             // D250 MB.2: the head office person's own row is never written from a branch
             if ($u->headOfficeId !== null) throw new \App\Exceptions\BusinessException(__('errors.branch_session_own_record'), 'branch_session_own_record', 403);
+            // D381 (3): any other new password (the student's own change, a reset, an erased account) empties the kept one
+            if ($u->exists && $u->isDirty('password') && !$u->isDirty('issued_password')) $u->issued_password = null;
         });
     }
 
@@ -63,11 +65,13 @@ class User extends Authenticatable
 
     protected $hidden = [
         'password',
+        'issued_password',
         'fcm_token',
     ];
 
     protected $casts = [
         'password' => 'hashed',
+        'issued_password' => 'encrypted',   // D381 STPW.1: the password the system made for a student, while the student has not changed it
         'is_active' => 'boolean',
         'last_login_at' => 'datetime',
         'locked_until' => 'datetime',

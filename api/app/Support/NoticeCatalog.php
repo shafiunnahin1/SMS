@@ -175,7 +175,7 @@ final class NoticeCatalog
             'fees.due_block_exempted', 'fees.due_block_exemption_removed', 'hifz.deleted', 'homework.deleted', 'homework.updated', 'hostel.mess_adjusted', 'installment.due_changed',
             'installment_plan.created', 'letter.cancelled', 'letter.issued', 'memo.cancelled', 'memo.issued', 'notice.deleted', 'online_exam.deleted', 'refund.approved', 'refund.rejected',
             'risk.acknowledged', 'risk.resolved', 'salary.advance.disbursed', 'salary.advance.requested', 'salary.payroll.item_hold', 'salary.payroll.item_release', 'salary.payroll.payment_failed',
-            'salary.revision.cancelled', 'salary.revision.rejected', 'scholarship.revoked', 'site.testimonial_approved', 'site.testimonial_rejected', 'sms_wallet.recharged', 'student.updated_by_staff',
+            'salary.revision.cancelled', 'salary.revision.rejected', 'scholarship.revoked', 'site.testimonial_approved', 'site.testimonial_rejected', 'sms_wallet.recharged', 'student.updated_by_staff', 'student.password_shown', 'student.password_renewed',
             'student.updated_by_teacher', 'tc.cancelled', 'user_wallet.recharged', 'year_section.created', 'year_student.cancelled', 'year_student.state',
         ],
         'the person has no account yet; admission results go by SMS' => [
