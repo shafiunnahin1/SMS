@@ -3,12 +3,8 @@
 নতুন session বা অন্য অ্যাকাউন্ট এখান থেকে শুরু করবে। আগে পড়ুন: `AGENTS.md`, `docs/ops/agent-guardrails.md`, `docs/PROGRESS.md`-এর শেষ অংশ।
 মূল শাখা `claude/r216-omr-d127` (মাথা `1657cdf0`), লাইভ `95f75611` (PR 130 পর্যন্ত)। নতুন সিদ্ধান্তের পরের নম্বর D386।
 
-## ১. এখন চলছে: SOFT.1 (D385, নরম থিম), শাখা `claude/soft1-theme`
-কোড লেখা ও push করা (`c4e3dbcb`), PR খোলা হয়নি। থিমের নিজের টেস্ট, lint:theme ও build সবুজ। বাকি:
-1. পুরো vitest, পুরো PHP টেস্ট, `verify.py --deep`, schema parity, ব্রাউজারের `appearance`, `login`, `dashboard` টেস্টের ফল দেখা; লাল হলে সারানো।
-2. `docs/PROGRESS.md`-এ SOFT.1-এর `[x]` লাইন: কোন কমান্ড চলেছে ও কী ফল।
-3. PR খোলা (base `claude/r216-omr-d127`), CI দেখা; merge করবেন মালিক।
-4. লাইভে নিতে: `bash ~/deploy-live.sh <commit> 2027_02_05_000001`। এরপর সেটিংস → থিম ও চেহারা থেকে "Soft Grey" বেছে নেওয়া যায়।
+## ১. SOFT.1 (D385, নরম থিম), শাখা `claude/soft1-theme`
+কাজ ও টেস্ট শেষ, PR খোলা। বাকি: CI দেখা, মালিকের merge, লাইভে `bash ~/deploy-live.sh <commit> 2027_02_05_000001`। এরপর সেটিংস → থিম ও চেহারা থেকে "Soft Grey" বেছে নেওয়া যায়।
 
 ## ২. এরপর, এই ক্রমে (প্রতিটি আলাদা PR)
 | কাজ | কী | সিদ্ধান্ত |
