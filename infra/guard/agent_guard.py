@@ -184,6 +184,8 @@ R21_TABLES.update({'WPUSH.1': {'mobile_devices': 'D378'}, 'WPUSH.3': {'platform_
 R21_APPROVED.update({'LGL.1': ('D379', ['CPL.3'])})   # D379: privacy policy and terms written in the settings
 R21_TABLES.update({'LGL.1': {'institution_legal_texts': 'D379'}})
 R21_CONTROLLERS.update({'LGL.1': {'LegalTextController': 'D379', 'PublicLegalController': 'D379'}})
+R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
+R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
 R21_APPROVED.update({'STPW.1': ('D381', ['LGL.1']), 'STPW.2': ('D381', ['STPW.1'])})   # D381: generated student passwords, reset by the guardian's phone
 R21_TABLES.update({'STPW.1': {'users': 'D381'}})
 R21_CONTROLLERS.update({'STPW.1': {'StudentPasswordController': 'D381'}})
