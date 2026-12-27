@@ -29,7 +29,10 @@ class PayrollRunController extends Controller
         $access->actor($request->user());
         $run = PayrollRun::with('items')->findOrFail($id);
         \App\Support\PayeeNames::on($run->items);
-        return (new PayrollResource($run))->additional(['success' => true]);
+        // D383 (13) WIFI.6: a draft names the days without any entry apart from the days marked absent
+        $unmarked = $run->status === 'draft' && in_array($run->kind, ['regular', 'final'], true)
+            ? $run->items->mapWithKeys(fn ($i) => [$i->id => app(\App\Services\Hr\AttendanceSummary::class)->unmarked($i->payee_type, $i->payee_id, $run->month)])->filter()->all() : [];
+        return (new PayrollResource($run))->additional(['success' => true, 'unmarked_days' => (object) $unmarked]);
     }
 
     /** POST /hr/payroll-runs/{id}/{recompute|review|approve|reject|cancel|pay} */

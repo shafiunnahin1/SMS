@@ -12,7 +12,7 @@ final class NoticeCatalog
 {
     /** in-app message type => the module it belongs to (module off = nobody is told) */
     public const MODULES = [
-        'presence_in' => 'teacher_attendance', 'presence_out' => 'teacher_attendance',   // D383 WIFI.1
+        'presence_in' => 'teacher_attendance', 'presence_out' => 'teacher_attendance', 'presence_request' => 'teacher_attendance',   // D383 WIFI.1
         'emergency_alert' => 'sms',   // D374 CPL.3
         'attendance_absent' => 'attendance', 'fee_paid' => 'fees', 'fee_due_reminder' => 'fees', 'result_published' => 'exams', 'notice_new' => 'notices',
         'homework_new' => 'homework', 'holiday_new' => 'academic_calendar', 'staff_leave' => 'hr_payroll', 'leave_substitution' => 'substitution',
@@ -26,6 +26,7 @@ final class NoticeCatalog
 
     /** action => [task, who is told] */
     public const TOLD = [
+        'attendance_request.sent' => ['now', 'whoever may enter the attendance'], 'attendance_request.approved' => ['now', 'whoever asked'], 'attendance_request.rejected' => ['now', 'whoever asked'], 'attendance.cancelled' => ['now', 'the person of the row'],   // D383 WIFI.6
         'presence.settings' => self::SETTINGS, 'presence.phone_registered' => ['now', 'the admins, when it waits for them'],   // D383 WIFI.1
         'presence.phone_approved' => ['now', 'the owner of the phone'], 'presence.phone_refused' => ['now', 'the owner of the phone'], 'presence.phone_revoked' => ['now', 'the owner of the phone'],
         'fee_reminder.settings' => self::SETTINGS, 'fee_reminder.choice' => self::SETTINGS,   // D377 DUE.2
@@ -190,7 +191,7 @@ final class NoticeCatalog
             'academic_year.created', 'academic_year.set_current', 'accounting.bank.matched', 'accounting.bank.unmatched', 'accounting.budget.approved', 'accounting.budget.created',
             'accounting.budget.lines', 'accounting.repost', 'accounting.voucher.posted', 'ai.help.approved', 'ai.help.created', 'ai.help.edited', 'alumni.added', 'alumni.deleted',
             'alumni.directory', 'alumni.unverified', 'alumni.updated', 'alumni.verified', 'attendance_device.created', 'attendance_device.disabled', 'attendance_device.secret_rotated',
-            'attendance_device.updated', 'consent.presence.acknowledged', 'presence.network_saved', 'presence.network_revoked', 'presence.gap_decided', 'consent.granted', 'consent.revoked', 'cpd.completed', 'cpd.program_created', 'cpd.program_updated', 'department.archived', 'department.created',
+            'attendance_device.updated', 'consent.presence.acknowledged', 'presence.network_saved', 'presence.network_revoked', 'presence.gap_decided', 'attendance_request.withdrawn', 'consent.granted', 'consent.revoked', 'cpd.completed', 'cpd.program_created', 'cpd.program_updated', 'department.archived', 'department.created',
             'department.updated', 'department_duty.created', 'department_duty.updated', 'device_punch.assigned', 'domain.added', 'domain.primary', 'domain.removed', 'donation.donor.created',
             'donation.donor.deleted', 'donation.donor.statement', 'donation.fund.created', 'donation.receipt', 'donation.received', 'donation.reversed', 'exam.mcq_imported', 'exam.paper_linked',
             'exam.paper_unlinked', 'exam.subject_removed', 'hostel.bazar_added', 'hostel.bazar_reversed', 'hostel.created', 'hostel.meals_marked', 'hostel.mess_member', 'hostel.removed',

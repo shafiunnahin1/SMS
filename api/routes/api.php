@@ -645,12 +645,20 @@ Route::prefix('v1')->group(function () {
         });
 
         // D85 / R3.4: ordinary staff and leave records; no payroll execution.
-        Route::middleware(['role:admin','module:teacher_attendance'])->group(function () {
+        Route::middleware(['role:admin,institution_staff','module:teacher_attendance'])->group(function () {   // D383 (12) WIFI.6: a staff member by the exact department key
             Route::get('/teacher-attendance',[TeacherAttendanceController::class,'index']);
             Route::post('/teacher-attendance',[TeacherAttendanceController::class,'store']);
+            Route::post('/teacher-attendance/cancel',[TeacherAttendanceController::class,'cancel']);
+            foreach (['teacher','staff'] as $type) {   // each kind by its own department key
+                Route::get("/teacher-attendance/requests/{$type}",[\App\Http\Controllers\Hr\StaffAttendanceRequestController::class,'index'])->defaults('type',$type);
+                Route::post("/teacher-attendance/requests/{$type}/{id}/decision",[\App\Http\Controllers\Hr\StaffAttendanceRequestController::class,'decide'])->whereNumber('id')->defaults('type',$type);
+            }
         });
         // D383 WIFI.1: attendance by the institution's router - the own phone and day of a teacher or staff member (the record is checked), the rest the admin's
         Route::middleware(['role:admin,accountant,teacher,institution_staff', 'module:teacher_attendance'])->prefix('presence')->group(function () {
+            Route::get('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'mine']);   // WIFI.6
+            Route::post('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'store'])->middleware('throttle:20,1');
+            Route::post('/requests/{id}/cancel', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'withdraw'])->whereNumber('id');
             Route::get('/me', [\App\Http\Controllers\Presence\PresenceController::class, 'me']);
             Route::post('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'store'])->middleware('throttle:20,1');
             Route::delete('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'destroy']);
@@ -676,6 +684,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/staff/{id}',[StaffController::class,'destroy']);
             Route::get('/staff-attendance',[StaffAttendanceController::class,'index']);
             Route::post('/staff-attendance',[StaffAttendanceController::class,'store']);
+            Route::post('/staff-attendance/cancel',[StaffAttendanceController::class,'cancel']);   // D383 (12) WIFI.6
             Route::middleware('role:admin')->group(function () {
                 Route::get('/leave-types',[LeaveTypeController::class,'index']);
                 Route::post('/leave-types',[LeaveTypeController::class,'store']);

@@ -47,7 +47,7 @@ export default function AppShell() {
       const tr = (label) => navLabel(label, locale)
       // D322 ACC.7: a student / parent portal page the institution switched off leaves the menu (the server refuses it too)
       const off = Object.entries(user.portal_pages ?? {}).filter(([, m]) => m === 'off').map(([k]) => k)
-      const own = buildNav(user.role, opts, term, tr).filter(i => user.role !== 'institution_staff' || i.key === 'profile').map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
+      const own = buildNav(user.role, opts, term, tr).filter(i => user.role !== 'institution_staff' || ['profile', 'my-attendance'].includes(i.key)).map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
       // D322 ACC.3 (amends D312 DLG.5): one menu everywhere - own-work pages, then the admin pages ticked for this person
       const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
       // D322 ACC.9: departments left the site (their duties became page ticks): no department pages for a teacher, and a staff

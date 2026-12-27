@@ -89,6 +89,7 @@ class DevicePunchProcessor
         $row = $model::where($type . '_id', $id)->whereDate('date', $date)->first();
         if ($row && $row->marked_by !== null) return 'processed';                             // marked by hand: never changed
         if ($this->onLeave($type, $payee, $date)) return 'processed';
+        if (!$row && \App\Models\StaffAttendanceRequest::voided($type, $id, $date)) return 'matched';     // D383 (12) WIFI.6: cancelled by hand
         if (!$row) {
             $startAt = $this->setting('staff_start', null);
             $late = $startAt && preg_match('/^\d{2}:\d{2}$/', $startAt)

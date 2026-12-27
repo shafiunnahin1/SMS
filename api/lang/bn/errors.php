@@ -419,4 +419,11 @@ return [
     'presence_missing_teacher_start' => 'আগে শিক্ষকের শুরুর সময় দিন।',
     'presence_missing_staff_start' => 'আগে কর্মচারীর শুরুর সময় দিন।',
     'presence_missing_network' => 'আগে অন্তত একটি রাউটার সেভ করুন।',
+    // D383 WIFI.6
+    'attendance_request_days' => 'শুধু আজ ও আগের ৩ দিনের জন্য অনুরোধ করা যায়।',
+    'attendance_request_time' => 'আসা বা যাওয়ার অন্তত একটি সময় দিন।',
+    'attendance_request_order' => 'যাওয়ার সময় আসার সময়ের পরে হতে হবে।',
+    'attendance_request_future' => 'সময়টি এখনো আসেনি।',
+    'attendance_request_leave' => 'এই দিনে অনুমোদিত ছুটি আছে।',
+    'attendance_request_waiting' => 'এই দিনের একটি অনুরোধ আগেই অপেক্ষায় আছে।',
 ];

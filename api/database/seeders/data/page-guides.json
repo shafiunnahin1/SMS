@@ -2034,6 +2034,8 @@
    "হাজিরার যন্ত্র থাকলে সময় নিজে থেকেই আসে: দিনের প্রথম পাঞ্চ প্রবেশ, শেষ পাঞ্চ প্রস্থান।",
    "হাতে লিখতে প্রত্যেকের অবস্থা বেছে নিন, দরকার হলে সময়ও দিন। \"বাকি সবাই উপস্থিত\" চাপলে খালি ঘরগুলো একসাথে উপস্থিত হয়।",
    "\"সংরক্ষণ\" চাপুন। \"ছুটি\" দেওয়া যায় শুধু যাঁর সেদিন অনুমোদিত ছুটি আছে।",
+   "\"হাজিরার অনুরোধ অপেক্ষায়\" থাকলে সময় মিলিয়ে, দরকার হলে ঠিক করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন। নিজের অনুরোধের সিদ্ধান্ত অ্যাডমিন দেন।",
+   "ভুল হাজিরা \"হাজিরা বাতিল\" চেপে তুলে দিন; তারপর ওই দিনে শুধু হাতে হাজিরা দেওয়া যায়।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
@@ -2043,6 +2045,8 @@
    "With an attendance device the times come by themselves: the first punch of the day is in, the last is out.",
    "To enter by hand choose the status of each person, and the times if needed. \"Everyone else present\" fills the empty ones at once.",
    "Press \"Save\". \"Leave\" works only for a person with approved leave that day.",
+   "If \"Attendance requests waiting\" shows, check the times, correct them if needed and press \"Approve\" or \"Reject\". An admin decides on your own request.",
+   "Take away a wrong entry with \"Cancel entry\"; after that the day is filled only by hand.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
@@ -6857,5 +6861,8 @@
   "mistakes_en": [
    "Paying again after a failure without checking the balance."
   ]
- }
+ },
+  "teacher/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]},
+  "staff/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]},
+  "accountant/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]}
 }

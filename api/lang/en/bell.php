@@ -122,4 +122,8 @@ return [
     'presence_phone_approved_title' => 'Attendance phone', 'presence_phone_approved_body' => 'Your attendance phone was approved. Please open the app once.',
     'presence_phone_refused_title' => 'Attendance phone', 'presence_phone_refused_body' => 'Your attendance phone was not approved. Please ask the office.',
     'presence_phone_revoked_title' => 'Attendance phone', 'presence_phone_revoked_body' => 'Your attendance phone was cancelled. Please ask the office.',
+    // D383 (11) WIFI.6
+    'request_staff_attendance_title' => 'Attendance request', 'request_staff_attendance_body' => ':name sent an attendance request.',
+    'presence_request_approved_title' => 'Attendance request', 'presence_request_approved_body' => 'Your attendance request of :date was approved.',
+    'presence_request_rejected_title' => 'Attendance request', 'presence_request_rejected_body' => 'Your attendance request of :date was not approved.',
 ];

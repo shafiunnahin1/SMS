@@ -9,6 +9,21 @@ class AttendanceSummary
 {
     public function __construct(private HrCalendar $calendar, private LeaveService $leaves) {}
 
+    /** D383 (13) WIFI.6: the working days of a month, up to today, that nobody entered anything for. They count as absent; this only names them.
+     *  @return string[] */
+    public function unmarked(string $type, int $id, string $month): array
+    {
+        $payee = $type === 'teacher' ? Teacher::withTrashed()->find($id) : StaffMember::withTrashed()->find($id);
+        if (!$payee) return [];
+        $from = max($month . '-01', $payee->joining_date?->toDateString() ?? '');
+        $to = min(array_filter([CarbonImmutable::parse($month . '-01')->endOfMonth()->toDateString(), now('Asia/Dhaka')->toDateString(), $payee->leaving_date?->toDateString()]));
+        if ($from > $to) return [];
+        $have = ($type === 'teacher' ? TeacherAttendance::class : StaffAttendance::class)::where($type . '_id', $id)->whereBetween('date', [$from, $to])->get(['date'])->map(fn ($r) => $r->date->toDateString())->all();
+        foreach (LeaveApplication::where('status', 'approved')->where($type === 'teacher' ? 'user_id' : 'staff_id', $type === 'teacher' ? $payee->user_id : $id)
+            ->where('from_date', '<=', $to)->where('to_date', '>=', $from)->get() as $leave) array_push($have, ...$this->leaves->snapshot($leave)['dates']);
+        return array_values(array_diff($this->calendar->dates($from, $to), $have));
+    }
+
     public function forPayee(string $type, int $id, string $month): array
     {
         if (!in_array($type, ['teacher','staff'], true)) abort(422);
