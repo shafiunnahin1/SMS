@@ -147,7 +147,7 @@
     "correct": "Correct answer"
    }
   },
-  "common": {"select": "Select", 
+  "common": {"rows_shown": "Showing {{n}} of {{total}}", "show_more": "Show more", "show_all": "Show all ({{n}})", "select": "Select",
    "color_mode": "Light or dark",
    "color_modes": {"institution": "Theme: institution", "light": "Light", "dark": "Dark"},
    "loading": "Loading…",

@@ -17,6 +17,7 @@ import Modal from '../../ui/variants/Modal'
 import { Input, Select, Textarea } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import { clean } from '../academic/useCrud'
+import MoreRows, { useMoreRows } from '../list/moreRows'
 
 // R3.12: one list page for the R3 money/HR screens. The page config names the endpoint, the columns, the create form and the row
 // actions; the server decides everything (roles, module, amounts) - a refused action shows the server's message, nothing is computed here.
@@ -28,7 +29,7 @@ export async function everyRow(endpoint, params = {}) {
   for (let page = 1, last = 1; page <= last; page++) {
     const { data } = await api.get(`/${endpoint}`, { params: { ...params, per_page: 100, ...(page > 1 ? { page } : {}) } })
     rows.push(...(data.data ?? []))
-    last = data.meta?.last_page ?? 1
+    last = data.meta?.last_page ?? Math.ceil((data.meta?.total ?? 0) / 100)   // some lists name only the total
   }
   return rows
 }
@@ -93,7 +94,7 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
   const toast = useUiStore.getState().addToast
   const print = usePrint()
   const [form, setForm] = useState(null)   // { mode: 'create'|'edit'|'action', row, action }
-  const list = useQuery({ queryKey: [endpoint, params ?? {}], queryFn: () => api.get(`/${endpoint}`, { params }).then(r => r.data.data) })
+  const list = useMoreRows([endpoint, JSON.stringify(params ?? {})], `/${endpoint}`, params)
 
   // `values` may be a function: a form that first asks the server for something (the preview of an increment batch) is refused like the rest
   const send = async (method, url, values, setError, fields = []) => {
@@ -138,7 +139,6 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
     ...columns.map((c, i) => ({ key: c.key, label: t(c.label), primary: i === 0, numeric: c.kind === 'money', render: r => cell(c, r) })),
     ...(edit || actions.length || views.length || pdfs.length ? [{ key: 'actions', label: t('common.actions'), action: true, render: r => <div className="flex flex-wrap gap-1">{rowActions(r)}</div> }] : []),
   ]
-  const rows = Array.isArray(list.data) ? list.data : (list.data?.data ?? [])
   const modal = form?.mode === 'action'
     ? { title: t(form.action.label), fields: form.action.fields, defaults: {}, submit: (v, se) => send(form.action.method ?? 'post', form.action.path(form.row), () => (form.action.prepare ? form.action.prepare(form.row, clean(v)) : { ...(form.action.body?.(form.row) ?? {}), ...clean(v) }), se, form.action.fields) }
     : form?.mode === 'edit'
@@ -149,7 +149,7 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
     <div>
       <PageHeader title={t(title)} subtitle={intro ? t(intro) : undefined}
         actions={create ? <Button onClick={() => setForm({ mode: 'create' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(create.label)}</Button> : null} />
-      <Card><List columns={cols} rows={rows} loading={list.isPending} error={list.isError} onRetry={list.refetch} /></Card>
+      <Card><List columns={cols} rows={list.rows} loading={list.isPending} error={list.isError && !list.rows.length} onRetry={list.refetch} /><MoreRows list={list} /></Card>
       {modal && <FormModal open title={modal.title} fields={modal.fields} defaults={modal.defaults} onClose={() => setForm(null)} onSubmit={modal.submit} />}
     </div>
   )

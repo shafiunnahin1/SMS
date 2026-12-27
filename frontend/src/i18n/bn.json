@@ -147,7 +147,7 @@
     "correct": "সঠিক উত্তর"
    }
   },
-  "common": {"select": "বাছাই করুন", 
+  "common": {"rows_shown": "{{total}}টির মধ্যে {{n}}টি দেখানো হচ্ছে", "show_more": "আরও দেখান", "show_all": "সব দেখান ({{n}})", "select": "বাছাই করুন",
    "color_mode": "আলো না অন্ধকার",
    "color_modes": {"institution": "থিম: প্রতিষ্ঠানের", "light": "আলো", "dark": "অন্ধকার"},
    "loading": "লোড হচ্ছে…",

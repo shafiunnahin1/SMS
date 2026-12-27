@@ -10,6 +10,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import MoreRows, { useMoreRows } from '../../features/list/moreRows'
 import Ltr from '../../components/bidi/Ltr'
 import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
@@ -51,7 +52,7 @@ function Flags({ admin }) {
   const qc = useQueryClient()
   const [level, setLevel] = useState('')
   const [notes, setNotes] = useState({})
-  const q = useQuery({ queryKey: ['risk', 'flags', level], queryFn: () => api.get('/risk/flags', { params: level ? { level } : {} }).then(r => r.data.data) })
+  const q = useMoreRows(['risk', 'flags', level], '/risk/flags', level ? { level } : {})
   const refresh = () => qc.invalidateQueries({ queryKey: ['risk'] })
   const act = async (f, action) => {
     try { await api.post(`/risk/flags/${f.id}/${action}`, { note: notes[f.id]?.trim() || null }); setNotes({ ...notes, [f.id]: '' }) } catch { /* the interceptor shows the error */ } finally { refresh() }
@@ -66,9 +67,9 @@ function Flags({ admin }) {
           options={[{ value: '', label: t('risk.all_levels') }, { value: 'high', label: t('risk.levels.high') }, { value: 'watch', label: t('risk.levels.watch') }]} />
         {admin && <Button variant="ghost" write onClick={evaluate} data-action="evaluate">{t('risk.evaluate')}</Button>}
       </div>
-      {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <EmptyState title={t('risk.none')} /> : (
+      {q.isLoading ? <Loader /> : q.isError && !q.rows.length ? <ErrorState onRetry={q.refetch} /> : !q.rows.length ? <EmptyState title={t('risk.none')} /> : (
         <ul className="flex flex-col divide-y divide-line text-sm" data-testid="risk-list">
-          {q.data.map(f => (
+          {q.rows.map(f => (
             <li key={f.id} className="py-3 flex flex-col gap-2" data-level={f.level}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{f.student.name}</span> <Ltr>({f.student.student_id})</Ltr>
@@ -89,6 +90,7 @@ function Flags({ admin }) {
           ))}
         </ul>
       )}
+      <MoreRows list={q} />
     </Card>
   )
 }
