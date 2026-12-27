@@ -27,6 +27,7 @@ class Push
         'seat_plan', 'certificate_issued', 'promotion', 'hostel_bill', 'day_before', 'access_changed', 'request_waiting', 'payment_review', 'stock_low', 'admin_new', 'import_finished', 'account_security',
         // PUSH.3 part 4
         'attendance_present', 'hifz_entry', 'cash_book', 'finance_daily', 'settings_changed',
+        'presence_in', 'presence_out', 'presence_edited',   // D383 (6) WIFI.1: a teacher's or staff member's own attendance
         'message_new', 'emergency_alert'];   // D374 MSG.1, CPL.3
 
     /** bell message types that share the switch and the text of one event; every other type is its own event */
@@ -41,6 +42,9 @@ class Push
         'exam_tomorrow' => 'day_before', 'event_tomorrow' => 'day_before', 'book_due' => 'day_before', 'cpd_cancelled' => 'cpd_enrolled', 'domain_state' => 'domain_purchase',
         'attendance_late' => 'attendance_present', 'cashbook_closed' => 'cash_book', 'cashbook_reopened' => 'cash_book', 'voucher_reversed' => 'cash_book',
     ];
+
+    /** D383 (6): the push says what the bell says, because the time is in it and nothing else */
+    public const BELL_WORDS = ['presence_in', 'presence_out'];
 
     public static function eventOf(string $type): string { return self::EVENT_OF[$type] ?? $type; }
 

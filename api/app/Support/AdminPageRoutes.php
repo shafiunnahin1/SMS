@@ -27,7 +27,8 @@ final class AdminPageRoutes
         ['* admin/staff*', ['people-access']], ['* admin/teacher-features*', ['people-access']], ['* admin/users/*', ['people-access']],
         ['GET subscription/sms-credits', ['subscription', 'sms', 'wallet']], ['POST subscription/sms-credits', ['subscription', 'wallet']],   // ONEP.1: the SMS balance on the SMS page, buying SMS from the wallet
         ['* admin/settings/payments*', ['payments']], ['* subscription/*', ['subscription']], ['* wallet/*', ['wallet']],
-        ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],
+        ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* presence/*', self::PRINCIPAL],   // D383 (3), (4) WIFI.1: the admin's own
+        ['* branch-session*', self::PRINCIPAL],
         ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']], ['POST students/{id}/password*', ['students']],   // D381 STPW.1
 
 

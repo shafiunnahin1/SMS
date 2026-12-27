@@ -545,3 +545,9 @@ Tenant scoped; purge before `users`.
 php artisan make:migration add_issued_password_to_users   # D381 STPW.1
 ```
 Nullable, encrypted; never exported.
+
+```bash
+php artisan make:migration add_attendance_phone_to_mobile_devices     # D383 WIFI.1
+php artisan make:migration scope_attendance_key_to_institution           # D383 WIFI.1, D12
+```
+The three presence tables listed under RM above were brought forward: one migration, `2027_02_03_000001`, makes them. Tenant scoped; purge `presence_gaps`, `presence_events`, `presence_networks` before `mobile_devices` and `users`. `presence_events.mobile_sync_operation_id` has no foreign key until RM creates `mobile_sync_operations`. The key hash, the salt and the routers' last public addresses are never exported.

@@ -405,4 +405,18 @@ return [
     'receipt_not_cancellable' => 'ফেরত বা বাতিলের রসিদ বাতিল করা যায় না।',   // D325 RCT.3
     'receipt_not_correctable' => 'এটি এই শিক্ষার্থীর সংশোধনের অপেক্ষায় থাকা কোনো বাতিল রসিদ নয়।',   // D325 RCT.3
     'next_due_after_payment' => 'পরের পরিশোধের তারিখ জমার তারিখের পরে হতে হবে।',   // D325 RCT.4
+    // D383 WIFI.1
+    'presence_not_staff' => 'এই হাজিরা শুধু শিক্ষক, কর্মকর্তা ও কর্মচারীর জন্য।',
+    'presence_phone_only' => 'স্বয়ংক্রিয় হাজিরা শুধু Android ফোনের IPS Live অ্যাপে চলে।',
+    'presence_phone_taken' => 'এই ফোনটি অন্য একজনের হাজিরার ফোন। এক ফোনে দুজনের হাজিরা হয় না।',
+    'presence_consent_needed' => 'আগে নিয়মটি পড়ে রাজি জানাতে হবে।',
+    'presence_already_decided' => 'এটির সিদ্ধান্ত আগেই হয়ে গেছে।',
+    'presence_no_address' => 'WiFi-এর ঠিকানা বা নাম পাঠানো যাবে না।',
+    'presence_bad_address' => 'রাউটারের ঠিকানা aa:bb:cc:dd:ee:ff রূপে দিন।',
+    'presence_router_known' => 'এই রাউটারটি আগেই সেভ করা আছে।',
+    'presence_payroll_closed' => 'এই মাসের বেতন অনুমোদিত হয়ে গেছে, তাই হাজিরা আর বদলানো যাবে না।',
+    'presence_missing_weekly_holidays' => 'আগে সাপ্তাহিক ছুটির দিন ঠিক করুন।',
+    'presence_missing_teacher_start' => 'আগে শিক্ষকের শুরুর সময় দিন।',
+    'presence_missing_staff_start' => 'আগে কর্মচারীর শুরুর সময় দিন।',
+    'presence_missing_network' => 'আগে অন্তত একটি রাউটার সেভ করুন।',
 ];

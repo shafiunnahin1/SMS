@@ -72,4 +72,8 @@ return [
     'cash_book_title' => 'হিসাবের খাতা', 'cash_book_body' => 'ক্যাশবুক বা ভাউচারে একটি বদল এসেছে।',
     'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'নতুন খরচ ও ভাউচারের দিনের হিসাব এসেছে।',
     'settings_changed_title' => 'সেটিংস', 'settings_changed_body' => 'প্রতিষ্ঠানের একটি সেটিংস বদলেছে।',
+    // D383 (6) WIFI.1: check in and check out show the bell's words, with the time (SendPushJob); these are for a row that is gone
+    'presence_in_title' => 'চেক-ইন', 'presence_in_body' => 'আপনার চেক-ইন হয়েছে।',
+    'presence_out_title' => 'চেক-আউট', 'presence_out_body' => 'আপনার চেক-আউট হয়েছে।',
+    'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => 'অফিস থেকে আপনার হাজিরা দেওয়া বা বদলানো হয়েছে।',
 ];

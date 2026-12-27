@@ -250,6 +250,10 @@ CREATE TABLE presence_networks (
     registered_at TIMESTAMP NOT NULL,
     revoked_at TIMESTAMP NULL,
     revoked_by BIGINT UNSIGNED NULL,
+    last_ipv4 VARCHAR(45) NULL,                   -- D383 (5): only the latest public address seen from this router, for the browser attendance; never exported
+    last_ipv4_at TIMESTAMP NULL,
+    last_ipv6 VARCHAR(45) NULL,
+    last_ipv6_at TIMESTAMP NULL,
     UNIQUE KEY unique_presence_network (institution_id, bssid),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (registered_by) REFERENCES users(id),
@@ -265,19 +269,24 @@ CREATE TABLE presence_events (
     event ENUM('in','out') NOT NULL,
     occurred_at TIMESTAMP NOT NULL,               -- phone time of joining/leaving (an 'out' is the moment of leaving, not grace_minutes later)
     received_at TIMESTAMP NOT NULL,
-    source ENUM('wifi','correction') NOT NULL DEFAULT 'wifi',
+    source ENUM('wifi','correction','button','browser') NOT NULL DEFAULT 'wifi',   -- D383
     presence_network_id BIGINT UNSIGNED NULL,
-    mobile_sync_operation_id BIGINT UNSIGNED NULL,
+    mobile_sync_operation_id BIGINT UNSIGNED NULL,  -- its foreign key comes with mobile_sync_operations (RM)
+    mobile_device_id BIGINT UNSIGNED NULL,        -- D383: the attendance phone
+    client_uuid CHAR(36) NULL,                    -- D383: the event's number on the phone; sent twice = counted once
     within_area TINYINT(1) NULL,                  -- optional one-time GPS check at check-in (consent): yes/no only
     clock_suspect TINYINT(1) NOT NULL DEFAULT 0,
     recorded_by BIGINT UNSIGNED NULL,             -- the head teacher, for a correction
     note VARCHAR(255) NULL,
     created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_presence_event (institution_id, user_id, client_uuid),
     INDEX idx_presence_events_user_time (institution_id, user_id, occurred_at),
+    INDEX idx_presence_events_received (institution_id, received_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (presence_network_id) REFERENCES presence_networks(id),
     FOREIGN KEY (mobile_sync_operation_id) REFERENCES mobile_sync_operations(id),
+    FOREIGN KEY (mobile_device_id) REFERENCES mobile_devices(id),
     FOREIGN KEY (recorded_by) REFERENCES users(id)
 );
 ```

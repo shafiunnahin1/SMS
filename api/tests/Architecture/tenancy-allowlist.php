@@ -46,5 +46,6 @@ return [
     'app/Http/Controllers/SuperAdmin/DomainApprovalController.php' => 'D260 SAP.3: the Super Admin list of every institution\'s own domains (central host); each change runs inside Tenancy::as of the domain\'s institution',
     'app/Http/Controllers/Admin/SuperDomainPurchaseController.php' => 'D281 CDM.3: the Super Admin list of every institution\'s domain purchases (central host, read only)',
     'app/Console/Commands/DomainsRecheckActive.php' => 'D270 CDM.1: the daily scheduler fan-out lists every institution\'s active domains; each is rechecked inside Tenancy::as of its institution',
+    'app/Services/Presence/PresencePhones.php' => 'D383 (1), (3) WIFI.1: one phone never serves two people, so its install number is looked for in every institution (anyInstitution, existence only); a changed password from the central host voids the attendance key inside the person\'s own institution (Tenancy::as)',
     'app/Services/Push/PushPhones.php' => 'D365 (2)-(3) PUSH.1: one push token belongs to one person, so registering it clears it from any other row, whichever institution (anyInstitution, by the token itself, two columns); the daily job forgets idle phones of every institution; a person\'s phones are forgotten inside their own institution (Tenancy::as)',
 ];

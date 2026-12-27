@@ -1095,6 +1095,7 @@
   },
   "mobile_devices": {
    "refs": {
+    "attendance_decided_by": "users",
     "revoked_by": "users",
     "user_id": "users"
    },
@@ -1282,6 +1283,7 @@
   },
   "presence_events": {
    "refs": {
+    "mobile_device_id": "mobile_devices",
     "mobile_sync_operation_id": "mobile_sync_operations",
     "presence_network_id": "presence_networks",
     "recorded_by": "users",

@@ -88,7 +88,7 @@ return [
     'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'গত এক দিনে নতুন লেখা হয়েছে: খরচ :expensesটি, ভাউচার :vouchersটি।',
     'settings_changed_title' => 'সেটিংস বদল', 'settings_changed_body' => ':name ":page" সেটিংস বদলেছেন।',
     'platform' => 'প্ল্যাটফর্ম কর্তৃপক্ষ',
-    'setting_pages' => ['fee-reminders' => 'বকেয়ার রিমাইন্ডার',
+    'setting_pages' => ['presence' => 'রাউটারের হাজিরা', 'fee-reminders' => 'বকেয়ার রিমাইন্ডার',
         'accounting' => 'হিসাবরক্ষণ', 'admission' => 'ভর্তি ফি জমা', 'ai' => 'AI সহকারী', 'madrasa' => 'মাদ্রাসা', 'hostel' => 'হোস্টেল', 'general' => 'প্রতিষ্ঠানের তথ্য',
         'library' => 'লাইব্রেরি', 'memo' => 'স্মারক নম্বর', 'payments' => 'অনলাইন পেমেন্ট', 'parent-portal' => 'অভিভাবক পোর্টাল', 'student-portal' => 'শিক্ষার্থী পোর্টাল',
         'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'sms-templates' => 'SMS টেমপ্লেট', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',
@@ -114,4 +114,12 @@ return [
     'central_payment_title' => 'অনলাইন পেমেন্ট যাচাই', 'central_payment_body' => ':institution-এর একটি অনলাইন পেমেন্ট মেলেনি, যাচাই করুন।',
     'central_admin_title' => 'প্রতিষ্ঠানের নতুন অ্যাডমিন', 'central_admin_body' => ':institution-এ নতুন অ্যাডমিন যোগ হয়েছে।',
     'central_ticket_title' => 'নতুন সাপোর্ট টিকিট', 'central_ticket_body' => ':institution থেকে টিকিট :no এসেছে।',
+    // D383 (6) WIFI.1: the time only, never late or a reason
+    'presence_in_title' => 'চেক-ইন', 'presence_in_body' => 'আজ :time-এ আপনার চেক-ইন হয়েছে।',
+    'presence_out_title' => 'চেক-আউট', 'presence_out_body' => 'আজ :time-এ আপনার চেক-আউট হয়েছে।',
+    'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => ':date তারিখের আপনার হাজিরা অফিস থেকে দেওয়া বা বদলানো হয়েছে।',
+    'request_presence_phone_title' => 'হাজিরার নতুন ফোন', 'request_presence_phone_body' => ':name-এর হাজিরার নতুন ফোন অনুমোদনের অপেক্ষায় আছে।',
+    'presence_phone_approved_title' => 'হাজিরার ফোন', 'presence_phone_approved_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়েছে। অ্যাপটি একবার খুলুন।',
+    'presence_phone_refused_title' => 'হাজিরার ফোন', 'presence_phone_refused_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়নি। অফিসে কথা বলুন।',
+    'presence_phone_revoked_title' => 'হাজিরার ফোন', 'presence_phone_revoked_body' => 'আপনার হাজিরার ফোন বাতিল করা হয়েছে। অফিসে কথা বলুন।',
 ];
