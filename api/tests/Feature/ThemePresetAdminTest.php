@@ -40,7 +40,7 @@ class ThemePresetAdminTest extends TestCase
     {
         app(ThemeService::class)->applyPreset($this->makeInstitution('alpha'), ThemePreset::where('key', 'classic-blue')->first());
         $res = $this->send('GET', '')->assertOk();
-        $this->assertSame(['classic-blue', 'modern-mint', 'campus-top', 'tutor-lite', 'royal-dark', 'sunrise'], array_column($res->json('data'), 'key'));
+        $this->assertSame(['classic-blue', 'modern-mint', 'campus-top', 'tutor-lite', 'royal-dark', 'sunrise', 'soft-grey'], array_column($res->json('data'), 'key'));
         $this->assertSame([1, 0], [$res->json('data.0.institutions_count'), $res->json('data.1.institutions_count')]);
         $this->assertCount(8, $res->json('data.0.tokens'));
         $this->assertSame(ThemeService::LAYOUTS, $res->json('meta.layouts'));
@@ -66,7 +66,7 @@ class ThemePresetAdminTest extends TestCase
         }
         $this->send('POST', '', $this->body(['tokens' => ['css' => 'x']]))->assertStatus(422)->assertJsonValidationErrors('tokens');
         $this->send('POST', '', $this->body(['ui_pack' => 'fresh']))->assertStatus(422)->assertJsonValidationErrors('ui_pack');   // not shipped yet
-        $this->assertSame(6, ThemePreset::count());
+        $this->assertSame(7, ThemePreset::count());
     }
 
     public function test_an_edit_reaches_the_institutions_that_use_it_but_not_their_colours(): void

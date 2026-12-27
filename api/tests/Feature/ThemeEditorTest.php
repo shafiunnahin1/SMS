@@ -32,7 +32,7 @@ class ThemeEditorTest extends TestCase
     {
         ThemePreset::where('key', 'sunrise')->update(['is_active' => false]);
         $keys = fn () => collect($this->call_('GET', 'admin/theme')->assertOk()->json('data.presets'))->pluck('key')->all();
-        $this->assertSame(['classic-blue', 'modern-mint', 'campus-top', 'tutor-lite', 'royal-dark'], $keys());
+        $this->assertSame(['classic-blue', 'modern-mint', 'campus-top', 'tutor-lite', 'royal-dark', 'soft-grey'], $keys());
         $this->assertSame(['classic', 'mobile'], array_column($this->call_('GET', 'admin/theme')->json('data.available_packs'), 'key'));
 
         $this->i->forceFill(['institution_type' => 'school'])->save();

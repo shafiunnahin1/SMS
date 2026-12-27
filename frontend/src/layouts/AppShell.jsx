@@ -1,5 +1,5 @@
 import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useLayoutEffect, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, accessAt } from '../features/admin-panel/adminPanel'
@@ -56,6 +56,12 @@ export default function AppShell() {
     },
     [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, pages],
   )
+
+  // D385 SOFT.1: the soft look is for the panel only, not the public pages of the same site
+  useLayoutEffect(() => {
+    document.documentElement.dataset.shell = '1'
+    return () => { delete document.documentElement.dataset.shell }
+  }, [])
 
   const outlet = useMemo(() => ({ nav }), [nav])   // D365 BELL.2: a bell message opens a page of this person's own menu
 

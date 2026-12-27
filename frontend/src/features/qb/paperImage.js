@@ -4,6 +4,7 @@
 // SVG on a canvas on white, and the canvas is saved as JPEG. An SVG drawn as an image cannot load fonts from the site, so the project's
 // fonts (SolaimanLipi, Tinos; theme/tokens.css, D252) go into the SVG as data-URL @font-face rules (owner 2026-12-19: the JPG
 // showed another Bangla font than the PDF and print).
+import { plainly } from '../../theme/plainly'
 
 const SKIP = new Set(['SCRIPT', 'STYLE', 'LINK', 'META'])
 const PAPER_SIZES = {
@@ -90,7 +91,7 @@ export async function paperDrawer(paper, measure = null) {
   const width = Math.ceil(rect.width)
   let full = Math.ceil(paper.scrollHeight)
   const copy = paper.cloneNode(true)
-  inlineStyles(paper, copy)
+  plainly(() => inlineStyles(paper, copy))
   copy.querySelectorAll('[data-drop]').forEach(el => el.remove())   // the screen-only controls (grips, edit buttons, the drag ghost)
   copy.style.margin = '0'
   copy.style.minHeight = '0'
