@@ -56,7 +56,7 @@ final class AdminPageRoutes
         ['GET question-bank/papers', ['qb-papers', 'exams']], ['GET question-bank/papers/{id}', ['qb-papers', 'exams']], ['GET question-bank/paper-folders', ['qb-papers', 'exams']],
         ['GET fees/dues', ['dues', 'collect', 'waivers', 'installments']],
         ['GET accounting/accounts', ['acc-accounts', 'acc-budgets', 'acc-bank', 'acc-reports']], ['GET accounting/budgets', ['acc-budgets', 'acc-reports']],
-        ['GET hr/staff', ['hr-staff', 'hr-revisions', 'hr-adjustments', 'hr-advances', 'hr-pf', 'leave']],
+        ['GET hr/staff', ['hr-staff', 'hr-revisions', 'hr-adjustments', 'hr-advances', 'hr-pf', 'leave', 't-att']],
         ['GET donors', ['don-donors', 'don-list']], ['GET donation-funds', ['don-funds', 'don-campaigns', 'don-list']], ['GET donation-campaigns', ['don-campaigns', 'don-list']],
 
         // registration

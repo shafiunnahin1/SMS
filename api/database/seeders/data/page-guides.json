@@ -1944,32 +1944,32 @@
   "title_bn": "শিক্ষক-কর্মচারী উপস্থিতি",
   "title_en": "Staff attendance",
   "steps_bn": [
-   "কী কাজে: কর্মচারীরা কোন দিন কখন এসেছেন ও গেছেন তা দেখা।",
+   "কী কাজে: শিক্ষক ও কর্মচারীদের দৈনিক হাজিরা লেখা ও দেখা।",
    "এই পাতার ওপরের ট্যাবে ছুটি আর শিক্ষক-কর্মচারী উপস্থিতি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
-   "ওপরে তারিখ বেছে নিন।",
-   "তালিকায় অবস্থা, প্রবেশ ও প্রস্থানের সময় দেখুন।",
-   "সময় আসে হাজিরার যন্ত্র থেকে: দিনের প্রথম পাঞ্চ প্রবেশ, শেষ পাঞ্চ প্রস্থান।",
-   "এই পাতায় হাতে হাজিরা লেখা যায় না, আর শিক্ষকদের হাজিরা এখানে দেখায় না।",
+   "ওপরে তারিখ বেছে নিন; সেদিনের সব শিক্ষক ও কর্মচারীর নাম আসে।",
+   "হাজিরার যন্ত্র থাকলে সময় নিজে থেকেই আসে: দিনের প্রথম পাঞ্চ প্রবেশ, শেষ পাঞ্চ প্রস্থান।",
+   "হাতে লিখতে প্রত্যেকের অবস্থা বেছে নিন, দরকার হলে সময়ও দিন। \"বাকি সবাই উপস্থিত\" চাপলে খালি ঘরগুলো একসাথে উপস্থিত হয়।",
+   "\"সংরক্ষণ\" চাপুন। \"ছুটি\" দেওয়া যায় শুধু যাঁর সেদিন অনুমোদিত ছুটি আছে।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "What for: seeing when staff came and left on a day.",
+   "What for: entering and seeing the daily attendance of teachers and staff.",
    "The tabs on top hold leave and staff attendance side by side; only the tabs you are allowed show.",
-   "Pick the date on top.",
-   "See the status, in time and out time in the list.",
-   "The times come from the attendance device: the first punch of the day is in, the last is out.",
-   "Attendance cannot be entered by hand on this page, and teachers are not shown here.",
+   "Pick the date on top; every teacher and staff member of that day is listed.",
+   "With an attendance device the times come by themselves: the first punch of the day is in, the last is out.",
+   "To enter by hand choose the status of each person, and the times if needed. \"Everyone else present\" fills the empty ones at once.",
+   "Press \"Save\". \"Leave\" works only for a person with approved leave that day.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "ভুল তারিখ দেখা।",
-   "যন্ত্রে কর্মচারীর কার্ড বা আইডি যুক্ত না করা; তাহলে সময় আসে না।",
-   "একবারই পাঞ্চ করা; তাহলে প্রস্থানের সময় ঠিক আসে না।"
+   "ভুল তারিখে হাজিরা লেখা।",
+   "অবস্থা বেছে \"সংরক্ষণ\" না চাপা।",
+   "ছুটির আবেদন অনুমোদন না করে \"ছুটি\" দেওয়া।"
   ],
   "mistakes_en": [
-   "Looking at the wrong date.",
-   "Not linking the staff member's card or ID to the device; then no time comes.",
-   "Punching only once; then the out time is not right."
+   "Entering attendance on the wrong date.",
+   "Choosing the status but not pressing \"Save\".",
+   "Choosing \"Leave\" before the leave is approved."
   ]
  },
  "admin/hr/bonus": {
@@ -2042,21 +2042,23 @@
   "steps_bn": [
    "কী কাজে: কর্মচারীর ছুটি লেখা, আর শিক্ষক ও কর্মচারীর ছুটির আবেদন অনুমোদন দেওয়া।",
    "এই পাতার ওপরের ট্যাবে ছুটি আর শিক্ষক-কর্মচারী উপস্থিতি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
-   "কর্মচারীর ছুটি লিখতে \"নতুন ছুটি\" চাপুন; কর্মচারী, ধরন, শুরু ও শেষ তারিখ আর কারণ দিন।",
-   "শিক্ষক নিজের \"ছুটি\" পাতা থেকে আবেদন করেন; আবেদন এখানে আসে।",
+   "প্রথমবার নিচের \"ছুটির ধরন\" অংশে \"নতুন ধরন\" চেপে ধরনগুলো যোগ করুন, যেমন নৈমিত্তিক, বছরে ১০ দিন, বেতনসহ। ধরন না থাকলে কেউ ছুটি চাইতে পারেন না।",
+   "কারও ছুটি লিখতে \"নতুন ছুটি\" চাপুন; শিক্ষক বা কর্মচারী, ধরন, শুরু ও শেষ তারিখ আর কারণ দিন।",
+   "শিক্ষক নিজের \"ছুটি\" পাতা থেকেও আবেদন করতে পারেন; আবেদন এখানে আসে।",
    "তালিকায় \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন।",
    "শিক্ষকের ক্লাস থাকলে পিরিয়ডগুলো ওপরে আসে। প্রতিটিতে বদলি শিক্ষক বাছুন বা ফাঁকা রাখুন, তারপর \"এই বাছাইসহ অনুমোদন\" চাপুন।",
-   "ছুটি বাতিল করতে \"বাতিল\" চেপে কারণ লিখুন।",
+   "ছুটি বাতিল করতে \"বাতিল\" চেপে কারণ লিখুন; অনুমোদিত ছুটি শুরুর আগের দিন পর্যন্ত বাতিল করা যায়।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
    "What for: entering staff leave and approving the leave of teachers and staff.",
    "The tabs on top hold leave and staff attendance side by side; only the tabs you are allowed show.",
-   "To enter staff leave press \"New leave\"; give the staff member, type, first and last date and the reason.",
-   "Teachers apply from their own \"Leave\" page; the request comes here.",
+   "The first time, add the types in \"Leave types\" below with \"New type\", such as casual, 10 days a year, paid. Without a type nobody can ask for leave.",
+   "To enter a leave press \"New leave\"; give the teacher or staff member, type, first and last date and the reason.",
+   "Teachers can also ask from their own \"Leave\" page; the request comes here.",
    "Press \"Approve\" or \"Reject\" in the list.",
    "If the teacher has classes, the periods show on top. Pick a substitute for each or leave it open, then press \"Approve with these choices\".",
-   "To cancel a leave press \"Cancel\" and write the reason.",
+   "To cancel a leave press \"Cancel\" and write the reason; an approved leave can be cancelled until the day before it starts.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
@@ -2078,7 +2080,7 @@
    "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "আগে বোনাস, সমন্বয় ও অগ্রিমের কাজ শেষ করুন, তাহলে সেগুলো এই মাসের বেতনে ঢোকে।",
    "\"নতুন বেতন-তালিকা\" চাপুন; মাস (যেমন 2027-01), ধরন ও শিরোনাম দিন। পরে কিছু বদলালে \"আবার হিসাব\" চাপুন।",
-   "মোট নিট দেখে \"অনুমোদনে পাঠান\" চাপুন।",
+   "\"কার কত\" চেপে প্রত্যেকের বেতনের দিন, কর্তন ও নিট মিলিয়ে নিন, তারপর \"অনুমোদনে পাঠান\" চাপুন। \"স্থগিত\" দেখালে পাশে কারণ লেখা থাকে।",
    "অ্যাডমিন \"অনুমোদন\" দেন, অথবা কারণ লিখে \"ফেরত পাঠান\"। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন। অনুমোদনের পর হিসাব আর বদলায় না।",
    "টাকা দেওয়ার পর \"বেতন দিন\" চাপুন; খরচ নিজে থেকেই হিসাবে যায়। এই বোতাম ব্যাংক বা বিকাশে টাকা পাঠায় না।",
    "অনুমোদনের পর \"রেজিস্টার\" চাপলে সবার বেতনের PDF আসে।",
@@ -2089,7 +2091,7 @@
    "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
    "First finish the bonus, adjustments and advances, so that they are in this month's salary.",
    "Press \"New payroll run\"; give the month (such as 2027-01), type and title. If something changes later press \"Recompute\".",
-   "See the total net and press \"Send for approval\".",
+   "Press \"Who gets what\" to check each person's paid days, deductions and net, then press \"Send for approval\". A \"Held\" line shows its reason.",
    "The admin approves it, or sends it back with a reason. You can approve your own entry only when you are the only admin of the institution. After approval it no longer changes.",
    "After giving the money press \"Pay\"; the expense goes to the accounts by itself. This button does not send money by bank or bKash.",
    "After approval, \"Register\" opens the PDF of everyone's salary.",
@@ -2145,8 +2147,8 @@
    "কী কাজে: অনুমোদিত বেতনের হিসাব দেখা।",
    "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "রিপোর্ট বেছে নিন: \"বেতন-রেজিস্টার\", \"স্থগিত বেতন\" বা \"মাসিক ব্যয়\"।",
-   "\"বেতন-রেজিস্টার\"-এ মাস দিন (যেমন 2027-01); সেই মাসের মোট নিট দেখা যায়।",
-   "প্রত্যেকের আলাদা বেতন দেখতে \"বেতন প্রদান\" ট্যাবে সেই মাসের \"রেজিস্টার\" চাপুন।",
+   "\"বেতন-রেজিস্টার\"-এ মাস দিন (যেমন 2027-01); অনুমোদিত তালিকার প্রত্যেকের মোট, কর্তন ও নিট আর শেষে সবার মোট দেখা যায়।",
+   "\"স্থগিত বেতন\"-এ কার বেতন কেন আটকে আছে তা দেখা যায়।",
    "\"মাসিক ব্যয়\"-এ অনুমোদিত সব মাসের মোট, কর্তন ও নিট থাকে।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
@@ -2154,8 +2156,8 @@
    "What for: looking at the figures of approved payrolls.",
    "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
    "Pick the report: \"Salary register\", \"Held salaries\" or \"Monthly cost\".",
-   "For the \"Salary register\" give the month (such as 2027-01); it shows the total net of that month.",
-   "To see each person's salary press \"Register\" of that month in the \"Payroll\" tab.",
+   "For the \"Salary register\" give the month (such as 2027-01); it shows the gross, deductions and net of each person of the approved runs, and the total.",
+   "\"Held salaries\" shows whose salary is held and why.",
    "\"Monthly cost\" lists the gross, deductions and net of every approved month.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
@@ -4318,18 +4320,28 @@
   "title_bn": "ছুটি",
   "title_en": "Leave",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "ছুটির দরকার হলে আপাতত অফিস বা অ্যাডমিনকে জানান।"
+   "কী কাজে: নিজের ছুটির আবেদন করা ও তার অবস্থা দেখা।",
+   "\"ছুটির আবেদন\" চাপুন।",
+   "ছুটির ধরন, শুরু ও শেষ তারিখ আর কারণ দিয়ে সংরক্ষণ করুন।",
+   "তালিকায় দেখুন আবেদনটি অপেক্ষমাণ, অনুমোদিত নাকি প্রত্যাখ্যাত। সিদ্ধান্ত হলে ঘণ্টাতেও জানানো হয়।",
+   "অনুমোদনের আগে নিজে \"বাতিল\" করা যায়; পরে করতে হলে অ্যাডমিনকে বলুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, tell the office or admin when you need leave."
+   "What for: asking for your own leave and seeing its state.",
+   "Press \"Ask for leave\".",
+   "Give the type, first and last date and the reason, and save.",
+   "The list shows whether it is pending, approved or rejected. The bell tells you too when it is decided.",
+   "You can cancel it yourself before it is approved; after that ask the admin.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "এখানে আবেদন জমা হয়েছে ভাবা; এখনো হয় না।"
+   "একই তারিখে দুবার আবেদন করা।",
+   "বছরের বরাদ্দের চেয়ে বেশি দিন চাওয়া।"
   ],
   "mistakes_en": [
-   "Thinking a request was sent here; it is not yet possible."
+   "Asking twice for the same dates.",
+   "Asking for more days than the year allows."
   ]
  },
  "teacher/messages": {

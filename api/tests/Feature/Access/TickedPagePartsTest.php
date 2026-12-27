@@ -75,7 +75,7 @@ class TickedPagePartsTest extends TestCase
             'sms-sender' => ['GET admin/settings/sms-events', 'PUT admin/settings/sms-events'],
             'reports' => ['GET attendance/report'], 'leads' => ['GET academic/referrers', 'GET admin/settings/general'],
             'acc-budgets' => ['GET accounting/accounts'], 'acc-bank' => ['GET accounting/accounts'], 'acc-reports' => ['GET accounting/accounts', 'GET accounting/budgets'],
-            'hr-revisions' => ['GET hr/staff'], 'hr-adjustments' => ['GET hr/staff'], 'hr-advances' => ['GET hr/staff'], 'hr-pf' => ['GET hr/staff'],
+            't-att' => ['GET hr/staff'], 'hr-revisions' => ['GET hr/staff'], 'hr-adjustments' => ['GET hr/staff'], 'hr-advances' => ['GET hr/staff'], 'hr-pf' => ['GET hr/staff'],
             'leave' => ['GET hr/staff', 'GET hr/leaves/3/substitution-slots', 'GET hr/leaves/3/substitution-slots/2/candidates'], 'question-bank' => ['POST question-bank/papers'],
             'don-campaigns' => ['GET donation-funds'], 'don-list' => ['GET donation-funds', 'GET donors', 'GET donation-campaigns'],
         ];

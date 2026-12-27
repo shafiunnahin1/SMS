@@ -17,7 +17,7 @@ class SalaryAdjustmentController extends Controller
             ->when($request->filled('payee_type'),fn($q)=>$q->where('payee_type',$request->input('payee_type')))
             ->when($request->filled('payee_id'),fn($q)=>$q->where('payee_id',$request->integer('payee_id')))
             ->orderByDesc('id')->paginate($request->integer('per_page',25));
-        return SalaryResource::collection($rows)->additional(['success'=>true]);
+        return SalaryResource::collection(\App\Support\PayeeNames::on($rows))->additional(['success'=>true]);
     }
 
     public function store(SalaryWriteRequest $request,SalaryAdjustmentService $service)
