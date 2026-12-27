@@ -215,3 +215,19 @@ describe('settings menu tab groups (D360 MENU.20)', () => {
     expect(tabsFor(nav, at('website'))).toEqual([])
   })
 })
+
+describe("the accountant's menu tab groups (D360 MENU.22)", () => {
+  const co = { modules: ['fees', 'fee_installment', 'hr_payroll', 'cashbook', 'expenses', 'reports'], release: 'R3' }
+  const a = (p) => `/accountant/${p}`
+  it('dues, relief and salaries are one line each, no page lost', () => {
+    const nav = buildNav('accountant', co)
+    expect(foldTabs(nav).map(i => i.path)).toEqual(['dashboard', 'fees/collect', 'fees/dues', 'fees/waivers', 'expenses', 'cashbook', 'hr/payroll', 'reports'].map(a))
+    for (const g of [['fees/dues', 'fees/installments'], ['fees/waivers', 'refunds'], ['hr/payroll', 'hr/advances', 'hr/adjustments', 'hr/revisions']].map(x => x.map(a))) {
+      for (const p of g) expect(tabsFor(nav, p).map(i => i.path)).toEqual(g)
+    }
+    expect(foldTabs(nav).filter(i => i.primary).map(i => i.path)).toEqual(['dashboard', 'fees/collect', 'fees/dues', 'reports'].map(a))   // the phone's bottom bar keeps its four
+  })
+  it('without the installments module the dues page has no tabs', () => {
+    expect(tabsFor(buildNav('accountant', { ...co, modules: ['fees'] }), a('fees/dues'))).toEqual([])
+  })
+})
