@@ -1850,26 +1850,34 @@
   "title_bn": "হোস্টেল",
   "title_en": "Hostel",
   "steps_bn": [
-   "\"নতুন হোস্টেল\" চাপুন; নাম, ধরন, ওয়ার্ডেন ও তার ফোন দিন।",
-   "হোস্টেলে \"নতুন রুম\" দিন: রুম নম্বর, তলা, আসন ও মাসিক ফি।",
-   "শিক্ষার্থীর আইডি দিয়ে খালি রুমে আসন দিন; ভর্তির তারিখ দিন।",
-   "চলে গেলে \"চেক আউট\" চাপুন; আগের বাকি মাসের ফি বকেয়া থাকে।"
+   "কী কাজে: হোস্টেলের রুম, কে কোথায় থাকে, রাতের হাজিরা, মেস ও বাজারের হিসাব রাখা।",
+   "\"হোস্টেল\" ট্যাবে হোস্টেল যোগ করুন, তারপর \"রুম\" ট্যাবে রুম নম্বর, তলা, আসন ও মাসিক ফি দিন।",
+   "\"বরাদ্দ\" ট্যাবে শিক্ষার্থীর আইডি ও খালি রুম বেছে \"রুমে বরাদ্দ দিন\" চাপুন; মেসে খেলে নামের পাশে \"মেস\" টিক দিন।",
+   "\"রাতের হাজিরা\" ট্যাবে সবাই উপস্থিত ধরা থাকে; অনুপস্থিত বা ছুটিতে থাকাদের বদলে \"হাজিরা জমা দিন\" চাপুন। অনুপস্থিতদের অভিভাবক জানতে পারেন।",
+   "\"মেস\" ট্যাবে হিসাবের পদ্ধতি ঠিক করুন, \"বেলা\" ট্যাবে কে কোন বেলা খায়নি তার টিক তুলুন, \"বাজার\" ট্যাবে খরচ লিখুন।",
+   "মিল রেট পদ্ধতিতে মাস শেষে সব বাজার লিখে \"মাস বন্ধ করুন\" চাপুন; প্রত্যেকের টাকা বকেয়ায় ওঠে।",
+   "শিক্ষার্থী চলে গেলে \"বরাদ্দ\" ট্যাবে \"চেক-আউট\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
+   "প্রিন্ট: \"আসনের হিসাব\" ট্যাব খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। অন্য ট্যাবে ছাপার বোতাম নেই।"
   ],
   "steps_en": [
-   "Press \"New hostel\"; give the name, type, warden and warden phone.",
-   "Add a \"New room\": number, floor, seats and monthly fee.",
-   "Allocate a free room by student ID with the check-in date.",
-   "When they leave press \"Check out\"; earlier unpaid months stay due."
+   "What for: keeping hostel rooms, who lives where, the night roll call, the mess and the bazar.",
+   "Add the hostel in the \"Hostels\" tab, then in the \"Rooms\" tab give the room number, floor, seats and monthly fee.",
+   "In the \"Allocations\" tab give the student ID, choose a free room and press \"Allocate\"; tick \"Mess\" beside the name if they eat in the mess.",
+   "In the \"Night roll call\" tab everyone starts as present; change those absent or on leave and press \"Submit roll call\". Parents of absent students are told.",
+   "Set the billing mode in the \"Mess\" tab, untick meals not taken in the \"Meals\" tab, and write the spending in the \"Bazar\" tab.",
+   "With the meal rate mode, write all the bazar at the end of the month and press \"Close the month\"; each amount joins the dues.",
+   "When a student leaves press \"Check out\" in the \"Allocations\" tab; earlier unpaid fees stay due.",
+   "Print: open the \"Occupancy\" tab and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. The other tabs have no print buttons."
   ],
   "mistakes_bn": [
-   "মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
-   "ভরা রুমে আসন দিতে চাওয়া।",
-   "চেক আউটে বকেয়া মুছে যাবে ভাবা।"
+   "রুমের মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
+   "সব বাজার না লিখে মাস বন্ধ করা; পরে আর বদলানো যায় না, শুধু সমন্বয় করা যায়।",
+   "ভুল বাজার মুছতে চাওয়া; \"ফেরান\" চাপতে হয়।"
   ],
   "mistakes_en": [
-   "A wrong monthly fee; it is added to dues every month.",
-   "Allocating a full room.",
-   "Thinking check out clears the dues."
+   "A wrong monthly room fee; it is added to the dues every month.",
+   "Closing the month before all bazar is written; afterwards only adjustments are possible.",
+   "Trying to delete a wrong bazar entry; press \"Reverse\" instead."
   ]
  },
  "admin/hr/adjustments": {
@@ -2306,26 +2314,32 @@
   "title_bn": "স্টোর / ইনভেন্টরি",
   "title_en": "Store / inventory",
   "steps_bn": [
-   "\"নতুন পণ্য\" চাপুন; কোড, নাম, একক ও পুনঃঅর্ডারের সীমা দিন।",
-   "মাল এলে \"গ্রহণ\" চাপুন; পরিমাণ ও একক খরচ দিন।",
-   "বিক্রি হলে \"বিক্রি\", কাউকে দিলে \"প্রদান\" চাপুন।",
-   "\"কম মজুদ\" দেখে সময়মতো কিনুন।"
+   "কী কাজে: খাতা, কলম, পোশাকের মতো পণ্যের মজুদ, বিক্রি ও বিতরণের হিসাব রাখা।",
+   "\"নতুন পণ্য\" চেপে কোড, নাম, একক, বিক্রয়মূল্য ও পুনঃক্রয়-সীমা দিন; বিক্রি করতে চাইলে \"বিক্রয়যোগ্য\" টিক দিন।",
+   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
+   "বিক্রি হলে \"বিক্রি\" চেপে পরিমাণ ও টাকা নেওয়ার মাধ্যম দিন; টাকা ক্যাশবুকে ওঠে।",
+   "বিনা মূল্যে দিলে \"বিতরণ\" চেপে পরিমাণ ও কাকে দেওয়া হলো লিখুন।",
+   "\"কম মজুদ\" ঘরে \"হ্যাঁ\" দেখালে নতুন করে কিনুন।",
+   "প্রিন্ট: পণ্যের তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New item\"; give the code, name, unit and reorder level.",
-   "When stock arrives press \"Receive\"; give quantity and unit cost.",
-   "\"Sell\" for a sale, \"Issue\" when giving to someone.",
-   "Watch \"Low stock\" and buy in time."
+   "What for: keeping the stock, sale and issue of goods such as notebooks, pens and uniforms.",
+   "Press \"New item\" and give the code, name, unit, sale price and reorder level; tick \"Can be sold\" if it is for sale.",
+   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. The average cost is worked out by itself.",
+   "For a sale press \"Sell\" and give the quantity and payment method; the money goes to the cash book.",
+   "When giving without payment press \"Issue\" and write the quantity and whom it was issued to.",
+   "When \"Low stock\" shows \"Yes\", buy again.",
+   "Print: open the item list and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "গ্রহণে একক খরচ না দেওয়া।",
-   "বিক্রয়যোগ্য নয় এমন পণ্য বিক্রি করা।",
-   "কাকে দেওয়া হলো তা না লেখা।"
+   "\"গ্রহণ\" করলে কেনার খরচ ক্যাশবুকে যায় ভাবা; খরচটি \"আয়-ব্যয়\" পাতায় আলাদা লিখুন।",
+   "একক-মূল্যের ঘরে মোট দাম লেখা।",
+   "মজুদের বেশি বিক্রি বা বিতরণ করতে চাওয়া; নেওয়া হয় না।"
   ],
   "mistakes_en": [
-   "Receiving without the unit cost.",
-   "Selling an item not set as sellable.",
-   "Not writing whom it was issued to."
+   "Thinking \"Receive\" puts the purchase in the cash book; write that cost on the \"Income & expenses\" page.",
+   "Writing the total price in the unit cost box.",
+   "Trying to sell or issue more than the stock; it is refused."
   ]
  },
  "admin/leads": {
@@ -2426,26 +2440,32 @@
   "title_bn": "লাইব্রেরি",
   "title_en": "Library",
   "steps_bn": [
-   "\"নতুন বই\" চাপুন; শিরোনাম, লেখক, ISBN, ক্যাটাগরি ও মোট কপি দিন।",
-   "বই দিতে বই ও শিক্ষার্থীর আইডি দিয়ে \"দিন\" চাপুন; ফেরতের তারিখ দেখায়।",
-   "ফেরত এলে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা দেখায়।",
-   "জরিমানা নিন (রসিদ হয়) বা কারণ লিখে মওকুফ করুন।"
+   "কী কাজে: বইয়ের তালিকা রাখা, বই দেওয়া-নেওয়া ও দেরির জরিমানা আদায় করা।",
+   "\"সেটিং\" ট্যাবে বই কত দিনের জন্য দেওয়া হবে ও প্রতিদিনের জরিমানা ঠিক করুন।",
+   "\"বই\" ট্যাবে \"নতুন বই\" ঘরে নাম, লেখক, ISBN, ধরন, তাক ও মোট কপি দিয়ে সংরক্ষণ করুন। তালিকায় একবারে ৫০টি বই আসে; বাকিগুলো নাম, লেখক বা ISBN দিয়ে খুঁজুন।",
+   "\"বই দিন\" ট্যাবে বই বেছে শিক্ষার্থীর আইডি লিখে \"বই দিন\" চাপুন; ফেরতের শেষ দিন দেখা যায়।",
+   "ফেরত এলে \"বাইরে থাকা বই\" ট্যাবে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা নিজে থেকে হিসাব হয়।",
+   "\"মেয়াদোত্তীর্ণ ও জরিমানা\" ট্যাবে কীভাবে টাকা দিলেন বেছে \"জরিমানা আদায়\" চাপুন, রসিদ হয়। ছেড়ে দিতে \"মওকুফ\" চেপে কারণ লিখুন।",
+   "প্রিন্ট: এই পাতায় এখনো ছাপার বোতাম নেই; দরকার হলে ব্রাউজারের নিজের প্রিন্ট ব্যবহার করুন।"
   ],
   "steps_en": [
-   "Press \"New book\"; give title, author, ISBN, category and total copies.",
-   "To issue, pick the book and student ID and press \"Issue\"; the due date shows.",
-   "When it comes back press \"Take back\"; a late fine shows.",
-   "Collect the fine (a receipt is made) or waive it with a reason."
+   "What for: keeping the book list, issuing and taking back books, and collecting late fines.",
+   "In the \"Settings\" tab set the loan days and the fine per day.",
+   "In the \"Books\" tab fill \"New book\" with the title, author, ISBN, category, shelf and total copies, and save. The list shows 50 books at a time; search the rest by title, author or ISBN.",
+   "In the \"Issue a book\" tab choose the book, write the student ID and press \"Issue\"; the due date is shown.",
+   "When a book comes back press \"Take back\" in the \"Books out\" tab; a late fine is worked out by itself.",
+   "In the \"Overdue and fines\" tab choose how it was paid and press \"Collect fine\"; a receipt is made. To let it go press \"Waive\" and write the reason.",
+   "Print: this page has no print buttons yet; if you need paper, use the browser's own print."
   ],
   "mistakes_bn": [
-   "ফেরত নেওয়া না চাপায় বই বাইরে দেখানো।",
-   "মওকুফের কারণ না লেখা।",
-   "মোট কপি ভুল দেওয়া।"
+   "বই ফেরত পেয়েও \"ফেরত নিন\" না চাপা; তখন জরিমানা বাড়তেই থাকে।",
+   "মোট কপি ভুল দেওয়া।",
+   "একবারও দেওয়া হয়েছে এমন বই মুছতে চাওয়া; মোছা যায় না।"
   ],
   "mistakes_en": [
-   "Not pressing \"Take back\", so the book shows as out.",
-   "Waiving without a reason.",
-   "A wrong total of copies."
+   "Not pressing \"Take back\" when a book returns; the fine keeps growing.",
+   "A wrong total of copies.",
+   "Trying to remove a book that was issued even once; it cannot be removed."
   ]
  },
  "admin/meetings": {
@@ -2916,18 +2936,24 @@
   "title_bn": "বাস ট্র্যাকিং (লাইভ)",
   "title_en": "Bus tracking (live)",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: চলন্ত বাস কোথায় আছে তা ম্যাপে দেখার জন্য।",
+   "এই পাতাটি এখনো তৈরি হয়নি, তাই এখন এখানে কিছু দেখা যায় না।",
+   "গাড়ি, রুট ও স্টপের কাজ পাশের \"পরিবহন\" ট্যাবে করুন।",
+   "বাস কখন কোথায় থামে তা \"পরিবহন\" ট্যাবে রুটের স্টপের সময়ে দেখুন।",
+   "প্রিন্ট: এই পাতায় এখনো ছাপার কিছু নেই।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: seeing on a map where a running bus is.",
+   "This page is not built yet, so nothing shows here now.",
+   "Do the work of vehicles, routes and stops in the \"Transport\" tab beside it.",
+   "See when the bus stops where in the stop times of a route in the \"Transport\" tab.",
+   "Print: there is nothing to print on this page yet."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "এখানে বাস দেখা যাবে ভাবা; কাজটি এখনো চালু হয়নি।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Expecting to see the bus here; the feature is not running yet."
   ]
  },
  "admin/settings/branches": {
@@ -3436,52 +3462,64 @@
   "title_bn": "পরিবহন",
   "title_en": "Transport",
   "steps_bn": [
-   "\"নতুন গাড়ি\" দিয়ে গাড়ি ও আসন সংখ্যা যোগ করুন।",
-   "\"নতুন রুট\" চাপুন; নাম, গাড়ি, সকাল-বিকেলের ছাড়ার সময় ও মাসিক ফি দিন।",
-   "রুটে স্টপ যোগ করুন এবং শিক্ষার্থীকে রুটে দিন।",
-   "কেউ ছেড়ে দিলে \"রুট থেকে সরান\"; আগের বাকি মাসের ফি বকেয়া থাকে।"
+   "কী কাজে: গাড়ি, রুট, স্টপ ও কোন শিক্ষার্থী কোন রুটে যায় তার হিসাব রাখা।",
+   "আগে \"গাড়ি\" ট্যাবে নাম, নম্বর প্লেট, আসন ও চালকের তথ্য দিয়ে গাড়ি যোগ করুন।",
+   "\"রুট\" ট্যাবে \"নতুন রুট\" ঘরে নাম, গাড়ি, সকাল-বিকালের সময় ও মাসিক ফি দিয়ে সংরক্ষণ করুন।",
+   "তালিকায় রুটের নামে চাপুন; নিচে স্টপের নাম ও সময় দিয়ে \"স্টপ যোগ\" চাপুন।",
+   "একই জায়গায় শিক্ষার্থীর আইডি, স্টপ ও যাতায়াত বেছে \"রুটে বসান\" চাপুন। যে মাসে শুরু, সেই মাস থেকে ফি বকেয়ায় যোগ হয়।",
+   "কেউ ছেড়ে দিলে \"রুট থেকে নামান\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
+   "প্রিন্ট: এই পাতায় এখনো ছাপার বোতাম নেই; দরকার হলে ব্রাউজারের নিজের প্রিন্ট ব্যবহার করুন।"
   ],
   "steps_en": [
-   "Add vehicles and seats with \"New vehicle\".",
-   "Press \"New route\"; give the name, vehicle, morning and afternoon times and monthly fee.",
-   "Add stops and put students on the route.",
-   "When one leaves, \"Take off route\"; earlier unpaid months stay due."
+   "What for: keeping vehicles, routes, stops and which student rides which route.",
+   "First add the vehicle in the \"Vehicles\" tab with its name, number plate, seats and driver.",
+   "In the \"Routes\" tab fill \"New route\" with the name, vehicle, morning and afternoon times and monthly fee, and save.",
+   "Press the route name in the list; below, give the stop name and times and press \"Add stop\".",
+   "In the same place give the student ID, stop and direction and press \"Put on route\". The fee joins the dues from the month it starts.",
+   "When someone leaves press \"Take off route\"; earlier unpaid fees stay due.",
+   "Print: this page has no print buttons yet; if you need paper, use the browser's own print."
   ],
   "mistakes_bn": [
    "মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
-   "আসনের বেশি শিক্ষার্থী দেওয়া।",
-   "সরালে বকেয়া মুছবে ভাবা।"
+   "আসনের বেশি শিক্ষার্থী বসাতে চাওয়া; নেওয়া হয় না।",
+   "রুট থেকে নামালে বকেয়া মুছে যাবে ভাবা।"
   ],
   "mistakes_en": [
-   "A wrong monthly fee; it is added to dues each month.",
-   "More students than seats.",
-   "Thinking taking off clears the dues."
+   "A wrong monthly fee; it is added to the dues each month.",
+   "Trying to seat more students than the vehicle holds; it is refused.",
+   "Thinking that taking a student off clears the dues."
   ]
  },
  "admin/visitors": {
   "title_bn": "ভিজিটর",
   "title_en": "Visitor log",
   "steps_bn": [
-   "\"নতুন দর্শনার্থী\" চাপুন; নাম, উদ্দেশ্য, ফোন ও যার সাথে দেখা করবেন দিন।",
-   "দরকার হলে ব্যাজ নম্বর, পরিচয়পত্র ও ছবি দিয়ে \"চেক ইন\" চাপুন।",
-   "\"এখন ভেতরে\" তালিকায় কারা আছেন দেখুন।",
-   "চলে গেলে \"চেক আউট\" চাপুন; সময় তখনই লেখা হয়।"
+   "কী কাজে: প্রতিষ্ঠানে কে কখন এলেন ও গেলেন তার খাতা রাখা।",
+   "\"আজ\" ট্যাবে \"নতুন দর্শনার্থী\" ঘরে নাম ও উদ্দেশ্য দিন; দরকার হলে ফোন, কার সাথে দেখা, পরিচয়পত্র, ব্যাজ নম্বর ও ছবিও দিন।",
+   "\"খাতায় লিখুন\" চাপুন; আসার সময় নিজে থেকে বসে।",
+   "\"এখন ভেতরে\" অংশে কারা আছেন দেখুন; চলে গেলে \"বের হলেন\" চাপুন। এই সময় পরে বদলানো যায় না।",
+   "ভুল হলে অ্যাডমিন একই দিনে \"সংশোধন\" চেপে ঠিক করতে পারেন। এন্ট্রি মোছা যায় না।",
+   "\"রিপোর্ট\" ট্যাবে তারিখ দিয়ে মোট কতজন এলেন ও কী কাজে এলেন দেখুন।",
+   "প্রিন্ট: \"রিপোর্ট\" ট্যাবে তারিখ ঠিক করে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New visitor\"; give the name, purpose, phone and whom to meet.",
-   "Add badge number, ID and photo if needed and press \"Check in\".",
-   "See who is in the \"Inside now\" list.",
-   "When they leave press \"Check out\"; the time is written then."
+   "What for: keeping a log of who came to the institution and when they left.",
+   "In the \"Today\" tab fill \"New visitor\" with the name and purpose; add the phone, whom to meet, ID, badge number and photo if needed.",
+   "Press \"Check in\"; the time of arrival is set by itself.",
+   "See who is there under \"Inside now\"; when they leave press \"Checked out\". That time cannot be changed later.",
+   "The admin can fix a mistake the same day with \"Correct\". An entry cannot be deleted.",
+   "In the \"Report\" tab give the dates to see how many came and why.",
+   "Print: set the dates in the \"Report\" tab and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "চেক আউট না করায় ভেতরে দেখানো।",
-   "ব্যক্তিগত তথ্য অপ্রয়োজনে নেওয়া।",
-   "ভুল সংশোধন পরের দিন করতে চাওয়া; শুধু একই দিনে হয়।"
+   "চলে যাওয়ার পর \"বের হলেন\" না চাপা; তখন তিনি ভেতরে আছেন দেখায়।",
+   "দরকার ছাড়া পরিচয়পত্র বা ছবি নেওয়া।",
+   "পরের দিন সংশোধন করতে চাওয়া।"
   ],
   "mistakes_en": [
-   "Not checking out, so they show as inside.",
-   "Taking personal data without need.",
-   "Trying to correct an entry the next day; only the same day works."
+   "Not pressing \"Checked out\" when they leave; they then show as inside.",
+   "Taking an ID or photo without need.",
+   "Trying to correct an entry the next day."
   ]
  },
  "admin/wallet": {
