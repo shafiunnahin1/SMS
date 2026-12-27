@@ -37,7 +37,7 @@ class PresenceAnnouncer
     public function requested(StaffAttendanceRequest $r, User $u): void
     {
         $to = array_values(array_unique([...$this->deciders('t-att', $u->id), ...$this->dutyHolders("staff.{$r->payeeType()}_attendance.store", $u->id)])) ?: $this->admins();
-        $this->bell->later($to, 'request_waiting', 'bell.request_staff_attendance', ['name' => $u->name], ['of' => 'staff_attendance', 'kind' => $r->payeeType()], "request-staff_attendance:{$r->id}");
+        $this->bell->later($to, 'request_waiting', 'bell.request_staff_attendance', ['name' => $u->name], ['of' => 'attendance', 'kind' => $r->payeeType()], "request-staff_attendance:{$r->id}");
     }
 
     public function requestDecided(StaffAttendanceRequest $r): void

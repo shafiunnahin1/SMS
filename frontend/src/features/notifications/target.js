@@ -31,7 +31,7 @@ export const PAGES = {
   exam_tomorrow: ['calendar'], event_tomorrow: ['calendar'], book_due: ['library'],
   notice_reminder: (data, role) => (role === 'accountant' ? ['/notices'] : ['mine:notices', 'notices']), cpd_cancelled: ['training', 'cpd'],
   presence_request: ['mine:my-attendance', 'mine:t-att'], presence_in: ['mine:my-attendance', 'mine:t-att'], presence_out: ['mine:my-attendance', 'mine:t-att'], presence_edited: ['mine:my-attendance', 'mine:t-att'],   // D383 WIFI.6
-  request_waiting: (data) => ({ refund: ['refunds'], scholarship: ['admin:scholarships'], testimonial: ['website'], training: ['cpd'], staff_attendance: ['admin:t-att'] })[data?.of] ?? [],
+  request_waiting: (data) => ({ refund: ['refunds'], scholarship: ['admin:scholarships'], testimonial: ['website'], training: ['cpd'], attendance: ['admin:t-att'] })[data?.of] ?? [],
   payment_review: ['online'], stock_low: ['inventory'], domain_state: ['domain'], admin_new: ['handover'], import_finished: ['imports'],
   // PUSH.3 part 4 (settings_changed carries the menu key of the page)
   attendance_present: ['attendance'], attendance_late: ['attendance'], hifz_entry: ['hifz'], cashbook_closed: ['cashbook'], cashbook_reopened: ['cashbook'], voucher_reversed: ['acc-vouchers'],
