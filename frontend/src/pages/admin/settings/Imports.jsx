@@ -59,7 +59,7 @@ export default function Imports() {
       <PageHeader title={t('imports.title')} actions={
         <a href={`/api/v1/imports/templates/${kind}.xlsx`} className="inline-flex items-center gap-2 h-10 px-4 rounded-token bg-surface text-content text-sm font-medium [border:1px_solid_var(--line)] hover:bg-surface-muted">
           <Download aria-hidden="true" className="h-4 w-4" />{t('imports.template')}</a>} />
-      <Card className="flex flex-col gap-3">
+      <Card className="flex flex-col gap-3" data-noprint>
         <p className="text-sm text-content-muted">{t('imports.intro')}</p>
         <Select label={t('imports.kind')} value={kind} onChange={e => setKind(e.target.value)}
           options={Object.keys(KINDS).map(k => ({ value: k, label: t(`imports.kinds.${k}`) }))} />

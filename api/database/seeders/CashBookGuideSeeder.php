@@ -31,6 +31,10 @@ class CashBookGuideSeeder extends Seeder
         'admin/library', 'admin/transport', 'admin/transport/live', 'admin/hostel', 'admin/inventory', 'admin/visitors',
         // MENU.19: the specialised menu
         'admin/hifz', 'admin/behavior', 'admin/health', 'admin/risk', 'admin/donations/donors', 'admin/donations/funds', 'admin/donations/campaigns', 'admin/donations', 'admin/analytics', 'admin/ai-help',
+        // MENU.21: the settings menu
+        'admin/settings/general', 'admin/settings/madrasa', 'admin/settings/terminology', 'admin/settings/appearance', 'admin/settings/domain', 'admin/settings/branches',
+        'admin/settings/payments', 'admin/settings/sms', 'admin/settings/memo', 'admin/memo-register', 'admin/settings/student-portal', 'admin/settings/parent-portal',
+        'admin/settings/imports', 'admin/settings/exports', 'admin/support', 'admin/subscription', 'admin/wallet',
         // D364 GAL.1: the website settings
         'admin/settings/website'];
 

@@ -129,24 +129,24 @@ export const MENU = {
     it('reports', '/admin/reports', 'রিপোর্ট', { icon: 'BarChart3', module: 'reports' }),
     it('achievers', '/admin/achievers', 'কৃতী শিক্ষার্থী', { icon: 'Trophy', module: 'public_site', since: 'R3' }),   // D318 ACH.2
     { key: 'settings', label: 'সেটিংস', icon: 'Settings', children: [
-      it('general',   '/admin/settings/general',   'সাধারণ'),
+      it('general',   '/admin/settings/general',   'সাধারণ', { tab: 'basics' }),
       it('branches',  '/admin/settings/branches',  'শাখা/ক্যাম্পাস', { module: 'multi_branch' }),
-      it('appearance','/admin/settings/appearance','থিম ও চেহারা', { since: 'R2' }),
-      it('website',   '/admin/settings/website',   'ওয়েবসাইট', { module: 'public_site' }),
-      it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_domain', since: 'R2' }),   // D270 CDM.2: bootstrap `features.custom_domain` (the gate's view)
+      it('appearance','/admin/settings/appearance','থিম ও চেহারা', { since: 'R2', tab: 'site' }),
+      it('website',   '/admin/settings/website',   'ওয়েবসাইট', { module: 'public_site', tab: 'site' }),
+      it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_domain', since: 'R2', tab: 'site' }),   // D270 CDM.2: bootstrap `features.custom_domain` (the gate's view)
       it('payments',  '/admin/settings/payments',  'পেমেন্ট সেটআপ', { module: 'online_payment' }),
       it('sms-sender','/admin/settings/sms',       'SMS Sender ID', { since: 'R2' }),
-      it('memo',      '/admin/settings/memo',      'স্মারক নম্বর', { since: 'R3' }),   // D210 MEMO.1
-      it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3' }),   // D214 MAD.1
-      it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3' }),
-      it('terms',     '/admin/settings/terminology','শব্দ-কোষ'),
-      it('student-portal','/admin/settings/student-portal','শিক্ষার্থী পোর্টাল', { icon: 'GraduationCap' }),   // D322 ACC.7
-      it('parent-portal', '/admin/settings/parent-portal', 'অভিভাবক পোর্টাল', { icon: 'Users' }),
-      it('imports',  '/admin/settings/imports',  'ডেটা আমদানি (পুরনো সিস্টেম থেকে)', { module: 'data_migration' }),
-      it('exports',  '/admin/settings/exports',  'এক্সপোর্ট / ব্যাকআপ', { since: 'R1.1' }),
+      it('memo',      '/admin/settings/memo',      'স্মারক নম্বর', { since: 'R3', tab: 'memo' }),   // D210 MEMO.1
+      it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3', tab: 'basics' }),   // D214 MAD.1
+      it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3', tab: 'memo' }),
+      it('terms',     '/admin/settings/terminology','শব্দ-কোষ', { tab: 'basics' }),
+      it('student-portal','/admin/settings/student-portal','শিক্ষার্থী পোর্টাল', { icon: 'GraduationCap', tab: 'portals' }),   // D322 ACC.7
+      it('parent-portal', '/admin/settings/parent-portal', 'অভিভাবক পোর্টাল', { icon: 'Users', tab: 'portals' }),
+      it('imports',  '/admin/settings/imports',  'ডেটা আমদানি (পুরনো সিস্টেম থেকে)', { module: 'data_migration', tab: 'data' }),
+      it('exports',  '/admin/settings/exports',  'এক্সপোর্ট / ব্যাকআপ', { since: 'R1.1', tab: 'data' }),
       it('support',  '/admin/support',           'সাপোর্ট', { icon: 'LifeBuoy', module: 'support' }),
-      it('subscription','/admin/subscription',     'সাবস্ক্রিপশন'),
-      it('wallet',      '/admin/wallet',           'ওয়ালেট', { since: 'R3' }),   // D218 WAL.1
+      it('subscription','/admin/subscription',     'সাবস্ক্রিপশন', { tab: 'billing' }),
+      it('wallet',      '/admin/wallet',           'ওয়ালেট', { since: 'R3', tab: 'billing' }),   // D218 WAL.1
     ]},
   ],
   institution_staff: [
@@ -360,7 +360,8 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS',   // MENU.12: communication
   duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি',   // MENU.14: staff and salary
   transport: 'পরিবহন ও বাস ট্র্যাকিং',   // MENU.16: campus
-  donation: 'দান ও তহবিল' }   // MENU.18: specialised
+  donation: 'দান ও তহবিল',   // MENU.18: specialised
+  basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট' }   // MENU.20: settings
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

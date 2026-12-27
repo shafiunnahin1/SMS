@@ -13,7 +13,8 @@ import { pageJpg, pagePdf, save, sharePage } from './pageExport'
 const OWN = ['/admin/fees/cashbook', '/accountant/cashbook']
 // the student list has its own print page (all students, A4 tables); the screen list would print only its first page (D361)
 const OWN_RE = [/\/question-bank\/papers\/\d+\/preview$/, /\/students$/]
-export const hasPrintable = (area) => !!area?.querySelector('table, [data-printable]')
+// a table that never goes on paper (the theme page's sample, data-noprint) is nothing to print (MENU.21)
+export const hasPrintable = (area) => [...(area?.querySelectorAll('table, [data-printable]') ?? [])].some(el => !el.closest('[data-noprint]'))
 
 export const printAreaOf = (bar) => bar?.closest('[data-print-root]')?.querySelector('[data-print-area]')
 

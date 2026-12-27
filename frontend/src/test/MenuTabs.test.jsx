@@ -196,3 +196,22 @@ describe('specialised menu tab groups (D360 MENU.18)', () => {
     expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([don[1]])
   })
 })
+
+describe('settings menu tab groups (D360 MENU.20)', () => {
+  const co = { modules: ['multi_branch', 'public_site', 'online_payment', 'data_migration', 'support'], features: { custom_domain: true }, release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'settings').children
+  const at = (p) => `/admin/settings/${p}`
+  const GROUPS = [['general', 'madrasa', 'terminology'].map(at), ['appearance', 'website', 'domain'].map(at), [at('memo'), '/admin/memo-register'],
+    ['student-portal', 'parent-portal'].map(at), ['imports', 'exports'].map(at), ['/admin/subscription', '/admin/wallet']]
+  it('makes ten lines of eighteen, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(nav)).toHaveLength(18)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([at('general'), at('branches'), at('appearance'), at('payments'), at('sms'), at('memo'), at('student-portal'), at('imports'), '/admin/support', '/admin/subscription'])
+    for (const g of GROUPS) for (const p of g) expect(tabsFor(nav, p).map(i => i.path)).toEqual(g)
+  })
+  it('shows a person only the tabs they were given', () => {
+    const nav = panelNav(buildNav('admin', co), ['website', 'wallet'])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([at('website'), '/admin/wallet'])
+    expect(tabsFor(nav, at('website'))).toEqual([])
+  })
+})

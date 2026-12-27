@@ -78,5 +78,11 @@ class TabGroupGrantTest extends TestCase
         $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['don-funds']])->assertOk();
         $opens('donation-funds');
         foreach (['donors', 'donations', 'donation-campaigns'] as $p) $refused($p);
+
+        // MENU.20: the settings pages stay separate ticks
+        $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['terms', 'memo-register']])->assertOk();
+        $opens('admin/settings/terminology');
+        $opens('memo-register');
+        foreach (['admin/settings/memo', 'admin/settings/website', 'admin/exports', 'wallet/recharge-requests'] as $p) $refused($p);
     }
 }
