@@ -42,6 +42,7 @@ describe('online payments admin (D217 OPAY.3)', () => {
     const list = await screen.findByTestId('payment-list')
     expect(api.get).toHaveBeenCalledWith('/admin/payments', { params: {} })
     expect(list).toHaveTextContent('Rafi')
+    expect(screen.getByTestId('print-table')).toHaveTextContent('Rafi')   // D360 MENU.23
     expect(list.querySelector('[data-action=accept]')).toBeNull()
     expect(list.querySelector('[data-action=refund]')).toBeNull()
   })

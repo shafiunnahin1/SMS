@@ -35,6 +35,13 @@ class CashBookGuideSeeder extends Seeder
         'admin/settings/general', 'admin/settings/madrasa', 'admin/settings/terminology', 'admin/settings/appearance', 'admin/settings/domain', 'admin/settings/branches',
         'admin/settings/payments', 'admin/settings/sms', 'admin/settings/memo', 'admin/memo-register', 'admin/settings/student-portal', 'admin/settings/parent-portal',
         'admin/settings/imports', 'admin/settings/exports', 'admin/support', 'admin/subscription', 'admin/wallet',
+        // MENU.23: the accountant's menu and the last admin pages in the short form
+        'accountant/dashboard', 'accountant/admission', 'accountant/fees/collect', 'accountant/fees/dues', 'accountant/fees/installments', 'accountant/fees/waivers',
+        'accountant/refunds', 'accountant/payments', 'accountant/expenses', 'accountant/teacher-payouts', 'accountant/accounting', 'accountant/donations',
+        'accountant/hr/payroll', 'accountant/hr/advances', 'accountant/hr/adjustments', 'accountant/hr/revisions', 'accountant/inventory', 'accountant/ai',
+        'accountant/reports', 'admin/reports', 'accountant/analytics', 'accountant/library', 'admin/dashboard', 'admin/profile',
+        'admin/exams/results', 'admin/academic/next-year', 'admin/academic/roll-setup', 'admin/academic/year-sections', 'admin/achievers', 'admin/fees/reminders',
+        'admin/sms/campaigns', 'admin/sms/emergency', 'admin/sms/templates',
         // D364 GAL.1: the website settings
         'admin/settings/website'];
 

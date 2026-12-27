@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
+import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney, fmtNumber } from '../../i18n/format'
@@ -10,6 +11,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
+import PrintTable from '../../features/print/PrintTable'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 
@@ -21,6 +23,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 // amount (with why), approve. Approved: pay (how, when) - a paid payout is final (D32). Pay data: admin and accountant only (D33).
 export default function TeacherPayouts() {
   const { t } = useTranslation()
+  const term = useTerms()
   const { locale } = useLocale()
   const qc = useQueryClient()
   const [month, setMonth] = useState(lastMonth())
@@ -34,18 +37,21 @@ export default function TeacherPayouts() {
   return (
     <div className="flex flex-col gap-4" data-testid="teacher-payouts">
       <PageHeader title={t('payouts.title')} />
-      <Card className="flex flex-wrap items-end gap-3">
+      <Card className="flex flex-wrap items-end gap-3" data-noprint>
         <Input type="month" name="month" label={t('payouts.month')} ltr value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />
         <Button write onClick={generate} loading={busy} data-action="generate">{t('payouts.generate')}</Button>
         <p className="text-sm text-content-muted basis-full">{t('payouts.generate_hint')}</p>
       </Card>
       {q.isPending ? <Loader type="page" /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.data.length ? <EmptyState title={t('payouts.none')} /> : (
-        <Card className="flex flex-col gap-2">
+        <><PrintTable caption={`${t('payouts.month')}: ${month}`} head={[t('page_print.teacher'), term('batch'), t('payouts.base'), t('payouts.amount'), t('opay.status'), t('payouts.note')]}
+          rows={q.data.data.map(p => [p.teacher.name, p.batch?.name, p.classes_taken > 0 ? t('payouts.classes', { n: fmtNumber(p.classes_taken, locale) }) : Number(p.collection_base) > 0 ? fmtMoney(p.collection_base, locale) : '',
+            fmtMoney(p.amount, locale), t(`payouts.statuses.${p.status}`), p.note])} foot={`${t('payouts.total')}: ${fmtMoney(q.data.meta.total, locale)}`} />
+        <Card className="flex flex-col gap-2" data-noprint>
           <p className="text-sm font-semibold" data-testid="payouts-total">{t('payouts.total')}: <Ltr>{fmtMoney(q.data.meta.total, locale)}</Ltr></p>
           <ul className="flex flex-col divide-y divide-line" data-testid="payout-list">
             {q.data.data.map(p => <Row key={p.id} p={p} onChanged={refresh} />)}
           </ul>
-        </Card>
+        </Card></>
       )}
     </div>
   )
