@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../../ui/I18nProvider'
 import { useInstitutionStore } from '../../store/institutionStore'
+import { nameIn } from '../../features/brand/institutionName'
 import { parseLegal } from '../../features/legal/renderLegal'
 import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
@@ -25,13 +26,14 @@ export default function LegalPage({ doc }) {
       throw new Error('legal text missing')
     },
   })
-  const parsed = q.data ? parseLegal(q.data, { institution_name: institution?.name ?? platform, platform_name: platform,
+  const name = nameIn(institution, locale) || platform
+  const parsed = q.data ? parseLegal(q.data, { institution_name: name, platform_name: platform,
     contact: institution?.phone ?? institution?.email ?? platform, platform_contact: platform }) : null
   return (
     <div className="min-h-screen bg-surface-muted text-content">
       <div className="max-w-3xl mx-auto p-4 sm:p-8 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-2">
-          <Link to="/" className="text-sm text-primary-fg underline">{institution?.name ?? platform}</Link>
+          <Link to="/" className="text-sm text-primary-fg underline">{name}</Link>
           <LanguageSwitcher />
         </div>
         <article className="bg-surface rounded-token p-4 sm:p-8 [border:1px_solid_var(--line)] flex flex-col gap-3" data-testid={`legal-${doc}`}>

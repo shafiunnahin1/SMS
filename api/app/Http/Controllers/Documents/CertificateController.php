@@ -41,7 +41,7 @@ class CertificateController extends Controller
     {
         $c = Certificate::with('student.user:id,name')->findOrFail($id);
         $url = $request->getSchemeAndHttpHost() . '/verify/' . $c->verify_code;
-        $data = ['c' => $c, 'student' => $c->student, 'memo_bn' => BanglaFormat::digits($c->memo_no ?? ''), 'date_line' => BanglaFormat::dateLine($c->issued_date),
+        $data = ['c' => $c, 'issued' => app(\App\Services\InstitutionNames::class)->on(\App\Support\Tenancy::current(), $c->created_at ?? $c->issued_date), 'student' => $c->student, 'memo_bn' => BanglaFormat::digits($c->memo_no ?? ''), 'date_line' => BanglaFormat::dateLine($c->issued_date),
             'qr' => $c->verify_code ? AdmitCardService::qr($url) : null, 'verify_url' => $url];
         return response(app(PdfService::class)->render('pdf.certificate', $data, 'a4'), 200, ['Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="' . $c->certificate_no . '.pdf"', 'Cache-Control' => 'no-store']);

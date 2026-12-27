@@ -17,7 +17,7 @@ class PublicFeeReceiptController extends Controller
         $fees = app(FeeController::class);
         $receipt = collect($fees->receiptData($no))->except(['id', 'collector'])->all();
         $receipt['student'] = collect($receipt['student'])->except('id')->all();
-        return response()->json(['success' => true, 'data' => $receipt + ['institution' => $fees->receiptInstitution($pdf)]])
+        return response()->json(['success' => true, 'data' => $receipt + ['institution' => $fees->receiptInstitution($pdf, $receipt)]])
             ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
     }
 }

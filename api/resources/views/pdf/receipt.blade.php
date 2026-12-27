@@ -80,8 +80,8 @@
     <div class="head">
       <div class="logo-ring">@if (!empty($logo))<img class="logo" src="{{ $logo }}" alt="">@endif</div>
       <div class="who">
-        <div class="name">{{ $institution?->name }}</div>
-        @if ($altInst = \App\Support\AltName::institution())<div class="alt" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
+        <div class="name">{{ $issued['name'] ?? $institution?->name }}</div>
+        @if ($altInst = isset($issued) ? $issued['alt'] : \App\Support\AltName::institution())<div class="alt" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
         @if (!empty($contact['address']))<div class="addr">{{ $contact['address'] }}</div>@endif   {{-- D328 CONT.1 --}}
         @if (!empty($contact['phones']) || !empty($contact['email']))<div class="addr" dir="ltr">{{ implode(', ', $contact['phones'] ?? []) }}@if (!empty($contact['phones']) && !empty($contact['email'])) · @endif{{ $contact['email'] ?? '' }}</div>@endif
       </div>
@@ -130,7 +130,7 @@
       <div class="sig">{{ __('pdf.receipt.collector') }}@if (!empty($receipt['collector']))<small>{{ $receipt['collector'] }}</small>@endif</div>
     </div>
     @isset($qrUrl)<div class="qrurl" dir="ltr">{{ $qrUrl }}</div>@endisset
-    @if (!empty($footer))<div class="footer"><span><b>{{ $institution?->name }}</b> · {{ $footer }}</span></div>@endif
+    @if (!empty($footer))<div class="footer"><span><b>{{ $issued['name'] ?? $institution?->name }}</b> · {{ $footer }}</span></div>@endif
   </div>
 @endforeach
 </div>

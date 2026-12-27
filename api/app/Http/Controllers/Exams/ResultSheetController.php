@@ -119,7 +119,7 @@ class ResultSheetController extends Controller
     {
         [$s, $subjects, $rows] = $this->table($id);
         $paper = count($subjects) > 8 ? 'a3' : 'a4';
-        return response($pdf->render('pdf.tabulation', ['sheet' => $s, 'subjects' => $subjects, 'rows' => $rows], $paper, 'landscape'), 200,
+        return response($pdf->render('pdf.tabulation', ['issued' => $s->status === 'published' ? app(\App\Services\InstitutionNames::class)->on(\App\Support\Tenancy::current(), $s->published_at) : null, 'sheet' => $s, 'subjects' => $subjects, 'rows' => $rows], $paper, 'landscape'), 200,
             ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="tabulation-' . $s->id . '.pdf"']);
     }
 

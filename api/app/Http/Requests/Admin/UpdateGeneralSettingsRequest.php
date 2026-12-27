@@ -18,6 +18,10 @@ class UpdateGeneralSettingsRequest extends FormRequest
             'student_portal' => ['sometimes', 'required', 'boolean'],
             'use_gpa'        => ['sometimes', 'required', 'boolean'],
             'roll_scope'     => ['sometimes', 'required', Rule::in(['section', 'group'])],   // D296 GRP.5
+            // CONT.1: the institution's names; the main one is never empty, the English one not once it is written (SettingController)
+            'name'           => ['sometimes', 'required', 'string', 'max:150'],
+            'name_en'        => ['sometimes', 'nullable', 'string', 'max:150'],
+            'name_ar'        => ['sometimes', 'nullable', 'string', 'max:150'],
             'alt_name_locale' => ['sometimes', 'nullable', Rule::in(['ar', 'en'])],   // D214 MAD.3
             'name_alt'       => ['sometimes', 'nullable', 'string', 'max:150'],
             // owner 2026-12-13 (SF.2): the upazila / district the institution is in; a new admission's present address starts with them

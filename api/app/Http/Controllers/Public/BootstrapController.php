@@ -37,7 +37,8 @@ class BootstrapController extends Controller
         $lang = $this->settings->language($i);
         $plan = $i->plan;
         return [
-            'institution' => $i->only(['id', 'name', 'slug', 'institution_type', 'status']) + ['web_address' => $i->slug.'.'.config('tenancy.base_domain')],   // D251: the admin sees their address
+            'institution' => $i->only(['id', 'name', 'slug', 'institution_type', 'status']) + ['name_en' => app(\App\Services\InstitutionNames::class)->current($i)['name_en']]
+                + array_combine(['phone', 'email'], [implode(', ', ($c = $this->settings->contactFor($i, 'bn'))['phones']) ?: null, $c['email']]) + ['web_address' => $i->slug.'.'.config('tenancy.base_domain')],   // D251: the admin sees their address
             'terms'       => $this->terms($i),
             'locales'     => ['default' => $lang['default'], 'enabled' => $lang['enabled'], 'dir' => $this->dirs($lang['enabled'])],
             'modules'     => $this->gate->enabledModules($i),

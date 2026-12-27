@@ -6,6 +6,7 @@ import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
+import { useInstitutionName } from '../../features/brand/institutionName'
 import ResourcePage from '../../features/r3/ResourcePage'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -16,7 +17,6 @@ import { ErrorState } from '../../components/StateViews'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
-import { useInstitutionStore } from '../../store/institutionStore'
 import DateRangePicker from '../../components/DateRangePicker'
 import { FileDown, Printer, Share2, Image as ImageIcon } from 'lucide-react'
 import CashRegister from '../../features/cashbook/CashRegister'
@@ -68,7 +68,7 @@ export function CashBook() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language   // D356 (9): words and digits in the same language
   const toast = useUiStore.getState().addToast
-  const institution = useInstitutionStore(s => s.institution?.name)
+  const institution = useInstitutionName()
   const [range, setRange] = useState(() => ({ from: today(), to: today() }))
   const [heads, setHeads] = useState([])
   const sheets = useRef(null)

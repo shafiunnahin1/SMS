@@ -147,7 +147,7 @@ class ExamController extends Controller
         $merit = $this->exams->meritList($exam, $batchId, $groupId);
         if (($f['format'] ?? null) !== 'pdf') return response()->json(['success' => true, 'data' => $merit]);
         $batchName = $batchId ? \App\Models\Batch::whereKey($batchId)->value('name') : ($groupId ? \App\Models\AcademicGroup::whereKey($groupId)->value('name') : $exam->batch?->name);
-        return response($pdf->render('pdf.merit-list', ['exam' => $exam, 'merit' => $merit, 'batchName' => $batchName]), 200, [
+        return response($pdf->render('pdf.merit-list', ['issued' => app(\App\Services\InstitutionNames::class)->onExam(\App\Support\Tenancy::current(), $exam, 'results'), 'exam' => $exam, 'merit' => $merit, 'batchName' => $batchName]), 200, [
             'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="merit-list-' . $exam->id . '.pdf"',
         ]);
     }

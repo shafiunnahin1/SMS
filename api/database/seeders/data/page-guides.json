@@ -3181,7 +3181,7 @@
    "কী কাজে: ফি, রোল, GPA, প্রতিষ্ঠানের ঠিকানা ও বকেয়ার নিয়মের মতো পুরো প্রতিষ্ঠানের মূল সেটিং এক জায়গায় ঠিক করা।",
    "ওপরের ট্যাব থেকে \"সাধারণ\", \"মাদ্রাসা সেটিংস\" ও \"শব্দ-কোষ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
    "\"মাসের মাঝে ভর্তি হলে ফি\" আর \"রোলের ক্রম\" বেছে নিন; GPA, শিক্ষার্থী-পোর্টাল ও শ্রেণি/কোর্স ব্যবহার টিক দিয়ে চালু বা বন্ধ করুন।",
-   "প্রতিষ্ঠানের অবস্থান, ঠিকানা, ফোন (তিনটি পর্যন্ত) ও ইমেইল লিখুন; রসিদ ও ওয়েবসাইটে এগুলোই দেখায়।",
+   "প্রতিষ্ঠানের নাম (বাংলা ও ইংরেজি), অবস্থান, ঠিকানা, ফোন (তিনটি পর্যন্ত) ও ইমেইল শুধু এখানেই লিখুন; ওয়েবসাইট, রসিদ ও সব পাতা এগুলোই দেখায়। নাম বদলাতে পারেন শুধু অ্যাডমিন; আগে ইস্যু করা কাগজে আগের নামই থাকে।",
    "বকেয়ার জন্য প্রবেশপত্র বা ফলাফল আটকাতে চাইলে \"বকেয়ায় আটকানো\" অংশে টিক দিন এবং \"কখন\" বেছে নিন। শুরুতে এটি বন্ধ থাকে।",
    "শেষে নিচের \"সংরক্ষণ\" চাপুন।",
    "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
@@ -3190,7 +3190,7 @@
    "What for: the main settings of the whole institution in one place: fees, roll numbers, GPA, the address and the rule for dues.",
    "The tabs on top lead to \"General\", \"Madrasa settings\" and \"Terminology\"; you see only the ones you have access to.",
    "Choose \"Fee for a month joined late\" and \"Roll numbering\"; tick GPA, the student portal and classes / courses on or off.",
-   "Write the location, address, up to three phone numbers and the email; receipts and the website show these.",
+   "Write the institution's name (Bangla and English), location, address, up to three phone numbers and the email only here; the website, receipts and every page show these. Only the admin can change the name; papers issued earlier keep the earlier name.",
    "To hold back the admit card or result for dues, tick it under \"Hold back for dues\" and choose \"When\". It is off at first.",
    "Press \"Save\" at the bottom.",
    "Print: this page has no list to print, so no print button appears."

@@ -16,8 +16,8 @@
   @if (empty($bare)){{-- D301: a page that draws its own header per copy (fee receipt) --}}
   <div class="pdf-header">
     @if (!empty($logo))<img src="{{ $logo }}" height="40" alt="">@endif
-    <h1>{{ $institution?->name }}</h1>
-    @if ($altInst = \App\Support\AltName::institution())<div class="alt-name" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
+    <h1>{{ $issued['name'] ?? $institution?->name }}{{-- CONT.1: a paper issued before a rename keeps its names --}}</h1>
+    @if ($altInst = isset($issued) ? $issued['alt'] : \App\Support\AltName::institution())<div class="alt-name" dir="{{ \App\Support\AltName::dir() }}">{{ $altInst }}</div>@endif
   </div>
   @endif
   @yield('content')

@@ -25,6 +25,6 @@
       <span dir="ltr">{{ $verify_url }}</span>
     @endif
   </div>
-  <div class="sign">প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $institution?->name }}</div>
+  <div class="sign">প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $issued['name'] ?? $institution?->name }}</div>
 </div>
 @endsection

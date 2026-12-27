@@ -38,7 +38,7 @@ class TcController extends Controller
     {
         $tc = TcCertificate::with('student.user:id,name')->findOrFail($id);
         $s = $tc->student;
-        $data = ['tc' => $tc, 'student' => $s, 'memo_bn' => BanglaFormat::digits($tc->memo_no ?? ''), 'date_line' => BanglaFormat::dateLine($tc->issued_date),
+        $data = ['tc' => $tc, 'issued' => app(\App\Services\InstitutionNames::class)->on(\App\Support\Tenancy::current(), $tc->created_at ?? $tc->issued_date), 'student' => $s, 'memo_bn' => BanglaFormat::digits($tc->memo_no ?? ''), 'date_line' => BanglaFormat::dateLine($tc->issued_date),
             'from_bn' => $s->admission_date ? BanglaFormat::digits($s->admission_date->format('d/m/Y')) : null,
             'to_bn' => $tc->last_attendance_date ? BanglaFormat::digits($tc->last_attendance_date->format('d/m/Y')) : null];
         return response(app(PdfService::class)->render('pdf.tc', $data, 'a4'), 200, ['Content-Type' => 'application/pdf',

@@ -163,7 +163,7 @@ class ResultController extends Controller
         }
         $sheet = $this->exams->sheet($exam, $student, $this->useGpa());
         if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $sheet]);
-        return response($pdf->render('pdf.marksheet', ['sheet' => $sheet]), 200, [
+        return response($pdf->render('pdf.marksheet', ['sheet' => $sheet, 'issued' => app(\App\Services\InstitutionNames::class)->onExam(\App\Support\Tenancy::current(), $exam, 'results')]), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="marksheet-' . $student->student_id . '-' . $exam->id . '.pdf"',
         ]);

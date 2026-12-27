@@ -23,7 +23,7 @@ class PayslipService
         $locale = app()->getLocale();
         try {
             app()->setLocale($user?->locale ?? 'bn');
-            return app(PdfService::class)->render('pdf.payslip', ['item' => $item, 'run' => $run, 'name' => $user?->name ?? $payee->name,
+            return app(PdfService::class)->render('pdf.payslip', ['issued' => app(\App\Services\InstitutionNames::class)->on(Tenancy::current(), $run->approved_at), 'item' => $item, 'run' => $run, 'name' => $user?->name ?? $payee->name,
                 'designation' => $payee->designation, 'locale' => app()->getLocale()]);
         } finally { app()->setLocale($locale); }
     }

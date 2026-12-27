@@ -7,6 +7,7 @@ import { useUiStore } from '../../store/uiStore'
 import { useInstitutionStore } from '../../store/institutionStore'
 
 const MAX_BYTES = 1024 * 1024   // UploadLogoRequest: png / jpg / webp, at most 1 MB
+import { useInstitutionName } from './institutionName'
 
 // owner (2026-12-10): the institution's own logo (THEMING.md "Brand"), uploaded through the existing POST /admin/theme/logo;
 // the menu, login page and public website show it at once, without it the name's first letter shows (BrandLogo)
@@ -14,7 +15,7 @@ const MAX_BYTES = 1024 * 1024   // UploadLogoRequest: png / jpg / webp, at most 
 export default function InstitutionLogoCard({ bare = false }) {
   const { t } = useTranslation()
   const theme = useInstitutionStore(s => s.theme)
-  const name = useInstitutionStore(s => s.institution?.name) ?? ''
+  const name = useInstitutionName()
   const [busy, setBusy] = useState(false)
   const toast = (m, type) => useUiStore.getState().addToast(m, type)
   const upload = async (input) => {

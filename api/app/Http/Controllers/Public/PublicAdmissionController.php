@@ -51,8 +51,9 @@ class PublicAdmissionController extends Controller
         foreach (User::inTenant()->where('role', 'admin')->where('is_active', true)->get() as $admin) {
             $admin->notify(new GeneralNotification(__('messages.public_admission_title'), __('messages.public_admission_body', ['name' => $lead->name]), 'admission_lead', ['lead_id' => $lead->id]));
         }
-        if ($s['alert_sms'] && $i->phone) {
-            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('admission_new_lead', $i->phone, app(\App\Services\Sms\SmsTemplates::class)->text('admission_new_lead', ['name' => $lead->name, 'phone' => $lead->phone]));   // D208
+        $phone1 = app(\App\Services\InstitutionSettings::class)->contactFor($i)['phones'][0] ?? null;   // CONT.1: the first phone of the general settings
+        if ($s['alert_sms'] && $phone1) {
+            app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('admission_new_lead', $phone1, app(\App\Services\Sms\SmsTemplates::class)->text('admission_new_lead', ['name' => $lead->name, 'phone' => $lead->phone]));   // D208
         }
         return response()->json(['ok' => true, 'message' => $thanks, 'application_no' => $lead->application_no], 201);
     }

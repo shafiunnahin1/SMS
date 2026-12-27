@@ -46,15 +46,16 @@ describe('second-language names (D214 MAD.3)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/teachers', expect.objectContaining({ name: 'Rafiq', name_alt: 'رفيق' })))
   })
 
-  it('the admin chooses the language and the institution name', async () => {
+  it('the admin chooses the language; the own name of the institution is written in the general settings (CONT.1)', async () => {
     api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/admin/settings/general' ? { alt_name_locale: null, name_alt: null } : u === '/settings/calendar' ? { secondary: 'none', hijri_offset: 0 } : { enabled: false, pages_per_para: 20, stale_days: 7, show_parents: false } } }))
     api.put.mockResolvedValue({ data: { data: {} } })
     wrap(<MadrasaSettings />)
     const form = await screen.findByTestId('altname-settings')
     expect(form.querySelector('[name=name_alt]')).toBeNull()
     fireEvent.change(form.querySelector('[name=alt_name_locale]'), { target: { value: 'ar' } })
-    fireEvent.change(form.querySelector('[name=name_alt]'), { target: { value: 'المدرسة' } })
+    expect(form.querySelector('[name=name_alt]')).toBeNull()
+    expect(form.querySelector('a').getAttribute('href')).toBe('/admin/settings/general')
     fireEvent.click(form.querySelector('[data-action=save-altname]'))
-    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/settings/general', { alt_name_locale: 'ar', name_alt: 'المدرسة' }))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/admin/settings/general', { alt_name_locale: 'ar' }))
   })
 })

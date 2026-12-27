@@ -11,6 +11,8 @@ import { ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { useAuthStore } from '../../../store/authStore'
+import InstitutionNameFields from '../../../features/brand/InstitutionNameFields'
+import { useInstitutionStore } from '../../../store/institutionStore'
 import WebAddressCard from '../../../features/landing/WebAddressCard'
 
 // /admin/settings/general (GET|PUT /admin/settings/general): fee proration, GPA, student portal, programs; D197 AAD.1 the dues block
@@ -21,16 +23,17 @@ export default function GeneralSettings() {
   const hasReceiptPage = q.data?.fees?.receipt_page !== undefined   // D324 FEE.4: the receipt's QR page on / off (the server always reports it)
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   useEffect(() => {
-    if (q.data) reset({ ...q.data, fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
+    if (q.data) reset({ ...q.data, name: q.data.name ?? '', name_en: q.data.name_en ?? '', name_ar: q.data.name_ar ?? '', fee_proration: q.data.fee_proration, mode: q.data.fees.block_threshold.mode, value: q.data.fees.block_threshold.value ?? '',
       block_admit_card: q.data.fees.block_admit_card, block_result: q.data.fees.block_result, receipt_page: q.data.fees.receipt_page !== false, receipt_footer: q.data.fees.receipt_footer ?? '', receipt_footer_en: q.data.fees.receipt_footer_en ?? '', block_message: q.data.fees.block_message ?? '',
       location_union: q.data.location?.union ?? '', location_upazila: q.data.location?.upazila ?? '', location_district: q.data.location?.district ?? '',
       contact_address_bn: q.data.contact?.address_bn ?? '', contact_address_en: q.data.contact?.address_en ?? '', contact_email: q.data.contact?.email ?? '',
       contact_phone0: q.data.contact?.phones?.[0] ?? '', contact_phone1: q.data.contact?.phones?.[1] ?? '', contact_phone2: q.data.contact?.phones?.[2] ?? '' })
   }, [q.data, reset])
+  const canRename = useAuthStore(s => s.user?.role) === 'admin'   // CONT.1: a person who works here by a tick saves the rest of the page
   const mode = watch('mode')
   const onSubmit = async (v) => {
     try {
-      await api.put('/admin/settings/general', { fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
+      await api.put('/admin/settings/general', { ...(canRename && q.data.name !== undefined ? { name: v.name.trim(), name_en: v.name_en?.trim() || null, ...(q.data.alt_name_locale === 'ar' ? { name_ar: v.name_ar?.trim() || null } : {}) } : {}), fee_proration: v.fee_proration, use_gpa: Boolean(v.use_gpa), student_portal: Boolean(v.student_portal), use_programs: Boolean(v.use_programs), roll_scope: v.roll_scope || 'section',
         fees: { block_admit_card: Boolean(v.block_admit_card), block_result: Boolean(v.block_result), block_threshold: { mode: v.mode, value: v.mode === 'any' ? null : String(v.value) }, block_message: v.block_message || null, ...(hasReceiptPage ? { receipt_page: Boolean(v.receipt_page), receipt_footer: v.receipt_footer?.trim() || null, receipt_footer_en: v.receipt_footer_en?.trim() || null } : {}) },
         location: { union: v.location_union?.trim() || null, upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null },
         contact: { address_bn: v.contact_address_bn?.trim() || null, address_en: v.contact_address_en?.trim() || null, email: v.contact_email?.trim() || null,   // D328 CONT.1
@@ -38,6 +41,7 @@ export default function GeneralSettings() {
       useUiStore.getState().addToast(t('common.saved'))
       useAuthStore.getState().updateUser({ institution_location: { union: v.location_union?.trim() || null, upazila: v.location_upazila?.trim() || null, district: v.location_district?.trim() || null } })   // the admission form reads it
       qc.invalidateQueries({ queryKey: ['settings', 'general'] })
+      if (canRename) { useInstitutionStore.getState().loadBootstrap(); qc.invalidateQueries({ queryKey: ['public-site'] }) }   // the header, the tab and the papers follow at once
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f.replace('fees.block_threshold.', '').replace(/^contact\.phones\.(\d)$/, 'contact_phone$1').replace('contact.', 'contact_'), { message: m[0] })) }
   }
   if (q.isPending) return <Loader type="page" />
@@ -46,6 +50,7 @@ export default function GeneralSettings() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       <PageHeader title={t('general_settings.title')} />
+      <InstitutionNameFields register={register} errors={errors} data={q.data} canRename={canRename} />
       <WebAddressCard />
       <Card className="grid gap-3 sm:grid-cols-2">
         <Select label={t('general_settings.fee_proration')} options={['none', 'half_after_15'].map(x => ({ value: x, label: t(`general_settings.proration.${x}`) }))} {...register('fee_proration')} />

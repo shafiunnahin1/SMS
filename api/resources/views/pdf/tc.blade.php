@@ -31,5 +31,5 @@
   @endif
   আমি তার সর্বাঙ্গীণ মঙ্গল কামনা করি।
 </div>
-<div class="sign">প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $institution?->name }}</div>
+<div class="sign">প্রধান শিক্ষক / অধ্যক্ষ<br>{{ $issued['name'] ?? $institution?->name }}</div>
 @endsection
