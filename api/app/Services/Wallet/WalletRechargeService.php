@@ -38,6 +38,7 @@ class WalletRechargeService
                 $r->update(['receipt_path' => $path]);
             }
             AuditLog::record('wallet.recharge_requested', $r, ['method' => $r->method]);
+            \App\Jobs\SendWalletRequestSmsJob::dispatch((int) $r->institution_id, (int) $r->id)->afterCommit();   // D380 (5)
             return $r;
         });
     }
@@ -81,6 +82,7 @@ class WalletRechargeService
                 $balance = Money::toPaisa((string) $locked->sms_balance) + Money::toPaisa($r->amount);
                 $locked->forceFill(['sms_balance' => Money::format($balance)])->save();
                 SmsCreditTransaction::create(['type' => 'purchase', 'amount' => $r->amount, 'balance_after' => Money::format($balance), 'reference' => 'manual:' . $r->id, 'created_by' => $superAdmin->id]);
+                app(\App\Services\ExpenseService::class)->recordWalletRecharge($r->method, (string) $r->amount, 'manual:' . $r->id, $r->requested_by);   // D380
             }
             AuditLog::create(['institution_id' => $i->id, 'user_id' => $superAdmin->id, 'action' => $approve ? 'wallet.recharge_approved' : 'wallet.recharge_rejected',
                 'model' => 'WalletRechargeRequest', 'model_id' => $r->id, 'new_data' => ['method' => $r->method], 'ip_address' => request()->ip()]);
