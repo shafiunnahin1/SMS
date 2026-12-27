@@ -13,6 +13,7 @@ import { useUiStore } from '../../../store/uiStore'
 import { useAuthStore } from '../../../store/authStore'
 import InstitutionNameFields from '../../../features/brand/InstitutionNameFields'
 import { useInstitutionStore } from '../../../store/institutionStore'
+import LegalTextsCard from '../../../features/legal/LegalTextsCard'
 import WebAddressCard from '../../../features/landing/WebAddressCard'
 
 // /admin/settings/general (GET|PUT /admin/settings/general): fee proration, GPA, student portal, programs; D197 AAD.1 the dues block
@@ -48,6 +49,7 @@ export default function GeneralSettings() {
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const box = (name, label) => <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...register(name)} />{label}</label>
   return (
+    <div className="flex flex-col gap-4">
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4" noValidate>
       <PageHeader title={t('general_settings.title')} />
       <InstitutionNameFields register={register} errors={errors} data={q.data} canRename={canRename} />
@@ -89,5 +91,7 @@ export default function GeneralSettings() {
       </Card>
       <div className="flex justify-end"><Button type="submit" loading={isSubmitting}>{t('common.save')}</Button></div>
     </form>
+    {canRename && <LegalTextsCard />}   {/* D379 LGL.1: the real admin only */}
+    </div>
   )
 }

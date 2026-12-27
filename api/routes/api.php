@@ -297,6 +297,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/resources/{id}/reject',         [QbResourceController::class, 'reject'])->whereNumber('id')->middleware('role:content_moderator,super_admin');
     });
 
+    // D379 LGL.1: the institution's published privacy policy and terms, whatever its modules are
+    Route::get('/public/legal/{doc}', [\App\Http\Controllers\Public\PublicLegalController::class, 'show'])->whereIn('doc', ['privacy', 'terms'])->middleware(['tenant', 'locale', 'throttle:60,1']);
+
     // D202 PUB.2: the institution's public website on its own host, no login (docs/modules/public-website.md "API")
     Route::middleware(['tenant', 'locale', 'module:public_site', 'throttle:60,1'])->prefix('public')->group(function () {
         Route::get('/site',        [\App\Http\Controllers\Public\PublicSiteController::class, 'show']);
@@ -438,6 +441,9 @@ Route::prefix('v1')->group(function () {
             Route::put('/settings',                       [SettingController::class, 'update']);
             Route::get('/admin/settings/general',         [SettingController::class, 'general']);
             Route::put('/admin/settings/general',         [SettingController::class, 'updateGeneral']);
+            Route::get('/admin/settings/legal',           [\App\Http\Controllers\Admin\LegalTextController::class, 'show']);   // D379 LGL.1
+            Route::put('/admin/settings/legal/{doc}',     [\App\Http\Controllers\Admin\LegalTextController::class, 'update'])->whereIn('doc', ['privacy', 'terms'])->middleware('throttle:30,1');
+            Route::post('/admin/settings/legal/{doc}/publish', [\App\Http\Controllers\Admin\LegalTextController::class, 'publish'])->whereIn('doc', ['privacy', 'terms'])->middleware('throttle:30,1');
             Route::get('/admin/settings/language',        [SettingController::class, 'language']);
             Route::put('/admin/settings/language',        [SettingController::class, 'updateLanguage']);
             Route::get('/admin/theme',                    [ThemeController::class, 'show']);

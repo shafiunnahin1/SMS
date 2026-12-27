@@ -116,6 +116,7 @@ class RoleMatrixContractTest extends TestCase
             if ($uri === 'api/v1/hr/final-settlement/{type}/{id}/start') $path = 'hr/final-settlement/staff/999999/start';
             if ($uri === 'api/v1/hr/pf/{type}/{id}/statement.pdf') $path = 'hr/pf/staff/999999/statement.pdf';
             if ($uri === 'api/v1/sms/templates/{code}') $path = 'sms/templates/absent_alert';   // D374 CPL.1
+            if (str_starts_with($uri, 'api/v1/admin/settings/legal/')) $path = 'admin/settings/legal/privacy' . (str_ends_with($uri, '/publish') ? '/publish' : '');   // D379 LGL.1
             // D106: valid accounting action/report names so route constraints do not preempt the role middleware
             if ($uri === 'api/v1/accounting/vouchers/{id}/{action}') $path = 'accounting/vouchers/999999/post';
             if ($uri === 'api/v1/accounting/reports/{name}') $path = 'accounting/reports/trial-balance';

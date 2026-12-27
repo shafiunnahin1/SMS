@@ -15,7 +15,7 @@ test('F1 admin logs in and lands on the dashboard of their layout', async ({ pag
 })
 
 // Step 8.1 (D27): the privacy policy and the terms open from the sign-in screen, without a login; the draft banner shows until
-// the lawyer's text replaces public/legal/*.md
+// the institution's admin publishes its own text (D379 LGL.1)
 test('8.1 privacy and terms pages render the owner text', async ({ page }) => {
   const noErrors = watchConsole(page)
   await page.goto('/login')

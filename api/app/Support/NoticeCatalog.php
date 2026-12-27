@@ -117,7 +117,7 @@ final class NoticeCatalog
         'accounting.voucher.reversed' => ['now', 'admins and accountants'],
         'accounting.voucher.created' => ['now', 'admins and accountants, one count a day'], 'expense.created' => ['now', 'admins and accountants, one count a day'],
         'accounting.settings.updated' => self::SETTINGS, 'admission_fee_methods.updated' => self::SETTINGS, 'ai.review_setting' => self::SETTINGS, 'calendar.settings' => self::SETTINGS,
-        'hifz.settings' => self::SETTINGS, 'hostel.mess_settings' => self::SETTINGS, 'institution.updated' => self::SETTINGS, 'institution.renamed' => self::SETTINGS, 'library.settings' => self::SETTINGS,
+        'hifz.settings' => self::SETTINGS, 'hostel.mess_settings' => self::SETTINGS, 'institution.updated' => self::SETTINGS, 'institution.renamed' => self::SETTINGS, 'legal_text.published' => self::SETTINGS, 'library.settings' => self::SETTINGS,
         'memo_settings.updated' => self::SETTINGS, 'payment_gateway.disabled' => self::SETTINGS, 'payment_gateway.saved' => self::SETTINGS,
         'portal_page_settings.parent' => self::SETTINGS,
         'portal_page_settings.student' => self::SETTINGS,

@@ -533,3 +533,10 @@ None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tab
 php artisan make:migration create_cash_book_periods_table   # 2027_01_22_000001
 ```
 `cash_book_periods` is tenant scoped and append-only (D32): a close row, and a later `reopen` row (`reverses_id`) to undo it. Purged with the cash book history.
+
+## D379 — privacy policy and terms of an institution
+
+```bash
+php artisan make:migration create_institution_legal_texts_table   # D379 LGL.1
+```
+Tenant scoped; purge before `users`.

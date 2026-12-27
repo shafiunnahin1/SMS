@@ -90,6 +90,9 @@ return [
     'GET api/v1/admin/reports/{type}' => ['admin'],
     'GET api/v1/admin/settings/general' => ['admin'],
     'PUT api/v1/admin/settings/general' => ['admin'],
+    'GET api/v1/admin/settings/legal' => ['admin'],   // D379 LGL.1
+    'PUT api/v1/admin/settings/legal/{doc}' => ['admin'],
+    'POST api/v1/admin/settings/legal/{doc}/publish' => ['admin'],
     'GET api/v1/admin/settings/language' => ['admin'],
     'PUT api/v1/admin/settings/language' => ['admin'],
     'GET api/v1/admin/settings/sms-sender' => ['admin'],

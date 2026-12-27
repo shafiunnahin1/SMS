@@ -1028,7 +1028,24 @@
   "legal": {
    "privacy": "Privacy policy",
    "terms": "Terms of service",
-   "draft": "Draft - this text has not yet been reviewed by a lawyer and is not the final policy."
+   "draft": "Draft — the institution has not finalised and published this text yet.",
+   "updated": "Published on {{date}}",
+   "edit_title": "Privacy policy and terms of service",
+   "edit_hint": "This text goes to the privacy policy and terms pages of your website. Until you publish it, the page is marked \"draft\".",
+   "edit_format": "Start a line with # for a large heading, ## for a small heading, - for a list. Leave {{name_tag}} and {{contact_tag}} as they are; the name and contact from the general settings are filled in there.",
+   "own_risk": "The starting text has not been checked by a lawyer. Read it, change it if needed, and publish it on the institution's own responsibility.",
+   "text_bn": "Bangla text",
+   "text_en": "English text",
+   "en_hint": "If this is empty, the English page shows the Bangla text too.",
+   "save_draft": "Save draft",
+   "publish": "Publish",
+   "preview": "Preview",
+   "saved": "Draft saved",
+   "published": "Published",
+   "never": "Not published yet",
+   "last": "Last published: {{date}}, {{by}}",
+   "pending": "The draft has changes that are not published yet",
+   "open": "Open the page"
   },
   "qb": {
    "curriculum": "Question bank: curriculum",
