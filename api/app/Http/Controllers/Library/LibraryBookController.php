@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\DB;
 // removed only if it was never issued, and its total copies never go below the copies out.
 class LibraryBookController extends Controller
 {
-    /** GET /library/books?q=&category= */
+    /** GET /library/books?q=&category=&page=&per_page= */
     public function index(Request $request)
     {
-        $f = $request->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:100']);
+        $f = $request->validate(['q' => 'nullable|string|max:100', 'category' => 'nullable|string|max:100', 'page' => 'nullable|integer|min:1', 'per_page' => 'nullable|integer|min:1|max:200']);
         $rows = Book::query()->when($f['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w->where('title', 'like', "%{$v}%")->orWhere('author', 'like', "%{$v}%")->orWhere('isbn', $v)))
-            ->when($f['category'] ?? null, fn ($q, $v) => $q->where('category', $v))->orderBy('title')->paginate(50);
+            ->when($f['category'] ?? null, fn ($q, $v) => $q->where('category', $v))->orderBy('title')->orderBy('id')->paginate((int) ($f['per_page'] ?? 50));
         return response()->json(['success' => true, 'data' => collect($rows->items())->map(fn ($b) => self::row($b))->values(),
-            'meta' => ['total' => $rows->total(), 'categories' => Book::whereNotNull('category')->distinct()->orderBy('category')->pluck('category')]]);
+            'meta' => ['total' => $rows->total(), 'last_page' => $rows->lastPage(), 'categories' => Book::whereNotNull('category')->distinct()->orderBy('category')->pluck('category')]]);
     }
 
     /** POST /library/books */

@@ -1857,7 +1857,7 @@
    "\"মেস\" ট্যাবে হিসাবের পদ্ধতি ঠিক করুন, \"বেলা\" ট্যাবে কে কোন বেলা খায়নি তার টিক তুলুন, \"বাজার\" ট্যাবে খরচ লিখুন।",
    "মিল রেট পদ্ধতিতে মাস শেষে সব বাজার লিখে \"মাস বন্ধ করুন\" চাপুন; প্রত্যেকের টাকা বকেয়ায় ওঠে।",
    "শিক্ষার্থী চলে গেলে \"বরাদ্দ\" ট্যাবে \"চেক-আউট\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
-   "প্রিন্ট: \"আসনের হিসাব\" ট্যাব খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। অন্য ট্যাবে ছাপার বোতাম নেই।"
+   "প্রিন্ট: যে ট্যাবের তালিকা দরকার সেটি খুলে, তারিখ বা মাস থাকলে বেছে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
    "What for: keeping hostel rooms, who lives where, the night roll call, the mess and the bazar.",
@@ -1867,7 +1867,7 @@
    "Set the billing mode in the \"Mess\" tab, untick meals not taken in the \"Meals\" tab, and write the spending in the \"Bazar\" tab.",
    "With the meal rate mode, write all the bazar at the end of the month and press \"Close the month\"; each amount joins the dues.",
    "When a student leaves press \"Check out\" in the \"Allocations\" tab; earlier unpaid fees stay due.",
-   "Print: open the \"Occupancy\" tab and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. The other tabs have no print buttons."
+   "Print: open the tab whose list you need, choose the date or month if there is one, and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "রুমের মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
@@ -2442,20 +2442,20 @@
   "steps_bn": [
    "কী কাজে: বইয়ের তালিকা রাখা, বই দেওয়া-নেওয়া ও দেরির জরিমানা আদায় করা।",
    "\"সেটিং\" ট্যাবে বই কত দিনের জন্য দেওয়া হবে ও প্রতিদিনের জরিমানা ঠিক করুন।",
-   "\"বই\" ট্যাবে \"নতুন বই\" ঘরে নাম, লেখক, ISBN, ধরন, তাক ও মোট কপি দিয়ে সংরক্ষণ করুন। তালিকায় একবারে ৫০টি বই আসে; বাকিগুলো নাম, লেখক বা ISBN দিয়ে খুঁজুন।",
+   "\"বই\" ট্যাবে \"নতুন বই\" ঘরে নাম, লেখক, ISBN, ধরন, তাক ও মোট কপি দিয়ে সংরক্ষণ করুন। তালিকায় আগে ৫০টি বই আসে; বাকিগুলোর জন্য নিচের \"আরও দেখান\" বা \"সব দেখান\" চাপুন, অথবা নাম দিয়ে খুঁজুন।",
    "\"বই দিন\" ট্যাবে বই বেছে শিক্ষার্থীর আইডি লিখে \"বই দিন\" চাপুন; ফেরতের শেষ দিন দেখা যায়।",
    "ফেরত এলে \"বাইরে থাকা বই\" ট্যাবে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা নিজে থেকে হিসাব হয়।",
    "\"মেয়াদোত্তীর্ণ ও জরিমানা\" ট্যাবে কীভাবে টাকা দিলেন বেছে \"জরিমানা আদায়\" চাপুন, রসিদ হয়। ছেড়ে দিতে \"মওকুফ\" চেপে কারণ লিখুন।",
-   "প্রিন্ট: এই পাতায় এখনো ছাপার বোতাম নেই; দরকার হলে ব্রাউজারের নিজের প্রিন্ট ব্যবহার করুন।"
+   "প্রিন্ট: \"বই\", \"বাইরে থাকা বই\" বা \"মেয়াদোত্তীর্ণ ও জরিমানা\" ট্যাব খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে বইগুলো দেখা যাচ্ছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
    "What for: keeping the book list, issuing and taking back books, and collecting late fines.",
    "In the \"Settings\" tab set the loan days and the fine per day.",
-   "In the \"Books\" tab fill \"New book\" with the title, author, ISBN, category, shelf and total copies, and save. The list shows 50 books at a time; search the rest by title, author or ISBN.",
+   "In the \"Books\" tab fill \"New book\" with the title, author, ISBN, category, shelf and total copies, and save. The list first shows 50 books; press \"Show more\" or \"Show all\" below for the rest, or search by title.",
    "In the \"Issue a book\" tab choose the book, write the student ID and press \"Issue\"; the due date is shown.",
    "When a book comes back press \"Take back\" in the \"Books out\" tab; a late fine is worked out by itself.",
    "In the \"Overdue and fines\" tab choose how it was paid and press \"Collect fine\"; a receipt is made. To let it go press \"Waive\" and write the reason.",
-   "Print: this page has no print buttons yet; if you need paper, use the browser's own print."
+   "Print: open the \"Books\", \"Books out\" or \"Overdue and fines\" tab and press \"Print\" on top; it prints the books shown on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "বই ফেরত পেয়েও \"ফেরত নিন\" না চাপা; তখন জরিমানা বাড়তেই থাকে।",
@@ -3468,7 +3468,7 @@
    "তালিকায় রুটের নামে চাপুন; নিচে স্টপের নাম ও সময় দিয়ে \"স্টপ যোগ\" চাপুন।",
    "একই জায়গায় শিক্ষার্থীর আইডি, স্টপ ও যাতায়াত বেছে \"রুটে বসান\" চাপুন। যে মাসে শুরু, সেই মাস থেকে ফি বকেয়ায় যোগ হয়।",
    "কেউ ছেড়ে দিলে \"রুট থেকে নামান\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
-   "প্রিন্ট: এই পাতায় এখনো ছাপার বোতাম নেই; দরকার হলে ব্রাউজারের নিজের প্রিন্ট ব্যবহার করুন।"
+   "প্রিন্ট: রুটের তালিকা বা \"গাড়ি\" ট্যাবে ওপরের \"প্রিন্ট\" চাপুন। একটি রুট খুলে ছাপলে তার স্টপ ও শিক্ষার্থীর তালিকা আসে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
    "What for: keeping vehicles, routes, stops and which student rides which route.",
@@ -3477,7 +3477,7 @@
    "Press the route name in the list; below, give the stop name and times and press \"Add stop\".",
    "In the same place give the student ID, stop and direction and press \"Put on route\". The fee joins the dues from the month it starts.",
    "When someone leaves press \"Take off route\"; earlier unpaid fees stay due.",
-   "Print: this page has no print buttons yet; if you need paper, use the browser's own print."
+   "Print: press \"Print\" on top of the route list or the \"Vehicles\" tab. Open one route and print to get its stops and students. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",

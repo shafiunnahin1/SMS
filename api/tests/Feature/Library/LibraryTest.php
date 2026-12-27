@@ -124,4 +124,15 @@ class LibraryTest extends TestCase
         $this->api('PUT', $otherHost, "library/books/{$book['id']}", $otherAdmin, ['title' => 'x'])->assertNotFound();
         $this->api('GET', $otherHost, "library/history/{$student->id}", $otherAdmin)->assertNotFound();
     }
+
+    // the list is asked page by page, so "show all" and the print can reach every book
+    public function test_the_book_list_comes_page_by_page_and_says_how_many_pages_there_are(): void
+    {
+        [, $admin, , $h] = $this->school('lib-pages');
+        foreach (['A', 'B', 'C'] as $n) $this->api('POST', $h, 'library/books', $admin, ['title' => "Book {$n}"])->assertCreated();
+        $first = $this->api('GET', $h, 'library/books?per_page=2', $admin)->assertOk()->assertJsonPath('meta.total', 3)->assertJsonPath('meta.last_page', 2);
+        $this->assertSame(['Book A', 'Book B'], $first->json('data.*.title'));
+        $this->assertSame(['Book C'], $this->api('GET', $h, 'library/books?per_page=2&page=2', $admin)->json('data.*.title'));
+        $this->api('GET', $h, 'library/books?per_page=201', $admin)->assertStatus(422);
+    }
 }
