@@ -76,4 +76,5 @@ return [
     'presence_in_title' => 'চেক-ইন', 'presence_in_body' => 'আপনার চেক-ইন হয়েছে।',
     'presence_out_title' => 'চেক-আউট', 'presence_out_body' => 'আপনার চেক-আউট হয়েছে।',
     'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => 'অফিস থেকে আপনার হাজিরা দেওয়া বা বদলানো হয়েছে।',
+    'presence_request_title' => 'হাজিরার অনুরোধ', 'presence_request_body' => 'আপনার হাজিরার অনুরোধের সিদ্ধান্ত হয়েছে।',   // D383 (11) WIFI.6
 ];

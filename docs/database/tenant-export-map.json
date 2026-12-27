@@ -221,6 +221,7 @@
   "sms_templates",
   "sms_campaigns",
   "staff_attendance_grants",
+  "staff_attendance_requests",
   "staff_attendances",
   "staff_mapping_reviews",
   "student_documents",
@@ -1551,6 +1552,15 @@
     "batch_id": "batches",
     "granted_by": "users",
     "revoked_by": "users",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "staff_attendance_requests": {
+   "refs": {
+    "decided_by": "users",
+    "staff_id": "staff_members",
+    "teacher_id": "teachers",
     "user_id": "users"
    },
    "polymorphic": []

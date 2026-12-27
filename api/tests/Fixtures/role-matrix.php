@@ -1010,6 +1010,16 @@ return [
     'GET api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
     'POST api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
     'DELETE api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
+    // D383 WIFI.6
+    'POST api/v1/teacher-attendance/cancel' => ['admin', 'institution_staff'],
+    'POST api/v1/hr/staff-attendance/cancel' => ['admin', 'accountant', 'institution_staff'],
+    'GET api/v1/teacher-attendance/requests/teacher' => ['admin', 'institution_staff'],
+    'GET api/v1/teacher-attendance/requests/staff' => ['admin', 'institution_staff'],
+    'POST api/v1/teacher-attendance/requests/teacher/{id}/decision' => ['admin', 'institution_staff'],
+    'POST api/v1/teacher-attendance/requests/staff/{id}/decision' => ['admin', 'institution_staff'],
+    'GET api/v1/presence/requests' => ['accountant', 'admin', 'institution_staff', 'teacher'],
+    'POST api/v1/presence/requests' => ['accountant', 'admin', 'institution_staff', 'teacher'],
+    'POST api/v1/presence/requests/{id}/cancel' => ['accountant', 'admin', 'institution_staff', 'teacher'],
     // D383 WIFI.1
     'GET api/v1/presence/me' => ['admin', 'accountant', 'teacher', 'institution_staff'],
     'POST api/v1/presence/phone' => ['admin', 'accountant', 'teacher', 'institution_staff'],
@@ -1089,8 +1099,8 @@ return [
     'PUT api/v1/teachers/{id}' => ['admin'],
     'DELETE api/v1/teachers/{id}' => ['admin'],
     // D85 R3.4 routes; teacher transition is own-pending cancel only.
-    'GET api/v1/teacher-attendance' => ['admin'],
-    'POST api/v1/teacher-attendance' => ['admin'],
+    'GET api/v1/teacher-attendance' => ['admin', 'institution_staff'],
+    'POST api/v1/teacher-attendance' => ['admin', 'institution_staff'],
     'GET api/v1/hr/staff' => ['admin', 'institution_staff', 'accountant'],
     'POST api/v1/hr/staff' => ['admin','accountant'],
     'GET api/v1/hr/staff/{id}' => ['admin', 'institution_staff', 'accountant'],

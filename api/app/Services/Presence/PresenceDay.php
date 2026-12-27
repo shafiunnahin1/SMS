@@ -2,7 +2,7 @@
 
 namespace App\Services\Presence;
 
-use App\Models\{DevicePunch, PresenceEvent, PresenceGap, StaffAttendance, StaffMember, Teacher, TeacherAttendance};
+use App\Models\{DevicePunch, PresenceEvent, PresenceGap, StaffAttendance, StaffAttendanceRequest, StaffMember, Teacher, TeacherAttendance};
 use App\Services\Hr\PayrollFreeze;
 use App\Services\Notifications\PresenceAnnouncer;
 use Carbon\CarbonImmutable;
@@ -110,6 +110,7 @@ class PresenceDay
             $this->freeze->holds($type, $payee->id, $date) => 'payroll',
             !$this->people->workingDay($date) => 'holiday',
             $this->people->onLeave($type, $payee, $date) => 'leave',
+            StaffAttendanceRequest::voided($type, $payee->id, $date) => 'cancelled',   // D383 (12) WIFI.6
             default => '',
         };
     }

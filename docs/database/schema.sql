@@ -4969,3 +4969,31 @@ ALTER TABLE mobile_devices ADD COLUMN attendance_location_on TINYINT(1) NULL;
 ALTER TABLE mobile_devices ADD COLUMN attendance_state_at TIMESTAMP NULL;
 ALTER TABLE mobile_devices ADD COLUMN attendance_seen_at TIMESTAMP NULL;             -- the last request with the attendance key
 CREATE UNIQUE INDEX unique_mobile_device_attendance_key ON mobile_devices(institution_id, attendance_key_hash);
+
+-- ---------- D383 WIFI.6: a request for the own attendance of a day (teacher or staff member) ----------
+CREATE TABLE staff_attendance_requests (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NULL,                 -- who asked; NULL only on a void row of a person without a login
+    teacher_id BIGINT UNSIGNED NULL,              -- exactly one of teacher_id / staff_id
+    staff_id BIGINT UNSIGNED NULL,
+    date DATE NOT NULL,
+    kind ENUM('request','void') NOT NULL DEFAULT 'request',   -- void: an entry of that day was cancelled by hand; no router or device fills it again
+    check_in TIME NULL,
+    check_out TIME NULL,
+    reason VARCHAR(255) NULL,                     -- never in a push text
+    status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending',
+    decided_by BIGINT UNSIGNED NULL,
+    decided_at TIMESTAMP NULL,
+    decision_note VARCHAR(255) NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_staff_attendance_requests_status (institution_id, status, date),
+    INDEX idx_staff_attendance_requests_teacher (institution_id, teacher_id, date),
+    INDEX idx_staff_attendance_requests_staff (institution_id, staff_id, date),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (teacher_id) REFERENCES teachers(id),
+    FOREIGN KEY (staff_id) REFERENCES staff_members(id),
+    FOREIGN KEY (decided_by) REFERENCES users(id)
+);

@@ -151,6 +151,7 @@ export const MENU = {
   ],
   institution_staff: [
     it('profile','/staff/profile','আমার তথ্য',{since: 'R3',icon:'UserRound',staff_access:true}),
+    it('my-attendance','/staff/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance',staff_access:true}),   // D383 (11) WIFI.6
     it('students','/staff/students','ছাত্রছাত্রী',{icon:'Users',module:'students',staffKey:'staff.student.index',staff_access:true}),   // D169 STW.2
     it('leads','/staff/leads','ভর্তি-আবেদন',{icon:'UserPlus',module:'leads',staffKey:'staff.lead.read',staff_access:true}),   // D204 GAP.3
     it('referrals','/staff/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',staff_access:true}),   // D203 REF.1: own identity, no duty key
@@ -178,6 +179,7 @@ export const MENU = {
   teacher: [
     it('dashboard','/teacher/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound'}),   // D292 PRF.1
+    it('my-attendance','/teacher/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
     it('students','/teacher/students','ছাত্রছাত্রী',{icon:'Users',module:'students'}),   // D287 TSA.1
     it('referrals','/teacher/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',teacherFeature:'referrals'}),   // D203 REF.1
     it('attendance','/teacher/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true,teacherFeature:'attendance'}),
@@ -273,6 +275,7 @@ export const MENU = {
   ],
   accountant: [
     it('dashboard','/accountant/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
+    it('my-attendance','/accountant/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
     it('admission','/accountant/admission','ভর্তির আবেদন-ফি',{icon:'ClipboardList',module:'admission_cycle'}),   // D209 ACY.2
     it('collect','/accountant/fees/collect','ফি আদায়',{icon:'Wallet',module:'fees',primary:true}),
     it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true,tab:'acc-dues'}),

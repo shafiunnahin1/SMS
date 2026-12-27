@@ -419,4 +419,11 @@ return [
     'presence_missing_teacher_start' => 'First set the start time of the teachers.',
     'presence_missing_staff_start' => 'First set the start time of the staff.',
     'presence_missing_network' => 'First save at least one router.',
+    // D383 WIFI.6
+    'attendance_request_days' => 'You can ask only for today and the 3 days before.',
+    'attendance_request_time' => 'Give at least one time, of coming or of leaving.',
+    'attendance_request_order' => 'The time of leaving must be after the time of coming.',
+    'attendance_request_future' => 'That time has not come yet.',
+    'attendance_request_leave' => 'There is an approved leave on this day.',
+    'attendance_request_waiting' => 'A request for this day is waiting already.',
 ];

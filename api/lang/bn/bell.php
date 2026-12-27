@@ -122,4 +122,8 @@ return [
     'presence_phone_approved_title' => 'হাজিরার ফোন', 'presence_phone_approved_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়েছে। অ্যাপটি একবার খুলুন।',
     'presence_phone_refused_title' => 'হাজিরার ফোন', 'presence_phone_refused_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়নি। অফিসে কথা বলুন।',
     'presence_phone_revoked_title' => 'হাজিরার ফোন', 'presence_phone_revoked_body' => 'আপনার হাজিরার ফোন বাতিল করা হয়েছে। অফিসে কথা বলুন।',
+    // D383 (11) WIFI.6
+    'request_staff_attendance_title' => 'হাজিরার অনুরোধ', 'request_staff_attendance_body' => ':name হাজিরার একটি অনুরোধ পাঠিয়েছেন।',
+    'presence_request_approved_title' => 'হাজিরার অনুরোধ', 'presence_request_approved_body' => ':date তারিখের আপনার হাজিরার অনুরোধ অনুমোদিত হয়েছে।',
+    'presence_request_rejected_title' => 'হাজিরার অনুরোধ', 'presence_request_rejected_body' => ':date তারিখের আপনার হাজিরার অনুরোধ অনুমোদিত হয়নি।',
 ];

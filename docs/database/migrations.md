@@ -551,3 +551,8 @@ php artisan make:migration add_attendance_phone_to_mobile_devices     # D383 WIF
 php artisan make:migration scope_attendance_key_to_institution           # D383 WIFI.1, D12
 ```
 The three presence tables listed under RM above were brought forward: one migration, `2027_02_03_000001`, makes them. Tenant scoped; purge `presence_gaps`, `presence_events`, `presence_networks` before `mobile_devices` and `users`. `presence_events.mobile_sync_operation_id` has no foreign key until RM creates `mobile_sync_operations`. The key hash, the salt and the routers' last public addresses are never exported.
+
+```bash
+php artisan make:migration create_staff_attendance_requests_table   # D383 WIFI.6
+```
+Tenant scoped; purge before `teachers`, `staff_members` and `users`.

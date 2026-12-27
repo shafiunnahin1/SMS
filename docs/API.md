@@ -550,6 +550,11 @@ GET  /presence/phones                          admin; those waiting first
 POST /presence/phones/{id}/decision            admin; {decision: approve|refuse|revoke}
 GET  /presence/gaps?date=&status=              admin
 POST /presence/gaps/{id}/decision              admin; {decision: approve|reject, note?} -> a new row over the old one; 409 when decided already
+GET|POST /presence/requests                    WIFI.6, own requests; {date (today or 3 days before), check_in?, check_out?, reason?}; 409 attendance_request_waiting when one waits for that day
+POST /presence/requests/{id}/cancel            own, while it waits
+GET  /teacher-attendance/requests/{teacher|staff}?status=   WIFI.6; admin, page tick t-att, or the key staff.{teacher|staff}_attendance.store; with the row the day has by now
+POST /teacher-attendance/requests/{teacher|staff}/{id}/decision   same; {decision: approve|reject, status?: present|late, check_in?, check_out?, note?}; the first decision holds (409); 403 own_matter
+POST /teacher-attendance/cancel, /hr/staff-attendance/cancel   WIFI.6; {teacher_id|staff_id, date, note?}: the entry goes, its values stay in the audit log, no router or device fills the day again
 GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial
 GET  /presence/review                          admin; {clock, payroll, silent, together}
 GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)

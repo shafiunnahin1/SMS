@@ -27,7 +27,7 @@ class TenantPurgeService
         'inventory_movements', 'inventory_items',   // R3.9 store: movements reference items
         'domain_purchases',   // D281 CDM.3: before institution_domains and sms_credit_transactions (FKs to both)
         'institution_domains',   // D270 CDM.1 (FK institutions); the daily sweep already removed their Cloudflare hostnames
-        'presence_gaps', 'presence_events', 'presence_networks',   // D383 WIFI.1
+        'staff_attendance_requests', 'presence_gaps', 'presence_events', 'presence_networks',   // D383 WIFI.1
         'mobile_devices',   // D273 RM.1 (FK users); later RM tables (sync, presence) go before it - docs/database/migrations.md
         'institution_legal_texts',   // D379 LGL.1 (FK users)
         'gallery_items', 'gallery_albums',   // D364 GAL.1

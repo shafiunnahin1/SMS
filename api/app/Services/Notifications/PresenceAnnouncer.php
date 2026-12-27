@@ -2,7 +2,8 @@
 
 namespace App\Services\Notifications;
 
-use App\Models\{MobileDevice, StaffMember, Teacher, User};
+use App\Models\{DepartmentDuty, DepartmentDutyAssignment, DepartmentMembership, MobileDevice, StaffAttendanceRequest, StaffMember, Teacher, User};
+use App\Services\DepartmentDutyPermissionService;
 use App\Services\Presence\PresencePeople;
 use App\Services\SmsService;
 use App\Support\{BanglaFormat, Tenancy};
@@ -30,6 +31,31 @@ class PresenceAnnouncer
     public function edited(Teacher|StaffMember $payee, string $date): void
     {
         if ($payee->user_id) $this->bell->later([(int) $payee->user_id], 'presence_edited', 'bell.presence_edited', ['date' => CarbonImmutable::parse($date)->format('d/m/Y')], ['date' => $date], "presence_edited:{$payee->user_id}:{$date}:" . now()->getTimestamp());
+    }
+
+    /** D383 (11) WIFI.6: everyone who may enter this attendance, else the admins; never with the reason */
+    public function requested(StaffAttendanceRequest $r, User $u): void
+    {
+        $to = array_values(array_unique([...$this->deciders('t-att', $u->id), ...$this->dutyHolders("staff.{$r->payeeType()}_attendance.store", $u->id)])) ?: $this->admins();
+        $this->bell->later($to, 'request_waiting', 'bell.request_staff_attendance', ['name' => $u->name], ['of' => 'attendance', 'kind' => $r->payeeType()], "request-staff_attendance:{$r->id}");
+    }
+
+    public function requestDecided(StaffAttendanceRequest $r): void
+    {
+        if ($r->user_id) $this->bell->later([(int) $r->user_id], 'presence_request', "bell.presence_request_{$r->status}", ['date' => $r->date->format('d/m/Y')], ['date' => $r->date->toDateString()], "presence_request:{$r->id}");
+    }
+
+    /** @return int[] who holds the key by an active duty of an active department (D90, checked by the same service as the routes) */
+    private function dutyHolders(string $key, int $but): array
+    {
+        $out = [];
+        foreach (DepartmentDuty::where('status', 'active')->whereJsonContains('permission_keys', $key)->get(['id', 'department_id']) as $duty) {
+            $members = DepartmentMembership::whereIn('id', DepartmentDutyAssignment::where('duty_id', $duty->id)->where('status', 'active')->select('membership_id'))->pluck('user_id');
+            foreach (User::inTenant()->whereIn('id', $members)->where('id', '!=', $but)->get() as $u) {
+                if (app(DepartmentDutyPermissionService::class)->has($u, (int) $duty->department_id, $key)) $out[] = (int) $u->id;
+            }
+        }
+        return $out;
     }
 
     /** another phone waits for the admin */

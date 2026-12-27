@@ -8,9 +8,10 @@ use Illuminate\Validation\ValidationException;
 
 class StaffAttendanceService
 {
-    public function save(string $type, array $data): int
+    /** @param bool $tell false: the caller tells the person itself (a decided request) */
+    public function save(string $type, array $data, bool $tell=true): int
     {
-        return DB::transaction(function () use ($type,$data) {
+        return DB::transaction(function () use ($type,$data,$tell) {
             Tenancy::current()->newQuery()->whereKey(Tenancy::current()->id)->lockForUpdate()->firstOrFail();
             $parent=$type==='teacher'?Teacher::class:StaffMember::class;
             $model=$type==='teacher'?TeacherAttendance::class:StaffAttendance::class;
@@ -39,10 +40,13 @@ class StaffAttendanceService
                 if(($new['note']??null) && $new['note']!==$row->getRawOriginal('note')) $changed=true;
                 // D383 WIFI.1: a whole list saved again does not take over a row the router or a device wrote and nobody touched
                 if(!$changed && $row->marked_by===null) continue;
+                // D383 (12): nobody but an admin edits the own attendance
+                if($changed && auth()->user() && AttendanceRequestService::own(auth()->user(),$payee->user_id)) throw new \App\Exceptions\BusinessException('own matter','own_matter',403);
                 if($changed && app(PayrollFreeze::class)->holds($type,$payee->id,$date)) throw ValidationException::withMessages(['date'=>__('errors.presence_payroll_closed')]);
+                $old=$row->exists?array_intersect_key($row->getRawOriginal(),array_flip(['status','check_in','check_out','note','marked_by'])):null;   // D383 (12)
                 $row->fill($new+['marked_by'=>auth()->id()])->save();
-                AuditLog::record('attendance.marked',$row);
-                if($changed) app(\App\Services\Notifications\PresenceAnnouncer::class)->edited($payee,$date);
+                AuditLog::record('attendance.marked',$row,['old'=>$old,'new'=>array_intersect_key($row->getAttributes(),array_flip(['status','check_in','check_out','note','marked_by']))]);
+                if($changed && $tell) app(\App\Services\Notifications\PresenceAnnouncer::class)->edited($payee,$date);
             }
             return count($data['records']);
         });
