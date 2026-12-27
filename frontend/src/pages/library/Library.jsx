@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
@@ -15,6 +15,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import PrintTable from '../../features/print/PrintTable'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 
@@ -46,7 +47,14 @@ function Books() {
   const canManage = useStaffCan('staff.library.manage')
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
-  const list = useQuery({ queryKey: ['library', 'books', q, category], queryFn: () => api.get('/library/books', { params: { q: q || undefined, category: category || undefined } }).then(r => r.data) })
+  // 50 at a time, "show all" asks for the rest in larger pages: the print has what is on the screen
+  const [size, setSize] = useState(50)
+  const list = useInfiniteQuery({ queryKey: ['library', 'books', q, category, size], initialPageParam: 1, placeholderData: (old) => old,
+    queryFn: ({ pageParam }) => api.get('/library/books', { params: { q: q || undefined, category: category || undefined, page: pageParam, per_page: size } }).then(r => r.data),
+    getNextPageParam: (last, pages) => (pages.length < (last.meta?.last_page ?? 1) ? pages.length + 1 : undefined) })
+  const books = (list.data?.pages ?? []).flatMap(p => p.data)
+  const total = list.data?.pages[0]?.meta?.total ?? books.length
+  useEffect(() => { if (size > 50 && list.hasNextPage && !list.isFetching && !list.isError) list.fetchNextPage() }, [size, list])
   const blank = { title: '', author: '', isbn: '', category: '', total_copies: '1', shelf_location: '', published_year: '' }
   const [f, setF] = useState(blank)
   const [editing, setEditing] = useState(null)
@@ -63,16 +71,18 @@ function Books() {
     onConfirm: async () => { try { await api.delete(`/library/books/${b.id}`); qc.invalidateQueries({ queryKey: ['library'] }) } catch { /* shown by the interceptor */ } } })
   const edit = (b) => { setEditing(b.id); setF(Object.fromEntries(Object.keys(blank).map(k => [k, b[k] == null ? '' : String(b[k])]))) }
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <><PrintTable caption={[t('lib.tabs.books'), category, q.trim(), books.length < total && t('page_print.part', { n: books.length, total })].filter(Boolean).join(' · ')}
+      head={[...['title', 'author', 'category', 'shelf_location', 'total_copies'].map(k => t(`lib.f.${k}`)), t('lib.in')]} rows={books.map(b => [b.title, b.author, b.category, b.shelf_location, b.total_copies, b.available_copies])} />
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <Card className={`${canManage ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col gap-3`}>
         <div className="flex flex-wrap items-end gap-2">
           <Input name="q" label={t('lib.search')} value={q} onChange={(e) => setQ(e.target.value)} className="flex-1 min-w-40" />
           <Select name="category" label={t('lib.category')} placeholder={t('lib.all')} value={category} onChange={(e) => setCategory(e.target.value)} className="min-w-36"
-            options={(list.data?.meta?.categories ?? []).map(c => ({ value: c, label: c }))} />
+            options={(list.data?.pages[0]?.meta?.categories ?? []).map(c => ({ value: c, label: c }))} />
         </div>
-        {list.isPending ? <Loader type="skeleton" rows={4} /> : list.isError ? <ErrorState onRetry={list.refetch} /> : !list.data.data.length ? <EmptyState title={t('lib.no_books')} /> : (
+        {list.isPending ? <Loader type="skeleton" rows={4} /> : list.isError ? <ErrorState onRetry={list.refetch} /> : !books.length ? <EmptyState title={t('lib.no_books')} /> : <>
           <ul className="flex flex-col divide-y divide-line" data-testid="book-list">
-            {list.data.data.map(b => (
+            {books.map(b => (
               <li key={b.id} className="py-2 flex flex-wrap items-center gap-2" data-testid="book">
                 <span className="font-medium" dir="auto">{b.title}</span>
                 {b.author && <span className="text-sm text-content-muted" dir="auto">· {b.author}</span>}
@@ -83,7 +93,12 @@ function Books() {
               </li>
             ))}
           </ul>
-        )}
+          {books.length < total && <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-content-muted">{t('lib.shown', { n: books.length, total })}</span>
+            <Button variant="secondary" loading={list.isFetchingNextPage} onClick={() => list.fetchNextPage()} data-action="more">{t('lib.more')}</Button>
+            <Button variant="ghost" loading={list.isFetching} onClick={() => setSize(200)} data-action="show-all">{t('lib.all_books', { n: total })}</Button>
+          </div>}
+        </>}
       </Card>
       {canManage && <Card>
         <form className="flex flex-col gap-2" onSubmit={save} data-testid="book-form">
@@ -96,7 +111,7 @@ function Books() {
           <div className="flex gap-2"><Button type="submit" data-action="save-book">{t('common.save')}</Button>{editing && <Button variant="ghost" onClick={() => { setEditing(null); setF(blank) }}>{t('common.cancel')}</Button>}</div>
         </form>
       </Card>}
-    </div>
+    </div></>
   )
 }
 
@@ -143,8 +158,11 @@ function Out({ kind, role }) {
   if (q.isPending) return <Loader type="skeleton" rows={4} />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   if (!q.data.length) return <EmptyState title={t(`lib.none_${kind}`)} />
+  const fine = (i) => (Number(i.fine_so_far) > 0 ? i.fine_so_far : i.status === 'returned' ? i.fine_amount : 0)
   return (
-    <Card className="flex flex-col gap-2">
+    <><PrintTable caption={t(`lib.tabs.${kind}`)} head={[t('lib.book'), t('page_print.student'), t('page_print.id'), t('lib.due'), t('lib.status'), ...(kind === 'overdue' ? [t('lib.fine')] : [])]}
+      rows={q.data.map(i => [i.book.title, i.student.name, i.student.student_id, i.due_date, t(`lib.statuses.${i.status}`), ...(kind === 'overdue' ? [Number(fine(i)) > 0 ? fmtMoney(fine(i), locale) : ''] : [])])} />
+    <Card className="flex flex-col gap-2" data-noprint>
       {kind === 'overdue' && ['admin', 'accountant'].includes(role) && circulate && <Select name="method" label={t('lib.method')} value={method} onChange={(e) => setMethod(e.target.value)} className="sm:w-48"
         options={['cash', 'bkash', 'nagad', 'bank', 'card', 'other'].map(m => ({ value: m, label: t(`lib.methods.${m}`) }))} />}
       <ul className="flex flex-col divide-y divide-line" data-testid={`${kind}-list`}>
@@ -164,7 +182,7 @@ function Out({ kind, role }) {
           </li>
         ))}
       </ul>
-    </Card>
+    </Card></>
   )
 }
 

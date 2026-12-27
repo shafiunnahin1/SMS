@@ -12,6 +12,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import PrintTable from '../../features/print/PrintTable'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const today = () => { const d = new Date(Date.now() + 6 * 3600e3); return d.toISOString().slice(0, 10) }   // Asia/Dhaka
@@ -21,9 +22,12 @@ const MEALS = ['breakfast', 'lunch', 'dinner']
 
 // D233 HST.5: the daily hostel work - mess settings, month and bills; the meal-off sheet; the bazar book; visitors; night attendance.
 // Every part works on one hostel (HostelPicker). Staff without staff.hostel.manage only read (useStaffCan); the server checks again.
+const useHostelList = () => useQuery({ queryKey: ['hostel', 'list'], queryFn: () => api.get('/hostel').then(r => r.data.data) })
+const useHostelName = (id) => useHostelList().data?.find?.(h => h.id === id)?.name ?? ''   // the caption of a printed list
+
 export function HostelPicker({ value, onChange }) {
   const { t } = useTranslation()
-  const q = useQuery({ queryKey: ['hostel', 'list'], queryFn: () => api.get('/hostel').then(r => r.data.data) })
+  const q = useHostelList()
   const current = value ?? q.data?.[0]?.id
   useEffect(() => { if (value == null && current) onChange(current) }, [value, current, onChange])
   if (q.isPending) return <Loader type="skeleton" rows={1} />
@@ -35,6 +39,7 @@ export function HostelPicker({ value, onChange }) {
 
 export function Mess({ hostelId }) {
   const { t } = useTranslation()
+  const hostel = useHostelName(hostelId)
   const { locale } = useLocale()
   const qc = useQueryClient()
   const canManage = useStaffCan('staff.hostel.manage')
@@ -64,7 +69,9 @@ export function Mess({ hostelId }) {
   }
   const field = (k, label) => <Input key={k} name={k} label={label} inputMode="decimal" ltr value={s[k] ?? ''} onChange={(e) => setF({ ...s, [k]: e.target.value })} error={errors[k]} disabled={!canManage} />
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <>{d.closed && bills.data && <PrintTable caption={`${hostel} · ${t('hst.tabs.mess')} · ${month}`} head={[t('page_print.student'), t('page_print.id'), t('hst.mess.meals'), t('hst.bazar.amount'), t('r3.note')]}
+      rows={bills.data.rows.map(b => [b.student.name, b.student.student_id, b.kind === 'bill' ? b.meals : '', fmtMoney(b.amount, locale), b.kind === 'bill' ? '' : `${t('hst.mess.adjustment')}: ${b.note}`])} />}
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <Card className="lg:col-span-2 flex flex-col gap-3" data-testid="mess-month">
         <div className="flex flex-wrap items-end gap-2">
           <Input name="month" type="month" label={t('hst.mess.month')} ltr value={month} onChange={(e) => setMonth(e.target.value || thisMonth())} className="w-44" />
@@ -107,12 +114,13 @@ export function Mess({ hostelId }) {
           {canManage && <div><Button type="submit" data-action="save-mess">{t('common.save')}</Button></div>}
         </form>
       </Card>
-    </div>
+    </div></>
   )
 }
 
 export function Meals({ hostelId }) {
   const { t } = useTranslation()
+  const hostel = useHostelName(hostelId)
   const qc = useQueryClient()
   const canManage = useStaffCan('staff.hostel.manage')
   const [date, setDate] = useState(today())
@@ -128,7 +136,9 @@ export function Meals({ hostelId }) {
     } catch { /* shown by the interceptor */ }
   }
   return (
-    <Card className="flex flex-col gap-3" data-testid="meal-sheet">
+    <>{q.data && <PrintTable caption={`${hostel} · ${t('hst.tabs.meals')} · ${date}`} head={[t('page_print.student'), ...MEALS.map(m => t(`hst.meals.${m}`))]}
+      rows={q.data.members.map(m => [m.student.name, ...MEALS.map(x => (offOf(m).includes(x) ? '✗' : '✓'))])} />}
+    <Card className="flex flex-col gap-3" data-noprint data-testid="meal-sheet">
       <div className="flex flex-wrap items-end gap-3">
         <Input name="date" type="date" label={t('hst.date')} ltr value={date} onChange={(e) => { setDate(e.target.value || today()); setEdits({}) }} className="w-44" />
         <p className="text-sm text-content-muted">{t('hst.meals.hint')}</p>
@@ -153,12 +163,13 @@ export function Meals({ hostelId }) {
         </ul>
         {canManage && !q.data.closed && <div><Button onClick={save} disabled={!Object.keys(edits).length} data-action="save-meals">{t('hst.meals.save')}</Button></div>}
       </>}
-    </Card>
+    </Card></>
   )
 }
 
 export function Bazar({ hostelId }) {
   const { t } = useTranslation()
+  const hostel = useHostelName(hostelId)
   const { locale } = useLocale()
   const qc = useQueryClient()
   const canManage = useStaffCan('staff.hostel.manage')
@@ -174,7 +185,9 @@ export function Bazar({ hostelId }) {
   const reverse = (b) => useUiStore.getState().openConfirm({ title: t('hst.bazar.reverse'), description: t('hst.bazar.reverse_hint', { amount: b.amount }), confirmLabel: t('hst.bazar.reverse'), type: 'danger',
     onConfirm: async () => { try { await api.post(`/hostel/bazar/${b.id}/reverse`); qc.invalidateQueries({ queryKey: ['hostel'] }) } catch { /* shown by the interceptor */ } } })
   return (
-    <div className="flex flex-col gap-4">
+    <>{q.data && <PrintTable caption={`${hostel} · ${t('hst.tabs.bazar')} · ${month}`} head={[t('hst.date'), t('hst.bazar.amount'), t('hst.bazar.note')]} foot={`${t('hst.bazar.total')}: ${fmtMoney(q.data.total, locale)}`}
+      rows={q.data.rows.map(b => [b.date, fmtMoney(b.amount, locale), [b.note, b.reversal_of_id && t('hst.bazar.reversal'), b.reversed && t('hst.bazar.reversed')].filter(Boolean).join(' · ')])} />}
+    <div className="flex flex-col gap-4" data-noprint>
       {canManage && <Card><form className="grid gap-3 sm:grid-cols-5 items-end" onSubmit={add} data-testid="bazar-form">
         <Input name="date" type="date" label={t('hst.date')} ltr value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} error={errors.date} />
         <Input name="amount" label={t('hst.bazar.amount')} inputMode="decimal" ltr value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} error={errors.amount} required />
@@ -200,12 +213,13 @@ export function Bazar({ hostelId }) {
           <p className="text-sm font-semibold">{t('hst.bazar.total')}: <Ltr>{fmtMoney(q.data.total, locale)}</Ltr></p>
         </>}
       </Card>
-    </div>
+    </div></>
   )
 }
 
 export function Visitors({ hostelId }) {
   const { t } = useTranslation()
+  const hostel = useHostelName(hostelId)
   const qc = useQueryClient()
   const canManage = useStaffCan('staff.hostel.manage')
   const [date, setDate] = useState(today())
@@ -221,7 +235,9 @@ export function Visitors({ hostelId }) {
   }
   const out = async (v) => { try { await api.put(`/hostel/visitors/${v.id}`, { out_at: null }); qc.invalidateQueries({ queryKey: ['hostel', 'visitors'] }) } catch { /* shown by the interceptor */ } }
   return (
-    <div className="flex flex-col gap-4">
+    <>{q.data && <PrintTable caption={`${hostel} · ${t('hst.tabs.visitors')} · ${date}`} head={[t('hst.visitors.name'), t('hst.visitors.relation'), t('page_print.student'), t('hst.visitors.purpose'), t('vis.in'), t('vis.out')]}
+      rows={q.data.map(v => [v.visitor_name, v.relation, v.student.name, v.purpose, v.in_at.slice(11), v.out_at?.slice(11)])} />}
+    <div className="flex flex-col gap-4" data-noprint>
       {canManage && <Card><form className="grid gap-3 sm:grid-cols-3 items-end" onSubmit={add} data-testid="visitor-form">
         <Input name="student_code" label={t('hst.student_code')} ltr value={f.student_code} onChange={(e) => setF({ ...f, student_code: e.target.value })} error={errors.student_code} required />
         <Input name="visitor_name" label={t('hst.visitors.name')} value={f.visitor_name} onChange={(e) => setF({ ...f, visitor_name: e.target.value })} error={errors.visitor_name} required />
@@ -246,12 +262,13 @@ export function Visitors({ hostelId }) {
           </ul>
         )}
       </Card>
-    </div>
+    </div></>
   )
 }
 
 export function Attendance({ hostelId }) {
   const { t } = useTranslation()
+  const hostel = useHostelName(hostelId)
   const qc = useQueryClient()
   const canManage = useStaffCan('staff.hostel.manage')
   const [date, setDate] = useState(today())
@@ -266,7 +283,9 @@ export function Attendance({ hostelId }) {
     } catch { /* shown by the interceptor */ }
   }
   return (
-    <Card className="flex flex-col gap-3" data-testid="attendance-sheet">
+    <>{q.data && <PrintTable caption={`${hostel} · ${t('hst.tabs.attendance')} · ${date} · ${t(q.data.taken ? 'hst.att.taken' : 'hst.att.not_taken')}`} head={[t('page_print.student'), t('page_print.id'), t('hst.f.room_number'), t('r3.status')]}
+      rows={q.data.rows.map(r => [r.student.name, r.student.student_id, r.room_number, q.data.taken || marks[r.student.id] ? t(`hst.att.${statusOf(r)}`) : ''])} />}
+    <Card className="flex flex-col gap-3" data-noprint data-testid="attendance-sheet">
       <div className="flex flex-wrap items-end gap-3">
         <Input name="date" type="date" label={t('hst.date')} ltr value={date} max={today()} onChange={(e) => { setDate(e.target.value || today()); setMarks({}) }} className="w-44" />
         {q.data && <span className="text-sm text-content-muted">{t(q.data.taken ? 'hst.att.taken' : 'hst.att.not_taken')}</span>}
@@ -289,6 +308,6 @@ export function Attendance({ hostelId }) {
         </ul>
         {canManage && <div><Button onClick={save} data-action="save-attendance">{t('hst.att.save')}</Button></div>}
       </>}
-    </Card>
+    </Card></>
   )
 }
