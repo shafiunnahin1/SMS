@@ -8,6 +8,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import PrintTable from '../../features/print/PrintTable'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
@@ -32,7 +33,9 @@ export default function Health() {
   return (
     <div className="flex flex-col gap-4" data-testid="health">
       <PageHeader title={t('hlt.title')} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      {program && report.data && <PrintTable caption={[current?.name, current?.batches.find(b => String(b.id) === batch)?.name].filter(Boolean).join(' · ')} head={[t('page_print.student'), t('page_print.id'), t('hlt.f.blood_group')]}
+        rows={report.data.rows.map(s => [s.name, s.student_id, s.has_record ? s.blood_group || t('hlt.unknown') : t('hlt.no_record')])} />}
+      <div className="grid gap-4 lg:grid-cols-3" data-noprint>
         <Card className="flex flex-col gap-2">
           <h2 className="font-semibold">{term('programs')}</h2>
           {overview.isPending ? <Loader type="skeleton" rows={4} /> : overview.isError ? <ErrorState onRetry={overview.refetch} /> : !overview.data.length ? <EmptyState title={t('hlt.no_classes')} /> : (
@@ -67,7 +70,7 @@ export default function Health() {
           </>}
         </Card>
       </div>
-      {student && <HealthForm key={student} studentId={student} />}
+      {student && <div data-noprint><HealthForm key={student} studentId={student} /></div>}
     </div>
   )
 }

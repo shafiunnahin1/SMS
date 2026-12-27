@@ -9,6 +9,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import PrintTable from '../../features/print/PrintTable'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
@@ -77,10 +78,15 @@ export default function Behavior() {
     onConfirm: async () => { try { await api.post(`/behavior/${e.id}/notify-parent`); refresh() } catch { /* shown by the interceptor */ } } })
   const mayEdit = (e) => canManage && (role !== 'teacher' || e.reported_by?.id === me?.id)
   const edit = (e) => { setEditing(e.id); setF({ type: e.type, category: e.category ?? '', title: e.title, description: e.description ?? '', action_taken: e.action_taken ?? '', date: e.date }) }
+  // on paper: the open student's entries, or the recent ones
+  const head = [t('bhv.date'), t('bhv.type'), t('bhv.category'), t('bhv.f_title'), t('bhv.description'), t('bhv.action')]
+  const row = (e) => [e.date, t(`bhv.types.${e.type}`), e.category && t(`bhv.categories.${e.category}`), e.title, e.description, e.action_taken]
   return (
     <div className="flex flex-col gap-4" data-testid="behavior">
       <PageHeader title={t('bhv.title')} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      {student ? one.data && <PrintTable caption={`${one.data.student.name} (${one.data.student.student_id})`} head={head} rows={one.data.entries.map(row)} foot={t('bhv.summary', one.data.summary)} />
+        : <PrintTable caption={[t('bhv.recent'), type && t(`bhv.types.${type}`)].filter(Boolean).join(' · ')} head={[t('page_print.student'), ...head]} rows={(recent.data ?? []).map(e => [e.student?.name, ...row(e)])} />}
+      <div className="grid gap-4 lg:grid-cols-2" data-noprint>
         <Card className="flex flex-col gap-3">
           <form className="flex flex-wrap items-end gap-2" onSubmit={find} data-testid="find-form">
             <Input name="student_code" label={t('bhv.student_code')} ltr value={code} onChange={(e) => setCode(e.target.value)} error={findError} className="flex-1 min-w-40" required />
