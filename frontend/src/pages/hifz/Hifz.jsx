@@ -12,6 +12,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import PrintTable from '../../features/print/PrintTable'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
@@ -34,12 +35,14 @@ export default function Hifz() {
   return (
     <div className="flex flex-col gap-4" data-testid="hifz">
       <PageHeader title={t('hifz.title')} />
-      <Card>
+      <Card data-noprint>
         <Select name="batch" label={term('batch')} placeholder={t('hifz.pick_batch', { batch: term('batch') })} options={options} value={batchId} onChange={(e) => { setBatchId(e.target.value); setStudent(null) }} />
       </Card>
+      {batchId && !student && overview.data && <PrintTable caption={options.find(o => o.value === batchId)?.label} head={[t('page_print.student'), t('page_print.id'), t('hifz.paras_done'), '%', t('r3.note')]}
+        rows={overview.data.students.map(r => [r.student.name, r.student.student_id, r.paras, r.percent, r.stale && t('hifz.behind', { days: overview.data.stale_days })])} />}
       {batchId && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
+          <Card data-noprint>
             {overview.isLoading ? <Loader /> : overview.isError ? <ErrorState onRetry={overview.refetch} /> : !overview.data.students.length ? <EmptyState /> : (
               <ul className="flex flex-col divide-y divide-line text-sm" data-testid="hifz-students">
                 {overview.data.students.map(row => (
@@ -84,7 +87,10 @@ function StudentPanel({ student }) {
   const remove = (r) => useUiStore.getState().openConfirm({ title: t('hifz.delete'), description: t('hifz.delete_confirm'),
     onConfirm: async () => { try { await api.delete(`/hifz/records/${r.id}`) } catch { /* the interceptor shows the error */ } finally { refresh() } } })
   return (
-    <Card className="flex flex-col gap-3">
+    <><PrintTable caption={`${student.name} (${student.student_id})`} head={[t('hifz.date'), t('hifz.kind'), t('hifz.range'), t('hifz.pages'), t('hifz.quality'), t('hifz.mistakes'), t('hifz.remarks')]}
+      rows={(q.data?.timeline ?? []).map(r => [fmtDate(r.record_date, locale), t(`hifz.kinds.${r.kind}`), `${r.from[0]}:${r.from[1]} – ${r.to[0]}:${r.to[1]}`, r.pages, r.quality, r.mistakes, r.remarks])}
+      foot={q.data && t('hifz.progress_full', { paras: q.data.progress.paras, percent: q.data.progress.percent, pages: q.data.progress.pages })} />
+    <Card className="flex flex-col gap-3" data-noprint>
       <h2 className="font-semibold">{student.name}</h2>
       <form className="flex flex-col gap-3" onSubmit={save} data-testid="hifz-form">
         <div className="grid gap-2 grid-cols-2">
@@ -106,7 +112,7 @@ function StudentPanel({ student }) {
         </div>
       </form>
       {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : <Timeline data={q.data} locale={locale} onDelete={remove} />}
-    </Card>
+    </Card></>
   )
 }
 

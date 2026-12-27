@@ -916,16 +916,20 @@
   "title_bn": "AI নির্দেশনা",
   "title_en": "AI help articles",
   "steps_bn": [
-   "সফটওয়্যার ব্যবহারের সাহায্য-লেখার তালিকা দেখুন।",
-   "কোনো লেখা খুলে \"সম্পাদনা\" চাপুন; শিরোনাম ও খোঁজার শব্দ (প্রতি লাইনে একটি) দিন।",
-   "সংরক্ষণ করলে লেখাটি খসড়া হয়; চ্যাটে দেখাতে \"অনুমোদন\" চাপুন।",
-   "\"সফটওয়্যার সম্পর্কে জিজ্ঞাসা\" দিয়ে উত্তর ঠিক আসছে কি না পরীক্ষা করুন।"
+   "কী কাজে: সফটওয়্যার নিয়ে প্রশ্ন করলে AI সহকারী যে নির্দেশনা দেখায়, তা নিজের প্রতিষ্ঠানের ভাষায় লেখা।",
+   "তালিকায় প্ল্যাটফর্মের অনুমোদিত নির্দেশনাগুলো থাকে; কিছু না করলে এগুলোই দেখানো হয়।",
+   "বদলাতে চাইলে \"নিজের ভাষায় লিখুন\" চাপুন; শিরোনাম, খোঁজার শব্দ ও ধাপগুলো লিখুন। ধাপ প্রতি লাইনে একটি।",
+   "সংরক্ষণ করলে লেখাটি খসড়া থাকে, চ্যাটে দেখায় না।",
+   "পড়ে ঠিক মনে হলে \"অনুমোদন\" চাপুন; তখন শুধু আপনার প্রতিষ্ঠানে নতুন লেখাটি দেখানো হয়। পরে বদলাতে \"নিজের লেখা সম্পাদনা\"।",
+   "প্রিন্ট: এই পাতায় ছাপার তালিকা নেই, তাই প্রিন্ট বোতামও নেই।"
   ],
   "steps_en": [
-   "See the list of help articles about the software.",
-   "Open one and press \"Edit\"; give the title and search words (one per line).",
-   "Saving makes it a draft; press \"Approve\" to show it in chats.",
-   "Test with \"Ask about the software\" that the answer comes out right."
+   "What for: writing in your institution's own words the help the AI assistant shows when someone asks about the software.",
+   "The list has the platform's approved articles; if you do nothing, these are shown.",
+   "To change one press \"Write in own words\"; write the title, search words and steps, one step per line.",
+   "Saving keeps it as a draft; it is not shown in a chat.",
+   "When it reads right press \"Approve\"; the new text is then shown only in your institution. Use \"Edit own wording\" to change it later.",
+   "Print: this page has no list to print, so it has no print button."
   ],
   "mistakes_bn": [
    "সংরক্ষণের পর অনুমোদন দিতে ভুলে যাওয়া।",
@@ -972,16 +976,20 @@
   "title_bn": "বিশ্লেষণ",
   "title_en": "Analytics",
   "steps_bn": [
-   "সময়কাল বেছে নিন: মাসিক বা শিক্ষাবর্ষ।",
-   "গড় নম্বর, উপস্থিতির হার, দুর্বল বিষয় ও পাসের হার দেখুন।",
-   "আগের বছরের সাথে তুলনা ও প্রবণতার চার্ট দেখুন।",
-   "ফি আদায় ও বকেয়া দেখে দরকার হলে \"PDF রিপোর্ট\" নিন।"
+   "কী কাজে: ফল, উপস্থিতি, ভর্তি ও ফি আদায় কোন দিকে যাচ্ছে তা এক জায়গায় দেখা।",
+   "ওপরে \"মাসিক\" বেছে মাস, অথবা \"বাৎসরিক\" বেছে শিক্ষাবর্ষ দিন।",
+   "\"প্রতিষ্ঠান\" ট্যাবে পুরো প্রতিষ্ঠানের গড় নম্বর, উপস্থিতির হার, পাসের হার, ফি আদায় ও বকেয়া থাকে।",
+   "পাশের ট্যাবে একটি ব্যাচ বেছে তার ফল দেখুন; সেখান থেকে শিক্ষার্থীর পাশে \"খুলুন\" চাপলে শুধু তার বিশ্লেষণ আসে।",
+   "আগের বছরের তুলনা দেখে কোথায় কমছে খুঁজুন। ফল প্রকাশের আগে সেই পরীক্ষার হিসাব এখানে আসে না।",
+   "প্রিন্ট: সময়কাল বেছে \"PDF রিপোর্ট\" চাপুন; যে ট্যাব, ব্যাচ বা শিক্ষার্থী খোলা আছে তার রিপোর্ট আসে, সেটি ছাপুন।"
   ],
   "steps_en": [
-   "Choose the period: monthly or academic year.",
-   "See average marks, attendance rate, weak subjects and pass rate.",
-   "Look at the comparison with last year and the trend charts.",
-   "Check fee collection and dues, and take the \"PDF report\" when needed."
+   "What for: seeing in one place where results, attendance, admissions and fee collection are heading.",
+   "On top choose \"Monthly\" and a month, or \"Yearly\" and an academic year.",
+   "The \"Institution\" tab has the average marks, attendance rate, pass rate, fees collected and due for the whole institution.",
+   "In the tab beside it choose a batch to see its results; press \"Open\" beside a student for that student alone.",
+   "Compare with the previous year to find what is falling. An exam is not counted here until its results are published.",
+   "Print: choose the period and press \"PDF report\"; it is for the tab, batch or student that is open. Print that."
   ],
   "mistakes_bn": [
    "ফল প্রকাশের আগে ফলের বিশ্লেষণ আশা করা।",
@@ -1092,16 +1100,20 @@
   "title_bn": "আচরণ",
   "title_en": "Behaviour log",
   "steps_bn": [
-   "শিক্ষার্থীর আইডি লিখে \"খুলুন\" চাপুন।",
-   "\"নতুন এন্ট্রি\" চাপুন; ধরন (ইতিবাচক, নেতিবাচক, নিরপেক্ষ), শ্রেণি, শিরোনাম, বিবরণ ও তারিখ দিন।",
-   "ইতিবাচক এন্ট্রি অভিভাবক সাথে সাথে দেখেন; নেতিবাচক বা নিরপেক্ষ দেখাতে \"অভিভাবককে জানান\" চাপুন।",
-   "নেওয়া ব্যবস্থা লিখে রাখুন; ভুল হলে \"সংশোধন\" করুন।"
+   "কী কাজে: শিক্ষার্থীর ভালো, মন্দ বা সাধারণ আচরণ ও নেওয়া ব্যবস্থা লিখে রাখা।",
+   "শিক্ষার্থীর আইডি লিখে \"খুলুন\" চাপুন; তার আগের এন্ট্রিগুলো দেখা যায়।",
+   "\"নতুন এন্ট্রি\" অংশে ধরন, বিষয়, শিরোনাম, বিবরণ, নেওয়া ব্যবস্থা ও তারিখ দিয়ে \"সংরক্ষণ\" চাপুন।",
+   "ভালো আচরণ অভিভাবক সঙ্গে সঙ্গে দেখেন। মন্দ বা সাধারণ এন্ট্রি তাঁরা দেখেন শুধু \"অভিভাবককে জানান\" চাপলে।",
+   "ভুল হলে \"সংশোধন\" চাপুন; এন্ট্রি মোছা যায় না। ডান পাশে সব শিক্ষার্থীর সাম্প্রতিক এন্ট্রি থাকে, ধরন দিয়ে বাছা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে সাম্প্রতিক এন্ট্রির তালিকা ছাপে; কোনো শিক্ষার্থী খোলা থাকলে শুধু তার এন্ট্রি। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Type the student ID and press \"Open\".",
-   "Press \"New entry\"; give the type (positive, negative, neutral), category, title, description and date.",
-   "Parents see positive entries at once; press \"Tell the parent\" to show a negative or neutral one.",
-   "Write down the action taken; use \"Correct\" to fix a mistake."
+   "What for: keeping a student's positive, negative or neutral behaviour and the action taken.",
+   "Type the student ID and press \"Open\"; earlier entries are shown.",
+   "Under \"New entry\" give the type, category, title, description, action taken and date, and press \"Save\".",
+   "Parents see a positive entry at once. They see a negative or neutral one only after you press \"Tell the parent\".",
+   "Press \"Correct\" to fix a mistake; entries are never deleted. On the right are the recent entries of all students, which you can filter by type.",
+   "Print: press \"Print\" on top for the recent entries; with a student open it prints only that student's entries. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "না ভেবে \"অভিভাবককে জানান\" চাপা; পরে আর লুকানো যায় না।",
@@ -1180,20 +1192,26 @@
   "title_bn": "দান ও রসিদ",
   "title_en": "Donations and receipts",
   "steps_bn": [
-   "\"দান লিখুন\" চাপুন এবং তহবিল বেছে নিন।",
-   "দাতা (ঐচ্ছিক), অঙ্ক, পদ্ধতি (নগদ, ব্যাংক, বিকাশ, নগদ, চেক) ও তারিখ দিন।",
-   "প্রচারণার দান হলে প্রচারণা বেছে নিন, নোট লিখে সংরক্ষণ করুন।",
-   "রসিদের PDF দিন; ভুল হলে কারণ লিখে \"রিভার্স\" করুন।"
+   "কী কাজে: পাওয়া দান লেখা ও দাতাকে রসিদ দেওয়া।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"দান গ্রহণ\" চাপুন; তহবিল, দাতা (খালি রাখলে বেনামি), অঙ্ক, পদ্ধতি ও তারিখ দিন।",
+   "কোনো প্রচারণার দান হলে সেটিও বাছুন, নোট লিখে সংরক্ষণ করুন। রসিদ নম্বর নিজে থেকে বসে।",
+   "দাতাকে রসিদ দিতে সারির \"রসিদ\" চাপুন; PDF খোলে।",
+   "ভুল হলে \"বাতিল (উল্টো)\" চেপে কারণ লিখুন, তারপর ঠিক দানটি আবার লিখুন। টাকার সারি কখনো মোছে না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে দানের তালিকা ছাপে। ২৫টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন, নইলে শুধু পর্দার সারিগুলো ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"Record donation\" and pick the fund.",
-   "Give the donor (optional), amount, method (cash, bank, bKash, Nagad, cheque) and date.",
-   "For a campaign pick the campaign, add a note and save.",
-   "Give the receipt PDF; if wrong \"Reverse\" it with a reason."
+   "What for: writing down donations received and giving the donor a receipt.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"Record donation\"; give the fund, donor (empty means anonymous), amount, method and date.",
+   "If it is for a campaign choose that too, write a note and save. The receipt number is set automatically.",
+   "Press \"Receipt\" in the row for the PDF to give the donor.",
+   "For a mistake press \"Reverse\" and write the reason, then record the right donation again. A money row is never deleted.",
+   "Print: press \"Print\" on top for the list of donations. If there are more than 25, first press \"Show all\" below; otherwise only the rows on the screen are printed. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল তহবিলে দান লেখা।",
-   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, রিভার্স করুন।",
+   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, \"বাতিল (উল্টো)\" চাপুন।",
    "অঙ্ক ভুল লিখে রসিদ দেওয়া।"
   ],
   "mistakes_en": [
@@ -1206,16 +1224,20 @@
   "title_bn": "প্রচারণা",
   "title_en": "Campaigns",
   "steps_bn": [
-   "\"নতুন প্রচারণা\" চাপুন এবং তহবিল বেছে নিন।",
-   "শিরোনাম, লক্ষ্য অঙ্ক, শুরু ও শেষ তারিখ দিন।",
-   "অবস্থা বেছে নিন: খসড়া, চালু বা বন্ধ।",
-   "শেষ হলে অবস্থা \"বন্ধ\" করুন।"
+   "কী কাজে: একটি নির্দিষ্ট কাজের জন্য লক্ষ্য ঠিক করে দান তোলা, যেমন \"নতুন ভবন\" প্রচারণা।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "আগে \"তহবিল\" ট্যাবে তহবিল বানান; প্রচারণার টাকা সেই তহবিলে জমা হয়।",
+   "\"নতুন প্রচারণা\" চাপুন; তহবিল, শিরোনাম, লক্ষ্য অঙ্ক, শুরু ও শেষ তারিখ আর অবস্থা (খসড়া, সক্রিয় বা বন্ধ) দিন।",
+   "শেষ হলে সারির \"সম্পাদনা\" চেপে অবস্থা \"বন্ধ\" করুন।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে প্রচারণার তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New campaign\" and pick the fund.",
-   "Give the title, goal amount, start and end date.",
-   "Choose the status: draft, active or closed.",
-   "When it ends set the status to closed."
+   "What for: collecting donations towards a goal for one purpose, such as a \"New building\" campaign.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "First make the fund in the \"Funds\" tab; the campaign's money goes into that fund.",
+   "Press \"New campaign\"; give the fund, title, goal amount, start and end date and status (draft, active or closed).",
+   "When it is over press \"Edit\" in the row and set the status to \"Closed\".",
+   "Print: press \"Print\" on top for the list of campaigns. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল তহবিলের অধীনে প্রচারণা বানানো।",
@@ -1232,16 +1254,20 @@
   "title_bn": "দাতা",
   "title_en": "Donors",
   "steps_bn": [
-   "\"নতুন দাতা\" চাপুন।",
-   "নাম, ফোন, ধরন (ব্যক্তি বা প্রতিষ্ঠান), ঠিকানা ও নোট দিন।",
-   "দাতার পাশে \"বিবরণী\" থেকে তার সব দানের PDF নিন।",
-   "ব্যবহার বন্ধ করতে \"চালু\" টিক তুলে দিন।"
+   "কী কাজে: যাঁরা দান করেন তাঁদের নাম, ফোন ও ঠিকানা রাখা, আর কার মোট কত দান তা দেখা।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"নতুন দাতা\" চাপুন; নাম, ফোন, ধরন (ব্যক্তি বা প্রতিষ্ঠান), ঠিকানা ও নোট দিয়ে সংরক্ষণ করুন।",
+   "ভুল হলে সারির \"সম্পাদনা\" চাপুন। আর দান না নিলে সেখানে \"সক্রিয়\" টিক তুলে দিন।",
+   "দাতার সব দানের কাগজ দিতে সারির \"বিবরণী\" চাপুন; PDF খোলে।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে দাতার তালিকা ছাপে। ২৫টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন, নইলে শুধু পর্দার সারিগুলো ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New donor\".",
-   "Give the name, phone, type (individual or organization), address and note.",
-   "Take the PDF of all their donations from \"Statement\" next to the donor.",
-   "To stop using one, untick \"Active\"."
+   "What for: keeping the name, phone and address of people who donate, and seeing what each has given.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"New donor\"; give the name, phone, type (individual or organization), address and note, and save.",
+   "Press \"Edit\" in the row to fix a mistake. To stop using a donor, untick \"Active\" there.",
+   "Press \"Statement\" in the row for a PDF of all that donor's donations.",
+   "Print: press \"Print\" on top for the list of donors. If there are more than 25, first press \"Show all\" below; otherwise only the rows on the screen are printed. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "একই দাতাকে দুবার যোগ করা।",
@@ -1258,20 +1284,24 @@
   "title_bn": "তহবিল",
   "title_en": "Funds",
   "steps_bn": [
-   "\"নতুন তহবিল\" চাপুন এবং নাম দিন।",
-   "ধরন বেছে নিন: সাধারণ, যাকাত, সদকা, ওয়াকফ, প্রকল্প বা অন্য।",
-   "শুধু নির্দিষ্ট কাজে খরচ হবে এমন তহবিলে \"সংরক্ষিত\" টিক দিন এবং উদ্দেশ্য লিখুন।",
-   "তালিকায় প্রতিটি তহবিলের ব্যালেন্স দেখুন।"
+   "কী কাজে: দানের টাকা উদ্দেশ্য অনুযায়ী আলাদা রাখা, যেমন সাধারণ, যাকাত বা ভবন তহবিল।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"নতুন তহবিল\" চাপুন; নাম ও ধরন দিন: সাধারণ, যাকাত, সদকা, ওয়াক্ফ, প্রকল্প বা অন্যান্য।",
+   "টাকা শুধু নির্দিষ্ট কাজে খরচ হবে এমন তহবিলে \"সীমাবদ্ধ\" টিক দিন ও \"খরচের শর্ত\" লিখুন। এমন তহবিলে যা আছে তার বেশি খরচ করা যায় না।",
+   "তালিকার \"ব্যালেন্স\" ঘরে প্রতিটি তহবিলে এখন কত আছে দেখা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে সব তহবিল ও ব্যালেন্স ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New fund\" and give its name.",
-   "Choose the kind: general, zakat, sadaqah, waqf, project or other.",
-   "Tick \"Restricted\" for a fund spent only on its purpose, and write the purpose.",
-   "See each fund's balance in the list."
+   "What for: keeping donated money apart by purpose, such as a general, zakat or building fund.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"New fund\"; give the name and type: general, zakat, sadaqah, waqf, project or other.",
+   "Tick \"Restricted\" and write the \"Spending rule\" for a fund that may be spent on one purpose only. No more than its balance can be spent.",
+   "The \"Balance\" column shows what each fund holds now.",
+   "Print: press \"Print\" on top for all funds and their balances. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "যাকাতের টাকা সাধারণ তহবিলে রাখা।",
-   "সংরক্ষিত তহবিলে টিক না দেওয়া।",
+   "সীমাবদ্ধ তহবিলে টিক না দেওয়া।",
    "উদ্দেশ্য না লেখা।"
   ],
   "mistakes_en": [
@@ -1766,16 +1796,20 @@
   "title_bn": "স্বাস্থ্য",
   "title_en": "Health records",
   "steps_bn": [
-   "বাম পাশে শ্রেণি বেছে নিন।",
-   "তালিকা থেকে শিক্ষার্থী খুলুন।",
-   "রক্তের গ্রুপ, রোগ বা অ্যালার্জি ও নোট লিখে সংরক্ষণ করুন।",
-   "\"রেকর্ড নেই\" বা \"রক্তের গ্রুপ অজানা\" দেখে বাকিদের তথ্য পূরণ করুন।"
+   "কী কাজে: শিক্ষার্থীর রক্তের গ্রুপ, অসুখ বা অ্যালার্জি ও জরুরি যোগাযোগ রাখা, যাতে বিপদে দ্রুত পাওয়া যায়।",
+   "বাম পাশে শ্রেণি বেছে নিন; কতজনের রেকর্ড আছে, কতজনের নেই তা ওপরে দেখা যায়।",
+   "দরকার হলে শাখা বা ব্যাচ বাছুন, তারপর তালিকা থেকে শিক্ষার্থীর নামে চাপুন।",
+   "নিচের ঘরগুলোতে রক্তের গ্রুপ, উচ্চতা, ওজন, অসুখ বা অ্যালার্জি, জরুরি ফোন ও ডাক্তারের তথ্য লিখে \"সংরক্ষণ\" চাপুন।",
+   "তালিকায় \"রেকর্ড নেই\" দেখে বাকিদের তথ্য পূরণ করুন।",
+   "প্রিন্ট: শ্রেণি বেছে ওপরের \"প্রিন্ট\" চাপলে নাম, আইডি ও রক্তের গ্রুপের তালিকা ছাপে; অসুখের কথা কাগজে আসে না। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick a class on the left.",
-   "Open a student from the list.",
-   "Write the blood group, conditions or allergies and notes, and save.",
-   "Use \"No record\" and \"Blood group unknown\" to fill in the rest."
+   "What for: keeping a student's blood group, conditions or allergies and emergency contact, so they are at hand in trouble.",
+   "Pick a class on the left; on top you see how many have a record and how many do not.",
+   "Choose a section or batch if needed, then press the student's name in the list.",
+   "Fill in the blood group, height, weight, conditions or allergies, emergency phone and doctor below, and press \"Save\".",
+   "Look for \"No record\" in the list and fill in the rest.",
+   "Print: pick a class and press \"Print\" on top for a list of names, IDs and blood groups; conditions are not put on paper. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শিশুর স্বাস্থ্যের তথ্য অন্যকে বলা; এটি সংবেদনশীল।",
@@ -1792,16 +1826,20 @@
   "title_bn": "হিফজ",
   "title_en": "Hifz",
   "steps_bn": [
-   "শাখা বেছে নিন এবং শিক্ষার্থী খুলুন।",
-   "তারিখ, ধরন, কোন সূরা-আয়াত থেকে কোন পর্যন্ত, পৃষ্ঠা ও পারা দিন।",
-   "মান (১-৫), ভুলের সংখ্যা ও মন্তব্য লিখে সংরক্ষণ করুন।",
-   "\"পিছিয়ে\" চিহ্ন দেখে খোঁজ নিন; মাসিক রিপোর্ট PDF নিন।"
+   "কী কাজে: হিফজের শিক্ষার্থী কোন দিন কতটুকু সবক, সবকি বা মনজিল দিল আর কত পারা শেষ হলো তা রাখা।",
+   "ওপরে শাখা বা ব্যাচ বেছে নিন; শিক্ষার্থীদের তালিকায় কার কত পারা হয়েছে দেখা যায়।",
+   "শিক্ষার্থীর পাশে \"খুলুন\" চাপুন; তারিখ, ধরন, শুরু ও শেষের সুরা-আয়াত, পৃষ্ঠা ও পারা দিন।",
+   "মান (১ থেকে ৫), ভুলের সংখ্যা ও মন্তব্য লিখে \"সংরক্ষণ\" চাপুন। নিচে আগের এন্ট্রিগুলো থাকে।",
+   "নামের নিচে \"পিছিয়ে\" লেখা থাকলে অনেক দিন নতুন সবক হয়নি; খোঁজ নিন।",
+   "প্রিন্ট: ব্যাচ বেছে ওপরের \"প্রিন্ট\" চাপলে সবার অগ্রগতির তালিকা ছাপে; শিক্ষার্থী খুলে চাপলে শুধু তার এন্ট্রি। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। এক মাসের রিপোর্টের জন্য \"মাসিক রিপোর্ট (PDF)\" চাপুন।"
   ],
   "steps_en": [
-   "Pick the section and open a student.",
-   "Give the date, kind, from and to surah/ayah, pages and para.",
-   "Write the quality (1-5), mistakes and remarks, and save.",
-   "Follow up on \"behind\"; take the monthly report PDF."
+   "What for: keeping what each hifz student recited each day (sabaq, sabqi or manzil) and how many paras are complete.",
+   "Choose the section or batch on top; the list shows how many paras each student has done.",
+   "Press \"Open\" beside a student; give the date, kind, starting and ending surah and ayah, pages and para.",
+   "Write the quality (1 to 5), mistakes and remarks and press \"Save\". Earlier entries are shown below.",
+   "\"behind\" under a name means no new lesson for many days; ask about it.",
+   "Print: choose a batch and press \"Print\" on top for everyone's progress; with a student open it prints only that student's entries. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. For one month press \"Monthly report (PDF)\"."
   ],
   "mistakes_bn": [
    "পারা ১-৩০-এর বাইরে দেওয়া।",
@@ -2772,16 +2810,20 @@
   "title_bn": "সহায়তা প্রয়োজন (ছাত্র-সতর্কতা)",
   "title_en": "Needs support",
   "steps_bn": [
-   "\"সতর্কতা\" ট্যাবে কোন শিক্ষার্থীর সহায়তা দরকার দেখুন (কম উপস্থিতি, টানা অনুপস্থিতি, নম্বর কমা, বকেয়া)।",
-   "\"এখনই দেখুন\" চাপলে নতুন হিসাব হয়।",
-   "প্রতিটি সতর্কতায় নোট লিখে \"দেখা হয়েছে\" বা \"বন্ধ\" করুন।",
-   "\"সীমা\" ট্যাবে নিয়ম ঠিক করুন; চাইলে অভিভাবককে নরম SMS চালু করুন।"
+   "কী কাজে: কোন শিক্ষার্থীর এখন সাহায্য দরকার তা সময়মতো জানা: কম উপস্থিতি, নম্বর কমা বা কয়েক মাসের ফি বকেয়া।",
+   "\"সতর্কতা\" ট্যাবে প্রতিটি নামের নিচে কারণ লেখা থাকে; \"স্তর\" দিয়ে উচ্চ বা নজর বাছা যায়।",
+   "\"এখনই যাচাই\" চাপলে নতুন করে হিসাব হয়।",
+   "খোঁজ নিয়ে মন্তব্য লিখে \"দেখেছি\" চাপুন; সমস্যা মিটলে \"বন্ধ করুন\" চাপুন।",
+   "\"সীমা\" ট্যাবে কত কমলে সতর্কতা আসবে তা ঠিক করুন; চাইলে অভিভাবককে নরম ভাষার SMS চালু করুন।",
+   "প্রিন্ট: \"সতর্কতা\" ট্যাবে ওপরের \"প্রিন্ট\" চাপুন; নাম, স্তর ও কারণ ছাপে। ৫০টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। কাগজটি শিক্ষার্থী বা অন্য অভিভাবকের হাতে দেবেন না।"
   ],
   "steps_en": [
-   "In \"Alerts\" see which students need support (low attendance, absences in a row, falling marks, dues).",
-   "Press \"Check now\" to recompute.",
-   "Write a note on each alert and mark it seen or close it.",
-   "Set the rules in \"Limits\"; switch on the gentle guardian SMS if wanted."
+   "What for: knowing in time which student needs help: low attendance, falling marks or months of unpaid fees.",
+   "In the \"Alerts\" tab the reason is written under each name; \"Level\" filters High or Watch.",
+   "\"Check now\" works it out again.",
+   "After looking into it write a note and press \"Seen\"; when it is settled press \"Close\".",
+   "In the \"Limits\" tab set how low is an alert; if you wish, switch on a gentle SMS to the guardian.",
+   "Print: press \"Print\" on top of the \"Alerts\" tab for the names, levels and reasons. If there are more than 50, first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. Do not hand this paper to students or other guardians."
   ],
   "mistakes_bn": [
    "এটিকে শিক্ষার্থীর গায়ে লেবেল ভাবা; এটি সময়মতো সাহায্যের সংকেত।",

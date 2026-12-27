@@ -179,3 +179,20 @@ describe('campus menu tab groups (D360 MENU.16)', () => {
     expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/transport/live'])
   })
 })
+
+describe('specialised menu tab groups (D360 MENU.18)', () => {
+  const co = { modules: ['hifz', 'behavior', 'health', 'risk_alerts', 'donations', 'analytics', 'ai_assistant'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'specialised').children
+  const don = ['/admin/donations/donors', '/admin/donations/funds', '/admin/donations/campaigns', '/admin/donations']
+  it('puts the four donation pages on one line: seven lines, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/hifz', '/admin/behavior', '/admin/health', '/admin/risk', don[0], '/admin/analytics', '/admin/ai-help'])
+    for (const p of don) expect(tabsFor(nav, p).map(i => i.path)).toEqual(don)
+    expect(lines(nav)).toHaveLength(10)
+  })
+  it('shows a person only the tabs they were given', () => {
+    const nav = panelNav(buildNav('admin', co), ['don-funds', 'don-list'])
+    expect(tabsFor(nav, '/admin/donations').map(i => i.path)).toEqual([don[1], don[3]])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([don[1]])
+  })
+})

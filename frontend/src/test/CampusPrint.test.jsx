@@ -10,6 +10,10 @@ import { sheetOf } from '../features/print/pageExport'
 import Library from '../pages/library/Library'
 import Transport from '../pages/transport/Transport'
 import Hostel from '../pages/hostel/Hostel'
+import Hifz from '../pages/hifz/Hifz'
+import Behavior from '../pages/behavior/Behavior'
+import Health from '../pages/health/Health'
+import Risk from '../pages/risk/Risk'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
 const wrap = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>)
@@ -72,6 +76,57 @@ describe('the lists of library, transport and hostel on paper (D360)', () => {
     const p = paper(container)
     expect(p.rows).toEqual([['1', 'Mina', '31', '101', '—']])
     expect(p.captions[0]).toMatch(/^Shapla · Night roll call · .*not taken yet$/)
+    expect(p.forms).toBe(0)
+  })
+})
+
+describe('the lists of the specialised menu on paper (D360 MENU.19)', () => {
+  it('hifz: the progress of a batch, and an open student\'s entries instead', async () => {
+    const student = { id: 3, name: 'Mina', student_id: '31' }
+    answer({ '/batches': [{ id: 1, name: 'A' }], '/hifz/batches/1/overview': () => ({ data: { stale_days: 7, students: [{ student, paras: 2, percent: 6.7, stale: true }] } }),
+      '/hifz/students/3/progress': () => ({ data: { progress: { paras: 2, percent: 6.7, pages: 40 }, timeline: [{ id: 5, record_date: '2026-12-01', kind: 'sabaq', from: [2, 1], to: [2, 5], pages: 1, quality: 4, mistakes: 0, remarks: null }] } }) })
+    const { container } = wrap(<Hifz />)
+    await waitFor(() => expect(container.querySelector('select[name=batch] option[value="1"]')).not.toBeNull())
+    fireEvent.change(container.querySelector('select[name=batch]'), { target: { value: '1' } })
+    await screen.findByTestId('hifz-students')
+    expect(paper(container).rows).toEqual([['1', 'Mina', '31', '2', '6.7', 'behind (no new lesson in 7 days)']])
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }))
+    await screen.findByText('Mina (31)')
+    expect(paper(container).captions).toEqual(['Mina (31)'])
+    const p = paper(container)
+    expect(p.rows[0].slice(2)).toEqual(['Sabaq (new lesson)', '2:1 – 2:5', '1', '4', '0', '—'])
+    expect([p.rows.length, p.forms]).toEqual([1, 0])
+  })
+  it('behaviour: the recent entries, and an open student\'s entries instead', async () => {
+    const e = { id: 1, type: 'positive', category: 'social', title: 'Helped a friend', date: '2026-12-01', student: { name: 'Rafi' } }
+    answer({ '/behavior': [e], '/behavior/find': () => ({ data: { id: 2 } }),
+      '/students/2/behavior': () => ({ data: { student: { name: 'Mina', student_id: '31' }, summary: { positive: 0, negative: 1, neutral: 0 }, entries: [{ id: 4, type: 'negative', title: 'Late', date: '2026-12-02' }] } }) })
+    const { container } = wrap(<Behavior />)
+    await screen.findByTestId('behavior-recent')
+    expect(paper(container).rows).toEqual([['1', 'Rafi', '2026-12-01', 'Positive', 'Social', 'Helped a friend', '—', '—']])
+    fireEvent.change(container.querySelector('input[name=student_code]'), { target: { value: '31' } })
+    fireEvent.submit(screen.getByTestId('find-form'))
+    await screen.findByTestId('behavior-summary')
+    const p = paper(container)
+    expect([p.captions, p.rows, p.forms]).toEqual([['Mina (31)'], [['1', '2026-12-02', 'Negative', '—', 'Late', '—', '—']], 0])
+  })
+  it('health: names and blood groups of a class, never the conditions', async () => {
+    answer({ '/health/reports': [{ id: 1, name: 'Class 8', records: 1, students: 2, batches: [{ id: 5, name: 'A' }] }],
+      '/health/reports/1': () => ({ data: { students: 2, missing: 1, with_conditions: 1, no_blood_group: 0, blood_groups: { 'O+': 1 }, rows: [{ id: 2, name: 'Rafi', student_id: '25', has_record: true, blood_group: 'O+', medical_conditions: 'asthma' }, { id: 3, name: 'Mina', student_id: '31', has_record: false }] } }) })
+    const { container } = wrap(<Health />)
+    fireEvent.click(await screen.findByText('Class 8'))
+    await screen.findByTestId('health-summary')
+    const p = paper(container)
+    expect(p.captions).toEqual(['Class 8'])
+    expect(p.rows).toEqual([['1', 'Rafi', '25', 'O+'], ['2', 'Mina', '31', 'No record']])
+  })
+  it('needs support: name, level and why, and how many of the total', async () => {
+    answer({ '/risk/flags': () => ({ data: [{ id: 1, level: 'high', status: 'open', computed_on: '2026-12-01', student: { name: 'Rafi', student_id: '25' }, batch: { name: 'A' }, reasons: [{ kind: 'dues', details: { months_due: 3 } }] }], meta: { total: 60 } }) })
+    const { container } = wrap(<Risk />)
+    await screen.findByTestId('risk-list')
+    const p = paper(container)
+    expect(p.captions).toEqual(['Alerts · 1 of 60'])
+    expect(p.rows).toEqual([['1', 'Rafi', '25', 'A', 'High', 'Fees: 3 months of fees due', '—']])
     expect(p.forms).toBe(0)
   })
 })

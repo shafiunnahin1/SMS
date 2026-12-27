@@ -4,12 +4,15 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useUiStore } from '../../store/uiStore'
+import { useTerms } from '../../hooks/useTerms'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import PrintTable from '../../features/print/PrintTable'
+import MoreRows, { useMoreRows } from '../../features/list/moreRows'
 import Ltr from '../../components/bidi/Ltr'
 import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
@@ -47,11 +50,12 @@ function why(t, r) {
 
 function Flags({ admin }) {
   const { t } = useTranslation()
+  const term = useTerms()
   const { locale } = useLocale()
   const qc = useQueryClient()
   const [level, setLevel] = useState('')
   const [notes, setNotes] = useState({})
-  const q = useQuery({ queryKey: ['risk', 'flags', level], queryFn: () => api.get('/risk/flags', { params: level ? { level } : {} }).then(r => r.data.data) })
+  const q = useMoreRows(['risk', 'flags', level], '/risk/flags', level ? { level } : {})
   const refresh = () => qc.invalidateQueries({ queryKey: ['risk'] })
   const act = async (f, action) => {
     try { await api.post(`/risk/flags/${f.id}/${action}`, { note: notes[f.id]?.trim() || null }); setNotes({ ...notes, [f.id]: '' }) } catch { /* the interceptor shows the error */ } finally { refresh() }
@@ -60,15 +64,18 @@ function Flags({ admin }) {
     try { const r = await api.post('/risk/evaluate'); useUiStore.getState().addToast(t('risk.evaluated', { count: r.data.data.written })) } catch { /* the interceptor shows the error */ } finally { refresh() }
   }
   return (
-    <Card className="flex flex-col gap-3">
+    <><PrintTable caption={[t('risk.list'), level && t(`risk.levels.${level}`), q.rows.length < q.total && t('page_print.part', { n: q.rows.length, total: q.total })].filter(Boolean).join(' · ')}
+      head={[t('page_print.student'), t('page_print.id'), term('batch'), t('risk.level'), t('risk.why_head'), t('risk.note')]}
+      rows={q.rows.map(f => [f.student.name, f.student.student_id, f.batch?.name, t(`risk.levels.${f.level}`), f.reasons.map(r => `${t(`risk.kinds.${r.kind}`)}: ${why(t, r)}`).join('; '), f.note])} />
+    <Card className="flex flex-col gap-3" data-noprint>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Select name="level" label={t('risk.level')} value={level} onChange={(e) => setLevel(e.target.value)} className="sm:w-48"
           options={[{ value: '', label: t('risk.all_levels') }, { value: 'high', label: t('risk.levels.high') }, { value: 'watch', label: t('risk.levels.watch') }]} />
         {admin && <Button variant="ghost" write onClick={evaluate} data-action="evaluate">{t('risk.evaluate')}</Button>}
       </div>
-      {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <EmptyState title={t('risk.none')} /> : (
+      {q.isLoading ? <Loader /> : q.isError && !q.rows.length ? <ErrorState onRetry={q.refetch} /> : !q.rows.length ? <EmptyState title={t('risk.none')} /> : (
         <ul className="flex flex-col divide-y divide-line text-sm" data-testid="risk-list">
-          {q.data.map(f => (
+          {q.rows.map(f => (
             <li key={f.id} className="py-3 flex flex-col gap-2" data-level={f.level}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{f.student.name}</span> <Ltr>({f.student.student_id})</Ltr>
@@ -89,7 +96,8 @@ function Flags({ admin }) {
           ))}
         </ul>
       )}
-    </Card>
+      <MoreRows list={q} />
+    </Card></>
   )
 }
 
