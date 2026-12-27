@@ -556,3 +556,7 @@ The three presence tables listed under RM above were brought forward: one migrat
 php artisan make:migration create_staff_attendance_requests_table   # D383 WIFI.6
 ```
 Tenant scoped; purge before `teachers`, `staff_members` and `users`.
+
+```bash
+php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
+```

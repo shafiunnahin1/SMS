@@ -12,7 +12,7 @@ class ThemeTokensRule implements ValidationRule
         'font_family'       => ['hind-siliguri', 'noto-sans-bengali', 'baloo-da-2', 'anek-bangla', 'inter'],
         'radius'            => ['none', 'sm', 'md', 'lg', 'xl'],
         'density'           => ['compact', 'comfortable', 'spacious'],
-        'card_style'        => ['flat', 'bordered', 'shadow'],
+        'card_style'        => ['flat', 'bordered', 'shadow', 'soft'],
         'sidebar_style'     => ['light', 'dark', 'brand'],
         'table_style'       => ['plain', 'striped'],
         'login_template'    => ['centered', 'split', 'cover'],

@@ -30,6 +30,10 @@ class ThemePresetSeeder extends Seeder
             ['key' => 'sunrise', 'name' => 'Sunrise', 'layout_key' => 'topnav', 'ui_pack' => 'fresh',
                 'primary_color' => '#C2410C', 'secondary_color' => '#7C2D12', 'accent_color' => '#0D9488',
                 'tokens' => ['radius' => 'lg', 'font_family' => 'baloo-da-2', 'login_template' => 'cover'], 'allowed_types' => null, 'is_premium' => true],
+            // D385 SOFT.1; a running site gets it by migration 2027_02_05_000001
+            ['key' => 'soft-grey', 'name' => 'Soft Grey', 'layout_key' => 'sidebar-classic', 'ui_pack' => 'classic',
+                'primary_color' => '#C2410C', 'secondary_color' => '#475569', 'accent_color' => '#EA580C',
+                'tokens' => ['radius' => 'lg', 'card_style' => 'soft'], 'allowed_types' => null, 'is_premium' => false],
         ];
 
         foreach ($presets as $i => $preset) {

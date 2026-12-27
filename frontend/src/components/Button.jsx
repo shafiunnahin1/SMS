@@ -13,7 +13,7 @@ const VARIANT = {
 export default function Button({ variant = 'primary', loading = false, disabled, className = '', children, type = 'button', write = type === 'submit', ...props }) {
   return (
     <button type={type} disabled={disabled || loading} aria-busy={loading || undefined} data-write={write || variant === 'danger' ? '1' : undefined}
-      className={`inline-flex items-center justify-center gap-2 rounded-token px-4 h-10 text-sm font-medium transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg ${VARIANT[variant]} ${className}`}
+      className={`ui-btn ui-btn-${variant} inline-flex items-center justify-center gap-2 rounded-token px-4 h-10 text-sm font-medium transition disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-fg ${VARIANT[variant]} ${className}`}
       {...props}>
       {loading && <Loader type="spinner" />}
       {children}

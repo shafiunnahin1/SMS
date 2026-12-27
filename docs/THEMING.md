@@ -37,7 +37,7 @@ Table ও column: `docs/database/schema.sql` (Revision 6 section) — `theme_pre
 | `font_family` | `hind-siliguri`, `noto-sans-bengali`, `baloo-da-2`, `anek-bangla`, `inter` | `hind-siliguri` |
 | `radius` | `none`, `sm`, `md`, `lg`, `xl` | `md` |
 | `density` | `compact`, `comfortable`, `spacious` | `comfortable` |
-| `card_style` | `flat`, `bordered`, `shadow` | `bordered` |
+| `card_style` | `flat`, `bordered`, `shadow`, `soft` (D385: উঁচু কার্ড ও বোতাম; `frontend/src/theme/soft.css`, শুধু প্যানেলে, কাগজে ও PDF-এ নয়) | `bordered` |
 | `sidebar_style` | `light`, `dark`, `brand` | `light` |
 | `table_style` | `plain`, `striped` | `plain` |
 | `login_template` | `centered`, `split`, `cover` | `centered` |
@@ -64,6 +64,7 @@ Preset প্রয়োগ করলে (`applyPreset`) preset-এর color �
 | `tutor-lite` | Tutor Lite | `mobile-compact` | `mobile` | `#7C3AED` / `#4C1D95` / `#F97316` | radius `xl`, density `spacious`, dashboard_variant `compact` | `["private_batch","coaching"]` | 0 |
 | `royal-dark` | Royal Dark | `sidebar-classic` | `classic` | `#6D28D9` / `#1E1B4B` / `#FBBF24` | sidebar_style `dark`, theme_mode `dark`, card_style `flat` | all | 1 |
 | `sunrise` | Sunrise | `topnav` | `fresh` | `#C2410C` / `#7C2D12` / `#0D9488` | radius `lg`, font `baloo-da-2`, login_template `cover` | all | 1 |
+| `soft-grey` | Soft Grey (D385) | `sidebar-classic` | `classic` | `#C2410C` / `#475569` / `#EA580C` | radius `lg`, card_style `soft` | all | 0 |
 
 Super Admin UI থেকে নতুন preset তৈরি/সম্পাদনা করতে পারে (কোনো code change ছাড়া), কারণ preset শুধু বিদ্যমান layout ও token-এর সমন্বয়। নতুন **layout** যোগ করতে code লাগে (নিচে)।
 
