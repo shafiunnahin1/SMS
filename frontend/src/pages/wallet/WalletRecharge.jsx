@@ -14,6 +14,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Modal from '../../ui/variants/Modal'
+import PrintTable from '../../features/print/PrintTable'
 import BanglaQrImage from './BanglaQrImage'
 
 const blank = { amount: '', method: 'bkash', trx_reference: '', payer_account: '', note: '' }
@@ -69,7 +70,7 @@ export default function WalletRecharge() {
       <BkashRecharge open={recharging} onClose={() => setRecharging(false)} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
         <p className="text-sm text-content-muted mt-1">{t('wallet.pays_for_all')}</p></Card>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2" data-noprint>
         <Card className="flex flex-col gap-3">
           <h2 className="font-semibold">{t('wallet.where_to_send')}</h2>
           {d.instructions ? <p className="text-sm whitespace-pre-line" dir="auto" data-testid="instructions">{d.instructions}</p> : <p className="text-sm text-content-muted">{t('wallet.no_instructions')}</p>}
@@ -114,6 +115,8 @@ export default function WalletRecharge() {
           )}
         </Card>
       </div>
+      <PrintTable caption={t('wallet.requests')} head={[t('wallet.date'), t('wallet.method'), t('wallet.trx_reference'), t('wallet.amount'), t('academic.status')]}
+        rows={d.requests.map(r => [r.created_at && fmtDate(r.created_at, locale), t(`wallet.methods.${r.method}`), r.trx_reference, r.amount === null ? t('wallet.amount_pending') : fmtMoney(r.amount, locale), t(`wallet.statuses.${r.status}`)])} />
       <Ledger />
     </div>
   )
@@ -147,7 +150,10 @@ function Ledger() {
     getNextPageParam: (last) => last?.meta?.next_cursor ?? undefined })
   const rows = q.data?.pages.flatMap(p => p?.data?.transactions ?? []) ?? []
   return (
-    <Card className="flex flex-col gap-2">
+    <>
+    <PrintTable caption={t('wallet.ledger')} head={[t('wallet.date'), t('wallet.what'), t('wallet.amount'), t('wallet.balance')]}
+      rows={rows.map(r => [r.created_at && fmtDate(r.created_at, locale), t(`wallet.ledger_types.${r.type}`, { defaultValue: r.type }), `${Number(r.amount) > 0 ? '+' : ''}${fmtMoney(r.amount, locale)}`, fmtMoney(r.balance_after, locale)])} />
+    <Card className="flex flex-col gap-2" data-noprint>
       <h2 className="font-semibold">{t('wallet.ledger')}</h2>
       {q.isPending ? <Loader type="skeleton" rows={4} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !rows.length ? <EmptyState title={t('wallet.no_ledger')} /> : (
         <ul className="flex flex-col divide-y divide-line text-sm" data-testid="wallet-ledger">
@@ -161,6 +167,7 @@ function Ledger() {
       )}
       {q.hasNextPage && <div><Button variant="secondary" onClick={() => q.fetchNextPage()} loading={q.isFetchingNextPage}>{t('common.more')}</Button></div>}
     </Card>
+    </>
   )
 }
 

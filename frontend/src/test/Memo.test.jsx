@@ -35,7 +35,7 @@ describe('memo numbers (D210 MEMO.1)', () => {
     api.post.mockResolvedValue({ data: { data: { id: 3, status: 'cancelled' } } })
     const prompt = vi.spyOn(window, 'prompt').mockReturnValue('wrong name')
     at(<MemoRegister />)
-    expect(await screen.findByText('৩৭.০২.২৬৪৪.০০০.০০১.০৫.০০০১.২৬.১')).toBeInTheDocument()
+    expect(await screen.findByTestId('memo-rows')).toHaveTextContent('৩৭.০২.২৬৪৪.০০০.০০১.০৫.০০০১.২৬.১')   // the paper's table has it too (MENU.21)
     fireEvent.click(screen.getByText('Cancel'))
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/memo-register/3/cancel', { reason: 'wrong name' }))
     prompt.mockRestore()

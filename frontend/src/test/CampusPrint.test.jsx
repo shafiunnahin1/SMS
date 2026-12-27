@@ -14,6 +14,9 @@ import Hifz from '../pages/hifz/Hifz'
 import Behavior from '../pages/behavior/Behavior'
 import Health from '../pages/health/Health'
 import Risk from '../pages/risk/Risk'
+import MemoRegister from '../pages/admin/memo/MemoRegister'
+import WalletRecharge from '../pages/wallet/WalletRecharge'
+import Branches from '../pages/branches/Branches'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
 const wrap = (el) => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter>{el}</MemoryRouter></QueryClientProvider>)
@@ -128,5 +131,47 @@ describe('the lists of the specialised menu on paper (D360 MENU.19)', () => {
     expect(p.captions).toEqual(['Alerts · 1 of 60'])
     expect(p.rows).toEqual([['1', 'Rafi', '25', 'A', 'High', 'Fees: 3 months of fees due', '—']])
     expect(p.forms).toBe(0)
+  })
+})
+
+describe('the lists of the settings menu on paper (D360 MENU.21)', () => {
+  it('a table that never goes on paper brings no print bar', () => {
+    const { container } = render(<div><div data-noprint><table /></div></div>)
+    expect(hasPrintable(container)).toBe(false)
+    container.append(document.createElement('table'))
+    expect(hasPrintable(container)).toBe(true)
+  })
+  const memo = (id) => ({ id, memo_no: `${id}`, memo_no_bn: `M-${id}`, doc_kind: 'tc', recipient: 'Rafi', status: id === 2 ? 'cancelled' : 'issued', cancel_reason: id === 2 ? 'wrong name' : null, issued_by: 'Admin', issued_at: '2026-11-14T10:00:00Z' })
+  it('prints the memo register: what is on the screen, then the whole of it', async () => {
+    answer({ '/memo-register': ({ page = 1 }) => ({ data: page === 1 ? Array.from({ length: 50 }, (_, i) => memo(i + 1)) : [memo(51)], meta: { total: 51, last_page: 2 } }) })
+    const { container } = wrap(<MemoRegister />)
+    await screen.findByTestId('memo-rows')
+    let p = paper(container)
+    expect([p.rows.length, p.captions, p.forms]).toEqual([50, ['Memo register · 50 of 51'], 0])
+    expect(p.rows[1].slice(0, 4)).toEqual(['2', 'M-2', 'Transfer certificate (TC)', 'Rafi'])
+    expect(p.rows[1][6]).toBe('Cancelled (wrong name)')
+    fireEvent.click(screen.getByRole('button', { name: 'Show all (51)' }))
+    await waitFor(() => expect(screen.getByTestId('memo-rows').children).toHaveLength(51))
+    p = paper(container)
+    expect([p.rows.length, p.captions]).toEqual([51, ['Memo register']])
+  })
+  it('prints the top-up requests and the ledger of the wallet, never the account paid from', async () => {
+    answer({ '/wallet/recharge-requests': { instructions: 'x', methods: ['bank'], min: '1.00', balance: '25.00', requests: [{ id: 3, amount: '50.00', method: 'bank', trx_reference: 'DBBL-1', payer_account: '0199', status: 'approved', created_at: '2026-11-14T10:00:00Z' }] },
+      '/subscription/sms-credits': { transactions: [{ id: 9, type: 'usage', amount: '-3.00', balance_after: '22.00', created_at: '2026-12-01T10:00:00Z' }] } })
+    const { container } = wrap(<WalletRecharge />)
+    await screen.findByTestId('wallet-ledger')
+    const p = paper(container)
+    expect([p.captions, p.rows.length, p.forms]).toEqual([['Top-up requests', 'Recharges and spending'], 2, 0])
+    expect(p.rows[0][3]).toBe('DBBL-1')
+    expect(p.rows[1][2]).toBe('SMS')
+    expect(JSON.stringify(p.rows)).not.toContain('0199')
+  })
+  it('prints the branches without the form', async () => {
+    answer({ '/branches': { is_head_office: true, is_branch: false, branches: [{ id: 7, name: 'Rose Mirpur', branch_name: 'Mirpur', host: 'm.example.test', status: 'active', pending_activation: false }] } })
+    const { container } = wrap(<Branches />)
+    await screen.findByTestId('branch-list')
+    const p = paper(container)
+    expect([p.captions, p.forms]).toEqual([['Branches'], 0])
+    expect(p.rows[0].slice(0, 4)).toEqual(['1', 'Mirpur', 'Rose Mirpur', 'm.example.test'])
   })
 })

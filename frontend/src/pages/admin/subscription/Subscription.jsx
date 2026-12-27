@@ -148,7 +148,7 @@ function Renewal({ on, next, name, onDone }) {
     catch (e) { useUiStore.getState().addToast(e.response?.data?.message ?? t('subscription.auto_renew.title'), 'error') } finally { setBusy(false) }
   }
   return (
-    <Card className="flex flex-col gap-2" data-testid="auto-renew">
+    <Card className="flex flex-col gap-2" data-testid="auto-renew" data-noprint>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-semibold">{t('subscription.auto_renew.title')}: {t(on ? 'subscription.auto_renew.on' : 'subscription.auto_renew.off')}</span>
         <Button write variant="secondary" onClick={flip} loading={busy} data-action="auto-renew">{t(on ? 'subscription.auto_renew.turn_off' : 'subscription.auto_renew.turn_on')}</Button>
@@ -174,7 +174,7 @@ function Coupon({ running, onDone }) {
     catch (err) { useUiStore.getState().addToast(err.response?.data?.message ?? t('subscription.coupon'), 'error') } finally { setBusy(false) }
   }
   return (
-    <Card data-write="1">
+    <Card data-write="1" data-noprint>
       <form onSubmit={apply} className="flex flex-wrap items-end gap-2" data-testid="coupon-form">
         <Input label={t('subscription.coupon_code')} ltr name="code" value={code} onChange={e => setCode(e.target.value)} maxLength={30} />
         <Button type="submit" loading={busy} disabled={!code.trim()}>{t('subscription.apply')}</Button>

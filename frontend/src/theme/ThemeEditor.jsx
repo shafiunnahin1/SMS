@@ -78,7 +78,7 @@ function LookForm({ data, onChanged, onBack }) {
             {tooLight(look.primary_color) && <p role="note" className="rounded-token bg-primary-soft p-3 text-sm">{t('look.light')}</p>}
             {errors.tokens && <p className="text-xs text-red-600">{errors.tokens}</p>}
           </div>
-          <div className="flex flex-col gap-1 lg:sticky lg:top-4 lg:self-start"><p className="text-sm font-medium">{t('tpre.preview')}</p><ThemePreview look={look} /></div>
+          <div className="flex flex-col gap-1 lg:sticky lg:top-4 lg:self-start" data-noprint><p className="text-sm font-medium">{t('tpre.preview')}</p><ThemePreview look={look} /></div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button type="submit" write loading={busy} disabled={!todo.length}>{t('common.save')}</Button>
@@ -123,7 +123,7 @@ export default function ThemeEditor() {
             {q.data.presets.map(p => (
               <li key={p.key} data-preset={p.key}>
                 <Card className="flex h-full flex-col gap-3">
-                  <ThemePreview look={p} />
+                  <div data-noprint><ThemePreview look={p} /></div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-semibold" dir="auto">{p.name}</h3>
                     {p.is_premium && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary-fg">{t('tpre.premium')}</span>}

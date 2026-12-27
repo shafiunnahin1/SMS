@@ -2540,16 +2540,20 @@
   "title_bn": "স্মারক রেজিস্টার",
   "title_en": "Memo register",
   "steps_bn": [
-   "দলিলের ধরন ও অবস্থা দিয়ে তালিকা ছোট করুন।",
-   "প্রতিটি স্মারক নম্বর কোন দলিলে গেছে দেখুন।",
-   "ভুল নম্বর হলে কারণ লিখে বাতিল করুন।",
-   "\"আগের\" ও \"পরের\" দিয়ে পাতা বদলান।"
+   "কী কাজে: কোন স্মারক নম্বর কোন কাগজে, কার জন্য, কবে ও কে জারি করেছেন তার পুরো হিসাব দেখা।",
+   "সবচেয়ে নতুন নম্বর ওপরে থাকে; \"কাগজের ধরন\" ও \"অবস্থা\" বেছে তালিকা ছোট করুন।",
+   "তালিকা বড় হলে নিচের \"আরও দেখান\" বা \"সব দেখান\" চাপুন।",
+   "ভুল কাগজ হলে নম্বরের পাশে \"বাতিল\" চেপে কারণ লিখুন।",
+   "বাতিল নম্বরও রেজিস্টারে থেকে যায় এবং আর কখনো অন্য কাগজে দেওয়া হয় না।",
+   "প্রিন্ট: পর্দায় যতগুলো নম্বর আছে ততগুলো ছাপে, তাই পুরো রেজিস্টার চাইলে আগে \"সব দেখান\" চাপুন, তারপর ওপরের \"প্রিন্ট\"। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Narrow the list by document kind and status.",
-   "See which document each memo number went to.",
-   "Cancel a wrong one with a reason.",
-   "Use \"Previous\" and \"Next\" to page through."
+   "What for: the full record of which memo number went on which document, for whom, when and by whom.",
+   "The newest number is on top; choose \"Document kind\" and \"Status\" to narrow the list.",
+   "In a long list press \"Show more\" or \"Show all\" at the bottom.",
+   "For a wrong document press \"Cancel\" beside the number and write the reason.",
+   "A cancelled number stays in the register and is never given to another document.",
+   "Print: the numbers on the screen are printed, so for the whole register press \"Show all\" first and then \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "কারণ ছাড়া বাতিল।",
@@ -2872,36 +2876,60 @@
   "title_bn": "থিম ও চেহারা",
   "title_en": "Theme and appearance",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: প্রতিষ্ঠানের পাতাগুলোর রঙ, মেনু ও চেহারা ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"থিম ও চেহারা\", \"ওয়েবসাইট\" ও \"ডোমেইন\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"তৈরি সাজ (প্রিসেট)\" থেকে একটির নিচে \"এটি নিন\" চাপুন; রঙ, মেনু ও চেহারা একসঙ্গে বদলে যায়।",
+   "\"নিজের মতো সাজান\" অংশে আলাদা করে রঙ ও চেহারা বদলান; সেভ করার আগে \"নমুনা\" অংশে দেখে নিন।",
+   "পছন্দ হলে \"সংরক্ষণ\" চাপুন; আগের সাজে যেতে \"প্রিসেটে ফেরান\" চাপুন।",
+   "লোগো ও ব্রাউজারের আইকন বদলাতে হয় \"ওয়েবসাইট\" সেটিংসে।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: the colours, menu and look of your institution's pages.",
+   "The tabs on top lead to the theme, \"Website\" and \"Domain\" pages; you see only the ones you have access to.",
+   "Under \"Ready looks (presets)\" press \"Use this\" on one; the colours, menu and look change together.",
+   "Under \"Your own look\" change the colours and look one by one; check the \"Preview\" before you save.",
+   "Press \"Save\" when you like it; \"Back to the preset\" undoes your own changes.",
+   "The logo and the browser icon are changed in the \"Website\" settings.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "খুব হালকা প্রধান রঙ নেওয়া; সাদা পাতায় লেখা পড়া যায় না।",
+   "নমুনা না দেখে সংরক্ষণ করা; সবার পাতার চেহারা বদলে যায়।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Choosing a very light main colour; text is hard to read on a white page.",
+   "Saving without looking at the preview; everyone's pages change."
   ]
  },
  "admin/settings/terminology": {
   "title_bn": "শব্দ-কোষ",
   "title_en": "Terminology",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: আপনার প্রতিষ্ঠানে যে শব্দ চলে (যেমন শ্রেণির বদলে জামাত বা কোর্স), পুরো সফটওয়্যারে সেই শব্দ দেখানো।",
+   "প্রতিটি শব্দের ঘরে নিচে লেখা থাকে এখনকার ডিফল্ট শব্দ কোনটি।",
+   "যে শব্দ বদলাতে চান শুধু সেটির ঘরে লিখুন; খালি রাখলে ডিফল্ট শব্দই থাকবে।",
+   "একাধিক ভাষা চালু থাকলে প্রতিটি ভাষার ঘর আলাদা; দরকার হলে সবগুলোতে লিখুন।",
+   "\"সংরক্ষণ\" চাপলে সব পাতায় সঙ্গে সঙ্গে নতুন শব্দ দেখা যায়।",
+   "আগের অবস্থায় ফিরতে \"সব ডিফল্টে ফেরান\" চাপুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: showing the words your institution uses (for example course instead of class) everywhere in the software.",
+   "Under each field you see the default word used now.",
+   "Write only in the field of the word you want to change; an empty field keeps the default word.",
+   "If more than one language is on, each has its own field; fill them all if needed.",
+   "Press \"Save\" and every page shows the new words at once.",
+   "To go back, press \"Back to all defaults\".",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "বানান না মিলিয়ে সংরক্ষণ করা; শব্দটি সব পাতায় দেখা যায়।",
+   "এক ভাষায় বদলে অন্য ভাষার ঘর ভুলে যাওয়া।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Saving without checking the spelling; the word shows on every page.",
+   "Changing one language and forgetting the other."
   ]
  },
  "admin/sms/campaigns": {
@@ -3002,16 +3030,22 @@
   "title_bn": "শাখা/ক্যাম্পাস",
   "title_en": "Branches",
   "steps_bn": [
-   "\"নতুন শাখা খুলুন\" চাপুন।",
-   "প্রতিষ্ঠানের নাম, শাখার নাম, ওয়েব ঠিকানা, ধরন এবং শাখা-অ্যাডমিনের নাম ও মোবাইল দিন।",
-   "প্ল্যাটফর্ম শাখা চালু করলে অ্যাডমিন অস্থায়ী পাসওয়ার্ড পান।",
-   "তালিকা থেকে \"ঢুকুন\" চেপে শাখায় যান।"
+   "কী কাজে: প্রতিষ্ঠানের একাধিক শাখা বা ক্যাম্পাস খোলা, দেখা ও তুলনা করা। প্রতিটি শাখার তথ্য, অ্যাডমিন ও সাবস্ক্রিপশন আলাদা।",
+   "\"শাখাসমূহ\" ট্যাবে সব শাখা ও তাদের অবস্থা দেখা যায়।",
+   "নতুন শাখার জন্য নাম, শাখার নাম, ওয়েব-ঠিকানা, ধরন এবং শাখা-অ্যাডমিনের নাম ও মোবাইল লিখে \"নতুন শাখা খুলুন\" চাপুন।",
+   "প্ল্যাটফর্ম শাখাটি চালু না করা পর্যন্ত সেটি অপেক্ষমাণ থাকে; চালু হলে শাখার অ্যাডমিন অস্থায়ী পাসওয়ার্ড পান।",
+   "চালু শাখার পাশে \"ঢুকুন\" চেপে প্রতিষ্ঠানের অ্যাডমিন সেই শাখায় যেতে পারেন।",
+   "\"তুলনা\" ট্যাবে চালু শাখাগুলোর শিক্ষার্থী, আজকের হাজিরা, এ মাসের আদায় ও বকেয়া পাশাপাশি দেখুন।",
+   "প্রিন্ট: যে ট্যাব খোলা আছে তার তালিকা (শাখা বা তুলনা) ছাপতে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"Open a new branch\".",
-   "Give the institution name, branch name, web address, type and the branch admin's name and mobile.",
-   "When the platform activates it the admin gets a temporary password.",
-   "Use \"Enter\" in the list to go into a branch."
+   "What for: opening, viewing and comparing the branches or campuses of the institution. Each has its own data, admins and subscription.",
+   "The \"Branches\" tab shows every branch and its state.",
+   "For a new branch give the name, branch name, web address, type and the branch admin's name and mobile, and press \"Open a new branch\".",
+   "It waits until the platform activates it; then the branch admin receives a temporary password.",
+   "Press \"Enter\" beside an active branch: the institution's admin goes into that branch.",
+   "The \"Comparison\" tab puts students, attendance today, this month's collection and dues of the active branches side by side.",
+   "Print: press \"Print\" on top for the list of the open tab (branches or comparison). \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শাখার তথ্য প্রধান প্রতিষ্ঠানের সাথে মিশে যাবে ভাবা; প্রতিটি শাখা আলাদা।",
@@ -3028,16 +3062,22 @@
   "title_bn": "ডোমেইন",
   "title_en": "Domain",
   "steps_bn": [
-   "নিজের ডোমেইন যোগ করুন।",
-   "যেখান থেকে ডোমেইন কিনেছেন তার DNS প্যানেলে দেখানো রেকর্ডটি বসান (\"কপি\" বোতাম দিয়ে)।",
-   "রেকর্ড ছড়াতে কয়েক মিনিট থেকে কয়েক ঘণ্টা লাগতে পারে; সিস্টেম নিজে যাচাই করে।",
-   "চালু হলে প্রধান ঠিকানা বেছে নিন।"
+   "কী কাজে: নিজের ডোমেইনে (যেমন www.yourschool.edu.bd) প্রতিষ্ঠানের সাইট চালানো।",
+   "\"আপনার ঠিকানা\" অংশের ঠিকানাটি সবসময় কাজ করে, নিজের ডোমেইন না থাকলেও।",
+   "নতুন ডোমেইন কিনতে নাম লিখে \"দাম দেখুন\", তারপর \"কিনুন\" চাপুন; টাকা ওয়ালেট থেকে কাটে ও বাকি সব নিজে থেকেই সেট হয়।",
+   "আগে কেনা ডোমেইন হলে সেটি লিখে \"যোগ করুন\" চাপুন, তারপর দেখানো রেকর্ডটি \"কপি\" করে ডোমেইনের DNS প্যানেলে বসান।",
+   "রেকর্ড ছড়াতে কয়েক মিনিট থেকে কয়েক ঘণ্টা লাগে; সিস্টেম নিজে দেখে, চাইলে \"এখনই যাচাই করুন\" চাপুন।",
+   "চালু হলে \"মূল ঠিকানা করুন\" চেপে সেটিকে প্রধান ঠিকানা বানান।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Add your own domain.",
-   "Put the shown record into the DNS panel where you bought it (use \"Copy\").",
-   "It can take minutes to hours to spread; the system keeps checking.",
-   "When active choose the main address."
+   "What for: running the institution's site on your own domain (for example www.yourschool.edu.bd).",
+   "The address under \"Your address\" always works, even without a domain of your own.",
+   "To buy a new domain write the name, press \"Check price\" and then \"Buy\"; the money comes from the wallet and the rest is set up by itself.",
+   "For a domain you already own, write it and press \"Add\", then \"Copy\" the shown record into the domain's DNS panel.",
+   "The record takes minutes to hours to spread; the system checks by itself, or press \"Check now\".",
+   "Once it is active press \"Make main address\" to make it the main one.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "রুট ডোমেইনে CNAME বসাতে না পারলে www ব্যবহার না করা।",
@@ -3054,16 +3094,20 @@
   "title_bn": "এক্সপোর্ট / ব্যাকআপ",
   "title_en": "Data export",
   "steps_bn": [
-   "নিজের পাসওয়ার্ড দিন।",
-   "ফাইলের জন্য পাসফ্রেজ (অন্তত ১২ অক্ষর) দুবার দিন।",
-   "দরকার হলে বেতনের তথ্য অন্তর্ভুক্ত করুন, তারপর \"এক্সপোর্ট ফাইল বানান\" চাপুন।",
-   "তৈরি হলে একবারই ডাউনলোড হয়; নিরাপদে রাখুন।"
+   "কী কাজে: প্রতিষ্ঠানের সব তথ্যের একটি তালাবদ্ধ (এনক্রিপ্টেড) কপি নিজের কাছে রাখা।",
+   "নিজের পাসওয়ার্ড লিখুন, তারপর ফাইলের পাসফ্রেজ (কমপক্ষে ১২ অক্ষর) দুই ঘরে একই দিন।",
+   "বেতনের তথ্যও চাইলে \"বেতন ও পে-রোলের তথ্যও রাখুন\" টিক দিয়ে \"export ফাইল তৈরি করুন\" চাপুন।",
+   "তালিকায় ফাইল তৈরি হলে \"নামান (একবার)\" চাপুন; একটি ফাইল একবারই নামানো যায়, পরে লাগলে নতুন করে বানাতে হয়।",
+   "পাসফ্রেজ যত্নে লিখে রাখুন; এটি ছাড়া কেউ, প্ল্যাটফর্মও না, ফাইলটি খুলতে পারে না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে কবে কোন ফাইল তৈরি হয়েছে তার তালিকা ছাপে, ভেতরের তথ্য নয়। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Give your password.",
-   "Give a passphrase for the file (at least 12 characters) twice.",
-   "Include salary data if needed, then press \"Make the export file\".",
-   "When ready it downloads once; keep it safe."
+   "What for: keeping a locked (encrypted) copy of all your institution's data.",
+   "Write your password, then the same passphrase for the file (at least 12 characters) in both fields.",
+   "Tick \"Include salary and payroll data\" if you want it and press \"Make the export file\".",
+   "When the file is ready in the list press \"Download (once)\"; a file downloads only once, later you make a new one.",
+   "Keep the passphrase safe; without it nobody, not even the platform, can open the file.",
+   "Print: \"Print\" on top prints the list of the files made, not the data inside them. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "পাসফ্রেজ হারানো; প্ল্যাটফর্মও তখন ফাইল খুলতে পারে না।",
@@ -3080,16 +3124,22 @@
   "title_bn": "সাধারণ",
   "title_en": "General settings",
   "steps_bn": [
-   "দেরিতে ভর্তি হলে সেই মাসের ফি কেমন হবে বেছে নিন।",
-   "রোল নম্বর শাখাভিত্তিক না গ্রুপজুড়ে হবে বেছে নিন; GPA ও পোর্টাল চালু-বন্ধ করুন।",
-   "প্রতিষ্ঠানের ইউনিয়ন, উপজেলা, জেলা এবং ঠিকানা, ফোন ও ইমেইল লিখুন।",
-   "সংরক্ষণ করুন; রসিদ ও ওয়েবসাইটে এই ঠিকানা দেখায়।"
+   "কী কাজে: ফি, রোল, GPA, প্রতিষ্ঠানের ঠিকানা ও বকেয়ার নিয়মের মতো পুরো প্রতিষ্ঠানের মূল সেটিং এক জায়গায় ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"সাধারণ\", \"মাদ্রাসা সেটিংস\" ও \"শব্দ-কোষ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"মাসের মাঝে ভর্তি হলে ফি\" আর \"রোলের ক্রম\" বেছে নিন; GPA, শিক্ষার্থী-পোর্টাল ও শ্রেণি/কোর্স ব্যবহার টিক দিয়ে চালু বা বন্ধ করুন।",
+   "প্রতিষ্ঠানের অবস্থান, ঠিকানা, ফোন (তিনটি পর্যন্ত) ও ইমেইল লিখুন; রসিদ ও ওয়েবসাইটে এগুলোই দেখায়।",
+   "বকেয়ার জন্য প্রবেশপত্র বা ফলাফল আটকাতে চাইলে \"বকেয়ায় আটকানো\" অংশে টিক দিন এবং \"কখন\" বেছে নিন। শুরুতে এটি বন্ধ থাকে।",
+   "শেষে নিচের \"সংরক্ষণ\" চাপুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Choose the fee for a month joined late.",
-   "Choose roll numbering per section or across the group; switch GPA and the portal on or off.",
-   "Write the union, upazila, district, address, phone and email.",
-   "Save; receipts and the website show this address."
+   "What for: the main settings of the whole institution in one place: fees, roll numbers, GPA, the address and the rule for dues.",
+   "The tabs on top lead to \"General\", \"Madrasa settings\" and \"Terminology\"; you see only the ones you have access to.",
+   "Choose \"Fee for a month joined late\" and \"Roll numbering\"; tick GPA, the student portal and classes / courses on or off.",
+   "Write the location, address, up to three phone numbers and the email; receipts and the website show these.",
+   "To hold back the admit card or result for dues, tick it under \"Hold back for dues\" and choose \"When\". It is off at first.",
+   "Press \"Save\" at the bottom.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "ভর্তি চলাকালে রোলের নিয়ম বদলানো।",
@@ -3106,16 +3156,22 @@
   "title_bn": "ডেটা আমদানি (পুরনো সিস্টেম থেকে)",
   "title_en": "Import data",
   "steps_bn": [
-   "কী আমদানি করবেন বেছে টেমপ্লেট (Excel) নিন।",
-   "ফাইল (.xlsx বা UTF-8 .csv) আপলোড করুন।",
-   "প্রতিটি ঘরের জন্য আপনার ফাইলের কলাম মিলিয়ে দিন এবং পরীক্ষামূলক চালান যাচাই করুন।",
-   "চালান; ভুল হলে ৭ দিনের মধ্যে \"এই আমদানি ফেরত নিন\"।"
+   "কী কাজে: পুরনো খাতা বা অন্য সফটওয়্যার থেকে শিক্ষার্থী, শিক্ষক, ফি, ফলাফল, উপস্থিতি বা সিলেবাস একসঙ্গে আনা।",
+   "ওপরের ট্যাব থেকে \"ডেটা আমদানি\" ও \"এক্সপোর্ট / ব্যাকআপ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"কী আমদানি করবেন\" বেছে \"নমুনা ফাইল (Excel)\" নামান, তাতে তথ্য বসান, তারপর ফাইলটি (.xlsx বা UTF-8 .csv) দিন।",
+   "\"ঘর মেলান\" ধাপে প্রতিটি তথ্যের জন্য ফাইলের কলাম বাছুন; * চিহ্নের ঘর বাদ দেওয়া যাবে না। তারপর \"সংরক্ষণ করে পরীক্ষা\" চাপুন।",
+   "ভুল সারি থাকলে \"ত্রুটির তালিকা নামান\", ফাইল ঠিক করে আবার দিন; সব ঠিক থাকলে আমদানি চালান।",
+   "ভুল হয়ে গেলে ৭ দিনের মধ্যে \"এই আমদানি ফেরান\" চাপুন। পুরনো ফি-রসিদ ও ফলাফল আমদানি করলে সেগুলো আর মোছা যায় না।",
+   "প্রিন্ট: \"আগের আমদানি\"র তালিকা ছাপতে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Choose what to import and take the Excel template.",
-   "Upload the file (.xlsx or UTF-8 .csv).",
-   "Match each field with your file's column and check the dry run.",
-   "Run it; if wrong, undo it within 7 days."
+   "What for: bringing students, teachers, fees, results, attendance or the syllabus from an old register or other software in one go.",
+   "The tabs on top lead to the data import and export pages; you see only the ones you have access to.",
+   "Choose \"What to import\", download the \"Template (Excel)\", fill it in and upload the file (.xlsx or UTF-8 .csv).",
+   "In \"Match the columns\" pick the column for each field; fields with * are required. Then press \"Save and check\".",
+   "If rows have errors press \"Download the error report\", correct the file and upload again; when all is well run the import.",
+   "If it went wrong press \"Undo this import\" within 7 days. Imported old fee receipts and results are never removed.",
+   "Print: press \"Print\" on top for the list of \"Earlier imports\". \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "পরীক্ষামূলক চালান না দেখে চালানো।",
@@ -3132,16 +3188,22 @@
   "title_bn": "মাদ্রাসা সেটিংস",
   "title_en": "Madrasa settings",
   "steps_bn": [
-   "হিফজ ট্র্যাকিং চালু করুন; এক পারায় কত পৃষ্ঠা তা দিন।",
-   "কত দিন নতুন সবক না হলে \"পিছিয়ে\" দেখাবে তা দিন; অভিভাবক দেখতে পারবেন কি না বেছে নিন।",
-   "হিজরি তারিখ দেখাতে চালু করুন; চাঁদ দেখার সমন্বয় দিন।",
-   "সংরক্ষণ করে পাতা রিলোড করুন; মেনু বদলাবে।"
+   "কী কাজে: মাদ্রাসার জন্য হিফজ ট্র্যাকিং, হিজরি তারিখ, দ্বিতীয় ভাষায় নাম ও গ্রেডের নিয়ম ঠিক করা।",
+   "\"হিফজ ট্র্যাকিং চালু\" টিক দিন, এক পারায় কত পৃষ্ঠা এবং কত দিন নতুন সবক না হলে \"পিছিয়ে\" ধরা হবে তা লিখুন।",
+   "\"হিজরি তারিখ\" অংশে তারিখ দেখানো চালু করুন; চাঁদ দেখার কারণে এক দিন আগে-পরে হলে সমন্বয় বেছে নিন।",
+   "\"দ্বিতীয় ভাষায় নাম\" চালু করলে মার্কশিট, প্রবেশপত্র ও ID কার্ডে মূল নামের পাশে দ্বিতীয় নামও ছাপে।",
+   "\"গ্রেড\" অংশে পদ্ধতি বাছুন। মাদ্রাসার গ্রেড-নাম নিলে আগে একবার সংরক্ষণ করুন, তারপর প্রতিটি গ্রেডের সর্বনিম্ন % বসান।",
+   "হিফজ চালু বা বন্ধ করার পর পাতা রিলোড করুন, তাহলে মেনু বদলাবে।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Turn on hifz tracking; give the pages in one para.",
-   "Give the days without a new lesson before \"behind\"; choose whether parents see progress.",
-   "Switch on the Hijri date; set the moon-sighting adjustment.",
-   "Save and reload the page; the menu changes."
+   "What for: hifz tracking, the Hijri date, names in a second language and the grading rule of a madrasa.",
+   "Tick \"Turn on hifz tracking\", then write the pages in one para and after how many days without a new lesson a student is \"behind\".",
+   "Under \"Hijri date\" switch the date on; choose the adjustment if the moon sighting moves it by a day.",
+   "With \"Names in a second language\" on, marksheets, admit cards and ID cards also print the second name beside the main one.",
+   "Under \"Grades\" choose the grading. For madrasa grade names save once first, then fill the lowest % of every grade.",
+   "After turning hifz on or off, reload the page to see the menu change.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "আপনার মুসহাফের সাথে না মিলিয়ে পৃষ্ঠা সংখ্যা দেওয়া।",
@@ -3158,16 +3220,22 @@
   "title_bn": "স্মারক নম্বর",
   "title_en": "Memo numbers",
   "steps_bn": [
-   "২২ অঙ্কের ৮ ভাগের নিয়ম পড়ুন (সচিবালয় নির্দেশমালা ২০২৪)।",
-   "প্রযোজ্য কোডগুলো দিন; যা প্রযোজ্য নয় তা শূন্য থাকে।",
-   "প্রতিটি দলিলের ধরনের জন্য ২ অঙ্কের বিষয়-কোড দিন।",
-   "উদাহরণ মিলিয়ে সংরক্ষণ করুন।"
+   "কী কাজে: ছাড়পত্র, প্রত্যয়নপত্র, চিঠি ও নোটিশে যে ২২ অঙ্কের স্মারক নম্বর বসে, তার কোডগুলো ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"স্মারক নম্বর\" ও \"স্মারক রেজিস্টার\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "মন্ত্রণালয়, দপ্তর, জিও, অধস্তন প্রতিষ্ঠান ও শাখার কোড লিখুন; যেটি আপনার জন্য নয় সেটি শূন্য থাকবে।",
+   "প্রতিটি কাগজের ধরনের জন্য ২ অঙ্কের বিষয় কোড দিন।",
+   "নথির ক্রমিক, বছর ও জারি নম্বর সিস্টেম নিজে বসায়; সেগুলো লিখতে হয় না।",
+   "\"সংরক্ষণ\" চেপে ওপরের \"নমুনা\" নম্বরটি মিলিয়ে নিন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Read the 22-digit, 8-part rule (Secretariat Instructions 2024).",
-   "Give the codes that apply; others stay zeros.",
-   "Give a 2-digit subject code per document kind.",
-   "Check the example and save."
+   "What for: the codes of the 22-digit memo number printed on certificates, letters and notices.",
+   "The tabs on top lead to the memo number and memo register pages; you see only the ones you have access to.",
+   "Write the ministry, office, geo, subordinate institution and branch codes; one that does not apply stays zeros.",
+   "Give a 2-digit subject code for each kind of document.",
+   "The file serial, year and issue number are given by the system; you do not write them.",
+   "Press \"Save\" and check the \"Example\" number on top.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "নথি নম্বর, বছর বা ক্রমিক নিজে লিখতে চাওয়া; সেগুলো সিস্টেম দেয়।",
@@ -3184,16 +3252,20 @@
   "title_bn": "অভিভাবক পোর্টাল",
   "title_en": "Parent portal",
   "steps_bn": [
-   "প্রতিটি পাতার পাশে বেছে নিন: বন্ধ, শুধু দেখা, বা চালু।",
-   "বন্ধ করলে পাতা অভিভাবকের মেনু থেকে সরে যায়।",
-   "\"শুধু দেখা\" হলে তাঁরা দেখেন কিন্তু কিছু পাঠাতে বা বদলাতে পারেন না।",
-   "সংরক্ষণ করুন; এটি সব অভিভাবকের জন্য একই।"
+   "কী কাজে: অভিভাবক লগইন করে কোন কোন পাতা দেখবেন আর কোনটিতে কিছু পাঠাতে পারবেন তা ঠিক করা।",
+   "ওপরের ট্যাব থেকে শিক্ষার্থী ও অভিভাবকের পোর্টাল আলাদা করে ঠিক করুন।",
+   "প্রতিটি পাতার পাশে বেছে নিন: \"বন্ধ\" (মেনু থেকে সরে যায়), \"শুধু দেখা\" অথবা \"দেখা ও সাড়া দেওয়া\"।",
+   "\"বার্তা\" পাতা বন্ধ করলে শিক্ষকদের বার্তার পাতাও বন্ধ হয়। অভিভাবকের অভিযোগ দেখার নিয়মও এই পাতার নিচে।",
+   "\"সংরক্ষণ\" চাপুন; নিয়মটি সব অভিভাবকের জন্য একসঙ্গে চালু হয়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "For each page choose: off, view, or on.",
-   "Off removes the page from parents' menu.",
-   "View lets them see it but not send or change anything.",
-   "Save; it is one setting for every parent."
+   "What for: choosing which pages a guardian sees after login and where they can send something.",
+   "Use the tabs on top to set the student portal and the parent portal separately.",
+   "Beside each page choose \"Off\" (it leaves the menu), \"View only\" or \"View and respond\".",
+   "Switching the messages page off also closes it for teachers. The rule for guardians' complaints is at the bottom of this page.",
+   "Press \"Save\"; the rule applies to every guardian at once.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "দরকারি পাতা (যেমন ফি) বন্ধ করে দেওয়া।",
@@ -3210,16 +3282,20 @@
   "title_bn": "পেমেন্ট সেটআপ",
   "title_en": "Payment setup",
   "steps_bn": [
-   "উপলব্ধ পেমেন্ট গেটওয়ে দেখুন।",
-   "চালু করতে নিজের পাসওয়ার্ড দিয়ে \"চালু করুন\" চাপুন।",
-   "চালু হলে অভিভাবক \"পরিশোধ\" বোতাম দেখেন।",
-   "বন্ধ করলে বোতাম সরে যায়; আগের পেমেন্ট থাকে।"
+   "কী কাজে: অভিভাবক যেন অনলাইনে ফি দিতে পারেন, তার পেমেন্ট গেটওয়ে চালু বা বন্ধ করা।",
+   "পাতায় যে গেটওয়েগুলো পাওয়া যায় সেগুলো ও তাদের অবস্থা দেখা যায়; কিছু না থাকলে কাউন্টারেই ফি নিতে হবে।",
+   "bKash, SSLCommerz বা অন্য আসল গেটওয়ে এখনো যুক্ত হয়নি; যুক্ত হলে এই পাতাতেই আসবে।",
+   "চালু করতে গেটওয়ের তথ্য ও নিজের পাসওয়ার্ড দিয়ে \"চালু করুন\" চাপুন; তখন অভিভাবক পরিশোধের বোতাম দেখেন।",
+   "\"বন্ধ করুন\" চাপলে বোতামটি সরে যায়; আগের পেমেন্টগুলো থেকে যায়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "See the available payment gateways.",
-   "To switch one on, give your password and press \"Switch on\".",
-   "Once on, parents see the Pay button.",
-   "Switching off removes the button; past payments stay."
+   "What for: switching a payment gateway on or off so that guardians can pay fees online.",
+   "The page shows the available gateways and their state; if there is none, fees are taken at the counter.",
+   "bKash, SSLCommerz and other real gateways are not connected yet; they will appear on this page.",
+   "To switch one on give its details and your own password and press \"Switch on\"; guardians then see the Pay button.",
+   "\"Switch off\" removes the button; past payments stay.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "আসল গেটওয়ে এখনো যুক্ত নয়, তা না জেনে অনলাইনে টাকা আশা করা।",
@@ -3236,16 +3312,20 @@
   "title_bn": "SMS Sender ID",
   "title_en": "SMS settings",
   "steps_bn": [
-   "SMS কোন পথে যাবে বেছে নিন: প্ল্যাটফর্মের সাধারণ প্রেরক (ওয়ালেট থেকে খরচ) বা নিজের প্রেরক।",
-   "নিজের BulkSMSBD API থাকলে সেন্ডার আইডি ও API key দিন।",
-   "কোন ঘটনায় SMS যাবে (যেমন নতুন ছুটি, ভর্তির ফল) চালু-বন্ধ করুন।",
-   "সংরক্ষণ করুন।"
+   "কী কাজে: SMS কোন প্রেরকের নামে যাবে, আর কোন ঘটনায় SMS বা ফোনে পুশ যাবে তা ঠিক করা।",
+   "\"ইউনিভার্সাল sender\" চালু থাকলে প্ল্যাটফর্মের নম্বর থেকে SMS যায় ও খরচ ওয়ালেট থেকে কাটে।",
+   "নিজের BulkSMSBD হিসাব থাকলে \"নিজস্ব sender\" চালু করুন, নিচে Sender ID ও API key দিন, তারপর \"সংরক্ষণ\" চাপুন।",
+   "\"কোন ঘটনায় SMS যাবে\" অংশে প্রতিটি ঘটনার জন্য বাছুন: বন্ধ, অটো (সঙ্গে সঙ্গে যায়) বা ম্যানুয়াল (SMS ইতিহাসে অপেক্ষায় থাকে, \"পাঠান\" চাপলে যায়)।",
+   "\"কোন ঘটনায় ফোনে পুশ যাবে\" অংশে পুশ চালু-বন্ধ করুন; পুশ বন্ধ থাকলেও ঘণ্টার বার্তা ও SMS আগের মতোই যায়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Choose how SMS goes: the platform's universal sender (charged to the wallet) or your own sender.",
-   "With your own BulkSMSBD API give the sender ID and API key.",
-   "Switch each event's SMS (for example new holiday, admission result) on or off.",
-   "Save."
+   "What for: choosing the sender of your SMS and which events send an SMS or a push to phones.",
+   "With \"Universal sender\" on, SMS goes from the platform's number and is paid from the wallet.",
+   "If you have your own BulkSMSBD account switch on \"Own sender\", give the Sender ID and API key below and press \"Save\".",
+   "Under \"Which events send an SMS\" choose for each event: off, auto (sent at once) or manual (waits in the SMS history until you press Send).",
+   "Under \"Which events send a push to phones\" switch pushes on or off; bell messages and SMS go as before even with push off.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "ভুল API key দেওয়া।",
@@ -3262,16 +3342,20 @@
   "title_bn": "শিক্ষার্থী পোর্টাল",
   "title_en": "Student portal",
   "steps_bn": [
-   "প্রতিটি পাতার পাশে বেছে নিন: বন্ধ, শুধু দেখা, বা চালু।",
-   "বন্ধ করলে পাতা শিক্ষার্থীর মেনু থেকে সরে যায়।",
-   "\"শুধু দেখা\" হলে দেখে কিন্তু কিছু পাঠাতে বা বদলাতে পারে না।",
-   "সংরক্ষণ করুন; এটি সব শিক্ষার্থীর জন্য একই।"
+   "কী কাজে: শিক্ষার্থী লগইন করে কোন কোন পাতা দেখবেন আর কোনটিতে কিছু পাঠাতে পারবেন তা ঠিক করা।",
+   "ওপরের ট্যাব থেকে শিক্ষার্থী ও অভিভাবকের পোর্টাল আলাদা করে ঠিক করুন।",
+   "প্রতিটি পাতার পাশে বেছে নিন: \"বন্ধ\" (মেনু থেকে সরে যায়), \"শুধু দেখা\" অথবা \"দেখা ও সাড়া দেওয়া\"।",
+   "শিক্ষার্থীরা নিজের লগইনে শুধু চালু পাতাগুলোই দেখবে।",
+   "\"সংরক্ষণ\" চাপুন; নিয়মটি সব শিক্ষার্থীর জন্য একসঙ্গে চালু হয়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "For each page choose: off, view, or on.",
-   "Off removes the page from students' menu.",
-   "View lets them see it but not send or change anything.",
-   "Save; it is one setting for every student."
+   "What for: choosing which pages a student sees after login and where they can send something.",
+   "Use the tabs on top to set the student portal and the parent portal separately.",
+   "Beside each page choose \"Off\" (it leaves the menu), \"View only\" or \"View and respond\".",
+   "Students see only the pages that are on when they log in.",
+   "Press \"Save\"; the rule applies to every student at once.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "দরকারি পাতা বন্ধ করা।",
@@ -3422,16 +3506,22 @@
   "title_bn": "সাবস্ক্রিপশন",
   "title_en": "Subscription",
   "steps_bn": [
-   "মডিউলের তালিকায় প্রতিটির অবস্থা ও মেয়াদ দেখুন।",
-   "যে মডিউল চান টিক দিন; কোনোটির জন্য অন্য মডিউল লাগলে তা দেখায়।",
-   "মাসিক বা বার্ষিক বেছে \"বিল দেখুন\" চাপুন।",
-   "ওয়ালেট থেকে পরিশোধ করুন; চালান তালিকায় রসিদ দেখুন।"
+   "কী কাজে: কোন মডিউল চালু আছে, মেয়াদ কবে শেষ ও কত খরচ তা দেখা, আর নতুন মডিউল নেওয়া।",
+   "ওপরের ট্যাব থেকে \"সাবস্ক্রিপশন\" ও \"ওয়ালেট\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "যে মডিউল চান তার \"বাছাই\" ঘরে মাসিক বা বাৎসরিক নিন; কোনোটির সাথে অন্য মডিউল লাগলে সেটি নামের নিচে লেখা থাকে।",
+   "\"বিল দেখুন\" চেপে মোট টাকা মিলিয়ে পরিশোধ করুন; টাকা ওয়ালেট থেকে কাটে, কম থাকলে আগে ওয়ালেট রিচার্জ করুন।",
+   "\"স্বয়ংক্রিয় নবায়ন\" চালু থাকলে মেয়াদ শেষের ৩ দিন আগে ওয়ালেট থেকে নিজে নবায়ন হয়। কুপন থাকলে কোড লিখে \"প্রয়োগ\" চাপুন।",
+   "নিচের \"ইনভয়েস\" অংশে আগের সব বিল দেখা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে মডিউলের তালিকা ও ইনভয়েসের তালিকা দুটিই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "See each module's state and period in the list.",
-   "Tick the modules you want; it shows when one needs another.",
-   "Choose monthly or yearly and press \"See the bill\".",
-   "Pay from the wallet; see the invoices in the list."
+   "What for: seeing which modules are on, when they end and what they cost, and taking new ones.",
+   "The tabs on top lead to \"Subscription\" and \"Wallet\"; you see only the ones you have access to.",
+   "Choose monthly or yearly in the \"Select\" field of a module; if it needs another module, that is written under its name.",
+   "Press \"See the bill\", check the total and pay; the money comes from the wallet, so top it up first if it is short.",
+   "With \"Automatic renewal\" on, modules renew from the wallet 3 days before the end. Write a coupon code and press \"Apply\" if you have one.",
+   "\"Invoices\" at the bottom shows every earlier bill.",
+   "Print: \"Print\" on top prints both the module list and the invoice list. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "মেয়াদ শেষের পর গ্রেস দিন পার হলে শুধু দেখা যায়, তা না জানা।",
@@ -3448,16 +3538,20 @@
   "title_bn": "সাপোর্ট",
   "title_en": "Support",
   "steps_bn": [
-   "\"নতুন টিকিট\" চাপুন; ধরন ও বিষয় দিন।",
-   "সমস্যাটি পরিষ্কার লিখে \"পাঠান\" চাপুন।",
-   "সাপোর্ট টিমের উত্তর এলে টিকিট খুলে জবাব দিন।",
-   "সমাধান হলে টিকিট বন্ধ করে রেটিং দিন।"
+   "কী কাজে: সফটওয়্যারে কোনো সমস্যা বা প্রশ্ন হলে সাপোর্ট টিমকে জানানো ও উত্তর পাওয়া।",
+   "\"নতুন টিকিট\" চাপুন, ধরন, অগ্রাধিকার ও বিষয় দিয়ে সমস্যাটি লিখুন, তারপর \"পাঠান\" চাপুন।",
+   "তালিকায় \"খুলুন\" চেপে সাপোর্ট টিমের উত্তর পড়ুন ও নিজের উত্তর পাঠান।",
+   "কাজ মিটে গেলে \"টিকিট বন্ধ করুন\" চাপুন ও সহায়তা কেমন ছিল জানান; আবার সমস্যা হলে \"আবার খুলুন\"।",
+   "টিকিটে শিক্ষার্থীর নাম, ফোন বা অন্য ব্যক্তিগত তথ্য লিখবেন না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে টিকিটের তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New ticket\"; give the type and subject.",
-   "Describe the problem clearly and press \"Send\".",
-   "When the support team answers, open the ticket and reply.",
-   "Close it when solved and rate the help."
+   "What for: telling the support team about a problem or question with the software and getting an answer.",
+   "Press \"New ticket\", give the type, priority and subject, describe the problem and press \"Send\".",
+   "Press \"Open\" in the list to read the support team's answer and send your reply.",
+   "When it is solved press \"Close the ticket\" and rate the help; if it comes back press \"Open again\".",
+   "Do not write students' names, phones or other personal details in a ticket.",
+   "Print: \"Print\" on top prints the list of tickets. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শিক্ষার্থীর ব্যক্তিগত তথ্য টিকিটে লেখা।",
@@ -3568,16 +3662,22 @@
   "title_bn": "ওয়ালেট",
   "title_en": "Wallet",
   "steps_bn": [
-   "উপরে ব্যালেন্স দেখুন; SMS, প্রশ্নব্যাংক, সাবস্ক্রিপশন সব খরচ এখান থেকে যায়।",
-   "দেখানো নম্বর বা QR-এ টাকা পাঠান (বিকাশ ইত্যাদি)।",
-   "\"টাকা পাঠিয়েছি\" ফর্মে অ্যাকাউন্ট নম্বর, অঙ্ক ও ট্রানজেকশন আইডি দিন বা রসিদের ছবি দিন।",
-   "যাচাইয়ের পর টাকা ওয়ালেটে যোগ হয়।"
+   "কী কাজে: ওয়ালেটে কত টাকা আছে দেখা ও রিচার্জ করা। SMS, প্রশ্নব্যাংক ও সাবস্ক্রিপশনের খরচ এখান থেকে কাটে।",
+   "\"bKash দিয়ে রিচার্জ\" বোতাম দেখা গেলে সেটি চেপে পে করুন; bKash নিশ্চিত করলেই টাকা যোগ হয়।",
+   "অথবা \"কোথায় টাকা পাঠাবেন\" অংশের নম্বর বা QR-এ টাকা পাঠান।",
+   "তারপর \"টাকা পাঠিয়েছি\" ফর্মে পদ্ধতি, অঙ্ক ও লেনদেন নম্বর লিখে বা রসিদের ছবি দিয়ে \"যাচাইয়ের জন্য পাঠান\" চাপুন।",
+   "\"রিচার্জের অনুরোধ\" অংশে যাচাইয়ের অবস্থা দেখুন; গ্রহণ না হলে কারণও লেখা থাকে।",
+   "\"রিচার্জ ও খরচের হিসাব\" অংশে প্রতিটি যোগ ও কাটা দেখুন; পুরনোগুলোর জন্য \"আরও\" চাপুন।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে রিচার্জের অনুরোধ এবং পর্দায় থাকা লেনদেনগুলো ছাপে; পুরনোগুলো লাগলে আগে \"আরও\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "See the balance at the top; SMS, question bank and subscription are all paid from here.",
-   "Send money to the number or QR shown (bKash and others).",
-   "In \"I have sent money\" give the account number, amount and transaction ID, or attach the receipt.",
-   "The money is added after it is checked."
+   "What for: seeing the wallet balance and topping it up. SMS, the question bank and the subscription are paid from it.",
+   "If you see \"Top up with bKash\", press it and pay; the money is added as soon as bKash confirms.",
+   "Or send the money to a number or QR under \"Where to send money\".",
+   "Then in the \"I have sent money\" form give the method, amount and transaction ID, or attach the receipt, and press \"Send for checking\".",
+   "\"Top-up requests\" shows the state of each; one that was not accepted shows the reason.",
+   "\"Recharges and spending\" shows every addition and charge; press \"More\" for older ones.",
+   "Print: \"Print\" on top prints the top-up requests and the transactions on the screen; press \"More\" first for older ones. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ট্রানজেকশন আইডি ভুল দেওয়া।",
