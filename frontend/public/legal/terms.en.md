@@ -1,31 +1,37 @@
 <!-- draft -->
-# Terms of Service (institution ↔ platform)
+# Terms of Service
 
-The text below is the draft structure (docs/legal/privacy-and-consent.md §8.2) - replace this file with the text reviewed by a lawyer.
+This website and portal belong to `{{institution_name}}`. The software is provided by `{{platform_name}}`. By using it you accept the terms below.
 
 ## 1. The service
-`{{platform_name}}` provides software to run schools, colleges, coaching centres and private batches.
+Admission, attendance, results, fees, notices and messages are handled here. The institution decides which services it offers.
 
-## 2. Payment and renewal
-Subscription, grace and suspension rules; the SMS wallet is prepaid.
+## 2. Your account
+Do not share your password. If you think someone else has used your account, tell the institution quickly.
 
-## 3. Data ownership
-The institution owns its data. The platform processes it only on the institution's instructions.
+## 3. Fees and payment
+The institution sets the fees, due dates, discounts and refund rules. When you pay online, the payment provider's rules also apply. If money was taken and you have no receipt, tell the institution.
 
-## 4. Processing terms
-Sub-processor list; security; incident notice; erasure timeline (30/30 days).
+## 4. Data ownership
+The data belongs to the institution. `{{platform_name}}` keeps and uses it only on the institution's instructions. The privacy policy explains how data is kept.
 
-## 5. Acceptable use
-Misuse of children's data is forbidden.
+## 5. What is not allowed
+- Entering, or trying to enter, another person's account
+- Spreading student data or photos without permission
+- Giving false information or harassing anyone
+- Anything that harms the website
 
-## 6. SMS
-The institution is responsible for its SMS use and masking ID.
+## 6. SMS and notifications
+The institution may send news about classes, attendance, fees and urgent matters by SMS or notification. The institution is responsible for what its SMS say.
 
-## 7. Limits
-Limits of the service and of liability.
+## 7. Limits of the service
+We try to keep the service running at all times, but the internet, electricity or maintenance may interrupt it. If important information looks wrong, check it with the institution's office.
 
 ## 8. Ending the service
-How the service ends and how data is handed back.
+The institution may close an account that breaks these terms. When a student leaves, their data is kept or erased as the privacy policy says.
 
-## 9. Governing law
-Governing law and disputes - to be set by a lawyer.
+## 9. Law and disputes
+The law of Bangladesh applies to these terms. In a dispute, first try to settle it by talking with the institution.
+
+## 10. Contact
+`{{institution_name}}`: `{{contact}}`

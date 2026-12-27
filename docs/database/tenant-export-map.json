@@ -155,6 +155,7 @@
   "hostel_mess_months",
   "hostel_mess_bills",
   "hostel_visitors",
+  "institution_legal_texts",
   "inventory_items",
   "inventory_movements",
   "lead_payments",
@@ -997,6 +998,12 @@
     "hostel_id": "hostels",
     "recorded_by": "users",
     "student_id": "students"
+   },
+   "polymorphic": []
+  },
+  "institution_legal_texts": {
+   "refs": {
+    "published_by": "users"
    },
    "polymorphic": []
   },

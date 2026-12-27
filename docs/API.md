@@ -495,6 +495,10 @@ D281 (CDM.3): buying a domain here — `GET /admin/domain-purchases`, `POST /adm
 ```
 GET|PUT  /admin/settings/terminology     → institutions.terminology
 GET|PUT  /admin/settings/general         → institutions.settings (fee_proration, use_programs, student_portal, use_gpa)
+GET      /admin/settings/legal            → D379 LGL.1: the drafts of the privacy policy and the terms (bn, en), when and by whom published; real admin only
+PUT      /admin/settings/legal/{doc}      → {bn, en}: keep a draft; doc = privacy | terms
+POST     /admin/settings/legal/{doc}/publish → {bn, en}: save and publish (bn required)
+GET      /public/legal/{doc}?locale=      → no login, the institution's host: {text, locale, published_at} or null before the first publish
 PUT      /super/institutions/{id}        → now also: institution_type, enabled_modules
 POST     /super/institutions/{id}/sms-credits
 GET      /super/institutions?institution_type=&plan=&status=

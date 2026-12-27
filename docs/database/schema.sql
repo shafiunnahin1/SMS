@@ -4928,3 +4928,21 @@ CREATE TABLE guide_dismissals (
   FOREIGN KEY (institution_id) REFERENCES institutions(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- D379 LGL.1: the institution's own privacy policy and terms of service. `draft` is seen by its admin only; `published` is the public
+-- text of /privacy and /terms (plain text with headings and lists, never HTML). An empty English text: the English page shows the Bangla one.
+CREATE TABLE institution_legal_texts (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  institution_id BIGINT UNSIGNED NOT NULL,
+  doc ENUM('privacy','terms') NOT NULL,
+  locale ENUM('bn','en') NOT NULL,
+  draft TEXT NULL,
+  published TEXT NULL,
+  published_at TIMESTAMP NULL,
+  published_by BIGINT UNSIGNED NULL,
+  created_at TIMESTAMP NULL,
+  updated_at TIMESTAMP NULL,
+  UNIQUE KEY unique_institution_legal_text (institution_id, doc, locale),
+  FOREIGN KEY (institution_id) REFERENCES institutions(id),
+  FOREIGN KEY (published_by) REFERENCES users(id) ON DELETE SET NULL
+);
