@@ -40,6 +40,7 @@ class SmsRechargeCallbackController extends Controller
             $locked->forceFill(['sms_balance' => Money::format($balance)])->save();
             SmsCreditTransaction::create(['type' => 'purchase', 'amount' => $pending['amount'], 'balance_after' => Money::format($balance),
                 'reference' => $reference, 'created_by' => $pending['by']]);
+            app(\App\Services\ExpenseService::class)->recordWalletRecharge('bkash', (string) $pending['amount'], $reference, $pending['by']);   // D380
             AuditLog::create(['institution_id' => $locked->id, 'user_id' => $pending['by'], 'action' => 'sms_wallet.recharged', 'model' => 'Institution',
                 'model_id' => $locked->id, 'new_data' => ['gateway' => 'bkash', 'trx_id' => $r['trxID'] ?? null], 'ip_address' => request()->ip()]);
             return true;
