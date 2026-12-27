@@ -184,6 +184,9 @@ R21_TABLES.update({'WPUSH.1': {'mobile_devices': 'D378'}, 'WPUSH.3': {'platform_
 R21_APPROVED.update({'LGL.1': ('D379', ['CPL.3'])})   # D379: privacy policy and terms written in the settings
 R21_TABLES.update({'LGL.1': {'institution_legal_texts': 'D379'}})
 R21_CONTROLLERS.update({'LGL.1': {'LegalTextController': 'D379', 'PublicLegalController': 'D379'}})
+R21_APPROVED.update({'STPW.1': ('D381', ['LGL.1']), 'STPW.2': ('D381', ['STPW.1'])})   # D381: generated student passwords, reset by the guardian's phone
+R21_TABLES.update({'STPW.1': {'users': 'D381'}})
+R21_CONTROLLERS.update({'STPW.1': {'StudentPasswordController': 'D381'}})
 R21_APPROVED.update({'WEX.1': ('D380', ['LGL.1'])})   # D380: a wallet recharge is the institution's expense, SMS to the Super Admin
 R21_APPROVED.update({'QBZ.1': ('D373', ['BELL.3'])})   # D373: questions and their pictures in one ZIP
 R21_APPROVED.update({'TERM.1': ('D374', ['SAP.2']), 'THM.1': ('D374', ['TERM.1']), 'MSG.1': ('D374', ['THM.1']), 'CPL.1': ('D374', ['MSG.1']), 'CPL.2': ('D374', ['CPL.1']), 'CPL.3': ('D374', ['CPL.2']), 'SAP.7': ('D374', ['SAP.2'])})   # D374: the menu pages not built yet
