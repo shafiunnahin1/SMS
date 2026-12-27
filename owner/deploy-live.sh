@@ -12,7 +12,7 @@
 #
 # যা না মিললে লাইভে কিছু বদলানোর আগেই থামে: commit, commit-এর বাইরের বদল, বাকি migration-এর নাম, backup।
 # ধাপ: কোড মেলানো -> নতুন api image -> বাকি migration মেলানো ও আপনার অনুমতি -> ডেটাবেস backup
-# -> api / queue-worker / scheduler নতুন কোডে -> migration -> নির্দেশিকার লেখা -> cache পরিষ্কার -> frontend build -> যাচাই।
+# -> api / queue-worker / scheduler নতুন কোডে -> migration -> নির্দেশিকার লেখা -> cache পরিষ্কার -> frontend build -> যাচাই -> Docker-এর পুরনো build cache মোছা।
 # সব ঠিক থাকলে exit 0; থেমে গেলে বা কোনো সতর্কতা থাকলে exit 1।
 # কোনো password বা .env ফাইল এই স্ক্রিপ্ট দেখায় না।
 # কোনো কাজের আলাদা এককালীন ধাপ থাকলে সেটি এখানে নেই; সেই কাজের সঙ্গে আলাদা করে বলা থাকবে।
@@ -235,6 +235,13 @@ if [ -z "$ERR" ]; then echo "ঠিক আছে: server-এর লগে কো
 else
   warn "server-এর লগে $(printf '%s\n' "$ERR" | wc -l | tr -d ' ') টি ত্রুটি আছে; শেষ কয়েকটি:"$'\n'"$(printf '%s\n' "$ERR" | tail -5 | clean)"
 fi
+
+# ---------------------------------------------------------------- ১১
+step "১১. Docker-এর পুরনো build cache মোছা"
+# প্রতিবার build-এ কয়েক GB জমে C ড্রাইভ ভরে যায়। শুধু অব্যবহৃত build cache মোছে; image, container, volume (ডেটাবেস, ছবি) ছোঁয় না।
+# না হলেও লাইভের কোনো ক্ষতি নেই, তাই এটি সতর্কতা নয় ও exit code বদলায় না।
+if FREED="$(timeout 300 docker builder prune -f </dev/null 2>&1)"; then printf '%s\n' "$FREED" | tail -n 1
+else echo "cache মোছা যায়নি; সাইটের কোনো সমস্যা নেই, পরের বার আবার চেষ্টা হবে।"; fi
 
 # ----------------------------------------------------------------
 step "শেষ"
