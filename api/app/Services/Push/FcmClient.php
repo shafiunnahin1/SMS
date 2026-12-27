@@ -34,9 +34,10 @@ class FcmClient
 
     /**
      * @param  array<string,string>  $data
+     * @param  bool  $dataOnly  the app itself shows it (D383 (4)): Android hands it over at once, and adds no message of its own
      * @param  string|null  $link  only for a browser (D378 WPUSH.1): the full https address its message opens; null = a phone
      */
-    public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null): string
+    public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null, bool $dataOnly = false): string
     {
         $tag = (string) ($data['notification_id'] ?? '');
         try {
@@ -45,11 +46,10 @@ class FcmClient
             $res = Http::withToken($access)->acceptJson()->timeout((int) config('services.fcm.timeout'))
                 ->post('https://fcm.googleapis.com/v1/projects/' . config('services.fcm.project_id') . '/messages:send', ['message' => [
                     'token' => $pushToken,
-                    'notification' => ['title' => $title, 'body' => $body],
                     'data' => array_map('strval', $data),
-                ] + ($link === null
+                ] + ($dataOnly ? [] : ['notification' => ['title' => $title, 'body' => $body]]) + ($dataOnly ? ['android' => ['priority' => 'HIGH']] : ($link === null
                     ? ['android' => ['notification' => ['channel_id' => 'ips_general', 'tag' => $tag]]]
-                    : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]])]);
+                    : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]]))]);
         } catch (ConnectionException) {
             return self::RETRY;
         }

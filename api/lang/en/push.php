@@ -76,5 +76,6 @@ return [
     'presence_in_title' => 'Check in', 'presence_in_body' => 'You were checked in.',
     'presence_out_title' => 'Check out', 'presence_out_body' => 'You were checked out.',
     'presence_edited_title' => 'Your attendance', 'presence_edited_body' => 'The office entered or changed your attendance.',
+    'presence_off_title' => 'Attendance phone is off', 'presence_off_body' => 'Your automatic attendance is off. Press "Turn on location" in the app.',   // D383 (4) WIFI.2
     'presence_request_title' => 'Attendance request', 'presence_request_body' => 'Your attendance request was decided.',   // D383 (11) WIFI.6
 ];

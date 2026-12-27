@@ -660,6 +660,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'store'])->middleware('throttle:20,1');
             Route::post('/requests/{id}/cancel', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'withdraw'])->whereNumber('id');
             Route::get('/me', [\App\Http\Controllers\Presence\PresenceController::class, 'me']);
+            Route::put('/by-hand', [\App\Http\Controllers\Presence\PresenceController::class, 'byHand']);   // WIFI.2
             Route::post('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'store'])->middleware('throttle:20,1');
             Route::delete('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'destroy']);
         });

@@ -12,7 +12,7 @@ final class NoticeCatalog
 {
     /** in-app message type => the module it belongs to (module off = nobody is told) */
     public const MODULES = [
-        'presence_in' => 'teacher_attendance', 'presence_out' => 'teacher_attendance', 'presence_request' => 'teacher_attendance',   // D383 WIFI.1
+        'presence_in' => 'teacher_attendance', 'presence_off' => 'teacher_attendance', 'presence_silent' => 'teacher_attendance', 'presence_out' => 'teacher_attendance', 'presence_request' => 'teacher_attendance',   // D383 WIFI.1
         'emergency_alert' => 'sms',   // D374 CPL.3
         'attendance_absent' => 'attendance', 'fee_paid' => 'fees', 'fee_due_reminder' => 'fees', 'result_published' => 'exams', 'notice_new' => 'notices',
         'homework_new' => 'homework', 'holiday_new' => 'academic_calendar', 'staff_leave' => 'hr_payroll', 'leave_substitution' => 'substitution',

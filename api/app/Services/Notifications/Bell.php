@@ -10,6 +10,7 @@ use App\Services\Push\Push;
 use App\Support\{NoticeCatalog, Tenancy};
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 
 // D365 BELL.1: one in-app row (the site bell) per person and message, whatever the SMS or push setting. Only active accounts of the
@@ -46,6 +47,25 @@ class Bell
             }
         }
         return $n;
+    }
+
+    /** D383 (4): a message that would come day after day is one row, written anew; null = already written today, or this person is not told */
+    public function renew(User $u, string $type, string $text, array $data, string $key): ?string
+    {
+        $i = Tenancy::current();
+        $module = NoticeCatalog::MODULES[$type] ?? null;
+        if (!$u->is_active || (int) $u->institution_id !== (int) $i->id || ($module && !app(ModuleGate::class)->allows($i, $module))) return null;
+        $id = self::rowId($i->id, $key, $u->id);
+        $old = $u->notifications()->find($id);
+        if ($old && $old->created_at->copy()->setTimezone('Asia/Dhaka')->isSameDay(now('Asia/Dhaka'))) return null;
+        $loc = app(SmsService::class)->localeFor($u, $i);
+        $row = (new GeneralNotification(__("{$text}_title", [], $loc), __("{$text}_body", [], $loc), $type, $data))->pushedBySender();
+        $row->id = $id;
+        DB::transaction(function () use ($old, $u, $row) {
+            $old?->delete();
+            $u->notify($row);
+        });
+        return $id;
     }
 
     private static function rowId(int $institution, string $key, int $user): string { return Uuid::uuid5(Uuid::NAMESPACE_URL, "bell:{$institution}:{$key}:{$user}")->toString(); }

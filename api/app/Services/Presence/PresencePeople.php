@@ -27,10 +27,13 @@ class PresencePeople
     {
         $out = [];
         $live = fn ($q) => $q->where('is_active', true)->whereNotIn('role', ['student', 'parent']);
-        foreach (StaffMember::where('status', '!=', 'inactive')->whereHas('user', $live)->with('user:id,name,institution_id')->get() as $s) $out[(int) $s->user_id] = ['staff', $s];
-        foreach (Teacher::where('status', '!=', 'inactive')->whereHas('user', $live)->with('user:id,name,institution_id')->get() as $t) $out[(int) $t->user_id] = ['teacher', $t];
+        foreach (StaffMember::where('status', '!=', 'inactive')->whereHas('user', $live)->with('user:id,name,institution_id,notification_preferences')->get() as $s) $out[(int) $s->user_id] = ['staff', $s];
+        foreach (Teacher::where('status', '!=', 'inactive')->whereHas('user', $live)->with('user:id,name,institution_id,notification_preferences')->get() as $t) $out[(int) $t->user_id] = ['teacher', $t];
         return $out;
     }
+
+    /** D383 (4) WIFI.2: "I give attendance by hand" - this person is not reminded about the phone */
+    public static function byHand(User $u): bool { return (bool) (($u->notification_preferences ?? [])['presence_by_hand'] ?? false); }
 
     public function workingDay(string $date): bool { return $this->calendar->dates($date, $date) !== []; }
 

@@ -19,7 +19,7 @@ class StaffIdentityBoundary
         'GET api/v1/staff/attendance-batches', 'HEAD api/v1/staff/attendance-batches',   // D169 STW.5: own active grants only
         'GET api/v1/referrals', 'HEAD api/v1/referrals', 'POST api/v1/referrals',   // D203 REF.1: own referrals only, the referrer is always the caller
         'GET api/v1/profile', 'HEAD api/v1/profile', 'PUT api/v1/profile', 'POST api/v1/profile/contact', 'POST api/v1/profile/contact/verify',   // D292 PRF.1: own profile only
-        'GET api/v1/presence/me', 'HEAD api/v1/presence/me', 'GET api/v1/presence/requests', 'HEAD api/v1/presence/requests', 'POST api/v1/presence/requests', 'POST api/v1/presence/requests/{id}/cancel', 'POST api/v1/presence/phone', 'DELETE api/v1/presence/phone',   // D383 WIFI.1: own phone and day
+        'GET api/v1/presence/me', 'HEAD api/v1/presence/me', 'GET api/v1/presence/requests', 'HEAD api/v1/presence/requests', 'POST api/v1/presence/requests', 'POST api/v1/presence/requests/{id}/cancel', 'POST api/v1/presence/phone', 'PUT api/v1/presence/by-hand', 'DELETE api/v1/presence/phone',   // D383 WIFI.1: own phone and day
         // D350 GDE.2 (4): the page guide texts and the person's own "do not show" choices, for any signed-in user
         'GET api/v1/page-guides/{page}', 'HEAD api/v1/page-guides/{page}', 'GET api/v1/guide-dismissals', 'HEAD api/v1/guide-dismissals',
         'PUT api/v1/guide-dismissals/{page}', 'DELETE api/v1/guide-dismissals/{page}',

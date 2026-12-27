@@ -27,7 +27,7 @@ class Push
         'seat_plan', 'certificate_issued', 'promotion', 'hostel_bill', 'day_before', 'access_changed', 'request_waiting', 'payment_review', 'stock_low', 'admin_new', 'import_finished', 'account_security',
         // PUSH.3 part 4
         'attendance_present', 'hifz_entry', 'cash_book', 'finance_daily', 'settings_changed',
-        'presence_in', 'presence_out', 'presence_edited', 'presence_request',   // D383 (6) WIFI.1: a teacher's or staff member's own attendance
+        'presence_in', 'presence_out', 'presence_edited', 'presence_request', 'presence_off',   // D383 (6) WIFI.1: a teacher's or staff member's own attendance
         'message_new', 'emergency_alert'];   // D374 MSG.1, CPL.3
 
     /** bell message types that share the switch and the text of one event; every other type is its own event */
@@ -40,11 +40,14 @@ class Push
         'subscription_invoice' => 'subscription', 'subscription_grace' => 'subscription', 'subscription_renew_remind' => 'subscription', 'subscription_renew_short' => 'subscription',
         'result_corrected' => 'result_published', 'online_exam_graded' => 'online_exam', 'online_exam_retimed' => 'online_exam', 'online_exam_restored' => 'online_exam', 'notice_reminder' => 'notice_new',
         'exam_tomorrow' => 'day_before', 'event_tomorrow' => 'day_before', 'book_due' => 'day_before', 'cpd_cancelled' => 'cpd_enrolled', 'domain_state' => 'domain_purchase',
-        'attendance_late' => 'attendance_present', 'cashbook_closed' => 'cash_book', 'cashbook_reopened' => 'cash_book', 'voucher_reversed' => 'cash_book',
+        'attendance_late' => 'attendance_present', 'cashbook_closed' => 'cash_book', 'cashbook_reopened' => 'cash_book', 'voucher_reversed' => 'cash_book', 'presence_silent' => 'presence_off',
     ];
 
     /** D383 (6): the push says what the bell says, because the time is in it and nothing else */
-    public const BELL_WORDS = ['presence_in', 'presence_out'];
+    public const BELL_WORDS = ['presence_in', 'presence_out', 'presence_silent'];
+
+    /** D383 (4) WIFI.2: no text of its own - the app renews the one notice it keeps on the phone, also when it is closed */
+    public const DATA_ONLY = ['presence_off'];
 
     public static function eventOf(string $type): string { return self::EVENT_OF[$type] ?? $type; }
 
