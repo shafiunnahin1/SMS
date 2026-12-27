@@ -117,7 +117,10 @@ class StudentController extends Controller
     public function show(Request $request, int $id)
     {
         $this->staffContext($request);
-        return (new StudentResource(Student::with(self::DETAIL)->findOrFail($id)))->additional(['success' => true]);
+        $student = Student::with(self::DETAIL)->findOrFail($id);
+        // D381 (4) STPW.1: a teacher has the password buttons for the own classes only (the staff and view-only sides are known to the screen)
+        $password = $request->user()->role !== 'teacher' || StudentPasswordController::teaches($request, $student);
+        return (new StudentResource($student))->additional(['success' => true, 'can_manage_password' => $password]);
     }
 
     /** D287 TSA.1: the batches (classes/sections) a teacher teaches or is class teacher of */

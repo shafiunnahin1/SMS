@@ -64,7 +64,7 @@ class TenantExportTest extends TestCase
                 $r = (array) $r;
                 foreach ($map->refs($t) as $c => $target) if (isset($r[$c], $rank[$target])) $r[$c] = 'r' . ($rank[$target][$r[$c]] ?? 'LEAK');
                 foreach ($map->polymorphic($t) as $p) if (isset($r[$p['id_col']], $rank[$p['targets'][$r[$p['type_col']]] ?? ''])) $r[$p['id_col']] = 'r' . ($rank[$p['targets'][$r[$p['type_col']]]][$r[$p['id_col']]] ?? 'LEAK');
-                unset($r['id'], $r['institution_id'], $r['created_at'], $r['updated_at'], $r['photo'], $r['remember_token'], $r['fcm_token']);
+                unset($r['id'], $r['institution_id'], $r['created_at'], $r['updated_at'], $r['photo'], $r['remember_token'], $r['fcm_token'], $r['issued_password']);   // D381 (3): a generated password never leaves with an export
                 $rows[] = json_encode($r);
             }
             sort($rows);
@@ -95,6 +95,8 @@ class TenantExportTest extends TestCase
                 $this->assertSame($ids->count(), $inside, "$t.$c points outside B");
             }
         }
+        $this->assertTrue(DB::table('users')->where('institution_id', $s['i']->id)->whereNotNull('issued_password')->exists());
+        $this->assertFalse(DB::table('users')->where('institution_id', $b['id'])->whereNotNull('issued_password')->exists(), 'D381 (3)');
         $after = $this->shape($b['id'], $map);
         foreach ($before as $t => $rows) $this->assertSame($rows, $after[$t], "B has the same structure as A: $t");
         $this->assertSame($before, $this->shape($s['i']->id, $map), 'A is untouched');

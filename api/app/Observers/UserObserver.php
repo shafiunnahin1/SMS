@@ -17,7 +17,7 @@ class UserObserver
         // a user changing their OWN password keeps the token they are using
         $keep = ($u->wasChanged('password') && auth()->id() === $u->id) ? optional(auth()->user()->currentAccessToken())->id : null;
         app(TokenService::class)->revokeAll($u, $keep, $changed);
-        AuditLog::record('auth.tokens_revoked', $u, ['changed' => array_values(array_diff(array_keys($u->getChanges()), ['password']))]);
+        AuditLog::record('auth.tokens_revoked', $u, ['changed' => array_values(array_diff(array_keys($u->getChanges()), ['password', 'issued_password']))]);
     }
 
     public function deleted(User $u): void { app(TokenService::class)->revokeAll($u); }

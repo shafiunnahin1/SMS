@@ -49,7 +49,7 @@ class AdmissionIncompleteTest extends TestCase
         $this->assertSame([$id], array_column($this->api('GET', $host, 'students?admission=incomplete', $admin)->assertOk()->json('data'), 'id'));
 
         // no sign-in for the student, no portal for the parent
-        $this->api('POST', $host, 'auth/login', null, ['login' => $student->student_id, 'password' => $student->student_id])
+        $this->api('POST', $host, 'auth/login', null, ['login' => $student->student_id, 'password' => $student->user->issued_password])
             ->assertStatus(403)->assertJsonPath('error', 'admission_incomplete');
         $parent = Tenancy::as($i, fn () => User::findOrFail(ParentStudent::where('student_id', $id)->value('parent_user_id')));
         $this->api('GET', $host, "parent/fees?student_id={$id}", $parent)->assertStatus(403)->assertJsonPath('error', 'admission_incomplete');

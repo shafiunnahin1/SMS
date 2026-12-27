@@ -28,7 +28,8 @@ final class AdminPageRoutes
         ['GET subscription/sms-credits', ['subscription', 'sms', 'wallet']], ['POST subscription/sms-credits', ['subscription', 'wallet']],   // ONEP.1: the SMS balance on the SMS page, buying SMS from the wallet
         ['* admin/settings/payments*', ['payments']], ['* subscription/*', ['subscription']], ['* wallet/*', ['wallet']],
         ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],
-        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']],
+        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']], ['POST students/{id}/password*', ['students']],   // D381 STPW.1
+
 
         // shared read-only lists
         ['GET academic-groups', self::LOOKUP], ['GET academic/years', self::LOOKUP], ['GET batches', self::LOOKUP], ['GET programs', self::LOOKUP],   // ONEP.1: no role rule of their own

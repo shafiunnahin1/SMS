@@ -540,3 +540,8 @@ php artisan make:migration create_cash_book_periods_table   # 2027_01_22_000001
 php artisan make:migration create_institution_legal_texts_table   # D379 LGL.1
 ```
 Tenant scoped; purge before `users`.
+
+```bash
+php artisan make:migration add_issued_password_to_users   # D381 STPW.1
+```
+Nullable, encrypted; never exported.

@@ -293,6 +293,8 @@ return [
     'GET api/v1/students/address-options' => ['admin', 'institution_staff', 'teacher'],   // D318 AFL.1: as the student list
     'PUT api/v1/students/{id}' => ['admin', 'teacher', 'institution_staff'],   // D294 SAF.1: the admission form, any student; staff with the key
     'DELETE api/v1/students/{id}' => ['admin'],
+    'POST api/v1/students/{id}/password' => ['admin', 'teacher', 'institution_staff'],   // D381 STPW.1: those who may edit the student; staff with the key, a teacher the own classes
+    'POST api/v1/students/{id}/password/show' => ['admin', 'teacher', 'institution_staff'],
     'POST api/v1/students/{id}/anonymize' => ['admin'],
     'GET api/v1/students/{id}/consent-form.pdf' => ['admin'],
     'GET api/v1/students/{id}/consents' => ['admin'],

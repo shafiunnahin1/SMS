@@ -4781,6 +4781,8 @@ CREATE TABLE vehicle_locations (
 ALTER TABLE users ADD COLUMN address TEXT NULL;
 ALTER TABLE users ADD COLUMN qualification TEXT NULL;
 ALTER TABLE users ADD COLUMN bio TEXT NULL;
+-- D381 STPW.1: the 8-digit password the system made for a student, encrypted; emptied when the student sets an own password
+ALTER TABLE users ADD COLUMN issued_password TEXT NULL;
 ALTER TABLE otp_tokens ADD COLUMN purpose VARCHAR(20) NULL;
 ALTER TABLE otp_tokens ADD COLUMN target VARCHAR(100) NULL;
 ALTER TABLE teachers ADD COLUMN public_fields JSON NULL;

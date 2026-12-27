@@ -8,6 +8,7 @@ return [
     'forbidden'             => 'You do not have permission to do this.',
     'feature_off'           => 'Your institution has switched this off for you.',
     'own_matter'            => 'You cannot act on your own matters.',
+    'student_no_account'    => 'This student has no sign-in account.',   // D381 STPW.1
     'page_view_only'        => 'This page is given to you to view only.',   // D322 ACC.1
     'message_not_allowed'   => 'You cannot write to this person now. Old messages can still be read.',   // D374 MSG.1
     'portal_page_off'       => 'This page is switched off by your institution.',   // D322 ACC.7

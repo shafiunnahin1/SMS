@@ -39,7 +39,7 @@ final class ExportMap
     public function regenerate(): array { return $this->map['regenerate_on_import']; }
     public function nulledColumns(string $kind, bool $payroll = false): array
     {
-        $cols = ['users.remember_token', 'users.fcm_token'];                    // D38: no token leaves the platform
+        $cols = ['users.remember_token', 'users.fcm_token', 'users.issued_password'];   // D38: no token leaves the platform; D381 (3): nor a readable password
         return ($kind === 'backup' || !$payroll) ? array_merge($cols, $this->map['backup_excludes']['columns']) : $cols;
     }
 }
