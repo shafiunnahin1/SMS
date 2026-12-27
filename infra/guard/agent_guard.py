@@ -181,6 +181,9 @@ R21_APPROVED.update({'PUSH.4': ('D372', ['PUSH.2'])})   # D372: push on by defau
 # D378: privacy text (PRIV.1) and push in the browser (WPUSH.1-3)
 R21_APPROVED.update({'PRIV.1': ('D378', ['PUSH.2']), 'WPUSH.1': ('D378', ['PRIV.1']), 'WPUSH.2': ('D378', ['WPUSH.1']), 'WPUSH.3': ('D378', ['WPUSH.2', 'BELL.3'])})
 R21_TABLES.update({'WPUSH.1': {'mobile_devices': 'D378'}, 'WPUSH.3': {'platform_push_devices': 'D378'}})
+R21_APPROVED.update({'LGL.1': ('D379', ['CPL.3'])})   # D379: privacy policy and terms written in the settings
+R21_TABLES.update({'LGL.1': {'institution_legal_texts': 'D379'}})
+R21_CONTROLLERS.update({'LGL.1': {'LegalTextController': 'D379', 'PublicLegalController': 'D379'}})
 R21_APPROVED.update({'QBZ.1': ('D373', ['BELL.3'])})   # D373: questions and their pictures in one ZIP
 R21_APPROVED.update({'TERM.1': ('D374', ['SAP.2']), 'THM.1': ('D374', ['TERM.1']), 'MSG.1': ('D374', ['THM.1']), 'CPL.1': ('D374', ['MSG.1']), 'CPL.2': ('D374', ['CPL.1']), 'CPL.3': ('D374', ['CPL.2']), 'SAP.7': ('D374', ['SAP.2'])})   # D374: the menu pages not built yet
 R21_TABLES.update({'MSG.1': {'messages': 'D374'}, 'CPL.1': {'sms_templates': 'D374'}, 'CPL.2': {'sms_campaigns': 'D374', 'sms_logs': 'D374'}})
