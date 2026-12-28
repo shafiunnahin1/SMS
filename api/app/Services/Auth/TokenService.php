@@ -29,8 +29,11 @@ class TokenService
         return $new->plainTextToken;
     }
 
-    public function revokeAll(User $user, ?int $exceptTokenId = null): void
+    /** $forgetPhones (D365 (3) PUSH.1): the person's phones get no push until they sign in again; not after a lockout, or anybody could stop
+     *  another person's push with wrong passwords */
+    public function revokeAll(User $user, ?int $exceptTokenId = null, bool $forgetPhones = true): void
     {
+        if ($forgetPhones) app(\App\Services\Push\PushPhones::class)->forgetAll($user);
         $user->tokens()->when($exceptTokenId, fn ($q) => $q->where('id', '!=', $exceptTokenId))->delete();
     }
 }

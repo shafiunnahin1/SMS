@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import api from '../../../api/axios'
 import { useLocale } from '../../../ui/I18nProvider'
 import { fmtDate } from '../../../i18n/format'
@@ -12,6 +12,8 @@ import StatusBadge from '../../../components/StatusBadge'
 import Ltr from '../../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Select } from '../../../components/FormField'
+import PrintTable from '../../../features/print/PrintTable'
+import MoreRows, { useMoreRows } from '../../../features/list/moreRows'
 
 const KINDS = ['tc', 'attestation', 'testimonial', 'certificate', 'letter', 'notice']
 
@@ -22,8 +24,9 @@ export default function MemoRegister() {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const [f, setF] = useState({ doc_kind: '', status: '' })
-  const [page, setPage] = useState(1)
-  const q = useQuery({ queryKey: ['memo', 'register', f, page], queryFn: () => api.get('/memo-register', { params: { doc_kind: f.doc_kind || undefined, status: f.status || undefined, page } }).then(r => r.data) })
+  const q = useMoreRows(['memo', 'register', f.doc_kind, f.status], '/memo-register', { doc_kind: f.doc_kind || undefined, status: f.status || undefined })
+  const caption = [t('memo.register_title'), f.doc_kind && t(`memo.kinds.${f.doc_kind}`), f.status && t(`memo.statuses.${f.status}`),
+    q.rows.length < q.total && t('page_print.part', { n: q.rows.length, total: q.total })].filter(Boolean).join(' · ')
   const cancel = async (m) => {
     const reason = window.prompt(t('memo.cancel_reason'))
     if (!reason) return
@@ -32,16 +35,19 @@ export default function MemoRegister() {
   return (
     <div className="flex flex-col gap-4" data-testid="memo-register">
       <PageHeader title={t('memo.register_title')} />
-      <Card className="flex flex-wrap gap-3">
-        <Select label={t('memo.kind')} placeholder={t('common.all')} value={f.doc_kind} onChange={e => { setPage(1); setF(v => ({ ...v, doc_kind: e.target.value })) }} name="doc_kind" className="sm:w-56"
+      <Card className="flex flex-wrap gap-3" data-noprint>
+        <Select label={t('memo.kind')} placeholder={t('common.all')} value={f.doc_kind} onChange={e => setF(v => ({ ...v, doc_kind: e.target.value }))} name="doc_kind" className="sm:w-56"
           options={KINDS.map(k => ({ value: k, label: t(`memo.kinds.${k}`) }))} />
-        <Select label={t('academic.status')} placeholder={t('common.all')} value={f.status} onChange={e => { setPage(1); setF(v => ({ ...v, status: e.target.value })) }} name="status" className="sm:w-56"
+        <Select label={t('academic.status')} placeholder={t('common.all')} value={f.status} onChange={e => setF(v => ({ ...v, status: e.target.value }))} name="status" className="sm:w-56"
           options={['issued', 'cancelled'].map(s => ({ value: s, label: t(`memo.statuses.${s}`) }))} />
       </Card>
-      {q.isPending ? <Loader type="skeleton" rows={5} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.data.length ? <EmptyState title={t('memo.none')} /> : (
-        <Card>
+      {q.isPending ? <Loader type="skeleton" rows={5} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.rows.length ? <EmptyState title={t('memo.none')} /> : (
+        <>
+        <PrintTable caption={caption} head={[t('memo.memo_no'), t('memo.kind'), t('memo.recipient'), t('memo.issued_at'), t('memo.issued_by'), t('academic.status')]}
+          rows={q.rows.map(m => [m.memo_no_bn, t(`memo.kinds.${m.doc_kind}`), m.recipient, m.issued_at && fmtDate(m.issued_at, locale), m.issued_by, `${t(`memo.statuses.${m.status}`)}${m.cancel_reason ? ` (${m.cancel_reason})` : ''}`])} />
+        <Card data-noprint>
           <ul className="flex flex-col divide-y divide-line" data-testid="memo-rows">
-            {q.data.data.map(m => (
+            {q.rows.map(m => (
               <li key={m.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-sm">
                 <span className="flex flex-col">
                   <span className="font-mono"><Ltr>{m.memo_no_bn}</Ltr></span>
@@ -55,13 +61,9 @@ export default function MemoRegister() {
               </li>
             ))}
           </ul>
-          {q.data.meta.last_page > 1 && (
-            <div className="flex justify-between pt-3">
-              <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t('common.previous')}</Button>
-              <Button variant="secondary" disabled={page >= q.data.meta.last_page} onClick={() => setPage(p => p + 1)}>{t('common.next')}</Button>
-            </div>
-          )}
+          <MoreRows list={q} />
         </Card>
+        </>
       )}
     </div>
   )

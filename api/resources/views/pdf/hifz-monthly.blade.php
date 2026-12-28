@@ -4,7 +4,7 @@
 @section('content')
 <style>
   table.hz { width: 100%; border-collapse: collapse; font-size: 11px; }
-  table.hz th, table.hz td { border: 1px solid #cccccc; padding: 4px; text-align: start; }
+  table.hz th, table.hz td { border: 1px solid #000000; padding: 4px; text-align: start; }
   table.hz th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
 </style>
 <h2>{{ __('pdf.hifz.title') }} — {{ $month }}</h2>

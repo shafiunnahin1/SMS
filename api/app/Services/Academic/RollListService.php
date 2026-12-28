@@ -5,6 +5,7 @@ namespace App\Services\Academic;
 use App\Exceptions\BusinessException;
 use App\Models\{AcademicYear, AuditLog, Program, Student, YearStudent};
 use App\Notifications\GeneralNotification;
+use App\Services\Push\Push;
 use App\Services\Sms\SmsEventPolicy;
 use Illuminate\Support\Str;
 
@@ -30,16 +31,22 @@ class RollListService
         $policy = app(SmsEventPolicy::class);
         $smsOn = $policy->mode('roll_published') !== 'off';
         $users = 0; $sms = 0;
+        $push = app(Push::class);
+        $phones = $push->reachable($places->flatMap(fn ($p) => [$p->student?->user_id, ...($p->student?->parents?->modelKeys() ?? [])])->filter()->unique()->all(), 'roll_published');   // D365 PUSH.1
         foreach ($places as $p) {
             $s = $p->student;
             $vars = ['name' => $s?->user?->name ?? $s?->student_id, 'year' => $year->name, 'class' => $program->name, 'roll' => $p->roll_no,
                 'section' => $p->batch ? __('years.section', ['name' => $p->batch->name]) : ''];
             $body = __('years.roll_body', $vars);
             foreach (array_filter([$s?->user, ...($s?->parents ?? [])]) as $u) {
-                $u->notify(new GeneralNotification(__('years.roll_title'), $body, 'roll_published', ['academic_year_id' => $year->id]));
+                if (!$u->is_active) continue;   // D365 BELL.1
+                $row = (new GeneralNotification(__('years.roll_title'), $body, 'roll_published', ['academic_year_id' => $year->id]))->pushedBySender();
+                $row->id = (string) Str::uuid();
+                $u->notify($row);
+                if (isset($phones[$u->id])) $push->tell($u, 'roll_published', $row->id);
                 $users++;
             }
-            if ($smsOn && $s?->guardian_phone && $policy->dispatch('roll_published', $s->guardian_phone, __('years.roll_sms', ['name' => Str::limit((string) $vars['name'], 40)] + $vars), $actorId) !== 'off') $sms++;
+            if ($smsOn && $s?->guardian_phone && $policy->dispatch('roll_published', $s->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('roll_published', ['name' => Str::limit((string) $vars['name'], 40)] + $vars), $actorId) !== 'off') $sms++;
         }
         AuditLog::record('roll_list.published', $program);
         return ['students' => $places->count(), 'notified' => $users, 'sms' => $sms];

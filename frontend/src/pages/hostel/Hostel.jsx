@@ -14,6 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import PrintTable from '../../features/print/PrintTable'
 import { HostelPicker, Mess, Meals, Bazar, Visitors, Attendance } from './HostelDaily'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
@@ -29,7 +30,7 @@ export default function Hostel() {
     <div className="flex flex-col gap-4" data-testid="hostel">
       <PageHeader title={t('hst.title')} />
       <Tabs label={t('hst.title')} value={tab} onChange={setTab} items={TABS.map(k => ({ key: k, label: t(`hst.tabs.${k}`) }))} />
-      {DAILY[tab] && <HostelPicker value={hostel} onChange={setHostel} />}
+      {DAILY[tab] && <div data-noprint><HostelPicker value={hostel} onChange={setHostel} /></div>}
       {DAILY[tab] && (() => { const Part = DAILY[tab]; return <Part hostelId={hostel} /> })()}
       {tab === 'hostels' && <Hostels onRooms={(h) => { setHostel(h.id); setTab('rooms') }} />}
       {tab === 'rooms' && <Rooms hostelId={hostel} onPick={setHostel} />}
@@ -64,7 +65,9 @@ function Hostels({ onRooms }) {
   const remove = (h) => useUiStore.getState().openConfirm({ title: t('hst.remove_hostel'), description: h.name, confirmLabel: t('common.delete'), type: 'danger',
     onConfirm: async () => { try { await api.delete(`/hostel/${h.id}`); qc.invalidateQueries({ queryKey: ['hostel'] }) } catch { /* shown by the interceptor */ } } })
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <><PrintTable caption={t('hst.tabs.hostels')} head={[t('hst.f.name'), t('hst.f.type'), t('hst.f.warden_name'), t('hst.f.warden_phone'), t('hst.r.rooms'), t('hst.r.seats'), t('hst.r.occupied')]}
+      rows={(list.data ?? []).map(h => [h.name, t(`hst.types.${h.type}`), h.warden_name, h.warden_phone, h.total_rooms, h.seats, h.occupied])} />
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <Card className={canManage ? 'lg:col-span-2' : 'lg:col-span-3'}>
         {list.isPending ? <Loader type="skeleton" rows={3} /> : list.isError ? <ErrorState onRetry={list.refetch} /> : !list.data.length ? <EmptyState title={t('hst.no_hostels')} /> : (
           <ul className="flex flex-col divide-y divide-line">
@@ -93,7 +96,7 @@ function Hostels({ onRooms }) {
           <div className="flex gap-2"><Button type="submit" data-action="save-hostel">{t('common.save')}</Button>{editing && <Button variant="ghost" onClick={() => { setEditing(null); setF(blank) }}>{t('common.cancel')}</Button>}</div>
         </form>
       </Card>}
-    </div>
+    </div></>
   )
 }
 
@@ -123,7 +126,9 @@ function Rooms({ hostelId, onPick }) {
   if (hostels.isError) return <ErrorState onRetry={hostels.refetch} />
   if (!hostels.data.length) return <EmptyState title={t('hst.no_hostels')} />
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <><PrintTable caption={`${hostels.data.find(h => h.id === current)?.name ?? ''} · ${t('hst.tabs.rooms')}`} head={[t('hst.f.room_number'), t('hst.f.floor'), t('hst.f.capacity'), t('hst.r.occupied'), t('hst.f.monthly_fee')]}
+      rows={(rooms.data ?? []).map(r => [r.room_number, r.floor, r.capacity, r.occupied, r.monthly_fee && fmtMoney(r.monthly_fee, locale)])} />
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <Card className={`${canManage ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col gap-3`}>
         <Select name="hostel" label={t('hst.hostel')} value={String(current)} onChange={(e) => { onPick(Number(e.target.value)); setEditing(null); setF(blank) }} className="sm:w-72"
           options={hostels.data.map(h => ({ value: String(h.id), label: `${h.name} (${t(`hst.types.${h.type}`)})` }))} />
@@ -159,7 +164,7 @@ function Rooms({ hostelId, onPick }) {
           <div className="flex gap-2"><Button type="submit" data-action="save-room">{t('common.save')}</Button>{editing && <Button variant="ghost" onClick={() => { setEditing(null); setF(blank) }}>{t('common.cancel')}</Button>}</div>
         </form>
       </Card>}
-    </div>
+    </div></>
   )
 }
 
@@ -183,7 +188,9 @@ function Allocations() {
   const checkout = (x) => useUiStore.getState().openConfirm({ title: t('hst.checkout'), description: t('hst.checkout_hint', { name: x.student.name ?? '' }), confirmLabel: t('hst.checkout'),
     onConfirm: async () => { try { await api.patch(`/hostel/allocations/${x.id}/checkout`, {}); qc.invalidateQueries({ queryKey: ['hostel'] }) } catch { /* shown by the interceptor */ } } })
   return (
-    <div className="flex flex-col gap-4">
+    <><PrintTable caption={`${t('hst.tabs.allocations')} · ${t(`hst.statuses.${status}`)}`} head={[t('page_print.student'), t('page_print.id'), t('hst.hostel'), t('hst.f.room_number'), t('hst.check_in'), ...(status === 'active' ? [t('hst.with_mess')] : [t('hst.checkout')])]}
+      rows={(list.data ?? []).map(x => [x.student.name, x.student.student_id, x.hostel.name, x.room.room_number, x.check_in_date, status === 'active' ? t(x.with_mess ? 'r3.yes' : 'r3.no') : x.check_out_date])} />
+    <div className="flex flex-col gap-4" data-noprint>
       {canManage && <Card>
         <form className="grid gap-3 sm:grid-cols-4 items-end" onSubmit={allocate} data-testid="allocate-form">
           <Input name="student_code" label={t('hst.student_code')} ltr value={a.student_code} onChange={(e) => setA({ ...a, student_code: e.target.value })} error={errors.student_code ?? errors.student_id} required />
@@ -209,7 +216,7 @@ function Allocations() {
           </ul>
         )}
       </Card>
-    </div>
+    </div></>
   )
 }
 

@@ -112,7 +112,7 @@ class BrandLogosTest extends TestCase
     {
         Storage::fake('public');
         [$i, $host, $admin] = $this->site('logo-f');
-        $this->api('GET', $host, 'public/manifest')->assertOk()->assertHeader('Content-Type', 'application/manifest+json')->assertJson(['name' => $i->name, 'display' => 'browser', 'icons' => []]);
+        $this->api('GET', $host, 'public/manifest')->assertOk()->assertHeader('Content-Type', 'application/manifest+json')->assertJson(['name' => $i->name, 'display' => 'standalone', 'icons' => []]);
         $this->api('POST', $host, 'admin/theme/logo', $admin, ['logo' => $this->png(300, 100)])->assertOk();
         $this->api('GET', $host, 'public/manifest')->assertJsonPath('icons.0.sizes', 'any');
         $this->assertStringContainsString('rel="apple-touch-icon"', $this->get("http://{$host}/")->getContent());

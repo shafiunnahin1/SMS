@@ -10,7 +10,7 @@ class SalaryRevisionController extends Controller
 {
     public function index(SalaryQueryRequest $r){
         app(SalaryAccess::class)->actor($r->user());$query=SalaryRevision::query();foreach(['status','payee_type','payee_id','batch_id','kind'] as $field)if($r->filled($field))$query->where($field,$r->input($field));
-        return SalaryResource::collection($query->orderByDesc('id')->paginate($r->integer('per_page',25)))->additional(['success'=>true]);
+        return SalaryResource::collection(\App\Support\PayeeNames::on($query->orderByDesc('id')->paginate($r->integer('per_page',25))))->additional(['success'=>true]);
     }
     public function store(SalaryWriteRequest $r,SalaryRevisionService $s){return (new SalaryResource($s->propose($r->user(),$r->validated())))->additional(['success'=>true])->response()->setStatusCode(201);}
     public function show(\Illuminate\Http\Request $r,int $id){app(SalaryAccess::class)->actor($r->user());return (new SalaryResource(SalaryRevision::findOrFail($id)))->additional(['success'=>true]);}

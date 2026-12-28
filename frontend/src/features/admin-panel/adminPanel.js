@@ -66,6 +66,7 @@ export const MINE = {
     '/teacher/exams': 'exams', '/teacher/marks': 'exams', '/teacher/question-bank': 'question-bank', '/teacher/question-bank/papers': 'qb-papers',
     '/teacher/quiz': 'quiz', '/teacher/ai': 'ai',
     // ACC.5: money (the own salary slips stay, see STAYS)
+    '/teacher/my-attendance': 't-att',   // D383 (11) WIFI.6: the own attendance, always there (STAYS)
     '/teacher/salary': 'hr-payroll', '/teacher/payouts': 'teacher_payouts', '/accountant/library': 'library',
     // ACC.6: the rest
     '/teacher/referrals': 'leads', '/teacher/messages': 'notices', '/notices': 'notices', '/teacher/meetings': 'meetings', '/teacher/leave': 'leave',
@@ -74,7 +75,7 @@ export const MINE = {
   },
   // D322 ACC.5: money
   accountant: {
-    '/accountant/admission': 'admission', '/accountant/fees/collect': 'collect', '/accountant/fees/dues': 'dues', '/accountant/fees/waivers': 'waivers',
+    '/accountant/my-attendance': 't-att', '/accountant/admission': 'admission', '/accountant/fees/collect': 'collect', '/accountant/fees/dues': 'dues', '/accountant/fees/waivers': 'waivers',
     '/accountant/fees/installments': 'installments', '/accountant/payments': 'online', '/accountant/refunds': 'refunds', '/accountant/expenses': 'expenses',
     '/accountant/cashbook': 'cashbook', '/accountant/teacher-payouts': 'teacher_payouts', '/accountant/accounting': 'acc-vouchers',
     '/accountant/donations': 'don-list', '/accountant/hr/payroll': 'hr-payroll', '/accountant/hr/advances': 'hr-advances',
@@ -92,7 +93,7 @@ const longest = (paths, pathname) => paths.filter(p => pathname === p || pathnam
 // request, the covers asked of me and the substitutes for my own leave, notices and messages), as on the server (AdminPanel
 // OWN_KEEPS). D359 PGR.1: payroll and salary revisions are on the access page now, so the accountant has them with a tick only,
 // like every other page (the server refuses them without one).
-const STAYS = ['/teacher/salary', '/teacher/payouts', '/teacher/leave', '/teacher/substitutions', '/teacher/messages', '/notices']
+const STAYS = ['/teacher/my-attendance', '/accountant/my-attendance', '/teacher/salary', '/teacher/payouts', '/teacher/leave', '/teacher/substitutions', '/teacher/messages', '/notices']
 const stays = (path) => STAYS.includes(path)
 
 /** D353 ONEP.1: an own-work page that is now one admin page - where its address leads: the admin page when ticked (view or

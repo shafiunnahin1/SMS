@@ -27,6 +27,7 @@ class PromotionService
                 $this->enrollments->end($old, 'promoted');
                 $own = $feeOverrides[$student->id] ?? null;   // D324 FEE.3: a student's own monthly fee in the new section
                 $this->enrollments->enroll($student->fresh(), $to, ['academic_year_id' => $to->academic_year_id] + ($own !== null && $own !== '' ? ['fee_override' => Money::format(Money::toPaisa((string) $own))] : []));
+                app(\App\Services\Notifications\StudentAnnouncer::class)->promoted($student, $to);   // D365 PUSH.3
                 $result['promoted']++;
             }
             $missing = array_values(array_diff($studentIds, Student::whereIn('id', $studentIds)->pluck('id')->all()));

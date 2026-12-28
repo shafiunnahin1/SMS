@@ -39,7 +39,8 @@ final class ExportMap
     public function regenerate(): array { return $this->map['regenerate_on_import']; }
     public function nulledColumns(string $kind, bool $payroll = false): array
     {
-        $cols = ['users.remember_token', 'users.fcm_token'];                    // D38: no token leaves the platform
+        $cols = ['users.remember_token', 'users.fcm_token', 'users.issued_password'];   // D38: no token leaves the platform; D381 (3): nor a readable password
+        array_push($cols, 'mobile_devices.attendance_key_hash', 'mobile_devices.attendance_salt', 'presence_networks.last_ipv4', 'presence_networks.last_ipv6');   // D383 WIFI.1
         return ($kind === 'backup' || !$payroll) ? array_merge($cols, $this->map['backup_excludes']['columns']) : $cols;
     }
 }

@@ -8,7 +8,9 @@ return [
     'forbidden'             => 'You do not have permission to do this.',
     'feature_off'           => 'Your institution has switched this off for you.',
     'own_matter'            => 'You cannot act on your own matters.',
+    'student_no_account'    => 'This student has no sign-in account.',   // D381 STPW.1
     'page_view_only'        => 'This page is given to you to view only.',   // D322 ACC.1
+    'message_not_allowed'   => 'You cannot write to this person now. Old messages can still be read.',   // D374 MSG.1
     'portal_page_off'       => 'This page is switched off by your institution.',   // D322 ACC.7
     'portal_page_view_only' => 'This page is view only.',
     'page_not_granted'      => 'This admin page is not given to you. Ask the head teacher.',   // D312 DLG.3
@@ -96,6 +98,10 @@ return [
     'invalid_otp'           => 'The code is wrong or has expired.',
     'invalid_token'         => 'The link or code is wrong or has expired.',
     'sms_quota_exceeded'    => 'Not enough money in the SMS wallet - please recharge.',
+    'sms_campaign_empty'    => 'There is nobody in this list to send an SMS to.',   // D374 CPL.2
+    'fee_reminder_repeated' => 'This reminder has just been sent. To send it again, try after 2 minutes.',
+    'sms_emergency_repeated' => 'This message has just been sent. To send it again, try after 2 minutes.',
+    'sms_campaign_state'    => 'This campaign has moved on. Please look at the page again.',
     'sms_disabled'          => 'SMS is switched off for this institution - turn on the universal or your own sender in Settings.',
     'sms_own_incomplete'    => 'Give both the API key and the sender ID to switch on your own SMS.',
     'bkash_mode_mismatch'   => 'With sandbox on the live address (pay.bka.sh) is not allowed, and with sandbox off the sandbox address is not allowed.',
@@ -111,7 +117,9 @@ return [
     'holiday_date'          => 'Attendance cannot be taken on a holiday (:date).',
     'not_enrolled'          => 'Student #:student is not enrolled in this :batch.',
     'theme_not_allowed'     => 'This theme is not for this type of institution.',
+    'theme_preset_off'      => 'This preset is switched off. Choose another one.',
     'ui_pack_layout'        => 'The ":pack" UI pack does not work with the ":layout" layout.',
+    'theme_preset_in_use'   => 'An institution uses this preset, so it cannot be deleted. You can switch it off instead.',   // D260 SAP.2
     'bn_required'           => 'Bengali (bn) cannot be switched off.',
     'locale_not_enabled'    => 'This language is not enabled for your institution.',
     'due_not_applicable'    => 'This due no longer applies.',
@@ -133,6 +141,16 @@ return [
     'qb_dataset_version'    => 'This dataset was changed in another editor. Reload it before saving.',
     'qb_import_empty' => 'There are no questions in the import.',
     'qb_import_too_many_files' => 'At most :max files can be imported at once.',
+    'qb_zip_broken' => 'The ZIP could not be opened; the file is damaged. Make it again.',   // D373
+    'qb_zip_password' => 'A ZIP with a password cannot be taken. Send it without one.',
+    'qb_zip_nested' => 'There is another ZIP inside this ZIP (:name). Put its files in directly.',
+    'qb_zip_unsafe' => 'A file in the ZIP has an unsafe path. Make the ZIP again.',
+    'qb_zip_too_many_entries' => 'The ZIP has more than :max files.',
+    'qb_zip_too_big_open' => 'The ZIP is more than :max MB when opened. Split it.',
+    'qb_zip_record_too_big' => 'The file :name is bigger than :max MB.',
+    'qb_zip_too_many_pictures' => 'A ZIP can have at most :max pictures.',
+    'qb_zip_same_name' => 'Two pictures in the ZIP have the same name: :name. Rename one.',
+    'qb_zip_no_questions' => 'The ZIP has no .json or .toon file with questions.',
     'qb_import_too_many' => 'Too many questions in one import.',
     'qb_import_shape' => 'The file has no "questions" list.',
     'qb_import_version' => 'This schema_version is not supported.',
@@ -346,6 +364,7 @@ return [
     'domain_provider_unavailable' => 'The domain service cannot be reached right now. Please try again shortly.',   // D270 CDM.1
     'domain_not_verified' => 'This address is not verified yet.',   // D270 CDM.1
     'domain_not_active' => 'Only an active address can be made primary.',   // D270 CDM.1
+    'domain_already_disabled' => 'This address is already switched off.',   // D260 SAP.3
     'domain_dns_pending' => 'DNS does not point to us yet: add a CNAME record for your address to :target, then wait a little.',   // D270 CDM.1
     'domain_ssl_pending' => 'DNS is correct; the secure connection (SSL) certificate is being issued. Check again in a few minutes.',   // D270 CDM.1
     'domain_feature_off' => 'Custom domains are switched off for this institution.',   // D270 CDM.1
@@ -386,4 +405,25 @@ return [
     'receipt_not_cancellable' => 'A refund or cancellation receipt cannot be cancelled.',   // D325 RCT.3
     'receipt_not_correctable' => 'That receipt is not a cancelled receipt of this student waiting for a correction.',   // D325 RCT.3
     'next_due_after_payment' => 'The next due date must be after the payment date.',   // D325 RCT.4
+    // D383 WIFI.1
+    'presence_not_staff' => 'This attendance is only for teachers, officers and staff.',
+    'presence_phone_only' => 'Automatic attendance works only in the IPS Live app on an Android phone.',
+    'presence_phone_taken' => 'This phone gives the attendance of another person. One phone cannot serve two people.',
+    'presence_consent_needed' => 'Please read the notice and agree first.',
+    'presence_already_decided' => 'This was decided already.',
+    'presence_no_address' => 'The address or name of a Wi-Fi must not be sent.',
+    'presence_bad_address' => 'Give the address of the router as aa:bb:cc:dd:ee:ff.',
+    'presence_router_known' => 'This router is saved already.',
+    'presence_payroll_closed' => 'The pay of this month is approved, so its attendance can no longer be changed.',
+    'presence_missing_weekly_holidays' => 'First set the weekly holidays.',
+    'presence_missing_teacher_start' => 'First set the start time of the teachers.',
+    'presence_missing_staff_start' => 'First set the start time of the staff.',
+    'presence_missing_network' => 'First save at least one router.',
+    // D383 WIFI.6
+    'attendance_request_days' => 'You can ask only for today and the 3 days before.',
+    'attendance_request_time' => 'Give at least one time, of coming or of leaving.',
+    'attendance_request_order' => 'The time of leaving must be after the time of coming.',
+    'attendance_request_future' => 'That time has not come yet.',
+    'attendance_request_leave' => 'There is an approved leave on this day.',
+    'attendance_request_waiting' => 'A request for this day is waiting already.',
 ];

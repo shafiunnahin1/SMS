@@ -46,6 +46,7 @@ class StaffAttendanceGrantService
             if ($existing) return $existing;   // one active grant per batch and staff member - a repeat changes nothing
             $grant = StaffAttendanceGrant::create(['batch_id' => $batch->id, 'user_id' => $staff->id, 'granted_by' => $actor->id]);
             AuditLog::record('attendance.grant_given', $grant, ['grant_id' => $grant->id, 'batch_id' => $batch->id, 'staff_id' => $staff->id]);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->attendanceRight($staff->id, $batch, true);   // D365 PUSH.3
             return $grant;
         });
     }
@@ -54,10 +55,11 @@ class StaffAttendanceGrantService
     {
         return DB::transaction(function () use ($actor, $grantId) {
             $grant = StaffAttendanceGrant::whereKey($grantId)->lockForUpdate()->firstOrFail();
-            $this->authorize($actor, Batch::findOrFail($grant->batch_id));
+            $this->authorize($actor, $batch = Batch::findOrFail($grant->batch_id));
             if ($grant->revoked_at) return $grant;
             $grant->update(['revoked_by' => $actor->id, 'revoked_at' => now()]);
             AuditLog::record('attendance.grant_revoked', $grant, ['grant_id' => $grant->id, 'batch_id' => $grant->batch_id, 'staff_id' => $grant->user_id]);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->attendanceRight((int) $grant->user_id, $batch, false);   // D365 PUSH.3
             return $grant;
         });
     }

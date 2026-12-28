@@ -49,7 +49,7 @@ class ResultSmsService
         $subject = $result->subject?->name ?? '';
         $fmt = fn ($m, $g) => $m === null ? '—' : rtrim(rtrim(number_format((float) $m, 2, '.', ''), '0'), '.') . ($g ? " ({$g})" : '');
         $locale = $this->sms->localeFor($s->primaryParent(), Tenancy::current());
-        $text = __('sms.result_corrected', ['exam' => $exam->name, 'name' => $s->user?->name, 'subject' => $subject,
+        $text = app(\App\Services\Sms\SmsTemplates::class)->text('result_corrected', ['exam' => $exam->name, 'name' => $s->user?->name, 'subject' => $subject,
             'before' => $fmt($before['marks_obtained'], $before['grade']), 'after' => $fmt($result->marks_obtained, $result->grade),
             'total' => $fmt($row['total'] ?? null, null), 'rank' => $row['rank'] ?? '—'], $locale);
         ExamResultSms::create(['exam_id' => $exam->id, 'student_id' => $s->id, 'kind' => 'correction', 'phone' => $s->guardian_phone, 'message' => $text, 'created_by' => $actor->id]);
@@ -99,8 +99,8 @@ class ResultSmsService
         $locale = $this->sms->localeFor($s->primaryParent(), Tenancy::current());
         $n = fn ($v) => rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.');
         $gpa = app(InstitutionSettings::class)->general(Tenancy::current())['use_gpa'] ? ($this->exams->sheet($exam, $s, true)['total']['gpa'] ?? null) : null;
-        return __('sms.result', ['institution' => Tenancy::current()->name, 'name' => $s->user?->name, 'exam' => $exam->name, 'total' => $n($row['total']),
+        return app(\App\Services\Sms\SmsTemplates::class)->text('result', ['institution' => Tenancy::current()->name, 'name' => $s->user?->name, 'exam' => $exam->name, 'total' => $n($row['total']),
             'full' => $n($full), 'percentage' => $n($row['percentage']), 'rank' => $row['rank']], $locale)
-            . ($gpa !== null ? ' ' . __('sms.result_gpa', ['gpa' => number_format((float) $gpa, 2)], $locale) : '');
+            . ($gpa !== null ? ' ' . app(\App\Services\Sms\SmsTemplates::class)->text('result_gpa', ['gpa' => number_format((float) $gpa, 2)], $locale) : '');
     }
 }

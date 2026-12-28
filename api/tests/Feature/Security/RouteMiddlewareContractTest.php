@@ -145,10 +145,22 @@ class RouteMiddlewareContractTest extends TestCase
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid device boundary";
                 continue;
             }
+            // D383 WIFI.1: the attendance phone - tenant-bound, no login; its own key (presence.key), its module and a throttle per key
+            if (in_array($key, ['POST api/v1/presence/events', 'POST api/v1/presence/status'], true)) {
+                foreach (['tenant', 'locale', 'presence.key', 'module:teacher_attendance', 'throttle:presence'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid attendance phone boundary";
+                continue;
+            }
             // D324 FEE.4: a receipt's QR page - tenant-bound, no login, behind the fees module and the verify-code throttle (works without the website)
             if ($key === 'GET api/v1/public/fee-receipts/{code}') {
                 foreach (['tenant', 'locale', 'module:fees', 'throttle:verify-code'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
                 if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid receipt-page boundary";
+                continue;
+            }
+            // D379 LGL.1: the published privacy policy and terms - tenant-bound, no login, a throttle; needed whatever the modules are
+            if ($key === 'GET api/v1/public/legal/{doc}') {
+                foreach (['tenant', 'locale', 'throttle:60,1'] as $mw) if (!self::has($r, $mw)) $problems[] = "$key: missing $mw";
+                if (self::hasPrefix($r, 'auth:') || self::has($r, 'tenant:optional') || self::has($r, 'tenancy.bypass')) $problems[] = "$key: invalid legal-page boundary";
                 continue;
             }
             // D202 PUB.2: the institution's public website - tenant-bound, no login, behind its module and a throttle (never tenant:optional)
@@ -208,7 +220,7 @@ class RouteMiddlewareContractTest extends TestCase
     public function test_the_listed_exceptions_still_exist(): void
     {
         $all = $this->routes();
-        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, 'GET api/v1/public/fee-receipts/{code}', ...self::SHELL, ...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC), ...self::MOBILE_VERSIONED] as $key) {
+        foreach ([...array_keys(self::FRAMEWORK), ...array_keys(self::PUBLIC), ...self::ANY_HOST_AUTH, ...self::TENANT_PUBLIC, 'GET api/v1/public/fee-receipts/{code}', 'GET api/v1/public/legal/{doc}', ...self::SHELL, ...self::MOBILE_ACCOUNT, ...array_keys(self::MOBILE_PUBLIC), ...self::MOBILE_VERSIONED] as $key) {
             $this->assertArrayHasKey($key, $all, "stale exception {$key}");
         }
     }

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import PageHeader from '../../components/PageHeader'
+import PrintTable from '../../features/print/PrintTable'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
@@ -61,7 +62,10 @@ function BranchList({ rows }) {
     catch { setBusy(null) /* shown by the interceptor */ }
   }
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <>
+    <PrintTable caption={t('mb.tabs.branches')} head={[t('mb.f.branch_name'), t('mb.f.name'), t('mb.address'), t('academic.status')]}
+      rows={rows.map(b => [b.branch_name || b.name, b.name, b.host, t(b.pending_activation ? 'mb.pending' : `mb.status.${b.status}`, b.status)])} />
+    <div className="grid gap-4 lg:grid-cols-2" data-noprint>
       <Card>
         {!rows.length ? <EmptyState title={t('mb.none')} /> : <ul className="flex flex-col divide-y divide-line" data-testid="branch-list">{rows.map(b => (
           <li key={b.id} className="py-2 flex flex-wrap items-center gap-2" data-state={b.pending_activation ? 'pending' : b.status}>
@@ -89,6 +93,7 @@ function BranchList({ rows }) {
         </form>
       </Card>}
     </div>
+    </>
   )
 }
 

@@ -62,3 +62,9 @@ it('D285 (5) MNU.1: the admin menu is grouped Registration, Attendance, Class, E
   expect(k).toContain('registration.staff-accounts')   // D311 MNU.3: moved from the Staff group
   expect(keys(buildNav('admin', all))).toContain('registration.hr-staff')
 })
+
+it('D374 (9) SAP.7: the platform\'s menu has no payout accounts and no settlements until a real gateway collects for it', () => {
+  const k = keys(buildNav('super_admin', { modules: [], settings: {}, roles: [], release: 'R3' }))
+  expect(k).toEqual(expect.arrayContaining(['online', 'senders']))
+  expect(k.filter(x => ['payouts', 'settlements'].includes(x))).toEqual([])
+})

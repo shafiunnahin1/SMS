@@ -46,6 +46,7 @@ class HostelService
             $row = HostelAllocation::create(['student_id' => $student->id, 'room_id' => $r->id, 'check_in_date' => $in, 'status' => 'active']);
             $this->recount($r->id);
             AuditLog::record('hostel.allocated', $row);
+            app(\App\Services\Notifications\Announcer::class)->hostel($row);   // D365 PUSH.3: a move is one message, the new room
             return $row;
         });
     }
@@ -60,6 +61,7 @@ class HostelService
             $row->update(['status' => 'checked_out', 'check_out_date' => $out]);
             $this->recount($row->room_id);
             AuditLog::record('hostel.checked_out', $row);
+            app(\App\Services\Notifications\Announcer::class)->hostel($row);   // D365 PUSH.3
             return $row;
         });
     }

@@ -116,6 +116,7 @@ class FeeRefundService
             $this->validateLines($data);
             $root = FeeRefund::create($data + ['revision' => 1, 'status' => 'requested', 'requested_by' => $by]);
             AuditLog::record('refund.requested', $root);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->refundRequested($root->id, (int) $root->student_id, $by);   // D365 PUSH.3
             return $this->find($root->id);
         });
     }
@@ -174,8 +175,10 @@ class FeeRefundService
             if ($action === 'process') {
                 $student = Student::findOrFail($root->student_id);
                 $locale = app(SmsService::class)->localeFor($student->primaryParent(), Tenancy::current());
-                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_refund', $student->guardian_phone, __('refund.sms', ['amount' => $snapshot->amount,
+                app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('fee_refund', $student->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text('fee_refund', ['amount' => $snapshot->amount,
                     'receipt' => $snapshot->reversal_receipt_no], $locale), $by, true);   // D208
+                app(\App\Services\Notifications\Bell::class)->later($student->parents()->pluck('users.id')->all(), 'fee_refund', 'bell.fee_refund',
+                    ['name' => $student->user?->name ?? $student->student_id, 'amount' => $snapshot->amount, 'receipt' => $snapshot->reversal_receipt_no], ['refund_id' => $root->id], "refund:{$root->id}");   // D365 PUSH.3
             }
             return $this->find($id);
         });

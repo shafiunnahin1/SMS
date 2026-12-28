@@ -56,7 +56,8 @@ PUBLIC_FILES_URL=https://cdn.example.com
 FILES_FALLBACK_DRIVER=             # only during files:migrate-disk
 
 # Firebase FCM
-FCM_SERVER_KEY=your_fcm_server_key
+FCM_PROJECT_ID=your-firebase-project-id
+FCM_CREDENTIALS=/path/on/the/server/firebase-service-account.json   # never in the repository; empty = no push
 
 # Sentry
 SENTRY_LARAVEL_DSN=https://...@sentry.io/xxx

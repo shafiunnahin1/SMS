@@ -25,6 +25,7 @@ class ParentTestimonialController extends Controller
         $t = SiteTestimonial::create(['parent_user_id' => $request->user()->id, 'student_id' => $s->id, 'class_label' => (string) ($program ?? ''),
             'comment' => strip_tags($v['comment']), 'status' => 'pending']);
         AuditLog::record('site.testimonial_sent', $t);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->testimonialSent($t->id);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['id' => $t->id, 'status' => $t->status]], 201);
     }
 }

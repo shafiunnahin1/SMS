@@ -102,6 +102,13 @@ class BranchSessionTest extends TestCase
         $token = $this->enter($head, $branch, $admin);
         $this->as($bh, $token, 'PUT', 'auth/locale', ['locale' => 'en'])->assertStatus(403);
         $this->assertNotSame('en', $admin->fresh()->locale);
+        // D365 PUSH.2: nor the own phone, which stays registered at the head office, nor the own push choice
+        $phone = ['device_uuid' => '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => 'tok'];
+        $this->api('PUT', $this->hostOf($head), 'push-device', $admin, $phone)->assertOk()->assertJsonPath('data.registered', true);
+        $this->as($bh, $token, 'PUT', 'push-device', $phone)->assertOk()->assertJsonPath('data.registered', false);
+        $this->as($bh, $token, 'PUT', 'push-preference', ['on' => false])->assertStatus(403);
+        $this->assertSame([[$head->id, 'tok']], \App\Models\MobileDevice::anyInstitution()->get()->map(fn ($d) => [$d->institution_id, $d->push_token])->all());
+        $this->assertNull($admin->fresh()->notification_preferences);
 
         // a suspended branch, or the module switched off at the head office, ends the session
         $branch->forceFill(['status' => 'suspended'])->save();

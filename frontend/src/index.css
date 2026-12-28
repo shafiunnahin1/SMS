@@ -1,4 +1,5 @@
 @import './theme/tokens.css';
+@import './theme/soft.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -58,6 +59,9 @@
   body.printing-page [data-print-area] [data-print-table] { display: block !important; }
   body.printing-page [data-print-area] [data-print-cards] { display: none !important; }
   body.printing-page [data-print-area] [data-print-table] td button { all: unset; }
+  /* owner 2026-12-25: every printed table has a black 1px line around it and around each cell */
+  body.printing-page [data-print-area] table { border-collapse: collapse; }
+  body.printing-page [data-print-area] table:not(.receipt-print table), body.printing-page [data-print-area] :is(th, td):not(.receipt-print *) { border: 1px solid black !important; }
   body.printing-page [data-print-area] { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; }
 }
 

@@ -10,13 +10,21 @@ class MobileDevice extends Model
 {
     use BelongsToInstitution;
 
+    public const WEB = 'web';   // D378 WPUSH.1: a browser that holds a push token; it never signs in through the mobile API
+
     protected $fillable = ['institution_id', 'user_id', 'device_uuid', 'platform', 'app_version'];
-    protected $hidden = ['push_token'];
+    protected $hidden = ['push_token', 'attendance_key_hash', 'attendance_salt'];
     protected $casts = [
         'push_token_updated_at' => 'datetime', 'last_sync_at' => 'datetime', 'last_seen_at' => 'datetime', 'revoked_at' => 'datetime',
+        'attendance_status_at' => 'datetime', 'attendance_location_on' => 'boolean', 'attendance_state_at' => 'datetime', 'attendance_seen_at' => 'datetime',   // D383 WIFI.1
     ];
 
     public function user() { return $this->belongsTo(User::class); }
+
+    /** phones only: a browser is no part of the mobile API */
+    public function scopePhones($q) { return $q->where('platform', '!=', self::WEB); }
+
+    public function isBrowser(): bool { return $this->platform === self::WEB; }
 
     public function isRevoked(): bool { return $this->revoked_at !== null; }
 }

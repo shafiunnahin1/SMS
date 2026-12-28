@@ -9,7 +9,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 |--------|----------|-------------|
 | POST | /auth/login | লগিন — সব রোল |
 | POST | /auth/logout | লগআউট |
-| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট ইমেইল |
+| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট: ইমেইলে লিংক, ফোনে কোড; শিক্ষার্থীর আইডি দিলে কোড অভিভাবকের ফোনে (D381). উত্তর সবসময় একই |
 | POST | /auth/reset-password | নতুন পাসওয়ার্ড সেট |
 | GET | /auth/me | লগইন ইউজারের তথ্য |
 
@@ -36,6 +36,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /students/{id} | ছাত্রের প্রোফাইল |
 | PUT | /students/{id} | ছাত্র তথ্য আপডেট |
 | DELETE | /students/{id} | ছাত্র নিষ্ক্রিয় করা |
+| POST | /students/{id}/password/show | সিস্টেমের বানানো পাসওয়ার্ড দেখা; শিক্ষার্থী নিজে বদলালে `null` (D381) |
+| POST | /students/{id}/password | নতুন ৮ অঙ্কের পাসওয়ার্ড; সব ডিভাইস থেকে সাইন আউট (D381) |
 | POST | /students/{id}/transfer | TC ইস্যু |
 | POST | /students/promote | বাল্ক প্রমোশন |
 | GET | /students/{id}/card | আইডি কার্ড PDF |
@@ -113,7 +115,11 @@ D81: manual expenses require a positive decimal amount. Correction/cancellation 
 |--------|----------|-------------|
 | GET/POST/PUT/DELETE | /notices | নোটিশ CRUD |
 | POST | /sms/send | SMS পাঠানো |
-| GET/POST | /messages | মেসেজিং |
+| GET | /messages | D374 MSG.1 (parent, teacher): এখন যাঁকে লেখা যায় ও পুরোনো কথোপকথনের তালিকা `{user_id, name, children, can_write, unread, last_at}` |
+| GET | /messages/{id}?before= | একটি কথোপকথন (৫০টি করে) `{person, can_write, messages, more, opened_by_admin: [তারিখ]}`; খুললে অন্য পক্ষের বার্তা পড়া হয়েছে ধরা হয় |
+| POST | /messages | `{to_user_id, body (≤ 1000)}`; সন্তানকে এখন না পড়ালে 403 `message_not_allowed` |
+| GET | /admin/messages/people?search= | D375 (শুধু প্রতিষ্ঠানের অ্যাডমিন): বাছার জন্য অভিভাবক ও শিক্ষক; কে কাকে লিখেছেন তা বলে না |
+| POST | /admin/messages/open | D375: `{parent_user_id, teacher_user_id, reason (≤ 255)}`; একটি কথোপকথন, শুধু পড়ার জন্য; প্রতিবার অডিট লগে `messages.opened` |
 
 ## Payment Gateway
 | Method | Endpoint | Description |
@@ -333,9 +339,17 @@ PATCH /user/whatsapp                   → WhatsApp number & enable
 
 ### Bulk Operations
 ```
-POST /fees/reminder/preview            → Due students preview
-POST /fees/reminder/send               → Bulk SMS dispatch
-GET  /fees/reminder/history            → SMS reminder log
+GET  /fees/reminders?page=             → আগের রিমাইন্ডার ও পাতার অপশন   [admin বা টিক দেওয়া ব্যক্তি; module:fees; DUE.1, D377]
+GET  /fees/reminders/students?program_id=&batch_id=&min= → যাদের বকেয়া আছে, অঙ্ক ও শেষ রিমাইন্ডারসহ (একবারে এক শ্রেণি বা শাখা)
+POST /fees/reminders/estimate { ids }  → কত জন পাবেন, SMS-এর সর্বোচ্চ খরচ ও ওয়ালেট; কিছু সংরক্ষণ হয় না
+POST /fees/reminders { ids, sms: none|unseen|now, days?: 1-7, confirm? } → বেল ও পুশ এখনই; SMS বাছাইমতো
+GET  /fees/reminders/{id}/report?status=&page=   GET /fees/reminders/{id}/people?seen=yes|no&page=
+POST /fees/reminders/{id}/estimate   POST /fees/reminders/{id}/sms { confirm? } → না-দেখাদের SMS এখনই
+POST /fees/reminders/{id}/cancel       → যে SMS এখনো যায়নি তা বাতিল
+GET  /fees/reminders/settings          → { settings: {on, days, hour, who: all|ticked, sms, sms_days}, next_at, chosen: [{id, name, choice}] }   [DUE.2, D377 (3)]
+PUT  /fees/reminders/settings { on, days: [1-28], hour: 7-21, who, sms, sms_days: 1-7 }   [শুধু অ্যাডমিন নিজে; পাতায় টিক পাওয়া কেউ নন]
+PUT  /fees/reminders/choice { ids, choice: include|exclude|null }   [শুধু অ্যাডমিন নিজে]
+GET  /fees/reminders/next              → আজ গেলে কত জন পেতেন ও SMS-এর সর্বোচ্চ খরচ; কিছু সংরক্ষণ হয় না
 POST /students/import/sync   [SUPERSEDED R16 -> /imports kind=students] → Excel student import (sync)
 GET  /students/import/template   [SUPERSEDED R16 -> /imports kind=students] → Import template download
 GET  /students/import/logs   [SUPERSEDED R16 -> /imports kind=students] → Import history
@@ -418,7 +432,7 @@ POST  /super/institutions/{id}/theme/favicon → Super Admin: upload institution
 GET   /super/institutions/{id}/theme/history → Theme change audit log
 POST  /super/institutions/{id}/theme/reset   → Reset to default theme
 GET   /admin/theme                      → Institution Admin: view own theme
-PUT   /admin/theme                      → Institution Admin: update own theme (Pro+ only)
+PUT   /admin/theme                      → Institution Admin: update own theme (every institution, D374)
 GET   /theme/public                     → Public: unauthenticated, used by Login page
 ```
 
@@ -459,8 +473,8 @@ POST     /subscription/sms-credits       → buy prepaid SMS credits
 
 ### Theme & Layout — docs/THEMING.md
 ```
-GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout
-POST     /admin/theme/preset             POST /admin/theme/logo | /favicon
+GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout | /pack
+POST     /admin/theme/preset             POST /admin/theme/logo
 GET|POST /super/theme-presets            PUT|DELETE /super/theme-presets/{id}
 ```
 
@@ -483,6 +497,10 @@ D281 (CDM.3): buying a domain here — `GET /admin/domain-purchases`, `POST /adm
 ```
 GET|PUT  /admin/settings/terminology     → institutions.terminology
 GET|PUT  /admin/settings/general         → institutions.settings (fee_proration, use_programs, student_portal, use_gpa)
+GET      /admin/settings/legal            → D379 LGL.1: the drafts of the privacy policy and the terms (bn, en), when and by whom published; real admin only
+PUT      /admin/settings/legal/{doc}      → {bn, en}: keep a draft; doc = privacy | terms
+POST     /admin/settings/legal/{doc}/publish → {bn, en}: save and publish (bn required)
+GET      /public/legal/{doc}?locale=      → no login, the institution's host: {text, locale, published_at} or null before the first publish
 PUT      /super/institutions/{id}        → now also: institution_type, enabled_modules
 POST     /super/institutions/{id}/sms-credits
 GET      /super/institutions?institution_type=&plan=&status=
@@ -516,6 +534,32 @@ Fee collection (`docs/templates/laravel-core-files.md` → "Revision 6.2 FeeServ
 ### SMS Sender ID — docs/modules/notifications.md
 ```
 GET|PUT|DELETE /admin/settings/sms-sender
+GET|PUT /admin/settings/push                   admin; {enabled?, events?: {<event>: bool}} -> {enabled, ready, events}; ready = Firebase is set on the server (D365 PUSH.1)
+PUT  /push-device                              every signed-in person of an institution, own phone or browser; {device_uuid, platform: android|ios|web, app_version, push_token|null} -> {registered}; 409 device_revoked; never returns the token (D365 PUSH.1, D378 WPUSH.1)
+DELETE /push-device                            {device_uuid} -> {registered: false}
+# Attendance by the institution's Wi-Fi router (D383 WIFI.1; module teacher_attendance). A phone needs a teacher or staff record, else 403 presence_not_staff
+POST /presence/phone                           own phone, from the site inside the app; {device_uuid, app_version, agreed?} -> {status: approved|pending|refused|revoked|replaced, path, and when approved: key, salt, away_minutes, routers: [{id, hash}]}. The key is shown once; first phone approved, a further one waits for the admin
+DELETE /presence/phone                         {device_uuid}: ends the key; the approval stays
+GET  /presence/me?date=                        own day: row, gaps, phones; null without a teacher or staff record
+POST /presence/events                          no login: Authorization: Bearer <attendance key>, 60 a minute per key; {sent_at, events: [{id (uuid), event: in|out|seen, source: wifi|button, router_id, occurred_at, age_seconds|null}]} (1-200) -> {results: [{id, status: saved|duplicate|review|seen|too_old|unknown_router|not_working_day|off}], mode, away_minutes, routers}. `bssid`/`ssid` anywhere = 422; 401 only for a key that is void for good
+POST /presence/status                          same key; {permission: always|foreground|denied|default, location: bool}
+GET|PUT /presence/settings                     admin; {mode: off|trial|on, teacher_start, staff_start, late_minutes, away_minutes, browser, weekly_holidays}; `on` = 422 while a start time, the weekly holidays or a router is missing
+GET|POST /presence/networks                    admin; {bssid, ssid?, label?}
+POST /presence/networks/{id}/revoke            admin
+GET  /presence/phones                          admin; those waiting first
+POST /presence/phones/{id}/decision            admin; {decision: approve|refuse|revoke}
+GET  /presence/gaps?date=&status=              admin
+POST /presence/gaps/{id}/decision              admin; {decision: approve|reject, note?} -> a new row over the old one; 409 when decided already
+GET|POST /presence/requests                    WIFI.6, own requests; {date (today or 3 days before), check_in?, check_out?, reason?}; 409 attendance_request_waiting when one waits for that day
+POST /presence/requests/{id}/cancel            own, while it waits
+GET  /teacher-attendance/requests/{teacher|staff}?status=   WIFI.6; admin, page tick t-att, or the key staff.{teacher|staff}_attendance.store; with the row the day has by now
+POST /teacher-attendance/requests/{teacher|staff}/{id}/decision   same; {decision: approve|reject, status?: present|late, check_in?, check_out?, note?}; the first decision holds (409); 403 own_matter
+POST /teacher-attendance/cancel, /hr/staff-attendance/cancel   WIFI.6; {teacher_id|staff_id, date, note?}: the entry goes, its values stay in the audit log, no router or device fills the day again
+GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial
+GET  /presence/review                          admin; {clock, payroll, silent, together}
+GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)
+PUT|DELETE /writer/push-device                 content_writer, content_moderator, super_admin on the central host, own browser; as /push-device, platform: web only, kept in platform_push_devices (D378 WPUSH.3)
+GET|PUT /writer/push-preference                the same people, own choice; {on} -> {offered, on, web}; offered = the server has the public Firebase values (D378 WPUSH.3)
 GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-sender/approve | /reject
 ```
 
@@ -539,7 +583,7 @@ Request header: Accept-Language (sent by the SPA); response header: Content-Lang
 
 ### Revision 8 — UI Pack
 ```
-PUT  /admin/theme/pack          { ui_pack }      [admin, feature custom_branding]   - must be compatible with the effective layout_key (422 otherwise)
+PUT  /admin/theme/pack          { ui_pack }      [admin, every institution: D374]   - must be compatible with the effective layout_key (422 otherwise)
 GET  /admin/theme               → …, available_packs:[{key,label,layouts}]
 (Super Admin: PUT /super/institutions/{id}/theme also accepts ui_pack)
 ```
@@ -660,8 +704,11 @@ Public:  GET /public/admission/status?application_no=&phone=   GET /public/admis
 # data-migration
 GET|POST /imports   GET /imports/{id}   PUT /imports/{id}/mapping   POST /imports/{id}/dry-run|run|rollback   GET /imports/{id}/errors.xlsx   GET /imports/templates/{kind}.xlsx
 # communication-plus  (module sms / notices)
-GET|POST|PUT /sms/templates   POST /sms/templates/{id}/preview   GET|POST /sms/campaigns   POST /sms/campaigns/{id}/estimate|schedule|send|cancel   GET /sms/campaigns/{id}/report
-GET  /sms/emergency/estimate   POST /sms/emergency { template_id|body, audience, confirm_word }   [admin]      POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
+GET|POST /sms/templates   PUT /sms/templates/{code}   POST /sms/templates/preview { code?, locale, text }   [admin বা টিক দেওয়া ব্যক্তি; CPL.1, D374 (4)]
+GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
+POST /sms/campaigns/{id}/estimate|send { confirm? }|schedule { scheduled_at: Y-m-dTH:i (Asia/Dhaka), confirm? }|cancel   GET /sms/campaigns/{id}/report?status=sent|failed&page=
+GET /sms/emergency   POST /sms/emergency/estimate { body, audience }   POST /sms/emergency { body, template_id?, audience, confirm_word }   POST /sms/emergency/{id}/all-clear   GET /sms/emergency/{id}/report?status=sent|failed&page=   [admin বা টিক দেওয়া ব্যক্তি; CPL.3, D374 (6)]
+POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
 POST /notices/{id}/ack   GET /notices/{id}/receipts   POST /notices/{id}/remind-missing
 # quick-wins
 GET  /public/verify/{code}   (certificate / TC verification, throttled)      PUT /auth/ui-preferences { font_scale, high_contrast, dyslexia_font, reduce_motion, wide_spacing }

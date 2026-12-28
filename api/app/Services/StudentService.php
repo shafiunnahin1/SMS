@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 // docs/architecture/backend-pattern.md + academic-structure.md: create the student row (never the program/batch/roll cache),
-// its login (username = student ID, that ID as the first password with a forced change), then enroll through EnrollmentService.
+// its login (username = student ID, a generated 8-digit password, D381 STPW.1), then enroll through EnrollmentService.
 // Student ID and parent linking: docs/modules/fees-advanced.md (Revision 7). Files: docs/architecture/file-storage.md (StudentFiles).
 class StudentService
 {
@@ -21,10 +21,12 @@ class StudentService
     {
         return DB::transaction(function () use ($data, $batch, $enrollment) {
             $data['student_id'] = $data['student_id'] ?? $this->generateStudentId($data['admission_date'] ?? null);
-            $user = User::create([
+            $password = app(\App\Services\Auth\StudentPasswordService::class)->generate($data['student_id']);   // D381 (2): works as it is, no forced change
+            $user = (new User([
                 'institution_id' => Tenancy::current()->id, 'name' => $data['name'], 'name_alt' => $data['name_alt'] ?? null, 'username' => $data['student_id'],
-                'password' => $data['student_id'], 'role' => 'student', 'must_change_password' => true,
-            ]);
+                'password' => $password, 'role' => 'student', 'must_change_password' => false,
+            ]))->forceFill(['issued_password' => $password]);
+            $user->save();
             $student = Student::create(['user_id' => $user->id] + collect($data)->except(['name', 'name_alt', 'guardian_email'])->all());
             if ($this->parentPortalOn() && User::normalisePhone($data['guardian_phone'] ?? null)) $this->linkParent($student, $data);   // D274 (3): no number, no parent yet
             if ($batch) $this->enrollments->enroll($student, $batch, $enrollment + ['admission' => true]);   // D275 ADF.2

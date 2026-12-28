@@ -6,10 +6,12 @@ const headLink = (rel, href) => {
   if (link.getAttribute('href') !== href) link.setAttribute('href', href)
 }
 
-// D364 LOGO.2: the phone home screen and the web app take the square icon, else the header logo
-export function applyIcons(theme, iconUrls) {
+// D364 LOGO.2: the phone home screen and the web app take the square icon, else the header logo. D378 (4) WPUSH.2: an institution's site has
+// its manifest without a logo too, since an iPhone needs it for push
+export function applyIcons(theme, iconUrls, institution = false) {
   const square = iconUrls?.['180'] || theme?.logo_url
-  if (square) { headLink('apple-touch-icon', square); headLink('manifest', '/api/v1/public/manifest') }
+  if (square) headLink('apple-touch-icon', square)
+  if (square || institution) headLink('manifest', '/api/v1/public/manifest')
 }
 
 export function applyTheme(theme) {

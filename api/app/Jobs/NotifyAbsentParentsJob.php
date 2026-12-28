@@ -15,7 +15,7 @@ class NotifyAbsentParentsJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, TenantAwareJob;
 
-    public function __construct(public array $studentIds, public string $date, public int $batchId, int $institutionId)
+    public function __construct(public array $studentIds, public string $date, public int $batchId, int $institutionId, public array $back = [], public array $known = [], public int $moment = 0)
     {
         $this->institutionId = $institutionId;
     }
@@ -23,6 +23,6 @@ class NotifyAbsentParentsJob implements ShouldQueue
     public function handle(AttendanceService $attendance): void
     {
         $batch = Batch::find($this->batchId);
-        if ($batch) $attendance->notifyAbsentParents($this->studentIds, $this->date, $batch);
+        if ($batch) $attendance->notifyAbsentParents($this->studentIds, $this->date, $batch, $this->back ?? [], $this->known ?? [], $this->moment ?? 0);   // a job queued before these existed has none
     }
 }

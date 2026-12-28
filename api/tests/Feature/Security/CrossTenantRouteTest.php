@@ -42,6 +42,7 @@ class CrossTenantRouteTest extends TestCase
             'GET api/v1/parent/children/{id}/scholarships' => ['parent', "parent/children/{$theirs['student']}/scholarships"],   // D236 SCH.1
             'GET api/v1/parent/children/{id}/awards'       => ['parent', "parent/children/{$theirs['student']}/awards"],   // D242 EVT.1
             'GET api/v1/parent/children/{id}/online-exams' => ['parent', "parent/children/{$theirs['student']}/online-exams"],   // D247 OQZ.1
+            'GET api/v1/messages/{id}'                    => ['parent', "messages/{$theirs['users']['teacher']->id}"],   // D374 MSG.1: the other person's user id
             'PATCH api/v1/parent/meetings/{id}/confirm'    => ['parent', "parent/meetings/{$theirs['meeting']}/confirm"],
             'PATCH api/v1/parent/meetings/{id}/reschedule' => ['parent', "parent/meetings/{$theirs['meeting']}/reschedule"],
             'PATCH api/v1/parent/meetings/{id}/cancel'     => ['parent', "parent/meetings/{$theirs['meeting']}/cancel"],
@@ -88,6 +89,7 @@ class CrossTenantRouteTest extends TestCase
         'GET api/v1/cashbook/{date}/report.{ext}', 'POST api/v1/cashbook/{date}/close', 'POST api/v1/cashbook/{date}/reopen', // CashBookTenancyTest: dates/format read only the caller's cashbook
         'GET api/v1/admin/reports/{type}', 'GET api/v1/accountant/reports/{type}',     // report name; ReportTest: a foreign program_id is 422
         'GET api/v1/public/fee-receipts/{code}',                                       // D324 FEE.4: a QR code; ReceiptLinkTest: another institution's code is 404
+        'GET api/v1/public/legal/{doc}', 'PUT api/v1/admin/settings/legal/{doc}', 'POST api/v1/admin/settings/legal/{doc}/publish',   // D379 LGL.1: privacy | terms; LegalTextTest
         'GET api/v1/public/verify/{code}',                                             // D210 CERT.1: a verify code; CertificateTest: another institution's code is 'not_found'
         'GET api/v1/hr/reports/{name}',                                                 // payroll report name; reads only the caller's runs (PayrollTenancyTest)
         'GET api/v1/inventory/reports/{name}', 'POST api/v1/inventory/{type}',             // report name / movement type; InventoryTenancyTest: a foreign item_id is 404

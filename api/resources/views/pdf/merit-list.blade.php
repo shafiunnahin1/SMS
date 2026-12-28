@@ -6,7 +6,7 @@
 @php($n = fn ($v) => $v === null ? '—' : rtrim(rtrim(number_format((float) $v, 2, '.', ''), '0'), '.'))
 <style>
   table.merit { width: 100%; border-collapse: collapse; }
-  table.merit th, table.merit td { border: 1px solid #cccccc; padding: 4px 6px; text-align: start; }
+  table.merit th, table.merit td { border: 1px solid #000000; padding: 4px 6px; text-align: start; }
   table.merit th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.merit td.num, table.merit th.num { text-align: end; }
 </style>

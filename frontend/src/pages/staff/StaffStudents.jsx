@@ -16,6 +16,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import Button from '../../components/Button'
 import StudentAdd from '../admin/students/StudentAdd'
 import FeeCollect from '../admin/fees/FeeCollect'
+import StudentPassword from '../../features/students/StudentPassword'   // D381 STPW.1
 import StudentFormCard from '../../features/students/StudentFormCard'   // D315 SF.2: the one form
 import AttendanceTakePage from '../attendance/Take'
 
@@ -99,6 +100,7 @@ function Profile() {
           ))}
         </dl>
       </Card>
+      {canFill && !s.anonymized_at && <StudentPassword key={s.id} student={s} />}
       <StudentFormCard student={s} canEdit={canFill} onSaved={() => one.refetch()} />
       <Card>
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>

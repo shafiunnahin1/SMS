@@ -68,5 +68,21 @@ class TabGroupGrantTest extends TestCase
         $this->assertNotSame('page_not_granted', $as('question-bank/papers'));
         $this->assertSame('page_not_granted', $as('question-bank/spending'));
         $this->assertSame('page_not_granted', $as('result-sheets'));
+
+        // MENU.14: the pages of one staff and salary line stay separate ticks (a teacher: payroll is an accountant's own work)
+        $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['hr-adjustments', 'hr-revisions', 't-att']])->assertOk();
+        foreach (['hr/adjustments', 'hr/revisions', 'hr/staff-attendance'] as $p) $opens($p);
+        foreach (['hr/payroll-runs', 'hr/advances', 'hr/bonus-schemes', 'hr/reports/register', 'hr/salary-components', 'hr/leaves'] as $p) $refused($p);
+
+        // MENU.18: the donation pages stay separate ticks (the donation page needs the names of funds and donors, not the other way round)
+        $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['don-funds']])->assertOk();
+        $opens('donation-funds');
+        foreach (['donors', 'donations', 'donation-campaigns'] as $p) $refused($p);
+
+        // MENU.20: the settings pages stay separate ticks
+        $this->api('PUT', $h, "admin/users/{$karim->id}/page-grants", $s['admin'], ['pages' => ['terms', 'memo-register']])->assertOk();
+        $opens('admin/settings/terminology');
+        $opens('memo-register');
+        foreach (['admin/settings/memo', 'admin/settings/website', 'admin/exports', 'wallet/recharge-requests'] as $p) $refused($p);
     }
 }

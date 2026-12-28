@@ -75,6 +75,7 @@ class OnlineExamProctorController extends Controller
         $open = $questions->where('type', 'short_answer')->contains(fn ($q) => (($a->answers['q'][(string) $q->id] ?? [])['a'] ?? '') !== '' && !isset($a->answers['q'][(string) $q->id]['marks']));
         $a->forceFill($this->svc->score($a, $e, $questions) + ['status' => $open ? 'submitted' : 'graded', 'cancel_reason' => null, 'cancelled_by' => null, 'cancelled_at' => null])->save();
         AuditLog::record('online_exam.attempt_restored', $a);
+        app(\App\Services\Notifications\StudentAnnouncer::class)->onlineExamRestored($a, $e);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('online_quiz.attempt_restored'), 'data' => ['status' => $a->status, 'score' => $a->score]]);
     }
 

@@ -33,6 +33,7 @@ class TcService
             foreach ($student->activeEnrollments()->get() as $e) $this->enrollments->end($e, 'transferred', 'TC ' . $tcNo);
             $student->refresh()->update(['status' => 'transferred']);
             AuditLog::record('tc.issued', $tc, ['tc_number' => $tcNo, 'memo_no' => $memo->memo_no]);
+            app(\App\Services\Notifications\StudentAnnouncer::class)->paperIssued('tc', $tc->id, $student);   // D365 PUSH.3
             return $tc;
         });
     }

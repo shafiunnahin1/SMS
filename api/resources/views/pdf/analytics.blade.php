@@ -9,7 +9,7 @@
 @endphp
 <style>
   table.an { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 10px; }
-  table.an th, table.an td { border: 1px solid #cccccc; padding: 4px; text-align: start; }
+  table.an th, table.an td { border: 1px solid #000000; padding: 4px; text-align: start; }
   table.an th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   h3 { margin: 12px 0 4px; font-size: 13px; }
 </style>

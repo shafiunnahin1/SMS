@@ -117,6 +117,7 @@ class ResultController extends Controller
         // D161 (3): the admin changed a published mark - the guardian gets a correction SMS with the old and new result
         if ($exam->status === 'published' && ((string) $before['marks_obtained'] !== (string) $result->marks_obtained || $before['grade'] !== $result->grade)) {
             app(\App\Services\Exams\ResultSmsService::class)->correction($exam, $result->fresh('subject'), $before, $request->user());
+            app(\App\Services\Notifications\StudentAnnouncer::class)->resultCorrected($exam, (int) $result->student_id);   // D365 PUSH.3
         }
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['student_id' => $result->student_id] + $this->resultRow($result->fresh())]);
     }
@@ -162,7 +163,7 @@ class ResultController extends Controller
         }
         $sheet = $this->exams->sheet($exam, $student, $this->useGpa());
         if ($request->query('format') === 'json') return response()->json(['success' => true, 'data' => $sheet]);
-        return response($pdf->render('pdf.marksheet', ['sheet' => $sheet]), 200, [
+        return response($pdf->render('pdf.marksheet', ['sheet' => $sheet, 'issued' => app(\App\Services\InstitutionNames::class)->onExam(\App\Support\Tenancy::current(), $exam, 'results')]), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="marksheet-' . $student->student_id . '-' . $exam->id . '.pdf"',
         ]);

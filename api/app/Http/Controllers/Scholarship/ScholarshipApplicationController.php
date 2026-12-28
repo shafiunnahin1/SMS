@@ -36,6 +36,7 @@ class ScholarshipApplicationController extends Controller
             throw ValidationException::withMessages(['student_id' => __('scholarship.already_applied')]);
         }
         AuditLog::record('scholarship.applied', $a);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->scholarshipApplied($a->id, $student, $u->id);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('scholarship.applied'), 'data' => self::row($a->load(['scholarship', 'student.user:id,name']), $u->role === 'admin' || $u->role === 'institution_staff')], 201);
     }
 

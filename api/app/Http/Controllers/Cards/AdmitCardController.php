@@ -20,7 +20,7 @@ class AdmitCardController extends Controller
         $exam = Exam::with('program:id,name')->findOrFail($id);
         $batchId = $request->validate(['batch_id' => 'nullable|integer'])['batch_id'] ?? null;
         if ($batchId) Batch::where('program_id', $exam->program_id)->findOrFail($batchId);
-        return $this->send($this->cards->build($exam, $batchId ? (int) $batchId : null), "admit-cards-{$exam->id}.pdf");
+        return $this->send($this->cards->build($exam, $batchId ? (int) $batchId : null) + $this->issued($exam), "admit-cards-{$exam->id}.pdf");
     }
 
     /** GET /student/exams/{id}/admit-card (student, own) */
@@ -35,7 +35,13 @@ class AdmitCardController extends Controller
             ->where(fn ($q) => $q->whereNull('admit_card_from')->orWhere('admit_card_from', '<=', now()->toDateString()))->findOrFail($id);
         $data = $this->cards->build($exam, null, $student->id);
         abort_if($data['cards'] === [], 404);
-        return $this->send($data, "admit-card-{$student->student_id}-{$exam->id}.pdf");
+        return $this->send($data + $this->issued($exam), "admit-card-{$student->student_id}-{$exam->id}.pdf");
+    }
+
+    /** CONT.1: cards that were already out before a rename keep the name they had */
+    private function issued(Exam $exam): array
+    {
+        return ['issued' => app(\App\Services\InstitutionNames::class)->onExam(\App\Support\Tenancy::current(), $exam, 'admit')];
     }
 
     private function send(array $data, string $name)

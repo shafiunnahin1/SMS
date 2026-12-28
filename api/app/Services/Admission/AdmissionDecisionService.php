@@ -90,7 +90,7 @@ class AdmissionDecisionService
     {
         $i = Institution::find($c->institution_id);
         $loc = app(SmsService::class)->localeFor(null, $i);
-        $text = __("admission.sms.{$lead->list_status}", ['no' => $lead->application_no, 'cycle' => $c->name, 'date' => $lead->follow_up_date?->format('d/m/Y') ?? ''], $loc);
+        $text = app(\App\Services\Sms\SmsTemplates::class)->text("admission_{$lead->list_status}", ['no' => $lead->application_no, 'cycle' => $c->name, 'date' => $lead->follow_up_date?->format('d/m/Y') ?? ''], $loc);
         app(SmsEventPolicy::class)->dispatch('admission_result', $lead->phone, $text);
     }
 

@@ -7,6 +7,7 @@ use App\Http\Resources\SessionResource;
 use App\Models\AuditLog;
 use App\Models\User;
 use App\Services\Auth\TokenService;
+use App\Services\Push\PushPhones;
 use Illuminate\Http\Request;
 
 // docs/AUTHORIZATION.md "Session API"
@@ -20,9 +21,10 @@ class SessionController extends Controller
     }
 
     /** Log one of MY devices out (another user's token id is simply not found) */
-    public function destroy(Request $request, int $id)
+    public function destroy(Request $request, PushPhones $phones, int $id)
     {
         $request->user()->tokens()->whereKey($id)->firstOrFail()->delete();
+        $phones->forgetAll($request->user());   // D365 (3) PUSH.1: which phone it was is not known; the app registers again when it is opened
         return response()->json(['success' => true, 'message' => __('messages.session_ended')]);
     }
 

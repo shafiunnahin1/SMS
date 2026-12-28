@@ -6,9 +6,9 @@ use App\Models\{Batch, BatchTeacher, Enrollment, Notice, ParentStudent, Student,
 use Illuminate\Database\Eloquent\Builder;
 
 // D193 NTC.1: who a notice is for (academic-structure.md "Targeting Rule"). A notice names a group (all / students / teachers /
-// parents) and, optionally, a program or one batch: both NULL = the whole institution, batch NULL = the whole program. A student
+// parents / staff) and, optionally, a program or one batch: both NULL = the whole institution, batch NULL = the whole program. A student
 // reads by their active enrollments, a parent by each child's, a teacher by the batches they teach; others (accountant, staff)
-// read only whole-institution notices for everyone. The admin sees every notice, scheduled ones too.
+// read only whole-institution notices, for everyone or for the staff (D365 BELL.1). The admin sees every notice, scheduled ones too.
 class NoticeAudience
 {
     public const ROLE_TARGET = ['student' => 'students', 'parent' => 'parents', 'teacher' => 'teachers'];
@@ -32,7 +32,7 @@ class NoticeAudience
         if ($user->role === 'admin') return $q;
         $q->where('published_at', '<=', now());
         $target = self::ROLE_TARGET[$user->role] ?? null;
-        if (!$target) return $q->where('target', 'all')->whereNull('program_id')->whereNull('batch_id');
+        if (!$target) return $q->whereIn('target', ['all', 'staff'])->whereNull('program_id')->whereNull('batch_id');
         [$batches, $programs] = $this->places($user);
         return $q->whereIn('target', ['all', $target])->where(function (Builder $w) use ($batches, $programs) {
             $w->where(fn ($x) => $x->whereNull('program_id')->whereNull('batch_id'))
@@ -44,7 +44,7 @@ class NoticeAudience
     /** Every user the notice is for (the receipts report) */
     public function recipients(Notice $notice): array
     {
-        $roles = $notice->target === 'all' ? ['student', 'parent', 'teacher'] : [array_search($notice->target, self::ROLE_TARGET, true)];
+        $roles = match ($notice->target) { 'all' => ['student', 'parent', 'teacher'], 'staff' => [], default => [array_search($notice->target, self::ROLE_TARGET, true)] };
         $whole = !$notice->program_id && !$notice->batch_id;
         $batchIds = $notice->batch_id ? [$notice->batch_id] : ($notice->program_id ? Batch::where('program_id', $notice->program_id)->pluck('id')->all() : null);
         $ids = [];
@@ -55,7 +55,7 @@ class NoticeAudience
                 'teacher' => Teacher::whereNotNull('user_id')->when(!$whole, fn ($q) => $q->whereIn('id', BatchTeacher::whereIn('batch_id', $batchIds)->pluck('teacher_id')))->pluck('user_id')->all(),
             });
         }
-        if ($notice->target === 'all' && $whole) $ids = array_merge($ids, User::inTenant()->whereIn('role', ['accountant', 'institution_staff'])->pluck('id')->all());
+        if (in_array($notice->target, ['all', 'staff'], true) && $whole) $ids = array_merge($ids, User::inTenant()->whereIn('role', ['accountant', 'institution_staff'])->pluck('id')->all());
         return array_values(array_unique(array_map('intval', $ids)));
     }
 

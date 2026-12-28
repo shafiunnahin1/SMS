@@ -22,6 +22,7 @@ import ModernHome from '../../features/public-site/ModernHome'
 import CampusHome from '../../features/public-site/CampusHome'
 import AtlasHome from '../../features/public-site/AtlasHome'
 import DiscoverHome from '../../features/public-site/DiscoverHome'
+import { nameIn } from '../../features/brand/institutionName'
 import GlossyHome from '../../features/public-site/GlossyHome'
 import BrightHome from '../../features/public-site/BrightHome'
 import AdmissionTransparency from './AdmissionTransparency'
@@ -43,7 +44,8 @@ export function PublicLayout({ children }) {
   const institution = useInstitutionStore(s => s.institution)
   const theme = useInstitutionStore(s => s.theme)
   const site = useSite()
-  const name = site.data?.name ?? institution?.name ?? ''
+  const { locale } = useLocale()
+  const name = nameIn(site.data ?? institution, locale)
   const logo = site.data?.logo_url ?? theme?.logo_url
   const [open, setOpen] = useState(false)
   const toggle = useRef(null)
@@ -124,7 +126,7 @@ export function PublicHome() {
   const site = useSite()
   if (site.isPending) return <PublicLayout><Loader type="cards" count={3} /></PublicLayout>
   if (site.isError) return <PublicLayout><ErrorState onRetry={site.refetch} /></PublicLayout>
-  const raw = site.data, en = locale === 'en' && raw.settings.contact?.address_en   // D328 CONT.1: the English address
+  const raw = { ...site.data, name: nameIn(site.data, locale) }, en = locale === 'en' && raw.settings.contact?.address_en   // D328 CONT.1: the English address and name
   const d = en ? { ...raw, settings: { ...raw.settings, contact: { ...raw.settings.contact, address: raw.settings.contact.address_en } } } : raw, s = d.settings
   if (s.home_design === 'modern') return <PublicLayout><ModernHome site={d} /></PublicLayout>   // D326 WEBD.1
   if (s.home_design === 'campus') return <PublicLayout><CampusHome site={d} /></PublicLayout>   // D327 WEBD.2

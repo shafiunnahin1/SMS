@@ -12,13 +12,14 @@ class StaffIdentityBoundary
     private const OWN_IDENTITY = [
         'PATCH api/v1/auth/change-password', 'GET api/v1/auth/sessions', 'DELETE api/v1/auth/sessions/{id}',
         'POST api/v1/auth/logout-all', 'PUT api/v1/auth/locale', 'GET api/v1/notifications',
-        'PATCH api/v1/notifications/read-all', 'PATCH api/v1/notifications/{id}/read', 'PATCH api/v1/staff/profile',
+        'PATCH api/v1/notifications/read-all', 'PATCH api/v1/notifications/{id}/read', 'PUT api/v1/push-device', 'DELETE api/v1/push-device', 'GET api/v1/push-preference', 'PUT api/v1/push-preference', 'PATCH api/v1/staff/profile',
         'GET api/v1/staff/departments', 'HEAD api/v1/staff/departments',
         'GET api/v1/staff/departments/{id}/portal', 'HEAD api/v1/staff/departments/{id}/portal',
         'GET api/v1/teachers', 'HEAD api/v1/teachers',
         'GET api/v1/staff/attendance-batches', 'HEAD api/v1/staff/attendance-batches',   // D169 STW.5: own active grants only
         'GET api/v1/referrals', 'HEAD api/v1/referrals', 'POST api/v1/referrals',   // D203 REF.1: own referrals only, the referrer is always the caller
         'GET api/v1/profile', 'HEAD api/v1/profile', 'PUT api/v1/profile', 'POST api/v1/profile/contact', 'POST api/v1/profile/contact/verify',   // D292 PRF.1: own profile only
+        'GET api/v1/presence/me', 'HEAD api/v1/presence/me', 'GET api/v1/presence/requests', 'HEAD api/v1/presence/requests', 'POST api/v1/presence/requests', 'POST api/v1/presence/requests/{id}/cancel', 'POST api/v1/presence/phone', 'DELETE api/v1/presence/phone',   // D383 WIFI.1: own phone and day
         // D350 GDE.2 (4): the page guide texts and the person's own "do not show" choices, for any signed-in user
         'GET api/v1/page-guides/{page}', 'HEAD api/v1/page-guides/{page}', 'GET api/v1/guide-dismissals', 'HEAD api/v1/guide-dismissals',
         'PUT api/v1/guide-dismissals/{page}', 'DELETE api/v1/guide-dismissals/{page}',
@@ -126,7 +127,10 @@ class StaffIdentityBoundary
                 'HEAD api/v1/hr/staff/{id}',
                 'GET api/v1/hr/staff-attendance',
                 'HEAD api/v1/hr/staff-attendance',
-                'POST api/v1/hr/staff-attendance'], true)
+                'POST api/v1/hr/staff-attendance',
+                // D383 (12) WIFI.6
+                'POST api/v1/hr/staff-attendance/cancel', 'GET api/v1/teacher-attendance', 'HEAD api/v1/teacher-attendance', 'POST api/v1/teacher-attendance', 'POST api/v1/teacher-attendance/cancel',
+                'GET api/v1/teacher-attendance/requests/teacher', 'HEAD api/v1/teacher-attendance/requests/teacher', 'POST api/v1/teacher-attendance/requests/teacher/{id}/decision', 'GET api/v1/teacher-attendance/requests/staff', 'HEAD api/v1/teacher-attendance/requests/staff', 'POST api/v1/teacher-attendance/requests/staff/{id}/decision'], true)
             && str_starts_with(ltrim($request->route()->getActionName(), '\\'), 'App\\Http\\Controllers\\Hr\\');
         // D102: the R3.9 inventory routes behind exact staff.inventory.* keys
         $inventory = in_array($request->method().' '.$request->route()->uri(), [
@@ -150,8 +154,10 @@ class StaffIdentityBoundary
                 'GET api/v1/attendance/report', 'HEAD api/v1/attendance/report', 'GET api/v1/attendance/summary/{id}', 'HEAD api/v1/attendance/summary/{id}'], true);
         // D169 STW.2: the read-only student view - exactly these three reads; every other student route stays closed to staff
         $studentView = in_array($request->method().' '.$request->route()->uri(), ['GET api/v1/students', 'HEAD api/v1/students', 'GET api/v1/students/{id}', 'HEAD api/v1/students/{id}',
-                'GET api/v1/students/{id}/enrollments', 'HEAD api/v1/students/{id}/enrollments', 'POST api/v1/students', 'PUT api/v1/students/{id}'], true)   // STW.3: admission; D294 SAF.1: the admission form
+                'GET api/v1/students/{id}/enrollments', 'HEAD api/v1/students/{id}/enrollments', 'POST api/v1/students', 'PUT api/v1/students/{id}',
+                'POST api/v1/students/{id}/password', 'POST api/v1/students/{id}/password/show' /* D381 STPW.1 */], true)   // STW.3: admission; D294 SAF.1: the admission form
             && in_array(ltrim($request->route()->getActionName(), '\\'), [\App\Http\Controllers\Academic\StudentController::class.'@index', \App\Http\Controllers\Academic\StudentController::class.'@show', \App\Http\Controllers\Academic\StudentController::class.'@store', \App\Http\Controllers\Academic\StudentController::class.'@update',
+                \App\Http\Controllers\Academic\StudentPasswordController::class.'@store', \App\Http\Controllers\Academic\StudentPasswordController::class.'@show',
                 \App\Http\Controllers\Academic\EnrollmentController::class.'@forStudent'], true);
         // D168 (1) AI-Q4S: the assistant's own-chat routes (own chats only, the help guide only); its settings and help articles stay admin-only
         $aiChat = str_starts_with(ltrim($request->route()->getActionName(), '\\'), \App\Http\Controllers\Ai\AiConversationController::class.'@')

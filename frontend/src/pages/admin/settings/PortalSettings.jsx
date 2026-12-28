@@ -11,6 +11,7 @@ import { Select } from '../../../components/FormField'
 import { useUiStore } from '../../../store/uiStore'
 import { MENU } from '../../../nav/menu'
 import { navLabel } from '../../../i18n'
+import ComplaintCard from '../../../features/messages/ComplaintCard'
 import { useTerms } from '../../../hooks/useTerms'
 
 // D322 (6) ACC.7: one setting per student / parent portal page for the whole institution: off / view / view and respond
@@ -37,7 +38,7 @@ export default function PortalSettings({ portal }) {
         <Card className="flex flex-col gap-2" data-testid="portal-pages">
           {q.data.pages.map(p => (
             <div key={p.key} className="grid gap-2 sm:grid-cols-2 items-center text-sm" data-testid={`portal-page-${p.key}`}>
-              <span>{label(p.key)}</span>
+              <span>{label(p.key)}{portal === 'parent' && p.key === 'messages' && <span className="block text-xs text-content-muted">{t('msgs.switch_hint')}</span>}</span>
               <Select aria-label={label(p.key)} value={changed[p.key] ?? p.mode} onChange={e => setChanged(c => ({ ...c, [p.key]: e.target.value }))}
                 options={['off', 'view', 'respond'].map(m => ({ value: m, label: t(`access.portal.mode.${m}`) }))} />
             </div>
@@ -45,6 +46,7 @@ export default function PortalSettings({ portal }) {
           <div><Button onClick={save} loading={saving} disabled={!Object.keys(changed).length}>{t('access.portal.save')}</Button></div>
         </Card>
       )}
+      {portal === 'parent' && <ComplaintCard />}   {/* D375 MSG.1 */}
     </div>
   )
 }

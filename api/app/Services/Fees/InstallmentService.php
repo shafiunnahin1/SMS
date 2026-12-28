@@ -91,16 +91,25 @@ class InstallmentService
         $sent = 0;
         $i = Institution::find(Tenancy::current()->id);
         $policy = app(SmsEventPolicy::class);
-        if ($policy->mode('fee_due_reminder', $i) === 'off') return [$overdue, 0];
         $before = FeeInstallment::with('plan.student')->where('status', 'pending')->whereNull('reminded_before_at')
             ->whereDate('due_date', '>=', $today)->whereDate('due_date', '<=', now()->addDays(3)->toDateString())->get();
         $after = FeeInstallment::with('plan.student')->where('status', 'overdue')->whereNull('reminded_overdue_at')->get();
+        // D365 BELL.1: the parents' bell rows first, whatever the SMS setting; the `reminded_*` marks stay the SMS's own
+        foreach (['before' => $before, 'overdue' => $after] as $when => $items) {
+            foreach ($items->filter(fn ($it) => $it->plan?->student) as $it) {
+                $s = $it->plan->student;
+                app(\App\Services\Notifications\Bell::class)->later($s->parents()->pluck('users.id')->all(), 'fee_due_reminder', "bell.due_{$when}",
+                    ['name' => $s->user?->name ?? $s->student_id, 'no' => $it->installment_no, 'amount' => $it->amount, 'date' => $it->due_date->format('d/m/Y')], ['student_id' => $s->id],
+                    "installment:{$it->id}:{$when}:{$it->due_date->toDateString()}");
+            }
+        }
+        if ($policy->mode('fee_due_reminder', $i) === 'off') return [$overdue, 0];
         foreach ([['installment_before', $before, 'reminded_before_at'], ['installment_overdue', $after, 'reminded_overdue_at']] as [$key, $items, $col]) {
             foreach ($items as $it) {
                 $s = $it->plan?->student;
                 if (!$s?->guardian_phone) continue;
                 $loc = app(SmsService::class)->localeFor($s->primaryParent(), $i);
-                $policy->dispatch('fee_due_reminder', $s->guardian_phone, __("sms.{$key}", ['no' => $it->installment_no, 'amount' => $it->amount, 'date' => $it->due_date->format('d/m/Y')], $loc));
+                $policy->dispatch('fee_due_reminder', $s->guardian_phone, app(\App\Services\Sms\SmsTemplates::class)->text($key, ['no' => $it->installment_no, 'amount' => $it->amount, 'date' => $it->due_date->format('d/m/Y')], $loc));
                 $it->update([$col => now()]);
                 $sent++;
             }

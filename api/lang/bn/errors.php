@@ -8,7 +8,9 @@ return [
     'forbidden'             => 'এই কাজের অনুমতি আপনার নেই।',
     'feature_off'           => 'প্রতিষ্ঠান আপনার জন্য এই কাজটি বন্ধ রেখেছে।',
     'own_matter'            => 'নিজের বিষয়ে নিজে সিদ্ধান্ত নেওয়া যায় না।',
+    'student_no_account'    => 'এই শিক্ষার্থীর লগইন অ্যাকাউন্ট নেই।',   // D381 STPW.1
     'page_view_only'        => 'এই পাতা আপনাকে শুধু দেখার জন্য দেওয়া হয়েছে।',   // D322 ACC.1
+    'message_not_allowed'   => 'এখন এই ব্যক্তিকে বার্তা লেখা যাবে না। পুরোনো বার্তা পড়া যাবে।',   // D374 MSG.1
     'portal_page_off'       => 'আপনার প্রতিষ্ঠান এই পাতা বন্ধ রেখেছে।',   // D322 ACC.7
     'portal_page_view_only' => 'এই পাতা শুধু দেখার জন্য।',
     'page_not_granted'      => 'এই অ্যাডমিন পাতা আপনাকে দেওয়া হয়নি। প্রধান শিক্ষককে বলুন।',   // D312 DLG.3
@@ -96,6 +98,10 @@ return [
     'invalid_otp'           => 'কোডটি ভুল বা মেয়াদোত্তীর্ণ।',
     'invalid_token'         => 'লিংক বা কোডটি ভুল বা মেয়াদোত্তীর্ণ।',
     'sms_quota_exceeded'    => 'SMS ব্যালেন্সে যথেষ্ট টাকা নেই — রিচার্জ করুন।',
+    'sms_campaign_empty'    => 'এই তালিকায় SMS পাঠানোর মতো কেউ নেই।',   // D374 CPL.2
+    'fee_reminder_repeated' => 'এই রিমাইন্ডার এইমাত্র পাঠানো হয়েছে। আবার পাঠাতে হলে ২ মিনিট পর চেষ্টা করুন।',
+    'sms_emergency_repeated' => 'এই বার্তাটি এইমাত্র পাঠানো হয়েছে। আবার পাঠাতে হলে ২ মিনিট পর চেষ্টা করুন।',
+    'sms_campaign_state'    => 'এই ক্যাম্পেইনের অবস্থা বদলে গেছে। পাতাটি আবার দেখুন।',
     'sms_disabled'          => 'এই প্রতিষ্ঠানের SMS বন্ধ আছে — সেটিংসে ইউনিভার্সাল বা নিজস্ব sender চালু করুন।',
     'sms_own_incomplete'    => 'নিজস্ব SMS চালু করতে API key ও sender ID দুটোই দিন।',
     'bkash_mode_mismatch'   => 'Sandbox চালু থাকলে live (pay.bka.sh) ঠিকানা, আর বন্ধ থাকলে sandbox ঠিকানা দেওয়া যাবে না।',
@@ -111,7 +117,9 @@ return [
     'holiday_date'          => 'ছুটির দিনে উপস্থিতি নেওয়া যায় না (:date)।',
     'not_enrolled'          => 'Student #:student এই :batch-এ ভর্তি নন।',
     'theme_not_allowed'     => 'এই থিম এই ধরনের প্রতিষ্ঠানের জন্য নয়।',
+    'theme_preset_off'      => 'এই সাজটি এখন বন্ধ, অন্য একটি বেছে নিন।',
     'ui_pack_layout'        => '":pack" UI Pack ":layout" লেআউটের সাথে চলে না।',
+    'theme_preset_in_use'   => 'এই প্রিসেট কোনো প্রতিষ্ঠান ব্যবহার করছে, তাই মোছা যাবে না। চাইলে বন্ধ করে রাখুন।',   // D260 SAP.2
     'bn_required'           => 'বাংলা (bn) বন্ধ করা যায় না।',
     'locale_not_enabled'    => 'এই ভাষা আপনার প্রতিষ্ঠানে চালু নেই।',
     'due_not_applicable'    => 'বকেয়াটি আর প্রযোজ্য নয়।',
@@ -133,6 +141,16 @@ return [
     'qb_dataset_version'    => 'অন্য একটি এডিটরে ডেটাসেটটি বদলানো হয়েছে। save করার আগে আবার খুলুন।',
     'qb_import_empty' => 'আমদানির ফাইলে কোনো প্রশ্ন নেই।',
     'qb_import_too_many_files' => 'একবারে :max-টির বেশি ফাইল দেওয়া যাবে না।',
+    'qb_zip_broken' => 'ZIP ফাইলটি খোলা যায়নি; ফাইলটি নষ্ট। আবার ZIP বানিয়ে দিন।',   // D373
+    'qb_zip_password' => 'পাসওয়ার্ড দেওয়া ZIP নেওয়া যায় না। পাসওয়ার্ড ছাড়া ZIP দিন।',
+    'qb_zip_nested' => 'ZIP-এর ভেতরে আরেকটি ZIP আছে (:name)। ভেতরের ফাইলগুলো সরাসরি রাখুন।',
+    'qb_zip_unsafe' => 'ZIP-এর ভেতরের একটি ফাইলের ঠিকানা নিরাপদ নয়। আবার ZIP বানিয়ে দিন।',
+    'qb_zip_too_many_entries' => 'ZIP-এ :max-টির বেশি ফাইল আছে।',
+    'qb_zip_too_big_open' => 'ZIP খুললে :max MB-এর বেশি হয়। ভাগ করে দিন।',
+    'qb_zip_record_too_big' => ':name ফাইলটি :max MB-এর চেয়ে বড়।',
+    'qb_zip_too_many_pictures' => 'একটি ZIP-এ সর্বোচ্চ :max-টি ছবি দেওয়া যায়।',
+    'qb_zip_same_name' => 'ZIP-এ একই নামের দুটি ছবি আছে: :name। একটির নাম বদলান।',
+    'qb_zip_no_questions' => 'ZIP-এ প্রশ্নের কোনো .json বা .toon ফাইল নেই।',
     'qb_import_too_many' => 'একবারে এত বেশি প্রশ্ন আমদানি করা যাবে না।',
     'qb_import_shape' => 'ফাইলে "questions" তালিকা পাওয়া যায়নি।',
     'qb_import_version' => 'এই schema_version সমর্থিত নয়।',
@@ -346,6 +364,7 @@ return [
     'domain_provider_unavailable' => 'ডোমেইন-সেবার সাথে এখন যোগাযোগ করা যাচ্ছে না। কিছুক্ষণ পরে আবার চেষ্টা করুন।',   // D270 CDM.1
     'domain_not_verified' => 'ঠিকানাটি এখনো যাচাই হয়নি।',   // D270 CDM.1
     'domain_not_active' => 'শুধু চালু ঠিকানাকে প্রধান করা যায়।',   // D270 CDM.1
+    'domain_already_disabled' => 'ঠিকানাটি আগেই বন্ধ করা আছে।',   // D260 SAP.3
     'domain_dns_pending' => 'DNS এখনো আমাদের দিকে আসেনি: আপনার ঠিকানার CNAME record :target-এ দিন, তারপর কিছুক্ষণ অপেক্ষা করুন।',   // D270 CDM.1
     'domain_ssl_pending' => 'DNS ঠিক আছে, নিরাপদ সংযোগের (SSL) সার্টিফিকেট তৈরি হচ্ছে। কয়েক মিনিট পরে আবার যাচাই করুন।',   // D270 CDM.1
     'domain_feature_off' => 'নিজস্ব ডোমেইন এই প্রতিষ্ঠানের জন্য এখন বন্ধ।',   // D270 CDM.1
@@ -386,4 +405,25 @@ return [
     'receipt_not_cancellable' => 'ফেরত বা বাতিলের রসিদ বাতিল করা যায় না।',   // D325 RCT.3
     'receipt_not_correctable' => 'এটি এই শিক্ষার্থীর সংশোধনের অপেক্ষায় থাকা কোনো বাতিল রসিদ নয়।',   // D325 RCT.3
     'next_due_after_payment' => 'পরের পরিশোধের তারিখ জমার তারিখের পরে হতে হবে।',   // D325 RCT.4
+    // D383 WIFI.1
+    'presence_not_staff' => 'এই হাজিরা শুধু শিক্ষক, কর্মকর্তা ও কর্মচারীর জন্য।',
+    'presence_phone_only' => 'স্বয়ংক্রিয় হাজিরা শুধু Android ফোনের IPS Live অ্যাপে চলে।',
+    'presence_phone_taken' => 'এই ফোনটি অন্য একজনের হাজিরার ফোন। এক ফোনে দুজনের হাজিরা হয় না।',
+    'presence_consent_needed' => 'আগে নিয়মটি পড়ে রাজি জানাতে হবে।',
+    'presence_already_decided' => 'এটির সিদ্ধান্ত আগেই হয়ে গেছে।',
+    'presence_no_address' => 'WiFi-এর ঠিকানা বা নাম পাঠানো যাবে না।',
+    'presence_bad_address' => 'রাউটারের ঠিকানা aa:bb:cc:dd:ee:ff রূপে দিন।',
+    'presence_router_known' => 'এই রাউটারটি আগেই সেভ করা আছে।',
+    'presence_payroll_closed' => 'এই মাসের বেতন অনুমোদিত হয়ে গেছে, তাই হাজিরা আর বদলানো যাবে না।',
+    'presence_missing_weekly_holidays' => 'আগে সাপ্তাহিক ছুটির দিন ঠিক করুন।',
+    'presence_missing_teacher_start' => 'আগে শিক্ষকের শুরুর সময় দিন।',
+    'presence_missing_staff_start' => 'আগে কর্মচারীর শুরুর সময় দিন।',
+    'presence_missing_network' => 'আগে অন্তত একটি রাউটার সেভ করুন।',
+    // D383 WIFI.6
+    'attendance_request_days' => 'শুধু আজ ও আগের ৩ দিনের জন্য অনুরোধ করা যায়।',
+    'attendance_request_time' => 'আসা বা যাওয়ার অন্তত একটি সময় দিন।',
+    'attendance_request_order' => 'যাওয়ার সময় আসার সময়ের পরে হতে হবে।',
+    'attendance_request_future' => 'সময়টি এখনো আসেনি।',
+    'attendance_request_leave' => 'এই দিনে অনুমোদিত ছুটি আছে।',
+    'attendance_request_waiting' => 'এই দিনের একটি অনুরোধ আগেই অপেক্ষায় আছে।',
 ];

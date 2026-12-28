@@ -25,6 +25,7 @@ class AppServiceProvider extends ServiceProvider
             default        => new LogSmsGateway(),
         });
         $this->app->scoped(\App\Services\Substitution\LeaveCoverService::class);   // D200 SUBL.3: one per request (it carries the approval's gap list)
+        $this->app->scoped(\App\Services\Sms\SmsTemplates::class);   // D374 CPL.1: reads the reworded texts once per request or job
         foreach ([SmsService::class, PdfService::class, NotificationService::class, ThemeService::class, ModuleGate::class] as $service) {
             $this->app->singleton($service);
         }
@@ -43,6 +44,11 @@ class AppServiceProvider extends ServiceProvider
         \App\Models\SalaryAdvance::updated(function ($m) use ($post) { if ($m->expense_id && $m->wasChanged('expense_id')) $post('advance', $m); });
         \App\Models\InventoryMovement::created(function ($m) use ($post) { if (in_array($m->type, ['sale', 'return'], true)) $post('store', $m); });
         \App\Models\Donation::created(fn ($m) => $post('donation', $m));
+
+        // D365 PUSH.3: a row in the bell is also a push, where the person has a phone and the switches allow it
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Notifications\Events\NotificationSent::class, function ($e) {
+            if ($e->channel === 'database' && $e->notification instanceof \App\Notifications\GeneralNotification && $e->notifiable instanceof \App\Models\User) app(\App\Services\Push\Push::class)->rowWritten($e->notifiable, $e->notification);
+        });
 
         // Step 9.1 (D64): queue alerts - a backlog over QUEUE_ALERT_DEPTH (queue:monitor, scheduled) and a job that failed for good
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Queue\Events\QueueBusy::class, fn ($e) => app(\App\Services\Ops\AlertService::class)
@@ -103,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
         // IP + identifier: slows guessing before the account lockout kicks in
         // D249 ADV.1: 60 batches a minute per device key (attendance-devices.md section 5)
         RateLimiter::for('device', fn (Request $r) => Limit::perMinute(60)->by('device|' . (string) $r->header('X-Device-Key', $r->ip())));
+        RateLimiter::for('presence', fn (Request $r) => Limit::perMinute(60)->by('presence|' . hash('sha256', (string) ($r->bearerToken() ?? $r->ip()))));   // D383 WIFI.1: per attendance phone; a school shares one address
         RateLimiter::for('mobile-public', fn (Request $r) => Limit::perMinute(30)->by('mobile-public|' . $r->ip()));   // D273 RM.2: GET /api/mobile/v1/bootstrap/public
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip() . '|' . mb_strtolower((string) $request->input('login'))));
         // D68 (4): the code check counts per IP and per login attempt (its challenge), not per IP alone - a school's shared IP no longer

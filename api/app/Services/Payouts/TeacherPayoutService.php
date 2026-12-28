@@ -72,6 +72,7 @@ class TeacherPayoutService
                 }
             }
             AuditLog::record('teacher_payout.generated', \App\Support\Tenancy::current(), ['month' => $month]);
+            if (TeacherPayout::where('month', $month)->where('status', 'draft')->exists()) app(\App\Services\Notifications\Announcer::class)->payoutsWaiting($month, $by);   // D365 PUSH.3
         });
     }
 

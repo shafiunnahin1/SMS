@@ -134,6 +134,7 @@
   "fee_receipt_carries",
   "fee_receipt_links",
   "fee_refunds",
+  "fee_reminder_students",
   "fee_structures",
   "fee_waivers",
   "result_sheets",
@@ -154,6 +155,7 @@
   "hostel_mess_months",
   "hostel_mess_bills",
   "hostel_visitors",
+  "institution_legal_texts",
   "inventory_items",
   "inventory_movements",
   "lead_payments",
@@ -219,6 +221,7 @@
   "sms_templates",
   "sms_campaigns",
   "staff_attendance_grants",
+  "staff_attendance_requests",
   "staff_attendances",
   "staff_mapping_reviews",
   "student_documents",
@@ -846,6 +849,13 @@
    },
    "polymorphic": []
   },
+  "fee_reminder_students": {
+   "refs": {
+    "created_by": "users",
+    "student_id": "students"
+   },
+   "polymorphic": []
+  },
   "fee_structures": {
    "refs": {
     "academic_year_id": "academic_years",
@@ -992,6 +1002,12 @@
    },
    "polymorphic": []
   },
+  "institution_legal_texts": {
+   "refs": {
+    "published_by": "users"
+   },
+   "polymorphic": []
+  },
   "inventory_items": {
    "refs": {},
    "polymorphic": []
@@ -1080,6 +1096,7 @@
   },
   "mobile_devices": {
    "refs": {
+    "attendance_decided_by": "users",
     "revoked_by": "users",
     "user_id": "users"
    },
@@ -1267,6 +1284,7 @@
   },
   "presence_events": {
    "refs": {
+    "mobile_device_id": "mobile_devices",
     "mobile_sync_operation_id": "mobile_sync_operations",
     "presence_network_id": "presence_networks",
     "recorded_by": "users",
@@ -1534,6 +1552,15 @@
     "batch_id": "batches",
     "granted_by": "users",
     "revoked_by": "users",
+    "user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "staff_attendance_requests": {
+   "refs": {
+    "decided_by": "users",
+    "staff_id": "staff_members",
+    "teacher_id": "teachers",
     "user_id": "users"
    },
    "polymorphic": []

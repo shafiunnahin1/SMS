@@ -43,6 +43,7 @@ class TeacherTrainingController extends Controller
         if ($t->status === 'cancelled') throw ValidationException::withMessages(['status' => __('cpd.already_cancelled')]);
         $t->update(['status' => 'cancelled']);
         AuditLog::record('cpd.training_cancelled', $t);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->trainingCancelled($t);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('cpd.cancelled'), 'data' => self::row($t->fresh(['teacher.user:id,name', 'program']))]);
     }
 
@@ -62,6 +63,7 @@ class TeacherTrainingController extends Controller
         $t = TeacherTraining::create($f + ['teacher_id' => $teacher->id, 'program_id' => null, 'status' => 'completed']);
         self::storeCertificate($request, $t);
         AuditLog::record('cpd.self_reported', $t);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->trainingReported($t);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('cpd.self_reported'), 'data' => self::row($t->fresh(['teacher.user:id,name', 'program']))], 201);
     }
 

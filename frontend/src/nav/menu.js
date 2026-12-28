@@ -63,6 +63,7 @@ export const MENU = {
     { key: 'fees', label: 'ফি ও হিসাব', icon: 'Wallet', children: [
       it('collect',     '/admin/fees/collect',     'ফি আদায়', { module: 'fees', primary: true }),
       it('dues',        '/admin/fees/dues',        'বকেয়া', { module: 'fees', tab: 'fee-records' }),
+      it('fee-reminders','/admin/fees/reminders', 'বকেয়ার রিমাইন্ডার', { module: 'fees', tab: 'fee-records' }),   // D377 DUE.1
       it('receipts',    '/admin/fees/receipts',    'রসিদ', { icon: 'Receipt', module: 'fees', tab: 'fee-records' }),   // D325 RCT.2
       it('installments','/admin/fees/installments', 'কিস্তি', { module: 'fee_installment', tab: 'fee-records' }),   // D211 INST.2
       it('categories',  '/admin/fees/categories',  'ফি-র খাত', { module: 'fees' }),
@@ -84,32 +85,32 @@ export const MENU = {
       it('notices', '/admin/notices', 'নোটিশ', { icon: 'Megaphone', module: 'notices', tab: 'notice-letter' }),
       it('letters', '/admin/letters', 'অফিসিয়াল চিঠি', { icon: 'FileText', module: 'notices', tab: 'notice-letter' }),   // D210 LTR.1
       it('sms',     '/admin/sms',     'SMS', { icon: 'MessageSquare', module: 'sms', tab: 'sms-all' }),
-      it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', since: 'R4', tab: 'sms-all' }),
-      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', since: 'R4', tab: 'sms-all' }),
-      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', since: 'R4', tab: 'sms-all' }),   // these three pages are not built yet: hidden until they are (R4)
+      it('sms-templates', '/admin/sms/templates', 'SMS টেমপ্লেট', { module: 'sms', tab: 'sms-all' }),
+      it('sms-campaigns', '/admin/sms/campaigns', 'SMS ক্যাম্পেইন', { module: 'sms', tab: 'sms-all' }),
+      it('emergency', '/admin/sms/emergency', 'জরুরি বার্তা', { icon: 'Siren', module: 'sms', tab: 'sms-all' }),
       it('meetings', '/admin/meetings', 'অভিভাবক সভা', { module: 'parent_meeting' }),
       it('events', '/admin/events', 'ইভেন্ট', { module: 'events' }),
     ]},
     { key: 'hr', label: 'কর্মচারী ও বেতন', icon: 'Briefcase', children: [
-      it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3' }),   // D205 PERM.3
-      it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3' }),   // D287 ADH.1
-      it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll' }),
-      it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll' }),
-      it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll' }),
-      it('hr-bonus',      '/admin/hr/bonus',             'বোনাস', { module: 'hr_payroll' }),
-      it('hr-adjustments','/admin/hr/adjustments',       'সমন্বয় (জরিমানা/ওভারটাইম)', { module: 'hr_payroll' }),
-      it('hr-advances',   '/admin/hr/advances',          'অগ্রিম ও ঋণ', { module: 'hr_payroll' }),
-      it('hr-payroll',    '/admin/hr/payroll',           'বেতন প্রদান (Payroll)', { module: 'hr_payroll' }),
+      it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3', tab: 'duty' }),   // D205 PERM.3
+      it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3', tab: 'duty' }),   // D287 ADH.1
+      it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll', tab: 'salary-setup' }),
+      it('hr-payroll',    '/admin/hr/payroll',           'বেতন প্রদান (Payroll)', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-bonus',      '/admin/hr/bonus',             'বোনাস', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-adjustments','/admin/hr/adjustments',       'সমন্বয় (জরিমানা/ওভারটাইম)', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-advances',   '/admin/hr/advances',          'অগ্রিম ও ঋণ', { module: 'hr_payroll', tab: 'payroll' }),
+      it('hr-reports',    '/admin/hr/reports',           'বেতন-রিপোর্ট', { module: 'hr_payroll', tab: 'payroll' }),
       it('hr-pf',         '/admin/hr/pf',                'ভবিষ্যৎ তহবিল', { module: 'hr_payroll' }),
-      it('leave',         '/admin/hr/leave',             'ছুটি', { module: 'hr_payroll' }),
-      it('t-att',         '/admin/hr/attendance',        'শিক্ষক-কর্মচারী উপস্থিতি', { module: 'teacher_attendance' }),
-      it('hr-reports',    '/admin/hr/reports',           'বেতন-রিপোর্ট', { module: 'hr_payroll' }),
+      it('leave',         '/admin/hr/leave',             'ছুটি', { module: 'hr_payroll', tab: 'staff-days' }),
+      it('t-att',         '/admin/hr/attendance',        'শিক্ষক-কর্মচারী উপস্থিতি', { module: 'teacher_attendance', tab: 'staff-days' }),
       it('cpd',           '/admin/hr/training',          'শিক্ষক-প্রশিক্ষণ (CPD)', { module: 'cpd' }),
     ]},
     { key: 'campus', label: 'ক্যাম্পাস', icon: 'Building2', children: [
       it('library', '/admin/library', 'লাইব্রেরি', { module: 'library' }),
-      it('transport','/admin/transport','পরিবহন', { module: 'transport' }),
-      it('gps','/admin/transport/live','বাস ট্র্যাকিং (লাইভ)', { module: 'gps' }),
+      it('transport','/admin/transport','পরিবহন', { module: 'transport', tab: 'transport' }),
+      it('gps','/admin/transport/live','বাস ট্র্যাকিং (লাইভ)', { module: 'gps', tab: 'transport' }),
       it('hostel',  '/admin/hostel',   'হোস্টেল', { module: 'hostel' }),
       it('inventory',  '/admin/inventory',  'স্টোর / ইনভেন্টরি', { icon: 'Package', module: 'inventory' }),
       it('visitors', '/admin/visitors', 'ভিজিটর', { module: 'visitors' }),
@@ -118,38 +119,39 @@ export const MENU = {
       it('hifz', '/admin/hifz', 'হিফজ', { module: 'hifz' }),
       it('behavior', '/admin/behavior', 'আচরণ', { module: 'behavior' }), it('health', '/admin/health', 'স্বাস্থ্য', { module: 'health' }),
       it('risk','/admin/risk','সহায়তা প্রয়োজন (ছাত্র-সতর্কতা)', { icon: 'LifeBuoy', module: 'risk_alerts' }),
-      it('don-donors',    '/admin/donations/donors',    'দাতা', { module: 'donations' }),
-      it('don-funds',     '/admin/donations/funds',     'তহবিল', { module: 'donations' }),
-      it('don-campaigns', '/admin/donations/campaigns', 'প্রচারণা', { module: 'donations' }),
-      it('don-list',      '/admin/donations',           'দান ও রসিদ', { module: 'donations' }),
+      it('don-donors',    '/admin/donations/donors',    'দাতা', { module: 'donations', tab: 'donation' }),
+      it('don-funds',     '/admin/donations/funds',     'তহবিল', { module: 'donations', tab: 'donation' }),
+      it('don-campaigns', '/admin/donations/campaigns', 'প্রচারণা', { module: 'donations', tab: 'donation' }),
+      it('don-list',      '/admin/donations',           'দান ও রসিদ', { module: 'donations', tab: 'donation' }),
       it('analytics','/admin/analytics','বিশ্লেষণ', { icon: 'LineChart', module: 'analytics' }),
       it('ai-help','/admin/ai-help','AI নির্দেশনা', { icon: 'LifeBuoy', module: 'ai_assistant' }),   // D166 AI-Q4 part 2
     ]},
     it('reports', '/admin/reports', 'রিপোর্ট', { icon: 'BarChart3', module: 'reports' }),
     it('achievers', '/admin/achievers', 'কৃতী শিক্ষার্থী', { icon: 'Trophy', module: 'public_site', since: 'R3' }),   // D318 ACH.2
     { key: 'settings', label: 'সেটিংস', icon: 'Settings', children: [
-      it('general',   '/admin/settings/general',   'সাধারণ'),
+      it('general',   '/admin/settings/general',   'সাধারণ', { tab: 'basics' }),
       it('branches',  '/admin/settings/branches',  'শাখা/ক্যাম্পাস', { module: 'multi_branch' }),
-      it('appearance','/admin/settings/appearance','থিম ও চেহারা', { since: 'R2' }),
-      it('website',   '/admin/settings/website',   'ওয়েবসাইট', { module: 'public_site' }),
-      it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_domain', since: 'R2' }),   // D270 CDM.2: bootstrap `features.custom_domain` (the gate's view)
+      it('appearance','/admin/settings/appearance','থিম ও চেহারা', { since: 'R2', tab: 'site' }),
+      it('website',   '/admin/settings/website',   'ওয়েবসাইট', { module: 'public_site', tab: 'site' }),
+      it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_domain', since: 'R2', tab: 'site' }),   // D270 CDM.2: bootstrap `features.custom_domain` (the gate's view)
       it('payments',  '/admin/settings/payments',  'পেমেন্ট সেটআপ', { module: 'online_payment' }),
       it('sms-sender','/admin/settings/sms',       'SMS Sender ID', { since: 'R2' }),
-      it('memo',      '/admin/settings/memo',      'স্মারক নম্বর', { since: 'R3' }),   // D210 MEMO.1
-      it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3' }),   // D214 MAD.1
-      it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3' }),
-      it('terms',     '/admin/settings/terminology','শব্দ-কোষ'),
-      it('student-portal','/admin/settings/student-portal','শিক্ষার্থী পোর্টাল', { icon: 'GraduationCap' }),   // D322 ACC.7
-      it('parent-portal', '/admin/settings/parent-portal', 'অভিভাবক পোর্টাল', { icon: 'Users' }),
-      it('imports',  '/admin/settings/imports',  'ডেটা আমদানি (পুরনো সিস্টেম থেকে)', { module: 'data_migration' }),
-      it('exports',  '/admin/settings/exports',  'এক্সপোর্ট / ব্যাকআপ', { since: 'R1.1' }),
+      it('memo',      '/admin/settings/memo',      'স্মারক নম্বর', { since: 'R3', tab: 'memo' }),   // D210 MEMO.1
+      it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3', tab: 'basics' }),   // D214 MAD.1
+      it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3', tab: 'memo' }),
+      it('terms',     '/admin/settings/terminology','শব্দ-কোষ', { tab: 'basics' }),
+      it('student-portal','/admin/settings/student-portal','শিক্ষার্থী পোর্টাল', { icon: 'GraduationCap', tab: 'portals' }),   // D322 ACC.7
+      it('parent-portal', '/admin/settings/parent-portal', 'অভিভাবক পোর্টাল', { icon: 'Users', tab: 'portals' }),
+      it('imports',  '/admin/settings/imports',  'ডেটা আমদানি (পুরনো সিস্টেম থেকে)', { module: 'data_migration', tab: 'data' }),
+      it('exports',  '/admin/settings/exports',  'এক্সপোর্ট / ব্যাকআপ', { since: 'R1.1', tab: 'data' }),
       it('support',  '/admin/support',           'সাপোর্ট', { icon: 'LifeBuoy', module: 'support' }),
-      it('subscription','/admin/subscription',     'সাবস্ক্রিপশন'),
-      it('wallet',      '/admin/wallet',           'ওয়ালেট', { since: 'R3' }),   // D218 WAL.1
+      it('subscription','/admin/subscription',     'সাবস্ক্রিপশন', { tab: 'billing' }),
+      it('wallet',      '/admin/wallet',           'ওয়ালেট', { since: 'R3', tab: 'billing' }),   // D218 WAL.1
     ]},
   ],
   institution_staff: [
     it('profile','/staff/profile','আমার তথ্য',{since: 'R3',icon:'UserRound',staff_access:true}),
+    it('my-attendance','/staff/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance',staff_access:true}),   // D383 (11) WIFI.6
     it('students','/staff/students','ছাত্রছাত্রী',{icon:'Users',module:'students',staffKey:'staff.student.index',staff_access:true}),   // D169 STW.2
     it('leads','/staff/leads','ভর্তি-আবেদন',{icon:'UserPlus',module:'leads',staffKey:'staff.lead.read',staff_access:true}),   // D204 GAP.3
     it('referrals','/staff/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',staff_access:true}),   // D203 REF.1: own identity, no duty key
@@ -177,6 +179,7 @@ export const MENU = {
   teacher: [
     it('dashboard','/teacher/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound'}),   // D292 PRF.1
+    it('my-attendance','/teacher/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
     it('students','/teacher/students','ছাত্রছাত্রী',{icon:'Users',module:'students'}),   // D287 TSA.1
     it('referrals','/teacher/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',teacherFeature:'referrals'}),   // D203 REF.1
     it('attendance','/teacher/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true,teacherFeature:'attendance'}),
@@ -272,22 +275,23 @@ export const MENU = {
   ],
   accountant: [
     it('dashboard','/accountant/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
+    it('my-attendance','/accountant/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
     it('admission','/accountant/admission','ভর্তির আবেদন-ফি',{icon:'ClipboardList',module:'admission_cycle'}),   // D209 ACY.2
     it('collect','/accountant/fees/collect','ফি আদায়',{icon:'Wallet',module:'fees',primary:true}),
-    it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true}),
-    it('waivers','/accountant/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees'}),   // D275 ADF.4
-    it('installments','/accountant/fees/installments','কিস্তি',{icon:'CalendarCheck',module:'fee_installment'}),   // D211 INST.2
+    it('dues','/accountant/fees/dues','বকেয়া',{icon:'AlertCircle',module:'fees',primary:true,tab:'acc-dues'}),
+    it('waivers','/accountant/fees/waivers','ছাড় ও মওকুফ',{icon:'Tags',module:'fees',tab:'acc-relief'}),   // D275 ADF.4
+    it('installments','/accountant/fees/installments','কিস্তি',{icon:'CalendarCheck',module:'fee_installment',tab:'acc-dues'}),   // D211 INST.2
     it('online','/accountant/payments','অনলাইন পেমেন্ট',{icon:'CreditCard',module:'online_payment'}),   // D217 OPAY.3: the accountant's own area
-    it('refunds','/accountant/refunds','রিফান্ড',{icon:'Receipt',module:'fees'}),
+    it('refunds','/accountant/refunds','রিফান্ড',{icon:'Receipt',module:'fees',tab:'acc-relief'}),
     it('expenses','/accountant/expenses','আয়-ব্যয়',{icon:'Receipt',module:'expenses'}),
     it('cashbook','/accountant/cashbook','ক্যাশবুক',{icon:'BookOpenCheck',module:'cashbook'}),
     it('teacher_payouts','/accountant/teacher-payouts','শিক্ষকের পারিশ্রমিক',{icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2
     it('accounting','/accountant/accounting','হিসাব-খাতা',{icon:'Landmark',module:'accounting'}),
     it('donations','/accountant/donations','দান ও অনুদান',{icon:'HandHeart',module:'donations'}),
-    it('payroll','/accountant/hr/payroll','বেতন প্রদান',{icon:'Banknote',module:'hr_payroll'}),
-    it('hr-advances','/accountant/hr/advances','অগ্রিম',{icon:'Banknote',module:'hr_payroll'}),
-    it('hr-adjustments','/accountant/hr/adjustments','সমন্বয়',{icon:'SlidersHorizontal',module:'hr_payroll'}),
-    it('hr-revisions','/accountant/hr/revisions','ইনক্রিমেন্ট প্রস্তাব',{icon:'TrendingUp',module:'hr_payroll'}),
+    it('payroll','/accountant/hr/payroll','বেতন প্রদান',{icon:'Banknote',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-advances','/accountant/hr/advances','অগ্রিম',{icon:'Banknote',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-adjustments','/accountant/hr/adjustments','সমন্বয়',{icon:'SlidersHorizontal',module:'hr_payroll',tab:'acc-pay'}),
+    it('hr-revisions','/accountant/hr/revisions','ইনক্রিমেন্ট প্রস্তাব',{icon:'TrendingUp',module:'hr_payroll',tab:'acc-pay'}),
     it('inventory','/accountant/inventory','স্টোর',{icon:'Package',module:'inventory'}),
     it('ai','/accountant/ai','AI সহকারী',{icon:'MessageCircle',module:'ai_assistant'}),   // D166 AI-Q4: the help guide
     it('reports','/accountant/reports','রিপোর্ট',{icon:'BarChart3',module:'reports',primary:true}),
@@ -317,8 +321,8 @@ export const MENU = {
     it('branches','/super-admin/branches','প্রধান অফিস ও শাখা',{icon:'Building2', since: 'R3'}),   // D250 MB.3
     it('wallet-recharges','/super-admin/wallet-recharges','ওয়ালেট রিচার্জ',{icon:'Wallet', since: 'R3'}),   // D218 WAL.1
     it('online','/super-admin/online-payments','অনলাইন ফি পেমেন্ট', {icon:'CreditCard', since: 'R2' }),
-    it('payouts','/super-admin/payout-accounts','Payout অ্যাকাউন্ট', {icon:'Landmark', since: 'R2' }),
-    it('settlements','/super-admin/settlements','Settlement', {icon:'Handshake', since: 'R2' }),
+    it('payouts','/super-admin/payout-accounts','Payout অ্যাকাউন্ট', {icon:'Landmark', since: 'R4' }),   // D374 (9) SAP.7: this line and the next are hidden until a real gateway collects for the platform (D217)
+    it('settlements','/super-admin/settlements','Settlement', {icon:'Handshake', since: 'R4' }),
     it('senders','/super-admin/sms-senders','SMS Sender ID', {icon:'MessageSquare', since: 'R2' }),
     it('domains','/super-admin/domains','কাস্টম ডোমেইন', {icon:'Globe', since: 'R2' }),
     it('presets','/super-admin/theme-presets','থিম প্রিসেট', {icon:'Palette', since: 'R2' }),
@@ -356,7 +360,12 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   attendance: 'উপস্থিতি',   // MENU.6: daily and period attendance
   routine: 'রুটিন ও বদলি', syllabus: 'সিলেবাস ও হোমওয়ার্ক', 'year-end': 'বছর শেষ, প্রমোশন ও TC',   // MENU.8: class and teaching
   qb: 'প্রশ্নব্যাংক', results: 'মেধা তালিকা ও Tabulation',   // MENU.10: exams
-  'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS' }   // MENU.12: communication
+  'notice-letter': 'নোটিশ ও চিঠি', 'sms-all': 'SMS',   // MENU.12: communication
+  duty: 'দায়িত্ব ও হস্তান্তর', 'salary-setup': 'বেতন-কাঠামো ও ইনক্রিমেন্ট', payroll: 'বেতন প্রদান', 'staff-days': 'ছুটি ও উপস্থিতি',   // MENU.14: staff and salary
+  transport: 'পরিবহন ও বাস ট্র্যাকিং',   // MENU.16: campus
+  donation: 'দান ও তহবিল',   // MENU.18: specialised
+  basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট',   // MENU.20: settings
+  'acc-dues': 'বকেয়া ও কিস্তি', 'acc-relief': 'ছাড় ও রিফান্ড', 'acc-pay': 'বেতন, অগ্রিম ও সমন্বয়' }   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs)
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {

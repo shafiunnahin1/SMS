@@ -22,13 +22,15 @@ final class AdminPageRoutes
         ['* admin/departments*', ['people-access']], ['* admin/department-memberships*', ['people-access']],
         ['* admin/domains*', ['domain']], ['* admin/domain-purchases*', ['domain']], ['* admin/exports*', ['exports']],   // D322 ACC.8: grantable
        
-        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL],   // D322 ACC.7
+        ['* admin/handover*', self::PRINCIPAL], ['* admin/page-grants*', self::PRINCIPAL], ['* admin/portal-pages*', self::PRINCIPAL], ['* admin/messages*', self::PRINCIPAL], ['* admin/settings/legal*', self::PRINCIPAL],   // D322 ACC.7
         ['* admin/staff-mode*', ['people-access']],
         ['* admin/staff*', ['people-access']], ['* admin/teacher-features*', ['people-access']], ['* admin/users/*', ['people-access']],
         ['GET subscription/sms-credits', ['subscription', 'sms', 'wallet']], ['POST subscription/sms-credits', ['subscription', 'wallet']],   // ONEP.1: the SMS balance on the SMS page, buying SMS from the wallet
         ['* admin/settings/payments*', ['payments']], ['* subscription/*', ['subscription']], ['* wallet/*', ['wallet']],
-        ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* branch-session*', self::PRINCIPAL],
-        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']],
+        ['* audit-logs*', ['people-access']], ['* profile*', self::PRINCIPAL], ['* presence/*', self::PRINCIPAL],   // D383 (3), (4) WIFI.1: the admin's own
+        ['* branch-session*', self::PRINCIPAL],
+        ['POST branches/{id}/enter', self::PRINCIPAL], ['POST students/{id}/anonymize', ['students']], ['POST students/{id}/password*', ['students']],   // D381 STPW.1
+
 
         // shared read-only lists
         ['GET academic-groups', self::LOOKUP], ['GET academic/years', self::LOOKUP], ['GET batches', self::LOOKUP], ['GET programs', self::LOOKUP],   // ONEP.1: no role rule of their own
@@ -43,7 +45,7 @@ final class AdminPageRoutes
         // ONEP.1 (D353 (3)): what a page's own screen shows or saves opens with that page's tick too, not only with the page the record
         // belongs to. A list a form picks from is opened to read only; one part of a record: PARTS below
         ['GET admin/settings/general', ['general', 'madrasa', 'students', 'teachers', 'admission', 'leads', 'next-year', 'programs', 'batches', 'subjects']],   // the second-language name
-        ['* admin/settings/calendar', ['general', 'madrasa']], ['* admin/settings/sms-events', ['sms', 'sms-sender']], ['POST admin/theme/logo', ['appearance', 'website']],
+        ['* admin/settings/calendar', ['general', 'madrasa']], ['* admin/settings/sms-events', ['sms', 'sms-sender']], ['* admin/settings/push', ['sms-sender']], ['POST admin/theme/logo', ['appearance', 'website']],
         ['* students/{id}/due-block*', ['dues', 'students']], ['GET attendance/report', ['attendance', 'reports']],
         ['GET events', ['calendar', 'events']], ['POST events', ['calendar', 'events']], ['PUT events/{id}', ['calendar', 'events']], ['DELETE events/{id}', ['calendar', 'events']],
         ['GET events/{id}/registrations', ['calendar', 'events']], ['* academic-years*', ['calendar', 'next-year']], ['* exams/{id}/seat-plan*', ['calendar', 'exams']],
@@ -56,7 +58,7 @@ final class AdminPageRoutes
         ['GET question-bank/papers', ['qb-papers', 'exams']], ['GET question-bank/papers/{id}', ['qb-papers', 'exams']], ['GET question-bank/paper-folders', ['qb-papers', 'exams']],
         ['GET fees/dues', ['dues', 'collect', 'waivers', 'installments']],
         ['GET accounting/accounts', ['acc-accounts', 'acc-budgets', 'acc-bank', 'acc-reports']], ['GET accounting/budgets', ['acc-budgets', 'acc-reports']],
-        ['GET hr/staff', ['hr-staff', 'hr-revisions', 'hr-adjustments', 'hr-advances', 'hr-pf', 'leave']],
+        ['GET hr/staff', ['hr-staff', 'hr-revisions', 'hr-adjustments', 'hr-advances', 'hr-pf', 'leave', 't-att']],
         ['GET donors', ['don-donors', 'don-list']], ['GET donation-funds', ['don-funds', 'don-campaigns', 'don-list']], ['GET donation-campaigns', ['don-campaigns', 'don-list']],
 
         // registration
@@ -96,6 +98,7 @@ final class AdminPageRoutes
 
         // fees and accounts
         ['* fees/categories*', ['categories']], ['* fees/report', ['collect', 'dues']],
+        ['* fees/reminders*', ['fee-reminders']],   // D377 DUE.1
         ['* fees/installments*', ['installments']], ['* fees/waivers*', ['waivers']],
         ['GET fees/payments', ['collect', 'receipts']], ['POST fees/receipts/cancel', ['receipts']], ['GET fees/receipt/{id}', ['collect', 'receipts']],   // D325 RCT.2: the receipts page
         ['* fees/*', ['collect']],
@@ -105,7 +108,7 @@ final class AdminPageRoutes
         ['* accounting/reports/*', ['acc-reports']], ['* accounting/*', ['acc-accounts']],
 
         // communication
-        ['* notices*', ['notices']], ['* letters*', ['letters']], ['* sms-logs*', ['sms']], ['* meetings*', ['meetings']],
+        ['* notices*', ['notices']], ['* letters*', ['letters']], ['* sms-logs*', ['sms']], ['POST sms/templates/preview', ['sms-templates', 'sms-campaigns', 'emergency']], ['* sms/templates*', ['sms-templates']], ['* sms/campaigns*', ['sms-campaigns']], ['* sms/emergency*', ['emergency']], ['* meetings*', ['meetings']],
         ['* events*', ['events']], ['* event-results/*', ['events']],
 
         // staff and salary
@@ -114,8 +117,9 @@ final class AdminPageRoutes
         ['* hr/leave-types*', ['leave']], ['* hr/leaves*', ['leave']], ['* hr/adjustments*', ['hr-adjustments']], ['* hr/advances*', ['hr-advances']],
         ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],   // D359
         ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/increment-batches*', ['hr-increments']],
-        ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
-        ['* teacher-attendance', ['t-att']], ['* training-programs*', ['cpd']], ['* teacher-trainings/*', ['cpd']],
+        ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff-attendance/cancel', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
+        ['* teacher-attendance', ['t-att']], ['* teacher-attendance/cancel', ['t-att']], ['* teacher-attendance/requests/*', ['t-att']],   // D383 (12) WIFI.6
+        ['* training-programs*', ['cpd']], ['* teacher-trainings/*', ['cpd']],
 
         // campus
         ['* library*', ['library']], ['* transport*', ['transport', 'gps']], ['* hostel*', ['hostel']], ['* inventory*', ['inventory']],

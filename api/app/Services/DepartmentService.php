@@ -69,6 +69,7 @@ class DepartmentService
             foreach ($existing as $assignment) {
                 if ($assignment->status === 'active' && !in_array($assignment->duty_id, $ids, true)) $this->revokeAssignment($assignment, $principal);
             }
+            $given = false;
             foreach ($ids as $dutyId) {
                 $assignment = $existing->firstWhere('duty_id', $dutyId);
                 if ($assignment?->status === 'active') continue;
@@ -76,7 +77,9 @@ class DepartmentService
                 if ($assignment) $assignment->forceFill($values)->save();
                 else $assignment = DepartmentDutyAssignment::create($values + ['membership_id' => $member->id, 'duty_id' => $dutyId]);
                 $this->auditAssignment('department_duty_assignment.granted', $assignment, $principal);
+                $given = true;
             }
+            if ($given) app(\App\Services\Notifications\Announcer::class)->dutyGiven($member);   // D365 PUSH.3: several new duties are one message
             return $member;
         });
     }

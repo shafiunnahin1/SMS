@@ -8,6 +8,7 @@ use App\Models\QbClassLevel;
 use App\Models\QbQuestionType;
 use App\Models\QbSubject;
 use App\Models\QbTopic;
+use App\Support\QbPictureMarks;
 use Illuminate\Support\Facades\Validator;
 
 // D123 (R2.1.3): one imported record (qbank's JSON v5 or SMS's own keys; JSON and TOON decode to the same array) ->
@@ -81,7 +82,8 @@ class QbImportNormalizer
         if (array_key_exists('curriculum_node_ids', $raw)) {
             $payload['curriculum_node_ids'] = $this->curriculumNodeIds($raw['curriculum_node_ids'], $err);
         }
-        if (($payload['question_text'] ?? '') === '' && !in_array($structure, ['gap', 'match', 'order'], true)) $err('question_text', 'the question text is empty');
+        $pictures = $this->pictures($raw['images'] ?? null, $err);
+        if (($payload['question_text'] ?? '') === '' && $pictures === [] && !in_array($structure, ['gap', 'match', 'order'], true)) $err('question_text', 'the question text is empty');
 
         // the parts the type's structure holds
         $options = $this->list($raw['options'] ?? null);
@@ -128,6 +130,9 @@ class QbImportNormalizer
         // kept with the record for the reviewer; the editor does not take them
         foreach (['figure_descriptions', 'visuals', 'source'] as $k) if (!empty($raw[$k])) $payload[$k] = $raw[$k];
         $payload = array_filter($payload, fn ($v) => $v !== null);
+        // D373: the list `images` - each picture no text names itself goes to the end of the question
+        $placed = array_map(fn ($n) => QbPictureMarks::key($n['name']), QbPictureMarks::named($payload));
+        foreach ($pictures as $key => $name) if (!in_array($key, $placed, true)) $payload['question_text'] = ltrim($payload['question_text'] . "\n[[image:{$name}]]");
 
         // the curriculum and the editor's own rules
         $body = $this->editorBody($payload, $err);
@@ -346,6 +351,19 @@ class QbImportNormalizer
     {
         if (!is_array($v)) return [];
         return array_values(array_filter(array_is_list($v) ? $v : [$v], fn ($x) => $x !== null));
+    }
+
+    /** D373: the list `images` - file names, or objects that name the file; by the key they are compared with */
+    private function pictures(mixed $value, callable $err): array
+    {
+        if ($value === null || $value === []) return [];
+        $out = [];
+        foreach (is_array($value) && array_is_list($value) ? $value : [$value] as $i => $v) {
+            if (is_array($v)) $v = $v['file'] ?? $v['name'] ?? null;
+            if (!is_string($v) || !preg_match(QbPictureMarks::MARK, "[[image:{$v}]]")) { $err("images.{$i}", 'must be the file name of a picture'); continue; }
+            $out[QbPictureMarks::key($v)] ??= trim($v);
+        }
+        return $out;
     }
 
     /** v5 language-paper locations are explicit node ids; malformed values remain actionable field-path errors. */

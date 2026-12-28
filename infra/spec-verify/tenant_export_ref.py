@@ -90,7 +90,7 @@ def build_map(con):
 # Import ORDER must also respect ids that live INSIDE json columns (no FK to see). table -> tables whose rows must exist first
 JSON_DEPS={'institution_events':['programs'],'online_payments':['enrollments','batches','fee_categories'],'result_sheets':['exams'],'final_results':['subjects'],
            'fee_refunds':['fee_payments'],'admission_draws':['admission_leads'],'exam_attempts':['exam_questions'],'bonus_schemes':['teachers','staff_members'],
-           'sms_campaigns':['batches','programs'],'payroll_items':['salary_adjustments','salary_advances']}
+           'sms_campaigns':['batches','programs','students'],'payroll_items':['salary_adjustments','salary_advances']}
 
 def topo(tenant,out):
     order=[]; seen=set()
@@ -142,7 +142,7 @@ JSON_IDS={
  ('admission_draws','result'):           lambda v,im: {**v,'order':[_m(im,'admission_leads',x) for x in v['order']]},
  ('exam_attempts','answers'):            lambda v,im: {str(_m(im,'exam_questions',int(k))):x for k,x in v.items()},
  ('bonus_schemes','applies_to'):         lambda v,im: {**v,'exclude':[{'type':e['type'],'id':_m(im,'teachers' if e['type']=='teacher' else 'staff_members',e['id'])} for e in v.get('exclude',[])]},
- ('sms_campaigns','audience'):           lambda v,im: {**v,'ids':[_m(im,{'batch':'batches','program':'programs'}[v['type']],x) for x in v.get('ids',[])]} if v.get('type') in ('batch','program') else v,
+ ('sms_campaigns','audience'):           lambda v,im: {**v,'ids':[_m(im,{'batch':'batches','program':'programs','students':'students'}[v['type']],x) for x in v.get('ids',[])]} if v.get('type') in ('batch','program','students') else v,
  ('payroll_items','breakdown'):          lambda v,im: [({**l,'ref_id':_m(im,{'adjustment':'salary_adjustments','advance':'salary_advances'}[l['source']],l['ref_id'])} if l.get('ref_id') and l.get('source') in ('adjustment','advance') else l) for l in v],
 }
 TRUE_JSON_IDS=dict(JSON_IDS)          # pristine copy: verification must never use a map that is under test

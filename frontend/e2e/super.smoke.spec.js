@@ -83,3 +83,38 @@ test('5.3 super admin: institutions, wallet, modules, settings', async ({ page }
   await expect(bk.locator('[data-testid="bkash-test-sandbox"]')).toContainText('প্রত্যাখ্যান')         // a closed local port: refused at once
   noErrors()
 })
+
+// D260 SAP.2: a new look is added, changed and deleted; the preview follows the choice
+test('theme presets: add, edit and delete one', async ({ page }) => {
+  await loginSuper(page)
+  await page.goto('/super-admin/theme-presets')
+  await expect(page.locator('[data-preset="classic-blue"]')).toBeVisible()
+  const key = `trial-${Date.now()}`
+  const card = page.locator(`[data-preset="${key}"]`)
+  await page.getByRole('button', { name: /নতুন প্রিসেট|New preset/ }).click()
+  const form = page.getByTestId('preset-form')
+  await form.locator('input[name=name]').fill('Trial look')
+  await form.locator('input[name=key]').fill(key)
+  await form.locator('select[name=layout]').selectOption('topnav')
+  await expect(form.getByTestId('theme-preview')).toHaveAttribute('data-menu', 'topnav')
+  await form.locator('button[type=submit]').click()
+  await expect(card).toContainText('Trial look')
+  await card.getByRole('button', { name: /সম্পাদনা|Edit/ }).click()
+  await form.locator('input[name=name]').fill('Trial look 2')
+  await form.locator('button[type=submit]').click()
+  await expect(card).toContainText('Trial look 2')
+  await card.getByRole('button', { name: /মুছুন|Delete/ }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: /মুছুন|Delete/ }).click()
+  await expect(card).toHaveCount(0)
+})
+
+// D260 SAP.3: the page opens on the waiting list; a real address needs Cloudflare, so the actions are covered by SuperDomainsTest
+test('custom domains: the waiting list opens and the filter works', async ({ page }) => {
+  await loginSuper(page)
+  await page.goto('/super-admin/domains')
+  await expect(page.getByTestId('super-domains')).toBeVisible()
+  await expect(page.locator('select[name=status]')).toHaveValue('dns_verified')
+  const answer = page.waitForResponse(r => /\/super\/domains\?.*status=active/.test(r.url()))
+  await page.locator('select[name=status]').selectOption('active')
+  expect((await answer).status()).toBe(200)
+})

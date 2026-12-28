@@ -35,7 +35,8 @@ class ExamsRemindEntry extends Command
                     $loc = $sms->localeFor($u, $institution);
                     $vars = ['exam' => $es->exam?->name, 'subject' => $es->subject?->name, 'deadline' => $es->entry_deadline->format('d/m/Y H:i')];
                     $notify->notify($u, 'marks_reminder', __('exams.reminder.title', [], $loc), __($today ? 'exams.reminder.today' : 'exams.reminder.soon', $vars, $loc),
-                        ['exam_id' => $es->exam_id, 'subject_id' => $es->subject_id]);
+                        ['exam_id' => $es->exam_id, 'subject_id' => $es->subject_id],
+                        app(\App\Services\Sms\SmsTemplates::class)->text($today ? 'marks_reminder_today' : 'marks_reminder_soon', $vars, $loc));
                     $sent++;
                 }
             }

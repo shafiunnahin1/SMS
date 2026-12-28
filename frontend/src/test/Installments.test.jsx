@@ -48,6 +48,7 @@ describe('fee installments (D211 INST.2)', () => {
     at()
     fireEvent.click(screen.getByText('Overdue'))
     expect(await screen.findByTestId('overdue-list')).toHaveTextContent('Rafi')
+    expect(screen.getByTestId('print-table')).toHaveTextContent('Rafi')   // D360 MENU.23
     expect(api.get).toHaveBeenCalledWith('/fees/installments/overdue')
   })
 })

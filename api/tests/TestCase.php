@@ -15,6 +15,12 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
         config(['auth_policy.own_work_gate' => false]);
+        // D365 (4d): an audited action nobody put in the catalogue (who is told, or why nobody is) fails the test that makes it
+        \App\Models\AuditLog::creating(function ($log) {
+            if (!preg_match('/^(x|isolation)\./', (string) $log->action) && \App\Support\NoticeCatalog::find((string) $log->action) === null) {
+                throw new \LogicException("'{$log->action}' is not in App\Support\NoticeCatalog");
+            }
+        });
     }
 
     /** Bind a tenant for the rest of the test; released when the application is torn down (docs/TESTING.md Revision 7) */

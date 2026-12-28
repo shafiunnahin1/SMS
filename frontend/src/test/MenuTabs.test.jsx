@@ -128,16 +128,106 @@ describe('exams menu tab groups (D360 MENU.10)', () => {
 describe('communication menu tab groups (D360 MENU.12)', () => {
   const co = { modules: ['notices', 'sms', 'parent_meeting', 'events'], release: 'R3' }
   const lines = (nav) => nav.find(i => i.key === 'communication').children
-  it('folds notices with letters, and hides the SMS pages not built yet', () => {
+  it('folds notices with letters, and the SMS pages', () => {
     const nav = buildNav('admin', co)
     const paths = lines(foldTabs(nav)).map(i => i.path)
     expect(paths).toEqual(['/admin/notices', '/admin/sms', '/admin/meetings', '/admin/events'])
     expect(tabsFor(nav, '/admin/letters').map(i => i.path)).toEqual(['/admin/notices', '/admin/letters'])
-    // SMS templates, campaigns and the emergency message are not built yet: hidden, so SMS has no tabs of its own for now
-    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual([])
-    expect(lines(nav).map(i => i.path)).not.toContain('/admin/sms/emergency')
+    // D374: the templates stand next to the SMS list, the campaigns and the emergency message
+    expect(tabsFor(nav, '/admin/sms').map(i => i.path)).toEqual(['/admin/sms', '/admin/sms/templates', '/admin/sms/campaigns', '/admin/sms/emergency'])
   })
   it('gives a letters-only tick no notices tab', () => {
     expect(tabsFor(panelNav(buildNav('admin', co), ['letters']), '/admin/letters')).toEqual([])
+  })
+})
+
+describe('staff and salary menu tab groups (D360 MENU.14)', () => {
+  const hr = { modules: ['hr_payroll', 'teacher_attendance', 'cpd'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'hr').children
+  it('folds the fourteen pages into six lines and loses none', () => {
+    const nav = buildNav('admin', hr)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/access', '/admin/hr/salary-components', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave', '/admin/hr/training'])
+    expect(tabsFor(nav, '/admin/handover').map(i => i.path)).toEqual(['/admin/access', '/admin/handover'])
+    expect(tabsFor(nav, '/admin/hr/increments').map(i => i.path)).toEqual(['/admin/hr/salary-components', '/admin/hr/revisions', '/admin/hr/increments'])
+    expect(tabsFor(nav, '/admin/hr/reports').map(i => i.path)).toEqual(['/admin/hr/payroll', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/reports'])
+    expect(tabsFor(nav, '/admin/hr/attendance').map(i => i.path)).toEqual(['/admin/hr/leave', '/admin/hr/attendance'])
+    expect(tabsFor(nav, '/admin/hr/pf')).toEqual([])
+    expect(lines(nav)).toHaveLength(14)
+  })
+  it('gives a person ticked for one page only that page', () => {
+    for (const [key, path] of [['hr-advances', '/admin/hr/advances'], ['leave', '/admin/hr/leave'], ['people-access', '/admin/access'], ['hr-revisions', '/admin/hr/revisions']]) {
+      const nav = panelNav(buildNav('admin', hr), [key])
+      expect(tabsFor(nav, path)).toEqual([])
+      expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([path])
+    }
+  })
+})
+
+describe('campus menu tab groups (D360 MENU.16)', () => {
+  const co = { modules: ['library', 'transport', 'gps', 'hostel', 'inventory', 'visitors'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'campus').children
+  it('puts the bus tracking with the transport: five lines, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/library', '/admin/transport', '/admin/hostel', '/admin/inventory', '/admin/visitors'])
+    for (const p of ['/admin/transport', '/admin/transport/live']) expect(tabsFor(nav, p).map(i => i.path)).toEqual(['/admin/transport', '/admin/transport/live'])
+    expect(lines(nav)).toHaveLength(6)
+  })
+  it('shows no tab bar when only one of the two is there', () => {
+    expect(tabsFor(buildNav('admin', { ...co, modules: ['transport'] }), '/admin/transport')).toEqual([])
+    const nav = panelNav(buildNav('admin', co), ['gps'])
+    expect(tabsFor(nav, '/admin/transport/live')).toEqual([])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/transport/live'])
+  })
+})
+
+describe('specialised menu tab groups (D360 MENU.18)', () => {
+  const co = { modules: ['hifz', 'behavior', 'health', 'risk_alerts', 'donations', 'analytics', 'ai_assistant'], release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'specialised').children
+  const don = ['/admin/donations/donors', '/admin/donations/funds', '/admin/donations/campaigns', '/admin/donations']
+  it('puts the four donation pages on one line: seven lines, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual(['/admin/hifz', '/admin/behavior', '/admin/health', '/admin/risk', don[0], '/admin/analytics', '/admin/ai-help'])
+    for (const p of don) expect(tabsFor(nav, p).map(i => i.path)).toEqual(don)
+    expect(lines(nav)).toHaveLength(10)
+  })
+  it('shows a person only the tabs they were given', () => {
+    const nav = panelNav(buildNav('admin', co), ['don-funds', 'don-list'])
+    expect(tabsFor(nav, '/admin/donations').map(i => i.path)).toEqual([don[1], don[3]])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([don[1]])
+  })
+})
+
+describe('settings menu tab groups (D360 MENU.20)', () => {
+  const co = { modules: ['multi_branch', 'public_site', 'online_payment', 'data_migration', 'support'], features: { custom_domain: true }, release: 'R3' }
+  const lines = (nav) => nav.find(i => i.key === 'settings').children
+  const at = (p) => `/admin/settings/${p}`
+  const GROUPS = [['general', 'madrasa', 'terminology'].map(at), ['appearance', 'website', 'domain'].map(at), [at('memo'), '/admin/memo-register'],
+    ['student-portal', 'parent-portal'].map(at), ['imports', 'exports'].map(at), ['/admin/subscription', '/admin/wallet']]
+  it('makes ten lines of eighteen, no page lost', () => {
+    const nav = buildNav('admin', co)
+    expect(lines(nav)).toHaveLength(18)
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([at('general'), at('branches'), at('appearance'), at('payments'), at('sms'), at('memo'), at('student-portal'), at('imports'), '/admin/support', '/admin/subscription'])
+    for (const g of GROUPS) for (const p of g) expect(tabsFor(nav, p).map(i => i.path)).toEqual(g)
+  })
+  it('shows a person only the tabs they were given', () => {
+    const nav = panelNav(buildNav('admin', co), ['website', 'wallet'])
+    expect(lines(foldTabs(nav)).map(i => i.path)).toEqual([at('website'), '/admin/wallet'])
+    expect(tabsFor(nav, at('website'))).toEqual([])
+  })
+})
+
+describe("the accountant's menu tab groups (D360 MENU.22)", () => {
+  const co = { modules: ['fees', 'fee_installment', 'hr_payroll', 'cashbook', 'expenses', 'reports'], release: 'R3' }
+  const a = (p) => `/accountant/${p}`
+  it('dues, relief and salaries are one line each, no page lost', () => {
+    const nav = buildNav('accountant', co)
+    expect(foldTabs(nav).map(i => i.path)).toEqual(['dashboard', 'fees/collect', 'fees/dues', 'fees/waivers', 'expenses', 'cashbook', 'hr/payroll', 'reports'].map(a))
+    for (const g of [['fees/dues', 'fees/installments'], ['fees/waivers', 'refunds'], ['hr/payroll', 'hr/advances', 'hr/adjustments', 'hr/revisions']].map(x => x.map(a))) {
+      for (const p of g) expect(tabsFor(nav, p).map(i => i.path)).toEqual(g)
+    }
+    expect(foldTabs(nav).filter(i => i.primary).map(i => i.path)).toEqual(['dashboard', 'fees/collect', 'fees/dues', 'reports'].map(a))   // the phone's bottom bar keeps its four
+  })
+  it('without the installments module the dues page has no tabs', () => {
+    expect(tabsFor(buildNav('accountant', { ...co, modules: ['fees'] }), a('fees/dues'))).toEqual([])
   })
 })

@@ -14,6 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import PrintTable from '../../features/print/PrintTable'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const nul = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === '' ? null : v]))
@@ -53,7 +54,9 @@ function Vehicles() {
   const remove = (v) => useUiStore.getState().openConfirm({ title: t('trn.remove_vehicle'), description: v.name, confirmLabel: t('common.delete'), type: 'danger',
     onConfirm: async () => { try { await api.delete(`/transport/vehicles/${v.id}`); qc.invalidateQueries({ queryKey: ['transport'] }) } catch { /* shown by the interceptor */ } } })
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <><PrintTable caption={t('trn.tabs.vehicles')} head={['name', 'number_plate', 'capacity', 'driver_name', 'driver_phone', 'status'].map(k => t(`trn.f.${k}`))}
+      rows={(list.data ?? []).map(v => [v.name, v.number_plate, v.capacity, v.driver_name, v.driver_phone, t(`trn.statuses.${v.status}`)])} />
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <Card className={canManage ? 'lg:col-span-2' : 'lg:col-span-3'}>
         {list.isPending ? <Loader type="skeleton" rows={3} /> : list.isError ? <ErrorState onRetry={list.refetch} /> : !list.data.length ? <EmptyState title={t('trn.no_vehicles')} /> : (
           <ul className="flex flex-col divide-y divide-line">
@@ -84,7 +87,7 @@ function Vehicles() {
           <div className="flex gap-2"><Button type="submit" data-action="save-vehicle">{t('common.save')}</Button>{editing && <Button variant="ghost" onClick={() => { setEditing(null); setF(blank) }}>{t('common.cancel')}</Button>}</div>
         </form>
       </Card>}
-    </div>
+    </div></>
   )
 }
 
@@ -112,7 +115,9 @@ function Routes() {
     onConfirm: async () => { try { await api.delete(`/transport/routes/${r.id}`); if (open === r.id) setOpen(null); qc.invalidateQueries({ queryKey: ['transport'] }) } catch { /* shown by the interceptor */ } } })
   const current = routes.data?.find(r => r.id === open)
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <>{current ? <RoutePrint route={current} /> : <PrintTable caption={t('trn.tabs.routes')} head={[t('trn.f.route_name'), t('trn.f.vehicle'), t('trn.f.morning'), t('trn.f.afternoon'), t('page_print.student'), t('trn.f.monthly_fee')]}
+      rows={(routes.data ?? []).map(r => [r.name, r.vehicle?.name, r.morning_departure, r.afternoon_departure, r.riders, r.monthly_fee && fmtMoney(r.monthly_fee, locale)])} />}
+    <div className="grid gap-4 lg:grid-cols-3" data-noprint>
       <div className={`${canManage ? 'lg:col-span-2' : 'lg:col-span-3'} flex flex-col gap-4`}>
         <Card>
           {routes.isPending ? <Loader type="skeleton" rows={3} /> : routes.isError ? <ErrorState onRetry={routes.refetch} /> : !routes.data.length ? <EmptyState title={t('trn.no_routes')} /> : (
@@ -148,14 +153,28 @@ function Routes() {
           <div className="flex gap-2"><Button type="submit" data-action="save-route">{t('common.save')}</Button>{editing && <Button variant="ghost" onClick={() => { setEditing(null); setF(blank) }}>{t('common.cancel')}</Button>}</div>
         </form>
       </Card>}
-    </div>
+    </div></>
   )
+}
+
+const useRiders = (id) => useQuery({ queryKey: ['transport', 'riders', id], queryFn: () => api.get(`/transport/routes/${id}/students`).then(r => r.data.data) })
+
+// an open route on paper: its stops and its students, for the driver
+function RoutePrint({ route }) {
+  const { t } = useTranslation()
+  const riders = useRiders(route.id)
+  const name = [route.name, route.vehicle?.name].filter(Boolean).join(' · ')
+  return <>
+    <PrintTable caption={`${name} · ${t('trn.stops')}`} head={[t('trn.f.stop_name'), t('trn.pickup'), t('trn.drop')]} rows={route.stops.map(s => [s.stop_name, s.pickup_time, s.drop_time])} />
+    <PrintTable caption={`${name} · ${t('trn.riders_title')}`} head={[t('page_print.student'), t('page_print.id'), t('trn.stop'), t('trn.direction')]}
+      rows={(riders.data ?? []).map(r => [r.student.name, r.student.student_id, r.stop?.stop_name, t(`trn.directions.${r.direction}`)])} />
+  </>
 }
 
 function RouteDetail({ route, canManage }) {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const riders = useQuery({ queryKey: ['transport', 'riders', route.id], queryFn: () => api.get(`/transport/routes/${route.id}/students`).then(r => r.data.data) })
+  const riders = useRiders(route.id)
   const [stop, setStop] = useState({ stop_name: '', pickup_time: '', drop_time: '' })
   const [a, setA] = useState({ student_code: '', stop_id: '', direction: 'both', started_on: '' })
   const [errors, setErrors] = useState({})

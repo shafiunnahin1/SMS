@@ -140,6 +140,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 
 | Code | কখন | Error Code |
 |------|-----|-----------|
+| 403 | বার্তা (D374): অন্য পক্ষ এখন সন্তানের শিক্ষক / শিক্ষার্থীর অভিভাবক নন | `message_not_allowed` |
 | 403 | ভর্তি অসম্পূর্ণ ছাত্র বা তার অভিভাবকের login / portal-এর অনুরোধ (ভর্তি ফি পরিশোধ বা মওকুফ হয়নি) | `admission_incomplete` |
 | 403 | admin ছাড়া কেউ `POST /fees/collect`-এ লাইনে `discount` পাঠাল (অনুরোধ করতে হবে) | `discount_needs_approval` |
 | 422 | `monthly` category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন | `completes_admission_frequency` |
@@ -185,3 +186,24 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 503 | Cloudflare পাওয়া যাচ্ছে না; টাকা কাটা হলে পুরোটা ফেরত | `domain_provider_unavailable` |
 
 `failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।
+
+**SMS ক্যাম্পেইন ও জরুরি বার্তা (`/sms/campaigns`, `/sms/emergency`; D374 (5), (6)):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | তালিকায় পাঠানোর মতো কেউ নেই | `sms_campaign_empty` |
+| 409 | খসড়া আর খসড়া নেই, বা শেষ হওয়া ক্যাম্পেইন বাতিল করা যায় না, বা "সব ঠিক আছে" আগেই গেছে | `sms_campaign_state` |
+| 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
+| 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
+| 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
+
+**রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | হাজিরার চাবি আর চলে না; অ্যাপ চাবিটি মুছে ফেলে | `unauthenticated` |
+| 403 | শিক্ষক বা কর্মচারীর রেকর্ড নেই | `presence_not_staff` |
+| 422 | নিয়ম পড়ে রাজি জানানো হয়নি | `presence_consent_needed` |
+| 409 | ফোনটি অন্য একজনের হাজিরার ফোন | `presence_phone_taken` |
+| 409 | ফাঁকটির সিদ্ধান্ত আগেই হয়েছে | `presence_already_decided` |
+| 409 | এই দিনের একটি অনুরোধ আগেই অপেক্ষায় (`/presence/requests`, WIFI.6) | `attendance_request_waiting` |

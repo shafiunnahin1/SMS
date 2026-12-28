@@ -67,7 +67,8 @@ class StudentLeaveService
         if ($parent && in_array($status, ['approved', 'rejected'], true)) {
             $loc = app(SmsService::class)->localeFor($parent, Tenancy::current());
             $p = ['name' => $student->user?->name ?? $student->student_id, 'from' => $l->from_date->format('d/m/Y'), 'to' => $l->to_date->format('d/m/Y')];
-            $this->notify->notify($parent, 'student_leave', __('leave.decided_title', [], $loc), __("leave.{$status}", $p, $loc), ['leave_id' => $l->id]);
+            $this->notify->notify($parent, 'student_leave', __('leave.decided_title', [], $loc), __("leave.{$status}", $p, $loc), ['leave_id' => $l->id],
+                app(\App\Services\Sms\SmsTemplates::class)->text("student_leave_{$status}", $p, $loc));
         }
         // already-taken attendance marked absent on approved dates: offered for correction, never changed here
         $absent = $status === 'approved' ? Attendance::where('student_id', $l->student_id)->where('status', 'absent')

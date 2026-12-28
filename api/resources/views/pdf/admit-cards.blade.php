@@ -8,7 +8,7 @@
   .who { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
   .who img.photo { width: 70px; height: 85px; object-fit: cover; border: 1px solid #cccccc; }
   table.sched { width: 100%; border-collapse: collapse; }
-  table.sched th, table.sched td { border: 1px solid #cccccc; padding: 3px 5px; text-align: start; }
+  table.sched th, table.sched td { border: 1px solid #000000; padding: 3px 5px; text-align: start; }
   table.sched th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   .foot { margin-top: 10px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; }
   .foot .sign { border-top: 1px solid #555555; padding-top: 4px; min-width: 120px; text-align: center; }

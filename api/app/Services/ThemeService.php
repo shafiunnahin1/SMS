@@ -12,7 +12,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 // docs/modules/institution-branding.md (Layer 1: colours, logo, mode) + docs/THEMING.md (effective theme contract, presets).
-// Release 1 edits brand colours, mode and logo only; tokens/layout/pack/preset editing is the R2 theme editor.
+// D374 THM.1: the institution's own tokens, layout and pack are kept only where they differ from its preset, so it keeps following
+// the preset in everything it did not change itself.
 class ThemeService
 {
     public const DEFAULT_TOKENS = [
@@ -31,10 +32,8 @@ class ThemeService
     public function getTheme(Institution $i): array
     {
         return Cache::remember("theme:{$i->id}", 3600, function () use ($i) {
-            $preset = $i->theme_preset_id ? ThemePreset::find($i->theme_preset_id) : null;
-            $typeLayout = config("institution_types.{$i->institution_type}.default_layout");
-
-            $layout = $i->layout_key ?? $preset?->layout_key ?? $typeLayout ?? 'sidebar-classic';
+            $preset = $this->presetOf($i);
+            $layout = $i->layout_key ?? $this->baseLayout($i, $preset);
             if (!in_array($layout, self::LAYOUTS, true)) $layout = 'sidebar-classic';
             $primary = $i->primary_color ?? self::DEFAULT_BRAND['primary_color'];
 
@@ -93,6 +92,39 @@ class ThemeService
         return $this->logAndFlush($i, $old);
     }
 
+    /** The menu style and the page pack together: both are checked as one pair (docs/UI-PACKS.md section 7) */
+    public function updateLayout(Institution $i, ?string $layout, ?string $pack, int $userId): Institution
+    {
+        $old = $this->getTheme($i);
+        $this->assertCompatible($layout ?? $old['layout_key'], $pack ?? $old['ui_pack']);
+        $preset = $this->presetOf($i);
+        $set = ['theme_updated_by' => $userId, 'theme_updated_at' => now()];
+        if ($layout) $set['layout_key'] = $layout === $this->baseLayout($i, $preset) ? null : $layout;
+        if ($pack) $set['ui_pack'] = $pack === $this->packFor(new Institution(), $preset) ? null : $pack;
+        $i->forceFill($set)->save();
+        return $this->logAndFlush($i, $old);
+    }
+
+    /** Only the keys sent change; a value equal to the preset's own is not kept */
+    public function updateTokens(Institution $i, array $tokens, int $userId): Institution
+    {
+        $old = $this->getTheme($i);
+        $base = array_merge(self::DEFAULT_TOKENS, $this->presetOf($i)?->tokens ?? []);
+        $own = array_filter(array_merge($i->theme_tokens ?? [], $tokens), fn ($v, $k) => ($base[$k] ?? null) !== $v, ARRAY_FILTER_USE_BOTH);
+        $i->forceFill(['theme_tokens' => $own ?: null, 'theme_updated_by' => $userId, 'theme_updated_at' => now()])->save();
+        return $this->logAndFlush($i, $old);
+    }
+
+    private function presetOf(Institution $i): ?ThemePreset
+    {
+        return $i->theme_preset_id ? ThemePreset::find($i->theme_preset_id) : null;
+    }
+
+    private function baseLayout(Institution $i, ?ThemePreset $preset): string
+    {
+        return $preset?->layout_key ?? config("institution_types.{$i->institution_type}.default_layout") ?? 'sidebar-classic';
+    }
+
     public function uploadLogo(Institution $i, UploadedFile $file, int $userId): string
     {
         $old = $this->getTheme($i);
@@ -133,8 +165,7 @@ class ThemeService
         $allowed = $preset->allowed_types;
         abort_if($allowed && !in_array($i->institution_type, $allowed, true), 422, __('errors.theme_not_allowed'));
 
-        $layout = $preset->layout_key ?? config("institution_types.{$i->institution_type}.default_layout") ?? 'sidebar-classic';
-        $this->assertCompatible($layout, $this->packFor(new Institution(), $preset));   // the pair the institution would get
+        $this->assertCompatible($this->baseLayout($i, $preset), $this->packFor(new Institution(), $preset));   // the pair the institution would get
 
         $old = $this->getTheme($i);
         $i->forceFill([

@@ -11,6 +11,7 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { Input, Select } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
+import StudentPassword from '../../features/students/StudentPassword'   // D381 STPW.1
 import StudentFormCard from '../../features/students/StudentFormCard'   // D315 SF.2: the one form
 import { batchLabel } from '../../lib/batchLabel'
 
@@ -71,7 +72,7 @@ export function TeacherStudentProfile() {
   const term = useTerms()
   const { id } = useParams()
   const qc = useQueryClient()
-  const one = useQuery({ queryKey: ['teacher-student', id], queryFn: () => api.get(`/students/${id}`).then(r => r.data.data) })
+  const one = useQuery({ queryKey: ['teacher-student', id], queryFn: () => api.get(`/students/${id}`).then(r => ({ ...r.data.data, can_manage_password: r.data.can_manage_password })) })
   if (one.isPending) return <Loader type="form" fields={6} />
   if (one.isError) return <ErrorState onRetry={one.refetch} />
   const s = one.data
@@ -91,6 +92,7 @@ export function TeacherStudentProfile() {
           ))}
         </dl>
       </Card>
+      {s.can_manage_password && !s.anonymized_at && <StudentPassword key={s.id} student={s} />}
       <StudentFormCard student={s} canEdit={canEdit} onSaved={() => qc.invalidateQueries({ queryKey: ['teacher-student', id] })} />
       <Card>
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>

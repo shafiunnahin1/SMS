@@ -7,6 +7,7 @@ export default function ThemeProvider({ children }) {
   const theme = useInstitutionStore(s => s.theme)
   const icons = useInstitutionStore(s => s.settings?.public_site?.icon_urls)
   useEffect(() => { applyTheme(theme) }, [theme])
-  useEffect(() => { applyIcons(theme, icons) }, [theme, icons])
+  const institution = useInstitutionStore(s => !!s.institution && !s.isCentral)
+  useEffect(() => { applyIcons(theme, icons, institution) }, [theme, icons, institution])
   return children
 }

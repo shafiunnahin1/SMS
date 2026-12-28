@@ -46,8 +46,10 @@ class HolidayController extends Controller
         $h = Holiday::findOrFail($id);
         $d = $request->validate($this->rules());
         if (Holiday::where('date', $d['date'])->whereKeyNot($h->id)->exists()) throw new BusinessException('a holiday already exists on this day', 'holiday_exists', 422);
+        [$date, $title] = [$h->date->toDateString(), $h->title];
         $h->update(['title' => $d['title'], 'date' => $d['date'], 'type' => $d['type'] ?? $h->type, 'description' => $d['description'] ?? null]);
         AuditLog::record('holiday.updated', $h);
+        if ($h->date->toDateString() !== $date || $h->title !== $title) app(\App\Services\Notifications\Announcer::class)->holidayChanged($h, $date);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($h)]);
     }
 
@@ -56,6 +58,7 @@ class HolidayController extends Controller
         $h = Holiday::findOrFail($id);
         $h->delete();
         AuditLog::record('holiday.deleted', $h);
+        app(\App\Services\Notifications\Announcer::class)->holidayChanged($h);   // D365 PUSH.3
         return response()->json(['success' => true, 'message' => __('messages.deleted')]);
     }
 

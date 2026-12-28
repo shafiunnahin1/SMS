@@ -87,14 +87,16 @@ class DomainService
             if ($d->status === 'pending_dns' && $d->check_attempts >= self::MAX_PENDING_CHECKS) {
                 $d->status = 'failed';
                 AuditLog::record('domain.failed', $d);
+                app(\App\Services\Notifications\OfficeAnnouncer::class)->domain($d, 'failed');   // D365 PUSH.3
             }
         }
         $d->save();
         return $d;
     }
 
-    /** Daily: an active domain whose hostname stops being active three times in a row fails (and stops resolving) */
-    public function recheck(InstitutionDomain $d): InstitutionDomain
+    /** Daily: an active domain whose hostname stops being active three times in a row fails (and stops resolving).
+     *  $count = false: read by hand (SAP.3) - a miss is shown but is not one of the three days */
+    public function recheck(InstitutionDomain $d, bool $count = true): InstitutionDomain
     {
         if ($d->status !== 'active') return $d;
         $h = $this->read($d);
@@ -103,10 +105,10 @@ class DomainService
             $d->fill(['check_attempts' => 0, 'failure_reason' => null])->save();
             return $d;
         }
-        $d->check_attempts = (int) $d->check_attempts + 1;
+        if ($count) $d->check_attempts = (int) $d->check_attempts + 1;
         $d->failure_reason = $this->reason($h);
         $d->save();
-        if ($d->check_attempts >= self::MAX_ACTIVE_FAILURES) $this->deactivate($d, 'failed', $d->failure_reason);
+        if ($count && $d->check_attempts >= self::MAX_ACTIVE_FAILURES) $this->deactivate($d, 'failed', $d->failure_reason);
         return $d;
     }
 
@@ -116,6 +118,15 @@ class DomainService
         if ($d->status !== 'dns_verified') throw new \App\Exceptions\BusinessException('domain not verified', 'domain_not_verified', 422);
         $d->fill(['status' => 'active', 'approved_by' => $superAdminId])->save();
         $this->onActivated($d, $superAdminId);
+        return $d;
+    }
+
+    /** Super Admin refusal (SAP.3 screen) of a dns_verified domain; the reason is shown on the institution's domain page */
+    public function reject(InstitutionDomain $d, string $reason): InstitutionDomain
+    {
+        if ($d->status !== 'dns_verified') throw new \App\Exceptions\BusinessException('domain not verified', 'domain_not_verified', 422);
+        $this->deactivate($d, 'failed', $reason);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->domain($d, 'failed');
         return $d;
     }
 
@@ -166,6 +177,7 @@ class DomainService
         if (!InstitutionDomain::forInstitution($d->institution_id)->where('is_primary', 1)->exists()) $d->forceFill(['is_primary' => 1])->save();
         $this->resolver->forget($d->domain);
         AuditLog::record('domain.activated', $d, $by ? ['approved_by' => $by] : []);
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->domain($d, 'active');   // D365 PUSH.3
     }
 
     private function register(string $domain): array

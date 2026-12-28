@@ -1,0 +1,57 @@
+/* D385 SOFT.1: card_style = soft - one light grey ground, raised cards and buttons, pressed-in fields and choices. Only inside the panel
+   (`data-shell`, set by AppShell): the public home pages stay as they are. Only on a screen: paper, and the high contrast mode of the
+   device, get the ordinary edges (theme/plainly.js does the same for the PDF and JPG of a page). */
+@media screen and (forced-colors: none) {
+  [data-shell][data-card='soft'] {
+    --surface: #E8ECF1; --surface-muted: #E8ECF1; --text: #1F2937; --text-muted: #4B5563; --line: #CBD2DC; --soft-edge: #D3DAE3;
+    --soft-lo: #C3CAD4; --soft-hi: #FFFFFF; --soft-sheet: #FFFFFF; --soft-head: #F3F5F8;
+    --soft-up: 6px 6px 14px var(--soft-lo), -6px -6px 14px var(--soft-hi); --soft-up-sm: 3px 3px 7px var(--soft-lo), -3px -3px 7px var(--soft-hi);
+    --soft-in: inset 3px 3px 7px var(--soft-lo), inset -3px -3px 7px var(--soft-hi);
+    --card-border: 1px solid var(--soft-edge); --card-shadow: var(--soft-up);
+    --color-primary-fg: color-mix(in srgb, var(--color-primary) 78%, black);   /* words in the main colour stay readable on the grey ground */
+    --color-primary-soft: color-mix(in srgb, var(--color-primary) 9%, var(--surface));
+    --status-success: #166534; --status-danger: #B91C1C; --status-warning: #92400E;
+  }
+  .dark[data-shell][data-card='soft'] {
+    --surface: #1B2433; --surface-muted: #1B2433; --text: #F1F5F9; --text-muted: #A9B6C8; --line: #3B4A60; --soft-edge: #34425A;
+    --soft-lo: rgb(0 0 0 / .35); --soft-hi: rgb(255 255 255 / .03); --soft-sheet: #0F172A; --soft-head: #1E293B;
+    --color-primary-fg: color-mix(in srgb, var(--color-primary) 45%, white); --color-primary-soft: color-mix(in srgb, var(--color-primary) 24%, var(--surface));
+    --status-success: #4ADE80; --status-danger: #F87171; --status-warning: #FBBF24;
+  }
+  [data-shell][data-card='soft'][data-sidebar='light'] { --sidebar-bg: var(--surface); --sidebar-text: var(--text); }
+
+  /* buttons are raised, and go in while pressed; the main and the danger button keep their fill */
+  [data-shell][data-card='soft'] :is(.ui-btn:not(.ui-btn-ghost, :disabled), a.h-10.px-4.rounded-token) { box-shadow: var(--soft-up-sm); }
+  [data-shell][data-card='soft'] .ui-btn:active:not(:disabled), [data-shell][data-card='soft'] .ui-btn-ghost:hover { box-shadow: var(--soft-in); }
+  [data-shell][data-card='soft'] .ui-btn-secondary { border-color: var(--soft-edge); }
+  /* round icon buttons of the top bar (not the ones with words) */
+  [data-shell][data-card='soft'] [data-testid='app-topbar'] button.w-9 { border-radius: 9999px; border: 1px solid var(--soft-edge); }
+  [data-shell][data-card='soft'][data-sidebar='light'] [data-testid='app-topbar'] button.w-9,
+  [data-shell][data-card='soft'] [data-layout^='sidebar'] [data-testid='app-topbar'] button.w-9 { box-shadow: var(--soft-up-sm); }
+
+  /* fields are pressed in, with a visible edge */
+  [data-shell][data-card='soft'] :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file'], [type='submit'], [type='button']), select, textarea):not(table *, .bg-white *) {
+    border-color: color-mix(in srgb, var(--text-muted) 65%, var(--surface)); box-shadow: var(--soft-in); }
+
+  [data-shell][data-card='soft'] :is(input, textarea)::placeholder { color: var(--text-muted); }
+
+  /* a dialog or an open menu lies over the page: the dark side of the shadow only, no light glow */
+  [data-shell][data-card='soft'] :is([role='dialog'], [data-testid='bell-panel'], [data-testid='dropdown'], [data-testid='flyout']) { box-shadow: 0 10px 28px rgb(0 0 0 / .28); }
+
+  /* what is chosen: pressed in, and in the main colour */
+  [data-shell][data-card='soft'] :is([role='tab'][aria-selected='true'], button[aria-pressed='true'].ui-btn, [data-testid='app-nav'] a[aria-current='page']) { box-shadow: var(--soft-in); border-radius: var(--radius); }
+  [data-shell][data-card='soft'] [role='tab'][aria-selected='true'] { padding-inline: 0.75rem; }
+
+  /* tables and long lists stay flat on a plain sheet */
+  [data-shell][data-card='soft'] table { --surface: var(--soft-sheet); --surface-muted: var(--soft-head); background: var(--soft-sheet); }
+  [data-shell][data-card='soft'] thead { background: var(--soft-head); }
+  [data-shell][data-card='soft'] [data-print-table] > table { border-radius: calc(var(--radius) * .6); overflow: hidden; }
+  [data-shell][data-card='soft'] [data-print-cards] > li { --surface: var(--soft-sheet); box-shadow: none; }
+
+  /* a keyboard focus ring wins over every shadow above */
+  [data-shell][data-card='soft'] :is(button, input, select, textarea, a):focus-visible { outline: 2px solid var(--color-primary-fg); outline-offset: 2px; }
+
+  /* error and success words: dark enough on the grey ground */
+  [data-shell][data-card='soft']:not(.dark) .text-red-600 { color: #B91C1C; }
+  .dark[data-shell][data-card='soft'] :is(.text-red-600, .text-red-700) { color: #FCA5A5; }
+}

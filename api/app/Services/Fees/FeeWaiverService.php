@@ -51,6 +51,7 @@ class FeeWaiverService
             ]);
             AuditLog::record('fee_waiver.created', $w, ['status' => $w->status]);   // ids only: no names or amounts (G9)
             if ($direct) app(AdmissionCompletionService::class)->completeSettled($student);
+            else app(\App\Services\Notifications\Announcer::class)->waiverRequested($w);   // D365 PUSH.3
             return $w;
         });
     }
@@ -70,6 +71,7 @@ class FeeWaiverService
             }
             $w->update($fill);
             AuditLog::record('fee_waiver.approved', $w);
+            app(\App\Services\Notifications\Announcer::class)->waiverDecided($w);   // D365 PUSH.3
             app(AdmissionCompletionService::class)->completeSettled($w->student);
             return $w;
         });
@@ -82,6 +84,7 @@ class FeeWaiverService
             if ($w->status !== 'pending') throw new BusinessException('only a pending request can be decided', 'waiver_not_pending', 422);
             $w->update(['status' => 'rejected', 'rejection_reason' => $reason, 'approved_by' => $by->id, 'approved_at' => now()]);
             AuditLog::record('fee_waiver.rejected', $w);
+            app(\App\Services\Notifications\Announcer::class)->waiverDecided($w);   // D365 PUSH.3
             return $w;
         });
     }

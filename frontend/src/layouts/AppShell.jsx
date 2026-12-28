@@ -1,5 +1,5 @@
 import { useTeacherFeatures } from '../hooks/useTeacherFeatures'
-import { Suspense, useMemo } from 'react'
+import { Suspense, useLayoutEffect, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, accessAt } from '../features/admin-panel/adminPanel'
@@ -47,7 +47,7 @@ export default function AppShell() {
       const tr = (label) => navLabel(label, locale)
       // D322 ACC.7: a student / parent portal page the institution switched off leaves the menu (the server refuses it too)
       const off = Object.entries(user.portal_pages ?? {}).filter(([, m]) => m === 'off').map(([k]) => k)
-      const own = buildNav(user.role, opts, term, tr).filter(i => user.role !== 'institution_staff' || i.key === 'profile').map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
+      const own = buildNav(user.role, opts, term, tr).filter(i => user.role !== 'institution_staff' || ['profile', 'my-attendance'].includes(i.key)).map(i => (i.children ? { ...i, children: i.children.filter(c => !off.includes(c.key)) } : i)).filter(i => !off.includes(i.key) && (!i.children || i.children.length))
       // D322 ACC.3 (amends D312 DLG.5): one menu everywhere - own-work pages, then the admin pages ticked for this person
       const base = user.role === 'admin' || PLATFORM_ROLES.includes(user.role) ? own : mergedNav(own, buildNav('admin', opts, term, tr), pages, user.role)
       // D322 ACC.9: departments left the site (their duties became page ticks): no department pages for a teacher, and a staff
@@ -56,6 +56,14 @@ export default function AppShell() {
     },
     [user.role, user.portal_pages, modules, settings, roles, release, plan, features, term, locale, staffKeys, featuresOff, pages],
   )
+
+  // D385 SOFT.1: the soft look is for the panel only, not the public pages of the same site
+  useLayoutEffect(() => {
+    document.documentElement.dataset.shell = '1'
+    return () => { delete document.documentElement.dataset.shell }
+  }, [])
+
+  const outlet = useMemo(() => ({ nav }), [nav])   // D365 BELL.2: a bell message opens a page of this person's own menu
 
   return (
     <Suspense fallback={<Loader type="page" fullScreen />}>
@@ -70,8 +78,8 @@ export default function AppShell() {
         {ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
           : ownRedirect(user.role, pages, location.pathname) ? <Navigate to={ownRedirect(user.role, pages, location.pathname)} replace />
           : panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
-          : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet /></Suspense></div>
-          : <Suspense fallback={<Loader type="page" />}><Outlet /></Suspense>}
+          : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense></div>
+          : <Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense>}
         </div>
         </div>
       </Layout>

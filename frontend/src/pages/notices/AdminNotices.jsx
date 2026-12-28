@@ -17,7 +17,7 @@ import Modal from '../../ui/variants/Modal'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useCrud, clean } from '../../features/academic/useCrud'
 
-const TARGETS = ['all', 'students', 'parents', 'teachers']
+const TARGETS = ['all', 'students', 'parents', 'teachers', 'staff']
 
 // D193 NTC.1 /admin/notices: write, schedule, edit and remove notices; a notice can ask for acknowledgement by a date, and the
 // receipts view shows who read / acknowledged it. Program and batch narrow the audience (both empty = the whole institution).
@@ -34,13 +34,14 @@ export default function AdminNotices() {
   const receipts = useQuery({ queryKey: ['notices', 'receipts', receiptsOf?.id], enabled: Boolean(receiptsOf), queryFn: () => api.get(`/notices/${receiptsOf.id}/receipts`).then(r => r.data.data) })
   const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting } } = useForm()
   const programId = watch('program_id')
+  const forStaff = watch('target') === 'staff'      // D365 BELL.1: always the whole institution
   const requireAck = watch('require_ack')
   const open = (row) => {
     reset(row?.id ? { ...row, program_id: row.program_id ?? '', batch_id: row.batch_id ?? '', published_at: row.published_at?.slice(0, 16) ?? '' } : { target: 'all', require_ack: false, is_public: false })
     setEditing(row ?? {})
   }
   const onSubmit = async (v) => {
-    const body = clean({ title: v.title, content: v.content, target: v.target, program_id: v.program_id || null, batch_id: v.batch_id || null,
+    const body = clean({ title: v.title, content: v.content, target: v.target, program_id: (!forStaff && v.program_id) || null, batch_id: (!forStaff && v.batch_id) || null,
       published_at: v.published_at || null, require_ack: Boolean(v.require_ack), ...(siteOn ? { is_public: Boolean(v.is_public) } : {}), ack_deadline: v.require_ack ? (v.ack_deadline || null) : null })
     if (await save(body, editing?.id, setError)) setEditing(null)
   }
@@ -67,10 +68,10 @@ export default function AdminNotices() {
           <Input className="sm:col-span-2" label={t('notices.notice_title')} error={errors.title?.message} {...register('title', { required: t('notices.notice_title') })} />
           <Textarea className="sm:col-span-2" label={t('notices.content')} error={errors.content?.message} {...register('content', { required: t('notices.content') })} />
           <Select label={t('notices.target')} error={errors.target?.message} options={TARGETS.map(x => ({ value: x, label: t(`notices.targets.${x}`) }))} {...register('target')} />
-          <Select label={term('program')} placeholder={t('notices.everyone')} error={errors.program_id?.message}
-            options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} {...register('program_id')} />
-          <Select label={term('batch')} placeholder={t('notices.whole_program')} disabled={!programId} error={errors.batch_id?.message}
-            options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(programId)).map(b => ({ value: String(b.id), label: b.name }))} {...register('batch_id')} />
+          {!forStaff && <Select label={term('program')} placeholder={t('notices.everyone')} error={errors.program_id?.message}
+            options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} {...register('program_id')} />}
+          {!forStaff && <Select label={term('batch')} placeholder={t('notices.whole_program')} disabled={!programId} error={errors.batch_id?.message}
+            options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(programId)).map(b => ({ value: String(b.id), label: b.name }))} {...register('batch_id')} />}
           <Input type="datetime-local" ltr label={t('notices.published_at')} hint={t('notices.publish_hint')} error={errors.published_at?.message} {...register('published_at')} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...register('require_ack')} />{t('notices.require_ack')}</label>
           {siteOn && <div className="flex flex-col gap-1 text-sm"><label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...register('is_public')} />{t('notices.is_public')}</label><span className="text-xs text-content-muted">{t('notices.is_public_hint')}</span></div>}

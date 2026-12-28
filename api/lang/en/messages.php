@@ -3,6 +3,7 @@
 // Success messages of the API (docs/I18N.md section 6)
 return [
     'saved'              => 'Settings saved.',
+    'name_required'      => "The institution's name cannot be empty.",
     'theme_updated'      => 'Theme updated.',
     'logo_uploaded'      => 'Logo uploaded.',
     'terminology_saved'  => 'Terminology updated.',
@@ -31,6 +32,7 @@ return [
     'deleted'            => 'Deleted.',
     'activation_resent' => 'If the request is eligible, a new verification message will be sent.',
     'institution_activated_directly' => 'The institution and its first admin are active. Pass on the temporary password safely now; it will not be shown again.',   // D170
+    'student_reset_code' => 'Code for a new password of student :id: :code (:minutes minutes). Share it only with your child.',   // D381 STPW.2
     'contact_otp' => 'Code to confirm your new phone / email: :code (:minutes minutes). Do not share it.',   // D292 PRF.1
     'contact_otp_subject' => 'Code to confirm your new email',
     'contact_changed_notice' => 'The :what of your account was changed. If this was not you, tell the institution admin.',

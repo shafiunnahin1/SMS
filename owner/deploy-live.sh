@@ -12,7 +12,7 @@
 #
 # যা না মিললে লাইভে কিছু বদলানোর আগেই থামে: commit, commit-এর বাইরের বদল, বাকি migration-এর নাম, backup।
 # ধাপ: কোড মেলানো -> নতুন api image -> বাকি migration মেলানো ও আপনার অনুমতি -> ডেটাবেস backup
-# -> api / queue-worker / scheduler নতুন কোডে -> migration -> নির্দেশিকার লেখা -> cache পরিষ্কার -> frontend build -> যাচাই।
+# -> api / queue-worker / scheduler নতুন কোডে -> migration -> নির্দেশিকার লেখা -> cache পরিষ্কার -> frontend build -> যাচাই -> Docker-এর পুরনো build cache মোছা।
 # সব ঠিক থাকলে exit 0; থেমে গেলে বা কোনো সতর্কতা থাকলে exit 1।
 # কোনো password বা .env ফাইল এই স্ক্রিপ্ট দেখায় না।
 # কোনো কাজের আলাদা এককালীন ধাপ থাকলে সেটি এখানে নেই; সেই কাজের সঙ্গে আলাদা করে বলা থাকবে।
@@ -65,7 +65,15 @@ case "$HEAD" in
 esac
 # ফাইলের লেখা মেলানো হয় (diff), তারিখ বা আকার নয় (status): নইলে Windows-এর ফাইল না বদলালেও "বদলেছে" দেখাতে পারে
 echo "ফাইলগুলো commit-এর সঙ্গে মেলানো হচ্ছে (এক-দুই মিনিট লাগতে পারে)..."
-CHANGED="$("${G[@]}" diff --name-only HEAD -- "${LIVE_PATHS[@]}")"
+differs() { "${G[@]}" -c core.quotePath=false diff --name-only HEAD -- "${LIVE_PATHS[@]}"; }
+CHANGED="$(differs)"
+if [ -n "$CHANGED" ]; then
+  # WSL কখনো Windows-এর ফাইলের পুরোনো কপি মনে রাখে, তখন না বদলালেও "মেলে না" দেখায়। ধরা পড়া ফাইলগুলোর সেই কপি ছেড়ে
+  # (iflag=nocache count=0: ফাইল পড়ে না, বদলায়ও না) একবার আবার মেলানো হয়; সত্যিই বদলালে তবু থামবে।
+  echo "কিছু ফাইল মেলেনি; WSL-এর মনে রাখা পুরোনো কপি ছেড়ে আবার মেলানো হচ্ছে..."
+  while IFS= read -r f; do [ ! -f "$f" ] || dd if="$f" iflag=nocache count=0 status=none || true; done <<< "$CHANGED"
+  CHANGED="$(differs)"
+fi
 [ -z "$CHANGED" ] || stop "ফোল্ডারের এই ফাইলগুলো commit-এর সঙ্গে মেলে না; বদলগুলো লাইভে চলে যেত:" "$(printf '%s\n' "$CHANGED" | sed -n '1,20s/^/  /p')" "এই তালিকাটি আমাকে পাঠান।"
 echo "commit-এর বাইরে কোনো বদল নেই।"
 
@@ -76,7 +84,7 @@ dc build api
 # ---------------------------------------------------------------- ৩
 step "৩. কোন migration বাকি আছে"
 # COLUMNS: লম্বা নাম যেন কেটে না যায়। তালিকা পড়া না গেলে "কিছু বাকি নেই" ধরা হয় না, থামে।
-OUT="$(dc run --rm --no-deps -T -e COLUMNS=200 api php artisan migrate:status --pending 2>&1 </dev/null)" || stop "কোন migration বাকি তা জানা যায়নি। এই লেখাটুকু আমাকে পাঠান:" "$OUT"
+OUT="$(dc run --rm --no-deps -T -u www-data -e COLUMNS=200 api php artisan migrate:status --pending 2>&1 </dev/null)" || stop "কোন migration বাকি তা জানা যায়নি। এই লেখাটুকু আমাকে পাঠান:" "$OUT"
 mapfile -t PENDING < <(printf '%s\n' "$OUT" | grep -oE '[0-9]{4}_[0-9]{2}_[0-9]{2}_[0-9]{6}_[A-Za-z0-9_]+' | sort -u)
 [ "${#PENDING[@]}" -gt 0 ] || [[ "$OUT" == *"No pending migrations"* ]] || stop "কোন migration বাকি তা জানা যায়নি। এই লেখাটুকু আমাকে পাঠান:" "$OUT"
 
@@ -117,23 +125,30 @@ echo "backup: $BK ($(du -h "$BK" | cut -f1))"
 
 # ---------------------------------------------------------------- ৫
 step "৫. api, queue-worker, scheduler নতুন কোডে চালু"
+# লগ এখন volume-এ থাকে, deploy-এ মোছে না: এখনকার শেষ কোথায় তা টুকে রাখা হয়, যাচাইয়ে শুধু তার পরের লেখা দেখা হবে
+dc run --rm --no-deps -T -u www-data --entrypoint sh api -c 'cd storage/logs && rm -f .seen && for f in *.log; do [ ! -f "$f" ] || echo "$(wc -c < "$f") $f" >> .seen; done' || warn "আগের লগের শেষ টুকে রাখা যায়নি; নিচের লগে আগের ত্রুটিও থাকতে পারে।"
 LIVE=1
 dc up -d --no-deps --force-recreate api queue-worker scheduler
 # নতুন api আগে নিজের সেটিং তৈরি করে, তারপর php-fpm চালু করে; তার আগে migration শুরু হয় না
 dc exec -T api sh -c 'for i in $(seq 180); do grep -q php-fpm /proc/1/comm && exit 0; sleep 1; done; exit 1' || { dc logs --tail 30 api; stop "নতুন api চালু হয়নি।"; }
 echo "নতুন api চালু হয়েছে।"
+# সাইট, queue-worker ও scheduler সবাই www-data; আগে root-এর নামে লেখা ফাইল থাকলে তারা পড়তে বা মুছতে পারে না
+dc exec -T -u root api chown -R www-data:www-data storage
 
 step "৬. migration"
-dc exec -T api php artisan migrate --force
+dc exec -T -u www-data api php artisan migrate --force
 
 step "৬ক. নির্দেশিকার লেখা (সুপার অ্যাডমিনের বদলানো লেখা ছোঁয় না)"
-dc exec -T api php artisan db:seed --class=PageGuideSeeder --force
-dc exec -T api php artisan db:seed --class=CashBookGuideSeeder --force
+dc exec -T -u www-data api php artisan db:seed --class=PageGuideSeeder --force
+dc exec -T -u www-data api php artisan db:seed --class=CashBookGuideSeeder --force
+
+step "৬খ. শিক্ষার্থীর পাসওয়ার্ড (যাদের পাসওয়ার্ড এখনো আইডি, শুধু তারা নতুনটি পায়; আবার চালালে ক্ষতি নেই)"
+dc exec -T -u www-data api php artisan students:issue-passwords </dev/null
 
 step "৭. storage-এর মালিক ঠিক করা ও cache পরিষ্কার"
 dc exec -T -u root api chown -R www-data:www-data storage
-dc exec -T api php artisan cache:clear
-dc exec -T api php artisan route:clear
+dc exec -T -u www-data api php artisan cache:clear
+dc exec -T -u www-data api php artisan route:clear
 # ওয়েবসাইটের ছবি nginx নিজে দেয় (docker-compose.prod.yml, D293); api-র দিকের লিংকও এখানে নিশ্চিত করা হয়
 dc exec -T -u root api php artisan storage:link --force || warn "api-র storage link হয়নি।"
 
@@ -180,8 +195,17 @@ else
   done
 fi
 
-LEFT="$(dc exec -T api php artisan migrate:status --pending 2>&1 || true)"
+LEFT="$(dc exec -T -u www-data api php artisan migrate:status --pending 2>&1 || true)"
 if [[ "$LEFT" == *"No pending migrations"* ]]; then echo "ঠিক আছে: কোনো migration বাকি নেই"; else warn "এখনো migration বাকি দেখাচ্ছে"; fi
+
+# queue-worker ও scheduler যে ফাইল লেখে, সাইট তা পড়তে পারে কি না (নইলে ZIP-এর যাচাইয়ের পাতা খোলে না)
+APP='require "vendor/autoload.php"; $a = require "bootstrap/app.php"; $a->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); $d = Illuminate\Support\Facades\Storage::disk("private"); '
+for s in queue-worker scheduler; do
+  f="deploy-check/$s/x.txt"
+  if dc exec -T "$s" php -r "$APP exit(\$d->put('$f', 'ok') ? 0 : 1);" && dc exec -T -u www-data api php -r "$APP exit(\$d->get('$f') === 'ok' && \$d->deleteDirectory('deploy-check') ? 0 : 1);"; then
+    echo "ঠিক আছে: $s-এর লেখা ফাইল সাইট পড়তে ও মুছতে পারে"
+  else warn "$s-এর লেখা ফাইল সাইট পড়তে পারছে না"; fi
+done
 
 for s in api queue-worker scheduler nginx mysql redis; do
   ids="$(dc ps -aq "$s" || true)"; bad=""; [ -n "$ids" ] || bad="নেই"
@@ -194,11 +218,12 @@ for s in api queue-worker scheduler nginx mysql redis; do
   if [ -z "$bad" ]; then echo "ঠিক আছে: $s চলছে"; else warn "$s ঠিকমতো চলছে না ($bad)"; fi
 done
 
-# লগ: এই container-গুলো এইমাত্র নতুন তৈরি, তাই এদের লগে শুধু নতুন কোডের কথা থাকে। মানুষের তথ্য থাকতে পারে এমন অংশ বাদ দিয়ে দেখানো হয়।
+# লগ: storage/logs সবার একটিই, সেখান থেকে শুধু এই deploy-এর পরের লেখা (ধাপ ৫-এ টুকে রাখা জায়গার পর); container-এর নিজের লগ এইমাত্র নতুন। মানুষের তথ্য থাকতে পারে এমন অংশ বাদ দিয়ে দেখানো হয়।
 logs() {
   local s id
-  for s in api queue-worker scheduler; do
-    { dc exec -T "$s" sh -c 'cat storage/logs/*.log' 2>/dev/null || true; for id in $(dc ps -aq "$s"); do docker logs "$id" 2>&1 </dev/null; done; } \
+  for s in server api queue-worker scheduler; do
+    { if [ "$s" = server ]; then dc exec -T api sh -c 'cd storage/logs && for f in *.log; do [ ! -f "$f" ] || tail -c +$(( $(sed -n "s/ $f\$//p" .seen 2>/dev/null || echo 0) + 1 )) "$f"; done' 2>/dev/null || true
+      else for id in $(dc ps -aq "$s"); do docker logs "$id" 2>&1 </dev/null; done; fi; } \
       | grep -aE '[A-Za-z]\.(ERROR|CRITICAL|ALERT|EMERGENCY): |PHP (Fatal|Parse) error|^\[[^]]*\] (ERROR|ALERT): ' | sed "s/^/$s: /" || true
   done
   # nginx: শুধু api-র সঙ্গে সমস্যা; bot-এর হারানো ফাইল চাওয়া (404) বা লগইনের সীমা ত্রুটি নয়
@@ -213,6 +238,13 @@ if [ -z "$ERR" ]; then echo "ঠিক আছে: server-এর লগে কো
 else
   warn "server-এর লগে $(printf '%s\n' "$ERR" | wc -l | tr -d ' ') টি ত্রুটি আছে; শেষ কয়েকটি:"$'\n'"$(printf '%s\n' "$ERR" | tail -5 | clean)"
 fi
+
+# ---------------------------------------------------------------- ১১
+step "১১. Docker-এর পুরনো build cache মোছা"
+# প্রতিবার build-এ কয়েক GB জমে C ড্রাইভ ভরে যায়। শুধু অব্যবহৃত build cache মোছে; image, container, volume (ডেটাবেস, ছবি) ছোঁয় না।
+# না হলেও লাইভের কোনো ক্ষতি নেই, তাই এটি সতর্কতা নয় ও exit code বদলায় না।
+if FREED="$(timeout 300 docker builder prune -f </dev/null 2>&1)"; then printf '%s\n' "$FREED" | tail -n 1
+else echo "cache মোছা যায়নি; সাইটের কোনো সমস্যা নেই, পরের বার আবার চেষ্টা হবে।"; fi
 
 # ----------------------------------------------------------------
 step "শেষ"

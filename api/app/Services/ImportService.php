@@ -106,6 +106,7 @@ class ImportService
         }
         $job->update(['status' => 'done', 'finished_at' => now(), 'summary' => $this->summary($job, 'run')]);
         AuditLog::record('import.run', $job, ['created' => $job->summary['ok'] ?? 0], $job->created_by);  // queued: no logged-in user (FIX.1)
+        app(\App\Services\Notifications\OfficeAnnouncer::class)->importEnded($job);   // D365 PUSH.3
     }
 
     /** Removes what the run created - except rows something depends on since, and money / results (D32): listed, never forced */

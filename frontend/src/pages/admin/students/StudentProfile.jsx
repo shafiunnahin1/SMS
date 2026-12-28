@@ -25,6 +25,7 @@ import Modal from '../../../ui/variants/Modal'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePrint } from '../../../hooks/usePrint'
 import StudentForm from '../../../features/students/StudentForm'   // D315 SF.2
+import StudentPassword from '../../../features/students/StudentPassword'   // D381 STPW.1
 import DueBlockCard from '../../../features/fees/DueBlockCard'
 import { batchLabel } from '../../../lib/batchLabel'
 
@@ -60,6 +61,7 @@ export default function StudentProfile() {
       <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
         value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
+      {tab === 'profile' && !s.anonymized_at && <StudentPassword key={s.id} student={s} />}
       {tab === 'profile' && <Referrer student={s} onSaved={refresh} />}
       {tab === 'enrollments' && <Enrollments studentId={id} onChanged={refresh} />}
       {tab === 'consents' && <Consents studentId={id} />}

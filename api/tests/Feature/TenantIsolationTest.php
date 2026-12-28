@@ -90,6 +90,15 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/admission/cycles/{id}/applications' => fn (array $other) => $this->seedCycle($other),   // D209 ACY.2
             'POST api/v1/admission/cycles/{id}/test-marks' => fn (array $other) => $this->seedCycle($other),   // D209 ACY.3
             'POST api/v1/admission/leads/{id}/confirm' => fn (array $other) => $this->seedLead($other),   // D209 ACY.4
+            // D383 WIFI.6
+            'POST api/v1/presence/requests/{id}/cancel' => $request = fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\StaffAttendanceRequest::create(['user_id' => $other['admin']->id, 'teacher_id' => \App\Models\Teacher::firstOrCreate(['user_id' => $other['admin']->id], ['employee_id' => 'WIFI6'])->id, 'date' => '2026-11-18', 'check_in' => '09:00', 'status' => 'pending'])->id),
+            'POST api/v1/teacher-attendance/requests/teacher/{id}/decision' => $request, 'POST api/v1/teacher-attendance/requests/staff/{id}/decision' => $request,
+            // D383 WIFI.1
+            'POST api/v1/presence/networks/{id}/revoke' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\PresenceNetwork::create(['bssid' => 'aa:bb:cc:00:00:01', 'registered_by' => $other['admin']->id, 'registered_at' => now()])->id),
+            'POST api/v1/presence/phones/{id}/decision' => fn (array $other) => Tenancy::as($other['institution'], fn () => tap(\App\Models\MobileDevice::create(['user_id' => $other['admin']->id, 'device_uuid' => (string) \Illuminate\Support\Str::uuid(), 'platform' => 'android', 'app_version' => '1.2.0']), fn ($d) => $d->forceFill(['attendance_status' => 'pending'])->save())->id),
+            'POST api/v1/presence/gaps/{id}/decision' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\PresenceGap::create(['user_id' => $other['admin']->id, 'date' => '2026-11-18', 'out_at' => now(), 'status' => 'auto_counted'])->id),
+            'POST api/v1/students/{id}/password' => fn (array $other) => $this->seedStudent($other),   // D381 STPW.1
+            'POST api/v1/students/{id}/password/show' => fn (array $other) => $this->seedStudent($other),
             'POST api/v1/students/{id}/tc' => fn (array $other) => $this->seedStudent($other),   // D210 PTC.1
             'POST api/v1/students/{id}/certificates' => fn (array $other) => $this->seedStudent($other),   // D210 CERT.1
             'GET api/v1/letters/{id}/pdf' => fn (array $other) => $this->seedLetter($other),   // D210 LTR.1
@@ -115,6 +124,10 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/fees/installments/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeInstallment::where('plan_id', $this->seedInstallmentPlan($other))->value('id')),
             'POST api/v1/letters/{id}/cancel' => fn (array $other) => $this->seedLetter($other),
             'GET api/v1/public/fee-receipts/{code}' => null,   // D324 FEE.4: not a row id - CrossTenantRouteTest::NOT_ROW_IDS, ReceiptLinkTest
+            // D379 LGL.1: {doc} is the word privacy or terms, not a row; LegalTextTest: another institution's text is never read or changed
+            'GET api/v1/public/legal/{doc}' => null,
+            'PUT api/v1/admin/settings/legal/{doc}' => null,
+            'POST api/v1/admin/settings/legal/{doc}/publish' => null,
             'GET api/v1/public/verify/{code}' => null,   // D210 CERT.1: not a row id - CrossTenantRouteTest::NOT_ROW_IDS, CertificateTest
             'GET api/v1/certificates/{id}/pdf' => fn (array $other) => $this->seedCertificate($other),
             'POST api/v1/certificates/{id}/cancel' => fn (array $other) => $this->seedCertificate($other),
@@ -503,9 +516,23 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/students/{id}/health' => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/health/reports/{programId}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Program::value('id') ?? \App\Models\Program::create(['name' => 'HLT-P'])->id),
             'GET api/v1/parent/children/{id}/health' => null,   // parent only: CrossTenantRouteTest plan
+            'PUT api/v1/sms/templates/{code}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\SmsTemplate::firstOrCreate(['code' => 'own_isolation'], ['name' => 'T', 'category' => 'promotional', 'body' => ['bn' => 'x']])->code),   // D374 CPL.1
+            'GET api/v1/fees/reminders/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'GET api/v1/fees/reminders/{id}/people' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/estimate' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/sms' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/fees/reminders/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other, 'reminder'),   // D377 DUE.1
+            'POST api/v1/sms/emergency/{id}/all-clear' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),   // D374 CPL.3
+            'GET api/v1/sms/emergency/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other, 'emergency'),
+            'POST api/v1/sms/campaigns/{id}/cancel' => fn (array $other) => $this->seedSmsCampaign($other),   // D374 CPL.2
+            'POST api/v1/sms/campaigns/{id}/estimate' => fn (array $other) => $this->seedSmsCampaign($other),
+            'GET api/v1/sms/campaigns/{id}/report' => fn (array $other) => $this->seedSmsCampaign($other),
+            'POST api/v1/sms/campaigns/{id}/schedule' => fn (array $other) => $this->seedSmsCampaign($other),
+            'POST api/v1/sms/campaigns/{id}/send' => fn (array $other) => $this->seedSmsCampaign($other),
             'PUT api/v1/meetings/{id}' => fn (array $other) => $this->seedMeeting($other),   // D235 MTG.1
             'PATCH api/v1/meetings/{id}/cancel' => fn (array $other) => $this->seedMeeting($other),
             'PATCH api/v1/meetings/{id}/complete' => fn (array $other) => $this->seedMeeting($other),
+            'GET api/v1/messages/{id}' => null,   // D374 MSG.1, parent and teacher only: CrossTenantRouteTest plan
             'PATCH api/v1/parent/meetings/{id}/confirm' => null,   // parent only: CrossTenantRouteTest plan
             'PATCH api/v1/parent/meetings/{id}/reschedule' => null,
             'PATCH api/v1/parent/meetings/{id}/cancel' => null,
@@ -727,6 +754,11 @@ class TenantIsolationTest extends TestCase
     {
         $student = $this->seedStudent($t);
         return Tenancy::as($t['institution'], fn () => \App\Models\BehaviorLog::firstOrCreate(['title' => 'BHV-B'], ['student_id' => $student, 'reported_by' => \App\Models\User::where('institution_id', $t['institution']->id)->value('id'), 'type' => 'negative', 'date' => '2026-10-01'])->id);
+    }
+
+    private function seedSmsCampaign(array $other, string $kind = 'campaign'): int
+    {
+        return Tenancy::as($other['institution'], fn () => \App\Models\SmsCampaign::create(['kind' => $kind, 'title' => 'T', 'body' => 'x', 'audience' => ['type' => 'all_parents'], 'status' => 'draft'])->id);
     }
 
     private function seedMeeting(array $t): int
@@ -1130,7 +1162,7 @@ class TenantIsolationTest extends TestCase
                     $this->api($method, $this->hostOf($me['institution']), $path, $me['admin'], ['code' => 'VALID', 'name' => 'Valid fixture', 'permission_keys' => ['staff.dashboard.accountant']])->assertNotFound();
                     continue;
                 }
-                $path = str_replace('{id}', (string) $id, substr($uri, strlen('api/v1/')));
+                $path = str_replace(['{id}', '{code}'], (string) $id, substr($uri, strlen('api/v1/')));
                 if (str_starts_with($uri, 'api/v1/hr/people/')) $path = str_replace('{type}', 'staff', $path);
                 if ($uri === 'POST api/v1/hr/advances/{id}/{action}') $path = str_replace('{action}', 'approve', $path);
                 if ($uri === 'POST api/v1/hr/payroll-runs/{id}/{action}') $path = str_replace('{action}', 'review', $path);

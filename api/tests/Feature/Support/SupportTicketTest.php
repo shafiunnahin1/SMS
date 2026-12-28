@@ -38,7 +38,8 @@ class SupportTicketTest extends TestCase
         $this->assertMatchesRegularExpression('/^TKT-\d{4}-00001$/', $t1['ticket_no']);
         $this->assertMatchesRegularExpression('/^TKT-\d{4}-00002$/', $t2['ticket_no'], 'numbers are unique across institutions');
         $this->assertSame(now()->addHours(8)->toDateTimeString(), Tenancy::as($a, fn () => SupportTicket::find($t1['id'])->first_response_due_at->toDateTimeString()));
-        $this->assertSame(1, $sa->fresh()->notifications()->count(), 'urgent ticket: the platform is told (in-app)');
+        // D365 BELL.3: the platform hears of every ticket; an urgent one has its own words
+        $this->assertSame(['support_new', 'support_urgent'], $sa->fresh()->notifications()->get()->pluck('data.type')->sort()->values()->all(), 'the platform is told of each ticket (in-app)');
         $this->api('POST', $ha, 'support/tickets', $teacher, ['subject' => 'x', 'category' => 'general', 'priority' => 'low', 'body' => 'x'])->assertForbidden();
         $this->api('POST', $ha, 'support/tickets', $admin, ['subject' => 'x', 'category' => 'other', 'priority' => 'low', 'body' => 'x'])->assertStatus(422);
         $this->assertCount(1, $this->api('GET', $ha, 'support/tickets', $acct)->assertOk()->json('data'), 'own institution only');

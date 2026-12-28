@@ -29,7 +29,7 @@ Maatwebsite/Excel প্যাকেজ দিয়ে implement করা হ�
 ### Auto-generated (do NOT fill)
 - `student_id` — auto: DHA-2025-0001 format
 - `admission_date` — defaults to today if left blank
-- User account — created automatically, password = student_id
+- User account — created automatically with a generated 8-digit password (D381; never the student ID)
 
 ### Template Sheets
 1. **Students** — fill student data here
@@ -106,7 +106,7 @@ class StudentImport implements
                 // Student login = student ID (users.username). No fake e-mail, phone stays NULL (docs/AUTHORIZATION.md)
                 $user = User::create([
                     'institution_id' => $this->institutionId, 'name' => $name, 'username' => $code, 'role' => 'student',
-                    'password' => bcrypt($code), 'must_change_password' => 1,
+                    'password' => /* D381: StudentPasswordService::issue() */ bcrypt($generated), 'must_change_password' => 0,
                 ]);
                 $student = Student::create([
                     'institution_id' => $this->institutionId, 'user_id' => $user->id, 'student_id' => $code,
@@ -293,7 +293,7 @@ class InstructionsSheet implements FromArray, WithTitle
             ['AUTO-GENERATED (leave these blank):'],
             ['  student_id     — Auto: DHA-2025-0001 format'],
             ['  User account   — Created automatically'],
-            ['  Password       — Auto-generated student_id'],
+            ['  Password       — generated, 8 digits (student page, D381)'],
             [''],
             ['LIMITS:'],
             ['  Max 500 students per file'],
@@ -733,7 +733,7 @@ export default function StudentImport() {
           <li>• gender must be exactly: <b>male</b> / <b>female</b> / <b>other</b></li>
           <li>• date_of_birth format: <b>YYYY-MM-DD</b> (e.g. 2010-05-15)</li>
           <li>• student_id is auto-generated — leave blank</li>
-          <li>• Default password = auto-generated student_id</li>
+          <li>• Password = 8 generated digits, seen on the student's page (D381)</li>
           <li>• Same guardian_phone → students linked to one parent account</li>
           <li>• Max <b>50 students</b> per file for instant result | <b>500</b> via queue</li>
           <li>• Do NOT modify column headers in row 1 of the template</li>

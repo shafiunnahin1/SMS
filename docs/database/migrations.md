@@ -355,6 +355,7 @@ php artisan make:migration create_import_rows_table
 php artisan make:migration create_notice_receipts_table
 php artisan make:migration create_sms_templates_table
 php artisan make:migration create_sms_campaigns_table
+php artisan make:migration create_fee_reminder_students_table   # D377 DUE.2
 php artisan make:migration create_ledger_accounts_table
 php artisan make:migration create_vouchers_table
 php artisan make:migration create_voucher_lines_table
@@ -493,6 +494,13 @@ php artisan make:migration add_next_due_date_to_fee_payments_table
 ```
 `vehicle_locations` (Revision 5, not built yet) is created in its D268 redesign (`trip_id`, `source`, `sent_by`, ...); `consents.type` is VARCHAR, so `location` needs no migration. Tenant purge order: `vehicle_locations`, `transport_boardings` before `transport_trips`; `sync_conflicts`, `presence_events` before `mobile_sync_operations` before `mobile_devices`.
 
+## D378 — push in the browser
+
+```bash
+php artisan make:migration add_web_to_mobile_devices_platform      # WPUSH.1: ENUM gains `web`
+php artisan make:migration create_platform_push_devices_table         # WPUSH.3: browsers of the platform's own people (no institution_id)
+```
+
 ## D276 — RM sync `updated_at` (amends D273 (4))
 
 ```bash
@@ -525,3 +533,30 @@ None remain. D200 (SUBL.1, 2026-11-09) deployed the three leave-substitution tab
 php artisan make:migration create_cash_book_periods_table   # 2027_01_22_000001
 ```
 `cash_book_periods` is tenant scoped and append-only (D32): a close row, and a later `reopen` row (`reverses_id`) to undo it. Purged with the cash book history.
+
+## D379 — privacy policy and terms of an institution
+
+```bash
+php artisan make:migration create_institution_legal_texts_table   # D379 LGL.1
+```
+Tenant scoped; purge before `users`.
+
+```bash
+php artisan make:migration add_issued_password_to_users   # D381 STPW.1
+```
+Nullable, encrypted; never exported.
+
+```bash
+php artisan make:migration add_attendance_phone_to_mobile_devices     # D383 WIFI.1
+php artisan make:migration scope_attendance_key_to_institution           # D383 WIFI.1, D12
+```
+The three presence tables listed under RM above were brought forward: one migration, `2027_02_03_000001`, makes them. Tenant scoped; purge `presence_gaps`, `presence_events`, `presence_networks` before `mobile_devices` and `users`. `presence_events.mobile_sync_operation_id` has no foreign key until RM creates `mobile_sync_operations`. The key hash, the salt and the routers' last public addresses are never exported.
+
+```bash
+php artisan make:migration create_staff_attendance_requests_table   # D383 WIFI.6
+```
+Tenant scoped; purge before `teachers`, `staff_members` and `users`.
+
+```bash
+php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
+```

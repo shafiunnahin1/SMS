@@ -20,6 +20,10 @@ import AiChat from '../pages/ai/AiChat'
 import Risk from '../pages/risk/Risk'
 import Reports from '../pages/reports/Reports'
 import SmsCenter from '../pages/admin/sms/SmsCenter'
+import SmsTemplates from '../pages/admin/sms/SmsTemplates'
+import SmsCampaigns from '../pages/admin/sms/SmsCampaigns'
+import FeeReminders from '../pages/admin/fees/FeeReminders'
+import SmsEmergency from '../pages/admin/sms/SmsEmergency'
 import Behavior from '../pages/behavior/Behavior'
 import QbPapers from '../pages/qb/QbPapers'
 import CoverDesk from '../pages/substitution/CoverDesk'
@@ -74,6 +78,11 @@ const PAGES = [
   { key: 'admission', name: 'admission: the list of the chosen', path: '/admin/admission', el: AdmissionCycles, open: ['applications'], data: { '/admission/cycles': d([cycle({ id: 8, status: 'listing' })]), '/admission/cycles/8/applications': d([applicant({ list_status: 'selected' }), applicant({ id: 32, application_no: 'A-2', list_status: 'waiting' })], { meta: { status: 'listing', application_fee: '0.00', methods: [] } }) } },
   { key: 'waivers', path: '/admin/fees/waivers', el: FeeWaivers, data: { '/fees/waivers': d([waiver(1, 'pending'), waiver(2, 'approved', true)], { meta: { current_page: 1, last_page: 1 } }) } },
   { key: 'dues', path: '/admin/fees/dues', el: FeeLedger, data: { '/fees/report': d({ month: '2026-12', collected: '100.00', receipts: 1, waived: '0.00', outstanding: '0.00', by_method: [], by_category: [], defaulters: [] }), '/fees/payments': d([], { meta: { current_page: 1, last_page: 1 } }) } },
+  { key: 'fee-reminders', path: '/admin/fees/reminders', el: FeeReminders, open: ['open-1'], adminOnly: ['button auto-edit', 'button unchoose-3'],   // D377 (8): the automatic settings are the admin's own
+     data: { '/fees/reminders': d({ options: { days: 2, max_days: 7, sms: true },
+    reminders: [{ id: 1, students: 2, sms: 'unseen', status: 'scheduled', rest_open: true, sent: 0, failed: 0, recipients: 0, scheduled_at: '2026-12-28T04:00:00Z', created_at: '2026-12-26T04:00:00Z' }] }, { meta: { page: 1, last_page: 1 } }),
+    '/fees/reminders/settings': d({ settings: { on: true, days: [5], hour: 9, who: 'all', sms: true, sms_days: 2 }, next_at: '2027-01-05T03:00:00Z', chosen: [{ id: 3, name: 'Rafi', choice: 'exclude' }] }),
+    '/fees/reminders/1/report': d({ told: 1, seen: 0, cost: '0.00', rows: [] }), '/fees/reminders/1/people': d([], { meta: { page: 1, last_page: 1 } }), '/programs': d([]), '/batches': d([]) } },
   { key: 'library', path: '/admin/library', el: Library, data: { '/library/books': d([{ id: 4, title: 'Gitanjali', author: 'Tagore', isbn: null, category: 'Poetry', shelf_location: 'A1', total_copies: 2, available_copies: 1, published_year: null }], { meta: { categories: ['Poetry'] } }), '/library/overdue': d([fined]), '/library/settings': d({ loan_days: 14, fine_per_day: '5.00', max_books: 2 }) } },
   { key: 'visitors', path: '/admin/visitors', el: Visitors, data: { '/visitors': d({ date: '2026-11-21', inside: [v({})], left: [v({ id: 2, visitor_name: 'Rahima', check_out: '2026-11-21T04:00:00Z' })] }), '/visitors/today': d({ date: '2026-11-21', inside: [v({})], left: [v({ id: 2, visitor_name: 'Rahima', check_out: '2026-11-21T04:00:00Z' })] }), '/visitors/report': d({ from: '2026-11-21', to: '2026-11-21', total: 2, per_day: {}, per_purpose: {}, entries: [v({})] }) } },
   { key: 'alumni', path: '/admin/alumni', el: Alumni, data: { '/alumni': d([rafi]), '/alumni/candidates': d([{ id: 8, name: 'Nila', student_id: '2501010002', last_class: 'Class 10', status: 'completed', graduation_year: 2026 }]), '/alumni/stats': d({ total: 1, years: [{ year: 2025, total: 1, verified: 0 }] }), '/alumni/settings': d({ directory: false }) } },
@@ -85,6 +94,13 @@ const PAGES = [
   { key: 'risk', path: '/admin/risk', el: Risk, data: { '/risk/flags': d([flag]), '/risk/settings': d(limits) } },
   { key: 'reports', path: '/admin/reports', el: Reports },
   { key: 'sms', path: '/admin/sms', el: SmsCenter, data: { '/sms-logs': d([sms(1, 'pending'), sms(2, 'sent')], { meta: { next_cursor: null } }), '/subscription/sms-credits': d({ balance: '10.00', spent_this_month: '0.00', sent_this_month: 0, rate: '0.25', transactions: [] }) } },
+  { key: 'sms-templates', path: '/admin/sms/templates', el: SmsTemplates, open: ['text-absent_alert', 'text-own_a'], data: { '/sms/templates': d({ locales: ['bn', 'en'], modes: { attendance_absent: 'auto' }, own_words: [{ word: 'due_amount', label: 'Due amount' }], own_categories: ['promotional', 'emergency'],
+    own: [{ code: 'own_a', name: 'Camp', category: 'promotional', is_active: true, body: { bn: 'x' } }],
+    system: [{ code: 'absent_alert', name: 'Absence', event: 'attendance_absent', words: [{ word: 'date', label: 'Date' }], required: ['date'], body: { bn: { text: 'a {date}', original: 'b {date}', changed: true }, en: { text: 'c {date}', original: 'c {date}', changed: false } } }] }) } },
+  { key: 'sms-campaigns', path: '/admin/sms/campaigns', el: SmsCampaigns, open: ['open-1', 'open-2'], data: { '/sms/campaigns': d({ options: { locale: 'bn', audiences: [], templates: [] },
+    campaigns: [{ id: 1, title: 'Draft', body: 'x', audience: { type: 'staff' }, audience_label: 'Staff', status: 'draft' }, { id: 2, title: 'Running', body: 'x', audience: { type: 'staff' }, audience_label: 'Staff', status: 'sending', sent: 1, failed: 0, recipients: 2, scheduled_at: '2026-12-01T05:00:00Z' }] }), '/sms/campaigns/2/report': d({ rows: [], cost: '0.00' }) } },
+  { key: 'emergency', path: '/admin/sms/emergency', el: SmsEmergency, open: ['open-1'], data: { '/sms/emergency': d({ options: { locale: 'bn', words: [], audiences: [], templates: [] },
+    campaigns: [{ id: 1, title: 'Closed', body: 'x', audience: { type: 'staff' }, audience_label: 'Staff', status: 'done', sent: 1, failed: 0, recipients: 1, scheduled_at: '2026-12-01T05:00:00Z' }] }), '/sms/emergency/1/report': d({ rows: [], cost: '0.00', all_clear: { sent_at: null, recipients: 1, cost: '0.40' } }) } },
   { key: 'behavior', name: 'behavior: one student', open: ['find'], path: '/admin/behavior', el: Behavior, data: { '/behavior': d([entry({})]), '/behavior/find': d(pupil), '/students/7/behavior': d({ student: pupil, summary: { positive: 1, negative: 1, neutral: 0 }, entries: [entry({})] }) } },
   { key: 'qb-papers', path: '/admin/question-bank/papers', el: QbPapers, data: { '/question-bank/paper-folders': d([{ id: 1, parent_id: null, name: 'Exam', papers: 1 }]), '/question-bank/papers': d([{ id: 9, title: 'Draft paper', status: 'draft', total_marks: '10.00', qb_paper_folder_id: null }, { id: 10, title: 'Final paper', status: 'final', total_marks: '20.00', qb_paper_folder_id: null }]) } },
   { key: 'substitution', path: '/admin/academic/substitutions', el: CoverDesk, data: { '/hr/substitution-slots': d({ total: 1, slots: [slot] }), '/hr/leaves/4/substitution-slots/9/candidates': d([{ id: 7, name: 'Free teacher' }]) } },
@@ -92,12 +108,13 @@ const PAGES = [
   { key: 'cashbook', name: 'cashbook: an open day', path: '/admin/fees/cashbook', el: Money.CashBook, data: { '/cashbook/ledger': d({ from: '2026-12-24', to: '2026-12-24', heads: { income: [], expense: [] }, income: { previous: '0.00', total: '0.00', closing: '0.00', days: [] }, expense: { previous: '0.00', total: '0.00', closing: '0.00', days: [] } }), '/cashbook': d({ status: 'open', methods: [], history: [] }) } },
   { key: 'teachers', path: '/admin/teachers', el: TeacherList, data: { '/teachers': d([teacher], { meta: { current_page: 1, last_page: 1, total: 1 } }) } },
   { key: 'exams', name: 'exams: the marks of a subject', path: '/admin/exams/3/entry/7', route: '/admin/exams/:examId/entry/:subjectId', el: MarksEntry, data: { '/exams/3/subjects/7/entry': d(sheet) } },
-  { key: 'sms-sender', path: '/admin/settings/sms', el: SmsSettings, data: { '/admin/settings/sms-sender': d({ universal_enabled: true, own_enabled: false, sender_id: 'SCHOOL', api_key_set: true, api_key_hint: '1234', effective: 'universal', universal_sender: 'X', rate: '0.25' }), '/admin/settings/sms-events': d({ events: { fee_paid: 'auto' }, defaults: {}, transactional: [] }) } },
+  { key: 'sms-sender', path: '/admin/settings/sms', el: SmsSettings, data: { '/admin/settings/sms-sender': d({ universal_enabled: true, own_enabled: false, sender_id: 'SCHOOL', api_key_set: true, api_key_hint: '1234', effective: 'universal', universal_sender: 'X', rate: '0.25' }), '/admin/settings/sms-events': d({ events: { fee_paid: 'auto' }, defaults: {}, transactional: [] }), '/admin/settings/push': d({ enabled: true, ready: true, events: { fee_paid: true } }) } },
   { key: 'roll-setup', path: '/admin/academic/roll-setup', el: RollSetup, open: ['class'], data: { '/academic/years': d([{ id: 9, name: '2027', start_date: '2099-01-01', end_date: '2099-12-31', is_current: false }]), '/academic/years/9/roll-setup': d(rolls), '/academic/years/9/result-sheets': d([{ id: 31, name: 'Final', version: 1, program: 'Class 10' }]) } },
   { key: 'qb-papers', name: 'qb-papers: an answer sheet form being made', path: '/admin/question-bank/papers/9/omr', route: '/admin/question-bank/papers/:id/omr', el: QbOmr, data: { '/question-bank/papers/9': d({ id: 9, title: 'Test', sections: [] }), '/question-bank/papers/9/omr-form': d(omr), '/question-bank/papers/9/omr-form/scans': d([scan], { meta: { last_page: 1 } }) } },
   { key: 'qb-papers', name: 'qb-papers: the scanned answer sheets', path: '/admin/question-bank/papers/9/omr', route: '/admin/question-bank/papers/:id/omr', el: QbOmr, data: { '/question-bank/papers/9': d({ id: 9, title: 'Test', sections: [] }), '/question-bank/papers/9/omr-form': d({ ...omr, locked_at: '2026-12-01' }), '/question-bank/papers/9/omr-form/scans': d([scan], { meta: { last_page: 1 } }) } },
   { key: 'hr-components', path: '/admin/hr/components', el: Hr.Components, data: { '/hr/salary-components': d([{ id: 1, code: 'BASIC', name: { en: 'Basic' }, type: 'earning', calc: 'fixed', is_active: true }]) } },
   { key: 'hr-increments', path: '/admin/hr/increments', el: Hr.Increments, data: { '/hr/revisions': d([{ id: 1, kind: 'increment', status: 'proposed', payee_type: 'staff', payee_id: 2, payee_name: 'S', basic_old: '1.00', basic_new: '2.00', effective_from: '2027-01-01' }]) } },
+  { key: 'leave', path: '/admin/hr/leave', el: Hr.Leave, data: { '/hr/leaves': d([{ id: 1, name: 'S', leave_type: 'Casual', from_date: '2099-01-01', to_date: '2099-01-01', status: 'pending' }]), '/hr/leave-types': d([{ id: 1, name: 'Casual', max_days_per_year: 10, is_paid: true }]) } },
   { key: 'hr-payroll', path: '/admin/hr/payroll', el: Hr.Payroll, data: { '/hr/payroll-runs': d([{ id: 1, month: '2026-12', status: 'draft', gross_total: '0.00', net_total: '0.00' }, { id: 2, month: '2026-11', status: 'approved' }]) } },
 ]
 
@@ -121,20 +138,25 @@ const READS = {
   risk: ['field attendance_high (off)', 'field attendance_watch (off)', 'field consecutive_absent_high (off)', 'field dues_high (off)', 'field dues_watch (off)', 'field level', 'field marks_drop_high (off)', 'field marks_drop_watch (off)', 'field notify_parents (off)', 'field window_days (off)'],
   reports: ['button pdf', 'button pdf (off)', 'button xlsx', 'button xlsx (off)', 'field Month', 'field batch', 'field program'],
   sms: ['field Status'],
+  'sms-templates': ['button English', 'button text-absent_alert', 'button text-own_a', 'button বাংলা', 'field body_bn (read only)', 'field category (off)', 'field is_active (off)', 'field name (read only)'],
+  'sms-campaigns': ['button open-1', 'button open-2', 'field report_status'],
+  'fee-reminders': ['button auto-cost', 'button open-1', 'button show-dues', 'field min', 'field program', 'field seen'],
+  emergency: ['button open-1', 'field report_status'],
   'behavior: one student': ['button find', 'field student_code', 'field type_filter'],
   'qb-papers': ['button Question papers', 'button open-folder', 'button open-paper'],
   substitution: ['button All periods of this leave', 'field From', 'field Show', 'field To'],
   teachers: ['button KarimEmployee ID:E-4Mobile:01711000004'],
   'exams: the marks of a subject': ['field Absent (off)', 'field Mitu Marks (read only)', 'field Rafi Marks (read only)'],
-  'sms-sender': ['button balance-refresh', 'field api_key', 'field fee_paid (off)', 'field own_enabled', 'field sender_id', 'field universal_enabled'],
+  'sms-sender': ['button balance-refresh', 'field api_key', 'field fee_paid (off)', 'field own_enabled', 'field push_enabled (off)', 'field push_fee_paid (off)', 'field sender_id', 'field universal_enabled'],
   'roll-setup': ['button 1Name:Rafi S-7Merit score:80.00', 'button PDF', 'field Academic year', 'field Exam', 'field If an exam was missed', 'field If scores are equal', 'field Percent', 'field Roll by hand Rafi', 'field Rolls from the result sheet (off)', 'field program'],
   'qb-papers: an answer sheet form being made': [],
   'qb-papers: the scanned answer sheets': ['button #6Roll: 12—Needs review', 'button Print', 'button csv'],
   cashbook: ['button JPG', 'button PDF', 'button Print', 'button Share', 'field Close date', 'field From', 'field To'],
   'cashbook: an open day': ['button JPG', 'button PDF', 'button Print', 'button Share', 'field Close date', 'field From', 'field To'],
   'hr-components': ['button BASICName:BasicType:Earning'],
-  'hr-increments': ['button StaffID:2Effective from:2027-01-01'],
-  'hr-payroll': ['button 2026-11Type:—Title:—', 'button 2026-12Type:—Title:—', 'button Register'],
+  'hr-increments': ['button SPerson type:StaffEffective from:2027-01-01'],
+  'hr-payroll': ['button 2026-11Type:—Title:—', 'button 2026-12Type:—Title:—', 'button Register', 'button items'],
+  leave: ['button CasualMost days a year:10Paid leave:Yes', 'button SType:CasualFrom:2099-01-01'],
 }
 
 const CONTROLS = 'button, a[href], input, select, textarea'
@@ -153,9 +175,11 @@ async function controls(page, user, kept = () => true) {
   api.get.mockImplementation((u) => Promise.resolve({ data: page.data?.[u] ?? COMMON[u] ?? { data: [] } }))
   useAuthStore.setState({ role: user.role, user })
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  // each `act` draws what has arrived; a part drawn then may ask for its own data, so it ends when it has been quiet twice
-  const settle = async () => { for (let calm = 0; calm < 2; calm = client.isFetching() ? 0 : calm + 1) await act(() => new Promise(r => setTimeout(r, 10))) }
   const { container, unmount } = render(<QueryClientProvider client={client}><MemoryRouter initialEntries={[page.path]}><Routes><Route path={page.route ?? '*'} element={<page.el />} /></Routes></MemoryRouter></QueryClientProvider>)
+  // each `act` draws what has arrived; a part drawn then may ask for its own data, so it ends when it has been quiet twice. A skeleton
+  // still on the page is not quiet either: on a slow machine the answer is in before the page has drawn it (at most a second of that)
+  const busy = (round) => client.isFetching() || (round < 100 && container.querySelector('[aria-busy="true"]'))
+  const settle = async () => { for (let calm = 0, round = 0; calm < 2; calm = busy(++round) ? 0 : calm + 1) await act(() => new Promise(r => setTimeout(r, 10))) }
   await settle()
   const seen = () => [...container.querySelectorAll(CONTROLS)].filter(kept).map(words)
   const all = seen()
@@ -186,8 +210,9 @@ describe('a page ticked for a teacher, an accountant or a staff member (D353)', 
     await controls(page, ADMIN)   // the first drawing loads the parts that a page fetches on demand
     const admin = await controls(page, ADMIN)
     expect(admin.length).toBeGreaterThan(0)
+    expect(admin).toEqual(expect.arrayContaining(page.adminOnly ?? []))
     for (const role of PEOPLE) {
-      expect(await controls(page, ticked(role, page.key, 'edit')), `${role}, edit`).toEqual(admin)
+      expect(await controls(page, ticked(role, page.key, 'edit')), `${role}, edit`).toEqual(admin.filter(c => !page.adminOnly?.includes(c)))
       const left = await controls(page, ticked(role, page.key, 'view'), e => !e.closest('[data-write]'))
       expect([...new Set(left)].filter(c => !c.startsWith('tab ') && !c.endsWith('(locked)')).sort(), `${role}, view`).toEqual(READS[name])
     }

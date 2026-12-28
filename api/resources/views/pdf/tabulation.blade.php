@@ -5,7 +5,7 @@
 @section('content')
 <style>
   table.tb { width: 100%; border-collapse: collapse; font-size: 9px; }
-  table.tb th, table.tb td { border: 1px solid #cccccc; padding: 2px 3px; text-align: center; }
+  table.tb th, table.tb td { border: 1px solid #000000; padding: 2px 3px; text-align: center; }
   table.tb th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.tb thead { display: table-header-group; }
   table.tb tr { page-break-inside: avoid; }

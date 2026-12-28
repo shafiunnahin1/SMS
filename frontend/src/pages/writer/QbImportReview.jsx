@@ -53,7 +53,7 @@ export default function QbImportReview() {
   const tree = useQuery({ queryKey: ['writer', 'curriculum'], queryFn: () => api.get('/writer/curriculum').then(r => r.data.data) })
   const types = useQuery({ queryKey: ['writer', 'types'], queryFn: () => api.get('/writer/question-types').then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['writer', 'import', id] })
-  const act = useMutation({ mutationFn: ({ method = 'post', url, body }) => api[method](`/writer/imports/${id}${url}`, body).then(r => r.data), onSuccess: refresh })
+  const act = useMutation({ mutationFn: ({ method = 'post', url, body, slow }) => api[method](`/writer/imports/${id}${url}`, body, ...(slow ? [{ timeout: 120000 }] : [])).then(r => r.data), onSuccess: refresh })
   const openEditor = useMutation({
     mutationFn: (recordId) => api.post(`/writer/imports/${id}/records/${recordId}/open-editor`).then(r => r.data.data),
     onSuccess: (data) => { refresh(); navigate(`/writer/questions/${data.question_id}`) },
@@ -102,7 +102,7 @@ export default function QbImportReview() {
   }
   const rejected = (r) => r.errors.length === 1 && r.errors[0].message === 'rejected by the reviewer'
   const finalize = () => openConfirm({ title: t('qbi.import_selected'), description: t('qbi.import_confirm'), onConfirm: async () => {
-    const r = await act.mutateAsync({ url: '/finalize' })
+    const r = await act.mutateAsync({ url: '/finalize', slow: true })   // a thousand questions with pictures take longer than the usual 30 seconds
     setResult(r.result)
   } })
   const applyBulk = async () => {
@@ -151,6 +151,7 @@ export default function QbImportReview() {
 
       {b.status === 'ready' && (
         <>
+          {b.pictures && <PictureLists pictures={b.pictures} t={t} n={n} />}
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={() => setBulkOpen(true)} data-testid="qbi-open-bulk">{t('qbi.bulk')}</Button>
             <Button variant="secondary" onClick={() => act.mutate({ url: '/select', body: { all_valid: true, selected: true } })} data-testid="qbi-select-valid">{t('qbi.select_valid')}</Button>
@@ -277,13 +278,13 @@ export default function QbImportReview() {
                       </div>
                     </header>
                     <div className="flex flex-col gap-3 px-5 py-4">
-                      <div className="text-base leading-8" dir="auto"><span className="whitespace-normal [overflow-wrap:anywhere]"><MathText text={r.payload.question_text ?? ''} /></span></div>
-                      <QuestionContent payload={r.payload} t={t} showAnswers={shownAnswers.has(r.id)} onToggleAnswers={() => setShownAnswers(old => {
+                      <div className="text-base leading-8" dir="auto"><span className="whitespace-normal [overflow-wrap:anywhere]"><RecordText pictures={r.pictures} text={r.payload.question_text ?? ''} /></span></div>
+                      <QuestionContent payload={r.payload} pictures={r.pictures} t={t} showAnswers={shownAnswers.has(r.id)} onToggleAnswers={() => setShownAnswers(old => {
                         const next = new Set(old); next.has(r.id) ? next.delete(r.id) : next.add(r.id); return next
                       })} />
                     {r.errors.length > 0 && (
                       <ul className="text-sm text-red-600" data-testid="qbi-errors">
-                        {r.errors.map((e, i) => <li key={i}><code dir="ltr">{e.path || '—'}</code>: {e.message}</li>)}
+                        {r.errors.map((e, i) => <li key={i}><code dir="ltr">{e.path || '—'}</code>: {e.code ? t(`qbi.error.${e.code}`, { name: e.name, defaultValue: e.message }) : e.message}</li>)}
                       </ul>
                     )}
                     {r.warnings.length > 0 && <ul className="text-sm text-content-muted">{r.warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>}
@@ -341,7 +342,44 @@ export default function QbImportReview() {
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
 
-function QuestionContent({ payload, t, showAnswers, onToggleAnswers }) {
+// D373 (QBZ.1): [[image:name.png]] of a ZIP import is drawn from the import's own private pictures; a picture that is not there says so
+const PICTURE_MARK = /\[\[\s*image\s*:\s*([^[\]\r\n]{1,200}?)\s*\]\]/gi
+const pictureKey = name => name.replace(/\\/g, '/').split('/').pop().normalize('NFC').toLowerCase()
+function RecordText({ text, pictures = [] }) {
+  const { t } = useTranslation()
+  const shown = String(text ?? '').replace(PICTURE_MARK, (mark, name) => {
+    const picture = pictures.find(p => p.key === pictureKey(name))
+    return picture ? `<img data-qmx-media="${picture.id}" data-qmx-width="100" data-qmx-align="center">` : `[${t('qbi.no_picture', { name })}]`
+  })
+  return <MathText text={shown} media={pictures} />
+}
+
+/** what came with the ZIP: named but not there and refused (their questions cannot be sent), and there but named by no question (only told) */
+function PictureLists({ pictures, t, n }) {
+  const where = q => (q.file ? `${q.file.split('/').pop()} #${n(q.record)}` : `#${n(q.record)}`)
+  const lists = [
+    { key: 'missing', bad: true, rows: pictures.missing.map(p => `${p.name} (${p.questions.map(where).join(', ')})`) },
+    { key: 'refused', bad: true, rows: pictures.refused.map(p => `${p.name}: ${t(`qbi.refused.${p.reason}`)}`) },
+    { key: 'unused', rows: pictures.unused },
+    { key: 'ignored', rows: pictures.ignored },
+  ].filter(list => list.rows.length > 0)
+  return (
+    <Card>
+      <section data-testid="qbi-pictures" className="flex flex-col gap-3 text-sm">
+        <p className="font-semibold">{t('qbi.pictures', { total: n(pictures.total), used: n(pictures.used) })}</p>
+        {lists.length === 0 && pictures.total > 0 && <p className="text-content-muted">{t('qbi.pictures_ok')}</p>}
+        {lists.map(({ key, bad, rows }) => (
+          <div key={key} data-list={key}>
+            <p className={bad ? 'font-medium text-red-600' : 'font-medium'}>{t(`qbi.pictures_${key}`, { count: rows.length, n: n(rows.length) })}</p>
+            <ul className="mt-1 max-h-48 list-inside list-disc overflow-y-auto text-content-muted [overflow-wrap:anywhere]">{rows.map(row => <li key={row}><bdi>{row}</bdi></li>)}</ul>
+          </div>
+        ))}
+      </section>
+    </Card>
+  )
+}
+
+function QuestionContent({ payload, pictures, t, showAnswers, onToggleAnswers }) {
   const valueText = value => typeof value === 'string' ? value : value == null ? '' : JSON.stringify(value, null, 2)
   const hasAnswer = (payload.options ?? []).some(option => option.is_correct) || (payload.creative_parts ?? []).some(part => part.answer_text)
     || (payload.items ?? []).some(item => item.answer_text || item.answer_json != null) || payload.answer_text || payload.explanation_text
@@ -351,35 +389,35 @@ function QuestionContent({ payload, t, showAnswers, onToggleAnswers }) {
   if (!hasContent) return null
   return <div className="flex flex-col gap-3" data-testid="qbi-question-content">
     {(payload.stimuli ?? []).map((stimulus, index) => <section key={`stimulus-${index}`} className="rounded-token bg-surface-muted p-3">
-      <h3 className="mb-1 text-sm font-semibold">{stimulus.label || t('qbi.stimulus')}</h3><MathText text={valueText(stimulus.content_text ?? stimulus.text)} />
+      <h3 className="mb-1 text-sm font-semibold">{stimulus.label || t('qbi.stimulus')}</h3><RecordText pictures={pictures} text={valueText(stimulus.content_text ?? stimulus.text)} />
     </section>)}
     {!!payload.figure_descriptions?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.figure_descriptions')}</h3><ul className="list-inside list-disc">
-      {payload.figure_descriptions.map((description, index) => <li key={`figure-${index}`}><MathText text={valueText(description)} /></li>)}
+      {payload.figure_descriptions.map((description, index) => <li key={`figure-${index}`}><RecordText pictures={pictures} text={valueText(description)} /></li>)}
     </ul></section>}
     {!!payload.visuals?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.visuals')}</h3><ul className="flex flex-col gap-1">
       {payload.visuals.map((visual, index) => <li key={`visual-${index}`}><pre className="overflow-x-auto whitespace-pre-wrap rounded-token bg-surface-muted p-2 text-sm">{valueText(visual)}</pre></li>)}
     </ul></section>}
     {!!payload.options?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.options')}</h3><ol className="grid gap-2 sm:grid-cols-2">
       {payload.options.map((option, index) => <li key={`option-${index}`} className={`flex min-h-12 items-center gap-3 rounded-token border border-border-subtle bg-surface-muted/30 px-3 py-2 ${showAnswers && option.is_correct ? 'bg-primary-soft' : ''}`} dir="auto">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{option.label || ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ'][index] || index + 1}</span><MathText text={valueText(option.content_text ?? option.text)} />
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{option.label || ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ'][index] || index + 1}</span><RecordText pictures={pictures} text={valueText(option.content_text ?? option.text)} />
       </li>)}
     </ol></section>}
     {!!payload.creative_parts?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.creative_parts')}</h3><ol className="flex flex-col gap-3">
       {payload.creative_parts.map((part, index) => <li key={`part-${index}`} className="rounded-token [border:1px_solid_var(--line)] p-3">
         <div className="mb-1 flex flex-wrap items-center gap-2"><strong>{part.part_label || part.label || `${index + 1}.`}</strong>
           {part.cognitive_level && <span className="text-sm text-content-muted">{part.cognitive_level}</span>}{part.marks != null && <span className="text-sm text-content-muted">{t('qbi.marks')}: {part.marks}</span>}</div>
-        <MathText text={valueText(part.question_text ?? part.text)} />
+        <RecordText pictures={pictures} text={valueText(part.question_text ?? part.text)} />
       </li>)}
     </ol></section>}
     {!!payload.items?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.question_parts')}</h3><ol className="flex flex-col gap-2">
       {payload.items.map((item, index) => <li key={`item-${index}`} className="rounded-token [border:1px_solid_var(--line)] p-3">
-        <MathText text={valueText(item.prompt_text ?? item.prompt_json)} />
+        <RecordText pictures={pictures} text={valueText(item.prompt_text ?? item.prompt_json)} />
         {/* a stimulus MCQ's choices live in prompt_json.options; the right one is marked only after "উত্তর দেখুন" */}
         {item.item_type === 'sub_mcq' && Array.isArray(item.prompt_json?.options) && <ol className="mt-2 grid gap-2 sm:grid-cols-2" data-testid="qbi-sub-mcq-options">
           {item.prompt_json.options.map((option, optionIndex) => {
             const correct = showAnswers && item.answer_json?.correct === optionIndex
             return <li key={`item-${index}-option-${optionIndex}`} className={`flex min-h-12 items-center gap-3 rounded-token border border-border-subtle bg-surface-muted/30 px-3 py-2 ${correct ? 'bg-primary-soft' : ''}`} dir="auto" data-correct={correct ? 'true' : undefined}>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{OPTION_LABELS[optionIndex] || optionIndex + 1}</span><MathText text={valueText(option)} />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{OPTION_LABELS[optionIndex] || optionIndex + 1}</span><RecordText pictures={pictures} text={valueText(option)} />
             </li>
           })}
         </ol>}
@@ -391,16 +429,16 @@ function QuestionContent({ payload, t, showAnswers, onToggleAnswers }) {
         {showAnswers ? t('qbaq.hide_answer') : t('qbaq.show_answer')}
       </Button>
       {showAnswers && <section className="flex flex-col gap-2 rounded-token bg-primary-soft p-3 text-sm" data-testid="qbi-answer">
-        {(payload.options ?? []).some(option => option.is_correct) && <div><p className="font-semibold">{t('qbaq.correct')}</p><div className="flex flex-wrap gap-2">{payload.options.map((option, index) => option.is_correct && <span key={index}>{option.label || ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ'][index] || index + 1} <MathText text={valueText(option.content_text ?? option.text)} /></span>)}</div></div>}
-        {payload.answer_text && <div><p className="font-semibold">{t('qbi.answer')}</p><MathText text={valueText(payload.answer_text)} /></div>}
-        {(payload.creative_parts ?? []).filter(part => part.answer_text).map((part, index) => <div key={`answer-part-${index}`}><p className="font-semibold">{part.part_label || part.label} {t('qbi.answer')}</p><MathText text={valueText(part.answer_text)} /></div>)}
+        {(payload.options ?? []).some(option => option.is_correct) && <div><p className="font-semibold">{t('qbaq.correct')}</p><div className="flex flex-wrap gap-2">{payload.options.map((option, index) => option.is_correct && <span key={index}>{option.label || ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ'][index] || index + 1} <RecordText pictures={pictures} text={valueText(option.content_text ?? option.text)} /></span>)}</div></div>}
+        {payload.answer_text && <div><p className="font-semibold">{t('qbi.answer')}</p><RecordText pictures={pictures} text={valueText(payload.answer_text)} /></div>}
+        {(payload.creative_parts ?? []).filter(part => part.answer_text).map((part, index) => <div key={`answer-part-${index}`}><p className="font-semibold">{part.part_label || part.label} {t('qbi.answer')}</p><RecordText pictures={pictures} text={valueText(part.answer_text)} /></div>)}
         {(payload.items ?? []).filter(item => item.answer_text || item.answer_json != null).map((item, index) => {
           const choice = item.item_type === 'sub_mcq' && Number.isInteger(item.answer_json?.correct) ? item.prompt_json?.options?.[item.answer_json.correct] : undefined
           return <div key={`answer-item-${index}`}><p className="font-semibold">{t('qbi.answer')}</p>
-            {choice !== undefined ? <span>{OPTION_LABELS[item.answer_json.correct] || item.answer_json.correct + 1} <MathText text={valueText(choice)} /></span>
-              : <MathText text={valueText(item.answer_text ?? item.answer_json)} />}</div>
+            {choice !== undefined ? <span>{OPTION_LABELS[item.answer_json.correct] || item.answer_json.correct + 1} <RecordText pictures={pictures} text={valueText(choice)} /></span>
+              : <RecordText pictures={pictures} text={valueText(item.answer_text ?? item.answer_json)} />}</div>
         })}
-        {payload.explanation_text && <div><p className="font-semibold">{t('qbi.explanation')}</p><MathText text={valueText(payload.explanation_text)} /></div>}
+        {payload.explanation_text && <div><p className="font-semibold">{t('qbi.explanation')}</p><RecordText pictures={pictures} text={valueText(payload.explanation_text)} /></div>}
       </section>}
     </>}
     {!!payload.occurrences?.length && <section><h3 className="mb-1 text-sm font-semibold">{t('qbi.sources')}</h3><ul className="flex flex-col gap-1 text-sm text-content-muted">

@@ -56,7 +56,7 @@ class SalaryStructureService
             $user=$payee->user_id?User::where('institution_id',Tenancy::current()->id)->whereKey($payee->user_id)->first():null;
             if($user) $user->notify(new GeneralNotification(__('salary.updated',[],$user->locale),__('salary.updated',[],$user->locale),'salary_revision',['revision_id'=>$revision->id]));
             $phone=$user?->phone??$payee->phone??null;
-            if($phone && (($user?->notification_preferences??[])['sms']??true)) app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('salary',$phone,__('salary.updated',[],$user?->locale??'bn'),$actor->id,true);   // D208
+            if($phone && (($user?->notification_preferences??[])['sms']??true)) app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('salary',$phone,app(\App\Services\Sms\SmsTemplates::class)->text('salary_updated',[],$user?->locale??'bn'),$actor->id,true);   // D208
             return $structure;
         });
     }

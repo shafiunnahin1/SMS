@@ -4,18 +4,22 @@
   "title_bn": "ড্যাশবোর্ড",
   "title_en": "Dashboard",
   "steps_bn": [
-   "দিনের শুরুতে এখানে আজকের উপস্থিতি, ফি আদায় ও খোলা পরীক্ষার সংখ্যা দেখুন।",
-   "কোনো কার্ডে চাপ দিলে সেই কাজের পাতায় যাবেন (যেমন ফি আদায় বা উপস্থিতি)।",
-   "ওয়ালেট ব্যালেন্স কম হলে এসএমএস পাঠানোর আগে রিচার্জ করুন।",
-   "নিচের তালিকায় ভর্তির উপযোগী ছোট ভাই-বোন ও ৬ষ্ঠ শ্রেণির রিমাইন্ডার দেখে ভর্তি করুন।",
-   "বাম পাশের মেনু থেকে যেকোনো কাজে যান; প্রতিটি পাতায় 'নির্দেশিকা' বোতাম আছে।"
+   "কী কাজে: দিনের শুরুতে প্রতিষ্ঠানের আজকের অবস্থা এক নজরে দেখা।",
+   "ওপরের ঘরে সক্রিয় ছাত্রছাত্রী, শিক্ষক ও ওয়ালেট ব্যালেন্স থাকে।",
+   "\"আজকের উপস্থিতি\" ঘরে কতজন এসেছে আর কত শাখায় হাজিরা নেওয়া হয়েছে তা দেখুন; নিচের লিংক চাপলে উপস্থিতির পাতা খোলে।",
+   "\"ফি আদায়\" ঘরে আজকের ও এই মাসের আদায় থাকে। চলমান পরীক্ষার সংখ্যার পাশের লিংকে পরীক্ষার পাতা খোলে।",
+   "\"ভর্তি-আবেদন\" ঘরে আজ কাদের সাথে যোগাযোগ করতে হবে আর ওয়েবসাইট থেকে আসা নতুন আবেদন দেখুন।",
+   "ওয়ালেট ব্যালেন্স কম হলে SMS পাঠানোর আগে রিচার্জের অনুরোধ দিন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Start the day here: today's attendance, fee collection and open exams.",
-   "Press a card to go to that work's page (for example fee collection or attendance).",
-   "If the wallet balance is low, recharge before sending SMS.",
-   "Admit the younger siblings and class-6 reminders listed below.",
-   "Use the menu on the side for any work; every page has a Guide button."
+   "What for: seeing the state of the institution at a glance at the start of the day.",
+   "The boxes on top have active students, teachers and the wallet balance.",
+   "\"Attendance today\" shows who came and how many sections took attendance; the link below opens the attendance page.",
+   "\"Fee collection\" has today's and this month's money. The link beside the open exams leads to the exams page.",
+   "\"Admission applications\" shows whom to contact today and new applications from the website.",
+   "If the wallet is low, ask for a recharge before sending SMS.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "সংখ্যা ভুল মনে হলে আগে সেই দিনের উপস্থিতি বা রসিদ নেওয়া হয়েছে কি না দেখুন।",
@@ -32,16 +36,20 @@
   "title_bn": "আমার প্রোফাইল",
   "title_en": "My profile",
   "steps_bn": [
-   "নিজের নাম ও ছবি দেখুন ও দরকারে বদলান।",
-   "মোবাইল বা ইমেইল বদলাতে নতুন ঠিকানা লিখুন।",
-   "নতুন মোবাইল বা ইমেইলে যাওয়া কোডটি লিখে নিশ্চিত করুন।",
-   "সংরক্ষণ চাপুন; বদল সাথে সাথে কার্যকর হয়।"
+   "কী কাজে: নিজের ছবি, ঠিকানা, যোগ্যতা, পরিচিতি আর ফোন বা ইমেইল বদলানো।",
+   "\"ছবি বদলান\" চেপে নতুন ছবি দিন।",
+   "ঠিকানা, শিক্ষাগত যোগ্যতা ও পরিচিতি লিখে \"সংরক্ষণ\" চাপুন।",
+   "ফোন বা ইমেইল বদলাতে \"ফোন ও ইমেইল\" অংশে নতুনটি লিখে \"কোড পাঠান\" চাপুন, তারপর পাওয়া কোড দিয়ে \"নিশ্চিত করুন\"।",
+   "বদলের পর নতুন ফোন বা ইমেইল দিয়ে আবার লগইন করুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "See your name and photo and change them if needed.",
-   "To change your mobile or email, type the new one.",
-   "Confirm it with the code sent to the new mobile or email.",
-   "Press Save; the change works at once."
+   "What for: changing your own photo, address, qualification, bio and phone or email.",
+   "Press \"Change photo\" to give a new one.",
+   "Write the address, qualification and bio and press \"Save\".",
+   "To change the phone or email write the new one under \"Phone and email\", press \"Send code\", then enter the code and press \"Confirm\".",
+   "After that sign in again with the new phone or email.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "কোড না লিখলে মোবাইল বা ইমেইল বদলায় না।",
@@ -62,7 +70,7 @@
    "নাম, আইডি বা ফোন লিখে কাউকে খুঁজুন।",
    "শ্রেণি, শাখা, গ্রুপ বা ঠিকানা (জেলা থেকে মহল্লা) দিয়ে তালিকা ছোট করুন।",
    "নতুন ভর্তির জন্য 'নতুন ভর্তি' চাপুন; ফর্মের তারকা-চিহ্নিত ঘর অবশ্যই পূরণ করুন।",
-   "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।",
+   "কারও নামে চাপ দিলে তার প্রোফাইল, ফি, উপস্থিতি ও ফল দেখবেন।", "শিক্ষার্থীর পাতায় \"পাসওয়ার্ড দেখুন\" চাপলে লগইনের পাসওয়ার্ড দেখা যায়; ভুলে গেলে \"নতুন পাসওয়ার্ড\" চেপে বানিয়ে শিক্ষার্থীকে দিন। লগইন হয় শিক্ষার্থীর আইডি দিয়ে।",
    "'ভর্তি অসম্পূর্ণ' ফিল্টারে যাদের ভর্তি ফি বাকি তাদের দেখুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
@@ -71,7 +79,7 @@
    "Find someone by name, ID or phone.",
    "Narrow the list by class, section, group or address (district down to area).",
    "Press New admission to admit; fill every box marked with a star.",
-   "Press a name to see the profile, fees, attendance and results.",
+   "Press a name to see the profile, fees, attendance and results.", "On the student's page \"Show password\" shows the sign-in password; if it is forgotten press \"New password\" and give it to the student. The student signs in with the student ID.",
    "Use the Incomplete admissions filter to see who still owes the admission fee.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
@@ -226,14 +234,18 @@
   "title_bn": "ফলাফল",
   "title_en": "Results",
   "steps_bn": [
-   "সব বিষয়ে নম্বর আছে কি না দেখুন।",
-   "মেধাতালিকা ও গ্রেড দেখুন।",
-   "শিক্ষার্থী ও অভিভাবকের কাছে ফল প্রকাশ করুন।"
+   "কী কাজে: পুরনো ঠিকানা। ফলাফলের সব কাজ এখন \"পরীক্ষা\" পাতায়; এখানে এলে সেই পাতাই খোলে।",
+   "পরীক্ষাটি খুঁজে খুলুন এবং সব বিষয়ে নম্বর এসেছে কি না দেখুন।",
+   "মেধাতালিকা ও গ্রেড মিলিয়ে নিন।",
+   "সব ঠিক থাকলে ফল প্রকাশ করুন; তখন শিক্ষার্থী ও অভিভাবক দেখতে পান।",
+   "প্রিন্ট: পরীক্ষার পাতায় তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Check that every subject has marks.",
-   "See the merit list and grades.",
-   "Publish the results to students and guardians."
+   "What for: an old address. All result work is now on the \"Exams\" page, and this address opens it.",
+   "Find and open the exam and see that every subject has marks.",
+   "Check the merit list and the grades.",
+   "If all is right publish the result; students and guardians then see it.",
+   "Print: open the list on the exams page and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "সব নম্বর আসার আগেই প্রকাশ।",
@@ -248,16 +260,22 @@
   "title_bn": "নতুন শিক্ষাবর্ষ",
   "title_en": "Next year",
   "steps_bn": [
-   "আসছে বছর ও শ্রেণি বাছুন।",
-   "উত্তীর্ণদের প্রমোশন দিন; নতুনদের ভর্তি নিন।",
-   "ভর্তি ফি নিন - যেকোনো অঙ্ক জমা দিলেই ভর্তি নিশ্চিত; বাকিটা বকেয়া থাকে।",
-   "যে উত্তীর্ণ হয়নি তার জন্য কারণসহ বিশেষ প্রমোশন বা বাতিল।"
+   "কী কাজে: আসছে শিক্ষাবর্ষে কে কোন শ্রেণিতে যাবে তা ঠিক করা: পুরনোদের প্রমোশন, নতুনদের ভর্তি।",
+   "শিক্ষাবর্ষ ও শ্রেণি বেছে নিন।",
+   "\"প্রমোশন দিন\" চেপে চলতি বছরের শাখা বাছুন। চূড়ান্ত ফল বাছলে উত্তীর্ণদের আগে থেকেই টিক থাকে; তারপর বাছাই করাদের প্রমোশন দিন।",
+   "নতুন কারও জন্য \"ভর্তি করুন\" চাপুন; আগের শিক্ষার্থী খুঁজুন অথবা নতুন ভর্তি ফর্ম পূরণ করুন।",
+   "উত্তীর্ণ হয়নি এমন কাউকে নিতে \"বিশেষ প্রমোশন\"-এ কারণ লিখুন।",
+   "তালিকায় কার ভর্তি নিশ্চিত আর কার বকেয়া আছে দেখুন। ভর্তি ফি নেওয়া হলে ভর্তি নিশ্চিত হয়।",
+   "প্রিন্ট: শ্রেণি ও অবস্থা বেছে ওপরের \"প্রিন্ট\" চাপুন; পর্দার তালিকাই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick the coming year and the class.",
-   "Promote students who passed; admit newcomers.",
-   "Take the admission fee - any amount confirms the place; the rest stays as a due.",
-   "Use special promotion (with a reason) or cancel for a student who did not pass."
+   "What for: deciding who goes into which class next academic year: promoting old students and admitting new ones.",
+   "Choose the academic year and the class.",
+   "Press \"Promote\" and choose the current section. With a final result chosen the passed are ticked already; then promote those picked.",
+   "For a newcomer press \"Admit\"; find a former student or fill the new admission form.",
+   "To take someone who did not pass, write the reason under \"Special promotion\".",
+   "See in the list who is confirmed and who owes. Paying the admission fee confirms the place.",
+   "Print: choose the class and state and press \"Print\" on top; it prints the list on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শুধু নিশ্চিত ভর্তিরাই নতুন বছরে যায়।",
@@ -274,16 +292,22 @@
   "title_bn": "রোল নির্ধারণ",
   "title_en": "Roll setup",
   "steps_bn": [
-   "আগের বছরের পরীক্ষা শতাংশসহ বাছুন (মোট ১০০)।",
-   "পরীক্ষা না দিলে ও নম্বর সমান হলে কী হবে বাছুন।",
-   "রোল বসান, দরকারে হাতে রোল বদলান।",
-   "ভুল এড়াতে চূড়ান্ত করুন; তারপর প্রকাশ করুন।"
+   "কী কাজে: আগের বছরের ফল দেখে নতুন বছরের রোল নম্বর বসানো।",
+   "শিক্ষাবর্ষ ও শ্রেণি বেছে নিন; গ্রুপ থাকলে গ্রুপও।",
+   "ফলাফল শিট বাছুন। অথবা \"উন্নত\" অংশে পরীক্ষা যোগ করে শতাংশ দিন (মোট ১০০), তারপর \"নিয়ম সংরক্ষণ\" চাপুন।",
+   "পরীক্ষা না দিলে ও নম্বর সমান হলে কী হবে তা বেছে নিন।",
+   "তালিকা মিলিয়ে \"রোল বসান\" চাপুন। কারও রোল আলাদা দিতে \"হাতে রোল\" লিখে \"হাতের রোল সংরক্ষণ\" চাপুন।",
+   "সব ঠিক হলে \"চূড়ান্ত করুন\", তারপর \"প্রকাশ (অ্যাপ ও SMS)\" চাপুন।",
+   "প্রিন্ট: শ্রেণি বেছে তালিকা এলে ওপরের \"প্রিন্ট\" চাপুন; নতুন ও আগের রোলসহ তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick exams of the previous year with percentages (total 100).",
+   "What for: setting the roll numbers of the new year from last year's results.",
+   "Choose the academic year and class, and the group if there is one.",
+   "Choose a result sheet. Or under \"Advanced\" add exams with percentages (100 in all) and press \"Save setup\".",
    "Choose the rules for a missed exam and for equal scores.",
-   "Set rolls, then change any roll by hand if needed.",
-   "Finalise so nobody changes them by mistake; then publish."
+   "Check the list and press \"Set rolls\". For a different roll write it under \"Roll by hand\" and press \"Save hand rolls\".",
+   "When all is right press \"Finalise\", then \"Publish (app and SMS)\".",
+   "Print: choose the class and press \"Print\" on top; it prints the list with the new and old rolls. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "দুজনের একই হাতের রোল হয় না।",
@@ -326,14 +350,22 @@
   "title_bn": "বছরের শাখা",
   "title_en": "Year sections",
   "steps_bn": [
-   "আসছে বছরের শাখা বানান।",
-   "রোল অনুযায়ী শিক্ষার্থী শাখায় দিন।",
-   "বছর শুরুর আগে সংখ্যা মিলিয়ে নিন।"
+   "কী কাজে: আসছে বছরের শ্রেণিকে শাখায় ভাগ করা এবং কে কোন শাখায় যাবে তা ঠিক করা।",
+   "শিক্ষাবর্ষ ও শ্রেণি বেছে নিন। আগে ওই শ্রেণির নতুন রোল বসানো থাকতে হবে।",
+   "শাখার নাম কমা দিয়ে লিখে (যেমন ক, খ) \"শাখা তৈরি\" চাপুন।",
+   "ভাগ করার নিয়ম বাছুন: রোলের ক্রম, বিজোড় ও জোড় রোল, অথবা ছেলে ও মেয়ে। তারপর \"ভাগ করুন\" চাপুন।",
+   "কাউকে অন্য শাখায় নিতে নিচের তালিকায় টিক দিয়ে শাখা বেছে স্থানান্তর করুন।",
+   "ওপরের লেখায় শাখা পায়নি এমন কেউ আছে কি না দেখে নিন।",
+   "প্রিন্ট: শ্রেণি বেছে ওপরের \"প্রিন্ট\" চাপুন; রোল, নাম, আইডি ও শাখাসহ তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Make the sections of the coming year.",
-   "Put students into sections by roll.",
-   "Check the counts before the year starts."
+   "What for: dividing a class of the coming year into sections and placing the students.",
+   "Choose the academic year and class. The class must have its new rolls first.",
+   "Write the section names with commas (such as A, B) and press \"Create sections\".",
+   "Choose how to divide: by roll order, odd and even rolls, or boys and girls. Then press \"Divide\".",
+   "To move someone tick the name in the list below, choose the section and move.",
+   "See in the line on top whether anyone is left without a section.",
+   "Print: choose the class and press \"Print\" on top; it prints the list with roll, name, ID and section. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "রোল চূড়ান্ত হওয়ার আগেই শাখা ভাগ।",
@@ -620,16 +652,22 @@
   "title_bn": "ব্যক্তির দায়িত্ব",
   "title_en": "Access per person",
   "steps_bn": [
-   "উপরে শিক্ষক বা কর্মী বাছাই করুন।",
-   "প্রতিটি অ্যাডমিন পাতার পাশে বেছে নিন: দেখতে পারবে না, শুধু দেখবে, বা সম্পাদনা করবে।",
-   "পরিবর্তন সংরক্ষণ করুন; তিনি পরের বার লগইনে বা পাতা রিফ্রেশে নতুন অনুমতি পান।",
-   "কাজ শেষ হলে অনুমতি আবার \"দেখতে পারবে না\" করে দিন।"
+   "কী কাজে: একজন শিক্ষক, কর্মকর্তা বা হিসাবরক্ষক কোন কোন অ্যাডমিন পাতায় কাজ করতে পারবেন, তা ঠিক করা।",
+   "এই পাতার ওপরের ট্যাবে ব্যক্তির দায়িত্ব আর অ্যাডমিন হস্তান্তর পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"শিক্ষক বা কর্মকর্তা\" ঘরে ব্যক্তিকে বেছে নিন।",
+   "প্রতিটি পাতার পাশে \"কিছু না\", \"দেখা\" বা \"সম্পাদনা\" বেছে নিন। \"দেখা\" দিলে শুধু দেখবেন; \"সম্পাদনা\" দিলে ওই পাতার সব কাজ করবেন, নিজের বেতন, ছুটি আর হাজিরা ছাড়া।",
+   "\"পাতা সংরক্ষণ\" চাপুন। তিনি পাতা রিফ্রেশ করলে বা আবার লগইন করলে নতুন অনুমতি পাবেন।",
+   "কাজ শেষ হলে আবার \"কিছু না\" করে সংরক্ষণ করুন।",
+   "প্রিন্ট: এই পাতায় কোনো তালিকা নেই, তাই ছাপার বোতামও নেই।"
   ],
   "steps_en": [
-   "Pick a teacher or staff member at the top.",
-   "For each admin page choose: may not see, only view, or edit.",
-   "Save; they get the new access at their next sign-in or page refresh.",
-   "When the work is done set the page back to \"may not see\"."
+   "What for: deciding which admin pages one teacher, officer or accountant may work on.",
+   "The tabs on top hold access per person and the admin handover side by side; only the tabs you are allowed show.",
+   "Pick the person in the box on top.",
+   "For each page choose \"None\", \"View\" or \"Edit\". View only shows the page; edit lets them do all its work, except on their own pay, leave and attendance.",
+   "Press \"Save pages\". They get the new access when they refresh the page or sign in again.",
+   "When the work is done, set it back to \"None\" and save.",
+   "Print: this page has no list to print, so it shows no print buttons."
   ],
   "mistakes_bn": [
    "টাকা বা বেতনের পাতায় অপ্রয়োজনে সম্পাদনার অনুমতি দেওয়া।",
@@ -822,16 +860,20 @@
   "title_bn": "কৃতী শিক্ষার্থী",
   "title_en": "Achievers",
   "steps_bn": [
-   "\"সফল শিক্ষার্থী যোগ করুন\"-এ বর্তমান বা প্রাক্তন শিক্ষার্থী খুঁজুন; না পেলে নিচে নাম লিখুন।",
-   "অর্জনের ধরন, বছর ও অর্জন দিন; বৃত্তি হলে তার ধরন, ফলের জন্য GPA বা গ্রেড দিন।",
-   "অভিভাবকের লিখিত সম্মতি থাকলে তার নাম লিখে সংরক্ষণ করুন।",
-   "ফল প্রতিষ্ঠানের ওয়েবসাইটের হোম পাতায় দেখায়; দরকার হলে \"লুকান\" বা মুছুন।"
+   "কী কাজে: ভালো ফল বা বৃত্তি পাওয়া শিক্ষার্থীদের প্রতিষ্ঠানের ওয়েবসাইটের হোম পাতায় দেখানো।",
+   "বর্তমান বা সাবেক শিক্ষার্থী খুঁজে নিন; না পেলে নিচে নাম লিখুন।",
+   "অর্জনের ধরন ও বছর দিন। বৃত্তি হলে তার ধরন, এসএসসি বা এইচএসসি হলে জিপিএ ও গ্রেড দিন।",
+   "ছবি দিতে পারেন। অভিভাবকের লিখিত সম্মতি থাকলে তার নাম লিখুন, তারপর যোগ করুন।",
+   "কোনোটি কিছুদিন না দেখাতে চাইলে \"লুকান\" চাপুন; একেবারে বাদ দিতে মুছে দিন।",
+   "প্রিন্ট: তালিকা এলে ওপরের \"প্রিন্ট\" চাপুন; নাম, অর্জন ও বছরসহ সব সারি ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Under \"Add a successful student\" find a current or former student; if not found, type the name below.",
-   "Give the kind, year and achievement; for a scholarship its kind, for a result the GPA or grade.",
-   "If there is a guardian's written consent, write their name and save.",
-   "It shows on the institution's public home page; \"Hide\" or remove it when needed."
+   "What for: showing students with good results or scholarships on the home page of the website.",
+   "Find a current or former student; if not found type the name below.",
+   "Give the type and year. For a scholarship give its kind; for SSC or HSC the GPA and grade.",
+   "You may add a photo. If a guardian gave written consent write their name, then add it.",
+   "Press \"Hide\" to stop showing one for a while; remove it to drop it for good.",
+   "Print: press \"Print\" on top; it prints every row with the name, achievement and year. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "রোল, ফোন বা ঠিকানা ওয়েবসাইটে যাবে ভাবা; এগুলো কখনো যায় না।",
@@ -910,16 +952,20 @@
   "title_bn": "AI নির্দেশনা",
   "title_en": "AI help articles",
   "steps_bn": [
-   "সফটওয়্যার ব্যবহারের সাহায্য-লেখার তালিকা দেখুন।",
-   "কোনো লেখা খুলে \"সম্পাদনা\" চাপুন; শিরোনাম ও খোঁজার শব্দ (প্রতি লাইনে একটি) দিন।",
-   "সংরক্ষণ করলে লেখাটি খসড়া হয়; চ্যাটে দেখাতে \"অনুমোদন\" চাপুন।",
-   "\"সফটওয়্যার সম্পর্কে জিজ্ঞাসা\" দিয়ে উত্তর ঠিক আসছে কি না পরীক্ষা করুন।"
+   "কী কাজে: সফটওয়্যার নিয়ে প্রশ্ন করলে AI সহকারী যে নির্দেশনা দেখায়, তা নিজের প্রতিষ্ঠানের ভাষায় লেখা।",
+   "তালিকায় প্ল্যাটফর্মের অনুমোদিত নির্দেশনাগুলো থাকে; কিছু না করলে এগুলোই দেখানো হয়।",
+   "বদলাতে চাইলে \"নিজের ভাষায় লিখুন\" চাপুন; শিরোনাম, খোঁজার শব্দ ও ধাপগুলো লিখুন। ধাপ প্রতি লাইনে একটি।",
+   "সংরক্ষণ করলে লেখাটি খসড়া থাকে, চ্যাটে দেখায় না।",
+   "পড়ে ঠিক মনে হলে \"অনুমোদন\" চাপুন; তখন শুধু আপনার প্রতিষ্ঠানে নতুন লেখাটি দেখানো হয়। পরে বদলাতে \"নিজের লেখা সম্পাদনা\"।",
+   "প্রিন্ট: এই পাতায় ছাপার তালিকা নেই, তাই প্রিন্ট বোতামও নেই।"
   ],
   "steps_en": [
-   "See the list of help articles about the software.",
-   "Open one and press \"Edit\"; give the title and search words (one per line).",
-   "Saving makes it a draft; press \"Approve\" to show it in chats.",
-   "Test with \"Ask about the software\" that the answer comes out right."
+   "What for: writing in your institution's own words the help the AI assistant shows when someone asks about the software.",
+   "The list has the platform's approved articles; if you do nothing, these are shown.",
+   "To change one press \"Write in own words\"; write the title, search words and steps, one step per line.",
+   "Saving keeps it as a draft; it is not shown in a chat.",
+   "When it reads right press \"Approve\"; the new text is then shown only in your institution. Use \"Edit own wording\" to change it later.",
+   "Print: this page has no list to print, so it has no print button."
   ],
   "mistakes_bn": [
    "সংরক্ষণের পর অনুমোদন দিতে ভুলে যাওয়া।",
@@ -966,16 +1012,20 @@
   "title_bn": "বিশ্লেষণ",
   "title_en": "Analytics",
   "steps_bn": [
-   "সময়কাল বেছে নিন: মাসিক বা শিক্ষাবর্ষ।",
-   "গড় নম্বর, উপস্থিতির হার, দুর্বল বিষয় ও পাসের হার দেখুন।",
-   "আগের বছরের সাথে তুলনা ও প্রবণতার চার্ট দেখুন।",
-   "ফি আদায় ও বকেয়া দেখে দরকার হলে \"PDF রিপোর্ট\" নিন।"
+   "কী কাজে: ফল, উপস্থিতি, ভর্তি ও ফি আদায় কোন দিকে যাচ্ছে তা এক জায়গায় দেখা।",
+   "ওপরে \"মাসিক\" বেছে মাস, অথবা \"বাৎসরিক\" বেছে শিক্ষাবর্ষ দিন।",
+   "\"প্রতিষ্ঠান\" ট্যাবে পুরো প্রতিষ্ঠানের গড় নম্বর, উপস্থিতির হার, পাসের হার, ফি আদায় ও বকেয়া থাকে।",
+   "পাশের ট্যাবে একটি ব্যাচ বেছে তার ফল দেখুন; সেখান থেকে শিক্ষার্থীর পাশে \"খুলুন\" চাপলে শুধু তার বিশ্লেষণ আসে।",
+   "আগের বছরের তুলনা দেখে কোথায় কমছে খুঁজুন। ফল প্রকাশের আগে সেই পরীক্ষার হিসাব এখানে আসে না।",
+   "প্রিন্ট: সময়কাল বেছে \"PDF রিপোর্ট\" চাপুন; যে ট্যাব, ব্যাচ বা শিক্ষার্থী খোলা আছে তার রিপোর্ট আসে, সেটি ছাপুন।"
   ],
   "steps_en": [
-   "Choose the period: monthly or academic year.",
-   "See average marks, attendance rate, weak subjects and pass rate.",
-   "Look at the comparison with last year and the trend charts.",
-   "Check fee collection and dues, and take the \"PDF report\" when needed."
+   "What for: seeing in one place where results, attendance, admissions and fee collection are heading.",
+   "On top choose \"Monthly\" and a month, or \"Yearly\" and an academic year.",
+   "The \"Institution\" tab has the average marks, attendance rate, pass rate, fees collected and due for the whole institution.",
+   "In the tab beside it choose a batch to see its results; press \"Open\" beside a student for that student alone.",
+   "Compare with the previous year to find what is falling. An exam is not counted here until its results are published.",
+   "Print: choose the period and press \"PDF report\"; it is for the tab, batch or student that is open. Print that."
   ],
   "mistakes_bn": [
    "ফল প্রকাশের আগে ফলের বিশ্লেষণ আশা করা।",
@@ -1086,16 +1136,20 @@
   "title_bn": "আচরণ",
   "title_en": "Behaviour log",
   "steps_bn": [
-   "শিক্ষার্থীর আইডি লিখে \"খুলুন\" চাপুন।",
-   "\"নতুন এন্ট্রি\" চাপুন; ধরন (ইতিবাচক, নেতিবাচক, নিরপেক্ষ), শ্রেণি, শিরোনাম, বিবরণ ও তারিখ দিন।",
-   "ইতিবাচক এন্ট্রি অভিভাবক সাথে সাথে দেখেন; নেতিবাচক বা নিরপেক্ষ দেখাতে \"অভিভাবককে জানান\" চাপুন।",
-   "নেওয়া ব্যবস্থা লিখে রাখুন; ভুল হলে \"সংশোধন\" করুন।"
+   "কী কাজে: শিক্ষার্থীর ভালো, মন্দ বা সাধারণ আচরণ ও নেওয়া ব্যবস্থা লিখে রাখা।",
+   "শিক্ষার্থীর আইডি লিখে \"খুলুন\" চাপুন; তার আগের এন্ট্রিগুলো দেখা যায়।",
+   "\"নতুন এন্ট্রি\" অংশে ধরন, বিষয়, শিরোনাম, বিবরণ, নেওয়া ব্যবস্থা ও তারিখ দিয়ে \"সংরক্ষণ\" চাপুন।",
+   "ভালো আচরণ অভিভাবক সঙ্গে সঙ্গে দেখেন। মন্দ বা সাধারণ এন্ট্রি তাঁরা দেখেন শুধু \"অভিভাবককে জানান\" চাপলে।",
+   "ভুল হলে \"সংশোধন\" চাপুন; এন্ট্রি মোছা যায় না। ডান পাশে সব শিক্ষার্থীর সাম্প্রতিক এন্ট্রি থাকে, ধরন দিয়ে বাছা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে সাম্প্রতিক এন্ট্রির তালিকা ছাপে; কোনো শিক্ষার্থী খোলা থাকলে শুধু তার এন্ট্রি। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Type the student ID and press \"Open\".",
-   "Press \"New entry\"; give the type (positive, negative, neutral), category, title, description and date.",
-   "Parents see positive entries at once; press \"Tell the parent\" to show a negative or neutral one.",
-   "Write down the action taken; use \"Correct\" to fix a mistake."
+   "What for: keeping a student's positive, negative or neutral behaviour and the action taken.",
+   "Type the student ID and press \"Open\"; earlier entries are shown.",
+   "Under \"New entry\" give the type, category, title, description, action taken and date, and press \"Save\".",
+   "Parents see a positive entry at once. They see a negative or neutral one only after you press \"Tell the parent\".",
+   "Press \"Correct\" to fix a mistake; entries are never deleted. On the right are the recent entries of all students, which you can filter by type.",
+   "Print: press \"Print\" on top for the recent entries; with a student open it prints only that student's entries. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "না ভেবে \"অভিভাবককে জানান\" চাপা; পরে আর লুকানো যায় না।",
@@ -1174,20 +1228,26 @@
   "title_bn": "দান ও রসিদ",
   "title_en": "Donations and receipts",
   "steps_bn": [
-   "\"দান লিখুন\" চাপুন এবং তহবিল বেছে নিন।",
-   "দাতা (ঐচ্ছিক), অঙ্ক, পদ্ধতি (নগদ, ব্যাংক, বিকাশ, নগদ, চেক) ও তারিখ দিন।",
-   "প্রচারণার দান হলে প্রচারণা বেছে নিন, নোট লিখে সংরক্ষণ করুন।",
-   "রসিদের PDF দিন; ভুল হলে কারণ লিখে \"রিভার্স\" করুন।"
+   "কী কাজে: পাওয়া দান লেখা ও দাতাকে রসিদ দেওয়া।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"দান গ্রহণ\" চাপুন; তহবিল, দাতা (খালি রাখলে বেনামি), অঙ্ক, পদ্ধতি ও তারিখ দিন।",
+   "কোনো প্রচারণার দান হলে সেটিও বাছুন, নোট লিখে সংরক্ষণ করুন। রসিদ নম্বর নিজে থেকে বসে।",
+   "দাতাকে রসিদ দিতে সারির \"রসিদ\" চাপুন; PDF খোলে।",
+   "ভুল হলে \"বাতিল (উল্টো)\" চেপে কারণ লিখুন, তারপর ঠিক দানটি আবার লিখুন। টাকার সারি কখনো মোছে না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে দানের তালিকা ছাপে। ২৫টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন, নইলে শুধু পর্দার সারিগুলো ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"Record donation\" and pick the fund.",
-   "Give the donor (optional), amount, method (cash, bank, bKash, Nagad, cheque) and date.",
-   "For a campaign pick the campaign, add a note and save.",
-   "Give the receipt PDF; if wrong \"Reverse\" it with a reason."
+   "What for: writing down donations received and giving the donor a receipt.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"Record donation\"; give the fund, donor (empty means anonymous), amount, method and date.",
+   "If it is for a campaign choose that too, write a note and save. The receipt number is set automatically.",
+   "Press \"Receipt\" in the row for the PDF to give the donor.",
+   "For a mistake press \"Reverse\" and write the reason, then record the right donation again. A money row is never deleted.",
+   "Print: press \"Print\" on top for the list of donations. If there are more than 25, first press \"Show all\" below; otherwise only the rows on the screen are printed. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল তহবিলে দান লেখা।",
-   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, রিভার্স করুন।",
+   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, \"বাতিল (উল্টো)\" চাপুন।",
    "অঙ্ক ভুল লিখে রসিদ দেওয়া।"
   ],
   "mistakes_en": [
@@ -1200,16 +1260,20 @@
   "title_bn": "প্রচারণা",
   "title_en": "Campaigns",
   "steps_bn": [
-   "\"নতুন প্রচারণা\" চাপুন এবং তহবিল বেছে নিন।",
-   "শিরোনাম, লক্ষ্য অঙ্ক, শুরু ও শেষ তারিখ দিন।",
-   "অবস্থা বেছে নিন: খসড়া, চালু বা বন্ধ।",
-   "শেষ হলে অবস্থা \"বন্ধ\" করুন।"
+   "কী কাজে: একটি নির্দিষ্ট কাজের জন্য লক্ষ্য ঠিক করে দান তোলা, যেমন \"নতুন ভবন\" প্রচারণা।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "আগে \"তহবিল\" ট্যাবে তহবিল বানান; প্রচারণার টাকা সেই তহবিলে জমা হয়।",
+   "\"নতুন প্রচারণা\" চাপুন; তহবিল, শিরোনাম, লক্ষ্য অঙ্ক, শুরু ও শেষ তারিখ আর অবস্থা (খসড়া, সক্রিয় বা বন্ধ) দিন।",
+   "শেষ হলে সারির \"সম্পাদনা\" চেপে অবস্থা \"বন্ধ\" করুন।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে প্রচারণার তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New campaign\" and pick the fund.",
-   "Give the title, goal amount, start and end date.",
-   "Choose the status: draft, active or closed.",
-   "When it ends set the status to closed."
+   "What for: collecting donations towards a goal for one purpose, such as a \"New building\" campaign.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "First make the fund in the \"Funds\" tab; the campaign's money goes into that fund.",
+   "Press \"New campaign\"; give the fund, title, goal amount, start and end date and status (draft, active or closed).",
+   "When it is over press \"Edit\" in the row and set the status to \"Closed\".",
+   "Print: press \"Print\" on top for the list of campaigns. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল তহবিলের অধীনে প্রচারণা বানানো।",
@@ -1226,16 +1290,20 @@
   "title_bn": "দাতা",
   "title_en": "Donors",
   "steps_bn": [
-   "\"নতুন দাতা\" চাপুন।",
-   "নাম, ফোন, ধরন (ব্যক্তি বা প্রতিষ্ঠান), ঠিকানা ও নোট দিন।",
-   "দাতার পাশে \"বিবরণী\" থেকে তার সব দানের PDF নিন।",
-   "ব্যবহার বন্ধ করতে \"চালু\" টিক তুলে দিন।"
+   "কী কাজে: যাঁরা দান করেন তাঁদের নাম, ফোন ও ঠিকানা রাখা, আর কার মোট কত দান তা দেখা।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"নতুন দাতা\" চাপুন; নাম, ফোন, ধরন (ব্যক্তি বা প্রতিষ্ঠান), ঠিকানা ও নোট দিয়ে সংরক্ষণ করুন।",
+   "ভুল হলে সারির \"সম্পাদনা\" চাপুন। আর দান না নিলে সেখানে \"সক্রিয়\" টিক তুলে দিন।",
+   "দাতার সব দানের কাগজ দিতে সারির \"বিবরণী\" চাপুন; PDF খোলে।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে দাতার তালিকা ছাপে। ২৫টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন, নইলে শুধু পর্দার সারিগুলো ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New donor\".",
-   "Give the name, phone, type (individual or organization), address and note.",
-   "Take the PDF of all their donations from \"Statement\" next to the donor.",
-   "To stop using one, untick \"Active\"."
+   "What for: keeping the name, phone and address of people who donate, and seeing what each has given.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"New donor\"; give the name, phone, type (individual or organization), address and note, and save.",
+   "Press \"Edit\" in the row to fix a mistake. To stop using a donor, untick \"Active\" there.",
+   "Press \"Statement\" in the row for a PDF of all that donor's donations.",
+   "Print: press \"Print\" on top for the list of donors. If there are more than 25, first press \"Show all\" below; otherwise only the rows on the screen are printed. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "একই দাতাকে দুবার যোগ করা।",
@@ -1252,20 +1320,24 @@
   "title_bn": "তহবিল",
   "title_en": "Funds",
   "steps_bn": [
-   "\"নতুন তহবিল\" চাপুন এবং নাম দিন।",
-   "ধরন বেছে নিন: সাধারণ, যাকাত, সদকা, ওয়াকফ, প্রকল্প বা অন্য।",
-   "শুধু নির্দিষ্ট কাজে খরচ হবে এমন তহবিলে \"সংরক্ষিত\" টিক দিন এবং উদ্দেশ্য লিখুন।",
-   "তালিকায় প্রতিটি তহবিলের ব্যালেন্স দেখুন।"
+   "কী কাজে: দানের টাকা উদ্দেশ্য অনুযায়ী আলাদা রাখা, যেমন সাধারণ, যাকাত বা ভবন তহবিল।",
+   "ওপরের ট্যাব দিয়ে দাতা, তহবিল, প্রচারণা আর দান ও রসিদ, এই চার পাতায় যাওয়া যায়।",
+   "\"নতুন তহবিল\" চাপুন; নাম ও ধরন দিন: সাধারণ, যাকাত, সদকা, ওয়াক্ফ, প্রকল্প বা অন্যান্য।",
+   "টাকা শুধু নির্দিষ্ট কাজে খরচ হবে এমন তহবিলে \"সীমাবদ্ধ\" টিক দিন ও \"খরচের শর্ত\" লিখুন। এমন তহবিলে যা আছে তার বেশি খরচ করা যায় না।",
+   "তালিকার \"ব্যালেন্স\" ঘরে প্রতিটি তহবিলে এখন কত আছে দেখা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে সব তহবিল ও ব্যালেন্স ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New fund\" and give its name.",
-   "Choose the kind: general, zakat, sadaqah, waqf, project or other.",
-   "Tick \"Restricted\" for a fund spent only on its purpose, and write the purpose.",
-   "See each fund's balance in the list."
+   "What for: keeping donated money apart by purpose, such as a general, zakat or building fund.",
+   "The tabs on top switch between Donors, Funds, Campaigns and Donations and receipts.",
+   "Press \"New fund\"; give the name and type: general, zakat, sadaqah, waqf, project or other.",
+   "Tick \"Restricted\" and write the \"Spending rule\" for a fund that may be spent on one purpose only. No more than its balance can be spent.",
+   "The \"Balance\" column shows what each fund holds now.",
+   "Print: press \"Print\" on top for all funds and their balances. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "যাকাতের টাকা সাধারণ তহবিলে রাখা।",
-   "সংরক্ষিত তহবিলে টিক না দেওয়া।",
+   "সীমাবদ্ধ তহবিলে টিক না দেওয়া।",
    "উদ্দেশ্য না লেখা।"
   ],
   "mistakes_en": [
@@ -1596,6 +1668,40 @@
    "Pressing \"Take installment\" without taking the cash."
   ]
  },
+ "admin/fees/reminders": {
+  "title_bn": "বকেয়ার রিমাইন্ডার",
+  "title_en": "Reminders of unpaid fees",
+  "steps_bn": [
+   "কী কাজে: যাদের বেতন বা অন্য ফি বাকি, তাদের অভিভাবককে মনে করানো।",
+   "শ্রেণি ও শাখা বেছে \"তালিকা দেখুন\" চাপুন। খালি রাখলে সবার তালিকা আসে।",
+   "সবাইকে বা কয়েকজনকে টিক দিন।",
+   "কীভাবে যাবে বাছুন: আগে অ্যাপে ও পরে না-দেখাদের SMS, শুধু অ্যাপে, অথবা এখনই সবাইকে SMS।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে মিলিয়ে নিন, তারপর \"রিমাইন্ডার পাঠান\" চাপুন।",
+   "নিচের তালিকায় চাপলে কে দেখেছেন আর কে দেখেননি তা দেখা যায়; সেখান থেকেই বাকিদের এখনই SMS দেওয়া বা অপেক্ষার SMS বাতিল করা যায়।",
+   "শুধু অ্যাডমিন: \"স্বয়ংক্রিয় রিমাইন্ডার\"-এ মাসের এক বা দুই দিন ও সময় ঠিক করে চালু করলে নিজে থেকেই যাবে। SMS-এর সুইচ আলাদা।",
+   "তালিকায় টিক দিয়ে কাউকে স্বয়ংক্রিয় রিমাইন্ডারে বেছে রাখা বা বাদ দেওয়া যায়।",
+   "প্রিন্ট: \"তালিকা দেখুন\" চাপার পর ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যাদের নাম আছে তাদের বকেয়ার তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
+  ],
+  "steps_en": [
+   "What for: reminding the guardians of students with unpaid fees.",
+   "Choose the class and section and press \"Show the list\". Left empty, everybody is listed.",
+   "Tick everybody or some.",
+   "Choose how it goes: the app first and later an SMS to who has not seen it, only the app, or an SMS to all now.",
+   "Press \"See recipients and cost\", check it, then press \"Send the reminder\".",
+   "Press a line of the list below to see who has seen it; there you can also send the SMS to the rest now, or cancel the SMS that wait.",
+   "The admin only: in \"Automatic reminders\" set one or two days of the month and the hour and switch it on; it then goes by itself. SMS has its own switch.",
+   "Tick students in the list to choose them for the automatic reminders or to leave them out.",
+   "Print: after \"Show the list\" press \"Print\" on top; it prints the dues of the students on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
+  ],
+  "mistakes_bn": [
+   "টাকা নেওয়ার পর রসিদ না কাটা; তখন তালিকায় বকেয়া থেকে যায় এবং রিমাইন্ডার চলে যায়।",
+   "ওয়ালেটে টাকা কম রাখা; SMS-এর সময় সবার জন্য টাকা না থাকলে একটিও SMS যায় না।"
+  ],
+  "mistakes_en": [
+   "Taking money without making the receipt; the student stays in the list and is reminded.",
+   "Keeping too little in the wallet; if it cannot pay for all when the SMS are due, none goes."
+  ]
+ },
  "admin/fees/receipts": {
   "title_bn": "রসিদ",
   "title_en": "Receipts",
@@ -1637,7 +1743,7 @@
    "রিফান্ডের অনুরোধ আসে ফি রসিদ থেকে।",
    "তালিকায় রসিদ নম্বর, অঙ্ক, পদ্ধতি ও কারণ দেখুন।",
    "যাচাই করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
-   "টাকা ফেরত দেওয়ার পর \"পরিশোধ\" চাপুন।",
+   "টাকা ফেরত দেওয়ার পর \"টাকা ফেরত দিন\" চাপুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
@@ -1650,7 +1756,7 @@
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "টাকা না দিয়ে \"পরিশোধ\" চাপা।",
+   "টাকা না দিয়ে \"টাকা ফেরত দিন\" চাপা।",
    "কারণ না পড়ে অনুমোদন দেওয়া।",
    "রসিদের চেয়ে বেশি অঙ্ক ফেরত দেওয়া।"
   ],
@@ -1696,16 +1802,22 @@
   "title_bn": "অ্যাডমিন হস্তান্তর",
   "title_en": "Admin handover",
   "steps_bn": [
-   "ধাপ ১: নতুন অ্যাডমিনের নাম, ফোন ও ইমেইল দিয়ে \"নতুন অ্যাডমিন তৈরি\" চাপুন।",
-   "দেখানো অস্থায়ী পাসওয়ার্ড তখনই নিরাপদে তাকে দিন; পরে আর দেখা যায় না।",
-   "নতুন অ্যাডমিন লগইন করতে পারছেন কি না নিশ্চিত হন।",
-   "ধাপ ২: নিশ্চিত হয়ে \"আমার অ্যাকাউন্ট বন্ধ করুন\" চাপুন।"
+   "কী কাজে: প্রতিষ্ঠানের অ্যাডমিন বদল হলে নতুন অ্যাডমিনকে দায়িত্ব দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে ব্যক্তির দায়িত্ব আর অ্যাডমিন হস্তান্তর পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "ধাপ ১: নতুন অ্যাডমিনের নাম, ফোন ও ইমেইল দিয়ে \"নতুন অ্যাডমিন তৈরি করুন\" চাপুন।",
+   "অস্থায়ী পাসওয়ার্ড একবারই দেখা যায়। তখনই নিরাপদে তাঁকে দিয়ে \"পৌঁছে দিয়েছি\" চাপুন।",
+   "ওপরের তালিকায় তাঁর নামের পাশে \"প্রথম লগইন বাকি\" না থাকলে বুঝবেন তিনি লগইন করেছেন।",
+   "ধাপ ২: নিশ্চিত হয়ে টিক দিন ও \"আমার অ্যাকাউন্ট বন্ধ করুন\" চাপুন। অ্যাকাউন্ট মোছা হয় না, নিষ্ক্রিয় হয়। একমাত্র অ্যাডমিন হলে এই ধাপ আসে না।",
+   "প্রিন্ট: এই পাতায় কোনো তালিকা নেই, তাই ছাপার বোতামও নেই।"
   ],
   "steps_en": [
+   "What for: handing the institution over when its admin changes.",
+   "The tabs on top hold access per person and the admin handover side by side; only the tabs you are allowed show.",
    "Step 1: give the new admin's name, phone and email and press \"Create the new admin\".",
-   "Pass the temporary password on safely at once; it is not shown again.",
-   "Make sure the new admin can sign in.",
-   "Step 2: when sure, press \"Close my account\"."
+   "The temporary password is shown once. Pass it on safely at once and press \"Passed on\".",
+   "When \"first login pending\" is gone from beside the name in the list on top, the new admin has signed in.",
+   "Step 2: when sure, tick the box and press \"Close my account\". The account is switched off, not deleted. The only admin cannot do this step.",
+   "Print: this page has no list to print, so it shows no print buttons."
   ],
   "mistakes_bn": [
    "নতুন অ্যাডমিন লগইন করার আগেই নিজের অ্যাকাউন্ট বন্ধ করা।",
@@ -1722,16 +1834,20 @@
   "title_bn": "স্বাস্থ্য",
   "title_en": "Health records",
   "steps_bn": [
-   "বাম পাশে শ্রেণি বেছে নিন।",
-   "তালিকা থেকে শিক্ষার্থী খুলুন।",
-   "রক্তের গ্রুপ, রোগ বা অ্যালার্জি ও নোট লিখে সংরক্ষণ করুন।",
-   "\"রেকর্ড নেই\" বা \"রক্তের গ্রুপ অজানা\" দেখে বাকিদের তথ্য পূরণ করুন।"
+   "কী কাজে: শিক্ষার্থীর রক্তের গ্রুপ, অসুখ বা অ্যালার্জি ও জরুরি যোগাযোগ রাখা, যাতে বিপদে দ্রুত পাওয়া যায়।",
+   "বাম পাশে শ্রেণি বেছে নিন; কতজনের রেকর্ড আছে, কতজনের নেই তা ওপরে দেখা যায়।",
+   "দরকার হলে শাখা বা ব্যাচ বাছুন, তারপর তালিকা থেকে শিক্ষার্থীর নামে চাপুন।",
+   "নিচের ঘরগুলোতে রক্তের গ্রুপ, উচ্চতা, ওজন, অসুখ বা অ্যালার্জি, জরুরি ফোন ও ডাক্তারের তথ্য লিখে \"সংরক্ষণ\" চাপুন।",
+   "তালিকায় \"রেকর্ড নেই\" দেখে বাকিদের তথ্য পূরণ করুন।",
+   "প্রিন্ট: শ্রেণি বেছে ওপরের \"প্রিন্ট\" চাপলে নাম, আইডি ও রক্তের গ্রুপের তালিকা ছাপে; অসুখের কথা কাগজে আসে না। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick a class on the left.",
-   "Open a student from the list.",
-   "Write the blood group, conditions or allergies and notes, and save.",
-   "Use \"No record\" and \"Blood group unknown\" to fill in the rest."
+   "What for: keeping a student's blood group, conditions or allergies and emergency contact, so they are at hand in trouble.",
+   "Pick a class on the left; on top you see how many have a record and how many do not.",
+   "Choose a section or batch if needed, then press the student's name in the list.",
+   "Fill in the blood group, height, weight, conditions or allergies, emergency phone and doctor below, and press \"Save\".",
+   "Look for \"No record\" in the list and fill in the rest.",
+   "Print: pick a class and press \"Print\" on top for a list of names, IDs and blood groups; conditions are not put on paper. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শিশুর স্বাস্থ্যের তথ্য অন্যকে বলা; এটি সংবেদনশীল।",
@@ -1748,16 +1864,20 @@
   "title_bn": "হিফজ",
   "title_en": "Hifz",
   "steps_bn": [
-   "শাখা বেছে নিন এবং শিক্ষার্থী খুলুন।",
-   "তারিখ, ধরন, কোন সূরা-আয়াত থেকে কোন পর্যন্ত, পৃষ্ঠা ও পারা দিন।",
-   "মান (১-৫), ভুলের সংখ্যা ও মন্তব্য লিখে সংরক্ষণ করুন।",
-   "\"পিছিয়ে\" চিহ্ন দেখে খোঁজ নিন; মাসিক রিপোর্ট PDF নিন।"
+   "কী কাজে: হিফজের শিক্ষার্থী কোন দিন কতটুকু সবক, সবকি বা মনজিল দিল আর কত পারা শেষ হলো তা রাখা।",
+   "ওপরে শাখা বা ব্যাচ বেছে নিন; শিক্ষার্থীদের তালিকায় কার কত পারা হয়েছে দেখা যায়।",
+   "শিক্ষার্থীর পাশে \"খুলুন\" চাপুন; তারিখ, ধরন, শুরু ও শেষের সুরা-আয়াত, পৃষ্ঠা ও পারা দিন।",
+   "মান (১ থেকে ৫), ভুলের সংখ্যা ও মন্তব্য লিখে \"সংরক্ষণ\" চাপুন। নিচে আগের এন্ট্রিগুলো থাকে।",
+   "নামের নিচে \"পিছিয়ে\" লেখা থাকলে অনেক দিন নতুন সবক হয়নি; খোঁজ নিন।",
+   "প্রিন্ট: ব্যাচ বেছে ওপরের \"প্রিন্ট\" চাপলে সবার অগ্রগতির তালিকা ছাপে; শিক্ষার্থী খুলে চাপলে শুধু তার এন্ট্রি। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। এক মাসের রিপোর্টের জন্য \"মাসিক রিপোর্ট (PDF)\" চাপুন।"
   ],
   "steps_en": [
-   "Pick the section and open a student.",
-   "Give the date, kind, from and to surah/ayah, pages and para.",
-   "Write the quality (1-5), mistakes and remarks, and save.",
-   "Follow up on \"behind\"; take the monthly report PDF."
+   "What for: keeping what each hifz student recited each day (sabaq, sabqi or manzil) and how many paras are complete.",
+   "Choose the section or batch on top; the list shows how many paras each student has done.",
+   "Press \"Open\" beside a student; give the date, kind, starting and ending surah and ayah, pages and para.",
+   "Write the quality (1 to 5), mistakes and remarks and press \"Save\". Earlier entries are shown below.",
+   "\"behind\" under a name means no new lesson for many days; ask about it.",
+   "Print: choose a batch and press \"Print\" on top for everyone's progress; with a student open it prints only that student's entries. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. For one month press \"Monthly report (PDF)\"."
   ],
   "mistakes_bn": [
    "পারা ১-৩০-এর বাইরে দেওয়া।",
@@ -1806,77 +1926,101 @@
   "title_bn": "হোস্টেল",
   "title_en": "Hostel",
   "steps_bn": [
-   "\"নতুন হোস্টেল\" চাপুন; নাম, ধরন, ওয়ার্ডেন ও তার ফোন দিন।",
-   "হোস্টেলে \"নতুন রুম\" দিন: রুম নম্বর, তলা, আসন ও মাসিক ফি।",
-   "শিক্ষার্থীর আইডি দিয়ে খালি রুমে আসন দিন; ভর্তির তারিখ দিন।",
-   "চলে গেলে \"চেক আউট\" চাপুন; আগের বাকি মাসের ফি বকেয়া থাকে।"
+   "কী কাজে: হোস্টেলের রুম, কে কোথায় থাকে, রাতের হাজিরা, মেস ও বাজারের হিসাব রাখা।",
+   "\"হোস্টেল\" ট্যাবে হোস্টেল যোগ করুন, তারপর \"রুম\" ট্যাবে রুম নম্বর, তলা, আসন ও মাসিক ফি দিন।",
+   "\"বরাদ্দ\" ট্যাবে শিক্ষার্থীর আইডি ও খালি রুম বেছে \"রুমে বরাদ্দ দিন\" চাপুন; মেসে খেলে নামের পাশে \"মেস\" টিক দিন।",
+   "\"রাতের হাজিরা\" ট্যাবে সবাই উপস্থিত ধরা থাকে; অনুপস্থিত বা ছুটিতে থাকাদের বদলে \"হাজিরা জমা দিন\" চাপুন। অনুপস্থিতদের অভিভাবক জানতে পারেন।",
+   "\"মেস\" ট্যাবে হিসাবের পদ্ধতি ঠিক করুন, \"বেলা\" ট্যাবে কে কোন বেলা খায়নি তার টিক তুলুন, \"বাজার\" ট্যাবে খরচ লিখুন।",
+   "মিল রেট পদ্ধতিতে মাস শেষে সব বাজার লিখে \"মাস বন্ধ করুন\" চাপুন; প্রত্যেকের টাকা বকেয়ায় ওঠে।",
+   "শিক্ষার্থী চলে গেলে \"বরাদ্দ\" ট্যাবে \"চেক-আউট\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
+   "প্রিন্ট: যে ট্যাবের তালিকা দরকার সেটি খুলে, তারিখ বা মাস থাকলে বেছে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New hostel\"; give the name, type, warden and warden phone.",
-   "Add a \"New room\": number, floor, seats and monthly fee.",
-   "Allocate a free room by student ID with the check-in date.",
-   "When they leave press \"Check out\"; earlier unpaid months stay due."
+   "What for: keeping hostel rooms, who lives where, the night roll call, the mess and the bazar.",
+   "Add the hostel in the \"Hostels\" tab, then in the \"Rooms\" tab give the room number, floor, seats and monthly fee.",
+   "In the \"Allocations\" tab give the student ID, choose a free room and press \"Allocate\"; tick \"Mess\" beside the name if they eat in the mess.",
+   "In the \"Night roll call\" tab everyone starts as present; change those absent or on leave and press \"Submit roll call\". Parents of absent students are told.",
+   "Set the billing mode in the \"Mess\" tab, untick meals not taken in the \"Meals\" tab, and write the spending in the \"Bazar\" tab.",
+   "With the meal rate mode, write all the bazar at the end of the month and press \"Close the month\"; each amount joins the dues.",
+   "When a student leaves press \"Check out\" in the \"Allocations\" tab; earlier unpaid fees stay due.",
+   "Print: open the tab whose list you need, choose the date or month if there is one, and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
-   "ভরা রুমে আসন দিতে চাওয়া।",
-   "চেক আউটে বকেয়া মুছে যাবে ভাবা।"
+   "রুমের মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
+   "সব বাজার না লিখে মাস বন্ধ করা; পরে আর বদলানো যায় না, শুধু সমন্বয় করা যায়।",
+   "ভুল বাজার মুছতে চাওয়া; \"ফেরান\" চাপতে হয়।"
   ],
   "mistakes_en": [
-   "A wrong monthly fee; it is added to dues every month.",
-   "Allocating a full room.",
-   "Thinking check out clears the dues."
+   "A wrong monthly room fee; it is added to the dues every month.",
+   "Closing the month before all bazar is written; afterwards only adjustments are possible.",
+   "Trying to delete a wrong bazar entry; press \"Reverse\" instead."
   ]
  },
  "admin/hr/adjustments": {
   "title_bn": "সমন্বয় (জরিমানা/ওভারটাইম)",
   "title_en": "Adjustments (fines/overtime)",
   "steps_bn": [
-   "\"নতুন সমন্বয়\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "ধরন, দিক (কাটা বা যোগ), অঙ্ক ও মাস (YYYY-MM) দিন।",
-   "নোট লিখে সংরক্ষণ করুন।",
-   "যাচাই করে \"অনুমোদন\" দিন; অনুমোদিত সমন্বয় সেই মাসের বেতনে যায়।"
+   "কী কাজে: এক মাসের বেতনে বাড়তি যোগ বা কাটা, যেমন ওভারটাইম, অতিরিক্ত ক্লাস, ভাতা বা জরিমানা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"নতুন সমন্বয়\" চাপুন এবং শিক্ষক বা কর্মচারী বেছে নিন।",
+   "ধরন ও দিক দিন: জরিমানা ও আদায় হলে \"কর্তন\", বাকিগুলো \"আয়\"। \"অন্যান্য\" দুটোই হতে পারে।",
+   "পরিমাণ ও মাস (যেমন 2027-01) দিন। জরিমানা ও বোনাসে নোট লেখা বাধ্যতামূলক।",
+   "সংরক্ষণের পর \"অনুমোদন\" দিন; অনুমোদিত হলে সেই মাসের বেতনে যায়। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন।",
+   "ভুল হলে বেতনে ঢোকার আগে \"বাতিল\" করুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: adding to or cutting from one month's salary, such as overtime, an extra class, an allowance or a fine.",
+   "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
    "Press \"New adjustment\" and pick the teacher or staff member.",
-   "Give the type, direction (deduct or add), amount and month (YYYY-MM).",
-   "Write a note and save.",
-   "Check it and \"Approve\"; approved adjustments go into that month's payroll."
+   "Give the type and direction: a fine or a recovery is a \"Deduction\", the rest are an \"Earning\". \"Other\" can be either.",
+   "Give the amount and the month (such as 2027-01). A fine or a bonus needs a note.",
+   "After saving, approve it; once approved it goes into that month's salary. You can approve your own entry only when you are the only admin of the institution.",
+   "If it is wrong, cancel it before it is in a payroll.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "দিক উল্টো দেওয়া (যোগের বদলে কাটা)।",
-   "বেতন চূড়ান্ত হওয়ার পরের মাসের বদলে ভুল মাস দেওয়া।",
-   "নোট না লেখা।"
+   "জরিমানায় \"আয়\" বেছে রাখা।",
+   "ভুল মাস দেওয়া।",
+   "অনুমোদন দিতে ভুলে যাওয়া; তাহলে বেতনে ঢোকে না।"
   ],
   "mistakes_en": [
-   "A wrong direction (deduct instead of add).",
+   "Leaving a fine as an \"Earning\".",
    "The wrong month.",
-   "No note."
+   "Forgetting to approve; then it is not in the salary."
   ]
  },
  "admin/hr/advances": {
   "title_bn": "অগ্রিম ও ঋণ",
   "title_en": "Advances and loans",
   "steps_bn": [
-   "\"নতুন অগ্রিম\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "অঙ্ক, কিস্তির সংখ্যা ও কোন মাস থেকে কাটা হবে তা দিন।",
-   "কারণ, তারিখ ও পরিশোধের পদ্ধতি লিখে সংরক্ষণ করুন।",
-   "তালিকায় কত আদায় হয়েছে ও কিস্তি দেখুন; কিস্তি বেতন থেকে কাটা হয়।"
+   "কী কাজে: শিক্ষক বা কর্মচারীকে আগাম বেতন বা ঋণ দেওয়া, আর কিস্তিতে বেতন থেকে কেটে নেওয়া।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"নতুন অগ্রিম\" চাপুন; ব্যক্তি, পরিমাণ, কিস্তির সংখ্যা, যে মাস থেকে আদায় আর কারণ দিন।",
+   "অ্যাডমিন \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করেন। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন।",
+   "টাকা দেওয়ার পর \"টাকা দিন\" চেপে তারিখ ও পদ্ধতি লিখুন; টাকা দেওয়ার হিসাব এখান থেকেই যায়। এর আগে কিস্তি কাটা শুরু হয় না।",
+   "কোনো মাসে না কাটলে \"এক মাস বাদ\" দিন। আর আদায় না করলে \"মওকুফ\" দিন। দুটোতেই কারণ লাগে।",
+   "তালিকায় কত আদায় হয়েছে ও কিস্তির পরিমাণ দেখুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Press \"New advance\" and pick the teacher or staff member.",
-   "Give the amount, number of instalments and the month recovery starts.",
-   "Write the reason, date and payment method and save.",
-   "See recovered and instalment in the list; instalments come off the salary."
+   "What for: giving a salary advance or loan and taking it back from the salary in instalments.",
+   "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
+   "Press \"New advance\"; give the person, amount, number of instalments, the month recovery starts and the reason.",
+   "The admin approves or rejects it. You can approve your own entry only when you are the only admin of the institution.",
+   "After giving the money press \"Disburse\" and write the date and method; it goes to the accounts from here. No instalment is cut before this.",
+   "Use \"Skip a month\" to cut nothing in a month, and \"Write off\" to stop recovering. Both need a reason.",
+   "See the amount recovered and the instalment in the list.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "কিস্তির সংখ্যা ভুল দেওয়ায় বেশি কাটা।",
-   "টাকা না দিয়ে অগ্রিম লেখা।",
-   "কাটা শুরুর মাস ভুল দেওয়া।"
+   "কিস্তির সংখ্যা কম দেওয়া, ফলে মাসে বেশি কাটা।",
+   "টাকা দিয়ে \"টাকা দিন\" না চাপা; তাহলে কিস্তি কাটা হয় না।",
+   "আদায় শুরুর মাস ভুল দেওয়া।"
   ],
   "mistakes_en": [
-   "A wrong number of instalments, so too much is cut.",
-   "Recording an advance before paying it.",
+   "Too few instalments, so too much is cut each month.",
+   "Giving the money but not pressing \"Disburse\"; then nothing is recovered.",
    "A wrong start month."
   ]
  },
@@ -1884,94 +2028,126 @@
   "title_bn": "শিক্ষক-কর্মচারী উপস্থিতি",
   "title_en": "Staff attendance",
   "steps_bn": [
-   "তারিখ বেছে নিন।",
-   "প্রত্যেক কর্মীর অবস্থা, প্রবেশ ও বের হওয়ার সময় দিন।",
-   "সংরক্ষণ করুন।",
-   "ডিভাইস থাকলে সময় নিজে আসে; শুধু ভুল ঠিক করুন।"
+   "কী কাজে: শিক্ষক ও কর্মচারীদের দৈনিক হাজিরা লেখা ও দেখা।",
+   "এই পাতার ওপরের ট্যাবে ছুটি আর শিক্ষক-কর্মচারী উপস্থিতি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "ওপরে তারিখ বেছে নিন; সেদিনের সব শিক্ষক ও কর্মচারীর নাম আসে।",
+   "হাজিরার যন্ত্র থাকলে সময় নিজে থেকেই আসে: দিনের প্রথম পাঞ্চ প্রবেশ, শেষ পাঞ্চ প্রস্থান।",
+   "হাতে লিখতে প্রত্যেকের অবস্থা বেছে নিন, দরকার হলে সময়ও দিন। \"বাকি সবাই উপস্থিত\" চাপলে খালি ঘরগুলো একসাথে উপস্থিত হয়।",
+   "\"সংরক্ষণ\" চাপুন। \"ছুটি\" দেওয়া যায় শুধু যাঁর সেদিন অনুমোদিত ছুটি আছে।",
+   "\"হাজিরার অনুরোধ অপেক্ষায়\" থাকলে সময় মিলিয়ে, দরকার হলে ঠিক করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন। নিজের অনুরোধের সিদ্ধান্ত অ্যাডমিন দেন।",
+   "ভুল হাজিরা \"হাজিরা বাতিল\" চেপে তুলে দিন; তারপর ওই দিনে শুধু হাতে হাজিরা দেওয়া যায়।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Pick the date.",
-   "Give each staff member's status, in time and out time.",
-   "Save.",
-   "With a device the times come by themselves; only fix mistakes."
+   "What for: entering and seeing the daily attendance of teachers and staff.",
+   "The tabs on top hold leave and staff attendance side by side; only the tabs you are allowed show.",
+   "Pick the date on top; every teacher and staff member of that day is listed.",
+   "With an attendance device the times come by themselves: the first punch of the day is in, the last is out.",
+   "To enter by hand choose the status of each person, and the times if needed. \"Everyone else present\" fills the empty ones at once.",
+   "Press \"Save\". \"Leave\" works only for a person with approved leave that day.",
+   "If \"Attendance requests waiting\" shows, check the times, correct them if needed and press \"Approve\" or \"Reject\". An admin decides on your own request.",
+   "Take away a wrong entry with \"Cancel entry\"; after that the day is filled only by hand.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "ভুল তারিখে উপস্থিতি দেওয়া।",
-   "বের হওয়ার সময় প্রবেশের আগে দেওয়া।",
-   "ছুটিতে থাকা কর্মীকে অনুপস্থিত দেখানো।"
+   "ভুল তারিখে হাজিরা লেখা।",
+   "অবস্থা বেছে \"সংরক্ষণ\" না চাপা।",
+   "ছুটির আবেদন অনুমোদন না করে \"ছুটি\" দেওয়া।"
   ],
   "mistakes_en": [
-   "Attendance for the wrong date.",
-   "An out time before the in time.",
-   "Marking someone on leave as absent."
+   "Entering attendance on the wrong date.",
+   "Choosing the status but not pressing \"Save\".",
+   "Choosing \"Leave\" before the leave is approved."
   ]
  },
  "admin/hr/bonus": {
   "title_bn": "বোনাস",
   "title_en": "Bonus",
   "steps_bn": [
-   "\"নতুন বোনাস স্কিম\" চাপুন; নাম ও মাস (YYYY-MM) দিন।",
-   "ভিত্তি ও মান দিন; দরকার হলে ন্যূনতম চাকরির মাস ও সর্বোচ্চ অঙ্ক দিন।",
-   "সংরক্ষণ করে \"প্রয়োগ\" চাপুন।",
-   "ভুল হলে \"বাতিল\" করুন; বোনাস সেই মাসের বেতনে যায়।"
+   "কী কাজে: ঈদ বা অন্য উপলক্ষে সবার বোনাস একসাথে হিসাব করা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"নতুন বোনাস-স্কিম\" চাপুন; নাম ও যে মাসের বেতনে যাবে সেই মাস দিন।",
+   "ভিত্তি দিন: মূল বেতন, মোট বেতন নাকি নির্দিষ্ট টাকা। তারপর মান দিন, যেমন মূল বেতনের ৫০ শতাংশ হলে 50।",
+   "দরকার হলে কত মাস চাকরি লাগবে আর সর্বোচ্চ কত টাকা, তা দিন ও সংরক্ষণ করুন।",
+   "মিলিয়ে \"প্রয়োগ\" চাপুন। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন। প্রয়োগের আগে \"বাতিল\" করা যায়, পরে নয়।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Press \"New bonus scheme\"; give the name and month (YYYY-MM).",
-   "Give the basis and value; add minimum service months and a maximum amount if needed.",
-   "Save and press \"Apply\".",
-   "\"Cancel\" it if wrong; the bonus goes into that month's payroll."
+   "What for: working out a festival or other bonus for everyone together.",
+   "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
+   "Press \"New bonus scheme\"; give the name and the month whose salary it goes with.",
+   "Choose the basis: basic, gross or a fixed amount. Then give the value, such as 50 for 50 percent of the basic.",
+   "If needed give the minimum months of service and the maximum amount, and save.",
+   "Check and press \"Apply\". You can approve your own entry only when you are the only admin of the institution. You can cancel it before applying, not after.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল মাসে বোনাস দেওয়া।",
-   "সর্বোচ্চ সীমা না দেওয়া।",
-   "বেতন চূড়ান্তের পরে বোনাস প্রয়োগ করা।"
+   "না মিলিয়ে প্রয়োগ করা; পরে বাতিল হয় না।",
+   "সেই মাসের বেতন অনুমোদনের পরে প্রয়োগ করা।"
   ],
   "mistakes_en": [
    "A bonus in the wrong month.",
-   "No maximum limit.",
-   "Applying the bonus after the payroll is approved."
+   "Applying without checking; it cannot be cancelled later.",
+   "Applying after that month's payroll is approved."
   ]
  },
  "admin/hr/increments": {
   "title_bn": "বাৎসরিক ইনক্রিমেন্ট",
   "title_en": "Annual increments",
   "steps_bn": [
-   "\"ব্যাচ ইনক্রিমেন্ট\" চাপুন; শতাংশ বা অঙ্ক ও কার্যকর তারিখ দিন।",
-   "সার্ভার আগে প্রত্যেকের নতুন বেতন দেখায়; মিলিয়ে নিন।",
-   "পিছনের মাসের বকেয়া দিতে হলে তা বেছে নিন।",
-   "দেখানো তালিকাটিই প্রয়োগ হয়; সংরক্ষণ করুন।"
+   "কী কাজে: বছরে একবার সবার বেতন একসাথে বাড়ানো।",
+   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"একসাথে ইনক্রিমেন্ট\" চাপুন; শিক্ষক, কর্মচারী নাকি দুই দলই, তা বেছে নিন।",
+   "শতাংশ অথবা পরিমাণ, যেকোনো একটি দিন। কার্যকর তারিখ দিন।",
+   "আগের মাসের বকেয়া লাগলে \"স্বয়ংক্রিয়\" বাছুন ও সংরক্ষণ করুন। প্রত্যেকের নামে একটি প্রস্তাব তৈরি হয়; যাঁর বেতন এখনো ঠিক করা হয়নি বা ১২ মাসের মধ্যে বদলেছে, তিনি বাদ থাকেন।",
+   "তালিকায় প্রত্যেকের নতুন মূল বেতন মিলিয়ে নিন। অনুমোদন দিন \"ইনক্রিমেন্ট ও পরিবর্তন\" ট্যাব থেকে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Press \"Batch increment\"; give the percent or amount and the effective date.",
-   "The server first shows everyone's new salary; check it.",
-   "Choose arrears for past months if needed.",
-   "Only the previewed list is applied; save."
+   "What for: raising everyone's salary together once a year.",
+   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
+   "Press \"Batch increment\" and choose teachers, staff or both.",
+   "Give either the percent or the amount, not both, and the effective date.",
+   "Choose \"Automatic\" for arrears if needed, and save. A proposal is made for each person; anyone with no salary set yet, or whose salary changed within 12 months, is left out.",
+   "Check each new basic in the list. Approve them in the \"Increments and changes\" tab.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "না দেখে প্রয়োগ করা।",
+   "শতাংশের ঘরে টাকার অঙ্ক দেওয়া।",
    "কার্যকর তারিখ ভুল দেওয়া।",
-   "শতাংশ আর অঙ্ক গুলিয়ে ফেলা।"
+   "না মিলিয়ে অনুমোদন দেওয়া।"
   ],
   "mistakes_en": [
-   "Applying without checking the preview.",
+   "A taka amount in the percent box.",
    "A wrong effective date.",
-   "Mixing up percent and amount."
+   "Approving without checking."
   ]
  },
  "admin/hr/leave": {
   "title_bn": "ছুটি",
   "title_en": "Leave",
   "steps_bn": [
-   "\"নতুন ছুটি\" চাপুন; কর্মী বেছে নিন (খালি = নিজে)।",
-   "ধরন, শুরু ও শেষ তারিখ এবং কারণ দিন।",
-   "সংরক্ষণ করুন; তালিকায় দিনের সংখ্যা ও অবস্থা দেখুন।",
-   "অনুমোদন হলে শিক্ষকের পিরিয়ডে বদলি শিক্ষক দিতে \"বদলি শিক্ষক\" পাতায় যান।"
+   "কী কাজে: কর্মচারীর ছুটি লেখা, আর শিক্ষক ও কর্মচারীর ছুটির আবেদন অনুমোদন দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে ছুটি আর শিক্ষক-কর্মচারী উপস্থিতি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "প্রথমবার নিচের \"ছুটির ধরন\" অংশে \"নতুন ধরন\" চেপে ধরনগুলো যোগ করুন, যেমন নৈমিত্তিক, বছরে ১০ দিন, বেতনসহ। ধরন না থাকলে কেউ ছুটি চাইতে পারেন না।",
+   "কারও ছুটি লিখতে \"নতুন ছুটি\" চাপুন; শিক্ষক বা কর্মচারী, ধরন, শুরু ও শেষ তারিখ আর কারণ দিন।",
+   "শিক্ষক নিজের \"ছুটি\" পাতা থেকেও আবেদন করতে পারেন; আবেদন এখানে আসে।",
+   "তালিকায় \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন।",
+   "শিক্ষকের ক্লাস থাকলে পিরিয়ডগুলো ওপরে আসে। প্রতিটিতে বদলি শিক্ষক বাছুন বা ফাঁকা রাখুন, তারপর \"এই বাছাইসহ অনুমোদন\" চাপুন।",
+   "ছুটি বাতিল করতে \"বাতিল\" চেপে কারণ লিখুন; অনুমোদিত ছুটি শুরুর আগের দিন পর্যন্ত বাতিল করা যায়।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Press \"New leave\"; pick the staff member (empty = me).",
-   "Give the type, start and end date and reason.",
-   "Save; see days and status in the list.",
-   "Once approved, go to \"Substitute teachers\" to cover a teacher's periods."
+   "What for: entering staff leave and approving the leave of teachers and staff.",
+   "The tabs on top hold leave and staff attendance side by side; only the tabs you are allowed show.",
+   "The first time, add the types in \"Leave types\" below with \"New type\", such as casual, 10 days a year, paid. Without a type nobody can ask for leave.",
+   "To enter a leave press \"New leave\"; give the teacher or staff member, type, first and last date and the reason.",
+   "Teachers can also ask from their own \"Leave\" page; the request comes here.",
+   "Press \"Approve\" or \"Reject\" in the list.",
+   "If the teacher has classes, the periods show on top. Pick a substitute for each or leave it open, then press \"Approve with these choices\".",
+   "To cancel a leave press \"Cancel\" and write the reason; an approved leave can be cancelled until the day before it starts.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল ধরনের ছুটি দেওয়া।",
@@ -1988,42 +2164,58 @@
   "title_bn": "বেতন প্রদান (Payroll)",
   "title_en": "Payroll",
   "steps_bn": [
-   "\"নতুন বেতন রান\" চাপুন; মাস (YYYY-MM), ধরন ও শিরোনাম দিন।",
-   "হিসাবরক্ষক রান প্রস্তুত করেন; মোট নিট অঙ্ক দেখুন।",
-   "\"রেজিস্টার\" খুলে প্রত্যেকের বেতন মিলিয়ে নিন।",
-   "অ্যাডমিন অনুমোদন দিন; অনুমোদিত রান আর বদলায় না।"
+   "কী কাজে: মাসের বেতন হিসাব করা, অনুমোদন দেওয়া আর বেতন দেওয়া হয়েছে লেখা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "আগে বোনাস, সমন্বয় ও অগ্রিমের কাজ শেষ করুন, তাহলে সেগুলো এই মাসের বেতনে ঢোকে।",
+   "\"নতুন বেতন-তালিকা\" চাপুন; মাস (যেমন 2027-01), ধরন ও শিরোনাম দিন। পরে কিছু বদলালে \"আবার হিসাব\" চাপুন।",
+   "\"কার কত\" চেপে প্রত্যেকের বেতনের দিন, কর্তন ও নিট মিলিয়ে নিন, তারপর \"অনুমোদনে পাঠান\" চাপুন। \"স্থগিত\" দেখালে পাশে কারণ লেখা থাকে।",
+   "অ্যাডমিন \"অনুমোদন\" দেন, অথবা কারণ লিখে \"ফেরত পাঠান\"। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন। অনুমোদনের পর হিসাব আর বদলায় না।",
+   "টাকা দেওয়ার পর \"বেতন দিন\" চাপুন; খরচ নিজে থেকেই হিসাবে যায়। এই বোতাম ব্যাংক বা বিকাশে টাকা পাঠায় না।",
+   "অনুমোদনের পর \"রেজিস্টার\" চাপলে সবার বেতনের PDF আসে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Press \"New payroll run\"; give the month (YYYY-MM), type and title.",
-   "The accountant prepares the run; see the total net.",
-   "Open the \"Register\" and check each salary.",
-   "The admin approves it; an approved run cannot change."
+   "What for: working out the month's salaries, approving them and recording that they are paid.",
+   "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
+   "First finish the bonus, adjustments and advances, so that they are in this month's salary.",
+   "Press \"New payroll run\"; give the month (such as 2027-01), type and title. If something changes later press \"Recompute\".",
+   "Press \"Who gets what\" to check each person's paid days, deductions and net, then press \"Send for approval\". A \"Held\" line shows its reason.",
+   "The admin approves it, or sends it back with a reason. You can approve your own entry only when you are the only admin of the institution. After approval it no longer changes.",
+   "After giving the money press \"Pay\"; the expense goes to the accounts by itself. This button does not send money by bank or bKash.",
+   "After approval, \"Register\" opens the PDF of everyone's salary.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "সমন্বয় ও অগ্রিম যোগ হওয়ার আগে রান অনুমোদন করা।",
-   "একই মাসে দুটি রান বানানো।",
-   "রেজিস্টার না দেখে অনুমোদন দেওয়া।"
+   "সমন্বয় ও অগ্রিম লেখার আগে অনুমোদন দেওয়া।",
+   "টাকা না দিয়ে \"বেতন দিন\" চাপা।",
+   "মাস ভুল লেখা।"
   ],
   "mistakes_en": [
-   "Approving before adjustments and advances are in.",
-   "Two runs for the same month.",
-   "Approving without checking the register."
+   "Approving before adjustments and advances are entered.",
+   "Pressing \"Pay\" before the money is given.",
+   "A wrong month."
   ]
  },
  "admin/hr/pf": {
   "title_bn": "ভবিষ্যৎ তহবিল",
   "title_en": "Provident fund",
   "steps_bn": [
-   "মাস (YYYY-MM) ও ধরন বেছে নিন।",
-   "শিক্ষক বা কর্মী, অঙ্ক ও নোট দিন।",
-   "সুদ বা সংশোধন হলে কারণ লিখুন।",
-   "প্রত্যেকের \"বিবরণী\" খুলে ব্যালেন্স দেখুন।"
+   "কী কাজে: শিক্ষক ও কর্মচারীর ভবিষ্যৎ তহবিলে কত জমা আছে তার হিসাব রাখা। এটি শুধু হিসাবের খাতা, টাকা এখানে জমা থাকে না।",
+   "বেতন থেকে যে অংশ জমা হয় তা বেতন প্রদানের সময় নিজে থেকেই আসে; হাতে লিখতে হয় না।",
+   "সুদ যোগ বা ভুল ঠিক করতে \"সুদ / সংশোধন\" চাপুন; ব্যক্তি, ধরন, মাস ও পরিমাণ দিন।",
+   "কমাতে হলে \"সংশোধন\" বেছে পরিমাণের আগে বিয়োগ চিহ্ন দিন, যেমন -500।",
+   "কারণ লিখুন ও সংরক্ষণ করুন; লেখা সারি আর মোছা যায় না।",
+   "\"বিবরণী\" চাপলে সেই ব্যক্তির সব জমা ও মোটের PDF আসে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Pick the month (YYYY-MM) and type.",
-   "Give the teacher or staff member, amount and note.",
-   "For interest or a correction write the reason.",
-   "Open each person's \"Statement\" to see the balance."
+   "What for: keeping the record of each person's provident fund. It is only a ledger; no money is held here.",
+   "The part from the salary comes by itself when the salary is paid; do not enter it by hand.",
+   "To add interest or fix a mistake press \"Interest / correction\"; give the person, type, month and amount.",
+   "To reduce it choose \"Adjustment\" and put a minus before the amount, such as -500.",
+   "Write the reason and save; an entry cannot be deleted.",
+   "\"Statement\" opens the PDF of all entries and the balance of that person.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল কর্মীর নামে জমা দেওয়া।",
@@ -2040,16 +2232,22 @@
   "title_bn": "বেতন-রিপোর্ট",
   "title_en": "Salary reports",
   "steps_bn": [
-   "রিপোর্টের নাম বেছে নিন।",
-   "মাস (YYYY-MM) দিন।",
-   "রিপোর্ট দেখুন।",
-   "প্রিন্ট বা PDF নিন।"
+   "কী কাজে: অনুমোদিত বেতনের হিসাব দেখা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, বোনাস, সমন্বয়, অগ্রিম ও ঋণ আর বেতন-রিপোর্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "রিপোর্ট বেছে নিন: \"বেতন-রেজিস্টার\", \"স্থগিত বেতন\" বা \"মাসিক ব্যয়\"।",
+   "\"বেতন-রেজিস্টার\"-এ মাস দিন (যেমন 2027-01); অনুমোদিত তালিকার প্রত্যেকের মোট, কর্তন ও নিট আর শেষে সবার মোট দেখা যায়।",
+   "\"স্থগিত বেতন\"-এ কার বেতন কেন আটকে আছে তা দেখা যায়।",
+   "\"মাসিক ব্যয়\"-এ অনুমোদিত সব মাসের মোট, কর্তন ও নিট থাকে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "Pick the report.",
-   "Give the month (YYYY-MM).",
-   "View the report.",
-   "Print it or take a PDF."
+   "What for: looking at the figures of approved payrolls.",
+   "The tabs on top hold payroll, bonus, adjustments, advances and loans, and salary reports side by side; only the tabs you are allowed show.",
+   "Pick the report: \"Salary register\", \"Held salaries\" or \"Monthly cost\".",
+   "For the \"Salary register\" give the month (such as 2027-01); it shows the gross, deductions and net of each person of the approved runs, and the total.",
+   "\"Held salaries\" shows whose salary is held and why.",
+   "\"Monthly cost\" lists the gross, deductions and net of every approved month.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "অনুমোদনের আগে রিপোর্ট চূড়ান্ত ধরা।",
@@ -2066,16 +2264,24 @@
   "title_bn": "ইনক্রিমেন্ট ও পরিবর্তন",
   "title_en": "Increments and changes",
   "steps_bn": [
-   "\"পরিবর্তন প্রস্তাব\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "পরিবর্তনের ধরন, মান ও কার্যকর তারিখ দিন।",
-   "পিছনের মাসের বকেয়া ও কারণ লিখে সংরক্ষণ করুন।",
-   "\"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন; দরকার হলে চিঠি নিন।"
+   "কী কাজে: একজনের বেতন প্রথমবার ঠিক করা, বাড়ানো, কমানো, পদোন্নতি বা ভুল সংশোধন।",
+   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"পরিবর্তন প্রস্তাব\" চাপুন এবং শিক্ষক বা কর্মচারী বেছে নিন।",
+   "ধরন ও \"কীভাবে বদল\" বেছে নিন: নতুন পরিমাণ, পরিমাণ যোগ, নাকি শতাংশ। তারপর মান ও কার্যকর তারিখ দিন।",
+   "আগের মাসের বকেয়া দিতে হলে \"স্বয়ংক্রিয়\" বাছুন; কারণ লিখে সংরক্ষণ করুন।",
+   "অ্যাডমিন \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করেন। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন।",
+   "অনুমোদনের পর \"চিঠি\" চাপলে ইনক্রিমেন্টের চিঠির PDF আসে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: setting one person's first salary, a raise, a cut, a promotion or a correction.",
+   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
    "Press \"Propose a change\" and pick the teacher or staff member.",
-   "Give the change type, value and effective date.",
-   "Add arrears and the reason, and save.",
-   "\"Approve\" or \"Reject\"; take the letter if needed."
+   "Choose the type and how it changes: a new amount, an added amount or a percent. Then give the value and the effective date.",
+   "Choose \"Automatic\" to pay arrears for past months; write the reason and save.",
+   "The admin approves or rejects it. You can approve your own entry only when you are the only admin of the institution.",
+   "After approval, \"Letter\" opens the PDF of the letter.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "কার্যকর তারিখ ভুল দেওয়া।",
@@ -2092,26 +2298,34 @@
   "title_bn": "বেতন-উপাদান",
   "title_en": "Salary components",
   "steps_bn": [
-   "\"নতুন অংশ\" চাপুন।",
-   "কোড, নাম (বাংলা ও ইংরেজি) ও ধরন দিন।",
-   "হিসাবের নিয়ম বেছে নিন; করযোগ্য হলে টিক দিন।",
-   "ব্যবহার বন্ধ করতে \"চালু\" টিক তুলে দিন।"
+   "কী কাজে: বেতন কোন কোন অংশে ভাগ হবে তা ঠিক করা, যেমন বাড়িভাড়া, চিকিৎসা ভাতা বা কোনো কর্তন।",
+   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "\"নতুন উপাদান\" চাপুন।",
+   "কোড আর বাংলা ও ইংরেজি নাম দিন।",
+   "ধরন দিন: বেতনে যোগ হলে \"আয়\", কাটা হলে \"কর্তন\"।",
+   "হিসাবের ধরন দিন: \"নির্দিষ্ট\" টাকা, নাকি \"মূল বেতনের %\"। কর লাগলে \"করযোগ্য\"-তে টিক দিন।",
+   "সংরক্ষণের আগে মিলিয়ে নিন; এই পাতা থেকে পরে বদলানো বা মোছা যায় না।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
+   "What for: setting the parts a salary is made of, such as house rent, medical allowance or a deduction.",
+   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
    "Press \"New component\".",
-   "Give the code, name (Bangla and English) and type.",
-   "Choose the calculation; tick \"Taxable\" if it is.",
-   "Untick \"Active\" to stop using it."
+   "Give the code and the name in Bangla and English.",
+   "Choose the type: \"Earning\" if it adds to the salary, \"Deduction\" if it is cut.",
+   "Choose the calculation: a fixed amount or a percent of the basic. Tick \"Taxable\" if tax applies.",
+   "Check before saving; this page cannot change or delete it later.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "একই কোড দুবার দেওয়া।",
-   "কাটা অংশকে যোগ হিসেবে রাখা।",
-   "ব্যবহৃত অংশ মুছতে চাওয়া।"
+   "কাটা অংশকে \"আয়\" হিসেবে রাখা।",
+   "নামের বানান না দেখে সংরক্ষণ করা।"
   ],
   "mistakes_en": [
    "The same code twice.",
-   "A deduction set as an addition.",
-   "Trying to delete a component in use."
+   "A deduction set as an earning.",
+   "Saving without checking the name."
   ]
  },
  "admin/hr/staff": {
@@ -2150,16 +2364,20 @@
   "title_bn": "শিক্ষক-প্রশিক্ষণ (CPD)",
   "title_en": "Teacher training (CPD)",
   "steps_bn": [
-   "\"নতুন প্রোগ্রাম\" চাপুন; শিরোনাম, আয়োজক, ধরন, স্থান ও তারিখ দিন।",
-   "খরচ (টাকা) ও অর্থায়ন লিখে সংরক্ষণ করুন।",
-   "\"শিক্ষক ভর্তি\" চাপে শিক্ষকদের যোগ করুন।",
-   "শেষে ঘণ্টা ও তারিখ দিয়ে \"সম্পন্ন\" চিহ্ন দিন, সনদ যোগ করুন।"
+   "কী কাজে: শিক্ষকদের প্রশিক্ষণ, ঘণ্টা ও সনদের হিসাব রাখা।",
+   "\"যোগ করুন\" ট্যাবে শিরোনাম, আয়োজক, ধরন, স্থান, তারিখ, ঘণ্টা ও খরচ দিয়ে সংরক্ষণ করুন। খরচ শুধু এখানে লেখা থাকে, ক্যাশবুকে যায় না।",
+   "\"প্রোগ্রাম\" ট্যাবে \"শিক্ষকগণ\" চেপে শিক্ষকদের যুক্ত করুন।",
+   "শেষ হলে ঘণ্টা ও তারিখ দিন, সনদ থাকলে যোগ করুন, তারপর শিক্ষকের পাশে \"সম্পন্ন লিখুন\" চাপুন।",
+   "\"রিপোর্ট\" ট্যাবে তারিখ দিয়ে কে কত ঘণ্টা প্রশিক্ষণ নিয়েছেন দেখুন।",
+   "প্রিন্ট: \"রিপোর্ট\" ট্যাবে তারিখ ঠিক করে \"প্রিন্ট\" চাপুন। ওপরের \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New programme\"; give the title, provider, type, venue and dates.",
-   "Write the cost (Tk) and funding and save.",
-   "Add teachers with \"Enrol teachers\".",
-   "At the end give hours and date, \"Mark completed\" and add the certificate."
+   "What for: keeping a record of teachers' training, hours and certificates.",
+   "In the \"Add\" tab give the title, provider, type, venue, dates, hours and cost, and save. The cost is only recorded here; it does not go to the cash book.",
+   "In the \"Programmes\" tab press \"Teachers\" and enrol the teachers.",
+   "When it ends give the hours and date, add the certificate if there is one, and press \"Mark completed\" beside the teacher.",
+   "In the \"Report\" tab give the dates to see how many hours each teacher has done.",
+   "Print: set the dates in the \"Report\" tab and press \"Print\". \"PDF\", \"JPG\" and \"Share\" on top download or send the same list on A4."
   ],
   "mistakes_bn": [
    "খরচ এখানে লিখলে ক্যাশবুকে যায় ভাবা; যায় না।",
@@ -2176,26 +2394,32 @@
   "title_bn": "স্টোর / ইনভেন্টরি",
   "title_en": "Store / inventory",
   "steps_bn": [
-   "\"নতুন পণ্য\" চাপুন; কোড, নাম, একক ও পুনঃঅর্ডারের সীমা দিন।",
-   "মাল এলে \"গ্রহণ\" চাপুন; পরিমাণ ও একক খরচ দিন।",
-   "বিক্রি হলে \"বিক্রি\", কাউকে দিলে \"প্রদান\" চাপুন।",
-   "\"কম মজুদ\" দেখে সময়মতো কিনুন।"
+   "কী কাজে: খাতা, কলম, পোশাকের মতো পণ্যের মজুদ, বিক্রি ও বিতরণের হিসাব রাখা।",
+   "\"নতুন পণ্য\" চেপে কোড, নাম, একক, বিক্রয়মূল্য ও পুনঃক্রয়-সীমা দিন; বিক্রি করতে চাইলে \"বিক্রয়যোগ্য\" টিক দিন।",
+   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
+   "বিক্রি হলে \"বিক্রি\" চেপে পরিমাণ ও টাকা নেওয়ার মাধ্যম দিন; টাকা ক্যাশবুকে ওঠে।",
+   "বিনা মূল্যে দিলে \"বিতরণ\" চেপে পরিমাণ ও কাকে দেওয়া হলো লিখুন।",
+   "\"কম মজুদ\" ঘরে \"হ্যাঁ\" দেখালে নতুন করে কিনুন।",
+   "প্রিন্ট: পণ্যের তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New item\"; give the code, name, unit and reorder level.",
-   "When stock arrives press \"Receive\"; give quantity and unit cost.",
-   "\"Sell\" for a sale, \"Issue\" when giving to someone.",
-   "Watch \"Low stock\" and buy in time."
+   "What for: keeping the stock, sale and issue of goods such as notebooks, pens and uniforms.",
+   "Press \"New item\" and give the code, name, unit, sale price and reorder level; tick \"Can be sold\" if it is for sale.",
+   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. The average cost is worked out by itself.",
+   "For a sale press \"Sell\" and give the quantity and payment method; the money goes to the cash book.",
+   "When giving without payment press \"Issue\" and write the quantity and whom it was issued to.",
+   "When \"Low stock\" shows \"Yes\", buy again.",
+   "Print: open the item list and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "গ্রহণে একক খরচ না দেওয়া।",
-   "বিক্রয়যোগ্য নয় এমন পণ্য বিক্রি করা।",
-   "কাকে দেওয়া হলো তা না লেখা।"
+   "\"গ্রহণ\" করলে কেনার খরচ ক্যাশবুকে যায় ভাবা; খরচটি \"আয়-ব্যয়\" পাতায় আলাদা লিখুন।",
+   "একক-মূল্যের ঘরে মোট দাম লেখা।",
+   "মজুদের বেশি বিক্রি বা বিতরণ করতে চাওয়া; নেওয়া হয় না।"
   ],
   "mistakes_en": [
-   "Receiving without the unit cost.",
-   "Selling an item not set as sellable.",
-   "Not writing whom it was issued to."
+   "Thinking \"Receive\" puts the purchase in the cash book; write that cost on the \"Income & expenses\" page.",
+   "Writing the total price in the unit cost box.",
+   "Trying to sell or issue more than the stock; it is refused."
   ]
  },
  "admin/leads": {
@@ -2296,26 +2520,32 @@
   "title_bn": "লাইব্রেরি",
   "title_en": "Library",
   "steps_bn": [
-   "\"নতুন বই\" চাপুন; শিরোনাম, লেখক, ISBN, ক্যাটাগরি ও মোট কপি দিন।",
-   "বই দিতে বই ও শিক্ষার্থীর আইডি দিয়ে \"দিন\" চাপুন; ফেরতের তারিখ দেখায়।",
-   "ফেরত এলে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা দেখায়।",
-   "জরিমানা নিন (রসিদ হয়) বা কারণ লিখে মওকুফ করুন।"
+   "কী কাজে: বইয়ের তালিকা রাখা, বই দেওয়া-নেওয়া ও দেরির জরিমানা আদায় করা।",
+   "\"সেটিং\" ট্যাবে বই কত দিনের জন্য দেওয়া হবে ও প্রতিদিনের জরিমানা ঠিক করুন।",
+   "\"বই\" ট্যাবে \"নতুন বই\" ঘরে নাম, লেখক, ISBN, ধরন, তাক ও মোট কপি দিয়ে সংরক্ষণ করুন। তালিকায় আগে ৫০টি বই আসে; বাকিগুলোর জন্য নিচের \"আরও দেখান\" বা \"সব দেখান\" চাপুন, অথবা নাম দিয়ে খুঁজুন।",
+   "\"বই দিন\" ট্যাবে বই বেছে শিক্ষার্থীর আইডি লিখে \"বই দিন\" চাপুন; ফেরতের শেষ দিন দেখা যায়।",
+   "ফেরত এলে \"বাইরে থাকা বই\" ট্যাবে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা নিজে থেকে হিসাব হয়।",
+   "\"মেয়াদোত্তীর্ণ ও জরিমানা\" ট্যাবে কীভাবে টাকা দিলেন বেছে \"জরিমানা আদায়\" চাপুন, রসিদ হয়। ছেড়ে দিতে \"মওকুফ\" চেপে কারণ লিখুন।",
+   "প্রিন্ট: \"বই\", \"বাইরে থাকা বই\" বা \"মেয়াদোত্তীর্ণ ও জরিমানা\" ট্যাব খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে বইগুলো দেখা যাচ্ছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New book\"; give title, author, ISBN, category and total copies.",
-   "To issue, pick the book and student ID and press \"Issue\"; the due date shows.",
-   "When it comes back press \"Take back\"; a late fine shows.",
-   "Collect the fine (a receipt is made) or waive it with a reason."
+   "What for: keeping the book list, issuing and taking back books, and collecting late fines.",
+   "In the \"Settings\" tab set the loan days and the fine per day.",
+   "In the \"Books\" tab fill \"New book\" with the title, author, ISBN, category, shelf and total copies, and save. The list first shows 50 books; press \"Show more\" or \"Show all\" below for the rest, or search by title.",
+   "In the \"Issue a book\" tab choose the book, write the student ID and press \"Issue\"; the due date is shown.",
+   "When a book comes back press \"Take back\" in the \"Books out\" tab; a late fine is worked out by itself.",
+   "In the \"Overdue and fines\" tab choose how it was paid and press \"Collect fine\"; a receipt is made. To let it go press \"Waive\" and write the reason.",
+   "Print: open the \"Books\", \"Books out\" or \"Overdue and fines\" tab and press \"Print\" on top; it prints the books shown on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "ফেরত নেওয়া না চাপায় বই বাইরে দেখানো।",
-   "মওকুফের কারণ না লেখা।",
-   "মোট কপি ভুল দেওয়া।"
+   "বই ফেরত পেয়েও \"ফেরত নিন\" না চাপা; তখন জরিমানা বাড়তেই থাকে।",
+   "মোট কপি ভুল দেওয়া।",
+   "একবারও দেওয়া হয়েছে এমন বই মুছতে চাওয়া; মোছা যায় না।"
   ],
   "mistakes_en": [
-   "Not pressing \"Take back\", so the book shows as out.",
-   "Waiving without a reason.",
-   "A wrong total of copies."
+   "Not pressing \"Take back\" when a book returns; the fine keeps growing.",
+   "A wrong total of copies.",
+   "Trying to remove a book that was issued even once; it cannot be removed."
   ]
  },
  "admin/meetings": {
@@ -2352,16 +2582,20 @@
   "title_bn": "স্মারক রেজিস্টার",
   "title_en": "Memo register",
   "steps_bn": [
-   "দলিলের ধরন ও অবস্থা দিয়ে তালিকা ছোট করুন।",
-   "প্রতিটি স্মারক নম্বর কোন দলিলে গেছে দেখুন।",
-   "ভুল নম্বর হলে কারণ লিখে বাতিল করুন।",
-   "\"আগের\" ও \"পরের\" দিয়ে পাতা বদলান।"
+   "কী কাজে: কোন স্মারক নম্বর কোন কাগজে, কার জন্য, কবে ও কে জারি করেছেন তার পুরো হিসাব দেখা।",
+   "সবচেয়ে নতুন নম্বর ওপরে থাকে; \"কাগজের ধরন\" ও \"অবস্থা\" বেছে তালিকা ছোট করুন।",
+   "তালিকা বড় হলে নিচের \"আরও দেখান\" বা \"সব দেখান\" চাপুন।",
+   "ভুল কাগজ হলে নম্বরের পাশে \"বাতিল\" চেপে কারণ লিখুন।",
+   "বাতিল নম্বরও রেজিস্টারে থেকে যায় এবং আর কখনো অন্য কাগজে দেওয়া হয় না।",
+   "প্রিন্ট: পর্দায় যতগুলো নম্বর আছে ততগুলো ছাপে, তাই পুরো রেজিস্টার চাইলে আগে \"সব দেখান\" চাপুন, তারপর ওপরের \"প্রিন্ট\"। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Narrow the list by document kind and status.",
-   "See which document each memo number went to.",
-   "Cancel a wrong one with a reason.",
-   "Use \"Previous\" and \"Next\" to page through."
+   "What for: the full record of which memo number went on which document, for whom, when and by whom.",
+   "The newest number is on top; choose \"Document kind\" and \"Status\" to narrow the list.",
+   "In a long list press \"Show more\" or \"Show all\" at the bottom.",
+   "For a wrong document press \"Cancel\" beside the number and write the reason.",
+   "A cancelled number stays in the register and is never given to another document.",
+   "Print: the numbers on the screen are printed, so for the whole register press \"Show all\" first and then \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "কারণ ছাড়া বাতিল।",
@@ -2440,30 +2674,28 @@
   "title_bn": "অনলাইন পেমেন্ট",
   "title_en": "Online payments",
   "steps_bn": [
-   "কী কাজে: অনলাইনে (বিকাশ, নগদ, কার্ড) আসা ফি দেখা আর মিলিয়ে নেওয়া।",
-   "অবস্থা বেছে অনলাইন পেমেন্টের তালিকা দেখুন।",
-   "রসিদ খুলে মিলিয়ে নিন।",
-   "আটকে থাকলে \"গেটওয়েকে আবার জিজ্ঞাসা\" চাপুন।",
-   "নিশ্চিত হলে \"পরিশোধিত হিসেবে গ্রহণ\" বা \"ফেরত চিহ্ন\" দিন।",
-   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
+   "কী কাজে: অনলাইনে দেওয়া ফি দেখা আর রসিদের সঙ্গে মিলিয়ে নেওয়া। এখান থেকে কিছু বদলানো যায় না।",
+   "\"অবস্থা\" থেকে সব, সফল, ব্যর্থ বা যাচাই দরকার এমন পেমেন্ট বেছে নিন।",
+   "প্রতিটি সারিতে টাকা, শিক্ষার্থী, তারিখ, মাধ্যম ও রেফারেন্স থাকে।",
+   "সফল পেমেন্টে রসিদ নম্বরও থাকে; সেটি দিয়ে \"বকেয়া\" পাতায় রসিদ খুঁজে মিলিয়ে নিন।",
+   "কোনো পেমেন্ট আটকে থাকলে রেফারেন্স নম্বর দিয়ে \"সাপোর্ট\" থেকে জানান; যাচাই ও মীমাংসা প্ল্যাটফর্ম থেকে হয়। এখন শুধু পরীক্ষামূলক গেটওয়ে আছে, আসল টাকা আসে না।",
+   "প্রিন্ট: অবস্থা বেছে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে পেমেন্টগুলো আছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "What for: seeing and checking fees paid online (bKash, Nagad, card).",
-   "Pick a status to see online payments.",
-   "Open the receipt and check it.",
-   "If stuck press \"Ask the gateway again\".",
-   "When sure, \"Accept as paid\" or \"Mark refunded\".",
-   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
+   "What for: seeing fees paid online and matching them with receipts. Nothing can be changed here.",
+   "Under \"Status\" choose all, successful, failed or those that need a check.",
+   "Each row has the money, student, date, channel and reference.",
+   "A successful one also has the receipt number; match it on the \"Dues\" page.",
+   "If one is stuck report its reference from \"Support\"; the platform checks and settles it. Only a test gateway exists now; no real money moves.",
+   "Print: choose the status and press \"Print\" on top; it prints the payments on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "এখন শুধু পরীক্ষামূলক গেটওয়ে আছে, আসল টাকা আসে না, তা না জানা।",
-   "না মিলিয়ে পরিশোধিত গ্রহণ করা।",
-   "ফেরত না দিয়ে ফেরত চিহ্ন দেওয়া।"
+   "শুরু হয়েছে কিন্তু শেষ হয়নি এমন পেমেন্টকে পাওয়া টাকা ধরা।",
+   "পরীক্ষামূলক পেমেন্টকে আসল টাকা ভাবা।"
   ],
   "mistakes_en": [
-   "Not knowing only a test gateway exists and moves no real money.",
-   "Accepting as paid without checking.",
-   "Marking refunded before refunding."
+   "Counting a payment that only started as money received.",
+   "Taking a test payment for real money."
   ]
  },
  "admin/question-bank": {
@@ -2596,16 +2828,20 @@
   "title_bn": "রিপোর্ট",
   "title_en": "Reports",
   "steps_bn": [
-   "রিপোর্টের ধরন বেছে নিন।",
-   "শ্রেণি/শাখা ও মাস বেছে নিন।",
-   "রিপোর্ট দেখুন।",
-   "প্রিন্ট বা PDF নিন।"
+   "কী কাজে: শিক্ষার্থী, উপস্থিতি, বকেয়া ও ফি আদায়ের রিপোর্ট PDF বা Excel ফাইলে নেওয়া।",
+   "ওপরের ট্যাব থেকে রিপোর্টের ধরন বেছে নিন।",
+   "শ্রেণি, শাখা বা মাস যেটি চাওয়া হয় তা দিন। উপস্থিতির রিপোর্টে শাখা, আর বকেয়ার রিপোর্টে শ্রেণি বা শাখা বাছতেই হবে।",
+   "\"PDF\" চাপলে রিপোর্ট খোলে।",
+   "নিজে হিসাব করতে চাইলে \"Excel\" চেপে ফাইল নামান।",
+   "প্রিন্ট: \"PDF\" চেপে খোলা রিপোর্টটি ছাপুন। পাতায় আলাদা প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Pick the kind of report.",
-   "Choose the class/section and month.",
-   "View the report.",
-   "Print it or take a PDF."
+   "What for: reports of students, attendance, dues and fees as a PDF or an Excel file.",
+   "Choose the kind of report from the tabs on top.",
+   "Give the class, section or month asked for. Attendance needs a section; dues need a class or a section.",
+   "\"PDF\" opens the report.",
+   "Press \"Excel\" to download a file you can work on.",
+   "Print: press \"PDF\" and print the report that opens. The page has no print button of its own."
   ],
   "mistakes_bn": [
    "শাখা না বেছে খালি রিপোর্ট দেখা।",
@@ -2622,16 +2858,20 @@
   "title_bn": "সহায়তা প্রয়োজন (ছাত্র-সতর্কতা)",
   "title_en": "Needs support",
   "steps_bn": [
-   "\"সতর্কতা\" ট্যাবে কোন শিক্ষার্থীর সহায়তা দরকার দেখুন (কম উপস্থিতি, টানা অনুপস্থিতি, নম্বর কমা, বকেয়া)।",
-   "\"এখনই দেখুন\" চাপলে নতুন হিসাব হয়।",
-   "প্রতিটি সতর্কতায় নোট লিখে \"দেখা হয়েছে\" বা \"বন্ধ\" করুন।",
-   "\"সীমা\" ট্যাবে নিয়ম ঠিক করুন; চাইলে অভিভাবককে নরম SMS চালু করুন।"
+   "কী কাজে: কোন শিক্ষার্থীর এখন সাহায্য দরকার তা সময়মতো জানা: কম উপস্থিতি, নম্বর কমা বা কয়েক মাসের ফি বকেয়া।",
+   "\"সতর্কতা\" ট্যাবে প্রতিটি নামের নিচে কারণ লেখা থাকে; \"স্তর\" দিয়ে উচ্চ বা নজর বাছা যায়।",
+   "\"এখনই যাচাই\" চাপলে নতুন করে হিসাব হয়।",
+   "খোঁজ নিয়ে মন্তব্য লিখে \"দেখেছি\" চাপুন; সমস্যা মিটলে \"বন্ধ করুন\" চাপুন।",
+   "\"সীমা\" ট্যাবে কত কমলে সতর্কতা আসবে তা ঠিক করুন; চাইলে অভিভাবককে নরম ভাষার SMS চালু করুন।",
+   "প্রিন্ট: \"সতর্কতা\" ট্যাবে ওপরের \"প্রিন্ট\" চাপুন; নাম, স্তর ও কারণ ছাপে। ৫০টির বেশি থাকলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়। কাগজটি শিক্ষার্থী বা অন্য অভিভাবকের হাতে দেবেন না।"
   ],
   "steps_en": [
-   "In \"Alerts\" see which students need support (low attendance, absences in a row, falling marks, dues).",
-   "Press \"Check now\" to recompute.",
-   "Write a note on each alert and mark it seen or close it.",
-   "Set the rules in \"Limits\"; switch on the gentle guardian SMS if wanted."
+   "What for: knowing in time which student needs help: low attendance, falling marks or months of unpaid fees.",
+   "In the \"Alerts\" tab the reason is written under each name; \"Level\" filters High or Watch.",
+   "\"Check now\" works it out again.",
+   "After looking into it write a note and press \"Seen\"; when it is settled press \"Close\".",
+   "In the \"Limits\" tab set how low is an alert; if you wish, switch on a gentle SMS to the guardian.",
+   "Print: press \"Print\" on top of the \"Alerts\" tab for the names, levels and reasons. If there are more than 50, first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4. Do not hand this paper to students or other guardians."
   ],
   "mistakes_bn": [
    "এটিকে শিক্ষার্থীর গায়ে লেবেল ভাবা; এটি সময়মতো সাহায্যের সংকেত।",
@@ -2680,124 +2920,190 @@
   "title_bn": "থিম ও চেহারা",
   "title_en": "Theme and appearance",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: প্রতিষ্ঠানের পাতাগুলোর রঙ, মেনু ও চেহারা ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"থিম ও চেহারা\", \"ওয়েবসাইট\" ও \"ডোমেইন\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"তৈরি সাজ (প্রিসেট)\" থেকে একটির নিচে \"এটি নিন\" চাপুন; রঙ, মেনু ও চেহারা একসঙ্গে বদলে যায়।",
+   "\"নিজের মতো সাজান\" অংশে আলাদা করে রঙ ও চেহারা বদলান; সেভ করার আগে \"নমুনা\" অংশে দেখে নিন।",
+   "পছন্দ হলে \"সংরক্ষণ\" চাপুন; আগের সাজে যেতে \"প্রিসেটে ফেরান\" চাপুন।",
+   "লোগো ও ব্রাউজারের আইকন বদলাতে হয় \"ওয়েবসাইট\" সেটিংসে।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: the colours, menu and look of your institution's pages.",
+   "The tabs on top lead to the theme, \"Website\" and \"Domain\" pages; you see only the ones you have access to.",
+   "Under \"Ready looks (presets)\" press \"Use this\" on one; the colours, menu and look change together.",
+   "Under \"Your own look\" change the colours and look one by one; check the \"Preview\" before you save.",
+   "Press \"Save\" when you like it; \"Back to the preset\" undoes your own changes.",
+   "The logo and the browser icon are changed in the \"Website\" settings.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "খুব হালকা প্রধান রঙ নেওয়া; সাদা পাতায় লেখা পড়া যায় না।",
+   "নমুনা না দেখে সংরক্ষণ করা; সবার পাতার চেহারা বদলে যায়।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Choosing a very light main colour; text is hard to read on a white page.",
+   "Saving without looking at the preview; everyone's pages change."
   ]
  },
  "admin/settings/terminology": {
   "title_bn": "শব্দ-কোষ",
   "title_en": "Terminology",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: আপনার প্রতিষ্ঠানে যে শব্দ চলে (যেমন শ্রেণির বদলে জামাত বা কোর্স), পুরো সফটওয়্যারে সেই শব্দ দেখানো।",
+   "প্রতিটি শব্দের ঘরে নিচে লেখা থাকে এখনকার ডিফল্ট শব্দ কোনটি।",
+   "যে শব্দ বদলাতে চান শুধু সেটির ঘরে লিখুন; খালি রাখলে ডিফল্ট শব্দই থাকবে।",
+   "একাধিক ভাষা চালু থাকলে প্রতিটি ভাষার ঘর আলাদা; দরকার হলে সবগুলোতে লিখুন।",
+   "\"সংরক্ষণ\" চাপলে সব পাতায় সঙ্গে সঙ্গে নতুন শব্দ দেখা যায়।",
+   "আগের অবস্থায় ফিরতে \"সব ডিফল্টে ফেরান\" চাপুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: showing the words your institution uses (for example course instead of class) everywhere in the software.",
+   "Under each field you see the default word used now.",
+   "Write only in the field of the word you want to change; an empty field keeps the default word.",
+   "If more than one language is on, each has its own field; fill them all if needed.",
+   "Press \"Save\" and every page shows the new words at once.",
+   "To go back, press \"Back to all defaults\".",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "বানান না মিলিয়ে সংরক্ষণ করা; শব্দটি সব পাতায় দেখা যায়।",
+   "এক ভাষায় বদলে অন্য ভাষার ঘর ভুলে যাওয়া।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Saving without checking the spelling; the word shows on every page.",
+   "Changing one language and forgetting the other."
   ]
  },
  "admin/sms/campaigns": {
   "title_bn": "SMS ক্যাম্পেইন",
   "title_en": "SMS campaigns",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: একটি SMS একসঙ্গে অনেক অভিভাবক, শিক্ষার্থী বা শিক্ষককে পাঠানো।",
+   "\"নতুন ক্যাম্পেইন\" চেপে নাম দিন, কাকে পাঠাবেন তা বাছুন এবং লেখা লিখুন বা টেমপ্লেট নিন।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে সংখ্যা, মোট অংশ, খরচ ও ওয়ালেটের টাকা মিলিয়ে নিন। এখনো কিছু যায়নি।",
+   "\"এখনই\" পাঠান, অথবা \"নির্দিষ্ট সময়ে\" বেছে তারিখ ও সময় দিন।",
+   "পাঠানোর পর তালিকায় কতজনের মধ্যে কতজনকে গেছে তা দেখুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: sending one SMS to many guardians, students or teachers.",
+   "Press \"New campaign\", give it a name, choose the people and write the text or take a template.",
+   "Press \"See recipients and cost\" and check the number, parts, cost and wallet. Nothing is sent yet.",
+   "Send it \"Now\", or choose \"At a set time\" and give the date and time.",
+   "After sending see in the list how many of all have got it.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "রাত ১০টা থেকে সকাল ৭টার মধ্যে SMS যায় না; সকাল ৭টায় যায়।",
+   "ওয়ালেটে টাকা কম থাকলে পাঠানো যায় না, আগে রিচার্জ করুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "No SMS goes between 10 pm and 7 am; it goes at 7 am.",
+   "With too little in the wallet it cannot be sent; recharge first."
   ]
  },
  "admin/sms/emergency": {
   "title_bn": "জরুরি বার্তা",
   "title_en": "Emergency message",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: বিপদ বা হঠাৎ বন্ধের মতো জরুরি খবর সঙ্গে সঙ্গে সবাইকে জানানো।",
+   "কাকে পাঠাবেন বাছুন, তারপর লেখা লিখুন বা টেমপ্লেট নিন।",
+   "\"প্রাপক ও খরচ দেখুন\" চেপে সংখ্যা ও খরচ দেখুন।",
+   "\"জরুরি\" শব্দটি লিখে \"এখনই পাঠান\" চাপুন। পাঠালে আর ফেরানো যায় না।",
+   "বিপদ কেটে গেলে নিচের তালিকার বার্তাটি খুলে \"সব ঠিক আছে\" জানান।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: telling everyone at once about danger or a sudden closure.",
+   "Choose the people, then write the text or take a template.",
+   "Press \"See recipients and cost\" to see the number and cost.",
+   "Type the word EMERGENCY and press \"Send now\". It cannot be taken back.",
+   "When the danger is over open the message in the list below and tell them all is well.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "সাধারণ খবরের জন্য ব্যবহার করা; এটি রাতেও যায় এবং SMS বন্ধ রাখা অভিভাবকও পান।",
+   "ওয়ালেটে টাকা কম থাকলে সবাই SMS পান না; কার যায়নি তা রিপোর্টে দেখুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Using it for ordinary news; it goes at night too, and to guardians who switched SMS off.",
+   "With too little in the wallet not everybody gets the SMS; the report shows who did not."
   ]
  },
  "admin/sms/templates": {
   "title_bn": "SMS টেমপ্লেট",
   "title_en": "SMS templates",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: নিজে থেকে যাওয়া SMS-এর লেখা বদলানো আর নিজের লেখা বার্তা জমা রাখা।",
+   "তালিকা থেকে একটি SMS বেছে লেখা বদলান।",
+   "শব্দের বোতামে চাপলে নাম, তারিখ বা টাকার জায়গা লেখায় বসে; * চিহ্নেরগুলো রাখতেই হবে।",
+   "নিচে নমুনা, কত অংশ আর খরচ দেখে \"সংরক্ষণ\" চাপুন। আগেরটি চাইলে \"আগের লেখায় ফিরুন\"।",
+   "\"নতুন টেমপ্লেট\" চেপে নিজের বার্তা জমা রাখুন; SMS ক্যাম্পেইনে তা বেছে নেওয়া যায়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: changing the text of automatic SMS and keeping your own messages.",
+   "Pick an SMS from the list and change its text.",
+   "A word button puts the name, date or money into the text; those marked * must stay.",
+   "See the sample, parts and cost below and press \"Save\". \"Back to the text of before\" brings the old one back.",
+   "Press \"New template\" to keep your own message; you can choose it in SMS campaigns.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "লম্বা বাংলা লেখায় অংশ বাড়ে, তাই খরচও বাড়ে।",
+   "ভুল হলে \"আগের লেখায় ফিরুন\" চাপুন।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "A long Bangla text takes more parts and costs more.",
+   "If it went wrong press \"Back to the text of before\"."
   ]
  },
  "admin/transport/live": {
   "title_bn": "বাস ট্র্যাকিং (লাইভ)",
   "title_en": "Bus tracking (live)",
   "steps_bn": [
-   "এই পাতাটি এই সংস্করণে এখনো তৈরি হয়নি।",
-   "কাজটি চালু হলে এখানে তার নির্দেশিকা আসবে।"
+   "কী কাজে: চলন্ত বাস কোথায় আছে তা ম্যাপে দেখার জন্য।",
+   "এই পাতাটি এখনো তৈরি হয়নি, তাই এখন এখানে কিছু দেখা যায় না।",
+   "গাড়ি, রুট ও স্টপের কাজ পাশের \"পরিবহন\" ট্যাবে করুন।",
+   "বাস কখন কোথায় থামে তা \"পরিবহন\" ট্যাবে রুটের স্টপের সময়ে দেখুন।",
+   "প্রিন্ট: এই পাতায় এখনো ছাপার কিছু নেই।"
   ],
   "steps_en": [
-   "This page is not built yet in this version.",
-   "When the feature arrives its guide will appear here."
+   "What for: seeing on a map where a running bus is.",
+   "This page is not built yet, so nothing shows here now.",
+   "Do the work of vehicles, routes and stops in the \"Transport\" tab beside it.",
+   "See when the bus stops where in the stop times of a route in the \"Transport\" tab.",
+   "Print: there is nothing to print on this page yet."
   ],
   "mistakes_bn": [
-   "এই পাতায় কাজ খোঁজা; আপাতত অন্য পাতা থেকে করুন।"
+   "এখানে বাস দেখা যাবে ভাবা; কাজটি এখনো চালু হয়নি।"
   ],
   "mistakes_en": [
-   "Looking for the work here; for now use the other pages."
+   "Expecting to see the bus here; the feature is not running yet."
   ]
  },
  "admin/settings/branches": {
   "title_bn": "শাখা/ক্যাম্পাস",
   "title_en": "Branches",
   "steps_bn": [
-   "\"নতুন শাখা খুলুন\" চাপুন।",
-   "প্রতিষ্ঠানের নাম, শাখার নাম, ওয়েব ঠিকানা, ধরন এবং শাখা-অ্যাডমিনের নাম ও মোবাইল দিন।",
-   "প্ল্যাটফর্ম শাখা চালু করলে অ্যাডমিন অস্থায়ী পাসওয়ার্ড পান।",
-   "তালিকা থেকে \"ঢুকুন\" চেপে শাখায় যান।"
+   "কী কাজে: প্রতিষ্ঠানের একাধিক শাখা বা ক্যাম্পাস খোলা, দেখা ও তুলনা করা। প্রতিটি শাখার তথ্য, অ্যাডমিন ও সাবস্ক্রিপশন আলাদা।",
+   "\"শাখাসমূহ\" ট্যাবে সব শাখা ও তাদের অবস্থা দেখা যায়।",
+   "নতুন শাখার জন্য নাম, শাখার নাম, ওয়েব-ঠিকানা, ধরন এবং শাখা-অ্যাডমিনের নাম ও মোবাইল লিখে \"নতুন শাখা খুলুন\" চাপুন।",
+   "প্ল্যাটফর্ম শাখাটি চালু না করা পর্যন্ত সেটি অপেক্ষমাণ থাকে; চালু হলে শাখার অ্যাডমিন অস্থায়ী পাসওয়ার্ড পান।",
+   "চালু শাখার পাশে \"ঢুকুন\" চেপে প্রতিষ্ঠানের অ্যাডমিন সেই শাখায় যেতে পারেন।",
+   "\"তুলনা\" ট্যাবে চালু শাখাগুলোর শিক্ষার্থী, আজকের হাজিরা, এ মাসের আদায় ও বকেয়া পাশাপাশি দেখুন।",
+   "প্রিন্ট: যে ট্যাব খোলা আছে তার তালিকা (শাখা বা তুলনা) ছাপতে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"Open a new branch\".",
-   "Give the institution name, branch name, web address, type and the branch admin's name and mobile.",
-   "When the platform activates it the admin gets a temporary password.",
-   "Use \"Enter\" in the list to go into a branch."
+   "What for: opening, viewing and comparing the branches or campuses of the institution. Each has its own data, admins and subscription.",
+   "The \"Branches\" tab shows every branch and its state.",
+   "For a new branch give the name, branch name, web address, type and the branch admin's name and mobile, and press \"Open a new branch\".",
+   "It waits until the platform activates it; then the branch admin receives a temporary password.",
+   "Press \"Enter\" beside an active branch: the institution's admin goes into that branch.",
+   "The \"Comparison\" tab puts students, attendance today, this month's collection and dues of the active branches side by side.",
+   "Print: press \"Print\" on top for the list of the open tab (branches or comparison). \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শাখার তথ্য প্রধান প্রতিষ্ঠানের সাথে মিশে যাবে ভাবা; প্রতিটি শাখা আলাদা।",
@@ -2814,16 +3120,22 @@
   "title_bn": "ডোমেইন",
   "title_en": "Domain",
   "steps_bn": [
-   "নিজের ডোমেইন যোগ করুন।",
-   "যেখান থেকে ডোমেইন কিনেছেন তার DNS প্যানেলে দেখানো রেকর্ডটি বসান (\"কপি\" বোতাম দিয়ে)।",
-   "রেকর্ড ছড়াতে কয়েক মিনিট থেকে কয়েক ঘণ্টা লাগতে পারে; সিস্টেম নিজে যাচাই করে।",
-   "চালু হলে প্রধান ঠিকানা বেছে নিন।"
+   "কী কাজে: নিজের ডোমেইনে (যেমন www.yourschool.edu.bd) প্রতিষ্ঠানের সাইট চালানো।",
+   "\"আপনার ঠিকানা\" অংশের ঠিকানাটি সবসময় কাজ করে, নিজের ডোমেইন না থাকলেও।",
+   "নতুন ডোমেইন কিনতে নাম লিখে \"দাম দেখুন\", তারপর \"কিনুন\" চাপুন; টাকা ওয়ালেট থেকে কাটে ও বাকি সব নিজে থেকেই সেট হয়।",
+   "আগে কেনা ডোমেইন হলে সেটি লিখে \"যোগ করুন\" চাপুন, তারপর দেখানো রেকর্ডটি \"কপি\" করে ডোমেইনের DNS প্যানেলে বসান।",
+   "রেকর্ড ছড়াতে কয়েক মিনিট থেকে কয়েক ঘণ্টা লাগে; সিস্টেম নিজে দেখে, চাইলে \"এখনই যাচাই করুন\" চাপুন।",
+   "চালু হলে \"মূল ঠিকানা করুন\" চেপে সেটিকে প্রধান ঠিকানা বানান।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Add your own domain.",
-   "Put the shown record into the DNS panel where you bought it (use \"Copy\").",
-   "It can take minutes to hours to spread; the system keeps checking.",
-   "When active choose the main address."
+   "What for: running the institution's site on your own domain (for example www.yourschool.edu.bd).",
+   "The address under \"Your address\" always works, even without a domain of your own.",
+   "To buy a new domain write the name, press \"Check price\" and then \"Buy\"; the money comes from the wallet and the rest is set up by itself.",
+   "For a domain you already own, write it and press \"Add\", then \"Copy\" the shown record into the domain's DNS panel.",
+   "The record takes minutes to hours to spread; the system checks by itself, or press \"Check now\".",
+   "Once it is active press \"Make main address\" to make it the main one.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "রুট ডোমেইনে CNAME বসাতে না পারলে www ব্যবহার না করা।",
@@ -2840,16 +3152,20 @@
   "title_bn": "এক্সপোর্ট / ব্যাকআপ",
   "title_en": "Data export",
   "steps_bn": [
-   "নিজের পাসওয়ার্ড দিন।",
-   "ফাইলের জন্য পাসফ্রেজ (অন্তত ১২ অক্ষর) দুবার দিন।",
-   "দরকার হলে বেতনের তথ্য অন্তর্ভুক্ত করুন, তারপর \"এক্সপোর্ট ফাইল বানান\" চাপুন।",
-   "তৈরি হলে একবারই ডাউনলোড হয়; নিরাপদে রাখুন।"
+   "কী কাজে: প্রতিষ্ঠানের সব তথ্যের একটি তালাবদ্ধ (এনক্রিপ্টেড) কপি নিজের কাছে রাখা।",
+   "নিজের পাসওয়ার্ড লিখুন, তারপর ফাইলের পাসফ্রেজ (কমপক্ষে ১২ অক্ষর) দুই ঘরে একই দিন।",
+   "বেতনের তথ্যও চাইলে \"বেতন ও পে-রোলের তথ্যও রাখুন\" টিক দিয়ে \"export ফাইল তৈরি করুন\" চাপুন।",
+   "তালিকায় ফাইল তৈরি হলে \"নামান (একবার)\" চাপুন; একটি ফাইল একবারই নামানো যায়, পরে লাগলে নতুন করে বানাতে হয়।",
+   "পাসফ্রেজ যত্নে লিখে রাখুন; এটি ছাড়া কেউ, প্ল্যাটফর্মও না, ফাইলটি খুলতে পারে না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে কবে কোন ফাইল তৈরি হয়েছে তার তালিকা ছাপে, ভেতরের তথ্য নয়। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Give your password.",
-   "Give a passphrase for the file (at least 12 characters) twice.",
-   "Include salary data if needed, then press \"Make the export file\".",
-   "When ready it downloads once; keep it safe."
+   "What for: keeping a locked (encrypted) copy of all your institution's data.",
+   "Write your password, then the same passphrase for the file (at least 12 characters) in both fields.",
+   "Tick \"Include salary and payroll data\" if you want it and press \"Make the export file\".",
+   "When the file is ready in the list press \"Download (once)\"; a file downloads only once, later you make a new one.",
+   "Keep the passphrase safe; without it nobody, not even the platform, can open the file.",
+   "Print: \"Print\" on top prints the list of the files made, not the data inside them. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "পাসফ্রেজ হারানো; প্ল্যাটফর্মও তখন ফাইল খুলতে পারে না।",
@@ -2866,16 +3182,24 @@
   "title_bn": "সাধারণ",
   "title_en": "General settings",
   "steps_bn": [
-   "দেরিতে ভর্তি হলে সেই মাসের ফি কেমন হবে বেছে নিন।",
-   "রোল নম্বর শাখাভিত্তিক না গ্রুপজুড়ে হবে বেছে নিন; GPA ও পোর্টাল চালু-বন্ধ করুন।",
-   "প্রতিষ্ঠানের ইউনিয়ন, উপজেলা, জেলা এবং ঠিকানা, ফোন ও ইমেইল লিখুন।",
-   "সংরক্ষণ করুন; রসিদ ও ওয়েবসাইটে এই ঠিকানা দেখায়।"
+   "কী কাজে: ফি, রোল, GPA, প্রতিষ্ঠানের ঠিকানা ও বকেয়ার নিয়মের মতো পুরো প্রতিষ্ঠানের মূল সেটিং এক জায়গায় ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"সাধারণ\", \"মাদ্রাসা সেটিংস\" ও \"শব্দ-কোষ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"মাসের মাঝে ভর্তি হলে ফি\" আর \"রোলের ক্রম\" বেছে নিন; GPA, শিক্ষার্থী-পোর্টাল ও শ্রেণি/কোর্স ব্যবহার টিক দিয়ে চালু বা বন্ধ করুন।",
+   "প্রতিষ্ঠানের নাম (বাংলা ও ইংরেজি), অবস্থান, ঠিকানা, ফোন (তিনটি পর্যন্ত) ও ইমেইল শুধু এখানেই লিখুন; ওয়েবসাইট, রসিদ ও সব পাতা এগুলোই দেখায়। নাম বদলাতে পারেন শুধু অ্যাডমিন; আগে ইস্যু করা কাগজে আগের নামই থাকে।",
+      "পাতার নিচে গোপনীয়তা নীতি ও সেবার শর্ত লিখুন; \"খসড়া রাখুন\" চাপলে শুধু আপনি দেখেন, \"প্রকাশ করুন\" চাপলে ওয়েবসাইটে যায়।",
+   "বকেয়ার জন্য প্রবেশপত্র বা ফলাফল আটকাতে চাইলে \"বকেয়ায় আটকানো\" অংশে টিক দিন এবং \"কখন\" বেছে নিন। শুরুতে এটি বন্ধ থাকে।",
+   "শেষে নিচের \"সংরক্ষণ\" চাপুন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Choose the fee for a month joined late.",
-   "Choose roll numbering per section or across the group; switch GPA and the portal on or off.",
-   "Write the union, upazila, district, address, phone and email.",
-   "Save; receipts and the website show this address."
+   "What for: the main settings of the whole institution in one place: fees, roll numbers, GPA, the address and the rule for dues.",
+   "The tabs on top lead to \"General\", \"Madrasa settings\" and \"Terminology\"; you see only the ones you have access to.",
+   "Choose \"Fee for a month joined late\" and \"Roll numbering\"; tick GPA, the student portal and classes / courses on or off.",
+   "Write the institution's name (Bangla and English), location, address, up to three phone numbers and the email only here; the website, receipts and every page show these. Only the admin can change the name; papers issued earlier keep the earlier name.",
+      "At the bottom write the privacy policy and the terms of service; \"Save draft\" keeps them for you alone, \"Publish\" puts them on the website.",
+   "To hold back the admit card or result for dues, tick it under \"Hold back for dues\" and choose \"When\". It is off at first.",
+   "Press \"Save\" at the bottom.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "ভর্তি চলাকালে রোলের নিয়ম বদলানো।",
@@ -2892,16 +3216,22 @@
   "title_bn": "ডেটা আমদানি (পুরনো সিস্টেম থেকে)",
   "title_en": "Import data",
   "steps_bn": [
-   "কী আমদানি করবেন বেছে টেমপ্লেট (Excel) নিন।",
-   "ফাইল (.xlsx বা UTF-8 .csv) আপলোড করুন।",
-   "প্রতিটি ঘরের জন্য আপনার ফাইলের কলাম মিলিয়ে দিন এবং পরীক্ষামূলক চালান যাচাই করুন।",
-   "চালান; ভুল হলে ৭ দিনের মধ্যে \"এই আমদানি ফেরত নিন\"।"
+   "কী কাজে: পুরনো খাতা বা অন্য সফটওয়্যার থেকে শিক্ষার্থী, শিক্ষক, ফি, ফলাফল, উপস্থিতি বা সিলেবাস একসঙ্গে আনা।",
+   "ওপরের ট্যাব থেকে \"ডেটা আমদানি\" ও \"এক্সপোর্ট / ব্যাকআপ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "\"কী আমদানি করবেন\" বেছে \"নমুনা ফাইল (Excel)\" নামান, তাতে তথ্য বসান, তারপর ফাইলটি (.xlsx বা UTF-8 .csv) দিন।",
+   "\"ঘর মেলান\" ধাপে প্রতিটি তথ্যের জন্য ফাইলের কলাম বাছুন; * চিহ্নের ঘর বাদ দেওয়া যাবে না। তারপর \"সংরক্ষণ করে পরীক্ষা\" চাপুন।",
+   "ভুল সারি থাকলে \"ত্রুটির তালিকা নামান\", ফাইল ঠিক করে আবার দিন; সব ঠিক থাকলে আমদানি চালান।",
+   "ভুল হয়ে গেলে ৭ দিনের মধ্যে \"এই আমদানি ফেরান\" চাপুন। পুরনো ফি-রসিদ ও ফলাফল আমদানি করলে সেগুলো আর মোছা যায় না।",
+   "প্রিন্ট: \"আগের আমদানি\"র তালিকা ছাপতে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Choose what to import and take the Excel template.",
-   "Upload the file (.xlsx or UTF-8 .csv).",
-   "Match each field with your file's column and check the dry run.",
-   "Run it; if wrong, undo it within 7 days."
+   "What for: bringing students, teachers, fees, results, attendance or the syllabus from an old register or other software in one go.",
+   "The tabs on top lead to the data import and export pages; you see only the ones you have access to.",
+   "Choose \"What to import\", download the \"Template (Excel)\", fill it in and upload the file (.xlsx or UTF-8 .csv).",
+   "In \"Match the columns\" pick the column for each field; fields with * are required. Then press \"Save and check\".",
+   "If rows have errors press \"Download the error report\", correct the file and upload again; when all is well run the import.",
+   "If it went wrong press \"Undo this import\" within 7 days. Imported old fee receipts and results are never removed.",
+   "Print: press \"Print\" on top for the list of \"Earlier imports\". \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "পরীক্ষামূলক চালান না দেখে চালানো।",
@@ -2918,16 +3248,22 @@
   "title_bn": "মাদ্রাসা সেটিংস",
   "title_en": "Madrasa settings",
   "steps_bn": [
-   "হিফজ ট্র্যাকিং চালু করুন; এক পারায় কত পৃষ্ঠা তা দিন।",
-   "কত দিন নতুন সবক না হলে \"পিছিয়ে\" দেখাবে তা দিন; অভিভাবক দেখতে পারবেন কি না বেছে নিন।",
-   "হিজরি তারিখ দেখাতে চালু করুন; চাঁদ দেখার সমন্বয় দিন।",
-   "সংরক্ষণ করে পাতা রিলোড করুন; মেনু বদলাবে।"
+   "কী কাজে: মাদ্রাসার জন্য হিফজ ট্র্যাকিং, হিজরি তারিখ, দ্বিতীয় ভাষায় নাম ও গ্রেডের নিয়ম ঠিক করা।",
+   "\"হিফজ ট্র্যাকিং চালু\" টিক দিন, এক পারায় কত পৃষ্ঠা এবং কত দিন নতুন সবক না হলে \"পিছিয়ে\" ধরা হবে তা লিখুন।",
+   "\"হিজরি তারিখ\" অংশে তারিখ দেখানো চালু করুন; চাঁদ দেখার কারণে এক দিন আগে-পরে হলে সমন্বয় বেছে নিন।",
+   "\"দ্বিতীয় ভাষায় নাম\" চালু করলে মার্কশিট, প্রবেশপত্র ও ID কার্ডে মূল নামের পাশে দ্বিতীয় নামও ছাপে।",
+   "\"গ্রেড\" অংশে পদ্ধতি বাছুন। মাদ্রাসার গ্রেড-নাম নিলে আগে একবার সংরক্ষণ করুন, তারপর প্রতিটি গ্রেডের সর্বনিম্ন % বসান।",
+   "হিফজ চালু বা বন্ধ করার পর পাতা রিলোড করুন, তাহলে মেনু বদলাবে।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Turn on hifz tracking; give the pages in one para.",
-   "Give the days without a new lesson before \"behind\"; choose whether parents see progress.",
-   "Switch on the Hijri date; set the moon-sighting adjustment.",
-   "Save and reload the page; the menu changes."
+   "What for: hifz tracking, the Hijri date, names in a second language and the grading rule of a madrasa.",
+   "Tick \"Turn on hifz tracking\", then write the pages in one para and after how many days without a new lesson a student is \"behind\".",
+   "Under \"Hijri date\" switch the date on; choose the adjustment if the moon sighting moves it by a day.",
+   "With \"Names in a second language\" on, marksheets, admit cards and ID cards also print the second name beside the main one.",
+   "Under \"Grades\" choose the grading. For madrasa grade names save once first, then fill the lowest % of every grade.",
+   "After turning hifz on or off, reload the page to see the menu change.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "আপনার মুসহাফের সাথে না মিলিয়ে পৃষ্ঠা সংখ্যা দেওয়া।",
@@ -2944,16 +3280,22 @@
   "title_bn": "স্মারক নম্বর",
   "title_en": "Memo numbers",
   "steps_bn": [
-   "২২ অঙ্কের ৮ ভাগের নিয়ম পড়ুন (সচিবালয় নির্দেশমালা ২০২৪)।",
-   "প্রযোজ্য কোডগুলো দিন; যা প্রযোজ্য নয় তা শূন্য থাকে।",
-   "প্রতিটি দলিলের ধরনের জন্য ২ অঙ্কের বিষয়-কোড দিন।",
-   "উদাহরণ মিলিয়ে সংরক্ষণ করুন।"
+   "কী কাজে: ছাড়পত্র, প্রত্যয়নপত্র, চিঠি ও নোটিশে যে ২২ অঙ্কের স্মারক নম্বর বসে, তার কোডগুলো ঠিক করা।",
+   "ওপরের ট্যাব থেকে \"স্মারক নম্বর\" ও \"স্মারক রেজিস্টার\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "মন্ত্রণালয়, দপ্তর, জিও, অধস্তন প্রতিষ্ঠান ও শাখার কোড লিখুন; যেটি আপনার জন্য নয় সেটি শূন্য থাকবে।",
+   "প্রতিটি কাগজের ধরনের জন্য ২ অঙ্কের বিষয় কোড দিন।",
+   "নথির ক্রমিক, বছর ও জারি নম্বর সিস্টেম নিজে বসায়; সেগুলো লিখতে হয় না।",
+   "\"সংরক্ষণ\" চেপে ওপরের \"নমুনা\" নম্বরটি মিলিয়ে নিন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Read the 22-digit, 8-part rule (Secretariat Instructions 2024).",
-   "Give the codes that apply; others stay zeros.",
-   "Give a 2-digit subject code per document kind.",
-   "Check the example and save."
+   "What for: the codes of the 22-digit memo number printed on certificates, letters and notices.",
+   "The tabs on top lead to the memo number and memo register pages; you see only the ones you have access to.",
+   "Write the ministry, office, geo, subordinate institution and branch codes; one that does not apply stays zeros.",
+   "Give a 2-digit subject code for each kind of document.",
+   "The file serial, year and issue number are given by the system; you do not write them.",
+   "Press \"Save\" and check the \"Example\" number on top.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "নথি নম্বর, বছর বা ক্রমিক নিজে লিখতে চাওয়া; সেগুলো সিস্টেম দেয়।",
@@ -2970,16 +3312,20 @@
   "title_bn": "অভিভাবক পোর্টাল",
   "title_en": "Parent portal",
   "steps_bn": [
-   "প্রতিটি পাতার পাশে বেছে নিন: বন্ধ, শুধু দেখা, বা চালু।",
-   "বন্ধ করলে পাতা অভিভাবকের মেনু থেকে সরে যায়।",
-   "\"শুধু দেখা\" হলে তাঁরা দেখেন কিন্তু কিছু পাঠাতে বা বদলাতে পারেন না।",
-   "সংরক্ষণ করুন; এটি সব অভিভাবকের জন্য একই।"
+   "কী কাজে: অভিভাবক লগইন করে কোন কোন পাতা দেখবেন আর কোনটিতে কিছু পাঠাতে পারবেন তা ঠিক করা।",
+   "ওপরের ট্যাব থেকে শিক্ষার্থী ও অভিভাবকের পোর্টাল আলাদা করে ঠিক করুন।",
+   "প্রতিটি পাতার পাশে বেছে নিন: \"বন্ধ\" (মেনু থেকে সরে যায়), \"শুধু দেখা\" অথবা \"দেখা ও সাড়া দেওয়া\"।",
+   "\"বার্তা\" পাতা বন্ধ করলে শিক্ষকদের বার্তার পাতাও বন্ধ হয়। অভিভাবকের অভিযোগ দেখার নিয়মও এই পাতার নিচে।",
+   "\"সংরক্ষণ\" চাপুন; নিয়মটি সব অভিভাবকের জন্য একসঙ্গে চালু হয়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "For each page choose: off, view, or on.",
-   "Off removes the page from parents' menu.",
-   "View lets them see it but not send or change anything.",
-   "Save; it is one setting for every parent."
+   "What for: choosing which pages a guardian sees after login and where they can send something.",
+   "Use the tabs on top to set the student portal and the parent portal separately.",
+   "Beside each page choose \"Off\" (it leaves the menu), \"View only\" or \"View and respond\".",
+   "Switching the messages page off also closes it for teachers. The rule for guardians' complaints is at the bottom of this page.",
+   "Press \"Save\"; the rule applies to every guardian at once.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "দরকারি পাতা (যেমন ফি) বন্ধ করে দেওয়া।",
@@ -2996,16 +3342,20 @@
   "title_bn": "পেমেন্ট সেটআপ",
   "title_en": "Payment setup",
   "steps_bn": [
-   "উপলব্ধ পেমেন্ট গেটওয়ে দেখুন।",
-   "চালু করতে নিজের পাসওয়ার্ড দিয়ে \"চালু করুন\" চাপুন।",
-   "চালু হলে অভিভাবক \"পরিশোধ\" বোতাম দেখেন।",
-   "বন্ধ করলে বোতাম সরে যায়; আগের পেমেন্ট থাকে।"
+   "কী কাজে: অভিভাবক যেন অনলাইনে ফি দিতে পারেন, তার পেমেন্ট গেটওয়ে চালু বা বন্ধ করা।",
+   "পাতায় যে গেটওয়েগুলো পাওয়া যায় সেগুলো ও তাদের অবস্থা দেখা যায়; কিছু না থাকলে কাউন্টারেই ফি নিতে হবে।",
+   "bKash, SSLCommerz বা অন্য আসল গেটওয়ে এখনো যুক্ত হয়নি; যুক্ত হলে এই পাতাতেই আসবে।",
+   "চালু করতে গেটওয়ের তথ্য ও নিজের পাসওয়ার্ড দিয়ে \"চালু করুন\" চাপুন; তখন অভিভাবক পরিশোধের বোতাম দেখেন।",
+   "\"বন্ধ করুন\" চাপলে বোতামটি সরে যায়; আগের পেমেন্টগুলো থেকে যায়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "See the available payment gateways.",
-   "To switch one on, give your password and press \"Switch on\".",
-   "Once on, parents see the Pay button.",
-   "Switching off removes the button; past payments stay."
+   "What for: switching a payment gateway on or off so that guardians can pay fees online.",
+   "The page shows the available gateways and their state; if there is none, fees are taken at the counter.",
+   "bKash, SSLCommerz and other real gateways are not connected yet; they will appear on this page.",
+   "To switch one on give its details and your own password and press \"Switch on\"; guardians then see the Pay button.",
+   "\"Switch off\" removes the button; past payments stay.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "আসল গেটওয়ে এখনো যুক্ত নয়, তা না জেনে অনলাইনে টাকা আশা করা।",
@@ -3022,16 +3372,20 @@
   "title_bn": "SMS Sender ID",
   "title_en": "SMS settings",
   "steps_bn": [
-   "SMS কোন পথে যাবে বেছে নিন: প্ল্যাটফর্মের সাধারণ প্রেরক (ওয়ালেট থেকে খরচ) বা নিজের প্রেরক।",
-   "নিজের BulkSMSBD API থাকলে সেন্ডার আইডি ও API key দিন।",
-   "কোন ঘটনায় SMS যাবে (যেমন নতুন ছুটি, ভর্তির ফল) চালু-বন্ধ করুন।",
-   "সংরক্ষণ করুন।"
+   "কী কাজে: SMS কোন প্রেরকের নামে যাবে, আর কোন ঘটনায় SMS বা ফোনে পুশ যাবে তা ঠিক করা।",
+   "\"ইউনিভার্সাল sender\" চালু থাকলে প্ল্যাটফর্মের নম্বর থেকে SMS যায় ও খরচ ওয়ালেট থেকে কাটে।",
+   "নিজের BulkSMSBD হিসাব থাকলে \"নিজস্ব sender\" চালু করুন, নিচে Sender ID ও API key দিন, তারপর \"সংরক্ষণ\" চাপুন।",
+   "\"কোন ঘটনায় SMS যাবে\" অংশে প্রতিটি ঘটনার জন্য বাছুন: বন্ধ, অটো (সঙ্গে সঙ্গে যায়) বা ম্যানুয়াল (SMS ইতিহাসে অপেক্ষায় থাকে, \"পাঠান\" চাপলে যায়)।",
+   "\"কোন ঘটনায় ফোনে পুশ যাবে\" অংশে পুশ চালু-বন্ধ করুন; পুশ বন্ধ থাকলেও ঘণ্টার বার্তা ও SMS আগের মতোই যায়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Choose how SMS goes: the platform's universal sender (charged to the wallet) or your own sender.",
-   "With your own BulkSMSBD API give the sender ID and API key.",
-   "Switch each event's SMS (for example new holiday, admission result) on or off.",
-   "Save."
+   "What for: choosing the sender of your SMS and which events send an SMS or a push to phones.",
+   "With \"Universal sender\" on, SMS goes from the platform's number and is paid from the wallet.",
+   "If you have your own BulkSMSBD account switch on \"Own sender\", give the Sender ID and API key below and press \"Save\".",
+   "Under \"Which events send an SMS\" choose for each event: off, auto (sent at once) or manual (waits in the SMS history until you press Send).",
+   "Under \"Which events send a push to phones\" switch pushes on or off; bell messages and SMS go as before even with push off.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "ভুল API key দেওয়া।",
@@ -3048,16 +3402,20 @@
   "title_bn": "শিক্ষার্থী পোর্টাল",
   "title_en": "Student portal",
   "steps_bn": [
-   "প্রতিটি পাতার পাশে বেছে নিন: বন্ধ, শুধু দেখা, বা চালু।",
-   "বন্ধ করলে পাতা শিক্ষার্থীর মেনু থেকে সরে যায়।",
-   "\"শুধু দেখা\" হলে দেখে কিন্তু কিছু পাঠাতে বা বদলাতে পারে না।",
-   "সংরক্ষণ করুন; এটি সব শিক্ষার্থীর জন্য একই।"
+   "কী কাজে: শিক্ষার্থী লগইন করে কোন কোন পাতা দেখবেন আর কোনটিতে কিছু পাঠাতে পারবেন তা ঠিক করা।",
+   "ওপরের ট্যাব থেকে শিক্ষার্থী ও অভিভাবকের পোর্টাল আলাদা করে ঠিক করুন।",
+   "প্রতিটি পাতার পাশে বেছে নিন: \"বন্ধ\" (মেনু থেকে সরে যায়), \"শুধু দেখা\" অথবা \"দেখা ও সাড়া দেওয়া\"।",
+   "শিক্ষার্থীরা নিজের লগইনে শুধু চালু পাতাগুলোই দেখবে।",
+   "\"সংরক্ষণ\" চাপুন; নিয়মটি সব শিক্ষার্থীর জন্য একসঙ্গে চালু হয়।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "For each page choose: off, view, or on.",
-   "Off removes the page from students' menu.",
-   "View lets them see it but not send or change anything.",
-   "Save; it is one setting for every student."
+   "What for: choosing which pages a student sees after login and where they can send something.",
+   "Use the tabs on top to set the student portal and the parent portal separately.",
+   "Beside each page choose \"Off\" (it leaves the menu), \"View only\" or \"View and respond\".",
+   "Students see only the pages that are on when they log in.",
+   "Press \"Save\"; the rule applies to every student at once.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
    "দরকারি পাতা বন্ধ করা।",
@@ -3208,16 +3566,22 @@
   "title_bn": "সাবস্ক্রিপশন",
   "title_en": "Subscription",
   "steps_bn": [
-   "মডিউলের তালিকায় প্রতিটির অবস্থা ও মেয়াদ দেখুন।",
-   "যে মডিউল চান টিক দিন; কোনোটির জন্য অন্য মডিউল লাগলে তা দেখায়।",
-   "মাসিক বা বার্ষিক বেছে \"বিল দেখুন\" চাপুন।",
-   "ওয়ালেট থেকে পরিশোধ করুন; চালান তালিকায় রসিদ দেখুন।"
+   "কী কাজে: কোন মডিউল চালু আছে, মেয়াদ কবে শেষ ও কত খরচ তা দেখা, আর নতুন মডিউল নেওয়া।",
+   "ওপরের ট্যাব থেকে \"সাবস্ক্রিপশন\" ও \"ওয়ালেট\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
+   "যে মডিউল চান তার \"বাছাই\" ঘরে মাসিক বা বাৎসরিক নিন; কোনোটির সাথে অন্য মডিউল লাগলে সেটি নামের নিচে লেখা থাকে।",
+   "\"বিল দেখুন\" চেপে মোট টাকা মিলিয়ে পরিশোধ করুন; টাকা ওয়ালেট থেকে কাটে, কম থাকলে আগে ওয়ালেট রিচার্জ করুন।",
+   "\"স্বয়ংক্রিয় নবায়ন\" চালু থাকলে মেয়াদ শেষের ৩ দিন আগে ওয়ালেট থেকে নিজে নবায়ন হয়। কুপন থাকলে কোড লিখে \"প্রয়োগ\" চাপুন।",
+   "নিচের \"ইনভয়েস\" অংশে আগের সব বিল দেখা যায়।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে মডিউলের তালিকা ও ইনভয়েসের তালিকা দুটিই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "See each module's state and period in the list.",
-   "Tick the modules you want; it shows when one needs another.",
-   "Choose monthly or yearly and press \"See the bill\".",
-   "Pay from the wallet; see the invoices in the list."
+   "What for: seeing which modules are on, when they end and what they cost, and taking new ones.",
+   "The tabs on top lead to \"Subscription\" and \"Wallet\"; you see only the ones you have access to.",
+   "Choose monthly or yearly in the \"Select\" field of a module; if it needs another module, that is written under its name.",
+   "Press \"See the bill\", check the total and pay; the money comes from the wallet, so top it up first if it is short.",
+   "With \"Automatic renewal\" on, modules renew from the wallet 3 days before the end. Write a coupon code and press \"Apply\" if you have one.",
+   "\"Invoices\" at the bottom shows every earlier bill.",
+   "Print: \"Print\" on top prints both the module list and the invoice list. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "মেয়াদ শেষের পর গ্রেস দিন পার হলে শুধু দেখা যায়, তা না জানা।",
@@ -3234,16 +3598,20 @@
   "title_bn": "সাপোর্ট",
   "title_en": "Support",
   "steps_bn": [
-   "\"নতুন টিকিট\" চাপুন; ধরন ও বিষয় দিন।",
-   "সমস্যাটি পরিষ্কার লিখে \"পাঠান\" চাপুন।",
-   "সাপোর্ট টিমের উত্তর এলে টিকিট খুলে জবাব দিন।",
-   "সমাধান হলে টিকিট বন্ধ করে রেটিং দিন।"
+   "কী কাজে: সফটওয়্যারে কোনো সমস্যা বা প্রশ্ন হলে সাপোর্ট টিমকে জানানো ও উত্তর পাওয়া।",
+   "\"নতুন টিকিট\" চাপুন, ধরন, অগ্রাধিকার ও বিষয় দিয়ে সমস্যাটি লিখুন, তারপর \"পাঠান\" চাপুন।",
+   "তালিকায় \"খুলুন\" চেপে সাপোর্ট টিমের উত্তর পড়ুন ও নিজের উত্তর পাঠান।",
+   "কাজ মিটে গেলে \"টিকিট বন্ধ করুন\" চাপুন ও সহায়তা কেমন ছিল জানান; আবার সমস্যা হলে \"আবার খুলুন\"।",
+   "টিকিটে শিক্ষার্থীর নাম, ফোন বা অন্য ব্যক্তিগত তথ্য লিখবেন না।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে টিকিটের তালিকা ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New ticket\"; give the type and subject.",
-   "Describe the problem clearly and press \"Send\".",
-   "When the support team answers, open the ticket and reply.",
-   "Close it when solved and rate the help."
+   "What for: telling the support team about a problem or question with the software and getting an answer.",
+   "Press \"New ticket\", give the type, priority and subject, describe the problem and press \"Send\".",
+   "Press \"Open\" in the list to read the support team's answer and send your reply.",
+   "When it is solved press \"Close the ticket\" and rate the help; if it comes back press \"Open again\".",
+   "Do not write students' names, phones or other personal details in a ticket.",
+   "Print: \"Print\" on top prints the list of tickets. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "শিক্ষার্থীর ব্যক্তিগত তথ্য টিকিটে লেখা।",
@@ -3290,68 +3658,86 @@
   "title_bn": "পরিবহন",
   "title_en": "Transport",
   "steps_bn": [
-   "\"নতুন গাড়ি\" দিয়ে গাড়ি ও আসন সংখ্যা যোগ করুন।",
-   "\"নতুন রুট\" চাপুন; নাম, গাড়ি, সকাল-বিকেলের ছাড়ার সময় ও মাসিক ফি দিন।",
-   "রুটে স্টপ যোগ করুন এবং শিক্ষার্থীকে রুটে দিন।",
-   "কেউ ছেড়ে দিলে \"রুট থেকে সরান\"; আগের বাকি মাসের ফি বকেয়া থাকে।"
+   "কী কাজে: গাড়ি, রুট, স্টপ ও কোন শিক্ষার্থী কোন রুটে যায় তার হিসাব রাখা।",
+   "আগে \"গাড়ি\" ট্যাবে নাম, নম্বর প্লেট, আসন ও চালকের তথ্য দিয়ে গাড়ি যোগ করুন।",
+   "\"রুট\" ট্যাবে \"নতুন রুট\" ঘরে নাম, গাড়ি, সকাল-বিকালের সময় ও মাসিক ফি দিয়ে সংরক্ষণ করুন।",
+   "তালিকায় রুটের নামে চাপুন; নিচে স্টপের নাম ও সময় দিয়ে \"স্টপ যোগ\" চাপুন।",
+   "একই জায়গায় শিক্ষার্থীর আইডি, স্টপ ও যাতায়াত বেছে \"রুটে বসান\" চাপুন। যে মাসে শুরু, সেই মাস থেকে ফি বকেয়ায় যোগ হয়।",
+   "কেউ ছেড়ে দিলে \"রুট থেকে নামান\" চাপুন; আগের আদায় না হওয়া ফি বকেয়া থাকে।",
+   "প্রিন্ট: রুটের তালিকা বা \"গাড়ি\" ট্যাবে ওপরের \"প্রিন্ট\" চাপুন। একটি রুট খুলে ছাপলে তার স্টপ ও শিক্ষার্থীর তালিকা আসে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Add vehicles and seats with \"New vehicle\".",
-   "Press \"New route\"; give the name, vehicle, morning and afternoon times and monthly fee.",
-   "Add stops and put students on the route.",
-   "When one leaves, \"Take off route\"; earlier unpaid months stay due."
+   "What for: keeping vehicles, routes, stops and which student rides which route.",
+   "First add the vehicle in the \"Vehicles\" tab with its name, number plate, seats and driver.",
+   "In the \"Routes\" tab fill \"New route\" with the name, vehicle, morning and afternoon times and monthly fee, and save.",
+   "Press the route name in the list; below, give the stop name and times and press \"Add stop\".",
+   "In the same place give the student ID, stop and direction and press \"Put on route\". The fee joins the dues from the month it starts.",
+   "When someone leaves press \"Take off route\"; earlier unpaid fees stay due.",
+   "Print: press \"Print\" on top of the route list or the \"Vehicles\" tab. Open one route and print to get its stops and students. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "মাসিক ফি ভুল দেওয়া; এটি প্রতি মাসে বকেয়ায় যোগ হয়।",
-   "আসনের বেশি শিক্ষার্থী দেওয়া।",
-   "সরালে বকেয়া মুছবে ভাবা।"
+   "আসনের বেশি শিক্ষার্থী বসাতে চাওয়া; নেওয়া হয় না।",
+   "রুট থেকে নামালে বকেয়া মুছে যাবে ভাবা।"
   ],
   "mistakes_en": [
-   "A wrong monthly fee; it is added to dues each month.",
-   "More students than seats.",
-   "Thinking taking off clears the dues."
+   "A wrong monthly fee; it is added to the dues each month.",
+   "Trying to seat more students than the vehicle holds; it is refused.",
+   "Thinking that taking a student off clears the dues."
   ]
  },
  "admin/visitors": {
   "title_bn": "ভিজিটর",
   "title_en": "Visitor log",
   "steps_bn": [
-   "\"নতুন দর্শনার্থী\" চাপুন; নাম, উদ্দেশ্য, ফোন ও যার সাথে দেখা করবেন দিন।",
-   "দরকার হলে ব্যাজ নম্বর, পরিচয়পত্র ও ছবি দিয়ে \"চেক ইন\" চাপুন।",
-   "\"এখন ভেতরে\" তালিকায় কারা আছেন দেখুন।",
-   "চলে গেলে \"চেক আউট\" চাপুন; সময় তখনই লেখা হয়।"
+   "কী কাজে: প্রতিষ্ঠানে কে কখন এলেন ও গেলেন তার খাতা রাখা।",
+   "\"আজ\" ট্যাবে \"নতুন দর্শনার্থী\" ঘরে নাম ও উদ্দেশ্য দিন; দরকার হলে ফোন, কার সাথে দেখা, পরিচয়পত্র, ব্যাজ নম্বর ও ছবিও দিন।",
+   "\"খাতায় লিখুন\" চাপুন; আসার সময় নিজে থেকে বসে।",
+   "\"এখন ভেতরে\" অংশে কারা আছেন দেখুন; চলে গেলে \"বের হলেন\" চাপুন। এই সময় পরে বদলানো যায় না।",
+   "ভুল হলে অ্যাডমিন একই দিনে \"সংশোধন\" চেপে ঠিক করতে পারেন। এন্ট্রি মোছা যায় না।",
+   "\"রিপোর্ট\" ট্যাবে তারিখ দিয়ে মোট কতজন এলেন ও কী কাজে এলেন দেখুন।",
+   "প্রিন্ট: \"রিপোর্ট\" ট্যাবে তারিখ ঠিক করে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New visitor\"; give the name, purpose, phone and whom to meet.",
-   "Add badge number, ID and photo if needed and press \"Check in\".",
-   "See who is in the \"Inside now\" list.",
-   "When they leave press \"Check out\"; the time is written then."
+   "What for: keeping a log of who came to the institution and when they left.",
+   "In the \"Today\" tab fill \"New visitor\" with the name and purpose; add the phone, whom to meet, ID, badge number and photo if needed.",
+   "Press \"Check in\"; the time of arrival is set by itself.",
+   "See who is there under \"Inside now\"; when they leave press \"Checked out\". That time cannot be changed later.",
+   "The admin can fix a mistake the same day with \"Correct\". An entry cannot be deleted.",
+   "In the \"Report\" tab give the dates to see how many came and why.",
+   "Print: set the dates in the \"Report\" tab and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "চেক আউট না করায় ভেতরে দেখানো।",
-   "ব্যক্তিগত তথ্য অপ্রয়োজনে নেওয়া।",
-   "ভুল সংশোধন পরের দিন করতে চাওয়া; শুধু একই দিনে হয়।"
+   "চলে যাওয়ার পর \"বের হলেন\" না চাপা; তখন তিনি ভেতরে আছেন দেখায়।",
+   "দরকার ছাড়া পরিচয়পত্র বা ছবি নেওয়া।",
+   "পরের দিন সংশোধন করতে চাওয়া।"
   ],
   "mistakes_en": [
-   "Not checking out, so they show as inside.",
-   "Taking personal data without need.",
-   "Trying to correct an entry the next day; only the same day works."
+   "Not pressing \"Checked out\" when they leave; they then show as inside.",
+   "Taking an ID or photo without need.",
+   "Trying to correct an entry the next day."
   ]
  },
  "admin/wallet": {
   "title_bn": "ওয়ালেট",
   "title_en": "Wallet",
   "steps_bn": [
-   "উপরে ব্যালেন্স দেখুন; SMS, প্রশ্নব্যাংক, সাবস্ক্রিপশন সব খরচ এখান থেকে যায়।",
-   "দেখানো নম্বর বা QR-এ টাকা পাঠান (বিকাশ ইত্যাদি)।",
-   "\"টাকা পাঠিয়েছি\" ফর্মে অ্যাকাউন্ট নম্বর, অঙ্ক ও ট্রানজেকশন আইডি দিন বা রসিদের ছবি দিন।",
-   "যাচাইয়ের পর টাকা ওয়ালেটে যোগ হয়।"
+   "কী কাজে: ওয়ালেটে কত টাকা আছে দেখা ও রিচার্জ করা। SMS, প্রশ্নব্যাংক ও সাবস্ক্রিপশনের খরচ এখান থেকে কাটে। রিচার্জের টাকা প্রতিষ্ঠানের খরচের তালিকায় \"SN-LMS Software Bill\" খাতে নিজে থেকে ওঠে। আলাদা করে খরচে লিখবেন না।",
+   "\"bKash দিয়ে রিচার্জ\" বোতাম দেখা গেলে সেটি চেপে পে করুন; bKash নিশ্চিত করলেই টাকা যোগ হয়।",
+   "অথবা \"কোথায় টাকা পাঠাবেন\" অংশের নম্বর বা QR-এ টাকা পাঠান।",
+   "তারপর \"টাকা পাঠিয়েছি\" ফর্মে পদ্ধতি, অঙ্ক ও লেনদেন নম্বর লিখে বা রসিদের ছবি দিয়ে \"যাচাইয়ের জন্য পাঠান\" চাপুন।",
+   "\"রিচার্জের অনুরোধ\" অংশে যাচাইয়ের অবস্থা দেখুন; গ্রহণ না হলে কারণও লেখা থাকে।",
+   "\"রিচার্জ ও খরচের হিসাব\" অংশে প্রতিটি যোগ ও কাটা দেখুন; পুরনোগুলোর জন্য \"আরও\" চাপুন।",
+   "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে রিচার্জের অনুরোধ এবং পর্দায় থাকা লেনদেনগুলো ছাপে; পুরনোগুলো লাগলে আগে \"আরও\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "See the balance at the top; SMS, question bank and subscription are all paid from here.",
-   "Send money to the number or QR shown (bKash and others).",
-   "In \"I have sent money\" give the account number, amount and transaction ID, or attach the receipt.",
-   "The money is added after it is checked."
+   "What for: seeing the wallet balance and topping it up. SMS, the question bank and the subscription are paid from it. A recharge goes into the institution's expenses by itself, under \"SN-LMS Software Bill\". Do not write it there again.",
+   "If you see \"Top up with bKash\", press it and pay; the money is added as soon as bKash confirms.",
+   "Or send the money to a number or QR under \"Where to send money\".",
+   "Then in the \"I have sent money\" form give the method, amount and transaction ID, or attach the receipt, and press \"Send for checking\".",
+   "\"Top-up requests\" shows the state of each; one that was not accepted shows the reason.",
+   "\"Recharges and spending\" shows every addition and charge; press \"More\" for older ones.",
+   "Print: \"Print\" on top prints the top-up requests and the transactions on the screen; press \"More\" first for older ones. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ট্রানজেকশন আইডি ভুল দেওয়া।",
@@ -4174,140 +4560,168 @@
   "title_bn": "ছুটি",
   "title_en": "Leave",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "ছুটির দরকার হলে আপাতত অফিস বা অ্যাডমিনকে জানান।"
+   "কী কাজে: নিজের ছুটির আবেদন করা ও তার অবস্থা দেখা।",
+   "\"ছুটির আবেদন\" চাপুন।",
+   "ছুটির ধরন, শুরু ও শেষ তারিখ আর কারণ দিয়ে সংরক্ষণ করুন।",
+   "তালিকায় দেখুন আবেদনটি অপেক্ষমাণ, অনুমোদিত নাকি প্রত্যাখ্যাত। সিদ্ধান্ত হলে ঘণ্টাতেও জানানো হয়।",
+   "অনুমোদনের আগে নিজে \"বাতিল\" করা যায়; পরে করতে হলে অ্যাডমিনকে বলুন।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, tell the office or admin when you need leave."
+   "What for: asking for your own leave and seeing its state.",
+   "Press \"Ask for leave\".",
+   "Give the type, first and last date and the reason, and save.",
+   "The list shows whether it is pending, approved or rejected. The bell tells you too when it is decided.",
+   "You can cancel it yourself before it is approved; after that ask the admin.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
-   "এখানে আবেদন জমা হয়েছে ভাবা; এখনো হয় না।"
+   "একই তারিখে দুবার আবেদন করা।",
+   "বছরের বরাদ্দের চেয়ে বেশি দিন চাওয়া।"
   ],
   "mistakes_en": [
-   "Thinking a request was sent here; it is not yet possible."
+   "Asking twice for the same dates.",
+   "Asking for more days than the year allows."
   ]
  },
  "teacher/messages": {
   "title_bn": "বার্তা",
   "title_en": "Messages",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+   "তালিকা থেকে অভিভাবক বেছে নিন; যাঁদের সন্তানকে এখন পড়ান শুধু তাঁরাই থাকেন।",
+   "নিচের ঘরে বার্তা লিখে \"পাঠান\" চাপুন (সর্বোচ্চ ১,০০০ অক্ষর)।",
+   "অভিভাবক বেলে ও ফোনে জানবেন যে নতুন বার্তা এসেছে; SMS যায় না।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, use notices and the office to communicate."
+   "Choose a parent from the list; only parents of students you teach now are there.",
+   "Write the message and press \"Send\" (at most 1,000 characters).",
+   "The parent is told in the bell and on the phone that there is a new message; no SMS is sent."
   ],
   "mistakes_bn": [
-   "এখানে বার্তা পাঠানো হয়েছে ভাবা; এখনো হয় না।"
+   "পাঠানো বার্তা বদলানো বা মোছা যায় না; পাঠানোর আগে একবার পড়ে নিন।",
+   "অভিযোগ হলে প্রতিষ্ঠানের অ্যাডমিন কথোপকথনটি খুলে দেখতে পারেন।"
   ],
   "mistakes_en": [
-   "Thinking a message was sent here; it is not yet possible."
+   "A sent message cannot be changed or deleted; read it once before sending.",
+   "After a complaint the admin of the institution can open the conversation."
   ]
  },
  "accountant/accounting": {
   "title_bn": "হিসাব-খাতা",
   "title_en": "Vouchers",
   "steps_bn": [
-   "\"নতুন ভাউচার\" চাপুন এবং তারিখ দিন।",
-   "ডেবিট অ্যাকাউন্ট, ক্রেডিট অ্যাকাউন্ট ও অঙ্ক দিন, বিবরণ লিখুন।",
-   "সংরক্ষণের পর অনুমোদন দিয়ে \"পোস্ট\" করুন।",
-   "ভুল হলে মুছবেন না; কারণ লিখে \"রিভার্স\" করুন।"
+   "কী কাজে: যে লেনদেন অন্য কোনো পাতায় লেখা হয় না তা হাতে হিসাব-খাতায় তোলা। ফি, খরচ, বেতন, দান ও স্টোর বিক্রির ভাউচার নিজে থেকেই হয়।",
+   "হাতে লিখবেন যেমন: ব্যাংকের চার্জ বা সুদ, ঋণ নেওয়া বা শোধ, মালিকের দেওয়া টাকা, নগদ ব্যাংকে জমা বা তোলা।",
+   "\"নতুন ভাউচার\" চাপুন; ধরন ও তারিখ দিন।",
+   "ডেবিট হিসাব মানে টাকা যেখানে গেল বা যে খরচ হলো, ক্রেডিট হিসাব মানে টাকা যেখান থেকে এলো। দুটি বেছে পরিমাণ ও বিবরণ লিখে সংরক্ষণ করুন।",
+   "মিলিয়ে দেখে \"পোস্ট\" চাপুন; পোস্ট না করলে খতিয়ান ও রিপোর্টে আসে না।",
+   "ভুল হলে \"উল্টো ভাউচার\" চেপে কারণ লিখুন, তারপর ঠিক ভাউচারটি দিন।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New voucher\" and give the date.",
-   "Give the debit account, credit account and amount, and write the narration.",
-   "After saving, approve and \"Post\" it.",
-   "If it is wrong do not delete it; \"Reverse\" it with a reason."
+   "What for: entering by hand what no other page records. Vouchers for fees, expenses, salaries, donations and store sales are made by themselves.",
+   "Write by hand, for example: bank charges or interest, a loan taken or repaid, money from the owner, cash put into or taken from the bank.",
+   "Press \"New voucher\"; give the type and date.",
+   "Debit is where the money went or the cost; credit is where it came from. Choose both, write the amount and narration, and save.",
+   "Check it and press \"Post\"; until then it is not in the ledgers and reports.",
+   "For a mistake press \"Reverse\", write the reason and enter the right voucher.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ডেবিট আর ক্রেডিট উল্টো দেওয়া।",
-   "বিবরণ না লেখায় পরে বোঝা না যাওয়া।",
-   "পোস্ট না করে রেখে দেওয়ায় রিপোর্টে না আসা।"
+   "নিজে থেকে হওয়া লেনদেন আবার হাতে লিখে দুবার গোনা।",
+   "পোস্ট না করে রেখে দেওয়া।"
   ],
   "mistakes_en": [
    "Swapping debit and credit.",
-   "No narration, so it is unclear later.",
-   "Not posting it, so it never reaches the reports."
+   "Writing by hand what is made by itself, so it counts twice.",
+   "Leaving it without posting."
   ]
  },
  "accountant/admission": {
   "title_bn": "ভর্তির আবেদন-ফি",
   "title_en": "Admission cycles",
   "steps_bn": [
-   "\"নতুন ভর্তি-চক্র\" চাপুন; নাম, আসন, অপেক্ষমাণ আসন, আবেদন ফি ও তারিখগুলো দিন।",
-   "বাছাইয়ের নিয়ম (পরীক্ষা, তালিকা বা লটারি) বেছে সংরক্ষণ করুন।",
-   "লটারি হলে দেখানো গোপন কোড তখনই নিরাপদে লিখে রাখুন; পরে আর দেখা যাবে না।",
-   "আবেদন শেষে মেধা তালিকা বানান বা লটারি চালান, তারপর \"ফলের এসএমএস পাঠান\"।"
+   "কী কাজে: ভর্তির আবেদনকারীদের কাছ থেকে নগদ আবেদন-ফি নেওয়া।",
+   "ভর্তি-চক্রের তালিকা থেকে ঠিক চক্রটি খুঁজে \"আবেদনগুলো\" চাপুন।",
+   "আবেদনকারীর নাম, আবেদন নম্বর ও ফোন মিলিয়ে দেখুন। ফি দেওয়া থাকলে পাশে \"পরিশোধিত\", না থাকলে \"বকেয়া\" লেখা থাকে।",
+   "নগদ টাকা হাতে পেয়ে \"নগদ ফি নিন\" চাপুন ও নিশ্চিত করুন; রসিদ নম্বর দেখা যায়।",
+   "বোতামটি আসে শুধু আবেদন চলার সময়, আর যখন চক্রে নগদ ফি নেওয়ার নিয়ম আছে।",
+   "চক্র বানানো, বাছাই, ফল ও ভুল ফি ফেরানোর কাজ অ্যাডমিন করেন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Press \"New admission cycle\"; give the name, seats, waiting seats, application fee and dates.",
-   "Choose the selection rule (test, list or lottery) and save.",
-   "For a lottery write down the secret code shown at once; it is never shown again.",
-   "After applications close build the merit list or run the lottery, then \"Send result SMS\"."
+   "What for: taking the application fee in cash from admission applicants.",
+   "Find the right cycle in the list and press \"Applications\".",
+   "Check the applicant's name, application number and phone. The state beside it says \"Paid\" or \"Due\".",
+   "With the cash in hand press \"Take cash fee\" and confirm; the receipt number is shown.",
+   "The button shows only while applications are open and the cycle takes cash.",
+   "The admin makes cycles, selects, gives results and reverses a wrong fee.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "লটারির গোপন কোড লিখে না রাখা।",
-   "মেধা তালিকা বানানোর পর নম্বর বদলাতে চাওয়া; বানানোর পর তা আর বদলায় না।",
-   "এসএমএস সেটিংসে \"ভর্তির ফল\" বন্ধ রেখে এসএমএস আশা করা।"
+   "টাকা না পেয়েই \"নগদ ফি নিন\" চাপা।",
+   "একই নামের অন্য আবেদনকারীর ফি নেওয়া; আবেদন নম্বর মিলিয়ে নিন।"
   ],
   "mistakes_en": [
-   "Not saving the lottery secret code.",
-   "Trying to change marks after building the merit list; they are fixed then.",
-   "Expecting SMS while \"Admission result\" is off in the SMS settings."
+   "Pressing \"Take cash fee\" before getting the money.",
+   "Taking it for another applicant of the same name; check the application number."
   ]
  },
  "accountant/ai": {
   "title_bn": "AI সহকারী",
   "title_en": "AI assistant",
   "steps_bn": [
-   "প্রশ্ন লিখে পাঠান (পড়ার বিষয় বা সফটওয়্যার-ব্যবহার)।",
-   "উত্তরের নিচে উৎস প্রশ্ন ও \"যাচাইকৃত উত্তর\" চিহ্ন দেখুন।",
-   "আজকের বিনামূল্যের উত্তর শেষ হলে বাকি উত্তরে খরচ লাগতে পারে।",
-   "উত্তর ক্লাসে দেওয়ার আগে নিজে মিলিয়ে নিন।"
+   "কী কাজে: সফটওয়্যার কীভাবে চালাতে হয় বা কোনো পড়ার বিষয় AI সহকারীকে জিজ্ঞাসা করা।",
+   "\"নতুন চ্যাট\" চেপে প্রশ্ন লিখুন, যেমন \"কীভাবে ফি ফেরত দেব?\"",
+   "উত্তরের নিচের উৎস দেখে মিলিয়ে নিন।",
+   "উত্তর ভালো বা ভুল হলে চিহ্ন দিন; তাতে পরের উত্তর ঠিক করা যায়।",
+   "দরকার নেই এমন চ্যাট মুছে দিন।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Type a question and send (study topic or how to use the software).",
-   "See source questions and the \"Reviewed answer\" mark below the answer.",
-   "After today's free answers, more answers may cost.",
-   "Check an answer yourself before using it in class."
+   "What for: asking the AI assistant how to use the software, or about a lesson.",
+   "Press \"New chat\" and type a question, such as \"How do I give a fee back?\"",
+   "Check the sources below the answer.",
+   "Mark an answer good or wrong; it helps to correct later ones.",
+   "Delete chats you no longer need.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "\"যাচাই হয়নি\" উত্তর না মিলিয়ে ব্যবহার করা।",
-   "শিক্ষার্থীর ব্যক্তিগত তথ্য প্রশ্নে লেখা।",
-   "বিনামূল্যের সীমা খেয়াল না করা।"
+   "প্রশ্নে শিক্ষার্থীর নাম, ফোন বা টাকার তথ্য লেখা।",
+   "\"পর্যালোচনা হয়নি\" উত্তরকে চূড়ান্ত ধরা।"
   ],
   "mistakes_en": [
-   "Using a \"Not yet reviewed\" answer without checking.",
-   "Putting a student's personal data in a question.",
-   "Not noticing the free limit."
+   "Writing a student's name, phone or money details in a question.",
+   "Treating a \"Not yet reviewed\" answer as final."
   ]
  },
  "accountant/analytics": {
   "title_bn": "ফি বিশ্লেষণ",
   "title_en": "Analytics",
   "steps_bn": [
-   "সময়কাল বেছে নিন: মাসিক বা শিক্ষাবর্ষ।",
-   "গড় নম্বর, উপস্থিতির হার, দুর্বল বিষয় ও পাসের হার দেখুন।",
-   "আগের বছরের সাথে তুলনা ও প্রবণতার চার্ট দেখুন।",
-   "ফি আদায় ও বকেয়া দেখে দরকার হলে \"PDF রিপোর্ট\" নিন।"
+   "কী কাজে: ফি আদায় ও বকেয়া কোন দিকে যাচ্ছে তা আগের সময়ের সঙ্গে মিলিয়ে দেখা।",
+   "ওপরে \"মাসিক\" বেছে মাস, অথবা \"বাৎসরিক\" বেছে শিক্ষাবর্ষ দিন।",
+   "\"ফি আদায়\" ও \"বকেয়া\" ঘরের সংখ্যা দেখুন; পাশে আগের সময়ের চেয়ে কত কম বা বেশি তা থাকে।",
+   "চার্টে কোন মাসে আদায় কমেছে তা খুঁজুন।",
+   "বকেয়া বাড়লে \"রিপোর্ট\" পাতা থেকে বকেয়ার তালিকা নিয়ে অ্যাডমিনকে দেখান।",
+   "প্রিন্ট: সময় বেছে \"PDF রিপোর্ট\" চাপুন, তারপর খোলা ফাইলটি ছাপুন।"
   ],
   "steps_en": [
-   "Choose the period: monthly or academic year.",
-   "See average marks, attendance rate, weak subjects and pass rate.",
-   "Look at the comparison with last year and the trend charts.",
-   "Check fee collection and dues, and take the \"PDF report\" when needed."
+   "What for: seeing where fee collection and dues are heading against the time before.",
+   "On top choose \"Monthly\" and a month, or \"Yearly\" and an academic year.",
+   "See \"Fees collected\" and \"Due\"; beside them is the change from the time before.",
+   "Find the months with less collection in the chart.",
+   "If dues grow, take the dues list from the \"Reports\" page and show the admin.",
+   "Print: choose the period, press \"PDF report\" and print the file that opens."
   ],
   "mistakes_bn": [
-   "ফল প্রকাশের আগে ফলের বিশ্লেষণ আশা করা।",
-   "ভুল সময়কাল বেছে কম সংখ্যা দেখা।",
-   "ঝুঁকির চিহ্ন দেখে পদক্ষেপ না নেওয়া।"
+   "ভুল সময় বেছে কম সংখ্যা দেখা।",
+   "চলতি মাস শেষ হওয়ার আগেই আগের পুরো মাসের সঙ্গে তুলনা করা।"
   ],
   "mistakes_en": [
-   "Expecting result analysis before results are published.",
    "A wrong period, so numbers look low.",
-   "Seeing risk flags and taking no action."
+   "Comparing an unfinished month with a whole one."
   ]
  },
  "accountant/cashbook": {
@@ -4358,49 +4772,53 @@
   "title_bn": "ড্যাশবোর্ড",
   "title_en": "Dashboard",
   "steps_bn": [
-   "দিনের শুরুতে এখানে আজকের উপস্থিতি, ফি আদায় ও খোলা পরীক্ষার সংখ্যা দেখুন।",
-   "কোনো কার্ডে চাপ দিলে সেই কাজের পাতায় যাবেন (যেমন ফি আদায় বা উপস্থিতি)।",
-   "ওয়ালেট ব্যালেন্স কম হলে এসএমএস পাঠানোর আগে রিচার্জ করুন।",
-   "নিচের তালিকায় ভর্তির উপযোগী ছোট ভাই-বোন ও ৬ষ্ঠ শ্রেণির রিমাইন্ডার দেখে ভর্তি করুন।",
-   "বাম পাশের মেনু থেকে যেকোনো কাজে যান; প্রতিটি পাতায় 'নির্দেশিকা' বোতাম আছে।"
+   "কী কাজে: আজ ও এই মাসে কত ফি আদায় হলো এবং শেষ কোন রসিদগুলো কাটা হলো তা এক নজরে দেখা।",
+   "\"ফি আদায়\" ঘরে আজকের টাকা, আজকের রসিদের সংখ্যা ও এই মাসের মোট থাকে।",
+   "ওই ঘরের \"বকেয়া ও আদায়\" চাপলে সব রসিদের তালিকা খোলে।",
+   "\"সাম্প্রতিক রসিদ\" তালিকায় রসিদ নম্বর, শিক্ষার্থী ও টাকা মিলিয়ে দেখুন।",
+   "নতুন টাকা নিতে তালিকার ওপরের \"ফি আদায়\" চাপুন। অন্য কাজ বাম পাশের মেনুতে আছে।",
+   "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই, তাই প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Start the day here: today's attendance, fee collection and open exams.",
-   "Press a card to go to that work's page (for example fee collection or attendance).",
-   "If the wallet balance is low, recharge before sending SMS.",
-   "Admit the younger siblings and class-6 reminders listed below.",
-   "Use the menu on the side for any work; every page has a Guide button."
+   "What for: seeing at a glance the fees collected today and this month, and the latest receipts.",
+   "The \"Fee collection\" box has today's money, the number of receipts today and this month's total.",
+   "\"Dues & collections\" in that box opens the list of all receipts.",
+   "Check the receipt number, student and money under \"Recent receipts\".",
+   "To take money press \"Fee collection\" above that list. Everything else is in the menu.",
+   "Print: this page has no list to print, so no print button appears."
   ],
   "mistakes_bn": [
-   "সংখ্যা ভুল মনে হলে আগে সেই দিনের উপস্থিতি বা রসিদ নেওয়া হয়েছে কি না দেখুন।",
-   "ওয়ালেট শূন্য থাকলে এসএমএস যায় না — আগে ব্যালেন্স দেখুন।",
-   "পাতা অনেকক্ষণ খোলা থাকলে নতুন তথ্য দেখতে পাতাটি আবার খুলুন।"
+   "পাতা অনেকক্ষণ খোলা রেখে পুরনো সংখ্যা দেখা; নতুন সংখ্যা পেতে পাতাটি আবার খুলুন।",
+   "টাকা নিয়ে রসিদ না কাটা; তাহলে আজকের আদায়ে তা আসে না।"
   ],
   "mistakes_en": [
-   "If a number looks wrong, first check that the day's attendance or receipts were taken.",
-   "With an empty wallet no SMS goes out - check the balance first.",
-   "After the page has been open a long time, open it again to see new figures."
+   "Reading old numbers on a page left open; open it again for new ones.",
+   "Taking money without a receipt; it is then not in today's collection."
   ]
  },
  "accountant/donations": {
   "title_bn": "দান ও অনুদান",
   "title_en": "Donations and receipts",
   "steps_bn": [
-   "\"দান লিখুন\" চাপুন এবং তহবিল বেছে নিন।",
-   "দাতা (ঐচ্ছিক), অঙ্ক, পদ্ধতি (নগদ, ব্যাংক, বিকাশ, নগদ, চেক) ও তারিখ দিন।",
-   "প্রচারণার দান হলে প্রচারণা বেছে নিন, নোট লিখে সংরক্ষণ করুন।",
-   "রসিদের PDF দিন; ভুল হলে কারণ লিখে \"রিভার্স\" করুন।"
+   "কী কাজে: পাওয়া দান লেখা ও দাতাকে রসিদ দেওয়া।",
+   "\"দান গ্রহণ\" চাপুন; তহবিল, দাতা (খালি রাখলে বেনামি), পরিমাণ, মাধ্যম ও তারিখ দিন।",
+   "কোনো প্রচারণার দান হলে সেটিও বাছুন, নোট লিখে সংরক্ষণ করুন। রসিদ নম্বর নিজে থেকে বসে।",
+   "দাতাকে রসিদ দিতে সারির \"রসিদ\" চাপুন; PDF খোলে।",
+   "ভুল হলে \"বাতিল (উল্টো)\" চেপে কারণ লিখুন, তারপর ঠিক দানটি আবার লিখুন।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"Record donation\" and pick the fund.",
-   "Give the donor (optional), amount, method (cash, bank, bKash, Nagad, cheque) and date.",
-   "For a campaign pick the campaign, add a note and save.",
-   "Give the receipt PDF; if wrong \"Reverse\" it with a reason."
+   "What for: recording donations and giving the donor a receipt.",
+   "Press \"Record donation\"; give the fund, donor (empty means anonymous), amount, method and date.",
+   "If it is for a campaign choose that too, write a note and save. The receipt number is set by itself.",
+   "Press \"Receipt\" in the row for the PDF to give the donor.",
+   "For a mistake press \"Reverse\", write the reason and record the right one.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল তহবিলে দান লেখা।",
-   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, রিভার্স করুন।",
-   "অঙ্ক ভুল লিখে রসিদ দেওয়া।"
+   "দানের সারি মুছতে চাওয়া; টাকার সারি মোছে না, \"বাতিল (উল্টো)\" চাপুন।",
+   "ভুল পরিমাণে রসিদ দেওয়া।"
   ],
   "mistakes_en": [
    "Recording into the wrong fund.",
@@ -4412,16 +4830,20 @@
   "title_bn": "আয়-ব্যয়",
   "title_en": "Income and expenses",
   "steps_bn": [
+   "কী কাজে: প্রতিষ্ঠানের খরচ (বিদ্যুৎ বিল, মেরামত, কেনাকাটা) লেখা। এখানে লেখা খরচ ক্যাশবুক আর হিসাবে নিজে থেকে ওঠে।",
    "\"নতুন খরচ\" চাপুন।",
-   "তারিখ, শিরোনাম, খাত ও অঙ্ক দিন।",
-   "পরিশোধের পদ্ধতি ও উৎস বেছে নিন, নোট লিখুন।",
-   "সংরক্ষণ করুন; তালিকায় সব আয়-ব্যয় দেখুন।"
+   "শিরোনাম, খাত, পরিমাণ, তারিখ ও পেমেন্টের মাধ্যম দিন; ভাউচার বা বিল নম্বর নোটে লিখুন।",
+   "সংরক্ষণ করুন, তারপর তালিকায় মিলিয়ে নিন। বেতন, রিফান্ড বা পারিশ্রমিকের খরচ এখানে নিজে থেকে আসে, আবার লিখবেন না।",
+   "হাতে লেখা খরচ ভুল হলে \"বাতিল\" চাপুন, তারপর ঠিকটি আবার লিখুন। টাকার সারি মোছে না, উল্টো সারি বসে।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
+   "What for: recording the institution's costs (electricity, repairs, purchases). They go into the cash book and accounts by themselves.",
    "Press \"New expense\".",
-   "Give the date, title, category and amount.",
-   "Choose the payment method and source, and write a note.",
-   "Save; see every income and expense in the list."
+   "Give the title, category, amount, date and payment method; put the bill number in the note.",
+   "Save and check the list. Salaries, refunds and payouts come here by themselves; do not write them again.",
+   "If one you wrote is wrong press \"Cancel\" and write the right one. The row is not deleted; an opposite row is added.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল খাতে খরচ লেখা।",
@@ -4438,16 +4860,20 @@
   "title_bn": "ফি আদায়",
   "title_en": "Fee collection",
   "steps_bn": [
+   "কী কাজে: শিক্ষার্থীর ফি নেওয়া আর সাথে সাথে রসিদ দেওয়া। এখানে নেওয়া টাকা ক্যাশবুক আর হিসাবে নিজে থেকে ওঠে।",
    "নাম, আইডি বা ফোন দিয়ে শিক্ষার্থী খুঁজুন।",
    "বকেয়ার তালিকা থেকে মাস ও খাত বেছে নিন।",
    "দরকার হলে ছাড় দিন, পরিশোধিত অঙ্ক, তারিখ ও পদ্ধতি দিন।",
-   "\"আদায় করুন\" চাপুন এবং রসিদ প্রিন্ট বা PDF দিন।"
+   "\"আদায় করুন\" চাপুন এবং রসিদ ছাপুন বা PDF দিন।",
+   "প্রিন্ট: শিক্ষার্থী বেছে নেওয়ার পর ওপরের \"প্রিন্ট\" চাপলে তার বকেয়ার তালিকা ছাপে। রসিদ আলাদা, আদায়ের পর রসিদের বোতাম থেকে নিন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
+   "What for: taking a student's fees and giving the receipt at once. The money goes into the cash book and accounts by itself.",
    "Find the student by name, ID or phone.",
    "Pick the months and heads from the dues list.",
    "Give a discount if needed, the paid amount, date and method.",
-   "Press \"Collect\" and print the receipt or give the PDF."
+   "Press \"Collect\" and print the receipt or give the PDF.",
+   "Print: after choosing a student, \"Print\" on top prints the list of dues. The receipt is separate: take it from the receipt button after collecting. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "ভুল শিক্ষার্থী বেছে আদায় করা।",
@@ -4464,42 +4890,52 @@
   "title_bn": "বকেয়া",
   "title_en": "Dues & collections",
   "steps_bn": [
-   "\"রসিদ\" ট্যাবে তারিখের সীমা দিয়ে আদায় দেখুন।",
-   "কোনো রসিদ খুলে PDF বা সাদা-কালো রসিদ নিন।",
-   "\"মাসিক রিপোর্ট\" ট্যাবে মাস বেছে খাত ও পদ্ধতি অনুযায়ী আদায় দেখুন।",
-   "বকেয়া থাকা শিক্ষার্থীকে ফি আদায় পাতা থেকে আদায় করুন।"
+   "কী কাজে: যত রসিদ কাটা হয়েছে তার তালিকা দেখা, টাকা মিলানো ও রসিদ আবার ছাপানো।",
+   "এই পাতার ওপরের ট্যাবে বকেয়া ও কিস্তি পাশাপাশি আছে।",
+   "\"শুরু\" ও \"শেষ\" তারিখ দিয়ে যে দিনগুলোর আদায় দেখতে চান তা বেছে নিন।",
+   "\"পদ্ধতি\" বেছে শুধু নগদ, বিকাশ বা ব্যাংকের আদায় আলাদা দেখা যায়।",
+   "রসিদের পাশের প্রথম বোতাম রঙিন PDF, দ্বিতীয়টি সাদা-কালো রসিদ খোলে।",
+   "কোনো শিক্ষার্থীর বকেয়া টাকা নিতে \"ফি আদায়\" পাতায় যান।",
+   "প্রিন্ট: তারিখ বেছে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে রসিদগুলো আছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "In the \"Receipts\" tab see collections for a date range.",
-   "Open a receipt for its PDF or black-and-white copy.",
-   "In the \"Monthly report\" tab pick a month to see collection by head and method.",
-   "Collect from students with dues on the fee collection page."
+   "What for: the list of receipts made, for matching the money and printing a receipt again.",
+   "The tabs on top hold dues and installments side by side.",
+   "Give \"From\" and \"To\" to choose the days.",
+   "Choose a \"Method\" to see only cash, bKash or bank.",
+   "The first button of a row opens the receipt PDF, the second the black-and-white one.",
+   "To take a student's dues, open the \"Fee collection\" page.",
+   "Print: choose the dates and press \"Print\" on top; it prints the receipts on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "ভুল মাস বেছে কম আদায় দেখা।",
-   "বাতিল রসিদকে আদায় ধরা।",
-   "রিপোর্ট দেখে মোট মিলিয়ে না দেখা।"
+   "ভুল তারিখ বেছে কম আদায় দেখা।",
+   "এক পাতার রসিদ দেখে পুরো আদায় ধরা; নিচে আরও পাতা থাকতে পারে।"
   ],
   "mistakes_en": [
-   "A wrong month, so collection looks low.",
-   "Counting a cancelled receipt as collected.",
-   "Not checking the totals in the report."
+   "Wrong dates, so the collection looks low.",
+   "Taking one page for the whole collection; there may be more pages below."
   ]
  },
  "accountant/fees/installments": {
   "title_bn": "কিস্তি",
   "title_en": "Fee installments",
   "steps_bn": [
-   "নাম বা আইডি দিয়ে শিক্ষার্থী খুঁজুন।",
-   "কিস্তির সংখ্যা ও প্রথম কিস্তির তারিখ দিয়ে \"কিস্তি বানান\" চাপুন।",
-   "কিস্তি এলে \"কিস্তি নিন\" চাপুন; রসিদ দিন।",
-   "\"মেয়াদোত্তীর্ণ\" ট্যাবে সময় পার হওয়া কিস্তি দেখুন; দরকার হলে তারিখ বদলান।"
+   "কী কাজে: কোনো শিক্ষার্থীর একটি বড় বকেয়া মাসে মাসে ভাগ করে নেওয়া।",
+   "এই পাতার ওপরের ট্যাবে বকেয়া ও কিস্তি পাশাপাশি আছে।",
+   "\"কিস্তি\" ট্যাবে নাম বা আইডি লিখে শিক্ষার্থীর নামে চাপুন।",
+   "\"বকেয়া\", \"কয় কিস্তি\" ও \"প্রথম কিস্তির শেষ তারিখ\" দিয়ে \"কিস্তি করুন\" চাপুন।",
+   "নগদ টাকা পেলে ওই কিস্তির পাশে \"কিস্তি নিন\" চাপুন; রসিদ নম্বর দেখা যায়।",
+   "তারিখ পেছাতে \"তারিখ বদলান\" চাপুন। সময় পার হওয়া সব কিস্তি \"মেয়াদোত্তীর্ণ\" ট্যাবে থাকে।",
+   "প্রিন্ট: একজনের কিস্তি খুলে, অথবা \"মেয়াদোত্তীর্ণ\" ট্যাবে গিয়ে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Find the student by name or ID.",
-   "Give the number of installments and the first due date and press \"Make installments\".",
-   "When paid press \"Take installment\" and give the receipt.",
-   "See late installments in the \"Overdue\" tab; change a date where needed."
+   "What for: splitting one large due of a student into monthly parts.",
+   "The tabs on top hold dues and installments side by side.",
+   "In the \"Installments\" tab type the name or ID and press the student.",
+   "Give the \"Due\", the number of \"Installments\" and the \"First due date\", then press \"Make installments\".",
+   "When the cash arrives press \"Take installment\" beside it; the receipt number is shown.",
+   "Press \"Change date\" to move one. All late installments are in the \"Overdue\" tab.",
+   "Print: open one student's installments, or the \"Overdue\" tab, and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "বকেয়া নেই এমন শিক্ষার্থীর কিস্তি খোঁজা।",
@@ -4516,77 +4952,95 @@
   "title_bn": "ছাড় ও মওকুফ",
   "title_en": "Discounts",
   "steps_bn": [
-   "নাম, আইডি বা ফোন দিয়ে শিক্ষার্থী খুঁজুন।",
-   "খাত, ধরন (একবার বা মাসিক) ও মান দিন; কতদিন চলবে তা বেছে নিন।",
-   "কারণ লিখুন (যেমন প্রধান শিক্ষকের অনুমতি) এবং সংরক্ষণ করুন।",
-   "অন্যদের অনুরোধ তালিকায় এলে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।"
+   "কী কাজে: কোনো শিক্ষার্থীর ফি কমানো বা মাফ করা, কারণসহ।",
+   "এই পাতার ওপরের ট্যাবে ছাড় ও রিফান্ড পাশাপাশি আছে।",
+   "\"নতুন ছাড়\" চাপুন, তারপর নাম, আইডি বা ফোন দিয়ে শিক্ষার্থী খুঁজুন।",
+   "ফি-র খাত, ধরন (টাকা বা শতাংশ), পরিমাণ ও মেয়াদ দিন।",
+   "কারণ লিখুন (যেমন প্রধান শিক্ষকের অনুমতি) ও সংরক্ষণ করুন। ছাড় সঙ্গে সঙ্গে কার্যকর হয় এবং কে দিলেন তা লেখা থাকে।",
+   "অন্যদের অনুরোধ অনুমোদন করা বা চলমান ছাড় শেষ করার কাজ অ্যাডমিন করেন।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে ছাড়গুলো আছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Find the student by name, ID or phone.",
-   "Give the head, type (once or monthly) and value; choose how long it lasts.",
-   "Write the reason (for example the head teacher's permission) and save.",
-   "Requests from others appear in the list; \"Approve\" or \"Reject\" them."
+   "What for: lowering or excusing a student's fee, with the reason.",
+   "The tabs on top hold discounts and refunds side by side.",
+   "Press \"New discount\" and find the student by name, ID or phone.",
+   "Give the fee head, type (amount or percent), value and how long it lasts.",
+   "Write the reason (such as the head teacher's permission) and save. It works at once, and who gave it is recorded.",
+   "Approving requests of others and ending a running discount is the admin's work.",
+   "Print: open the list and press \"Print\" on top; it prints the discounts on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "কারণ না লিখে ছাড় দেওয়া।",
    "ভুল খাতে ছাড় দেওয়া।",
-   "ছাড় শেষ করলে আগের বকেয়াও বদলাবে ভাবা; সেগুলো আগের মতোই থাকে।"
+   "শতাংশের জায়গায় টাকা বেছে নেওয়া।"
   ],
   "mistakes_en": [
    "Giving a discount without a reason.",
-   "Putting the discount on the wrong head.",
-   "Thinking ending a discount changes earlier dues; they stay."
+   "A discount under the wrong head.",
+   "Choosing amount where percent was meant."
   ]
  },
  "accountant/hr/adjustments": {
   "title_bn": "সমন্বয়",
   "title_en": "Adjustments (fines/overtime)",
   "steps_bn": [
-   "\"নতুন সমন্বয়\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "ধরন, দিক (কাটা বা যোগ), অঙ্ক ও মাস (YYYY-MM) দিন।",
-   "নোট লিখে সংরক্ষণ করুন।",
-   "যাচাই করে \"অনুমোদন\" দিন; অনুমোদিত সমন্বয় সেই মাসের বেতনে যায়।"
+   "কী কাজে: এক মাসের বেতনে বাড়তি যোগ বা কাটা, যেমন ওভারটাইম, অতিরিক্ত ক্লাস, ভাতা বা জরিমানা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, অগ্রিম, সমন্বয় ও ইনক্রিমেন্ট প্রস্তাব পাশাপাশি আছে।",
+   "\"নতুন সমন্বয়\" চাপুন এবং শিক্ষক বা কর্মচারী বেছে নিন।",
+   "ধরন ও দিক দিন: জরিমানা ও আদায় হলে \"কর্তন\", বাকিগুলো \"আয়\"।",
+   "পরিমাণ ও মাস (যেমন 2027-01) দিন। জরিমানা ও বোনাসে নোট লেখা বাধ্যতামূলক।",
+   "অনুমোদন বা বাতিল করেন অ্যাডমিন; অনুমোদিত হলে সেই মাসের বেতনে যায়।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
+   "What for: adding to or cutting from one month's salary, such as overtime, an extra class, an allowance or a fine.",
+   "The tabs on top hold payroll, advances, adjustments and increment proposals side by side.",
    "Press \"New adjustment\" and pick the teacher or staff member.",
-   "Give the type, direction (deduct or add), amount and month (YYYY-MM).",
-   "Write a note and save.",
-   "Check it and \"Approve\"; approved adjustments go into that month's payroll."
+   "Give the type and direction: a fine or a recovery is a \"Deduction\", the rest are an \"Earning\".",
+   "Give the amount and the month (such as 2027-01). A fine or a bonus needs a note.",
+   "The admin approves or cancels it; once approved it goes into that month's salary.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "দিক উল্টো দেওয়া (যোগের বদলে কাটা)।",
-   "বেতন চূড়ান্ত হওয়ার পরের মাসের বদলে ভুল মাস দেওয়া।",
-   "নোট না লেখা।"
+   "দিক উল্টো দেওয়া।",
+   "মাস ভুল দেওয়া।",
+   "অনুমোদনের আগেই বেতন-তালিকা পাঠানো।"
   ],
   "mistakes_en": [
-   "A wrong direction (deduct instead of add).",
-   "The wrong month.",
-   "No note."
+   "The wrong direction.",
+   "A wrong month.",
+   "Sending the payroll before the adjustment is approved."
   ]
  },
  "accountant/hr/advances": {
   "title_bn": "অগ্রিম",
   "title_en": "Advances and loans",
   "steps_bn": [
-   "\"নতুন অগ্রিম\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "অঙ্ক, কিস্তির সংখ্যা ও কোন মাস থেকে কাটা হবে তা দিন।",
-   "কারণ, তারিখ ও পরিশোধের পদ্ধতি লিখে সংরক্ষণ করুন।",
-   "তালিকায় কত আদায় হয়েছে ও কিস্তি দেখুন; কিস্তি বেতন থেকে কাটা হয়।"
+   "কী কাজে: শিক্ষক বা কর্মচারীকে আগাম বেতন বা ঋণ দেওয়া, আর কিস্তিতে বেতন থেকে কাটা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, অগ্রিম, সমন্বয় ও ইনক্রিমেন্ট প্রস্তাব পাশাপাশি আছে।",
+   "\"নতুন অগ্রিম\" চাপুন; ব্যক্তি, পরিমাণ, কিস্তির সংখ্যা, যে মাস থেকে আদায় আর কারণ দিন।",
+   "অনুমোদন বা প্রত্যাখ্যান করেন অ্যাডমিন।",
+   "অনুমোদনের পর টাকা দিয়ে \"টাকা দিন\" চাপুন, তারিখ ও মাধ্যম লিখুন। এর আগে কিস্তি কাটা শুরু হয় না।",
+   "তালিকায় কত আদায় হয়েছে ও কিস্তির পরিমাণ দেখুন। এক মাস বাদ দেওয়া বা মওকুফ করা অ্যাডমিনের কাজ।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New advance\" and pick the teacher or staff member.",
-   "Give the amount, number of instalments and the month recovery starts.",
-   "Write the reason, date and payment method and save.",
-   "See recovered and instalment in the list; instalments come off the salary."
+   "What for: an advance or a loan to a teacher or staff member, recovered from the salary in instalments.",
+   "The tabs on top hold payroll, advances, adjustments and increment proposals side by side.",
+   "Press \"New advance\"; give the person, amount, number of instalments, the month recovery starts and the reason.",
+   "The admin approves or rejects it.",
+   "After approval give the money, press \"Disburse\" and write the date and method. Nothing is cut before this.",
+   "See the amount recovered and the instalment in the list. Skipping a month or writing off is the admin's work.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "কিস্তির সংখ্যা ভুল দেওয়ায় বেশি কাটা।",
-   "টাকা না দিয়ে অগ্রিম লেখা।",
-   "কাটা শুরুর মাস ভুল দেওয়া।"
+   "কিস্তির সংখ্যা কম দেওয়া, ফলে মাসে বেশি কাটা।",
+   "টাকা দিয়ে \"টাকা দিন\" না চাপা; তাহলে কিস্তি কাটা হয় না।",
+   "আদায় শুরুর মাস ভুল দেওয়া।"
   ],
   "mistakes_en": [
-   "A wrong number of instalments, so too much is cut.",
-   "Recording an advance before paying it.",
+   "Too few instalments, so too much is cut each month.",
+   "Giving the money but not pressing \"Disburse\"; then nothing is recovered.",
    "A wrong start month."
   ]
  },
@@ -4594,172 +5048,202 @@
   "title_bn": "বেতন প্রদান",
   "title_en": "Payroll",
   "steps_bn": [
-   "\"নতুন বেতন রান\" চাপুন; মাস (YYYY-MM), ধরন ও শিরোনাম দিন।",
-   "হিসাবরক্ষক রান প্রস্তুত করেন; মোট নিট অঙ্ক দেখুন।",
-   "\"রেজিস্টার\" খুলে প্রত্যেকের বেতন মিলিয়ে নিন।",
-   "অ্যাডমিন অনুমোদন দিন; অনুমোদিত রান আর বদলায় না।"
+   "কী কাজে: মাসের বেতন হিসাব করা, অনুমোদনে পাঠানো আর বেতন দেওয়া হয়েছে লেখা।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, অগ্রিম, সমন্বয় ও ইনক্রিমেন্ট প্রস্তাব পাশাপাশি আছে।",
+   "আগে অগ্রিম ও সমন্বয় শেষ করুন। তারপর \"নতুন বেতন-তালিকা\" চেপে মাস (যেমন 2027-01), ধরন ও শিরোনাম দিন।",
+   "\"কার কত\" চেপে প্রত্যেকের বেতনের দিন, কর্তন ও নিট মিলিয়ে নিন। কিছু বদলালে \"আবার হিসাব\" চাপুন।",
+   "\"অনুমোদনে পাঠান\" চাপুন। অনুমোদন দেন অ্যাডমিন; অনুমোদনের পর তালিকা আর বদলায় না।",
+   "টাকা দেওয়ার পর \"বেতন দিন\" চাপুন; খরচ নিজে থেকে হিসাবে যায়। এই বোতাম ব্যাংক বা বিকাশে টাকা পাঠায় না।",
+   "\"রেজিস্টার\" চাপলে সবার বেতনের PDF আসে।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New payroll run\"; give the month (YYYY-MM), type and title.",
-   "The accountant prepares the run; see the total net.",
-   "Open the \"Register\" and check each salary.",
-   "The admin approves it; an approved run cannot change."
+   "What for: working out the month's salaries, sending them for approval and recording the payment.",
+   "The tabs on top hold payroll, advances, adjustments and increment proposals side by side.",
+   "First finish advances and adjustments. Then press \"New payroll run\" and give the month (such as 2027-01), type and title.",
+   "Press \"Who gets what\" to check paid days, deductions and net. If something changes press \"Recompute\".",
+   "Press \"Send for approval\". The admin approves; after that the run no longer changes.",
+   "After giving the money press \"Pay\"; the cost goes to the accounts by itself. The button does not send money by bank or bKash.",
+   "\"Register\" opens the PDF of everyone's salary.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "সমন্বয় ও অগ্রিম যোগ হওয়ার আগে রান অনুমোদন করা।",
-   "একই মাসে দুটি রান বানানো।",
-   "রেজিস্টার না দেখে অনুমোদন দেওয়া।"
+   "সমন্বয় ও অগ্রিম লেখার আগেই অনুমোদনে পাঠানো।",
+   "টাকা না দিয়ে \"বেতন দিন\" চাপা।",
+   "মাস ভুল লেখা।"
   ],
   "mistakes_en": [
-   "Approving before adjustments and advances are in.",
-   "Two runs for the same month.",
-   "Approving without checking the register."
+   "Sending for approval before adjustments and advances are entered.",
+   "Pressing \"Pay\" before the money is given.",
+   "A wrong month."
   ]
  },
  "accountant/hr/revisions": {
   "title_bn": "ইনক্রিমেন্ট প্রস্তাব",
   "title_en": "Increments and changes",
   "steps_bn": [
-   "\"পরিবর্তন প্রস্তাব\" চাপুন এবং শিক্ষক বা কর্মী বেছে নিন।",
-   "পরিবর্তনের ধরন, মান ও কার্যকর তারিখ দিন।",
-   "পিছনের মাসের বকেয়া ও কারণ লিখে সংরক্ষণ করুন।",
-   "\"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন; দরকার হলে চিঠি নিন।"
+   "কী কাজে: একজনের বেতন প্রথমবার ঠিক করা, বাড়ানো, কমানো, পদোন্নতি বা ভুল সংশোধনের প্রস্তাব দেওয়া।",
+   "এই পাতার ওপরের ট্যাবে বেতন প্রদান, অগ্রিম, সমন্বয় ও ইনক্রিমেন্ট প্রস্তাব পাশাপাশি আছে।",
+   "\"পরিবর্তন প্রস্তাব\" চাপুন এবং শিক্ষক বা কর্মচারী বেছে নিন।",
+   "ধরন ও \"কীভাবে বদল\" বেছে মান ও কার্যকর তারিখ দিন।",
+   "আগের মাসের বকেয়া দিতে হলে \"স্বয়ংক্রিয়\" বাছুন; কারণ লিখে সংরক্ষণ করুন।",
+   "অনুমোদন বা প্রত্যাখ্যান করেন অ্যাডমিন। অনুমোদনের পর \"চিঠি\" চাপলে ইনক্রিমেন্টের চিঠির PDF আসে।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
+   "What for: proposing one person's first salary, a raise, a cut, a promotion or a correction.",
+   "The tabs on top hold payroll, advances, adjustments and increment proposals side by side.",
    "Press \"Propose a change\" and pick the teacher or staff member.",
-   "Give the change type, value and effective date.",
-   "Add arrears and the reason, and save.",
-   "\"Approve\" or \"Reject\"; take the letter if needed."
+   "Choose the type and \"Change by\", then give the value and the effective date.",
+   "Choose \"Automatic\" to pay arrears for past months; write the reason and save.",
+   "The admin approves or rejects it. After approval \"Letter\" opens the PDF of the letter.",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "কার্যকর তারিখ ভুল দেওয়া।",
-   "কারণ না লেখা।",
-   "ভুল ব্যক্তির বেতন বদলানো।"
+   "শতাংশের জায়গায় টাকা দেওয়া।",
+   "ভুল ব্যক্তি বেছে নেওয়া।"
   ],
   "mistakes_en": [
    "A wrong effective date.",
-   "No reason.",
-   "Changing the wrong person's salary."
+   "Giving taka where percent was meant.",
+   "Picking the wrong person."
   ]
  },
  "accountant/inventory": {
   "title_bn": "স্টোর",
   "title_en": "Store / inventory",
   "steps_bn": [
-   "\"নতুন পণ্য\" চাপুন; কোড, নাম, একক ও পুনঃঅর্ডারের সীমা দিন।",
-   "মাল এলে \"গ্রহণ\" চাপুন; পরিমাণ ও একক খরচ দিন।",
-   "বিক্রি হলে \"বিক্রি\", কাউকে দিলে \"প্রদান\" চাপুন।",
-   "\"কম মজুদ\" দেখে সময়মতো কিনুন।"
+   "কী কাজে: খাতা, কলম, পোশাকের মতো পণ্যের মজুদ, বিক্রি ও বিতরণের হিসাব রাখা।",
+   "\"নতুন পণ্য\" চেপে কোড, নাম, একক, বিক্রয়মূল্য ও পুনঃক্রয়-সীমা দিন; বিক্রি করতে চাইলে \"বিক্রয়যোগ্য\" টিক দিন।",
+   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
+   "বিক্রি হলে \"বিক্রি\" চেপে পরিমাণ ও টাকা নেওয়ার মাধ্যম দিন; টাকা ক্যাশবুকে ওঠে।",
+   "বিনা মূল্যে দিলে \"বিতরণ\" চেপে পরিমাণ ও কাকে দেওয়া হলো লিখুন।",
+   "\"কম মজুদ\" ঘরে \"হ্যাঁ\" দেখালে নতুন করে কিনুন।",
+   "প্রিন্ট: পণ্যের তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New item\"; give the code, name, unit and reorder level.",
-   "When stock arrives press \"Receive\"; give quantity and unit cost.",
-   "\"Sell\" for a sale, \"Issue\" when giving to someone.",
-   "Watch \"Low stock\" and buy in time."
+   "What for: keeping the stock, sale and issue of goods such as notebooks, pens and uniforms.",
+   "Press \"New item\" and give the code, name, unit, sale price and reorder level; tick \"Can be sold\" if it is for sale.",
+   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. The average cost is worked out by itself.",
+   "For a sale press \"Sell\" and give the quantity and payment method; the money goes to the cash book.",
+   "When giving without payment press \"Issue\" and write the quantity and whom it was issued to.",
+   "When \"Low stock\" shows \"Yes\", buy again.",
+   "Print: open the item list and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "গ্রহণে একক খরচ না দেওয়া।",
-   "বিক্রয়যোগ্য নয় এমন পণ্য বিক্রি করা।",
-   "কাকে দেওয়া হলো তা না লেখা।"
+   "\"গ্রহণ\" করলে কেনার খরচ ক্যাশবুকে যায় ভাবা; খরচটি \"আয়-ব্যয়\" পাতায় আলাদা লিখুন।",
+   "একক-মূল্যের ঘরে মোট দাম লেখা।",
+   "মজুদের বেশি বিক্রি বা বিতরণ করতে চাওয়া; নেওয়া হয় না।"
   ],
   "mistakes_en": [
-   "Receiving without the unit cost.",
-   "Selling an item not set as sellable.",
-   "Not writing whom it was issued to."
+   "Thinking \"Receive\" puts the purchase in the cash book; write that cost on the \"Income & expenses\" page.",
+   "Writing the total price in the unit cost box.",
+   "Trying to sell or issue more than the stock; it is refused."
   ]
  },
  "accountant/library": {
   "title_bn": "লাইব্রেরি জরিমানা",
   "title_en": "Library",
   "steps_bn": [
-   "\"নতুন বই\" চাপুন; শিরোনাম, লেখক, ISBN, ক্যাটাগরি ও মোট কপি দিন।",
-   "বই দিতে বই ও শিক্ষার্থীর আইডি দিয়ে \"দিন\" চাপুন; ফেরতের তারিখ দেখায়।",
-   "ফেরত এলে \"ফেরত নিন\" চাপুন; দেরি হলে জরিমানা দেখায়।",
-   "জরিমানা নিন (রসিদ হয়) বা কারণ লিখে মওকুফ করুন।"
+   "কী কাজে: দেরিতে বই ফেরত দেওয়া শিক্ষার্থীর জরিমানা নেওয়া।",
+   "\"মেয়াদোত্তীর্ণ ও জরিমানা\" তালিকায় বই, শিক্ষার্থী ও জরিমানা দেখুন।",
+   "\"কীভাবে দিলেন\" থেকে নগদ, বিকাশ বা অন্য মাধ্যম বেছে নিন।",
+   "টাকা পেয়ে ওই সারির \"জরিমানা আদায়\" চাপুন ও নিশ্চিত করুন; রসিদ নম্বর দেখা যায়।",
+   "বই ফেরত না আসা পর্যন্ত বোতামটি আসে না। বই দেওয়া-নেওয়া ও জরিমানা মওকুফ অন্যরা করেন।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে বইগুলো আছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Press \"New book\"; give title, author, ISBN, category and total copies.",
-   "To issue, pick the book and student ID and press \"Issue\"; the due date shows.",
-   "When it comes back press \"Take back\"; a late fine shows.",
-   "Collect the fine (a receipt is made) or waive it with a reason."
+   "What for: taking the fine of students who returned a book late.",
+   "See the book, student and fine under \"Overdue and fines\".",
+   "Choose cash, bKash or another method under \"Paid by\".",
+   "With the money in hand press \"Collect fine\" in the row and confirm; the receipt number is shown.",
+   "The button does not show until the book is back. Others issue and take back books and waive fines.",
+   "Print: open the list and press \"Print\" on top; it prints the books on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "ফেরত নেওয়া না চাপায় বই বাইরে দেখানো।",
-   "মওকুফের কারণ না লেখা।",
-   "মোট কপি ভুল দেওয়া।"
+   "মাধ্যম না বদলে বিকাশের টাকা নগদ হিসেবে নেওয়া।",
+   "টাকা না পেয়েই \"জরিমানা আদায়\" চাপা।"
   ],
   "mistakes_en": [
-   "Not pressing \"Take back\", so the book shows as out.",
-   "Waiving without a reason.",
-   "A wrong total of copies."
+   "Leaving the method on cash for a bKash payment.",
+   "Pressing \"Collect fine\" before getting the money."
   ]
  },
  "accountant/payments": {
   "title_bn": "অনলাইন পেমেন্ট",
   "title_en": "Online payments",
   "steps_bn": [
-   "অবস্থা বেছে অনলাইন পেমেন্টের তালিকা দেখুন।",
-   "রসিদ খুলে মিলিয়ে নিন।",
-   "আটকে থাকলে \"গেটওয়েকে আবার জিজ্ঞাসা\" চাপুন।",
-   "নিশ্চিত হলে \"পরিশোধিত হিসেবে গ্রহণ\" বা \"ফেরত চিহ্ন\" দিন।"
+   "কী কাজে: অনলাইনে দেওয়া ফি দেখা আর রসিদের সঙ্গে মিলিয়ে নেওয়া। এখান থেকে কিছু বদলানো যায় না।",
+   "\"অবস্থা\" থেকে সব, সফল, ব্যর্থ বা যাচাই দরকার এমন পেমেন্ট বেছে নিন।",
+   "প্রতিটি সারিতে টাকা, শিক্ষার্থী, তারিখ, মাধ্যম ও রেফারেন্স থাকে।",
+   "সফল পেমেন্টে রসিদ নম্বরও থাকে; সেটি দিয়ে \"বকেয়া\" পাতায় রসিদ খুঁজে মিলিয়ে নিন।",
+   "কোনো পেমেন্ট আটকে থাকলে রেফারেন্স নম্বরটি অ্যাডমিনকে জানান। এখন শুধু পরীক্ষামূলক গেটওয়ে আছে, আসল টাকা আসে না।",
+   "প্রিন্ট: অবস্থা বেছে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে পেমেন্টগুলো আছে সেগুলোই ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick a status to see online payments.",
-   "Open the receipt and check it.",
-   "If stuck press \"Ask the gateway again\".",
-   "When sure, \"Accept as paid\" or \"Mark refunded\"."
+   "What for: seeing fees paid online and matching them with receipts. Nothing can be changed here.",
+   "Under \"Status\" choose all, successful, failed or those that need a check.",
+   "Each row has the money, student, date, channel and reference.",
+   "A successful one also has the receipt number; match it on the \"Dues\" page.",
+   "If one is stuck, tell the admin its reference. Only a test gateway exists now; no real money moves.",
+   "Print: choose the status and press \"Print\" on top; it prints the payments on the screen. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "এখন শুধু পরীক্ষামূলক গেটওয়ে আছে, আসল টাকা আসে না, তা না জানা।",
-   "না মিলিয়ে পরিশোধিত গ্রহণ করা।",
-   "ফেরত না দিয়ে ফেরত চিহ্ন দেওয়া।"
+   "শুরু হয়েছে কিন্তু শেষ হয়নি এমন পেমেন্টকে পাওয়া টাকা ধরা।",
+   "পরীক্ষামূলক পেমেন্টকে আসল টাকা ভাবা।"
   ],
   "mistakes_en": [
-   "Not knowing only a test gateway exists and moves no real money.",
-   "Accepting as paid without checking.",
-   "Marking refunded before refunding."
+   "Counting a payment that only started as money received.",
+   "Taking a test payment for real money."
   ]
  },
  "accountant/refunds": {
   "title_bn": "রিফান্ড",
   "title_en": "Refunds",
   "steps_bn": [
-   "রিফান্ডের অনুরোধ আসে ফি রসিদ থেকে।",
-   "তালিকায় রসিদ নম্বর, অঙ্ক, পদ্ধতি ও কারণ দেখুন।",
-   "যাচাই করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
-   "টাকা ফেরত দেওয়ার পর \"পরিশোধ\" চাপুন।"
+   "কী কাজে: বেশি বা ভুল নেওয়া ফি ফেরত দেওয়ার অনুরোধ দেখা, আর টাকা ফেরত দেওয়া লিখে রাখা।",
+   "এই পাতার ওপরের ট্যাবে ছাড় ও রিফান্ড পাশাপাশি আছে।",
+   "তালিকায় রসিদ নম্বর, পরিমাণ, মাধ্যম, কারণ ও অবস্থা দেখুন।",
+   "অনুরোধ অনুমোদন বা প্রত্যাখ্যান করেন অ্যাডমিন; আপনি চাপলে কাজ হবে না।",
+   "অনুমোদনের পর আগে টাকা ফেরত দিন, তারপর \"টাকা ফেরত দিন\" চাপুন।",
+   "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Refund requests start from a fee receipt.",
-   "See the receipt number, amount, method and reason in the list.",
-   "Check it and press \"Approve\" or \"Reject\".",
-   "After paying the money back press \"Pay out\"."
+   "What for: seeing the requests to give back a fee and recording that the money was given back.",
+   "The tabs on top hold discounts and refunds side by side.",
+   "See the receipt number, amount, method, reason and status in the list.",
+   "The admin approves or rejects a request; it does not work for you.",
+   "After approval give the money back first, then press \"Pay out\".",
+   "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "টাকা না দিয়ে \"পরিশোধ\" চাপা।",
-   "কারণ না পড়ে অনুমোদন দেওয়া।",
-   "রসিদের চেয়ে বেশি অঙ্ক ফেরত দেওয়া।"
+   "টাকা না দিয়েই \"টাকা ফেরত দিন\" চাপা।",
+   "রসিদ নম্বর না মিলিয়ে অন্যজনকে টাকা দেওয়া।"
   ],
   "mistakes_en": [
-   "Pressing \"Pay out\" before paying.",
-   "Approving without reading the reason.",
-   "Refunding more than the receipt."
+   "Pressing \"Pay out\" before giving the money.",
+   "Paying the wrong person because the receipt number was not checked."
   ]
  },
  "accountant/reports": {
   "title_bn": "রিপোর্ট",
   "title_en": "Reports",
   "steps_bn": [
-   "রিপোর্টের ধরন বেছে নিন।",
-   "শ্রেণি/শাখা ও মাস বেছে নিন।",
-   "রিপোর্ট দেখুন।",
-   "প্রিন্ট বা PDF নিন।"
+   "কী কাজে: ফি আদায় ও বকেয়ার রিপোর্ট PDF বা Excel ফাইলে নেওয়া।",
+   "ওপরের ট্যাব থেকে রিপোর্টের ধরন বেছে নিন।",
+   "শ্রেণি, শাখা বা মাস যেটি চাওয়া হয় তা দিন। বকেয়ার রিপোর্টে শ্রেণি বা শাখা বাছতেই হবে।",
+   "\"PDF\" চাপলে রিপোর্ট খোলে।",
+   "নিজে হিসাব করতে চাইলে \"Excel\" চেপে ফাইল নামান।",
+   "প্রিন্ট: \"PDF\" চেপে খোলা রিপোর্টটি ছাপুন। পাতায় আলাদা প্রিন্ট বোতাম আসে না।"
   ],
   "steps_en": [
-   "Pick the kind of report.",
-   "Choose the class/section and month.",
-   "View the report.",
-   "Print it or take a PDF."
+   "What for: fee collection and dues reports as a PDF or an Excel file.",
+   "Choose the kind of report from the tabs on top.",
+   "Give the class, section or month asked for. The dues report needs a class or a section.",
+   "\"PDF\" opens the report.",
+   "Press \"Excel\" to download a file you can work on.",
+   "Print: press \"PDF\" and print the report that opens. The page has no print button of its own."
   ],
   "mistakes_bn": [
    "শাখা না বেছে খালি রিপোর্ট দেখা।",
@@ -4776,16 +5260,20 @@
   "title_bn": "শিক্ষকের পারিশ্রমিক",
   "title_en": "Teacher payouts",
   "steps_bn": [
-   "মাস বেছে \"হিসাব\" চাপুন।",
-   "প্রত্যেক শিক্ষকের ক্লাস, আদায় ও অঙ্ক দেখুন; দরকার হলে কারণসহ বদলান।",
-   "\"অনুমোদন\" দিন।",
-   "পরিশোধের পর কে দিল ও তারিখ লিখুন; একটি খরচের সারি লেখা হয়।"
+   "কী কাজে: ক্লাস বা আদায় অনুযায়ী শিক্ষকের পারিশ্রমিক হিসাব, অনুমোদন আর পরিশোধ।",
+   "মাস বেছে \"হিসাব করুন\" চাপুন।",
+   "প্রত্যেকের ক্লাস, আদায় ও টাকা দেখুন। টাকা বদলালে \"কারণ / নোট\" লিখে \"সংরক্ষণ\" চাপুন।",
+   "ঠিক থাকলে \"অনুমোদন\" চাপুন।",
+   "টাকা দেওয়ার পর কীভাবে ও কবে দিলেন তা বেছে \"পরিশোধ\" চাপুন; খরচের খাতায় নিজে থেকে একটি সারি যায়।",
+   "প্রিন্ট: মাস বেছে ওপরের \"প্রিন্ট\" চাপুন; ওই মাসের সব পারিশ্রমিক ও মোট ছাপে। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
-   "Pick the month and press \"Calculate\".",
-   "See each teacher's classes, collection and amount; change one with a reason.",
-   "\"Approve\" it.",
-   "After paying write who paid and the date; one expense row is written."
+   "What for: working out, approving and paying teachers by classes taken or money collected.",
+   "Choose the month and press \"Calculate\".",
+   "See each one's classes, collection and money. If you change the amount write the \"Reason / note\" and press \"Save\".",
+   "If it is right press \"Approve\".",
+   "After paying choose how and when, and press \"Pay\"; one expense row is written by itself.",
+   "Print: choose the month and press \"Print\" on top; it prints that month's payouts and the total. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
    "পরিশোধিত পেমেন্ট বদলাতে চাওয়া।",
@@ -6144,18 +6632,22 @@
   "title_bn": "বার্তা",
   "title_en": "Messages",
   "steps_bn": [
-   "এই পাতা এখনো তৈরি হয়নি।",
-   "আপাতত নোটিশ ও অফিসের মাধ্যমে যোগাযোগ করুন।"
+   "তালিকা থেকে শিক্ষক বেছে নিন; যাঁরা এখন আপনার সন্তানকে পড়ান তাঁরাই থাকেন।",
+   "নিচের ঘরে বার্তা লিখে \"পাঠান\" চাপুন (সর্বোচ্চ ১,০০০ অক্ষর)।",
+   "শিক্ষক উত্তর দিলে বেলে ও ফোনে জানতে পারবেন।"
   ],
   "steps_en": [
-   "This page is not built yet.",
-   "For now, use notices and the office."
+   "Choose a teacher from the list; the teachers who teach your child now are there.",
+   "Write the message and press \"Send\" (at most 1,000 characters).",
+   "When the teacher answers you are told in the bell and on the phone."
   ],
   "mistakes_bn": [
-   "এখানে বার্তা পাঠানো হয়েছে ভাবা।"
+   "পাঠানো বার্তা বদলানো বা মোছা যায় না; পাঠানোর আগে একবার পড়ে নিন।",
+   "অভিযোগ হলে প্রতিষ্ঠানের অ্যাডমিন কথোপকথনটি খুলে দেখতে পারেন।"
   ],
   "mistakes_en": [
-   "Thinking a message was sent here."
+   "A sent message cannot be changed or deleted; read it once before sending.",
+   "After a complaint the admin of the institution can open the conversation."
   ]
  },
  "student/dashboard": {
@@ -6369,5 +6861,8 @@
   "mistakes_en": [
    "Paying again after a failure without checking the balance."
   ]
- }
+ },
+  "teacher/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]},
+  "staff/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]},
+  "accountant/my-attendance": {"title_bn": "নিজের হাজিরা", "title_en": "My attendance", "steps_bn": ["কী কাজে: নিজের আজকের হাজিরা দেখা, আর বাদ পড়া দিনের জন্য অনুরোধ পাঠানো।", "ওপরে আজকের অবস্থা, আসা ও যাওয়ার সময় দেখুন।", "হাজিরা না উঠলে \"হাজিরার অনুরোধ\"-এ তারিখ (আজ বা আগের ৩ দিন) আর আসা বা যাওয়ার সময় দিন; কারণ লিখলে ভালো।", "\"অনুরোধ পাঠান\" চাপুন। যিনি হাজিরা দেন তিনি খবর পান; সিদ্ধান্ত হলে আপনি ঘণ্টায় খবর পান।", "সিদ্ধান্তের আগে \"ফিরিয়ে নিন\" চেপে অনুরোধ তুলে নেওয়া যায়।"], "steps_en": ["What for: seeing your own attendance of today, and asking for a day that was missed.", "On top see today's state and the times of coming and leaving.", "If it is missing, give the date (today or the 3 days before) and the time of coming or leaving; a reason helps.", "Press \"Send request\". Whoever enters the attendance is told; the bell tells you the decision.", "Until it is decided you can take it back with \"Withdraw\"."], "mistakes_bn": ["৩ দিনের বেশি আগের দিনের অনুরোধ করা; তখন অফিসে বলুন।", "একই দিনের জন্য দুবার অনুরোধ করা।"], "mistakes_en": ["Asking for a day more than 3 days ago; tell the office then.", "Asking twice for the same day."]}
 }

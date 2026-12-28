@@ -30,10 +30,14 @@ class RoutineService
                 $changed = array_filter(['teacher_id', 'day_of_week', 'room_no', 'program_id', 'batch_id', 'subject_id'], fn ($k) => array_key_exists($k, $data) && (string) $routine->$k !== (string) $data[$k]);
                 foreach (['start_time', 'end_time'] as $k) if (array_key_exists($k, $data) && $t($routine->$k) !== $t($data[$k])) $changed[] = $k;
                 if ($changed) app(\App\Services\Substitution\SlotInvalidator::class)->sourceChanged([$routine->id], in_array('teacher_id', $changed, true) ? 'identity_changed' : 'routine_changed', 'routine', $routine->id);
+                $was = (int) $routine->teacher_id;
                 $routine->update($data);
+                if ($changed) app(\App\Services\Notifications\Announcer::class)->routineChanged($was, (int) $routine->teacher_id);   // D365 PUSH.3
                 return $routine->fresh();
             }
-            return Routine::create($data);
+            $new = Routine::create($data);
+            app(\App\Services\Notifications\Announcer::class)->routineChanged((int) $new->teacher_id);   // D365 PUSH.3
+            return $new;
         });
     }
 
@@ -44,6 +48,7 @@ class RoutineService
             // D200 SUBL.2: cover history references the routine (foreign key); such a routine is edited, not deleted
             if (\App\Models\LeaveSubstitutionSlot::where('routine_id', $routine->id)->exists()) throw new BusinessException('routine has cover history', 'in_use', 422);
             Routine::whereKey($routine->id)->lockForUpdate()->firstOrFail()->delete();
+            app(\App\Services\Notifications\Announcer::class)->routineChanged((int) $routine->teacher_id);   // D365 PUSH.3
         });
     }
 

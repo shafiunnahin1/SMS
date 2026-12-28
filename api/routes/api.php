@@ -94,6 +94,17 @@ Route::prefix('v1')->group(function () {
         Route::get('/institutions/{id}/admin-handovers', [\App\Http\Controllers\Admin\AdminHandoverController::class, 'forSuper'])->whereNumber('id');   // D287 (4) ADH.1
         Route::get('/sms-settings',                   [UniversalSmsController::class, 'show']);
         Route::get('/sms-senders',                    [UniversalSmsController::class, 'senders']);   // D261 SAP.1 (read-only)
+        // D260 SAP.2: the ready-made looks (docs/THEMING.md)
+        Route::get('/theme-presets',                  [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'index']);
+        Route::post('/theme-presets',                 [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'store']);
+        Route::put('/theme-presets/{id}',             [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'update'])->whereNumber('id');
+        Route::delete('/theme-presets/{id}',          [\App\Http\Controllers\SuperAdmin\ThemePresetController::class, 'destroy'])->whereNumber('id');
+        // D260 SAP.3: every institution's own domains (docs/modules/custom-domain.md, D270)
+        Route::get('/domains', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'index']);
+        Route::post('/domains/{id}/approve', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'approve'])->whereNumber('id');
+        Route::post('/domains/{id}/reject', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'reject'])->whereNumber('id');
+        Route::post('/domains/{id}/disable', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'disable'])->whereNumber('id');
+        Route::post('/domains/{id}/recheck', [\App\Http\Controllers\SuperAdmin\DomainApprovalController::class, 'recheck'])->whereNumber('id')->middleware('throttle:30,1');
         // D250 MB.1: head offices and branches
         Route::get('/branches',                       [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'index']);
         Route::post('/branches/link',                 [\App\Http\Controllers\SuperAdmin\SuperBranchController::class, 'link']);
@@ -208,6 +219,15 @@ Route::prefix('v1')->group(function () {
     // ─── 2b. Central host: the question-bank writers' panel (D65, QB.2) - platform content only, no tenant bound, no bypass ───
     Route::middleware(['tenant:central', 'locale', 'auth:sanctum', 'role:content_writer,content_moderator,super_admin', 'password.fresh'])->prefix('writer')->group(function () {
         Route::patch('/change-password',              [QbWriterController::class, 'changePassword']);
+        // D365 BELL.3: the bell of the platform's own people (the Super Admin too) - each sees only the own rows
+        Route::get('/notifications',                  [NotificationController::class, 'index']);
+        Route::patch('/notifications/read-all',       [NotificationController::class, 'markAllRead']);
+        Route::patch('/notifications/{id}/read',      [NotificationController::class, 'markRead']);
+        // D378 (5) WPUSH.3: push to the own browser on the central host
+        Route::put('/push-device',                    [\App\Http\Controllers\Push\PushDeviceController::class, 'store']);
+        Route::delete('/push-device',                 [\App\Http\Controllers\Push\PushDeviceController::class, 'destroy']);
+        Route::get('/push-preference',                [\App\Http\Controllers\Push\PushDeviceController::class, 'preference']);
+        Route::put('/push-preference',                [\App\Http\Controllers\Push\PushDeviceController::class, 'setPreference']);
         Route::get('/dashboard',                      [QbWriterController::class, 'dashboard']);   // R2.1.1 (D110)
         // D164 (3) AI-P1.4: the review of the AI assistant's answers
         Route::get('/ai-reviews',                     [\App\Http\Controllers\Ai\AiReviewController::class, 'index']);
@@ -241,7 +261,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('role:content_writer,super_admin')->group(function () {
             Route::get('/imports',                    [QbImportController::class, 'index']);
             Route::get('/imports/schema.json',        [QbImportController::class, 'schema']);
-            Route::get('/imports/example.{format}',   [QbImportController::class, 'example'])->whereIn('format', ['json', 'toon']);
+            Route::get('/imports/example.{format}',   [QbImportController::class, 'example'])->whereIn('format', ['json', 'toon', 'zip']);
             Route::post('/imports',                   [QbImportController::class, 'store'])->middleware('throttle:10,1');
             Route::get('/imports/{id}',               [QbImportController::class, 'show'])->whereUuid('id');
             Route::get('/imports/{id}/records',       [QbImportController::class, 'records'])->whereUuid('id');
@@ -277,6 +297,9 @@ Route::prefix('v1')->group(function () {
         Route::post('/resources/{id}/reject',         [QbResourceController::class, 'reject'])->whereNumber('id')->middleware('role:content_moderator,super_admin');
     });
 
+    // D379 LGL.1: the institution's published privacy policy and terms, whatever its modules are
+    Route::get('/public/legal/{doc}', [\App\Http\Controllers\Public\PublicLegalController::class, 'show'])->whereIn('doc', ['privacy', 'terms'])->middleware(['tenant', 'locale', 'throttle:60,1']);
+
     // D202 PUB.2: the institution's public website on its own host, no login (docs/modules/public-website.md "API")
     Route::middleware(['tenant', 'locale', 'module:public_site', 'throttle:60,1'])->prefix('public')->group(function () {
         Route::get('/site',        [\App\Http\Controllers\Public\PublicSiteController::class, 'show']);
@@ -303,6 +326,12 @@ Route::prefix('v1')->group(function () {
 
     // D249 ADV.1: signed punches from an attendance device on its institution's host - no login; the HMAC is the credential (attendance-devices.md section 3)
     Route::middleware(['tenant', 'device.auth', 'module:attendance_devices', 'throttle:device'])->post('/device/punches', [\App\Http\Controllers\Devices\DevicePunchIngestController::class, 'store']);
+
+    // D383 WIFI.1: an attendance phone's background work - no login; its own key is the credential and opens nothing else
+    Route::middleware(['tenant', 'locale', 'throttle:presence', 'presence.key', 'module:teacher_attendance'])->group(function () {
+        Route::post('/presence/events', [\App\Http\Controllers\Presence\PresenceController::class, 'events']);
+        Route::post('/presence/status', [\App\Http\Controllers\Presence\PresenceController::class, 'status']);
+    });
 
     // D90: recipient staff activation is tenant-bound but does not require an existing login.
     // D250 MB.2: the branch host exchanges a one-time head office entry code for the branch session - tenant-bound, no login
@@ -335,6 +364,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/notifications',              [NotificationController::class, 'index']);
         Route::patch('/notifications/read-all',   [NotificationController::class, 'markAllRead']);
         Route::patch('/notifications/{id}/read',  [NotificationController::class, 'markRead']);
+        // D365 (2) PUSH.1: the phone the IPS Live app runs on, the signed-in person's own
+        Route::put('/push-device',                [\App\Http\Controllers\Push\PushDeviceController::class, 'store']);
+        Route::delete('/push-device',             [\App\Http\Controllers\Push\PushDeviceController::class, 'destroy']);
+        Route::get('/push-preference',            [\App\Http\Controllers\Push\PushDeviceController::class, 'preference']);   // D365 (8) PUSH.2
+        Route::put('/push-preference',            [\App\Http\Controllers\Push\PushDeviceController::class, 'setPreference']);
+        Route::get('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'show'])->middleware('role:admin');
+        Route::put('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'update'])->middleware('role:admin');
 
         Route::get('/batches',                    [BatchController::class, 'index']);   // Step 4.1 (also the admission form's list)
         Route::get('/programs',                   [ProgramController::class, 'index']);
@@ -387,6 +423,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/students',                      [StudentController::class, 'store'])->middleware(['role:admin,institution_staff', 'module:students']);   // D169 STW.3: staff admit directly (no consent, no fee override)
         // D294 SAF.1: any teacher, and staff with staff.student.update in the selected department, fill the admission form of any student
         Route::put('/students/{id}',                  [StudentController::class, 'update'])->whereNumber('id')->middleware(['role:admin,teacher,institution_staff', 'module:students']);
+        // D381 STPW.1: the password the system made for the student - seen or made anew by those who may edit the student (POST: "view only" never sees it)
+        Route::middleware(['role:admin,teacher,institution_staff', 'module:students', 'throttle:60,1'])->group(function () {
+            Route::post('/students/{id}/password/show', [\App\Http\Controllers\Academic\StudentPasswordController::class, 'show'])->whereNumber('id');
+            Route::post('/students/{id}/password',      [\App\Http\Controllers\Academic\StudentPasswordController::class, 'store'])->whereNumber('id');
+        });
         Route::get('/students/{id}/enrollments',      [EnrollmentController::class, 'forStudent'])->whereNumber('id')->middleware(['role:admin,institution_staff', 'module:enrollments']);
         Route::middleware('role:admin')->group(function () {
             Route::post('/admin/departments/{department}/members', [\App\Http\Controllers\DepartmentMembershipController::class, 'store'])->whereNumber('department');
@@ -411,11 +452,18 @@ Route::prefix('v1')->group(function () {
             Route::put('/settings',                       [SettingController::class, 'update']);
             Route::get('/admin/settings/general',         [SettingController::class, 'general']);
             Route::put('/admin/settings/general',         [SettingController::class, 'updateGeneral']);
+            Route::get('/admin/settings/legal',           [\App\Http\Controllers\Admin\LegalTextController::class, 'show']);   // D379 LGL.1
+            Route::put('/admin/settings/legal/{doc}',     [\App\Http\Controllers\Admin\LegalTextController::class, 'update'])->whereIn('doc', ['privacy', 'terms'])->middleware('throttle:30,1');
+            Route::post('/admin/settings/legal/{doc}/publish', [\App\Http\Controllers\Admin\LegalTextController::class, 'publish'])->whereIn('doc', ['privacy', 'terms'])->middleware('throttle:30,1');
             Route::get('/admin/settings/language',        [SettingController::class, 'language']);
             Route::put('/admin/settings/language',        [SettingController::class, 'updateLanguage']);
             Route::get('/admin/theme',                    [ThemeController::class, 'show']);
             Route::put('/admin/theme',                    [ThemeController::class, 'update']);
             Route::post('/admin/theme/logo',              [ThemeController::class, 'logo']);
+            Route::put('/admin/theme/tokens',             [ThemeController::class, 'tokens']);      // D374 THM.1
+            Route::put('/admin/theme/layout',             [ThemeController::class, 'layout']);
+            Route::put('/admin/theme/pack',               [ThemeController::class, 'pack']);
+            Route::post('/admin/theme/preset',            [ThemeController::class, 'preset']);
             // D205 PERM.1: teacher feature switches - for every teacher, and one teacher's exceptions
             Route::get('/admin/teacher-features',             [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'institution']);
             Route::put('/admin/teacher-features',             [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'updateInstitution']);
@@ -429,6 +477,9 @@ Route::prefix('v1')->group(function () {
             Route::get('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'show'])->defaults('portal', 'parent');
             Route::put('/admin/portal-pages/student',          [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'student');
             Route::put('/admin/portal-pages/parent',           [\App\Http\Controllers\Admin\PortalPageController::class, 'update'])->defaults('portal', 'parent');
+            // D375 MSG.1: after a complaint the admin opens one conversation (real admin only)
+            Route::get('/admin/messages/people',              [\App\Http\Controllers\Messages\MessageController::class, 'complaintPeople']);
+            Route::post('/admin/messages/open',               [\App\Http\Controllers\Messages\MessageController::class, 'openForComplaint']);
             // D207 MODE.1: the D101 staff department mode switch
             Route::get('/admin/staff-mode',                   [\App\Http\Controllers\Admin\StaffModeController::class, 'show']);
             Route::post('/admin/staff-mode/reviews',          [\App\Http\Controllers\Admin\StaffModeController::class, 'review']);
@@ -594,9 +645,36 @@ Route::prefix('v1')->group(function () {
         });
 
         // D85 / R3.4: ordinary staff and leave records; no payroll execution.
-        Route::middleware(['role:admin','module:teacher_attendance'])->group(function () {
+        Route::middleware(['role:admin,institution_staff','module:teacher_attendance'])->group(function () {   // D383 (12) WIFI.6: a staff member by the exact department key
             Route::get('/teacher-attendance',[TeacherAttendanceController::class,'index']);
             Route::post('/teacher-attendance',[TeacherAttendanceController::class,'store']);
+            Route::post('/teacher-attendance/cancel',[TeacherAttendanceController::class,'cancel']);
+            foreach (['teacher','staff'] as $type) {   // each kind by its own department key
+                Route::get("/teacher-attendance/requests/{$type}",[\App\Http\Controllers\Hr\StaffAttendanceRequestController::class,'index'])->defaults('type',$type);
+                Route::post("/teacher-attendance/requests/{$type}/{id}/decision",[\App\Http\Controllers\Hr\StaffAttendanceRequestController::class,'decide'])->whereNumber('id')->defaults('type',$type);
+            }
+        });
+        // D383 WIFI.1: attendance by the institution's router - the own phone and day of a teacher or staff member (the record is checked), the rest the admin's
+        Route::middleware(['role:admin,accountant,teacher,institution_staff', 'module:teacher_attendance'])->prefix('presence')->group(function () {
+            Route::get('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'mine']);   // WIFI.6
+            Route::post('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'store'])->middleware('throttle:20,1');
+            Route::post('/requests/{id}/cancel', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'withdraw'])->whereNumber('id');
+            Route::get('/me', [\App\Http\Controllers\Presence\PresenceController::class, 'me']);
+            Route::post('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'store'])->middleware('throttle:20,1');
+            Route::delete('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'destroy']);
+        });
+        Route::middleware(['role:admin', 'module:teacher_attendance'])->prefix('presence')->group(function () {
+            Route::get('/settings', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'settings']);
+            Route::put('/settings', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'saveSettings']);
+            Route::get('/networks', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'index']);
+            Route::post('/networks', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'store']);
+            Route::post('/networks/{id}/revoke', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'revoke'])->whereNumber('id');
+            Route::get('/phones', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'index']);
+            Route::post('/phones/{id}/decision', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'decide'])->whereNumber('id');
+            Route::get('/gaps', [\App\Http\Controllers\Presence\PresenceGapController::class, 'index']);
+            Route::post('/gaps/{id}/decision', [\App\Http\Controllers\Presence\PresenceGapController::class, 'decide'])->whereNumber('id');
+            Route::get('/days', [\App\Http\Controllers\Presence\PresenceController::class, 'days']);
+            Route::get('/review', [\App\Http\Controllers\Presence\PresenceController::class, 'review']);
         });
         Route::middleware(['role:admin,accountant,institution_staff','module:hr_payroll'])->prefix('hr')->group(function () {
             Route::get('/staff',[StaffController::class,'index']);
@@ -606,6 +684,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/staff/{id}',[StaffController::class,'destroy']);
             Route::get('/staff-attendance',[StaffAttendanceController::class,'index']);
             Route::post('/staff-attendance',[StaffAttendanceController::class,'store']);
+            Route::post('/staff-attendance/cancel',[StaffAttendanceController::class,'cancel']);   // D383 (12) WIFI.6
             Route::middleware('role:admin')->group(function () {
                 Route::get('/leave-types',[LeaveTypeController::class,'index']);
                 Route::post('/leave-types',[LeaveTypeController::class,'store']);
@@ -759,6 +838,22 @@ Route::prefix('v1')->group(function () {
                 Route::get('/fees/receipt/{id}',          [FeeController::class, 'receipt'])->whereNumber('id');
                 Route::get('/fees/payments',              [FeeController::class, 'payments']);
             });
+            // D377 DUE.1: reminders of unpaid fees
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/fees/reminders', [\App\Http\Controllers\Fees\FeeReminderController::class, 'index']);
+                Route::get('/fees/reminders/students', [\App\Http\Controllers\Fees\FeeReminderController::class, 'students']);
+                Route::get('/fees/reminders/settings', [\App\Http\Controllers\Fees\FeeReminderController::class, 'settings']);   // DUE.2: the automatic ones
+                Route::put('/fees/reminders/settings', [\App\Http\Controllers\Fees\FeeReminderController::class, 'saveSettings'])->middleware('throttle:30,1');
+                Route::put('/fees/reminders/choice', [\App\Http\Controllers\Fees\FeeReminderController::class, 'choose'])->middleware('throttle:30,1');
+                Route::get('/fees/reminders/next', [\App\Http\Controllers\Fees\FeeReminderController::class, 'next']);
+                Route::post('/fees/reminders/estimate', [\App\Http\Controllers\Fees\FeeReminderController::class, 'estimate'])->middleware('throttle:30,1');
+                Route::post('/fees/reminders', [\App\Http\Controllers\Fees\FeeReminderController::class, 'store'])->middleware('throttle:10,1');
+                Route::get('/fees/reminders/{id}/report', [\App\Http\Controllers\Fees\FeeReminderController::class, 'report'])->whereNumber('id');
+                Route::get('/fees/reminders/{id}/people', [\App\Http\Controllers\Fees\FeeReminderController::class, 'people'])->whereNumber('id');
+                Route::post('/fees/reminders/{id}/estimate', [\App\Http\Controllers\Fees\FeeReminderController::class, 'rest'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::post('/fees/reminders/{id}/sms', [\App\Http\Controllers\Fees\FeeReminderController::class, 'sendRest'])->whereNumber('id')->middleware('throttle:10,1');
+                Route::post('/fees/reminders/{id}/cancel', [\App\Http\Controllers\Fees\FeeReminderController::class, 'cancel'])->whereNumber('id')->middleware('throttle:10,1');
+            });
             // D325 RCT.3: cancel a receipt - the admin; a person with the receipts page to edit through the admin panel
             Route::post('/fees/receipts/cancel', [FeeController::class, 'cancelReceipt'])->middleware('role:admin');
             // D275 ADF.3: discounts - the admin gives; accountant / staff (staff.fee_waiver.*, D206 teachers in department mode) list and request
@@ -891,6 +986,31 @@ Route::prefix('v1')->group(function () {
                 Route::post('/sms-logs/send-pending',     [SmsLogController::class, 'sendPending'])->middleware('throttle:20,1');
                 Route::post('/sms-logs/{id}/send',        [SmsLogController::class, 'send'])->whereNumber('id')->middleware('throttle:60,1');
                 Route::post('/sms-logs/{id}/discard',     [SmsLogController::class, 'discard'])->whereNumber('id');
+            });
+            // D374 CPL.1: the texts of the SMS
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/templates',              [\App\Http\Controllers\Sms\SmsTemplateController::class, 'index']);
+                Route::post('/sms/templates',             [\App\Http\Controllers\Sms\SmsTemplateController::class, 'store'])->middleware('throttle:30,1');
+                Route::post('/sms/templates/preview',     [\App\Http\Controllers\Sms\SmsTemplateController::class, 'preview'])->middleware('throttle:120,1');
+                Route::put('/sms/templates/{code}',       [\App\Http\Controllers\Sms\SmsTemplateController::class, 'update'])->where('code', '[a-z0-9_]{1,40}')->middleware('throttle:60,1');
+            });
+            // D374 CPL.3: the emergency message
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/emergency',                 [\App\Http\Controllers\Sms\EmergencyController::class, 'index']);
+                Route::post('/sms/emergency/estimate',       [\App\Http\Controllers\Sms\EmergencyController::class, 'estimate'])->middleware('throttle:30,1');
+                Route::post('/sms/emergency',                [\App\Http\Controllers\Sms\EmergencyController::class, 'store'])->middleware('throttle:10,1');
+                Route::post('/sms/emergency/{id}/all-clear', [\App\Http\Controllers\Sms\EmergencyController::class, 'allClear'])->whereNumber('id')->middleware('throttle:10,1');
+                Route::get('/sms/emergency/{id}/report',     [\App\Http\Controllers\Sms\EmergencyController::class, 'report'])->whereNumber('id');
+            });
+            // D374 CPL.2: one SMS for many people
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/sms/campaigns',                [\App\Http\Controllers\Sms\SmsCampaignController::class, 'index']);
+                Route::post('/sms/campaigns',               [\App\Http\Controllers\Sms\SmsCampaignController::class, 'store'])->middleware('throttle:60,1');
+                Route::post('/sms/campaigns/{id}/estimate', [\App\Http\Controllers\Sms\SmsCampaignController::class, 'estimate'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::post('/sms/campaigns/{id}/send',     [\App\Http\Controllers\Sms\SmsCampaignController::class, 'send'])->whereNumber('id')->middleware('throttle:20,1');
+                Route::post('/sms/campaigns/{id}/schedule', [\App\Http\Controllers\Sms\SmsCampaignController::class, 'schedule'])->whereNumber('id')->middleware('throttle:20,1');
+                Route::post('/sms/campaigns/{id}/cancel',   [\App\Http\Controllers\Sms\SmsCampaignController::class, 'cancel'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::get('/sms/campaigns/{id}/report',    [\App\Http\Controllers\Sms\SmsCampaignController::class, 'report'])->whereNumber('id');
             });
             Route::get('/subscription/sms-credits',       [SmsCreditController::class, 'balance'])->middleware('role:admin');
             // D218 WAL.1: a manual top-up of the central wallet with the receipt
@@ -1196,6 +1316,13 @@ Route::prefix('v1')->group(function () {
         });
         Route::middleware(['module:health', 'role:teacher'])->get('/health/my-students', [\App\Http\Controllers\Health\HealthRecordController::class, 'myStudents']);   // HLT.2
         Route::middleware(['module:health', 'role:parent'])->get('/parent/children/{id}/health', [\App\Http\Controllers\Health\HealthRecordController::class, 'child'])->whereNumber('id');
+
+        // ── D374 (3) MSG.1: messages between a parent and a teacher ──
+        Route::middleware('role:teacher,parent')->group(function () {
+            Route::get('/messages', [\App\Http\Controllers\Messages\MessageController::class, 'index']);
+            Route::get('/messages/{id}', [\App\Http\Controllers\Messages\MessageController::class, 'show'])->whereNumber('id');
+            Route::post('/messages', [\App\Http\Controllers\Messages\MessageController::class, 'store'])->middleware('throttle:30,1');
+        });
 
         // ── D235 MTG.1: parent meetings (extended-features.md section 14); staff with exact duty keys ──
         Route::middleware(['module:parent_meeting', 'role:admin,teacher,institution_staff'])->group(function () {

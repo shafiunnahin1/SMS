@@ -19,7 +19,8 @@ const AccVouchers = r3('Accounting', 'Vouchers'), AccAccounts = r3('Accounting',
 const DonDonors = r3('Donations', 'Donors'), DonFunds = r3('Donations', 'Funds'), DonCampaigns = r3('Donations', 'Campaigns'), DonList = r3('Donations', 'DonationList')
 const hr = (name) => r3('Hr', name)
 const HrStaff = hr('Staff'), HrComponents = hr('Components'), HrRevisions = hr('Revisions'), HrIncrements = hr('Increments'), HrBonus = hr('Bonus'), HrAdjustments = hr('Adjustments')
-const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrReports = hr('HrReports'), MySalary = hr('MySalary')
+const MyAttendance = lazy(() => import('../pages/r3/MyAttendance'))   // D383 WIFI.6
+const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrReports = hr('HrReports'), MySalary = hr('MySalary'), MyLeave = hr('MyLeave')
 const StaffAccounts = r3('Staff', 'StaffAccounts'), MyProfile = r3('Staff', 'MyProfile')
 const Expenses = r3('Money', 'Expenses'), Refunds = r3('Money', 'Refunds'), Inventory = r3('Money', 'Inventory'), CashBook = r3('Money', 'CashBook')
 const StudentList = lazy(() => import('../pages/admin/students/StudentList'))
@@ -76,6 +77,7 @@ const Hostel = lazy(() => import('../pages/hostel/Hostel'))   // D233 HST.2
 const MyHostel = lazy(() => import('../pages/hostel/MyHostel'))
 const Meetings = lazy(() => import('../pages/meeting/Meetings'))   // D235 MTG.2
 const ParentMeetings = lazy(() => import('../pages/meeting/ParentMeetings'))
+const Messages = lazy(() => import('../pages/messages/Messages'))   // D374 MSG.1
 const StaffMeetings = lazy(() => import('../pages/staff/StaffCampus').then(m => ({ default: m.StaffMeetings })))
 const Health = lazy(() => import('../pages/health/Health'))   // D235 HLT.2
 const TeacherHealth = lazy(() => import('../pages/health/TeacherHealth'))
@@ -112,6 +114,10 @@ const WalletRecharge = lazy(() => import('../pages/wallet/WalletRecharge'))   //
 const StudentWallet = lazy(() => import('../pages/wallet/StudentWallet'))   // D218 WAL.3
 const WalletRecharges = lazy(() => import('../pages/super/WalletRecharges'))
 const SmsSenders = lazy(() => import('../pages/super/SmsSenders'))
+const Terminology = lazy(() => import('../pages/admin/settings/Terminology'))   // D374 TERM.1
+const Appearance = lazy(() => import('../pages/admin/settings/Appearance'))   // D374 THM.1
+const ThemePresets = lazy(() => import('../pages/super/ThemePresets'))
+const SuperDomains = lazy(() => import('../pages/super/SuperDomains'))   // D260 SAP.3
 const PaymentSettings = lazy(() => import('../pages/payments/PaymentSettings'))
 const HifzParent = lazy(() => import('../pages/hifz/HifzParent'))
 const MadrasaSettings = lazy(() => import('../pages/admin/MadrasaSettings'))
@@ -156,10 +162,16 @@ const MarksEntry  = lazy(() => import('../pages/exams/MarksEntry'))
 const MyMarks     = lazy(() => import('../pages/teacher/MyMarks'))
 const ParentResults = lazy(() => import('../pages/parent/Results'))
 const SmsCenter   = lazy(() => import('../pages/admin/sms/SmsCenter'))
+const SmsTemplates = lazy(() => import('../pages/admin/sms/SmsTemplates'))   // D374 CPL.1
+const SmsCampaigns = lazy(() => import('../pages/admin/sms/SmsCampaigns'))   // D374 CPL.2
+const FeeReminders = lazy(() => import('../pages/admin/fees/FeeReminders'))   // D377 DUE.1
+const SmsEmergency = lazy(() => import('../pages/admin/sms/SmsEmergency'))   // D374 CPL.3
 const SmsSettings = lazy(() => import('../pages/admin/settings/SmsSettings'))
 const Reports     = lazy(() => import('../pages/reports/Reports'))
 const ParentFees  = lazy(() => import('../pages/parent/Fees'))
 const Attendance  = lazy(() => import('../pages/attendance/Take'))
+const Notifications = lazy(() => import('../pages/notifications/Notifications'))   // D365 BELL.2
+const OpenNotification = lazy(() => import('../pages/notifications/OpenNotification'))
 const ParentHome  = lazy(() => import('../pages/parent/Home'))
 const ParentAttendance = lazy(() => import('../pages/parent/Attendance'))
 const StudentProfile = lazy(() => import('../pages/admin/students/StudentProfile'))
@@ -284,6 +296,7 @@ export const tenantRoutes = [
     { path: 'settings/imports', element: S(Imports) },
     { path: 'fees/collect', element: S(FeeCollect) },
     { path: 'fees/categories', element: S(FeeCategories) },
+    { path: 'fees/reminders', element: S(FeeReminders) },   // D377 DUE.1
     { path: 'fees/waivers', element: S(FeeWaivers) },   // D275 ADF.4
     { path: 'notices', element: S(AdminNotices) },
     { path: 'exams/admit-cards', element: S(AdmitCards) }, { path: 'exams/result-sheets', element: S(ResultSheets) }, { path: 'leave/students', element: S(StudentLeaves) }, { path: 'students/id-cards', element: S(IdCards) },
@@ -313,6 +326,8 @@ export const tenantRoutes = [
     { path: 'admission', element: S(AdmissionCycles) },   // D209 ACY.1
     { path: 'settings/memo', element: S(MemoSettings) },   // D210 MEMO.1
     { path: 'settings/madrasa', element: S(MadrasaSettings) },   // D214 MAD.1
+    { path: 'settings/terminology', element: S(Terminology) },   // D374 TERM.1
+    { path: 'settings/appearance', element: S(Appearance) },   // D374 THM.1
     { path: 'hifz', element: S(Hifz) },
     { path: 'analytics', element: S(Analytics, { mode: 'admin' }) },   // D248 ANL.2
     { path: 'devices', element: S(AttendanceDevices, { mode: 'admin' }) },   // D249 ADV.3
@@ -334,7 +349,7 @@ export const tenantRoutes = [
     { path: 'memo-register', element: S(MemoRegister) },
     { path: 'fees/dues', element: S(FeeLedger) },
     { path: 'fees/receipts', element: S(FeeReceipts) },   // D325 RCT.2
-    { path: 'sms', element: S(SmsCenter) },
+    { path: 'sms', element: S(SmsCenter) }, { path: 'sms/templates', element: S(SmsTemplates) }, { path: 'sms/campaigns', element: S(SmsCampaigns) }, { path: 'sms/emergency', element: S(SmsEmergency) },
     { path: 'wallet', element: S(WalletRecharge) },   // D218 WAL.1
     { path: 'subscription', element: S(Subscription) },   // D187 SUB.3
     { path: 'settings/sms', element: S(SmsSettings) },
@@ -362,7 +377,7 @@ export const tenantRoutes = [
     // Step 3.4: the component gallery - development builds only (import.meta.env.DEV is false in `vite build`)
     ...(import.meta.env.DEV ? [{ path: 'dev/components', element: S(DevComponents) }] : []),
   ]),
-  area('/accountant', 'accountant', [
+  area('/accountant', 'accountant', [{ path: 'my-attendance', element: S(MyAttendance) },
     { path: 'analytics', element: S(Analytics, { mode: 'accountant' }) },   // D248 ANL.2
     { path: 'teacher-payouts', element: S(TeacherPayouts) },   // D223 TPO.2
     { path: 'payments', element: S(OnlinePayments) },   // D217 OPAY.3 (read only)
@@ -379,9 +394,9 @@ export const tenantRoutes = [
     { path: 'accounting', element: S(AccVouchers) }, { path: 'donations', element: S(DonList) },
     { path: 'hr/payroll', element: S(HrPayroll) }, { path: 'hr/advances', element: S(HrAdvances) }, { path: 'hr/adjustments', element: S(HrAdjustments) }, { path: 'hr/revisions', element: S(HrRevisions) },
   ]),
-  area('/teacher', 'teacher', [{ path: 'device-cards', element: S(AttendanceDevices, { mode: 'teacher' }) }, { path: 'analytics', element: S(Analytics, { mode: 'teacher' }) }, { path: 'behavior', element: S(Behavior) }, { path: 'health', element: S(TeacherHealth) }, { path: 'meetings', element: S(Meetings) }, { path: 'online-class', element: S(OnlineClasses) }, { path: 'syllabus', element: S(SyllabusTeacher) }, { path: 'payouts', element: S(MyPayouts) }, { path: 'training', element: S(MyTraining) }, { path: 'quiz', element: S(OnlineExams) }, { path: 'risk', element: S(Risk) }, { path: 'hifz', element: S(Hifz) }, { path: 'calendar', element: S(CalendarView) }, { path: 'dashboard', element: S(Dashboard) }, { path: 'referrals', element: S(MyReferrals) }, { path: 'leave/students', element: S(StudentLeaves) }, { path: 'periods', element: S(MyPeriods) }, { path: 'substitutions', element: S(MyCovers) }, { path: 'attendance', element: S(Attendance) }, { path: 'batches', element: S(MyBatches) }, { path: 'students', element: S(TeacherStudentsPage) }, { path: 'students/:id', element: S(TeacherStudentProfile) }, { path: 'profile', element: S(MyAccountProfile) }, { path: 'marks', element: S(MyMarks) }, { path: 'exams', element: S(ExamFolders) }, { path: 'roll-setup', element: S(RollSetup) }, { path: 'year-end', element: S(YearEnd) }, { path: 'next-year', element: S(NextYear) }, { path: 'year-sections', element: S(YearSections) }, { path: 'exams/old', element: S(ExamList) }, { path: 'exams/groups/:id', element: S(ExamGroupDetail) }, { path: 'exams/:id', element: S(ExamDetail) }, { path: 'marks/:examId/:subjectId', element: S(MarksEntry) }, { path: 'question-bank', element: S(QbAllQuestions) }, { path: 'materials', element: S(QbLibrary) }, { path: 'question-bank/papers', element: S(QbPapers) }, { path: 'question-bank/all-questions', element: S(QbAllQuestions) }, { path: 'question-bank/papers/:id', element: S(QbPaperEdit) }, { path: 'question-bank/papers/:id/omr', element: S(QbOmr) }, { path: 'question-bank/papers/:id/preview', element: S(QbPaperPreview) }, { path: 'salary', element: S(MySalary) }, { path: 'ai', element: S(AiChat) }, { path: 'routine', element: S(MyRoutine) }, { path: 'homework', element: S(HomeworkTeacher) }]),
+  area('/teacher', 'teacher', [{ path: 'my-attendance', element: S(MyAttendance) }, { path: 'device-cards', element: S(AttendanceDevices, { mode: 'teacher' }) }, { path: 'analytics', element: S(Analytics, { mode: 'teacher' }) }, { path: 'behavior', element: S(Behavior) }, { path: 'health', element: S(TeacherHealth) }, { path: 'meetings', element: S(Meetings) }, { path: 'messages', element: S(Messages) }, { path: 'online-class', element: S(OnlineClasses) }, { path: 'syllabus', element: S(SyllabusTeacher) }, { path: 'payouts', element: S(MyPayouts) }, { path: 'training', element: S(MyTraining) }, { path: 'quiz', element: S(OnlineExams) }, { path: 'risk', element: S(Risk) }, { path: 'hifz', element: S(Hifz) }, { path: 'calendar', element: S(CalendarView) }, { path: 'dashboard', element: S(Dashboard) }, { path: 'referrals', element: S(MyReferrals) }, { path: 'leave/students', element: S(StudentLeaves) }, { path: 'leave', element: S(MyLeave) }, { path: 'periods', element: S(MyPeriods) }, { path: 'substitutions', element: S(MyCovers) }, { path: 'attendance', element: S(Attendance) }, { path: 'batches', element: S(MyBatches) }, { path: 'students', element: S(TeacherStudentsPage) }, { path: 'students/:id', element: S(TeacherStudentProfile) }, { path: 'profile', element: S(MyAccountProfile) }, { path: 'marks', element: S(MyMarks) }, { path: 'exams', element: S(ExamFolders) }, { path: 'roll-setup', element: S(RollSetup) }, { path: 'year-end', element: S(YearEnd) }, { path: 'next-year', element: S(NextYear) }, { path: 'year-sections', element: S(YearSections) }, { path: 'exams/old', element: S(ExamList) }, { path: 'exams/groups/:id', element: S(ExamGroupDetail) }, { path: 'exams/:id', element: S(ExamDetail) }, { path: 'marks/:examId/:subjectId', element: S(MarksEntry) }, { path: 'question-bank', element: S(QbAllQuestions) }, { path: 'materials', element: S(QbLibrary) }, { path: 'question-bank/papers', element: S(QbPapers) }, { path: 'question-bank/all-questions', element: S(QbAllQuestions) }, { path: 'question-bank/papers/:id', element: S(QbPaperEdit) }, { path: 'question-bank/papers/:id/omr', element: S(QbOmr) }, { path: 'question-bank/papers/:id/preview', element: S(QbPaperPreview) }, { path: 'salary', element: S(MySalary) }, { path: 'ai', element: S(AiChat) }, { path: 'routine', element: S(MyRoutine) }, { path: 'homework', element: S(HomeworkTeacher) }]),
   area('/staff', ['institution_staff', 'teacher'], [   // D206 TDM.4: a teacher in department mode uses the staff pages
-{ path: 'device-cards', element: S(StaffDeviceCards) }, { path: 'lesson-plans', element: S(StaffLessonPlans) }, { path: 'library', element: S(StaffLibrary) }, { path: 'transport', element: S(StaffTransport) }, { path: 'online-class', element: S(StaffOnlineClasses) }, { path: 'hostel', element: S(StaffHostel) }, { path: 'meetings', element: S(StaffMeetings) }, { path: 'health', element: S(StaffHealth) }, { path: 'behavior', element: S(StaffBehavior) }, { path: 'scholarships', element: S(StaffScholarships) }, { path: 'visitors', element: S(StaffVisitors) }, { path: 'events', element: S(StaffCompetitions) }, { path: 'alumni', element: S(StaffAlumni) }, { path: 'training', element: S(StaffTraining) }, { path: 'quiz', element: S(StaffOnlineExams) }, { path: 'leads', element: S(Leads) }, { path: 'referrals', element: S(MyReferrals) }, { path: 'profile', element: S(MyProfile) }, { path: 'ai', element: S(AiChat) }, { path: 'students', element: S(StaffStudents) }, { path: 'students/new', element: S(StaffStudentAdd) }, { path: 'students/:id', element: S(StaffStudentProfile) }, { path: 'fees/collect', element: S(StaffFeeCollect) }, { path: 'fees/waivers', element: S(StaffFeeWaivers) }, { path: 'attendance', element: S(StaffAttendance) }, { path: 'substitutions', element: S(CoverDesk) }]),   // D201 SUBM.3: the cover desk for staff reviewers   // R3.12 / D88-D91; D168: the help guide; D169 STW.2
+{ path: 'my-attendance', element: S(MyAttendance) }, { path: 'device-cards', element: S(StaffDeviceCards) }, { path: 'lesson-plans', element: S(StaffLessonPlans) }, { path: 'library', element: S(StaffLibrary) }, { path: 'transport', element: S(StaffTransport) }, { path: 'online-class', element: S(StaffOnlineClasses) }, { path: 'hostel', element: S(StaffHostel) }, { path: 'meetings', element: S(StaffMeetings) }, { path: 'health', element: S(StaffHealth) }, { path: 'behavior', element: S(StaffBehavior) }, { path: 'scholarships', element: S(StaffScholarships) }, { path: 'visitors', element: S(StaffVisitors) }, { path: 'events', element: S(StaffCompetitions) }, { path: 'alumni', element: S(StaffAlumni) }, { path: 'training', element: S(StaffTraining) }, { path: 'quiz', element: S(StaffOnlineExams) }, { path: 'leads', element: S(Leads) }, { path: 'referrals', element: S(MyReferrals) }, { path: 'profile', element: S(MyProfile) }, { path: 'ai', element: S(AiChat) }, { path: 'students', element: S(StaffStudents) }, { path: 'students/new', element: S(StaffStudentAdd) }, { path: 'students/:id', element: S(StaffStudentProfile) }, { path: 'fees/collect', element: S(StaffFeeCollect) }, { path: 'fees/waivers', element: S(StaffFeeWaivers) }, { path: 'attendance', element: S(StaffAttendance) }, { path: 'substitutions', element: S(CoverDesk) }]),   // D201 SUBM.3: the cover desk for staff reviewers   // R3.12 / D88-D91; D168: the help guide; D169 STW.2
   area('/student', 'student', [{ path: 'analytics', element: S(Analytics, { mode: 'student' }) }, { path: 'quiz', element: S(MyOnlineExams) }, { path: 'quiz/:id', element: S(TakeOnlineExam) }, { path: 'awards', element: S(MyAwards) }, { path: 'mistakes', element: S(QbMistakes) }, { path: 'scholarships', element: S(MyScholarships) }, { path: 'syllabus', element: S(SyllabusFamily) }, { path: 'library', element: S(MyLibrary) }, { path: 'transport', element: S(MyTransport) }, { path: 'online-class', element: S(MyOnlineClasses) }, { path: 'hostel', element: S(MyHostel) }, { path: 'wallet', element: S(StudentWallet) }, { path: 'calendar', element: S(CalendarView) }, { path: 'question-bank', element: S(QbStudy) }, { path: 'quizzes', element: S(QbStudentQuizzes) }, { path: 'quizzes/:id', element: S(QbQuizAttempt) }, { path: 'my-class', element: S(LearnerProfile) }, { path: 'practice', element: S(QbPractice) }, { path: 'ai', element: S(AiChat) }, { path: 'routine', element: S(MyRoutine) }, { path: 'dashboard', element: S(StudentDashboard) }, { path: 'results', element: S(StudentResults) }, { path: 'fees', element: S(StudentFees) }, { path: 'attendance', element: S(StudentAttendance) }, { path: 'materials', element: S(QbStudy, { initialTab: 'concepts' }) }, { path: 'homework', element: S(HomeworkStudent) }]),   // D195 STP.1; D165 ST.6: the student assistant   // QB.9 / QB.10: the student portal (other student screens: R1.1)
   area('/parent', 'parent', [
     { path: 'syllabus', element: S(SyllabusFamily) },   // D224 SYL.3
@@ -390,6 +405,7 @@ export const tenantRoutes = [
     { path: 'online-class', element: S(MyOnlineClasses) },   // D231 OCL.2
     { path: 'quiz', element: S(MyOnlineExams) },   // D247 OQZ.3
     { path: 'hostel', element: S(MyHostel) },   // D233 HST.2
+    { path: 'messages', element: S(Messages) },   // D374 MSG.1
     { path: 'meetings', element: S(ParentMeetings) },   // D235 MTG.2
     { path: 'child/health', element: S(ChildHealth) },   // D235 HLT.2
     { path: 'child/behavior', element: S(ChildBehavior) },   // D235 BHV.2
@@ -410,6 +426,9 @@ export const tenantRoutes = [
   // D193 NTC.1: one notice board for the reader roles (the menu links /notices for each of them)
   // D202 PUB.3: signed out, /notices is the public site's notice page (when the site is on); signed in, the readers' board
   { path: '/notices', element: S(NoticesEntry, { board: <ProtectedRoute role={['teacher', 'student', 'parent', 'accountant']}><AppShell /></ProtectedRoute> }), children: [{ index: true, element: S(NoticeBoard) }] },
+  // D365 BELL.2: the bell's own page, for all six roles of an institution; the app opens a push at /notifications/open/{id}
+  { path: '/notifications', element: <ProtectedRoute role={['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent']}><AppShell /></ProtectedRoute>,
+    children: [{ index: true, element: S(Notifications) }, { path: 'open/:id', element: S(OpenNotification) }] },
   { path: '/admission', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAdmission /></PublicGate></Suspense> },
   { path: '/calendar', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicCalendar /></PublicGate></Suspense> },   // D213 CAL.2: the public calendar
   { path: '/alumni', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAlumni /></PublicGate></Suspense> },   // D243 ALM.2: verified alumni, no contact data
@@ -448,6 +467,8 @@ export const centralRoutes = [
     { path: 'online-payments', element: S(OnlinePayments, { mode: 'super' }) },   // D217 OPAY.3
     { path: 'wallet-recharges', element: S(WalletRecharges) },   // D218 WAL.1
     { path: 'sms-senders', element: S(SmsSenders) },   // D261 SAP.1 (read-only)
+    { path: 'theme-presets', element: S(ThemePresets) },   // D260 SAP.2
+    { path: 'domains', element: S(SuperDomains) },   // D260 SAP.3
     { path: 'exports', element: S(SuperExports) },   // D193 EXP.1
     { path: 'qb/quizzes', element: S(QbQuizAdmin) },   // QB.10
     { path: 'qb/withdrawals', element: S(QbWithdrawals) },   // QB.10b
@@ -476,6 +497,9 @@ export const centralRoutes = [
     { path: 'resources/:id', element: S(QbResourceEdit) },
     { path: 'earnings', element: S(QbEarnings) },   // QB.10b (content_writer)
   ]),
+  // D365 BELL.3: the bell's own page for the platform's people
+  { path: '/notifications', element: <ProtectedRoute role={['super_admin', 'content_writer', 'content_moderator']}><AppShell /></ProtectedRoute>,
+    children: [{ index: true, element: S(Notifications) }, { path: 'open/:id', element: S(OpenNotification) }] },
   { path: '*', element: <Navigate to="/login" replace /> },
 ]
 

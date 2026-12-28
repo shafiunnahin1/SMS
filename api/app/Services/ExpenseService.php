@@ -89,6 +89,18 @@ class ExpenseService
             'payment_method' => $method, 'source' => 'payroll', 'payroll_run_id' => $run->id], $actor->id);
     }
 
+    /** D380 (1) WEX.1 internal operation: the institution's wallet recharge is its expense. Called inside the transaction that credits the wallet, which
+     *  already refuses a second credit for the same recharge; the money never came from the cash box, so a closed day is no hindrance. */
+    public const WALLET_CATEGORY = 'SN-LMS Software Bill';
+
+    public function recordWalletRecharge(string $method, string $amount, string $reference, ?int $by): Expense
+    {
+        $locale = app(\App\Services\SmsService::class)->localeFor(null, \App\Support\Tenancy::current());
+        return Expense::create(['category' => self::WALLET_CATEGORY, 'title' => __('wallet.expense_title', [], $locale), 'amount' => Money::format(Money::toPaisa($amount)),
+            'expense_date' => now()->toDateString(), 'payment_method' => in_array($method, ['bkash', 'nagad', 'rocket', 'bank'], true) ? $method : 'other',
+            'source' => 'wallet', 'note' => $reference, 'added_by' => $by]);
+    }
+
     /** D223 TPO.1 internal operation: one row for a paid teacher payout; the caller holds the cashbook lock */
     public function recordTeacherPayout(\App\Models\TeacherPayout $payout, string $method, string $date, \App\Models\User $actor): Expense
     {

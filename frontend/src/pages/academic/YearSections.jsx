@@ -8,6 +8,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Loader from '../../components/Loader'
+import PrintTable from '../../features/print/PrintTable'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
@@ -58,6 +59,7 @@ export default function YearSections() {
   const ids = Object.keys(picked).filter(k => picked[k]).map(Number)
   const transfer = () => call(async () => { await api.post(`/academic/years/${yearId}/sections/transfer`, { student_ids: ids, batch_id: Number(moveTo) }); setPicked({}) })
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
+  const students = (places.data ?? []).filter(r => !groupId || String(r.group?.id) === String(groupId))
   const sectionName = (id) => sections.find(s => s.id === id)?.name
 
   if (years.isPending) return <Loader />
@@ -100,9 +102,11 @@ export default function YearSections() {
               </div>}
               <div><Button onClick={divide} loading={busy}>{t('year_sections.divide')}</Button></div>
             </Card>}
-            {sections.length > 0 && <Card className="flex flex-col gap-2">
+            {sections.length > 0 && <PrintTable caption={[program?.name, (groups.data ?? []).find(g => String(g.id) === String(groupId))?.name, open.find(y => String(y.id) === String(yearId))?.name].filter(Boolean).join(' · ')}
+              head={[t('next_year.roll'), t('page_print.student'), t('page_print.id'), term('batch')]} rows={students.map(r => [r.roll_no, r.student.name, r.student.student_id, sectionName(r.batch?.id) ?? t('year_sections.none')])} />}
+            {sections.length > 0 && <Card className="flex flex-col gap-2" data-noprint>
               <h2 className="font-semibold">{t('year_sections.by_hand')}</h2>
-              {places.isPending ? <Loader type="skeleton" rows={4} /> : (places.data ?? []).filter(r => !groupId || String(r.group?.id) === String(groupId)).map(r => (
+              {places.isPending ? <Loader type="skeleton" rows={4} /> : students.map(r => (
                 <label key={r.id} className="flex items-center justify-between gap-2 h-row">
                   <span className="flex items-center gap-2"><input type="checkbox" checked={Boolean(picked[r.student.id])} onChange={e => setPicked(p => ({ ...p, [r.student.id]: e.target.checked }))} />
                     <Ltr>{r.roll_no ?? '—'}</Ltr> <span dir="auto">{r.student.name}</span></span>

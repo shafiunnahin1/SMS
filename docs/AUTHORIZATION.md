@@ -148,6 +148,8 @@ api.interceptors.response.use(null, error => {
    → সফল → Login পেজে redirect
 ```
 
+**শিক্ষার্থীর আইডি দিয়ে (D381 (6), STPW.2):** একই দুটি endpoint (`login` = আইডি, `token` = কোড)। ৬ অঙ্কের কোড যায় শিক্ষার্থীর তথ্যে থাকা অভিভাবকের ফোনে, প্ল্যাটফর্মের SMS route দিয়ে (প্রতিষ্ঠানের ওয়ালেট থেকে নয়)। কোড ৫ মিনিট চলে, একবারই কাজ করে, ৫ বার ভুল দিলে বাতিল; এক শিক্ষার্থীর জন্য দিনে সর্বোচ্চ ৫টি। উত্তর সবসময় একই: আইডি আছে কি না বা ফোন নম্বর কখনো জানায় না। অভিভাবকের ফোন না থাকলে শিক্ষার্থী প্রতিষ্ঠান থেকে নতুন পাসওয়ার্ড নেয়।
+
 ## First Login Password Change
 ```php
 // In users table: must_change_password TINYINT(1) DEFAULT 0
@@ -814,6 +816,9 @@ Generated from the menu above. A page whose module the institution has not bough
 | teacher | ৮ অক্ষর | অক্ষর+সংখ্যা |
 | student, parent | ৬ অক্ষর | অক্ষর বা সংখ্যা; |
 সবার জন্য: ব্যবহারকারীর নাম/ফোন/ইমেইল/`username`/Student ID-এর সমান বা তা ধারণকারী নয়; সাধারণ তালিকার (`123456`, `password`, `qwerty`, ফোন-নম্বরের অংশ …) ~১০০০ প্রবেশ সংবলিত `storage/app/common-passwords.txt`-এ নেই। ঐচ্ছিক `PASSWORD_CHECK_BREACHED=false` (true করলে Laravel-এর `uncompromised()` — বাইরের k-anonymity API ডাকে, তাই default বন্ধ)। বিশেষ-চিহ্ন বাধ্যতামূলক নয়।
+
+**শিক্ষার্থীর প্রথম পাসওয়ার্ড (D381, STPW.1):** Student ID নয়; সিস্টেম ৮ অঙ্কের এলোমেলো পাসওয়ার্ড বানায়, প্রথম লগইনে বদলানো বাধ্যতামূলক নয়। শিক্ষার্থী নিজে না বদলানো পর্যন্ত তা `users.issued_password`-এ এনক্রিপ্ট করে রাখা থাকে; শিক্ষার্থীকে সম্পাদনা করতে পারেন এমন ব্যক্তি (অ্যাডমিন, "সম্পাদনা" টিক পাওয়া ব্যক্তি, অনুমতি পাওয়া কর্মী, নিজের শ্রেণির শিক্ষক) `POST /students/{id}/password/show` দিয়ে দেখেন, `POST /students/{id}/password` দিয়ে নতুন বানান। নিজে বদলালে ঘরটি খালি হয়।
+
 ```php
 // app/Rules/PolicyPassword.php (used by ChangePasswordRequest, ResetPasswordRequest, user-create requests)
 public function __construct(private User|string $roleOrUser) {}

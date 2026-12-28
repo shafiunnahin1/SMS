@@ -4,7 +4,7 @@
 @section('content')
 <style>
   table.rolls { width: 100%; border-collapse: collapse; }
-  table.rolls th, table.rolls td { border: 1px solid #cccccc; padding: 4px 6px; text-align: start; }
+  table.rolls th, table.rolls td { border: 1px solid #000000; padding: 4px 6px; text-align: start; }
   table.rolls th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.rolls td.num, table.rolls th.num { text-align: end; }
 </style>

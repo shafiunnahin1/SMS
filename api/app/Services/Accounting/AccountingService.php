@@ -122,6 +122,7 @@ class AccountingService
             foreach ($original->lines as $l) VoucherLine::create(['voucher_id' => $reversal->id, 'account_id' => $l->account_id,
                 'debit' => (string) $l->credit, 'credit' => (string) $l->debit, 'memo' => $l->memo]);
             $this->audit($actor, $original, 'reversed', ['reason' => $reason, 'reversal_id' => $reversal->id]);
+            app(\App\Services\Notifications\LedgerAnnouncer::class)->voucherReversed($original);   // D365 PUSH.3
             return $reversal->load('lines');
         });
     }

@@ -17,7 +17,7 @@ class RevisionLetterService
         $locale=app()->getLocale();
         try{
             app()->setLocale($user?->locale??'bn');
-            return app(PdfService::class)->render('pdf.salary-revision',['revision'=>$revision,'name'=>$user?->name??$payee->name]);
+            return app(PdfService::class)->render('pdf.salary-revision',['issued'=>app(\App\Services\InstitutionNames::class)->on(Tenancy::current(),$revision->approved_at),'revision'=>$revision,'name'=>$user?->name??$payee->name]);
         }finally{app()->setLocale($locale);}
     }
 }

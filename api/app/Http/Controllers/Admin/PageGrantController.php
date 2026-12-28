@@ -40,7 +40,10 @@ class PageGrantController extends Controller
             foreach ($want as $key => $access) AdminPageGrant::updateOrCreate(['user_id' => $u->id, 'page_key' => $key], ['access' => $access, 'granted_by' => $request->user()->id]);
         });
         ksort($want);
-        if ($was !== $want) AuditLog::record('admin_page_grants.user', $u, ['from' => $was, 'to' => $want]);
+        if ($was !== $want) {
+            AuditLog::record('admin_page_grants.user', $u, ['from' => $was, 'to' => $want]);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->pagesChanged($u);   // D365 PUSH.3
+        }
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['user_id' => $u->id, 'pages' => $new, 'access' => (object) $want]]);
     }
 }

@@ -112,6 +112,7 @@ class OnlinePaymentService
             if ($reason) {
                 $p->fill(['status' => 'review', 'failure_reason' => $reason])->save();
                 $this->audit('online_payment.needs_review', $p, ['reason' => $reason]);
+                app(\App\Services\Notifications\OfficeAnnouncer::class)->paymentToReview($p);   // D365 PUSH.3
                 return $p;
             }
             $p->save();

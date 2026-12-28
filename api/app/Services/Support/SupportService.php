@@ -24,6 +24,7 @@ class SupportService
                 'status' => 'open', 'created_by' => $user->id, 'first_response_due_at' => now()->addHours((int) $hours[$d['priority']])]);
             SupportTicketMessage::create(['ticket_id' => $ticket->id, 'author_type' => 'customer', 'author_id' => $user->id, 'body' => $d['body']]);
             if ($d['priority'] === 'urgent') $this->notifyPlatform($ticket);
+            else app(\App\Services\Notifications\CentralAnnouncer::class)->ticket($ticket);   // D365 BELL.3
             return $ticket;
         });
     }
