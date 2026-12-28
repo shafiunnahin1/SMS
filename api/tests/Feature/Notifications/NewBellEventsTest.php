@@ -310,6 +310,7 @@ class NewBellEventsTest extends TestCase
         $run('2026-11-15');
         $this->assertSame([1, 1, 0, 0, 0], $all());
         $this->assertStringContainsString('আজ 1টি ক্লাসের হাজিরা নেওয়া হয়নি: Class 10 — B', $this->bell($s['admin'], 'attendance_missing')[0]);
+        $s['i']->forceFill(['settings' => array_replace($s['i']->fresh()->settings ?? [], ['hr' => ['weekly_holidays' => [5]]])])->save();   // D386 (1): Friday is no holiday by itself
         $run('2026-11-20');                                                   // Friday
         $this->in(fn () => Holiday::create(['title' => 'H', 'date' => '2026-11-16', 'type' => 'public']));
         $run('2026-11-16');

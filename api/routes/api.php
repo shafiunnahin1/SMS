@@ -1484,6 +1484,8 @@ Route::prefix('v1')->group(function () {
                 Route::patch('/academic-years/{id}/set-current', [\App\Http\Controllers\Calendar\AcademicYearController::class, 'setCurrent'])->whereNumber('id');
                 Route::get('/holidays',                       [\App\Http\Controllers\Calendar\HolidayController::class, 'index']);
                 Route::post('/holidays',                      [\App\Http\Controllers\Calendar\HolidayController::class, 'store'])->middleware('throttle:30,1');
+                Route::get('/holidays/weekly',                [\App\Http\Controllers\Calendar\WeeklyHolidayController::class, 'show']);   // D386 HRS.1
+                Route::put('/holidays/weekly',                [\App\Http\Controllers\Calendar\WeeklyHolidayController::class, 'update']);
                 Route::put('/holidays/{id}',                  [\App\Http\Controllers\Calendar\HolidayController::class, 'update'])->whereNumber('id');
                 Route::delete('/holidays/{id}',               [\App\Http\Controllers\Calendar\HolidayController::class, 'destroy'])->whereNumber('id');
             });

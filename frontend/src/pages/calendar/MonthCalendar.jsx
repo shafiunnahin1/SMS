@@ -16,7 +16,8 @@ const ym = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`
 
 // D213 CAL.2: one month - holidays, exams, events and the weekly holiday. `endpoint` is /calendar (signed in) or /public/calendar.
 // The week starts on Saturday; each day lists its items with a word (never colour alone).
-export default function MonthCalendar({ endpoint = '/calendar' }) {
+// `admin` = say so when the weekly holiday is not set (D386 (1))
+export default function MonthCalendar({ endpoint = '/calendar', admin = false }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const [month, setMonth] = useState(() => ym(new Date()))
@@ -45,6 +46,7 @@ export default function MonthCalendar({ endpoint = '/calendar' }) {
       </div>
       {q.isLoading ? <Loader /> : q.isError ? <ErrorState onRetry={q.refetch} /> : (
         <>
+          {admin && !q.data.weekly_holidays.length && <p className="border-s-4 border-primary ps-3 text-sm" data-testid="weekly-unset">{t('cal.weekly_unset')}</p>}
           <div className="grid grid-cols-7 gap-1 text-xs">
             {weekdays.map((w) => <div key={w} className="text-center text-content-muted py-1">{w}</div>)}
             {Array.from({ length: lead }).map((_, i) => <div key={`x${i}`} />)}

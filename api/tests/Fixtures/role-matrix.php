@@ -501,6 +501,8 @@ return [
     'PATCH api/v1/academic-years/{id}/set-current' => ['admin'],
     'GET api/v1/holidays' => ['admin'],
     'POST api/v1/holidays' => ['admin'],
+    'GET api/v1/holidays/weekly' => ['admin'],   // D386 HRS.1
+    'PUT api/v1/holidays/weekly' => ['admin'],
     'PUT api/v1/holidays/{id}' => ['admin'],
     'DELETE api/v1/holidays/{id}' => ['admin'],
     'GET api/v1/holidays/calendar' => ['admin', 'teacher', 'student', 'parent'],

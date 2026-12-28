@@ -3,7 +3,7 @@
 namespace App\Services\Calendar;
 
 use App\Models\{Enrollment, Exam, Holiday, InstitutionEvent, Student, User};
-use App\Support\Tenancy;
+use App\Support\WeeklyHoliday;
 
 // D213 CAL.2: one month of the calendar - holidays, exams, events and the weekly holiday. Students and parents see the exams and
 // events of their (children's) programs; the public view shows only events marked public for everyone, and no names of people.
@@ -38,7 +38,6 @@ class CalendarService
             ->orderBy('event_date')->orderBy('start_time')->get()
             ->map(fn ($e) => ['id' => $e->id, 'title' => $e->title, 'type' => $e->type, 'date' => $e->event_date->toDateString(), 'start_time' => $e->start_time ? substr($e->start_time, 0, 5) : null,
                 'end_time' => $e->end_time ? substr($e->end_time, 0, 5) : null, 'venue' => $e->venue])->values();
-        $weekly = data_get(Tenancy::current()->settings ?? [], 'hr.weekly_holidays');
-        return ['month' => $month, 'holidays' => $holidays, 'exams' => $exams, 'events' => $events, 'weekly_holidays' => is_array($weekly) && $weekly ? array_values(array_map('intval', $weekly)) : [5]];
+        return ['month' => $month, 'holidays' => $holidays, 'exams' => $exams, 'events' => $events, 'weekly_holidays' => WeeklyHoliday::days()];
     }
 }

@@ -79,7 +79,9 @@ class EventTest extends TestCase
         $this->assertSame(['2026-11-21'], array_column($c['holidays'], 'date'));
         $this->assertSame([$exam], array_column($c['exams'], 'id'));
         $this->assertSame([$fair], array_column($c['events'], 'id'));
-        $this->assertSame([5], $c['weekly_holidays']);
+        $this->assertSame([], $c['weekly_holidays'], 'D386 (1): not set, so no day by itself');
+        $this->api('PUT', $h, 'holidays/weekly', $admin, ['days' => [5]])->assertOk();
+        $this->assertSame([5], $this->api('GET', $h, 'calendar?month=2026-11', $mine)->json('data.weekly_holidays'));
         $this->assertCount(2, $this->api('GET', $h, 'calendar?month=2026-11', $s['karimUser'])->json('data.exams'));
         $this->assertEqualsCanonicalizing([$meeting, $fair, $nine], array_column($this->api('GET', $h, 'calendar?month=2026-11', $s['karimUser'])->json('data.events'), 'id'));
         $this->assertSame([$exam], array_column($this->api('GET', $h, 'calendar?month=2026-12', $s['parent'])->json('data.exams'), 'id'));

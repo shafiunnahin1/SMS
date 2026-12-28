@@ -9,6 +9,8 @@ import { fmtDate, fmtTime } from '../../../i18n/format'
 import { askApp, inPresenceApp } from '../../../features/presence/appPresence'
 import { problem } from '../../../features/r3/problem'
 import PageHeader from '../../../components/PageHeader'
+import { useModules } from '../../../hooks/useModules'
+import WeekdayBoxes, { WEEK, dayName } from '../../calendar/WeekdayBoxes'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
@@ -70,13 +72,12 @@ function Rules({ d }) {
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const put = (k) => (e) => setF(v => ({ ...v, [k]: e.target.value }))
-  const flip = (n) => setF(v => ({ ...v, weekly_holidays: v.weekly_holidays.includes(n) ? v.weekly_holidays.filter(x => x !== n) : [...v.weekly_holidays, n].sort() }))
-  // ISO weekday 1 = Monday; 2024-01-01 was one. The week is shown from Saturday, as schools here count it
-  const dayName = (n) => new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : locale, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, n)))
+  const calendar = useModules().has('academic_calendar')   // D386 (1): entered there; here only without that module
   const save = async (e) => {
     e.preventDefault(); setErrors({}); setSaving(true)
     try {
-      const r = await api.put('/presence/settings', { ...f, teacher_start: f.teacher_start || null, staff_start: f.staff_start || null, late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
+      const { weekly_holidays, ...rest } = f
+      const r = await api.put('/presence/settings', { ...rest, ...(calendar ? {} : { weekly_holidays }), teacher_start: f.teacher_start || null, staff_start: f.staff_start || null, late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
       qc.setQueryData(['presence', 'settings'], r.data.data); toast(t('common.saved'))
     } catch (err) { setErrors(fieldErrors(err)) } finally { setSaving(false) }
   }
@@ -89,13 +90,9 @@ function Rules({ d }) {
         <p className="text-sm text-content-muted">{t(`presence.mode_hints.${f.mode}`)}</p>
         {d.missing.length > 0 && <div className="border-s-4 border-primary ps-3 text-sm" data-testid="presence-missing"><p className="font-medium">{t('presence.missing_title')}</p>
           <ul className="list-disc ps-5">{d.missing.map(k => <li key={k}>{t(`presence.missing.${k}`)}</li>)}</ul></div>}
-        <fieldset className="flex flex-col gap-1">
-          <legend className="text-sm font-medium">{t('presence.weekly')}</legend>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">{[6, 7, 1, 2, 3, 4, 5].map(n => (
-            <label key={n} className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" checked={f.weekly_holidays.includes(n)} onChange={() => flip(n)} />{dayName(n)}</label>))}</div>
-          <p className="text-xs text-content-muted">{t('presence.weekly_hint')}</p>
-          {errors.weekly_holidays && <p className="text-xs" role="alert">{errors.weekly_holidays}</p>}
-        </fieldset>
+        {calendar ? <div className="text-sm" data-testid="presence-weekly"><p className="font-medium">{t('presence.weekly')}</p>
+          <p>{d.weekly_holidays.length ? WEEK.filter(n => d.weekly_holidays.includes(n)).map(n => dayName(n, locale)).join(', ') : t('presence.weekly_none')} · <Link className="text-primary-fg underline" to="/admin/academic/calendar">{t('presence.weekly_link')}</Link></p></div>
+          : <WeekdayBoxes legend={t('presence.weekly')} hint={t('presence.weekly_hint')} days={f.weekly_holidays} onChange={weekly_holidays => setF(v => ({ ...v, weekly_holidays }))} locale={locale} error={errors.weekly_holidays} />}
         <div className="grid gap-3 sm:grid-cols-2">
           {start('teacher_start')}{start('staff_start')}
           <Input name="late_minutes" type="number" min={0} max={240} ltr required label={t('presence.late_minutes')} value={f.late_minutes} onChange={put('late_minutes')} error={errors.late_minutes} />

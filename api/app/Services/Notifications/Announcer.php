@@ -239,8 +239,7 @@ class Announcer
     public function attendanceMissing(CarbonImmutable $day): int
     {
         $date = $day->toDateString();
-        $weekly = data_get(Tenancy::current()->settings ?? [], 'hr.weekly_holidays');
-        if (in_array($day->isoWeekday(), is_array($weekly) && $weekly ? array_map('intval', $weekly) : [5], true) || Holiday::where('date', $date)->exists()) return 0;
+        if (\App\Support\WeeklyHoliday::on($date) || Holiday::where('date', $date)->exists()) return 0;
         if (!\App\Models\Attendance::where('date', '>=', $day->subDays(14)->toDateString())->exists()) return 0;
         $batches = Batch::with(['program:id,name', 'group:id,name'])->whereHas('activeEnrollments')
             ->whereNotIn('id', \App\Models\Attendance::where('date', $date)->whereNotNull('batch_id')->distinct()->select('batch_id'))->orderBy('program_id')->orderBy('name')->get();

@@ -88,7 +88,7 @@ return [
     'finance_daily_title' => 'দিনের খরচ ও ভাউচার', 'finance_daily_body' => 'গত এক দিনে নতুন লেখা হয়েছে: খরচ :expensesটি, ভাউচার :vouchersটি।',
     'settings_changed_title' => 'সেটিংস বদল', 'settings_changed_body' => ':name ":page" সেটিংস বদলেছেন।',
     'platform' => 'প্ল্যাটফর্ম কর্তৃপক্ষ',
-    'setting_pages' => ['presence' => 'রাউটারের হাজিরা', 'fee-reminders' => 'বকেয়ার রিমাইন্ডার',
+    'setting_pages' => ['calendar' => 'একাডেমিক ক্যালেন্ডার', 'presence' => 'রাউটারের হাজিরা', 'fee-reminders' => 'বকেয়ার রিমাইন্ডার',
         'accounting' => 'হিসাবরক্ষণ', 'admission' => 'ভর্তি ফি জমা', 'ai' => 'AI সহকারী', 'madrasa' => 'মাদ্রাসা', 'hostel' => 'হোস্টেল', 'general' => 'প্রতিষ্ঠানের তথ্য',
         'library' => 'লাইব্রেরি', 'memo' => 'স্মারক নম্বর', 'payments' => 'অনলাইন পেমেন্ট', 'parent-portal' => 'অভিভাবক পোর্টাল', 'student-portal' => 'শিক্ষার্থী পোর্টাল',
         'risk' => 'সহায়তা প্রয়োজন', 'sms-sender' => 'SMS ও পুশ', 'sms-templates' => 'SMS টেমপ্লেট', 'subscription' => 'সাবস্ক্রিপশন', 'syllabus' => 'সিলেবাস', 'teacher-features' => 'শিক্ষকের সুবিধা',

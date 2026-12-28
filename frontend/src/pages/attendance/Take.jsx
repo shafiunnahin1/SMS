@@ -69,7 +69,10 @@ function TakeSheet({ batchSelect, batchId, date, setDate }) {
       {sheet.query.isPending ? <Card><Loader type="skeleton" rows={6} /></Card>
         : sheet.query.isError ? <ErrorState onRetry={sheet.query.refetch} />
         : sheet.data.holiday ? <EmptyState title={t('attendance.holiday', { title: sheet.data.holiday })} />
-        : <PageSlot name="attendance.take" state={{ ...sheet.state, readOnly }} data={sheet.data} actions={sheet.actions} />}
+        : <>
+          {sheet.data.weekly && <p className="border-s-4 border-primary ps-3 text-sm" role="status" data-testid="weekly-holiday">{t('attendance.weekly_holiday')}</p>}
+          <PageSlot name="attendance.take" state={{ ...sheet.state, readOnly }} data={sheet.data} actions={sheet.actions} />
+        </>}
     </>
   )
 }

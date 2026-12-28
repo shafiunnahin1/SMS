@@ -32,7 +32,8 @@ class AttendanceController extends Controller
 
         return response()->json(['success' => true, 'data' => [
             'batch' => ['id' => $batch->id, 'name' => $batch->name, 'program' => $batch->program?->name],
-            'date' => $data['date'], 'holiday' => Holiday::whereDate('date', $data['date'])->value('title'), 'rows' => $rows,
+            'date' => $data['date'], 'holiday' => Holiday::whereDate('date', $data['date'])->value('title'),
+            'weekly_holiday' => \App\Support\WeeklyHoliday::on($data['date']) /* D386 (1): a warning, nothing is blocked */, 'rows' => $rows,
             // was this sheet saved before? (the table keeps the first save time only - it has no updated_at)
             'saved' => ['count' => $records->count(), 'first_saved_at' => $last?->created_at?->toIso8601String(),
                 'taken_by' => $last?->taken_by ? User::inTenant()->whereKey($last->taken_by)->value('name') : null],

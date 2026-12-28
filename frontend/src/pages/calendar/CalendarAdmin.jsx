@@ -14,6 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import MonthCalendar from './MonthCalendar'
+import WeeklyHoliday from './WeeklyHoliday'
 import EventsAdmin from './EventsAdmin'
 import SeatPlan from './SeatPlan'
 import HijriDate from '../../features/hijri/HijriDate'
@@ -29,7 +30,7 @@ export default function CalendarAdmin() {
     <div className="flex flex-col gap-4" data-testid="calendar-admin">
       <PageHeader title={t('cal.title')} />
       <Tabs items={[{ key: 'holidays', label: t('cal.holidays') }, { key: 'events', label: t('cal.events') }, { key: 'month', label: t('cal.month_view') }, { key: 'years', label: t('cal.years') }, { key: 'seats', label: t('seat.title') }]} value={tab} onChange={setTab} label={t('cal.title')} />
-      {tab === 'holidays' ? <Holidays /> : tab === 'events' ? <EventsAdmin /> : tab === 'month' ? <Card><MonthCalendar /></Card> : tab === 'seats' ? <SeatPlan /> : <Years />}
+      {tab === 'holidays' ? <Holidays /> : tab === 'events' ? <EventsAdmin /> : tab === 'month' ? <Card><MonthCalendar admin /></Card> : tab === 'seats' ? <SeatPlan /> : <Years />}
     </div>
   )
 }
@@ -64,6 +65,7 @@ function Holidays() {
     onConfirm: async () => { try { await api.delete(`/holidays/${h.id}`) } catch { /* the interceptor shows the error */ } finally { qc.invalidateQueries({ queryKey: ['holidays'] }) } } })
   return (
     <div className="grid gap-4 lg:grid-cols-2">
+      <WeeklyHoliday />
       <Card data-write="1">
         <form className="flex flex-col gap-3" onSubmit={save} data-testid="holiday-form">
           <h2 className="font-semibold">{editId ? t('cal.edit_holiday') : t('cal.add_holiday')}</h2>
