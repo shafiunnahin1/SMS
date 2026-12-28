@@ -38,6 +38,7 @@ class QbStudentTest extends TestCase
         QbPrice::create(['audience' => 'institution', 'item_kind' => 'question_answer', 'qb_question_type_id' => $type, 'amount' => '0.50', 'effective_from' => now()->subDay(), 'created_by' => $super->id]);
         $this->q = QbQuestion::create(['qb_question_type_id' => $type, 'qb_subject_id' => $subject, 'question_text' => '2+2?', 'answer_text' => 'SECRET-ANSWER',
             'status' => 'published', 'created_by' => $super->id, 'published_at' => now()]);
+        $this->q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
     }
 
     private function student($i, string $name): User

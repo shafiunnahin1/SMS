@@ -5,6 +5,7 @@ namespace App\Services\Ai;
 use App\Http\Resources\QbQuestionPublicResource;
 use App\Jobs\RephraseAnswerJob;
 use App\Models\{AiAnswerBank, AiAnswerReveal, AiConversation, AiMessage, AiReview, PlatformSetting, QbConcept, QbCreativePart, QbCurriculumNode, QbQuestion, QbQuestionOption, QbResource, QbQuizAttempt, QbQuizQuestion, QbUnlock, User};
+use App\Services\Learner\StudentPackService;
 use App\Services\QbPricingService;
 use App\Services\QbQuestionFinderService;
 use App\Support\Tenancy;
@@ -95,6 +96,7 @@ class AssistantService
         // AI-P1.4: a reviewed answer built from questions this institution has not unlocked may state their answers - it is given only
         // while the daily free quota covers those questions (each counted once a day), else the composed answer (with hiding) is used
         $qids = collect($best['r']->sources ?? [])->where('type', 'question')->pluck('id')->map(fn ($v) => (int) $v)->all();
+        if ($qids && $this->student() && $this->bank()->whereIn('qb_questions.id', $qids)->count() < count(array_unique($qids))) return null;   // D382: built from a question students do not get
         if (array_intersect($qids, $this->runningQuiz())) return null;                      // ST.6: never a running quiz's answer
         $locked = $qids ? array_values(array_diff($qids, $this->openIds(QbQuestion::whereIn('id', $qids)->get()))) : [];
         $toCount = array_values(array_filter($locked, fn ($id) => !$this->revealedToday($id)));
@@ -201,19 +203,27 @@ class AssistantService
     /** set by questions(): the best match was exact (then it stands alone) */
     private bool $lastExact = false;
 
+    /** the published questions this caller may be shown; D382: a student only those from an open source, and their own */
+    private function bank()
+    {
+        $questions = QbQuestion::where('qb_questions.status', 'published');
+        return $this->student() ? app(StudentPackService::class)->visible($this->user, $questions) : $questions;
+    }
+
     /** the platform's published questions whose text, explanation, options or creative parts match (FULLTEXT), classified by
      *  RelevanceService: exact ones alone if any, else close ones by score; weak ones never; at most 5 */
     private function questions(string $norm)
     {
         $this->lastExact = false;
-        $ids = QbQuestion::where('status', 'published')->whereRaw('MATCH(question_text, explanation_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm])->limit(30)->pluck('id')
-            ->merge(QbQuestionOption::whereRaw('MATCH(content_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm])->limit(30)->pluck('qb_question_id'))
-            ->merge(QbCreativePart::whereRaw('MATCH(question_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm])->limit(30)->pluck('qb_question_id'))
+        $mine = fn ($q) => $this->student() ? $q->whereIn('qb_question_id', $this->bank()->select('qb_questions.id')) : $q;   // D382: a question a student does not get takes no place among the 30
+        $ids = $this->bank()->whereRaw('MATCH(question_text, explanation_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm])->limit(30)->pluck('id')
+            ->merge($mine(QbQuestionOption::whereRaw('MATCH(content_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm]))->limit(30)->pluck('qb_question_id'))
+            ->merge($mine(QbCreativePart::whereRaw('MATCH(question_text) AGAINST (? IN NATURAL LANGUAGE MODE)', [$norm]))->limit(30)->pluck('qb_question_id'))
             ->unique()->values();
         if ($ids->isEmpty()) return collect();
         $options = QbQuestionOption::whereIn('qb_question_id', $ids)->get(['qb_question_id', 'content_text'])->groupBy('qb_question_id');
         $parts = QbCreativePart::whereIn('qb_question_id', $ids)->get(['qb_question_id', 'question_text'])->groupBy('qb_question_id');
-        $rated = QbQuestion::where('status', 'published')->whereIn('id', $ids)->get()->map(function ($q) use ($norm, $options, $parts) {
+        $rated = $this->bank()->whereIn('qb_questions.id', $ids)->get()->map(function ($q) use ($norm, $options, $parts) {
             $extra = collect($options[$q->id] ?? [])->pluck('content_text')->merge(collect($parts[$q->id] ?? [])->pluck('question_text'))->push($q->explanation_text)->implode(' ');
             return ['q' => $q] + RelevanceService::classify($norm, QbQuestionFinderService::normalize((string) $q->question_text), QbQuestionFinderService::normalize((string) $extra));
         });

@@ -7,9 +7,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\{QbContentPublicResource, QbQuestionPublicResource};
 use App\Models\{Program, QbConcept, QbQuestion, QbQuizPackage, QbResource, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, Student, User};
 use App\Services\Billing\BkashService;
-use App\Services\Learner\{StudentPackService, StudentValidityService};
+use App\Services\Learner\{StudentPackService, StudentSourceService, StudentValidityService};
 use App\Services\{QbEarningService, QbPricingService};
-use App\Support\Money;
+use App\Support\{Money, QbSource};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -22,7 +22,7 @@ class QbStudentController extends Controller
 {
     public const TYPES = ['question' => QbQuestion::class, 'concept' => QbConcept::class, 'resource' => QbResource::class];   // D165 ST.4: PDFs / books
 
-    public function __construct(private QbPricingService $pricing, private StudentPackService $packs) {}
+    public function __construct(private QbPricingService $pricing, private StudentPackService $packs, private StudentSourceService $sources) {}
 
     /** GET /student/qb/curriculum: the tree, and the student's own platform class (their program's link) */
     public function curriculum(Request $request)
@@ -30,29 +30,35 @@ class QbStudentController extends Controller
         return response()->json(['success' => true, 'data' => QbCurriculumController::treeData() + ['my_class_level_id' => $this->myClass($request->user())]]);
     }
 
-    /** GET /student/qb/questions?qb_subject_id=&qb_chapter_id=&qb_topic_id=&q=&page= */
+    /** GET /student/qb/questions?qb_subject_id=&qb_chapter_id=&qb_topic_id=&q=&source_type=&source_name=&page=: D382 only from the sources open to
+     *  students, and what is already theirs; ?facets=1 adds the sources to choose from at this place */
     public function questions(Request $request)
     {
         $f = $request->validate(['qb_subject_id' => 'nullable|integer', 'qb_chapter_id' => 'nullable|integer', 'qb_topic_id' => 'nullable|integer',
-            'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:50']);
-        $page = QbQuestion::query()
+            'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:50',
+            'source_type' => 'nullable|required_with:source_name|in:' . implode(',', QbSource::TYPES), 'source_name' => 'nullable|string|max:200', 'facets' => 'nullable|boolean']);
+        $found = $this->packs->visible($request->user())
             ->when($f['qb_subject_id'] ?? null, fn ($q, $v) => $q->where('qb_subject_id', $v))
             ->when($f['qb_chapter_id'] ?? null, fn ($q, $v) => $q->where('qb_chapter_id', $v))
             ->when($f['qb_topic_id'] ?? null, fn ($q, $v) => $q->where('qb_topic_id', $v))
-            ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'))
+            ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'));
+        $facets = $request->boolean('facets') ? $this->sources->found(clone $found)->map(fn ($r) => ['type' => $r->type, 'name' => $r->name === '' ? null : $r->name,
+            'label' => $r->label === '' ? null : $r->label, 'questions' => (int) $r->questions])->values() : null;
+        $page = $found->when($f['source_type'] ?? null, fn ($q, $v) => $this->sources->ofSource($q, $v, $f['source_name'] ?? null))
             ->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
+        $labels = $this->sources->labels(collect($page->items())->pluck('id')->all());
         $open = $this->owned($request->user(), 'question', collect($page->items())->pluck('id')->all());
         return response()->json(['success' => true,
-            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)))->values(),
-            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()]]);
+            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + ['sources' => $labels[$q->id] ?? []])->values(),
+            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()] + ($facets === null ? [] : ['sources' => $facets])]);
     }
 
     /** GET /student/qb/questions/{id}: the answer only once this student owns it; otherwise the student price */
     public function question(Request $request, int $id)
     {
-        $q = QbQuestion::findOrFail($id);
+        $q = $this->packs->visible($request->user())->findOrFail($id);
         $open = $this->owned($request->user(), 'question', [$q->id]) !== [];
-        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['price' => $open ? null : $this->quote($request->user(), 'question', $q)['price']]]);
+        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['sources' => $this->sources->labels([$q->id])[$q->id] ?? [], 'price' => $open ? null : $this->quote($request->user(), 'question', $q)['price']]]);
     }
 
     /** GET /student/qb/concepts?qb_topic_id= */
@@ -120,7 +126,7 @@ class QbStudentController extends Controller
                     'reason' => Money::toPaisa($q['price']) === 0 ? 'free' : ($q['rule_id'] !== null ? 'partial_free' : 'paid')];
                 continue;
             }
-            $item = (self::TYPES[$it['item_type']])::findOrFail($it['item_id']);                 // the catalogue scope: published only
+            $item = ($it['item_type'] === 'question' ? $this->packs->visible($user) : (self::TYPES[$it['item_type']])::query())->findOrFail($it['item_id']);   // the catalogue scope: published only; D382: a question only from an open source
             if ($this->owned($user, $it['item_type'], [$item->id]) !== []) continue;
             $q = $this->quote($user, $it['item_type'], $item);
             if ($q['price'] === null) throw new BusinessException('this item has no price yet', 'qb_not_for_sale', 422);

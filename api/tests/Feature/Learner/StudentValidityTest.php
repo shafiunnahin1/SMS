@@ -73,6 +73,7 @@ class StudentValidityTest extends TestCase
         $type = QbQuestionType::create(['slug' => 'short', 'name_bn' => 'সংক্ষিপ্ত', 'name_en' => 'Short', 'family' => 'short'])->id;
         $q = QbQuestion::create(['qb_question_type_id' => $type, 'qb_subject_id' => QbSubject::create(['name_bn' => 'গণিত', 'name_en' => 'Maths'])->id,
             'question_text' => '2+2?', 'answer_text' => 'SECRET', 'status' => 'published', 'created_by' => $this->super->id, 'published_at' => now()]);
+        $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
         QbPriceRule::create(['target_type' => 'item', 'target_ref' => "question:{$q->id}", 'method' => 'free', 'audience' => 'student', 'created_by' => $this->super->id]);
         [$i, $u] = $this->learner($this->c9->id, $this->ssc->id);
         $host = LearnerRegistrationService::host();

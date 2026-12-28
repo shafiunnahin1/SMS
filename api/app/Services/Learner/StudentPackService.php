@@ -2,21 +2,23 @@
 
 namespace App\Services\Learner;
 
-use App\Models\{QbChapter, QbClassLevel, QbClassLevelSubject, QbConcept, QbQuestion, QbQuestionClassLevel, QbResource, QbStudentScopeAccess, QbSubject, QbTopic, User};
+use App\Models\{QbChapter, QbClassLevel, QbClassLevelSubject, QbConcept, QbQuestion, QbQuestionClassLevel, QbResource, QbStudentScopeAccess, QbStudentUnlock, QbSubject, QbTopic, User};
 use App\Services\QbPricingService;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * D165 (2) ST.3: a student's whole-class, class-subject and chapter purchases.
  *  - chapter pack: every published question of the chapter and every concept of its topics;
  *  - subject pack (class C, subject S): questions of S taught in C (or linked to no class) and the concepts of S's chapters;
  *  - class pack (C): questions linked to C, or linked to no class but of a subject taught in C; concepts of C's subjects.
+ * D382: of the questions only those from a source open to students now or when the pack was bought.
  * Content added later is included while the purchase is valid (the check runs on the content, not on a frozen list).
  */
 class StudentPackService
 {
     public const TYPES = ['class_pack' => 'class', 'subject_pack' => 'subject', 'chapter_pack' => 'chapter'];
 
-    public function __construct(private QbPricingService $pricing) {}
+    public function __construct(private QbPricingService $pricing, private StudentSourceService $sources) {}
 
     /** @return \Illuminate\Support\Collection<QbStudentScopeAccess> the caller's valid packs */
     public function active(User $user)
@@ -67,18 +69,42 @@ class StudentPackService
 
     private function openQuestions($packs, array $ids): array
     {
-        $rows = QbQuestion::whereIn('id', $ids)->get(['id', 'qb_subject_id', 'qb_chapter_id']);
-        $classes = QbQuestionClassLevel::whereIn('qb_question_id', $ids)->get(['qb_question_id', 'qb_class_level_id'])->groupBy('qb_question_id')
-            ->map(fn ($g) => $g->pluck('qb_class_level_id')->map(fn ($v) => (int) $v)->all());
+        return QbQuestion::whereIn('qb_questions.id', $ids)->where(fn ($w) => $this->inPacks($w, $packs))->pluck('id')->map(fn ($v) => (int) $v)->values()->all();
+    }
+
+    /**
+     * D382 (4), (6) QBSRC.1: the questions of the bank this student gets: those with an open source, and those already theirs (a single purchase,
+     * or in a valid pack). Every student read of the bank starts here.
+     */
+    public function visible(User $user, ?Builder $questions = null): Builder
+    {
+        $packs = $this->active($user);
+        return ($questions ?? QbQuestion::query())->where(function ($w) use ($user, $packs) {
+            $w->where(fn ($q) => $this->sources->open($q, [$this->sources->current()]))
+                ->orWhereIn('qb_questions.id', QbStudentUnlock::active()->where('student_user_id', $user->id)->where('item_type', 'question')->select('item_id'));
+            if ($packs->isNotEmpty()) $w->orWhere(fn ($q) => $this->inPacks($q, $packs));
+        });
+    }
+
+    /** the questions these packs open: in the pack's class / subject / chapter, and from a source open now or when the pack was bought */
+    private function inPacks(Builder $w, $packs): Builder
+    {
         $taught = $this->subjectsTaught($packs->where('scope', 'class')->pluck('qb_class_level_id')->all());
-        return $rows->filter(function ($q) use ($packs, $classes, $taught) {
-            $mine = $classes[$q->id] ?? [];
-            return $packs->contains(fn ($p) => match ($p->scope) {
-                'chapter' => (int) $p->qb_chapter_id === (int) $q->qb_chapter_id,
-                'subject' => (int) $p->qb_subject_id === (int) $q->qb_subject_id && (!$mine || in_array((int) $p->qb_class_level_id, $mine, true)),
-                'class' => in_array((int) $p->qb_class_level_id, $mine, true) || (!$mine && in_array((int) $q->qb_subject_id, $taught[(int) $p->qb_class_level_id] ?? [], true)),
+        $linked = fn (?int $class = null) => QbQuestionClassLevel::query()->select('qb_question_id')->when($class, fn ($q, $c) => $q->where('qb_class_level_id', $c));
+        foreach ($packs as $p) {
+            $w->orWhere(function ($q) use ($p, $taught, $linked) {
+                $class = (int) $p->qb_class_level_id;
+                match ($p->scope) {
+                    'chapter' => $q->where('qb_chapter_id', $p->qb_chapter_id),
+                    'subject' => $q->where('qb_subject_id', $p->qb_subject_id)->where(fn ($c) => $c->whereNotIn('qb_questions.id', $linked())->orWhereIn('qb_questions.id', $linked($class))),
+                    'class' => $q->where(fn ($c) => $c->whereIn('qb_questions.id', $linked($class))
+                        ->orWhere(fn ($n) => $n->whereNotIn('qb_questions.id', $linked())->whereIn('qb_subject_id', $taught[$class] ?? []))),
+                };
+                $kept = $this->sources->choicesAt($p->starts_at);
+                if ($kept !== null) $this->sources->open($q, [...$kept, $this->sources->current()]);
             });
-        })->pluck('id')->map(fn ($v) => (int) $v)->values()->all();
+        }
+        return $w;
     }
 
     private function openConcepts($packs, array $ids): array

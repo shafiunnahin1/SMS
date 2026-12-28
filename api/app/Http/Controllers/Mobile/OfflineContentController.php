@@ -9,6 +9,7 @@ use App\Http\Resources\{QbContentPublicResource, QbQuestionPublicResource};
 use App\Models\{Batch, BatchTeacher, Homework, LearnerProfile, LessonPlan, Program, QbChapter, QbConcept, QbMedia, QbQuestion, QbResource, QbSubject, QbTopic, QbUnlock, Student, Subject,
     SyllabusUnit, Teacher, User};
 use App\Services\{AcademicStructureService, ModuleGate};
+use App\Services\Learner\StudentPackService;
 use App\Services\Syllabus\SyllabusService;
 use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Builder;
@@ -180,7 +181,10 @@ class OfflineContentController extends Controller
         $classes = $this->classesOf($user);
         $query = (self::model($kind))::query();
         if (!$classes) return $query->whereIn('id', []);
-        if ($kind === 'qb_question') return $query->whereHas('classLevels', fn ($c) => $c->whereIn('qb_class_levels.id', $classes));
+        if ($kind === 'qb_question') {
+            if ($user->role === 'student') $query = app(StudentPackService::class)->visible($user, $query);   // D382: as the web's list
+            return $query->whereHas('classLevels', fn ($c) => $c->whereIn('qb_class_levels.id', $classes));
+        }
         $chapters = QbChapter::whereHas('classLevels', fn ($c) => $c->whereIn('qb_class_levels.id', $classes))->pluck('id')->all();
         $topics = $chapters ? QbTopic::whereIn('qb_chapter_id', $chapters)->pluck('id')->all() : [];
         if ($kind === 'qb_concept') return $query->whereIn('qb_topic_id', $topics ?: [0]);

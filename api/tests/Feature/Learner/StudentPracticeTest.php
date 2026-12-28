@@ -37,6 +37,7 @@ class StudentPracticeTest extends TestCase
     {
         $q = QbQuestion::create(['qb_question_type_id' => $this->type, 'qb_subject_id' => $this->math->id, 'qb_chapter_id' => $c->id, 'question_text' => '2+2?',
             'explanation_text' => 'EXPLAINED', 'status' => 'published', 'created_by' => $this->super->id, 'published_at' => now()]);
+        $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
         foreach (['ক', 'খ'] as $i => $l) $q->options()->create(['label' => $l, 'content_text' => (string) ($i + 4), 'is_correct' => $l === $right, 'sort_order' => $i]);
         return $q;
     }

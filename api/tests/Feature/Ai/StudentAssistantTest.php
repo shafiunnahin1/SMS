@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Ai;
 
-use App\Models\{AiAnswerReveal, AiConversation, AiMessage, AiReview, LearnerProfile, PlatformSetting, QbQuestion, QbQuestionType, QbQuiz, QbQuizAttempt, QbQuizQuestion, QbSubject, User};
+use App\Models\{AiAnswerBank, AiAnswerReveal, AiConversation, AiMessage, AiReview, LearnerProfile, PlatformSetting, QbQuestion, QbQuestionType, QbQuiz, QbQuizAttempt, QbQuizQuestion, QbSubject, User};
 use App\Services\Ai\AssistantService;
 use App\Services\Learner\LearnerRegistrationService;
 use App\Support\Tenancy;
@@ -22,12 +22,13 @@ class StudentAssistantTest extends TestCase
         parent::tearDown();
     }
 
-    private function question(string $text, string $secret = 'SECRET'): QbQuestion
+    private function question(string $text, string $secret = 'SECRET', array $source = ['board' => 'ঢাকা', 'year' => 2024]): QbQuestion
     {
         $subject = QbSubject::firstOrCreate(['name_bn' => 'গণিত'], ['name_en' => 'Maths']);
         $type = QbQuestionType::firstOrCreate(['slug' => 'mcq'], ['name_bn' => 'বহুনির্বাচনী', 'name_en' => 'MCQ', 'family' => 'mcq']);
         $q = QbQuestion::create(['qb_question_type_id' => $type->id, 'qb_subject_id' => $subject->id, 'question_text' => $text,
             'answer_text' => "{$secret}-ANSWER", 'explanation_text' => "{$secret}-EXPLANATION", 'status' => 'published', 'created_by' => 1, 'published_at' => now()]);
+        $q->occurrences()->create($source);   // D382: students get board questions
         $q->options()->create(['label' => 'ক', 'content_text' => '১২', 'is_correct' => true, 'sort_order' => 0]);
         return $q;
     }
@@ -45,6 +46,20 @@ class StudentAssistantTest extends TestCase
         $host = LearnerRegistrationService::host();
         $chat ??= $this->api('POST', $host, 'ai/conversations', $u, ['title' => 'x'])->assertCreated()->json('data.id');
         return $this->api('POST', $host, "ai/conversations/{$chat}/messages", $u, ['text' => $text])->assertCreated()->json('data');
+    }
+
+    /** D382 (5): a question from a source closed to students is neither shown, nor answered, nor given through a reviewed answer built from it */
+    public function test_a_question_from_a_closed_source_does_not_exist_for_a_student(): void
+    {
+        $closed = $this->question('সমবাহু ত্রিভুজের প্রতিটি কোণ কত ডিগ্রি', 'CLOSED', ['institution_name' => 'আলো উচ্চ বিদ্যালয়', 'exam_type' => 'অর্ধবার্ষিক পরীক্ষা']);
+        $text = 'সমবাহু ত্রিভুজের প্রতিটি কোণ কত ডিগ্রি';
+        $u = $this->learner('01744444444');
+        $this->assertSame('not_found', $this->ask($u, $text)['answer']['kind']);
+        Tenancy::withoutTenancy(fn () => AiAnswerBank::create(['question_text' => $text, 'answer_text' => 'CLOSED-FROM-BANK', 'sources' => [['type' => 'question', 'id' => $closed->id]]]));
+        $r = $this->ask($u, $text);
+        $this->assertStringNotContainsString('CLOSED', json_encode($r, JSON_UNESCAPED_UNICODE));
+        $closed->occurrences()->create(['board' => 'ঢাকা', 'year' => 2023]);
+        $this->assertSame('direct', $this->ask($u, $text)['answer']['kind'], 'the same question from a board too');
     }
 
     public function test_per_student_quota_running_quiz_block_and_own_chat_delete(): void

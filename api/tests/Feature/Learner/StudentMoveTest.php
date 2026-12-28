@@ -25,6 +25,7 @@ class StudentMoveTest extends TestCase
         $type = QbQuestionType::create(['slug' => 'short', 'name_bn' => 'স', 'name_en' => 'S', 'family' => 'short'])->id;
         $q = QbQuestion::create(['qb_question_type_id' => $type, 'qb_subject_id' => $math->id, 'qb_chapter_id' => $ch->id, 'question_text' => 'Q?', 'answer_text' => 'SECRET',
             'status' => 'published', 'created_by' => $super->id, 'published_at' => now()]);
+        $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
         QbPrice::create(['audience' => 'student', 'item_kind' => 'chapter_pack', 'amount' => '0.00', 'effective_from' => now()->subDay(), 'created_by' => $super->id]);
         QbPrice::create(['audience' => 'student', 'item_kind' => 'question_answer', 'qb_question_type_id' => $type, 'amount' => '0.00', 'effective_from' => now()->subDay(), 'created_by' => $super->id]);
         $ssc = QbExamBatch::create(['name' => 'SSC 2027', 'kind' => 'ssc', 'class_level_ids' => [$c9->id], 'exam_ends_on' => now()->addYear()->toDateString(), 'is_active' => true]);
@@ -72,6 +73,7 @@ class StudentMoveTest extends TestCase
         $copy = Tenancy::as(LearnerRegistrationService::institution(), fn () => QbStudentScopeAccess::where('student_user_id', $learner->id)->sole());
         $orig = Tenancy::as($school, fn () => QbStudentScopeAccess::where('student_user_id', $s->id)->sole());
         $this->assertSame(['0.00', $orig->expires_at->toDateTimeString(), $ssc->id], [(string) $copy->price, $copy->expires_at->toDateTimeString(), $copy->qb_exam_batch_id]);
+        $this->assertSame($orig->starts_at->toDateTimeString(), $copy->starts_at->toDateTimeString(), 'D382 (6): the day it was bought decides its sources');
         $this->assertSame($earnings, QbWriterEarning::count(), 'no writer share again');
         $this->assertTrue((bool) $learner->fresh()->is_active);
         $this->assertTrue($this->api('GET', LearnerRegistrationService::host(), "student/qb/questions/{$q->id}", $learner->fresh())->json('data.unlocked'), 'open in the own account');

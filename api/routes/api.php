@@ -120,6 +120,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/qb/exam-batches',                [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'index']);
         Route::post('/qb/exam-batches',               [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'store']);
         Route::put('/qb/exam-batches/{id}',           [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'update'])->whereNumber('id');
+        Route::get('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'show']);   // D382 QBSRC.1
+        Route::put('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'update']);
         // D164 AI-P1.5: the assistant's free answers and daily limit, and its usage report
         Route::get('/ai-settings',                    [\App\Http\Controllers\Ai\AiPlatformController::class, 'settings']);
         Route::put('/ai-settings',                    [\App\Http\Controllers\Ai\AiPlatformController::class, 'update']);

@@ -35,6 +35,7 @@ trait MobileOfflineWorld
         $question = function (int $class, int $subject, int $chapter, string $text, string $status = 'published') use ($type, $writer) {
             $q = QbQuestion::create(['qb_question_type_id' => $type, 'qb_subject_id' => $subject, 'qb_chapter_id' => $chapter, 'question_text' => $text,
                 'answer_text' => "SECRET-ANSWER {$text}", 'explanation_text' => "SECRET-EXPLAIN {$text}", 'status' => $status, 'created_by' => $writer->id, 'published_at' => now()]);
+            $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
             $q->classLevels()->attach($class);
             return $q->id;
         };

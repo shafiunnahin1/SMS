@@ -99,6 +99,7 @@ class MobileOfflineCatalogTest extends MobileTestCase
         $first = QbQuestion::find($this->qb['q6']);
         for ($n = 0; $n < 120; $n++) {
             $q = QbQuestion::create($first->only(['qb_question_type_id', 'qb_subject_id', 'qb_chapter_id', 'answer_text', 'status', 'created_by', 'published_at']) + ['question_text' => "Q{$n}"]);
+            $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);
             $q->classLevels()->attach($this->qb['c6']);
         }
         $token = $this->tokenOf($w, 'student');

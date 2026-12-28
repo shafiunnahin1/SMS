@@ -55,6 +55,7 @@ class StudentPackTest extends TestCase
     {
         $q = QbQuestion::create(['qb_question_type_id' => $this->type, 'qb_subject_id' => $s->id, 'qb_chapter_id' => $c->id, 'question_text' => 'Q?', 'answer_text' => 'SECRET',
             'status' => 'published', 'created_by' => $this->super->id, 'published_at' => now()]);
+        $q->occurrences()->create(['board' => 'ঢাকা', 'year' => 2024]);   // D382: students get board questions
         if ($classes) $q->classLevels()->attach($classes);
         return $q;
     }

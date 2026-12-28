@@ -785,6 +785,8 @@ return [
     'GET api/v1/super/qb/exam-batches' => ['super_admin'],
     'POST api/v1/super/qb/exam-batches' => ['super_admin'],
     'PUT api/v1/super/qb/exam-batches/{id}' => ['super_admin'],
+    'GET api/v1/super/qb/student-sources' => ['super_admin'],
+    'PUT api/v1/super/qb/student-sources' => ['super_admin'],
     'GET api/v1/student/qb/curriculum' => ['student'],   // QB.9: the student portal
     'GET api/v1/student/qb/questions' => ['student'],
     'GET api/v1/student/qb/questions/{id}' => ['student'],

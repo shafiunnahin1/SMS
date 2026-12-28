@@ -68,7 +68,7 @@ class StudentMoveService
             foreach ($packs as $p) {
                 $key = array_filter($p->only(['qb_class_level_id', 'qb_subject_id', 'qb_chapter_id']), fn ($v) => $v !== null);
                 if (QbStudentScopeAccess::active()->where('student_user_id', $to)->where('scope', $p->scope)->where($key)->exists()) continue;
-                QbStudentScopeAccess::create(['student_user_id' => $to, 'scope' => $p->scope, 'price' => '0.00', 'starts_at' => now(), 'expires_at' => $p->expires_at,
+                QbStudentScopeAccess::create(['student_user_id' => $to, 'scope' => $p->scope, 'price' => '0.00', 'starts_at' => $p->starts_at, 'expires_at' => $p->expires_at,   // D382 (6): the day it was bought decides its sources
                     'qb_exam_batch_id' => $p->qb_exam_batch_id] + $key);
                 $n++;
             }

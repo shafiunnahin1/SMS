@@ -27,6 +27,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | PUT | /super/plans/{id} | প্ল্যান আপডেট |
 | GET | /super/payments | পেমেন্ট লিস্ট |
 | GET | /super/reports/revenue | রেভিনিউ রিপোর্ট |
+| GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
+| PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
 
 ## Students (role: admin)
 | Method | Endpoint | Description |

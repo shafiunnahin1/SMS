@@ -18,6 +18,14 @@ test('QB.9 a student reads a question free and sees the answer priced', async ({
   await form.locator('select[name="qb_subject_id"]').selectOption({ index: 1 })
   await form.locator('textarea[name="question_text"]').fill(`ত্বরণের একক কী? ${tag}`)
   await form.locator('textarea[name="answer_text"]').fill(`মিটার/সেকেন্ড² ${tag}`)
+  const sources = page.locator('details', { hasText: 'উৎসের ইতিহাস' })                     // D382: students get board questions, not one without a source
+  const addSource = sources.getByRole('button', { name: 'যোগ করুন' })
+  await expect(async () => {                                                                // a click while the page still loads its lists closes it again
+    if (!await addSource.isVisible()) await sources.locator('summary').click()
+    await expect(addSource).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await addSource.click()
+  await page.locator('select[name="occurrences.0.type"]').selectOption('board')
   await page.locator('[data-action="save"]').click()
   await expect(page).toHaveURL(/\/writer\/questions\/\d+$/)
   await page.locator('[data-action="submit"]').click()
