@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Push;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Push\PushDeviceRequest;
+use App\Services\Auth\LastingLogin;
 use App\Services\Push\{FcmClient, PlatformPush, Push, PushPhones};
 use Illuminate\Http\Request;
 
@@ -25,6 +26,7 @@ class PushDeviceController extends Controller
             return response()->json(['success' => false, 'error' => 'device_revoked', 'message' => __('errors.device_revoked')], 409);
         }
         if ($request->hasSession()) $request->session()->put(self::SESSION_KEY, $request->input('device_uuid'));
+        if ($request->user()->institution_id !== null) app(LastingLogin::class)->phone($request, $request->input('device_uuid'));   // D383 (7) WIFI.4
         return response()->json(['success' => true, 'data' => ['registered' => $request->input('push_token') !== null]]);
     }
 

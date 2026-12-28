@@ -15,8 +15,10 @@ class SessionBearer
 
     public function handle(Request $request, Closure $next)
     {
-        if (!$request->bearerToken() && $request->hasSession() && ($token = $request->session()->get(self::KEY))) {
-            $request->headers->set('Authorization', 'Bearer ' . $token);
+        if (!$request->bearerToken() && $request->hasSession()) {
+            // D383 (7) WIFI.4: the session of a registered phone is over, its login is not
+            if (!$request->session()->has(self::KEY) && ($kept = app(\App\Services\Auth\LastingLogin::class)->fromCookie($request))) $request->session()->put(self::KEY, $kept);
+            if ($token = $request->session()->get(self::KEY)) $request->headers->set('Authorization', 'Bearer ' . $token);
         }
         return $next($request);
     }

@@ -22,18 +22,19 @@ class TokenService
             'ip_hash' => hash('sha256', $request->ip() . config('app.key')),
         ])->save();
 
-        // the newest N web tokens stay; a phone's token (D273 RM.1, `mobile:*`) is never pushed out by a web sign-in
-        $web = fn () => $user->tokens()->where('name', 'not like', \App\Services\Mobile\MobileTokenService::PREFIX . '%');
+        // the newest N web tokens stay; a phone's token (D273 RM.1, `mobile:*`; D383 WIFI.4, `lasting:*`) is never pushed out by a web sign-in
+        $web = fn () => $user->tokens()->where('name', 'not like', \App\Services\Mobile\MobileTokenService::PREFIX . '%')->where('name', 'not like', LastingLogin::PREFIX . '%');
         $ids = $web()->orderByDesc('id')->pluck('id');
         $web()->whereIn('id', $ids->slice(config('auth_policy.max_tokens_per_user')))->delete();
         return $new->plainTextToken;
     }
 
     /** $forgetPhones (D365 (3) PUSH.1): the person's phones get no push until they sign in again; not after a lockout, or anybody could stop
-     *  another person's push with wrong passwords */
+     *  another person's push with wrong passwords; for the same reason a lockout leaves the lasting login of a registered phone (D383 (7) WIFI.4) */
     public function revokeAll(User $user, ?int $exceptTokenId = null, bool $forgetPhones = true): void
     {
         if ($forgetPhones) app(\App\Services\Push\PushPhones::class)->forgetAll($user);
-        $user->tokens()->when($exceptTokenId, fn ($q) => $q->where('id', '!=', $exceptTokenId))->delete();
+        $user->tokens()->when($exceptTokenId, fn ($q) => $q->where('id', '!=', $exceptTokenId))
+            ->when(!$forgetPhones, fn ($q) => $q->where('name', 'not like', LastingLogin::PREFIX . '%'))->delete();
     }
 }

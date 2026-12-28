@@ -10,6 +10,7 @@ use App\Http\Requests\Auth\VerifyOtpRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\Auth\GoogleSignInService;
+use App\Services\Auth\LastingLogin;
 use App\Services\Auth\LoginService;
 use App\Services\Auth\OtpService;
 use App\Http\Controllers\Push\PushDeviceController;
@@ -26,7 +27,7 @@ class LoginController extends Controller
     /** Identical for unknown user, wrong password, locked and inactive accounts */
     private static function generic(): array { return ['success' => false, 'error' => 'invalid_credentials', 'message' => __('errors.invalid_credentials')]; }
 
-    public function __construct(private LoginService $login, private OtpService $otp, private TokenService $tokens) {}
+    public function __construct(private LoginService $login, private OtpService $otp, private TokenService $tokens, private LastingLogin $lasting) {}
 
     public function login(LoginRequest $request)
     {
@@ -98,6 +99,7 @@ class LoginController extends Controller
         $phone = $request->hasSession() ? $request->session()->get(PushDeviceController::SESSION_KEY) : null;
         if ($phone && (Tenancy::current() || $request->user()->institution_id === null)) app(PushPhones::class)->forget($request->user(), $phone);
         $request->user()->currentAccessToken()->delete();
+        if ($request->hasSession()) $this->lasting->end($request);       // D383 (7) WIFI.4
         if ($request->hasSession()) $request->session()->invalidate();   // D51: the web session ends with its token
         return response()->json(['success' => true, 'message' => __('messages.logged_out')]);
     }
@@ -106,6 +108,7 @@ class LoginController extends Controller
     {
         $user = $request->user();
         $institution = Tenancy::current();
+        $this->lasting->opened($request, $user);                         // D383 (7) WIFI.4
         return response()->json(['success' => true, 'data' => [
             'user' => self::userData($user, $request),
             'institution' => $institution ? $institution->only(['id', 'name', 'slug', 'institution_type', 'status']) : null,
@@ -125,8 +128,10 @@ class LoginController extends Controller
         $token = $this->tokens->issue($user, $request);
         $web = $request->hasSession();
         if ($web) {
+            $this->lasting->end($request);
             $request->session()->regenerate();                       // no session fixation
             $request->session()->put(SessionBearer::KEY, $token);
+            $this->lasting->opened($request, $user);
         }
         return response()->json(['success' => true, 'data' => [
             'token' => $web ? null : $token,

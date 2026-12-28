@@ -4,6 +4,7 @@ namespace App\Services\Presence;
 
 use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, Institution, MobileDevice, PresenceNetwork, User};
+use App\Services\Auth\LastingLogin;
 use App\Services\Notifications\PresenceAnnouncer;
 use App\Support\Tenancy;
 use Illuminate\Support\Facades\DB;
@@ -56,10 +57,12 @@ class PresencePhones
                 if ($phone->isRevoked()) throw new BusinessException('revoked', 'device_revoked', 409);
                 if ($this->someoneElse($phone)) throw new BusinessException('the phone of another person', 'presence_phone_taken', 409);
                 $others = MobileDevice::where('user_id', $phone->user_id)->where('id', '!=', $phone->id)->where('attendance_status', 'approved');
+                (clone $others)->where('platform', MobileDevice::WEB)->with('user')->get()->each(fn ($b) => LastingLogin::drop($b));   // D383 (7) WIFI.4: only the approved browser stays signed in
                 (clone $others)->phones()->update(self::noKey());
                 $others->update(['attendance_status' => 'replaced', 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()]);
             }
             $phone->forceFill(['attendance_status' => $state, 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()] + ($phone->isBrowser() ? [] : self::noKey()))->save();   // WIFI.3: a browser keeps its secret, which is worth nothing without the approval and the login
+            if ($state === 'revoked') LastingLogin::drop($phone);
             match ($state) {
                 'approved' => AuditLog::record('presence.phone_approved', $phone),
                 'refused' => AuditLog::record('presence.phone_refused', $phone),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Presence;
 
 use App\Http\Controllers\Controller;
 use App\Models\MobileDevice;
+use App\Services\Auth\LastingLogin;
 use App\Services\Presence\{PresenceBrowser, PresencePhones};
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -26,6 +27,9 @@ class PresencePhoneController extends Controller
     {
         $f = $request->validate(['agreed' => 'required|boolean']);
         [$status, $secret] = $browser->enroll($request->user(), PresenceBrowser::secret($request), (bool) $f['agreed']);
+        // D383 (7) WIFI.4: the approved browser stays signed in from now on
+        $request->cookies->set(PresenceBrowser::COOKIE, $secret);
+        app(LastingLogin::class)->opened($request, $request->user());
         return response()->json(['success' => true, 'data' => ['status' => $status]])->withCookie(self::cookie($secret, $request));
     }
 

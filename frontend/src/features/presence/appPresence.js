@@ -56,9 +56,14 @@ export function usePresenceInfo() {
   return info
 }
 
-/** a student or guardian signs in on the phone: the app forgets the attendance key first (D383 (10)) */
+const LOCKED = ['admin', 'accountant']
+
+/** a student or guardian signs in on the phone: the app forgets the attendance key first (D383 (10)). The app of an admin or accountant asks
+ *  for the fingerprint or PIN when it opens, because their login there does not end (D383 (7) WIFI.4); off again after the logout. */
 export function startAppPresence() {
   return useAuthStore.subscribe((now, before) => {
-    if (now.user !== before.user && ['student', 'parent'].includes(now.user?.role)) tell({ type: 'forget' })
+    if (now.user === before.user) return
+    if (now.role !== before.role) tell({ type: 'lock', on: LOCKED.includes(now.role) })
+    if (['student', 'parent'].includes(now.user?.role)) tell({ type: 'forget' })
   })
 }

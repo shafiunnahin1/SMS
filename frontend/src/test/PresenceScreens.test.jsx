@@ -200,6 +200,7 @@ describe('attendance by the browser', () => {
   it('the admin switches it on and sees whether this browser matches', async () => {
     useAuthStore.setState({ role: 'admin', user: { id: 9, role: 'admin' } })
     const s = { mode: 'on', late_minutes: 10, away_minutes: 15, browser: false, browser_check: { here: false, known_at: null }, weekly_holidays: [5], missing: [], staff: 1, staff_without_login: 0 }
+    api.put.mockResolvedValue({ data: { data: { ...s, browser: true } } })   // the server answers with the whole page's state
     answer({ '/presence/settings': { data: s } }); const a = wrap(<PresenceSettings />)
     fireEvent.click(await screen.findByRole('switch', { name: /iPhone or a browser/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
@@ -209,4 +210,16 @@ describe('attendance by the browser', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Phones' }))
     expect((await screen.findByTestId('phone-list')).textContent).toMatch(/Browser(?!.*web)/)
   })
+})
+
+// D383 (7) WIFI.4
+it('the app of an admin or accountant is told to ask for the fingerprint or PIN, and no more after the logout', () => {
+  useAuthStore.setState({ role: null, user: null })
+  const it = app({}); const stop = startAppPresence()
+  const last = () => it.of('lock').at(-1)?.on
+  useAuthStore.setState({ role: 'accountant', user: { id: 7, role: 'accountant' } }); expect(last()).toBe(true)
+  useAuthStore.getState().clearAuth(); expect(last()).toBe(false)
+  useAuthStore.setState({ role: 'admin', user: { id: 8, role: 'admin' } }); expect(last()).toBe(true)
+  useAuthStore.setState({ role: 'teacher', user: { id: 9, role: 'teacher' } }); expect(last()).toBe(false)
+  expect(it.of('lock')).toHaveLength(4); stop()
 })

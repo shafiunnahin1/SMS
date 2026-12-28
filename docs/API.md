@@ -536,6 +536,7 @@ Fee collection (`docs/templates/laravel-core-files.md` → "Revision 6.2 FeeServ
 GET|PUT|DELETE /admin/settings/sms-sender
 GET|PUT /admin/settings/push                   admin; {enabled?, events?: {<event>: bool}} -> {enabled, ready, events}; ready = Firebase is set on the server (D365 PUSH.1)
 PUT  /push-device                              every signed-in person of an institution, own phone or browser; {device_uuid, platform: android|ios|web, app_version, push_token|null} -> {registered}; 409 device_revoked; never returns the token (D365 PUSH.1, D378 WPUSH.1)
+                                               in the web session of an app phone it also makes the login lasting: HttpOnly cookie lasting_login (host only, path /api, 400 days); so do POST /auth/login, GET /auth/me and POST /presence/browser in an approved attendance browser (D383 (7) WIFI.4; docs/AUTHORIZATION.md)
 DELETE /push-device                            {device_uuid} -> {registered: false}
 # The weekly holiday of everybody (D386 HRS.1; module academic_calendar)
 GET|PUT /holidays/weekly                       admin; {days: [5]} ISO days, 1 = Monday, [] = none; 422 on days for [] while attendance by the router is on

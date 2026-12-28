@@ -64,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
             if (\App\Services\Mobile\MobileTokenService::isMobile($accessToken)) return app(\App\Services\Mobile\MobileTokenService::class)->accept($accessToken, $isValid);
             if (request()->is('api/mobile/*')) return false;   // a web token never opens the mobile API
             if (!$isValid) return false;
+            if (\App\Services\Auth\LastingLogin::isLasting($accessToken)) return app(\App\Services\Auth\LastingLogin::class)->accept($accessToken);   // D383 (7) WIFI.4
             $user = $accessToken->tokenable;
             if (!$user || !$user->is_active) return false;
             [, $idle] = config("auth_policy.tokens.{$user->role}") ?? [null, 60];
