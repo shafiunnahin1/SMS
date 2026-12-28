@@ -60,3 +60,10 @@ describe.each([['sidebar-classic', SidebarClassicLayout], ['sidebar-mini', Sideb
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
 })
+
+// what a page keeps at the bottom of the screen ("create paper", the marks' save bar) stands above the tab bar, never behind it
+it('only the layout with a bottom tab bar gives its height to the pages', () => {
+  const root = (Layout) => { const { container, unmount } = render(wrap(<Layout {...props}><p>BODY</p></Layout>)); const c = container.querySelector('[data-layout]').className; unmount(); return c }
+  expect(root(MobileCompactLayout)).toContain('[--tab-bar:4rem]')
+  for (const L of [SidebarClassicLayout, SidebarMiniLayout, TopNavLayout]) expect(root(L)).not.toContain('--tab-bar')
+})

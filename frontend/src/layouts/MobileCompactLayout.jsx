@@ -21,7 +21,7 @@ export default function MobileCompactLayout({ nav, user, institution, theme, chi
   const items = flat(nav)
   const tabs = items.filter(i => i.primary).slice(0, 4)
   return (
-    <div className="min-h-screen bg-surface-muted text-content" data-layout="mobile-compact">
+    <div className="min-h-screen bg-surface-muted text-content [--tab-bar:4rem]" data-layout="mobile-compact">   {/* --tab-bar: the height of the bar below; what a page keeps at the bottom of the screen stands above it */}
       <header data-testid="app-topbar" className="sticky top-0 z-30 bg-sidebar text-on-sidebar border-b print:hidden">
         <div className="max-w-md mx-auto h-14 flex items-center justify-between gap-2 px-4">
           <BrandLogo institution={institution} theme={theme} />

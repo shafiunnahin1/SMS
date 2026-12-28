@@ -27,6 +27,7 @@ describe('question bank all questions design', () => {
     expect(screen.getByTestId('qb-all-questions').querySelector(':scope > .grid')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'প্রশ্ন খুঁজুন' })).toBeInTheDocument()
     expect(screen.getByTestId('qb-create-paper')).toHaveClass('fixed')
+    expect(screen.getByTestId('qb-create-paper').className).toContain('bottom-[calc(var(--tab-bar,0px)+1.5rem)]')   // above the tab bar of a layout that has one
     expect(screen.getByTestId('qb-create-paper')).toHaveTextContent('প্রশ্নপত্র তৈরি')
     expect(screen.getByRole('button', { name: 'কিনুন' })).toHaveAttribute('data-action', 'buy')
     const [selectAll, purchased, locked] = screen.getAllByRole('checkbox')

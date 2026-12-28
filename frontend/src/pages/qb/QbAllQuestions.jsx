@@ -291,7 +291,7 @@ export default function QbAllQuestions() {
         </aside>
       </div>
 
-      {here !== 'view' && <div className="fixed inset-x-0 bottom-6 z-20 flex flex-col items-center gap-2 px-4" data-testid="qb-create-paper">
+      {here !== 'view' && <div className="fixed inset-x-0 bottom-[calc(var(--tab-bar,0px)+1.5rem)] z-20 flex flex-col items-center gap-2 px-4" data-testid="qb-create-paper">
         {naming && !paper.data && (
           <Card className="flex w-full max-w-md items-end gap-2 shadow-lg">
             <Input className="flex-1" label={t('qbaq.paper_name')} name="paper_name" value={name} maxLength={200} placeholder={t('qbaq.paper_name_hint')} onChange={e => setName(e.target.value)} autoFocus />

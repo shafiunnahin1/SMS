@@ -152,7 +152,7 @@ export default function MarksEntry() {
               )
             })}
           </ul>
-          {!locked && <div className="sticky bottom-0 -mx-4 flex flex-wrap justify-end gap-2 bg-surface px-4 py-2 [border-top:1px_solid_var(--line)] sm:static sm:mx-0 sm:border-0 sm:p-0">{saved.length > 0 && <Button variant="danger" onClick={deleteAll} data-action="delete-all-marks"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_all_marks')}</Button>}<Button onClick={correcting ? correct : save} loading={saving} data-action="save">{t(correcting ? 'exams.save_correction' : role === 'admin' ? 'common.save' : 'exams.save_draft')}</Button></div>}
+          {!locked && <div className="sticky bottom-[var(--tab-bar,0px)] -mx-4 flex flex-wrap justify-end gap-2 bg-surface px-4 py-2 [border-top:1px_solid_var(--line)] sm:static sm:mx-0 sm:border-0 sm:p-0">{saved.length > 0 && <Button variant="danger" onClick={deleteAll} data-action="delete-all-marks"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_all_marks')}</Button>}<Button onClick={correcting ? correct : save} loading={saving} data-action="save">{t(correcting ? 'exams.save_correction' : role === 'admin' ? 'common.save' : 'exams.save_draft')}</Button></div>}
         </Card>
       )}
     </div>
