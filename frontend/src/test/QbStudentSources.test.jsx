@@ -93,4 +93,28 @@ describe('the source on the student page', () => {
     fireEvent.change(select, { target: { value: select.options[1].value } })
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/student/qb/questions', { params: { source_type: 'board', source_name: undefined } }))
   })
+
+  // QB.9 follow-up: only the first 20 questions could be reached
+  it('turns the pages of the list and starts again at the first one for another source', async () => {
+    const sources = [{ type: 'board', name: 'ssc', label: 'SSC', questions: 45 }]
+    api.get.mockImplementation((url, o) => Promise.resolve({ data: url === '/student/qb/curriculum' ? { data: { subjects: [], my_class_level_id: 9 } } : url === '/student/qb/validity' ? { data: null }
+      : url === '/student/qb/questions' && o.params.facets ? { data: [], meta: { sources, last_page: 45 } }
+      : url === '/student/qb/questions' ? { data: [{ id: o.params.page ?? 1, question_text: `Q on page ${o.params.page ?? 1}`, unlocked: false, sources: [] }], meta: { current_page: o.params.page ?? 1, last_page: 3, total: 45 } } : { data: [] } }))
+    const { container } = wrap(<QbStudy />)
+    await screen.findByText('Q on page 1')
+    const button = (i) => screen.getByTestId('qb-study-pages').querySelectorAll('button')[i]
+    expect(screen.getByTestId('qb-study-pages')).toHaveTextContent('পাতা 1 / 3, মোট 45টি প্রশ্ন')
+    expect(button(0)).toBeDisabled()
+    fireEvent.click(button(1))
+    await screen.findByText('Q on page 2')
+    fireEvent.click(button(1))
+    await screen.findByText('Q on page 3')
+    expect(button(1)).toBeDisabled()
+    fireEvent.click(button(0))
+    await screen.findByText('Q on page 2')
+    const select = container.querySelector('[name="source"]')
+    fireEvent.change(select, { target: { value: select.options[1].value } })
+    await screen.findByText('Q on page 1')
+    expect(api.get).toHaveBeenLastCalledWith('/student/qb/questions', { params: { source_type: 'board', source_name: undefined } })
+  })
 })

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
@@ -26,6 +26,8 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const [place, setPlace] = useState({ subject: '', chapter: '', topic: '' })
   const [open, setOpen] = useState(null)
   const [source, setSource] = useState('')   // D382 QBSRC.2: '' or JSON [type, name, label]; name null = the whole type
+  const [turned, setTurned] = useState({ at: '', page: 1 })   // the page of the list, and the choice it belongs to
+  const listTop = useRef(null)
   const [busy, setBusy] = useState(false)
   const validity = useQuery({ queryKey: ['qb-study', 'validity'], queryFn: () => api.get('/student/qb/validity').then(r => r.data.data) })   // D165 ST.2
   const packs = useQuery({ queryKey: ['qb-study', 'packs', place.subject, place.chapter],   // D165 ST.3: whole class / class subject / chapter
@@ -36,7 +38,9 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const facets = useQuery({ queryKey: ['qb-study', 'sources', q], enabled: tab === 'questions',
     queryFn: () => api.get('/student/qb/questions', { params: { ...q, facets: 1, per_page: 1 } }).then(r => r.data.meta?.sources ?? []) })
   const asked = tab === 'questions' && source ? { ...q, source_type: sType, source_name: sName ?? undefined } : q
-  const list = useQuery({ queryKey: ['qb-study', tab, asked], queryFn: () => api.get(`/student/qb/${tab}`, { params: asked }).then(r => r.data.data), enabled: tab === 'questions' || (tab === 'resources' ? Boolean(place.subject) : Boolean(place.topic)) })
+  const at = JSON.stringify(asked)
+  const page = tab === 'questions' && turned.at === at ? turned.page : 1                     // another place or source starts at the first page
+  const list = useQuery({ queryKey: ['qb-study', tab, asked, page], queryFn: () => api.get(`/student/qb/${tab}`, { params: page > 1 ? { ...asked, page } : asked }).then(r => r.data), enabled: tab === 'questions' || (tab === 'resources' ? Boolean(place.subject) : Boolean(place.topic)) })
   const item = useQuery({ queryKey: ['qb-study', 'item', open], queryFn: () => api.get(`/student/qb/${open.kind}/${open.id}`).then(r => r.data.data), enabled: Boolean(open) })
 
   useEffect(() => {                                          // back from bKash
@@ -59,6 +63,9 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const sourceOptions = [...new Set(found.map(s => s.type))].flatMap(type => [{ value: JSON.stringify([type, null, null]), label: t('qbst.source_whole', { type: typeName(type) }) },
     ...found.filter(s => s.type === type && s.name).map(s => ({ value: JSON.stringify([type, s.name, s.label]), label: `${typeName(type)}: ${s.label} (${s.questions})` }))])
   if (source && !sourceOptions.some(o => o.value === source)) sourceOptions.push({ value: source, label: sName ? `${typeName(sType)}: ${sLabel}` : t('qbst.source_whole', { type: typeName(sType) }) })   // kept when the place has none
+  const rows = list.data?.data ?? []
+  const meta = tab === 'questions' ? list.data?.meta : null
+  const turn = (n) => { setOpen(null); setTurned({ at, page: n }); listTop.current?.scrollIntoView?.({ block: 'start' }) }
   const pick = (next) => { setOpen(null); setPlace(next) }
 
   const walletFail = (e) => useUiStore.getState().addToast(e.response?.data?.error === 'wallet_insufficient' ? t('wallet.insufficient_topup') : (e.response?.data?.message ?? t('qbst.payment.failed')), 'error')
@@ -106,15 +113,15 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
       <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />
       {tab === 'questions' && sourceOptions.length > 0 && (
         <Select label={t('qbst.source')} placeholder={t('qbst.all_sources')} value={source} name="source" options={sourceOptions} onChange={e => { setOpen(null); setSource(e.target.value) }} />)}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
+      <div ref={listTop} className="grid scroll-mt-20 gap-4 lg:grid-cols-2">
+        <Card className="flex flex-col gap-3">
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />
             : tab === 'resources' && !place.subject ? <EmptyState title={t('qbst.pick_subject')} />
             : list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} />
-            : list.data.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
+            : rows.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
             : (
               <ul className="flex flex-col divide-y" data-testid="qb-study-list">
-                {list.data.map(x => (
+                {rows.map(x => (
                   <li key={x.id}>
                     <button type="button" onClick={() => setOpen({ kind: tab, id: x.id })} className="w-full py-2 text-start flex items-center gap-2 hover:bg-surface-muted">
                       {!x.unlocked && <Lock aria-label={t('qb.locked')} className="h-4 w-4 text-content-muted" />}
@@ -125,6 +132,12 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
                 ))}
               </ul>
             )}
+          {meta?.last_page > 1 && (
+            <nav className="flex flex-wrap items-center gap-2 text-sm" aria-label={t('qbst.pages')} data-testid="qb-study-pages">
+              <Button variant="secondary" disabled={page <= 1} onClick={() => turn(page - 1)}>{t('common.previous')}</Button>
+              <span>{t('qbst.page_of', { page: meta.current_page, last: meta.last_page, n: meta.total })}</span>
+              <Button variant="secondary" disabled={page >= meta.last_page} onClick={() => turn(page + 1)}>{t('common.next')}</Button>
+            </nav>)}
         </Card>
         {open && (
           <Card className="flex flex-col gap-3" data-testid="qb-study-item" aria-live="polite">
