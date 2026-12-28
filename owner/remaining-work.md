@@ -33,3 +33,16 @@ D383-এর বিস্তারিত: `owner/router-attendance-session-brief.
 - শিক্ষার্থীদের নতুন পাসওয়ার্ড বিলি; ছুটির ধরন; বকেয়ার স্বয়ংক্রিয় মনে করানো চালু
 - Super Admin-এর মোবাইল নম্বর, আসল SMS সেবা, আসল কোড SMS ও আসল রিচার্জ পরীক্ষা
 - অ্যাপ 1.1.0 ও Play Console-এর Data safety
+
+## ৫. সবার শেষে: আরও থিম (মালিকের কথা, ২৮ ডিসেম্বর ২০২৬)
+উপরের সব কাজ শেষ হওয়ার পরে, এখন নয়। প্রতিষ্ঠানের থিমের তালিকায় এই ধরনগুলো যোগ হবে:
+1. Glassmorphism
+2. Claymorphism
+3. Neumorphism
+4. Brutalism
+5. Bento Grid
+6. Skeuomorphism
+7. Liquid Glass
+8. Spatial UI
+
+শুরুর আগে যা লাগবে: মালিকের দেখার জন্য নমুনা, নতুন সিদ্ধান্তের সারি (`LOCKED-DECISIONS.md`) ও guard-এ টাস্ক। কীভাবে তৈরি থিম যোগ হয় তার উদাহরণ: SOFT.1 (D385, "Soft Grey")।
