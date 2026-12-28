@@ -10,8 +10,9 @@ import { Input, Select } from '../../components/FormField'
 import SlotCard from '../../features/substitution/SlotCard'
 import { usePageEdit, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useStaffDepartmentStore } from '../../store/staffDepartmentStore'
+import { dhakaDay } from '../../i18n/format'
 
-const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10)
+const day = (n) => dhakaDay(n)
 
 // D200 SUBL.5 /admin/academic/substitutions: the periods of approved teacher leaves that still need a substitute (or wait for an
 // answer); offer a free teacher, withdraw an offer, and - per leave - see every period, replace a confirmed cover or reopen one

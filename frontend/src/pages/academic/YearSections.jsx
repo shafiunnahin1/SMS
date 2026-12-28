@@ -13,6 +13,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import { useYears } from '../../features/academic/useYears'
+import { dhakaDay } from '../../i18n/format'
 
 // D300 (6), D306 AY.4: sections of a class in a coming year, made after its rolls; students divided by roll ranges, odd / even,
 // boys / girls, or moved by hand. Every teacher, staff and the principal.
@@ -21,7 +22,7 @@ export default function YearSections() {
   const term = useTerms()
   const qc = useQueryClient()
   const years = useYears()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dhakaDay()
   const open = (years.data ?? []).filter(y => y.end_date >= today)
   const [pickedYear, setYear] = useState(null)
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')

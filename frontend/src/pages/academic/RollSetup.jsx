@@ -16,6 +16,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { useYears } from '../../features/academic/useYears'
 import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { usePrint } from '../../hooks/usePrint'
+import { dhakaDay } from '../../i18n/format'
 
 // D300 (5) AY.3: rolls of a class in a coming year - exam groups of the previous year with a percentage each (sum 100);
 // the whole class by merit, newcomers after them in admission order. D317 RSU.1: absent/tie rules, hand rolls, finalise. Teachers and all staff; before or after the year starts.
@@ -24,7 +25,7 @@ export default function RollSetup() {
   const term = useTerms()
   const qc = useQueryClient()
   const years = useYears()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dhakaDay()
   const open = (years.data ?? []).filter(y => y.end_date >= today)
   const [pickedYear, setYear] = useState(null)
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')

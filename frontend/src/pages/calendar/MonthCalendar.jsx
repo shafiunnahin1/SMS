@@ -7,7 +7,7 @@ import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import DirIcon from '../../components/DirIcon'
 import { ErrorState } from '../../components/StateViews'
-import { fmtDate } from '../../i18n/format'
+import { fmtDate, dhakaDay } from '../../i18n/format'
 import { timeSpan } from './timeSpan'
 import HijriDate from '../../features/hijri/HijriDate'
 
@@ -67,7 +67,7 @@ export default function MonthCalendar({ endpoint = '/calendar', admin = false })
             {['holiday', 'exam', 'event'].map(k => <li key={k} className={tone[k]}>■ {t(`cal.kind.${k}`)}</li>)}
             <li className="text-content-muted">■ {t('cal.kind.weekly')}</li>
           </ul>
-          <p className="text-sm">{t('hijri.today')}: {fmtDate(new Date(), locale)}<HijriDate date={new Date().toISOString().slice(0, 10)} /></p>
+          <p className="text-sm">{t('hijri.today')}: {fmtDate(new Date(), locale)}<HijriDate date={dhakaDay()} /></p>
           {q.data.hours?.length > 0 && <HoursOfMonth rows={q.data.hours} t={t} locale={locale} />}
           <MonthList data={q.data} t={t} locale={locale} />
         </>

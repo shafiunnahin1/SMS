@@ -7,7 +7,7 @@ import { usePrint } from '../../hooks/usePrint'
 import { useTerms } from '../../hooks/useTerms'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
-import { fmtDate } from '../../i18n/format'
+import { fmtDate, dhakaDay } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
@@ -18,7 +18,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { batchLabel } from '../../lib/batchLabel'
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => dhakaDay()
 const blank = () => ({ record_date: today(), kind: 'sabaq', from_surah: '', from_ayah: '', to_surah: '', to_ayah: '', para_no: '', pages: '', quality: '', mistakes: '', remarks: '' })
 const KINDS = ['sabaq', 'sabqi', 'manzil']
 

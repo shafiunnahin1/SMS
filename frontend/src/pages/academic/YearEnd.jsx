@@ -16,6 +16,7 @@ import Ltr from '../../components/bidi/Ltr'
 import Modal from '../../ui/variants/Modal'
 import { useYears } from '../../features/academic/useYears'
 import { usePageEdit } from '../../features/admin-panel/usePageRole'
+import { dhakaDay } from '../../i18n/format'
 
 // D348 YE.3: "year end and new academic year" - one summary row per class, then the six steps of the picked class with an Open
 // button each. An unfinished earlier step only warns (nothing is blocked); each step keeps its own page and permissions.
@@ -38,7 +39,7 @@ export default function YearEnd() {
   const term = useTerms()
   const area = useLocation().pathname.startsWith('/teacher') ? 'teacher' : 'admin'
   const years = useYears()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dhakaDay()
   const open = (years.data ?? []).filter(y => y.end_date >= today && !y.is_current)
   const [picked, setPicked] = useState(null)
   const yearId = picked ?? String(open[0]?.id ?? '')

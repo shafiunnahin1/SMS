@@ -12,12 +12,11 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
 import Tabs from '../../ui/variants/Tabs'
+import { dhakaDay } from '../../i18n/format'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const TYPES = ['workshop', 'seminar', 'online', 'conference', 'certification']
 const FIELDS = ['title', 'provider', 'type', 'start_date', 'end_date', 'duration_hours', 'venue', 'cost', 'funded_by']
-const iso = (d) => d.toISOString().slice(0, 10)
-const yearAgo = () => { const d = new Date(); d.setDate(d.getDate() - 365); return iso(d) }
 
 // D244 CPD.2 /admin/hr/training and /staff/training: programmes (add, edit; cost recorded only), one programme's teachers (enrol many,
 // complete with hours and a certificate, cancel; a self-reported entry is corrected from the teacher's history), and the printable
@@ -28,7 +27,7 @@ export default function Training() {
   const canManage = useStaffCan('staff.cpd.manage')
   const [tab, setTab] = useState('programs')
   const [open, setOpen] = useState(null)
-  const [range, setRange] = useState(() => ({ from: yearAgo(), to: iso(new Date()) }))
+  const [range, setRange] = useState(() => ({ from: dhakaDay(-365), to: dhakaDay() }))
   const programs = useQuery({ queryKey: ['cpd', 'programs'], enabled: tab === 'programs', queryFn: () => api.get('/training-programs').then(r => r.data.data) })
   const program = useQuery({ queryKey: ['cpd', 'program', open], enabled: !!open, queryFn: () => api.get(`/training-programs/${open}`).then(r => r.data.data) })
   const report = useQuery({ queryKey: ['cpd', 'report', range.from, range.to], enabled: tab === 'report' || (!!open && canManage), queryFn: () => api.get('/hr/cpd-report', { params: range }).then(r => r.data.data) })

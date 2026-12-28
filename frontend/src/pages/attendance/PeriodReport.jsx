@@ -10,6 +10,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useCrud } from '../../features/academic/useCrud'
 import Ltr from '../../components/bidi/Ltr'
+import { dhakaMonth } from '../../i18n/format'
 
 // D197 AAD.4 /admin/attendance/periods: per subject attendance % of a batch in a month (from the period attendance)
 export default function PeriodReport() {
@@ -18,7 +19,7 @@ export default function PeriodReport() {
   const batches = useCrud('batches').list
   const [batchId, setBatchId] = useState('')
   const [subjectId, setSubjectId] = useState('')
-  const [month, setMonth] = useState(new Date().toISOString().slice(0, 7))
+  const [month, setMonth] = useState(dhakaMonth())
   const batch = (batches.data ?? []).find(b => String(b.id) === batchId)
   const programId = batch ? (batch.program_id ?? batch.program?.id) : null
   const subjects = useCrud('subjects', { params: { program_id: programId }, enabled: Boolean(programId) }).list

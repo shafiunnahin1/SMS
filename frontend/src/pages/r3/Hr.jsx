@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 import { useLocale } from '../../ui/I18nProvider'
-import { dayOf, fmtDate, fmtMoney } from '../../i18n/format'
+import { dayOf, fmtDate, fmtMoney, dhakaMonth } from '../../i18n/format'
 import ResourcePage from '../../features/r3/ResourcePage'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -19,7 +19,7 @@ import Ltr from '../../components/bidi/Ltr'
 
 // R3.4-R3.8 HR and payroll pages (docs/modules/staff-payroll.md, staff-leave.md). Salary data is sensitive (D33): the API alone decides
 // who sees it; these pages only show what it returns. Every amount comes from the server's calculator.
-const thisMonth = () => new Date().toISOString().slice(0, 7)
+const thisMonth = () => dhakaMonth()
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' })
 // the server refuses these without a reason, so the form asks for it
 const REASON = [{ name: 'reason', label: 'r3.reason', required: true, wide: true }]

@@ -12,6 +12,7 @@ import { ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtHijri } from '../../features/hijri/hijri'
+import { dhakaDay } from '../../i18n/format'
 
 // D214 MAD.1 /admin/settings/madrasa: the hifz switch and its settings (pages a para, days before "behind", parents' view);
 // D214 MAD.2: the Hijri calendar display; D214 MAD.3: second-language names; D214 MAD.4: grade labels
@@ -64,7 +65,7 @@ function HijriSettings() {
   const cur = f ?? (q.data ? { secondary: q.data.secondary, hijri_offset: String(q.data.hijri_offset) } : null)
   if (q.isPending) return <Loader />
   if (q.isError || !cur) return <ErrorState onRetry={q.refetch} />
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dhakaDay()
   const save = async (e) => {
     e.preventDefault()
     setBusy(true)

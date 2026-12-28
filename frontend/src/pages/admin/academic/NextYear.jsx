@@ -19,6 +19,7 @@ import StudentForm from '../../../features/students/StudentForm'   // D335 FAF.1
 import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePageEdit, usePageRole } from '../../../features/admin-panel/usePageRole'
+import { dhakaDay } from '../../../i18n/format'
 
 // D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
 // (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
@@ -28,7 +29,7 @@ export default function NextYear() {
   const qc = useQueryClient()
   const isAdmin = usePageEdit()   // YE.2 (D337 (5), D317 (C)(a)): the admin, or a person with this page ticked "edit", may do every admin action here
   const years = useYears()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = dhakaDay()
   const open = (years.data ?? []).filter(y => y.end_date >= today)
   const [pickedYear, setYear] = useState(null)
   const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')

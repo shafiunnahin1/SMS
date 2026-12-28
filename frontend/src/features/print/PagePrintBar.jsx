@@ -7,6 +7,7 @@ import Button from '../../components/Button'
 import { useUiStore } from '../../store/uiStore'
 import { useInstitutionStore } from '../../store/institutionStore'
 import { pageJpg, pagePdf, save, sharePage } from './pageExport'
+import { dhakaDay } from '../../i18n/format'
 
 // D360 MENU.2: Print, PDF, JPG and Share above the page. D361 PRB.1: only where there is something to print - a list (a table)
 // or a receipt or other document marked data-printable; not on dashboards, profile, settings or the AI chat. The cash book and
@@ -42,7 +43,7 @@ export default function PagePrintBar() {
     title: area.querySelector('h1')?.textContent ?? document.title,
     date: new Date().toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'bn-BD'),
   })
-  const name = () => `${(pathname.split('/').filter(Boolean).pop() || 'page')}-${new Date().toISOString().slice(0, 10)}`
+  const name = () => `${(pathname.split('/').filter(Boolean).pop() || 'page')}-${dhakaDay()}`
   const run = (fn) => async (e) => {
     const area = printAreaOf(e.currentTarget)
     if (!area) return

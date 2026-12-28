@@ -14,10 +14,11 @@ import LineChart from '../../components/charts/LineChart'
 import BarChart from '../../components/charts/BarChart'
 import PrintButton from '../../components/PrintButton'
 import { batchLabel } from '../../lib/batchLabel'
+import { dhakaMonth } from '../../i18n/format'
 
 // D248 ANL.2: analytics pages, monthly or yearly (the API decides who sees what; D248 access, ANL.1).
 // mode: admin (institution, a batch, a student) | accountant (fee figures) | teacher (own batches and their students) | parent (a child) | student (self)
-const thisMonth = () => new Date().toISOString().slice(0, 7)
+const thisMonth = () => dhakaMonth()
 const fmt = (v) => (v === null || v === undefined ? '—' : `${v}%`)
 const delta = (cur, prev) => (typeof cur === 'number' && typeof prev === 'number' ? Math.round((cur - prev) * 100) / 100 : undefined)
 
