@@ -190,6 +190,9 @@ R21_APPROVED.update({'LGL.1': ('D379', ['CPL.3'])})   # D379: privacy policy and
 R21_TABLES.update({'LGL.1': {'institution_legal_texts': 'D379'}})
 R21_CONTROLLERS.update({'LGL.1': {'LegalTextController': 'D379', 'PublicLegalController': 'D379'}})
 R21_APPROVED.update({'SOFT.1': ('D385', ['LGL.1'])})   # D385: a soft look as a ready-made theme
+# D386: weekly holiday, hours by date, push sound, morning alarm
+R21_APPROVED.update({'HRS.1': ('D386', ['WIFI.2']), 'HRS.2': ('D386', ['HRS.1']), 'SND.1': ('D386', ['HRS.2']), 'WAKE.1': ('D386', ['SND.1'])})
+R21_CONTROLLERS.update({'HRS.1': {'WeeklyHolidayController': 'D386'}, 'HRS.2': {'InstitutionHoursController': 'D386'}, 'WAKE.1': {'AlarmController': 'D386'}})
 R21_ADDITIONAL_DECISIONS.update({'QBSRC.1': [*R21_ADDITIONAL_DECISIONS.get('QBSRC.1', []), 'D384']})   # D384: how the source type is worked out
 R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
 R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
