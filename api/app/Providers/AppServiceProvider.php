@@ -34,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         User::observe(UserObserver::class);
+        \App\Services\Calendar\Alarms::listen();   // D386 (4) WAKE.1
 
         // R3.10 (accounting.md §3): money records ask for their voucher after their own transaction commits
         $post = fn (string $source, $model) => \App\Jobs\PostAccountingVoucher::dispatch($source, (int) $model->id, (int) $model->institution_id)->afterCommit();

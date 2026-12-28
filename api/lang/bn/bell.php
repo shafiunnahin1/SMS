@@ -118,7 +118,7 @@ return [
     'presence_in_title' => 'চেক-ইন', 'presence_in_body' => 'আজ :time-এ আপনার চেক-ইন হয়েছে।',
     'presence_out_title' => 'চেক-আউট', 'presence_out_body' => 'আজ :time-এ আপনার চেক-আউট হয়েছে।',
     'presence_off_title' => 'হাজিরার ফোন চালু নেই', 'presence_off_body' => 'আপনার স্বয়ংক্রিয় হাজিরা বন্ধ। অ্যাপে "লোকেশন চালু করুন" চাপুন।',   // D383 (4), (13) WIFI.2
-    'presence_silent_title' => 'হাজিরার ফোন সাড়া দিচ্ছে না', 'presence_silent_body' => 'আপনার ফোন থেকে গত কর্মদিবসে কোনো সাড়া আসেনি। IPS Live অ্যাপটি একবার খুলুন।',
+    'presence_silent_title' => 'হাজিরার ফোন সাড়া দিচ্ছে না', 'presence_silent_body' => 'আপনার ফোন থেকে গত কর্মদিবসে কোনো সাড়া আসেনি। প্রতিষ্ঠানের অ্যাপটি একবার খুলুন।',
     'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => ':date তারিখের আপনার হাজিরা অফিস থেকে দেওয়া বা বদলানো হয়েছে।',
     'request_presence_phone_title' => 'হাজিরার নতুন ফোন', 'request_presence_phone_body' => ':name-এর হাজিরার নতুন ফোন অনুমোদনের অপেক্ষায় আছে।',
     'presence_phone_approved_title' => 'হাজিরার ফোন', 'presence_phone_approved_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়েছে। অ্যাপটি একবার খুলুন।',

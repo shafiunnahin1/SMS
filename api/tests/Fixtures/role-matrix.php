@@ -560,6 +560,10 @@ return [
     'PUT api/v1/push-preference' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
     'GET api/v1/admin/settings/push' => ['admin'],
     'PUT api/v1/admin/settings/push' => ['admin'],
+    'GET api/v1/alarm' => ['admin', 'teacher', 'accountant', 'parent', 'student'],   // D386 WAKE.1
+    'PUT api/v1/alarm' => ['admin', 'teacher', 'accountant', 'parent', 'student'],
+    'GET api/v1/admin/settings/alarm' => ['admin'],
+    'PUT api/v1/admin/settings/alarm' => ['admin'],
     'GET api/v1/sms/templates' => ['admin'],   // D374 CPL.1
     'POST api/v1/sms/templates' => ['admin'],
     'POST api/v1/sms/templates/preview' => ['admin'],

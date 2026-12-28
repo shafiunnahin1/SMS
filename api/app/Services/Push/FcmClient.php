@@ -44,16 +44,27 @@ class FcmClient
     public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null, bool $dataOnly = false, bool $alerts = false): string
     {
         $tag = (string) ($data['notification_id'] ?? '');
+        return $this->deliver([
+            'token' => $pushToken,
+            'data' => array_map('strval', $data),
+        ] + ($dataOnly ? [] : ['notification' => ['title' => $title, 'body' => $body]]) + ($dataOnly ? ['android' => ['priority' => 'HIGH']] : ($link === null
+            ? ['android' => ['notification' => ['channel_id' => $alerts ? 'ips_alerts' : 'ips_general', 'tag' => $tag] + ($alerts ? self::LOUD : [])]]
+            : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]])));
+    }
+
+    /** D386 (4) WAKE.1: data for the app itself, nothing is shown and nothing sounds; of several waiting ones the phone gets only the last */
+    public function silent(string $pushToken, array $data, string $collapse): string
+    {
+        return $this->deliver(['token' => $pushToken, 'data' => array_map('strval', $data), 'android' => ['priority' => 'NORMAL', 'collapse_key' => $collapse]]);
+    }
+
+    private function deliver(array $message): string
+    {
         try {
             $access = $this->accessToken();
             if (!is_string($access)) return $access === null ? self::RETRY : self::FAILED;
             $res = Http::withToken($access)->acceptJson()->timeout((int) config('services.fcm.timeout'))
-                ->post('https://fcm.googleapis.com/v1/projects/' . config('services.fcm.project_id') . '/messages:send', ['message' => [
-                    'token' => $pushToken,
-                    'data' => array_map('strval', $data),
-                ] + ($dataOnly ? [] : ['notification' => ['title' => $title, 'body' => $body]]) + ($dataOnly ? ['android' => ['priority' => 'HIGH']] : ($link === null
-                    ? ['android' => ['notification' => ['channel_id' => $alerts ? 'ips_alerts' : 'ips_general', 'tag' => $tag] + ($alerts ? self::LOUD : [])]]
-                    : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]]))]);
+                ->post('https://fcm.googleapis.com/v1/projects/' . config('services.fcm.project_id') . '/messages:send', ['message' => $message]);
         } catch (ConnectionException) {
             return self::RETRY;
         }

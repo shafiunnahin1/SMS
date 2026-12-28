@@ -407,7 +407,7 @@ return [
     'next_due_after_payment' => 'পরের পরিশোধের তারিখ জমার তারিখের পরে হতে হবে।',   // D325 RCT.4
     // D383 WIFI.1
     'presence_not_staff' => 'এই হাজিরা শুধু শিক্ষক, কর্মকর্তা ও কর্মচারীর জন্য।',
-    'presence_phone_only' => 'স্বয়ংক্রিয় হাজিরা শুধু Android ফোনের IPS Live অ্যাপে চলে।',
+    'presence_phone_only' => 'স্বয়ংক্রিয় হাজিরা শুধু Android ফোনের প্রতিষ্ঠানের অ্যাপে চলে।',
     'presence_phone_taken' => 'এই ফোনটি অন্য একজনের হাজিরার ফোন। এক ফোনে দুজনের হাজিরা হয় না।',
     'presence_consent_needed' => 'আগে নিয়মটি পড়ে রাজি জানাতে হবে।',
     'presence_already_decided' => 'এটির সিদ্ধান্ত আগেই হয়ে গেছে।',

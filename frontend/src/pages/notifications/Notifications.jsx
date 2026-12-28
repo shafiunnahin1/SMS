@@ -11,6 +11,7 @@ import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { useNotificationsUrl } from '../../features/notifications/useNotificationsUrl'
 import PushChoice from '../../features/push/PushChoice'
+import AlarmChoice from '../../features/alarm/AlarmChoice'
 
 // D365 BELL.2 /notifications: every bell message of the signed-in person, older ones too; a row opens its page and is marked read
 export default function Notifications() {
@@ -31,6 +32,7 @@ export default function Notifications() {
     <div>
       <PageHeader title={t('notifications.heading')} actions={unread > 0 && <Button variant="secondary" onClick={readAll}>{t('notifications.read_all')}</Button>} />
       <PushChoice />
+      <AlarmChoice />
       {q.isPending && <Loader />}
       {q.isError && !rows.length && <ErrorState onRetry={() => q.refetch()} />}
       {q.isSuccess && !rows.length && <EmptyState title={t('notifications.empty')} />}

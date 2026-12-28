@@ -176,6 +176,7 @@ class SmsService
 - **একটি বার্তা = একটি ফোন।** সার্ভার ব্যবহারকারীর সব সক্রিয় `mobile_devices` সারিতে আলাদা আলাদা পাঠায়।
 - পাঠানো queue-তে: `SendPushJob` (`TenantAwareJob` + `institutionId`, D25), `afterCommit()` — ঘটনাটি DB-তে লেখা হলে তবেই push (D199-এর ধারা: বিজ্ঞপ্তি ঘটনার সাথে লেখা DB সারি)।
 - **শব্দ ও কম্পন (D386 (3), SND.1):** Android অ্যাপ 1.2.0 বা পরের হলে `android.notification.channel_id` = `ips_alerts` (শব্দ, কম্পন, পর্দার ওপরে ভেসে ওঠা; Android 8-এর আগের ফোনের জন্য `sound`, `default_vibrate_timings`, `notification_priority`); পুরোনো অ্যাপে আগের মতো `ips_general`। সংস্করণ `mobile_devices.app_version` থেকে (`MobileDevice::hasAlerts()`)। ফোনের সাইলেন্ট ও "বিরক্ত করবেন না" বহাল। ব্রাউজারে `push-sw.js` কম্পন চায়; শব্দ ব্রাউজারের, কিছু ব্রাউজার কম্পন মানে না। অ্যাপের অংশ: `owner/sound-alarm-session-brief.md`।
+- **সকালের অ্যালার্ম (D386 (4), WAKE.1):** `SendAlarmsJob` শব্দহীন, শুধু-`data` বার্তা পাঠায়: `type=alarms`, `at` = সামনের ১৪ দিনের মুহূর্তের JSON তালিকা (নাম নয়; ফাঁকা তালিকা = অ্যালার্ম বন্ধ), `priority` NORMAL, `collapse_key` = `alarms`। শুধু `MobileDevice::hasAlerts()` ফোনে। কখন: সময়সূচি, ছুটি, অনুমোদিত ছুটি বা পছন্দ বদলালে (এক মিনিট পরে, একবারে), আর প্রতি শুক্রবার (`alarms:send`)। পুশের সুইচ বন্ধ থাকলেও যায়, কারণ এটি বার্তা নয়।
 - FCM-এর উত্তর:
   - সফল → পাঠানো হয়েছে ধরা হয় (FCM "পৌঁছেছে/পড়েছে" জানায় না; সেটির দাবি করা হয় না)।
   - `UNREGISTERED` / `INVALID_ARGUMENT` (token অচল) → সেই `mobile_devices`-এর token মুছে দেওয়া; আর চেষ্টা নয়।

@@ -13,6 +13,7 @@ import { ErrorState } from '../../components/StateViews'
 import { toFormData, multipart } from '../students/formData'
 import PhotoField from '../photo/PhotoField'
 import PushChoice from '../push/PushChoice'
+import AlarmChoice from '../alarm/AlarmChoice'
 
 const PUBLIC = ['qualification', 'bio', 'phone']
 const errorOf = (e, t) => e?.response?.data?.message ?? t('common.error')
@@ -88,6 +89,7 @@ export default function OwnProfile() {
         </Card>
       )}
       <PushChoice />
+      <AlarmChoice />
     </div>
   )
 }

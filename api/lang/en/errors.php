@@ -407,7 +407,7 @@ return [
     'next_due_after_payment' => 'The next due date must be after the payment date.',   // D325 RCT.4
     // D383 WIFI.1
     'presence_not_staff' => 'This attendance is only for teachers, officers and staff.',
-    'presence_phone_only' => 'Automatic attendance works only in the IPS Live app on an Android phone.',
+    'presence_phone_only' => 'Automatic attendance works only in your institution\'s app on an Android phone.',
     'presence_phone_taken' => 'This phone gives the attendance of another person. One phone cannot serve two people.',
     'presence_consent_needed' => 'Please read the notice and agree first.',
     'presence_already_decided' => 'This was decided already.',

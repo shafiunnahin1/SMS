@@ -1,5 +1,6 @@
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
+import { tellAlarm } from '../alarm/appAlarm'
 import { browserLogin, browserLogout, PLATFORM_ROLES } from './browserPush'
 
 // D365 (2), (8) PUSH.2: the link with the IPS Live app, which opens this site inside itself. The names (window.IPSLivePush, the event
@@ -44,6 +45,7 @@ export function startAppPush() {
 
 /** just before the logout; a slow or failed answer does not hold it up (the server forgets the phone at the logout too) */
 export async function forgetAppPhone() {
+  tellAlarm({ type: 'clear' })   // D386 (4): no alarm for somebody who left this phone
   const phone = appPhone()
   if (!phone) return browserLogout(useAuthStore.getState().user)
   await api.delete('/push-device', { data: { device_uuid: phone.device_uuid }, background: true, timeout: 3000 }).catch(() => {})

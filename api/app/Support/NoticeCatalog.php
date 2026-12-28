@@ -127,7 +127,7 @@ final class NoticeCatalog
         'portal_page_settings.parent' => self::SETTINGS,
         'portal_page_settings.student' => self::SETTINGS,
         'risk.settings' => self::SETTINGS,
-        'push_settings.updated' => self::SETTINGS,
+        'push_settings.updated' => self::SETTINGS, 'alarm.settings' => self::SETTINGS,   // D386 WAKE.1
         'sms_events.updated' => self::SETTINGS,
         'sms_template.created' => self::SETTINGS, 'sms_template.updated' => self::SETTINGS,   // D374 CPL.1
         'sms_sender.removed' => self::SETTINGS,

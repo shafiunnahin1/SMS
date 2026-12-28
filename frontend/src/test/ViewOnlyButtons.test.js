@@ -16,6 +16,7 @@ const ELSEWHERE = new RegExp('^(test|layouts|router|pages/(writer|student|parent
 const NOT_THE_PAGE = {
   'components/NotificationBell.jsx': ['readAll'],                          // one's own notifications
   'features/push/PushChoice.jsx': ['change(', 'press'],                             // one's own push choice (D365 PUSH.2, D378 WPUSH.2)
+  'features/alarm/AlarmChoice.jsx': ['change('],                                      // one's own morning alarm (D386 WAKE.1)
   'pages/notices/NoticeBoard.jsx': ['ack('],                               // one's own "I have read it"
   'pages/calendar/CalendarView.jsx': ['act('],                             // one's own registration for an event
   'features/branches/BranchSessionBanner.jsx': ['leave'],                  // leaving a branch one has entered

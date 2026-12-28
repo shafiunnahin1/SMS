@@ -371,6 +371,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/push-preference',            [\App\Http\Controllers\Push\PushDeviceController::class, 'setPreference']);
         Route::get('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'show'])->middleware('role:admin');
         Route::put('/admin/settings/push',        [\App\Http\Controllers\Push\PushSettingController::class, 'update'])->middleware('role:admin');
+        // D386 (4) WAKE.1: the morning alarm in the IPS Live app
+        Route::get('/alarm',                      [\App\Http\Controllers\Calendar\AlarmController::class, 'show']);
+        Route::put('/alarm',                      [\App\Http\Controllers\Calendar\AlarmController::class, 'update'])->middleware('throttle:30,1');
+        Route::get('/admin/settings/alarm',       [\App\Http\Controllers\Calendar\AlarmController::class, 'settings'])->middleware('role:admin');
+        Route::put('/admin/settings/alarm',       [\App\Http\Controllers\Calendar\AlarmController::class, 'saveSettings'])->middleware('role:admin');
 
         Route::get('/batches',                    [BatchController::class, 'index']);   // Step 4.1 (also the admission form's list)
         Route::get('/programs',                   [ProgramController::class, 'index']);

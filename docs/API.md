@@ -564,6 +564,8 @@ POST /teacher-attendance/requests/{teacher|staff}/{id}/decision   same; {decisio
 POST /teacher-attendance/cancel, /hr/staff-attendance/cancel   WIFI.6; {teacher_id|staff_id, date, note?}: the entry goes, its values stay in the audit log, no router or device fills the day again
 GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial; each person with by_hand and phone: none|unknown|off|on (WIFI.2)
 GET  /presence/review                          admin; {clock, payroll, silent, together}
+GET|PUT /alarm                                 every signed-in person of an institution, own choice (D386 WAKE.1); {on?, minutes? 5-180} -> {institution_on, applies, on, minutes, min, max, missing: null|weekly|hours, times: [the moments of the next 14 days]}
+GET|PUT /admin/settings/alarm                  admin; {enabled} -> {enabled, weekly_set}
 GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)
 PUT|DELETE /writer/push-device                 content_writer, content_moderator, super_admin on the central host, own browser; as /push-device, platform: web only, kept in platform_push_devices (D378 WPUSH.3)
 GET|PUT /writer/push-preference                the same people, own choice; {on} -> {offered, on, web}; offered = the server has the public Firebase values (D378 WPUSH.3)
