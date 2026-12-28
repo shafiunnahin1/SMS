@@ -63,6 +63,9 @@
   body.printing-page [data-print-area] table { border-collapse: collapse; }
   body.printing-page [data-print-area] table:not(.receipt-print table), body.printing-page [data-print-area] :is(th, td):not(.receipt-print *) { border: 1px solid black !important; }
   body.printing-page [data-print-area] { position: absolute; top: 0; inset-inline-start: 0; inset-inline-end: 0; }
+  /* "Print" in a window over the page prints only what the window holds, not the page below it */
+  body.printing-window *:not([data-print-window]):not([data-print-window] *):not(:has([data-print-window])) { display: none !important; }
+  body.printing-window .fixed:has([data-print-window]), body.printing-window [role="dialog"]:has([data-print-window]) { display: block; position: static; max-height: none; overflow: visible; padding: 0; background: none; box-shadow: none; }
 }
 
 /* D361: a page print is A4 portrait (a phone otherwise offers Letter); a named page, so the receipt (two copies side by side,

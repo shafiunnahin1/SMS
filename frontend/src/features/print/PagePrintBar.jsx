@@ -16,11 +16,13 @@ const OWN = ['/admin/fees/cashbook', '/accountant/cashbook']
 // the student list has its own print page (all students, A4 tables); the screen list would print only its first page (D361)
 const OWN_RE = [/\/question-bank\/papers\/\d+\/preview$/, /\/students$/]
 // a table that never goes on paper (the theme page's sample, data-noprint) is nothing to print (MENU.21)
-export const hasPrintable = (area) => [...(area?.querySelectorAll('table, [data-printable]') ?? [])].some(el => !el.closest('[data-noprint]'))
+// a window (data-print-window) over the page has its own bar: what it holds does not count for the page below
+export const hasPrintable = (area) => [...(area?.querySelectorAll('table, [data-printable]') ?? [])].some(el => !el.closest('[data-noprint]') && (el.closest('[data-print-area]') ?? area) === area)
 
 export const printAreaOf = (bar) => bar?.closest('[data-print-root]')?.querySelector('[data-print-area]')
 
-export default function PagePrintBar() {
+/** Inside a window: `<div data-print-root data-print-window><PagePrintBar title=… /><div data-print-area>…`; `title` is what the paper is of */
+export default function PagePrintBar({ title }) {
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const institution = useInstitutionStore(s => s.institution)
@@ -40,7 +42,7 @@ export default function PagePrintBar() {
   if (OWN.some(p => pathname === p || pathname.startsWith(p + '/')) || OWN_RE.some(r => r.test(pathname))) return null
   const meta = (area) => ({
     institution: nameIn(institution, i18n.language),
-    title: area.querySelector('h1')?.textContent ?? document.title,
+    title: title ?? area.querySelector('h1')?.textContent ?? document.title,
     date: new Date().toLocaleDateString(i18n.language === 'en' ? 'en-GB' : 'bn-BD'),
   })
   const name = () => `${(pathname.split('/').filter(Boolean).pop() || 'page')}-${dhakaDay()}`
@@ -50,9 +52,10 @@ export default function PagePrintBar() {
     setBusy(true)
     try { await fn(area) } catch (e) { toast(t(e?.message === 'too_long' ? 'page_print.too_long' : 'page_print.failed'), 'error') } finally { setBusy(false) }
   }
-  const print = () => {
-    document.body.classList.add('printing-page')
-    const done = () => { document.body.classList.remove('printing-page'); window.removeEventListener('afterprint', done) }
+  const print = (e) => {
+    const marks = ['printing-page', ...(e.currentTarget.closest('[data-print-window]') ? ['printing-window'] : [])]
+    document.body.classList.add(...marks)
+    const done = () => { document.body.classList.remove(...marks); window.removeEventListener('afterprint', done) }
     window.addEventListener('afterprint', done)
     window.print()
   }

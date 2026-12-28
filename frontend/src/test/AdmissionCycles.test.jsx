@@ -57,6 +57,10 @@ describe('admission cycles (D209 ACY.1)', () => {
     fireEvent.click(await screen.findByText('Applications'))
     expect(screen.queryByText('New admission cycle')).toBeNull()
     expect(screen.queryByText('Close applications')).toBeNull()
+    const paper = await screen.findByTestId('print-table')   // the list on paper: every application, only the columns this cycle has
+    expect([...paper.querySelectorAll('th')].map(h => h.textContent)).toEqual(['No.', 'Name', 'Application no.', 'Mobile', 'Application fee'].map((h, i) => (i ? h : paper.querySelector('th').textContent)))
+    expect([...paper.querySelectorAll('tbody tr')].map(r => r.textContent)).toEqual(['1RafiA30-AAAAA01711000001Due', '2MimA30-BBBBB01711000002Paid'])
+    expect(screen.getByRole('dialog')).toContainElement(screen.getByTestId('page-print-bar'))
     const take = await screen.findAllByText('Take cash fee')
     expect(take).toHaveLength(1)                       // only the unpaid one
     expect(screen.queryByText('Reverse')).toBeNull()   // the admin's

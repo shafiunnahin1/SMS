@@ -70,12 +70,12 @@ export default function Subscription() {
       </span>) },
     { key: 'state', label: t('subscription.state'), render: m => <span className="flex flex-col gap-1"><StatusBadge status={m.state} />
       {m.cancel_at_period_end && <span className="text-xs text-content-muted">{t('subscription.removing')}</span>}
-      {m.current_period_end && <Button write variant="ghost" onClick={() => toggleCancel(m)} data-cancel={m.module_key}>{t(m.cancel_at_period_end ? 'subscription.resume' : 'subscription.remove')}</Button>}</span> },
+      {m.current_period_end && <span data-noprint><Button write variant="ghost" onClick={() => toggleCancel(m)} data-cancel={m.module_key}>{t(m.cancel_at_period_end ? 'subscription.resume' : 'subscription.remove')}</Button></span>}</span> },
     { key: 'ends', label: t('subscription.period'), render: m => m.current_period_end ? t('subscription.period_ends', { date: fmtDate(m.current_period_end, locale) })
       : m.trial_ends_at ? t('subscription.trial_ends', { date: fmtDate(m.trial_ends_at, locale) }) : '—' },
     { key: 'monthly_price', label: t('subscription.monthly'), render: m => <Ltr>{fmtMoney(m.monthly_price, locale)}</Ltr> },
     { key: 'yearly_price', label: t('subscription.yearly'), render: m => <Ltr>{fmtMoney(m.yearly_price, locale)}</Ltr> },
-    { key: 'select', label: t('subscription.select'), action: true, render: m => (
+    { key: 'select', label: t('subscription.select'), action: true, noprint: true, render: m => (
       <Select aria-label={`${t('subscription.select')}: ${name(m.module_key)}`} className="w-32" data-module={m.module_key} value={picked[m.module_key] ?? ''}
         onChange={e => pick(m.module_key, e.target.value)}
         options={[{ value: '', label: '—' }, { value: 'monthly', label: t('subscription.monthly') }, { value: 'yearly', label: t('subscription.yearly') }]} />) },

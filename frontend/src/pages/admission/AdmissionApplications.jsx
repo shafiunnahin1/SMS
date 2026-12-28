@@ -11,11 +11,13 @@ import StatusBadge from '../../components/StatusBadge'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { useCrud } from '../../features/academic/useCrud'
+import PagePrintBar from '../../features/print/PagePrintBar'
+import PrintTable from '../../features/print/PrintTable'
 import LeadAdmitForm from '../../features/leads/LeadAdmitForm'   // D335 FAF.2
 
 // D209 ACY.2: one cycle's applications, oldest first, with paid / unpaid. While the cycle is open the admin or the accountant
 // takes the fee in cash (the server sets the amount, an APP- receipt); the admin can reverse a payment (a new negative row).
-export default function AdmissionApplications({ cycleId, isAdmin, mode, programId }) {
+export default function AdmissionApplications({ cycleId, title, isAdmin, mode, programId }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const qc = useQueryClient()
@@ -60,8 +62,17 @@ export default function AdmissionApplications({ cycleId, isAdmin, mode, programI
   }
 
   if (!rows.length) return <EmptyState title={t('admission.no_applications')} />
+  const some = (k) => rows.some(l => l[k] !== null && l[k] !== undefined && l[k] !== '')
+  const fee = Number(meta.application_fee) > 0
+  const paper = [[t('admission.col_name'), l => l.name], [t('admission.col_no'), l => <Ltr>{l.application_no}</Ltr>], [t('admission.col_phone'), l => <Ltr>{l.phone}</Ltr>],   // on paper: only the columns this cycle has
+    some('test_roll') && [t('admission.roll'), l => l.test_roll], some('test_marks') && [t('admission.col_marks'), l => l.test_marks],
+    some('list_status') && [t('admission.col_result'), l => l.list_status && t(`status.list_${l.list_status}`)], fee && [t('admission.fee'), l => t(`status.${l.paid ? 'paid' : 'due'}`)]].filter(Boolean)
   return (
-    <div className="flex flex-col gap-2">
+    <div data-print-root data-print-window>
+    <PagePrintBar title={title} />
+    <div data-print-area>
+    <PrintTable caption={`${title} — ${t('admission.applications_button')}`} head={paper.map(c => c[0])} rows={rows.map(l => paper.map(c => c[1](l)))} />
+    <div className="flex flex-col gap-2" data-noprint>
     <ul className="flex flex-col divide-y divide-line" data-testid="applications">
       {rows.map(l => (
         <li key={l.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
@@ -91,6 +102,8 @@ export default function AdmissionApplications({ cycleId, isAdmin, mode, programI
       onDone={() => { setAdmitting(null); refresh() }} onCancel={() => setAdmitting(null)}
       batches={(batches.data ?? []).filter(b => !programId || String(b.program_id ?? b.program?.id) === String(programId))} />}
     {marking && <div><Button write onClick={saveMarks} loading={saving} data-action="save-marks">{t('admission.save_marks')}</Button></div>}
+    </div>
+    </div>
     </div>
   )
 }

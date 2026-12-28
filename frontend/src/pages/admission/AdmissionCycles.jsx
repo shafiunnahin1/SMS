@@ -153,7 +153,7 @@ export default function AdmissionCycles() {
       </Modal>
 
       <Modal open={!!apps} onClose={() => { setApps(null); refresh() }} title={apps?.name ?? ''}>
-        {apps && <AdmissionApplications cycleId={apps.id} isAdmin={isAdmin} mode={apps.rule.mode} programId={apps.program?.id} />}
+        {apps && <AdmissionApplications cycleId={apps.id} title={apps.name} isAdmin={isAdmin} mode={apps.rule.mode} programId={apps.program?.id} />}
       </Modal>
 
       <Modal open={!!draw} onClose={() => setDraw(null)} title={t('admission.run_lottery')}>

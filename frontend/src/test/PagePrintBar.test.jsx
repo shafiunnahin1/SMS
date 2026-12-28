@@ -1,8 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen, act, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import '../i18n'
 import PagePrintBar, { printAreaOf } from '../features/print/PagePrintBar'
+import DataTable from '../components/DataTable'
 import { sheetOf } from '../features/print/pageExport'
 
 // D360 MENU.2: Print, PDF, JPG and Share on every page; the cash book keeps its own register buttons
@@ -153,5 +154,30 @@ describe('tables on paper (owner 2026-12-25)', () => {
     expect(wrap.querySelector('#a').style.borderCollapse).toBe('collapse')
     for (const el of wrap.querySelectorAll('#b, #b td')) expect(el.style.border).toBe('')
     wrap.parentElement.remove()
+  })
+})
+
+// owner 2026-12-29: the subscription's empty "choose" column on paper, and no print button in the window of an admission cycle's applications
+describe('small faults on paper', () => {
+  it('leaves a column of choices off the paper, heading and cells', () => {
+    const { container } = render(<DataTable columns={[{ key: 'm', label: 'Module' }, { key: 's', label: 'Choose', action: true, noprint: true, render: () => <select><option>none</option></select> }]} data={[{ id: 1, m: 'Fees' }]} />)
+    expect(container.querySelectorAll('th')).toHaveLength(2)
+    const wrap = sheetOf(container)
+    expect([...wrap.querySelectorAll('th, td')].map(c => c.textContent)).toEqual(['Module', 'Fees'])
+    wrap.parentElement.remove()
+  })
+
+  it('a window prints what it holds, with its own bar and title; the page below gets no bar from it', () => {
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {})
+    at('/admin/admission', <div data-print-root data-print-window data-testid="window"><PagePrintBar title="Six 2027" /><div data-print-area><table><tbody><tr><td>Rafi</td></tr></tbody></table></div></div>)
+    const bars = screen.getAllByTestId('page-print-bar')
+    expect(bars).toHaveLength(1)
+    expect(screen.getByTestId('window')).toContainElement(bars[0])
+    fireEvent.click(screen.getByRole('button', { name: 'প্রিন্ট' }))
+    expect(print).toHaveBeenCalledOnce()
+    expect([...document.body.classList]).toEqual(expect.arrayContaining(['printing-page', 'printing-window']))
+    window.dispatchEvent(new Event('afterprint'))
+    expect(document.body.className).not.toMatch(/printing/)
+    print.mockRestore()
   })
 })
