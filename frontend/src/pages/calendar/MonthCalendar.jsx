@@ -25,7 +25,7 @@ export default function MonthCalendar({ endpoint = '/calendar', admin = false })
   const q = useQuery({ queryKey: ['calendar', endpoint, month], queryFn: () => api.get(endpoint, { params: { month } }).then(r => r.data.data) })
   const [y, m] = month.split('-').map(Number)
   const shift = (n) => setMonth(ym(new Date(y, m - 1 + n, 1)))
-  const title = new Intl.DateTimeFormat(TAG[locale] ?? TAG.bn, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(y, m - 1, 1))
+  const title = new Intl.DateTimeFormat(TAG[locale] ?? TAG.bn, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)))
   const days = new Date(y, m, 0).getDate()
   const lead = (new Date(y, m - 1, 1).getDay() + 1) % 7   // Saturday first
   const weekdays = [6, 0, 1, 2, 3, 4, 5].map(d => new Intl.DateTimeFormat(TAG[locale] ?? TAG.bn, { weekday: 'short' }).format(new Date(2026, 10, 1 + d)))
