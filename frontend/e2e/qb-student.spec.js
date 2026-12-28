@@ -51,9 +51,9 @@ test('QB.9 a student reads a question free and sees the answer priced', async ({
   await student.locator('form button[type="submit"]').click()
   await expect(student).toHaveURL(/\/student\/question-bank/)
 
-  await student.locator('[data-testid="qb-study-list"]').getByText(tag).first().click()
-  const item = student.locator('[data-testid="qb-study-item"]')
-  await expect(item).toContainText('উৎস: বোর্ড')                                          // D382 QBSRC.2
+  const item = student.locator('[data-testid="qb-study-list"] [data-question]', { hasText: tag })   // owner 2026-12-29: a card like the teacher's; not bought = no answer button
+  await expect(item.locator('[data-action="toggle-answer"]')).toHaveCount(0)
+  await expect(item).toContainText('বোর্ড')                                          // D382 QBSRC.2
   await expect(item).toContainText(`ত্বরণের একক কী? ${tag}`)
   await expect(item.locator('[data-testid="qb-answer"]')).toHaveCount(0)
   await expect(item.locator('[data-action="buy"]')).toContainText('1.25')

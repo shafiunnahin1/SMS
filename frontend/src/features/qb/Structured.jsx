@@ -352,9 +352,11 @@ export function StructuredEditor({ structure, register, control, error, getValue
 }
 
 /** The preview of a structured type (the writer sees the answers) */
-export function StructuredPreview({ structure, s, questionText = '', media = [], onImageClick, onTableClick, showAnswers = true, sectionTitles = {} }) {
+export function StructuredPreview({ structure, s, questionText = '', media = [], onImageClick, onTableClick, showAnswers = true, sectionTitles = {}, optionLabel = mcqOptionLabel, choices, tripleChoices }) {
   const { t } = useTranslation()
   if (!structure) return null
+  const columns = (cols, testid) => <table className="my-1 border-collapse text-base" data-testid={testid}><tbody>{Array.from({ length: Math.max(...cols.map(c => c.length)) }, (_, r) =>
+    <tr key={r}>{cols.map((c, k) => <td key={k} className="px-3 py-1.5 align-top [border:1px_solid_var(--line)]">{c[r]}</td>)}</tr>)}</tbody></table>
   const muted = 'text-xs text-content-muted'
   const has = (l) => (s[l]?.length ?? 0) > 0
   const groupedKinds = KINDS.map(([kind]) => kind).filter(kind => has(kind) && !(structure === 'gap' && kind === 'gaps'))
@@ -384,8 +386,8 @@ export function StructuredPreview({ structure, s, questionText = '', media = [],
       {structure === 'gap' && questionText && <div className="text-base" data-testid="qb-gap-passage-preview">{inlineGapPassage()}</div>}
       {has('mcqs') && <div>{head('mcqs')}<ol className="flex flex-col gap-3 list-none">{s.mcqs.map((q, i) => <li key={i}>
         <div><span className="font-medium">({alphabeticLabel(i)})</span> {rich(q.prompt, `structured.mcqs.${i}.prompt`)}</div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">{q.options.map((option, k) => option.text.trim() && <div key={k} data-option-label={mcqOptionLabel(k)} className="flex min-h-12 items-center gap-3 rounded-token border border-border-subtle bg-surface-muted/30 px-3 py-2">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{mcqOptionLabel(k)}</span>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">{q.options.map((option, k) => option.text.trim() && <div key={k} data-option-label={optionLabel(k)} className="flex min-h-12 items-center gap-3 rounded-token border border-border-subtle bg-surface-muted/30 px-3 py-2">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{optionLabel(k)}</span>
           <span className="min-w-0">{rich(option.text, `structured.mcqs.${i}.options.${k}.text`)}{showAnswers && String(k) === String(q.correct) && <span className={muted}> ({t('qb.correct')})</span>}</span>
         </div>)}</div>
       </li>)}</ol></div>}
@@ -410,16 +412,18 @@ export function StructuredPreview({ structure, s, questionText = '', media = [],
           {p.table.columns.length > 0 && <tr>{p.table.columns.map((c, k) => <th key={k} className="px-2 py-1 [border:1px_solid_var(--line)]">{c}</th>)}</tr>}
           {p.table.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => <td key={c} className="px-2 py-1 [border:1px_solid_var(--line)]">{cell ?? <span className={muted}>{showAnswers ? `[${(p.cells[`${r}-${c}`] ?? []).join(', ')}]` : '________'}</span>}</td>)}</tr>)}
         </tbody></table>) })}</div>}
-      {has('triples') && <div>{head('triples')}<ul className="flex flex-col gap-1 text-sm">{s.triples.map((x, i) => <li key={i} className="flex flex-wrap gap-3"><span className="font-medium">({alphabeticLabel(i)})</span>{rich(x.left, `structured.triples.${i}.left`)}<span aria-hidden="true">—</span>{showAnswers ? rich(x.middle, `structured.triples.${i}.middle`) : '________'}<span aria-hidden="true">—</span>{showAnswers ? rich(x.right, `structured.triples.${i}.right`) : '________'}</li>)}</ul></div>}
+      {has('triples') && !showAnswers && tripleChoices ? <div>{head('triples')}{columns([s.triples.map((x, i) => <>({alphabeticLabel(i)}) {rich(x.left)}</>), tripleChoices.middle.map((x, i) => <>({romanOptionLabel(i)}) {rich(x)}</>), tripleChoices.right.map((x, i) => <>({i + 1}) {rich(x)}</>)], 'qb-match-table')}</div>
+        : has('triples') && <div>{head('triples')}<ul className="flex flex-col gap-1 text-sm">{s.triples.map((x, i) => <li key={i} className="flex flex-wrap gap-3"><span className="font-medium">({alphabeticLabel(i)})</span>{rich(x.left, `structured.triples.${i}.left`)}<span aria-hidden="true">—</span>{showAnswers ? rich(x.middle, `structured.triples.${i}.middle`) : '________'}<span aria-hidden="true">—</span>{showAnswers ? rich(x.right, `structured.triples.${i}.right`) : '________'}</li>)}</ul></div>}
       {has('multis') && <div>{head('multis')}<ol className="flex flex-col gap-1 list-none">{s.multis.map((x, i) => <li key={i}><span className="font-medium">({alphabeticLabel(i)})</span> {rich(x.prompt, `structured.multis.${i}.prompt`)} {showAnswers && <span className={muted}>— {csv(x.fields).map((f, k) => `${f}: ${csv(x.values)[k] ?? ''}`).join('; ')}</span>}</li>)}</ol></div>}
-      {has('pairs') && <div>{head('pairs')}<ul className="flex flex-col gap-1 text-sm">{s.pairs.map((p, i) => <li key={i} className="flex flex-wrap gap-4"><span className="font-medium">({alphabeticLabel(i)})</span>{rich(p.left, `structured.pairs.${i}.left`)}<span aria-hidden="true">—</span>{showAnswers ? rich(p.right, `structured.pairs.${i}.right`) : '________'}</li>)}</ul></div>}
+      {has('pairs') && !showAnswers && choices ? <div>{head('pairs')}{columns([s.pairs.map((p, i) => <>({alphabeticLabel(i)}) {rich(p.left)}</>), choices.map((x, i) => <>({romanOptionLabel(i)}) {rich(x)}</>)], 'qb-match-table')}</div>
+        : has('pairs') && <div>{head('pairs')}<ul className="flex flex-col gap-1 text-sm">{s.pairs.map((p, i) => <li key={i} className="flex flex-wrap gap-4"><span className="font-medium">({alphabeticLabel(i)})</span>{rich(p.left, `structured.pairs.${i}.left`)}<span aria-hidden="true">—</span>{showAnswers ? rich(p.right, `structured.pairs.${i}.right`) : '________'}</li>)}</ul></div>}
       {has('steps') && <div>{head('steps')}<ol className="flex flex-col gap-1 list-none">{[...s.steps].sort((a, b) => showAnswers ? 0 : a.text.localeCompare(b.text)).map((st, i) => <li key={i}><span className="font-medium">({alphabeticLabel(i)})</span> {rich(st.text, `structured.steps.${i}.text`)}</li>)}</ol></div>}
     </div>
   )
 }
 
 /** Read-only answer key for the writer's structured question list. */
-export function StructuredAnswers({ s, media = [], sectionTitles = {} }) {
+export function StructuredAnswers({ s, media = [], sectionTitles = {}, optionLabel = mcqOptionLabel }) {
   const { t } = useTranslation()
   const groups = KINDS.map(([kind]) => kind).filter(kind => (s[kind]?.length ?? 0) > 0)
   const title = kind => `${alphabeticLabel(groups.indexOf(kind)).toUpperCase()}. ${sectionTitles[kind] ?? t(`qbx.kinds.${kind}`)}`
@@ -433,7 +437,7 @@ export function StructuredAnswers({ s, media = [], sectionTitles = {} }) {
   return <div className="flex flex-col gap-3" data-testid="qb-structured-answers">
     {s.mcqs.length > 0 && list('mcqs', s.mcqs.map(question => {
       const correct = question.options[Number(question.correct)]?.text
-      return correct ? <><span className="font-medium">({mcqOptionLabel(Number(question.correct))})</span> {rich(correct)}</> : '—'
+      return correct ? <><span className="font-medium">({optionLabel(Number(question.correct))})</span> {rich(correct)}</> : '—'
     }))}
     {s.subs.length > 0 && list('subs', s.subs.map(question => question.answer ? rich(question.answer) : '—'))}
     {s.gaps.length > 0 && list('gaps', s.gaps.map(gap => gap.answers ? gap.answers.split(',').map(answer => answer.trim()).filter(Boolean).join(', ') : '—'))}

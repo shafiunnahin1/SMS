@@ -5,7 +5,7 @@ namespace App\Http\Controllers\QuestionBank;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\{QbContentPublicResource, QbQuestionPublicResource};
-use App\Models\{Program, QbConcept, QbQuestion, QbQuizPackage, QbResource, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, Student, User};
+use App\Models\{Program, QbConcept, QbQuestion, QbQuestionOccurrence, QbQuestionType, QbQuizPackage, QbResource, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, Student, User};
 use App\Services\Billing\BkashService;
 use App\Services\Learner\{StudentPackService, StudentSourceService, StudentValidityService};
 use App\Services\{QbEarningService, QbPricingService};
@@ -30,27 +30,37 @@ class QbStudentController extends Controller
         return response()->json(['success' => true, 'data' => QbCurriculumController::treeData() + ['my_class_level_id' => $this->myClass($request->user())]]);
     }
 
-    /** GET /student/qb/questions?qb_subject_id=&qb_chapter_id=&qb_topic_id=&q=&source_type=&source_name=&page=: D382 only from the sources open to
-     *  students, and what is already theirs; ?facets=1 adds the sources to choose from at this place */
+    /** GET /student/qb/questions?class_level_id=&qb_subject_id=&qb_chapter_id=&qb_topic_id=&q=&source_type=&source_name=&question_type_id=&year=&page=: D382 only from the sources open to
+     *  students, and what is already theirs; ?facets=1 adds the sources, question types and years to choose from at this place */
     public function questions(Request $request)
     {
         $f = $request->validate(['qb_subject_id' => 'nullable|integer', 'qb_chapter_id' => 'nullable|integer', 'qb_topic_id' => 'nullable|integer',
             'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:50',
-            'source_type' => 'nullable|required_with:source_name|in:' . implode(',', QbSource::TYPES), 'source_name' => 'nullable|string|max:200', 'facets' => 'nullable|boolean']);
+            'source_type' => 'nullable|required_with:source_name|in:' . implode(',', QbSource::TYPES), 'source_name' => 'nullable|string|max:200', 'facets' => 'nullable|boolean',
+            'class_level_id' => 'nullable|integer', 'question_type_id' => 'nullable|integer', 'year' => 'nullable|integer|min:1900|max:2100']);
         $found = $this->packs->visible($request->user())
+            ->when($f['class_level_id'] ?? null, fn ($q, $v) => $q->whereHas('classLevels', fn ($c) => $c->where('qb_class_levels.id', $v)))
             ->when($f['qb_subject_id'] ?? null, fn ($q, $v) => $q->where('qb_subject_id', $v))
             ->when($f['qb_chapter_id'] ?? null, fn ($q, $v) => $q->where('qb_chapter_id', $v))
             ->when($f['qb_topic_id'] ?? null, fn ($q, $v) => $q->where('qb_topic_id', $v))
             ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'));
         $facets = $request->boolean('facets') ? $this->sources->found(clone $found)->map(fn ($r) => ['type' => $r->type, 'name' => $r->name === '' ? null : $r->name,
             'label' => $r->label === '' ? null : $r->label, 'questions' => (int) $r->questions])->values() : null;
+        $choices = $facets === null ? [] : ['sources' => $facets,   // the filter's other choices at this place: only what this student may see
+            'question_types' => QbQuestionType::whereIn('id', (clone $found)->select('qb_question_type_id'))->orderBy('sort_order')->orderBy('id')->get(['id', 'slug', 'name_bn', 'name_en']),
+            'years' => QbQuestionOccurrence::whereIn('qb_question_id', (clone $found)->select('qb_questions.id'))->whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year')->values()];
         $page = $found->when($f['source_type'] ?? null, fn ($q, $v) => $this->sources->ofSource($q, $v, $f['source_name'] ?? null))
-            ->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
+            ->when($f['question_type_id'] ?? null, fn ($q, $v) => $q->where('qb_question_type_id', $v))
+            ->when($f['year'] ?? null, fn ($q, $v) => $q->whereHas('occurrences', fn ($o) => $o->where('year', $v)))
+            ->with(['classLevels:id', 'type'])->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
         $labels = $this->sources->labels(collect($page->items())->pluck('id')->all());
         $open = $this->owned($request->user(), 'question', collect($page->items())->pluck('id')->all());
         return response()->json(['success' => true,
-            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + ['sources' => $labels[$q->id] ?? []])->values(),
-            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()] + ($facets === null ? [] : ['sources' => $facets])]);
+            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + ['sources' => $labels[$q->id] ?? [],
+                'class_level_ids' => $q->classLevels->pluck('id')->values()->all(),
+                'type' => $q->type ? $q->type->only(['id', 'slug', 'name_bn', 'name_en']) + ['structure' => $q->type->ui_config['structure'] ?? null] : null,   // how the page draws it
+                'price' => in_array($q->id, $open, true) ? null : $this->quote($request->user(), 'question', $q)['price']])->values(),
+            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()] + $choices]);
     }
 
     /** GET /student/qb/questions/{id}: the answer only once this student owns it; otherwise the student price */

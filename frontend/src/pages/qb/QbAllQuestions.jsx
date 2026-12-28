@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -16,7 +16,8 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
-import MathText from '../../features/qb/MathText'
+import QuestionCard from '../../features/qb/QuestionCard'
+import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import BuyButton from '../../features/qb/BuyButton'
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
 import { flattenCurriculum, versionsForSubject } from '../../features/qb/curriculum'
@@ -26,7 +27,6 @@ import { flattenCurriculum, versionsForSubject } from '../../features/qb/curricu
 // the next), "Select all" on the page, a selection kept across pages, and the floating "create paper (N)" with the paper's name.
 // ?paper=<id> opens it for that paper: its questions start selected and the button updates it. A paper is a qbank "question set".
 const PER_PAGE_KEY = 'qb.all_questions.per_page'
-const LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
 
 const EMPTY_FILTERS = { q: '', class_level_ids: [], subject_ids: [], chapter_ids: [], topic_ids: [], curriculum_node_ids: [], question_type_ids: [], source_types: [], years: [] }
 
@@ -201,55 +201,13 @@ export default function QbAllQuestions() {
             </label>
           </Card>
           {list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} /> : rows.length === 0 ? <EmptyState title={t('qbaq.none')} /> : rows.map((q, i) => (
-            <Card key={q.id} className="flex flex-col gap-0 overflow-hidden p-0 shadow-sm" data-question={q.id}>
-              <header className="flex flex-wrap items-start gap-3 bg-surface-muted/40 px-5 py-4">
-                <input type="checkbox" aria-label={t('qbaq.select_q', { n: code(q) })} title={!q.unlocked ? t('qbaq.buy_to_select') : undefined} checked={picked.has(q.id)} disabled={!q.unlocked} onChange={() => toggle(q)} className="mt-2 h-5 w-5" name={`q-${q.id}`} />
-                <span className="flex h-9 w-9 items-center justify-center rounded-token bg-primary font-semibold text-on-primary"><Ltr>{(meta.current_page - 1) * meta.per_page + i + 1}</Ltr></span>
-                <div className="flex flex-col gap-1">
-                  <Ltr className="font-semibold">{code(q)}</Ltr>
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    {[nm(types[q.qb_question_type_id]), nm(allSubjects[q.qb_subject_id]), allChapters[q.qb_chapter_id] && t('qbaq.chapter_n', { n: allChapters[q.qb_chapter_id].number ?? '', name: nm(allChapters[q.qb_chapter_id]) }), nm(allTopics[q.qb_topic_id])]
-                      .filter(Boolean).map(x => <span key={x} className="rounded-token bg-primary-soft px-2 py-0.5" dir="auto">{x}</span>)}
-                  </div>
-                </div>
-              </header>
-              <div className="flex flex-col gap-3 border-t border-border-subtle px-5 py-4">
-                <div className="text-base leading-8"><MathText text={q.question_text} media={q.media ?? []} /></div>
-                {q.options.length > 0 && (
-                  <ol className="grid gap-2 sm:grid-cols-2">
-                    {q.options.map((o, k) => (
-                      <li key={k} className={`flex min-h-12 items-center gap-3 rounded-token border border-border-subtle bg-surface-muted/30 px-3 py-2 ${shown.has(q.id) && o.is_correct ? 'bg-primary-soft' : ''}`}>
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-muted text-xs">{LABELS[k] ?? k + 1}</span>
-                        <MathText text={o.content_text} />
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                {(q.creative_parts ?? []).length > 0 && <ol className="flex flex-col gap-1">{q.creative_parts.map(p => <li key={p.part_label}><span className="font-medium">{p.part_label}.</span> <MathText text={p.question_text} /></li>)}</ol>}
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button variant="secondary" onClick={() => setShown(s => { const n = new Set(s); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n })} aria-expanded={shown.has(q.id)} data-action="toggle-answer">
-                    {shown.has(q.id) ? t('qbaq.hide_answer') : t('qbaq.show_answer')}<ChevronDown aria-hidden="true" className="h-4 w-4" />
-                  </Button>
-                  {!q.unlocked && <BuyButton type="question" id={q.id} />}
-                </div>
-                {shown.has(q.id) && (q.unlocked ? (
-                  <div className="flex flex-col gap-2 rounded-token bg-primary-soft p-3 text-sm" data-testid="qb-answer">
-                    {q.options.some(o => o.is_correct) && <div><p className="font-semibold">{t('qbaq.correct')}</p><div className="flex flex-wrap gap-2">{q.options.map((o, k) => o.is_correct && <span key={k}>{LABELS[k]} <MathText text={o.content_text} /></span>)}</div></div>}
-                    {q.answer_text && <div><p className="font-semibold">{t('qb.answer')}</p><MathText text={q.answer_text} /></div>}
-                    {q.explanation_text && <div><p className="font-semibold">{t('qbaq.explanation')}</p><MathText text={q.explanation_text} /></div>}
-                  </div>
-                ) : <p className="text-sm text-content-muted" role="status">{t('qbaq.locked')}</p>)}
-              </div>
-              <footer className="flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface-muted/50 px-5 py-3 text-xs text-content-muted">
-                <span>{t('qbaq.class')}: {q.class_level_ids.slice(0, 3).map(id => nm(classes[id])).filter(Boolean).join(', ') || '—'}</span>
-                <span>{t('qbaq.marks')}: <Ltr>{q.marks}</Ltr></span>
-                <span>{t('qbaq.difficulty')}: {t(`qbaq.level.${q.difficulty}`)}</span>
-                <span className="flex-1" aria-hidden="true" />
-                <span className="rounded-token bg-surface-muted px-2 py-0.5" dir="auto">
-                  {q.sources[0] ? [q.sources[0].board, q.sources[0].institution_name, q.sources[0].exam_type, q.sources[0].year].filter(Boolean).join(' · ') : t('qbaq.no_source')}
-                </span>
-              </footer>
-            </Card>
+            <QuestionCard key={q.id} q={q} no={(meta.current_page - 1) * meta.per_page + i + 1} code={code(q)} shown={shown.has(q.id)}
+              onToggle={() => setShown(s => { const n = new Set(s); n.has(q.id) ? n.delete(q.id) : n.add(q.id); return n })}
+              chips={[nm(types[q.qb_question_type_id]), nm(allSubjects[q.qb_subject_id]), allChapters[q.qb_chapter_id] && t('qbaq.chapter_n', { n: allChapters[q.qb_chapter_id].number ?? '', name: nm(allChapters[q.qb_chapter_id]) }), nm(allTopics[q.qb_topic_id])]}
+              classes={q.class_level_ids.slice(0, 3).map(id => nm(classes[id])).filter(Boolean).join(', ')}
+              source={q.sources[0] && [q.sources[0].board, q.sources[0].institution_name, q.sources[0].exam_type, q.sources[0].year].filter(Boolean).join(' · ')}
+              lead={<input type="checkbox" aria-label={t('qbaq.select_q', { n: code(q) })} title={!q.unlocked ? t('qbaq.buy_to_select') : undefined} checked={picked.has(q.id)} disabled={!q.unlocked} onChange={() => toggle(q)} className="mt-2 h-5 w-5" name={`q-${q.id}`} />}
+              actions={!q.unlocked && <BuyButton type="question" id={q.id} />} />
           ))}
           {meta && meta.last_page > 1 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -314,29 +272,6 @@ export default function QbAllQuestions() {
       </div>}
     </div>
   )
-}
-
-/** While the filter drawer is open: the focus goes in and stays in, Esc closes it, and the focus goes back to the button that opened it */
-function useDrawerFocus(open, onClose) {
-  const box = useRef(null)
-  const close = useRef(onClose)
-  useEffect(() => { close.current = onClose })
-  useEffect(() => {
-    if (!open) return undefined
-    const before = document.activeElement
-    const inside = () => [...(box.current?.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled])') ?? [])]
-    box.current?.querySelector('[data-action="close-filter"]')?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') close.current()
-      if (e.key !== 'Tab') return
-      const all = inside()
-      if (e.shiftKey && document.activeElement === all[0]) { e.preventDefault(); all.at(-1).focus() }
-      else if (!e.shiftKey && document.activeElement === all.at(-1)) { e.preventDefault(); all[0].focus() }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('keydown', onKey); before?.focus?.() }
-  }, [open])
-  return box
 }
 
 /** qbank's multi-select dropdown: the chosen values as chips, a search box and a checkbox list */

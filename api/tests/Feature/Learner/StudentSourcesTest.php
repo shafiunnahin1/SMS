@@ -247,6 +247,36 @@ class StudentSourcesTest extends TestCase
         $this->assertSame('SSC', $this->one($u, $ssc)->assertOk()->json('data.sources.0.name'));
     }
 
+    /** QB.9 follow-up (owner 2026-12-29): the student's list has the filters of the teacher's list - the question type and the year too */
+    public function test_the_student_filters_by_question_type_and_year_and_gets_only_choices_of_what_they_may_see(): void
+    {
+        $this->start();
+        $u = $this->learner();
+        $a = $this->question(['note' => 'board', 'exam_type' => 'SSC', 'year' => 2023]);
+        $b = $this->question(['note' => 'board', 'exam_type' => 'SSC', 'year' => 2024]);
+        $short = QbQuestionType::create(['slug' => 'short', 'name_bn' => 'সংক্ষিপ্ত', 'name_en' => 'Short', 'family' => 'short'])->id;
+        $b->update(['qb_question_type_id' => $short]);
+        $closed = $this->question(['note' => 'school', 'exam_type' => 'বার্ষিক', 'year' => 1999]);
+        $closed->update(['qb_question_type_id' => QbQuestionType::create(['slug' => 'essay', 'name_bn' => 'রচনা', 'name_en' => 'Essay', 'family' => 'writing'])->id]);
+        $class = QbClassLevel::where('name_en', 'C9')->value('id');
+        $a->classLevels()->attach($class);
+
+        $r = $this->api('GET', LearnerRegistrationService::host(), 'student/qb/questions', $u, ['facets' => 1])->assertOk();
+        $this->assertSame([$this->type, $short], collect($r->json('meta.question_types'))->pluck('id')->sort()->values()->all());
+        $this->assertSame([2024, 2023], $r->json('meta.years'));
+        $this->assertSame([$class], collect($r->json('data'))->firstWhere('id', $a->id)['class_level_ids']);
+        $this->assertStringNotContainsString('SECRET', $r->getContent());
+        $this->assertSame([$b->id], $this->seen($u, ['question_type_id' => $short]));
+        $this->assertSame([$a->id], $this->seen($u, ['year' => 2023]));
+        $this->assertSame([], $this->seen($u, ['year' => 2023, 'question_type_id' => $short]));
+        $this->assertSame([], $this->seen($u, ['year' => 1999]));
+        $this->assertSame([$a->id], $this->seen($u, ['class_level_id' => $class]));
+        $this->assertSame(['id' => $short, 'slug' => 'short', 'name_bn' => 'সংক্ষিপ্ত', 'name_en' => 'Short', 'structure' => null], collect($r->json('data'))->firstWhere('id', $b->id)['type']);
+        $rows = collect($r->json('data'))->keyBy('id');   // the price of a locked question is on the list; a type without a price is not for sale
+        $this->assertSame(['0.00', null], [$rows[$a->id]['price'], $rows[$b->id]['price']]);
+        $this->api('GET', LearnerRegistrationService::host(), 'student/qb/questions', $u, ['year' => 'x'])->assertStatus(422);
+    }
+
     public function test_what_was_bought_stays_open_when_a_source_closes(): void
     {
         $before = $this->question(['institution_name' => 'আলো স্কুল', 'exam_type' => 'Final']);

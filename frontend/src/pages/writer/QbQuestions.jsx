@@ -19,33 +19,12 @@ import { breadcrumbLabel, sourceLabel, versionsForSubject } from '../../features
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
 import { filterKey, PER_PAGE_OPTIONS, pruneIds, readFilters, readSelection, selectionKey, storedPerPage, storePerPage, writeFilters, writeSelection } from '../../features/qb/keptSelection'
 import { fromQuestion, StructuredAnswers, StructuredPreview } from '../../features/qb/Structured'
+import { questionTextWithGapHints, questionTextWithoutRepeatedParts } from '../../features/qb/questionText'
 
 const PER_PAGE_KEY = 'qb.questions.per_page'
 const LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
 
 const STATUSES = ['all', 'draft', 'review', 'rejected', 'published']
-
-function questionTextWithGapHints(text, items = []) {
-  const gaps = items.filter(item => item.item_type === 'gap')
-  let index = 0
-  return String(text ?? '').replace(/\([a-z]+\)\s*(?:_+|—)/gi, blank => {
-    const hint = gaps[index++]?.prompt_json?.hint?.trim()
-    const token = `${blank.match(/^\([a-z]+\)/i)?.[0] ?? blank} ━━━━`
-    return hint ? `${token} (${hint})` : token
-  })
-}
-
-function questionTextWithoutRepeatedParts(question, structure) {
-  let text = String(question.question_text ?? '')
-  if (!['passage', 'passage_mcq'].includes(structure)) return text
-  const repeatedParts = [
-    ...(question.stimuli ?? []).filter(stimulus => stimulus.label !== 'word_box').map(stimulus => stimulus.content_text),
-    ...(question.items ?? []).map(item => item.prompt_text),
-  ].map(value => String(value ?? '').trim()).filter(Boolean)
-  if (!repeatedParts.some(part => text.includes(part))) return text
-  for (const part of repeatedParts) text = text.replaceAll(part, ' ')
-  return text.replace(/\s{2,}/g, ' ').trim()
-}
 
 // QB.2 /writer/questions (D65): a writer's own questions, a moderator's and the Super Admin's view of everyone's - by status. A
 // moderator lands on the review tab (?status=review). Opening a row goes to the editor / review page.
