@@ -56,7 +56,7 @@ class PresenceController extends Controller
         $phones = MobileDevice::where('user_id', $u->id)->whereNotNull('attendance_status')->orderByDesc('attendance_status_at')->get();
         return response()->json(['success' => true, 'data' => [
             'date' => $date, 'mode' => $this->settings->mode(), 'type' => $type, 'working_day' => $this->people->workingDay($date), 'on_leave' => $this->people->onLeave($type, $payee, $date),
-            'start' => $this->settings->start($type), 'by_hand' => PresencePeople::byHand($u), 'row' => PresenceReview::row($row),
+            'start' => $this->settings->start($type, null, $date), 'end' => app(\App\Services\Calendar\Hours::class)->on($type, $date)['end'] /* D386 (2) */, 'by_hand' => PresencePeople::byHand($u), 'row' => PresenceReview::row($row),
             'gaps' => PresenceGap::current()->where('user_id', $u->id)->whereDate('date', $date)->orderBy('out_at')->get()->map(fn ($g) => PresenceGapController::row($g))->values(),
             'phones' => $phones->map(fn ($p) => PresencePhoneController::row($p))->values(),
         ]]);

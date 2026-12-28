@@ -91,7 +91,7 @@ class DevicePunchProcessor
         if ($this->onLeave($type, $payee, $date)) return 'processed';
         if (!$row && \App\Models\StaffAttendanceRequest::voided($type, $id, $date)) return 'matched';     // D383 (12) WIFI.6: cancelled by hand
         if (!$row) {
-            $startAt = $this->setting('staff_start', null);
+            $startAt = app(\App\Services\Presence\PresenceSettings::class)->start($type, null, $date);   // D386 (2): the hours of that date, else settings.devices.staff_start
             $late = $startAt && preg_match('/^\d{2}:\d{2}$/', $startAt)
                 && ($local->getTimestamp() - CarbonImmutable::parse($date . ' ' . $startAt, 'Asia/Dhaka')->getTimestamp()) / 60 > $this->setting('grace_minutes', 10);
             $model::create([$type . '_id' => $id, 'date' => $date, 'status' => $late ? 'late' : 'present', 'check_in' => $time, 'note' => 'device', 'marked_by' => null]);

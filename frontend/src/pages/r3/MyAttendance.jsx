@@ -5,6 +5,7 @@ import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtDate } from '../../i18n/format'
+import { timeSpan } from '../calendar/timeSpan'
 import { problem } from '../../features/r3/problem'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
@@ -50,6 +51,7 @@ export default function MyAttendance() {
       {title}
       <Card className="flex flex-col gap-2">
         <h2 className="font-semibold">{t('r3.hr.areq.today')} · {fmtDate(me.data.date, locale)}</h2>
+        {(me.data.start || me.data.end) && <p className="text-sm" data-testid="own-hours">{t('cal.hours.tab')}: {timeSpan(me.data.start, me.data.end, locale)}</p>}
         {row ? <p className="flex flex-wrap items-center gap-2"><StatusBadge status={row.status} /><span>{t('r3.hr.check_in')} <Ltr>{row.check_in ?? '—'}</Ltr></span><span>{t('r3.hr.check_out')} <Ltr>{row.check_out ?? '—'}</Ltr></span></p>
           : <p className="text-content-muted">{t(me.data.on_leave ? 'r3.hr.areq.on_leave' : 'r3.hr.areq.nothing_yet')}</p>}
       </Card>

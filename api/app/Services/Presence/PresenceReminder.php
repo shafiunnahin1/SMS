@@ -27,7 +27,7 @@ class PresenceReminder
         $date = $now->toDateString();
         if ($settings['mode'] !== 'on') return 0;
         $due = array_filter(['teacher', 'staff'], function ($type) use ($settings, $now, $date) {
-            $start = $this->settings->start($type, $settings);
+            $start = $this->settings->start($type, $settings, $date);
             $at = $start ? CarbonImmutable::parse("{$date} {$start}", PresencePeople::ZONE)->subMinutes(self::BEFORE) : CarbonImmutable::parse("{$date} 08:00", PresencePeople::ZONE);
             return $now->gte($at) && $now->lt($at->addMinutes(self::WINDOW));
         });

@@ -40,6 +40,7 @@ POST /holidays                  → নতুন ছুটি যোগ
 PUT  /holidays/{id}             → ছুটি সম্পাদনা
 DELETE /holidays/{id}           → ছুটি মুছে ফেলা
 GET  /holidays/calendar         → পুরো বছরের ক্যালেন্ডার
+GET|PUT /institution-hours      → নিয়মিত ও তারিখ ধরে বিশেষ সময়সূচি (D386 HRS.2)
 GET|PUT /holidays/weekly        → সাপ্তাহিক ছুটি {days: [5]} (ISO দিন, ১ = সোমবার; D386 HRS.1)
 ```
 

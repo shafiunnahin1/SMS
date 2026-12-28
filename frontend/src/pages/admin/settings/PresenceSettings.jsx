@@ -11,6 +11,7 @@ import { problem } from '../../../features/r3/problem'
 import PageHeader from '../../../components/PageHeader'
 import { useModules } from '../../../hooks/useModules'
 import WeekdayBoxes, { WEEK, dayName } from '../../calendar/WeekdayBoxes'
+import { timeSpan } from '../../calendar/timeSpan'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
 import Loader from '../../../components/Loader'
@@ -76,8 +77,8 @@ function Rules({ d }) {
   const save = async (e) => {
     e.preventDefault(); setErrors({}); setSaving(true)
     try {
-      const { weekly_holidays, ...rest } = f
-      const r = await api.put('/presence/settings', { ...rest, ...(calendar ? {} : { weekly_holidays }), teacher_start: f.teacher_start || null, staff_start: f.staff_start || null, late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
+      const { weekly_holidays, teacher_start, staff_start, ...rest } = f
+      const r = await api.put('/presence/settings', { ...rest, ...(calendar ? {} : { weekly_holidays, teacher_start: teacher_start || null, staff_start: staff_start || null }), late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
       qc.setQueryData(['presence', 'settings'], r.data.data); toast(t('common.saved'))
     } catch (err) { setErrors(fieldErrors(err)) } finally { setSaving(false) }
   }
@@ -91,10 +92,13 @@ function Rules({ d }) {
         {d.missing.length > 0 && <div className="border-s-4 border-primary ps-3 text-sm" data-testid="presence-missing"><p className="font-medium">{t('presence.missing_title')}</p>
           <ul className="list-disc ps-5">{d.missing.map(k => <li key={k}>{t(`presence.missing.${k}`)}</li>)}</ul></div>}
         {calendar ? <div className="text-sm" data-testid="presence-weekly"><p className="font-medium">{t('presence.weekly')}</p>
-          <p>{d.weekly_holidays.length ? WEEK.filter(n => d.weekly_holidays.includes(n)).map(n => dayName(n, locale)).join(', ') : t('presence.weekly_none')} · <Link className="text-primary-fg underline" to="/admin/academic/calendar">{t('presence.weekly_link')}</Link></p></div>
+          <p>{d.weekly_holidays.length ? WEEK.filter(n => d.weekly_holidays.includes(n)).map(n => dayName(n, locale)).join(', ') : t('presence.weekly_none')}</p>
+          {['teacher_start', 'staff_start'].map(k => <p key={k}><span className="font-medium">{t(`presence.${k}`)}:</span> {d.today?.[k] ? timeSpan(d.today[k], null, locale) : t('presence.start_none')}</p>)}
+          {d.today?.name && <p>{t('presence.hours_now', { name: d.today.name })}</p>}
+          <p><Link className="text-primary-fg underline" to="/admin/academic/calendar">{t('presence.weekly_link')}</Link></p></div>
           : <WeekdayBoxes legend={t('presence.weekly')} hint={t('presence.weekly_hint')} days={f.weekly_holidays} onChange={weekly_holidays => setF(v => ({ ...v, weekly_holidays }))} locale={locale} error={errors.weekly_holidays} />}
         <div className="grid gap-3 sm:grid-cols-2">
-          {start('teacher_start')}{start('staff_start')}
+          {!calendar && <>{start('teacher_start')}{start('staff_start')}</>}
           <Input name="late_minutes" type="number" min={0} max={240} ltr required label={t('presence.late_minutes')} value={f.late_minutes} onChange={put('late_minutes')} error={errors.late_minutes} />
           <Input name="away_minutes" type="number" min={5} max={120} ltr required label={t('presence.away_minutes')} value={f.away_minutes} onChange={put('away_minutes')} error={errors.away_minutes} />
         </div>

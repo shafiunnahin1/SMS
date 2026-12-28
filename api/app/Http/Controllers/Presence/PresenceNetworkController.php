@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 // D383 (2), (4), (13) WIFI.1: the admin's routers and the settings of the router attendance
 class PresenceNetworkController extends Controller
 {
-    public function __construct(private PresenceSettings $settings) {}
+    public function __construct(private PresenceSettings $settings, private \App\Services\Calendar\Hours $hours) {}
 
     /** GET /presence/settings */
     public function settings() { return response()->json(['success' => true, 'data' => $this->state()]); }
@@ -86,8 +86,14 @@ class PresenceNetworkController extends Controller
     {
         $i = Tenancy::current()->fresh();
         $s = $this->settings->all($i);
+        $today = \Carbon\CarbonImmutable::now(\App\Services\Presence\PresencePeople::ZONE)->toDateString();
+        $hours = $this->hours->all($i);
+        $start = fn (string $type) => $this->hours->on($type, $today, null, $hours)['start'] ?? data_get($i->settings, 'devices.staff_start');
         $weekly = (array) data_get($i->settings, 'hr.weekly_holidays', []);
-        return $s + ['weekly_holidays' => $weekly, 'fallback_start' => data_get($i->settings, 'devices.staff_start'), 'missing' => $this->settings->missing($s, $weekly),
+        return $s + ['weekly_holidays' => $weekly, 'fallback_start' => data_get($i->settings, 'devices.staff_start'),
+            // D386 (2): the start times that count today
+            'today' => ['name' => $this->hours->special($today, $hours)['name'] ?? null, 'teacher_start' => $start('teacher'), 'staff_start' => $start('staff')],
+            'missing' => $this->settings->missing($s, $weekly),
             // WIFI.2: attendance needs a record with a login
             'staff' => StaffMember::where('status', '!=', 'inactive')->count(), 'staff_without_login' => StaffMember::where('status', '!=', 'inactive')->whereNull('user_id')->count()];
     }

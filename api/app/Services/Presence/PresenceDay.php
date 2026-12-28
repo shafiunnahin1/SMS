@@ -155,7 +155,7 @@ class PresenceDay
 
     public function late(string $type, string $date, string $in): bool
     {
-        $start = $this->settings->start($type);
+        $start = $this->settings->start($type, null, $date);
         return $start !== null && strtotime("{$date} {$in}") - strtotime("{$date} {$start}:00") > (int) $this->settings->all()['late_minutes'] * 60;
     }
 

@@ -20,10 +20,10 @@ class PresenceSettings
 
     public function mode(): string { return $this->all()['mode']; }
 
-    /** 'HH:MM' or null */
-    public function start(string $type, ?array $settings = null): ?string
+    /** 'HH:MM' or null; with a date the special hours of that date come first (D386 (2)), else the regular start */
+    public function start(string $type, ?array $settings = null, ?string $date = null): ?string
     {
-        $at = ($settings ?? $this->all())[$type . '_start'] ?? null;
+        $at = ($date ? app(\App\Services\Calendar\Hours::class)->on($type, $date)['start'] : null) ?? ($settings ?? $this->all())[$type . '_start'] ?? null;
         $at ??= data_get(Tenancy::current()->settings, 'devices.staff_start');
         return is_string($at) && preg_match('/^\d{2}:\d{2}$/', $at) ? $at : null;
     }

@@ -8,6 +8,7 @@ import Loader from '../../components/Loader'
 import DirIcon from '../../components/DirIcon'
 import { ErrorState } from '../../components/StateViews'
 import { fmtDate } from '../../i18n/format'
+import { timeSpan } from './timeSpan'
 import HijriDate from '../../features/hijri/HijriDate'
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -67,9 +68,21 @@ export default function MonthCalendar({ endpoint = '/calendar', admin = false })
             <li className="text-content-muted">■ {t('cal.kind.weekly')}</li>
           </ul>
           <p className="text-sm">{t('hijri.today')}: {fmtDate(new Date(), locale)}<HijriDate date={new Date().toISOString().slice(0, 10)} /></p>
+          {q.data.hours?.length > 0 && <HoursOfMonth rows={q.data.hours} t={t} locale={locale} />}
           <MonthList data={q.data} t={t} locale={locale} />
         </>
       )}
+    </div>
+  )
+}
+
+// D386 (2): the reader's own hours (a teacher's, a student's, a child's): the regular ones and the special ones of this month
+function HoursOfMonth({ rows, t, locale }) {
+  return (
+    <div className="text-sm" data-testid="month-hours">
+      <h3 className="font-medium">{t('cal.hours.tab')}</h3>
+      <ul>{rows.map((r, i) => (
+        <li key={i}>{r.class ? `${r.class} · ` : ''}{r.name ? `${r.name} (${fmtDate(r.from, locale)} – ${fmtDate(r.to, locale)})` : t('cal.hours.regular')}: {timeSpan(r.start, r.end, locale)}</li>))}</ul>
     </div>
   )
 }

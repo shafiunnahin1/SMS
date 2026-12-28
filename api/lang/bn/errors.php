@@ -416,6 +416,12 @@ return [
     'presence_router_known' => 'এই রাউটারটি আগেই সেভ করা আছে।',
     'presence_payroll_closed' => 'এই মাসের বেতন অনুমোদিত হয়ে গেছে, তাই হাজিরা আর বদলানো যাবে না।',
     'presence_missing_weekly_holidays' => 'আগে সাপ্তাহিক ছুটির দিন ঠিক করুন।',
+    // D386 HRS.2
+    'hours_dates' => 'শেষের তারিখ শুরুর তারিখের আগে।',
+    'hours_overlap' => 'তারিখগুলো ":name"-এর সাথে মিলে যাচ্ছে।',
+    'hours_empty' => 'অন্তত একটি সময় দিন।',
+    'hours_end' => 'শেষের সময় শুরুর পরে হতে হবে।',
+    'hours_class' => 'প্রতিটি শ্রেণি একবারই বাছুন।',
     'presence_missing_teacher_start' => 'আগে শিক্ষকের শুরুর সময় দিন।',
     'presence_missing_staff_start' => 'আগে কর্মচারীর শুরুর সময় দিন।',
     'presence_missing_network' => 'আগে অন্তত একটি রাউটার সেভ করুন।',

@@ -20,6 +20,15 @@ class CalendarService
         return $students->isEmpty() ? [] : Enrollment::whereIn('student_id', $students)->where('status', 'active')->distinct()->pluck('program_id')->map(fn ($p) => (int) $p)->all();
     }
 
+    /** D386 (2): whose hours the reader sees; the classes of a student or of a parent's children by name */
+    private function hoursOf(?string $role, array $programs): array
+    {
+        if ($role === 'teacher') return [['teacher', null, null]];
+        if (!in_array($role, ['student', 'parent'], true)) return [];
+        $names = \App\Models\Program::whereIn('id', $programs)->orderBy('id')->pluck('name', 'id');
+        return $names->map(fn ($name, $id) => ['student', (int) $id, $names->count() > 1 ? $name : null])->values()->all();
+    }
+
     public function month(string $month, ?User $u): array
     {
         $from = $month . '-01';
@@ -38,6 +47,7 @@ class CalendarService
             ->orderBy('event_date')->orderBy('start_time')->get()
             ->map(fn ($e) => ['id' => $e->id, 'title' => $e->title, 'type' => $e->type, 'date' => $e->event_date->toDateString(), 'start_time' => $e->start_time ? substr($e->start_time, 0, 5) : null,
                 'end_time' => $e->end_time ? substr($e->end_time, 0, 5) : null, 'venue' => $e->venue])->values();
-        return ['month' => $month, 'holidays' => $holidays, 'exams' => $exams, 'events' => $events, 'weekly_holidays' => WeeklyHoliday::days()];
+        return ['month' => $month, 'holidays' => $holidays, 'exams' => $exams, 'events' => $events, 'weekly_holidays' => WeeklyHoliday::days(),
+            'hours' => $u ? app(Hours::class)->month($from, $to, $this->hoursOf($role, $programs)) : []];
     }
 }

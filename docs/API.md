@@ -539,16 +539,18 @@ PUT  /push-device                              every signed-in person of an inst
 DELETE /push-device                            {device_uuid} -> {registered: false}
 # The weekly holiday of everybody (D386 HRS.1; module academic_calendar)
 GET|PUT /holidays/weekly                       admin; {days: [5]} ISO days, 1 = Monday, [] = none; 422 on days for [] while attendance by the router is on
+GET|PUT /institution-hours                     admin (D386 HRS.2); {regular: {teacher_start, teacher_end, staff_start, staff_end, student_start, student_end, programs: [{program_id, start, end}]}, special: [{name, from, to, + the same}]}; PUT replaces all; 422 on the field for overlapping dates, an end before its start, a class twice or an empty special set; the regular start of teachers and staff is the one of /presence/settings
+GET  /calendar                                 signed in also: hours: [{class, name, from, to, start, end}], the reader's own (teacher, student, a parent's children)
 GET  /attendance                               the sheet also says weekly_holiday: bool; a warning only, saving is not blocked
 
 # Attendance by the institution's Wi-Fi router (D383 WIFI.1; module teacher_attendance). A phone needs a teacher or staff record, else 403 presence_not_staff
 POST /presence/phone                           own phone, from the site inside the app; {device_uuid, app_version, agreed?} -> {status: approved|pending|refused|revoked|replaced, path, and when approved: key, salt, away_minutes, routers: [{id, hash}]}. The key is shown once; first phone approved, a further one waits for the admin
 DELETE /presence/phone                         {device_uuid}: ends the key; the approval stays
-GET  /presence/me?date=                        own day: row, gaps, phones, by_hand; null without a teacher or staff record
+GET  /presence/me?date=                        own day: row, gaps, phones, by_hand, start and end of that date (D386 HRS.2); null without a teacher or staff record
 PUT  /presence/by-hand                         WIFI.2, own choice "I give attendance by hand"; {on}: no reminder about the phone; the admin sees it in /presence/days
 POST /presence/events                          no login: Authorization: Bearer <attendance key>, 60 a minute per key; {sent_at, events: [{id (uuid), event: in|out|seen, source: wifi|button, router_id, occurred_at, age_seconds|null}]} (1-200) -> {results: [{id, status: saved|duplicate|review|seen|too_old|unknown_router|not_working_day|off}], mode, away_minutes, routers}. `bssid`/`ssid` anywhere = 422; 401 only for a key that is void for good
 POST /presence/status                          same key; {permission: always|foreground|denied|default, location: bool}
-GET|PUT /presence/settings                     admin; {mode: off|trial|on, teacher_start, staff_start, late_minutes, away_minutes, browser, weekly_holidays}; the site sends weekly_holidays only without the module academic_calendar, else it is entered by PUT /holidays/weekly (D386 HRS.1); `on` = 422 while a start time, the weekly holidays or a router is missing
+GET|PUT /presence/settings                     admin; {mode: off|trial|on, teacher_start, staff_start, late_minutes, away_minutes, browser, weekly_holidays}; the site sends weekly_holidays only without the module academic_calendar, else it is entered by PUT /holidays/weekly (D386 HRS.1), and the start times by PUT /institution-hours (HRS.2); GET also gives today: {name, teacher_start, staff_start}, the times that count today; `on` = 422 while a start time, the weekly holidays or a router is missing
 GET|POST /presence/networks                    admin; {bssid, ssid?, label?}
 POST /presence/networks/{id}/revoke            admin
 GET  /presence/phones                          admin; those waiting first

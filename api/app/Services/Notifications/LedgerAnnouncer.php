@@ -23,7 +23,7 @@ class LedgerAnnouncer
         'teacher_features.institution' => 'teacher-features', 'teacher_features.user' => 'teacher-features', 'theme.updated' => 'appearance', 'website.hero_uploaded' => 'website', 'website.updated' => 'website',
         'fee_reminder.settings' => 'fee-reminders', 'fee_reminder.choice' => 'fee-reminders',   // D377 DUE.2
         'presence.settings' => 'presence',   // D383 WIFI.1
-        'holiday.weekly' => 'calendar',   // D386 HRS.1
+        'holiday.weekly' => 'calendar', 'hours.updated' => 'calendar',   // D386 HRS.1, HRS.2
         'fee_structure.class_amounts' => 'categories', 'leave_type.created' => 'leave', 'leave_type.updated' => 'leave',
     ];
 

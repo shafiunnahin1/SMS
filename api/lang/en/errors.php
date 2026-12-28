@@ -416,6 +416,12 @@ return [
     'presence_router_known' => 'This router is saved already.',
     'presence_payroll_closed' => 'The pay of this month is approved, so its attendance can no longer be changed.',
     'presence_missing_weekly_holidays' => 'First set the weekly holidays.',
+    // D386 HRS.2
+    'hours_dates' => 'The last date is before the first.',
+    'hours_overlap' => 'These dates overlap ":name".',
+    'hours_empty' => 'Give at least one time.',
+    'hours_end' => 'The end must be after the start.',
+    'hours_class' => 'Choose each class once.',
     'presence_missing_teacher_start' => 'First set the start time of the teachers.',
     'presence_missing_staff_start' => 'First set the start time of the staff.',
     'presence_missing_network' => 'First save at least one router.',

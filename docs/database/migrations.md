@@ -561,4 +561,5 @@ Tenant scoped; purge before `teachers`, `staff_members` and `users`.
 php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
 php artisan make:migration update_the_my_attendance_page_guides   # D383 WIFI.2: data only, three guide texts nobody has edited
 php artisan make:migration update_the_weekly_holiday_page_guides   # D386 HRS.1: data only, two guide texts nobody has edited
+php artisan make:migration update_the_hours_page_guides   # D386 HRS.2: data only, two guide texts nobody has edited
 ```

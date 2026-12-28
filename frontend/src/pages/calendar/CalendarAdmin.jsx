@@ -15,6 +15,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import MonthCalendar from './MonthCalendar'
 import WeeklyHoliday from './WeeklyHoliday'
+import Hours from './Hours'
 import EventsAdmin from './EventsAdmin'
 import SeatPlan from './SeatPlan'
 import HijriDate from '../../features/hijri/HijriDate'
@@ -29,8 +30,8 @@ export default function CalendarAdmin() {
   return (
     <div className="flex flex-col gap-4" data-testid="calendar-admin">
       <PageHeader title={t('cal.title')} />
-      <Tabs items={[{ key: 'holidays', label: t('cal.holidays') }, { key: 'events', label: t('cal.events') }, { key: 'month', label: t('cal.month_view') }, { key: 'years', label: t('cal.years') }, { key: 'seats', label: t('seat.title') }]} value={tab} onChange={setTab} label={t('cal.title')} />
-      {tab === 'holidays' ? <Holidays /> : tab === 'events' ? <EventsAdmin /> : tab === 'month' ? <Card><MonthCalendar admin /></Card> : tab === 'seats' ? <SeatPlan /> : <Years />}
+      <Tabs items={[{ key: 'holidays', label: t('cal.holidays') }, { key: 'hours', label: t('cal.hours.tab') }, { key: 'events', label: t('cal.events') }, { key: 'month', label: t('cal.month_view') }, { key: 'years', label: t('cal.years') }, { key: 'seats', label: t('seat.title') }]} value={tab} onChange={setTab} label={t('cal.title')} />
+      {tab === 'holidays' ? <Holidays /> : tab === 'hours' ? <Hours /> : tab === 'events' ? <EventsAdmin /> : tab === 'month' ? <Card><MonthCalendar admin /></Card> : tab === 'seats' ? <SeatPlan /> : <Years />}
     </div>
   )
 }
