@@ -101,6 +101,22 @@ class PushNotificationTest extends TestCase
         $this->assertCount(1, Http::recorded(fn (Request $r) => str_contains($r->url(), 'oauth2')), 'the access token is kept, not asked for each phone');
     }
 
+    // D386 (3) SND.1: sound and vibration only where the app has the channel for it
+    public function test_a_new_app_gets_the_channel_with_sound_and_an_older_one_the_old_channel(): void
+    {
+        foreach (['1.1.0' => 'old', '1.2.0' => 'new', '1.10.1' => 'newer', '1.2.0-beta' => 'beta', 'x' => 'odd'] as $version => $token) $this->phone($this->parent, $token, ['app_version' => $version]);
+        $this->phone($this->parent, 'web', ['platform' => 'web', 'app_version' => '9.0.0']);
+        $this->phone($this->parent, 'ios', ['platform' => 'ios', 'app_version' => '9.0.0']);
+        $this->tell();
+        $sent = Http::recorded(fn (Request $r) => str_contains($r->url(), 'messages:send'))->mapWithKeys(fn ($p) => [$p[0]['message']['token'] => $p[0]['message']]);
+        $general = ['channel_id' => 'ips_general', 'tag' => self::ROW];
+        foreach (['old', 'beta', 'odd', 'ios'] as $t) $this->assertSame($general, $sent[$t]['android']['notification'], $t);
+        foreach (['new', 'newer'] as $t) {
+            $this->assertSame(['channel_id' => 'ips_alerts', 'tag' => self::ROW, 'sound' => 'default', 'default_vibrate_timings' => true, 'notification_priority' => 'PRIORITY_HIGH'], $sent[$t]['android']['notification'], $t);
+        }
+        $this->assertArrayNotHasKey('android', $sent['web']);
+    }
+
     public function test_the_text_is_the_fixed_one_in_the_persons_language_and_holds_no_value(): void
     {
         $this->phone($this->parent, 'tok-1');

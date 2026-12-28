@@ -60,7 +60,7 @@ describe('push in the browser (D378 WPUSH.2)', () => {
     expect([asked, registerWorker, fire.fetchToken].map(f => f.mock.calls.length)).toEqual([0, 0, 0])
     fireEvent.click(button)
     await screen.findByText('Messages are on in this browser.')
-    expect(registerWorker).toHaveBeenCalledWith('/push-sw.js?v=1', { scope: '/', updateViaCache: 'none' })
+    expect(registerWorker).toHaveBeenCalledWith('/push-sw.js?v=2', { scope: '/', updateViaCache: 'none' })
     const { device_uuid, ...rest } = puts()[0]
     expect(rest).toEqual({ platform: 'web', app_version: 'web', push_token: 'tok-web' })
     expect(device_uuid).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)

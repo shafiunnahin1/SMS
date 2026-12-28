@@ -30,7 +30,7 @@ test('WPUSH.2 push in the browser: the button, the worker and its message', asyn
   const cdp = await context.newCDPSession(page)
   const registered = new Promise(ok => cdp.on('ServiceWorker.workerRegistrationUpdated', e => e.registrations[0] && ok(e.registrations[0].registrationId)))
   await cdp.send('ServiceWorker.enable')
-  await page.evaluate(() => navigator.serviceWorker.register('/push-sw.js?v=1', { scope: '/', updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => true))
+  await page.evaluate(() => navigator.serviceWorker.register('/push-sw.js?v=2', { scope: '/', updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => true))
   await cdp.send('ServiceWorker.deliverPushMessage', { origin: new URL(page.url()).origin, registrationId: await registered,
     data: JSON.stringify({ notification: { title: 'নতুন নোটিশ', body: 'অ্যাপে দেখুন', tag: ROW }, data: { notification_id: ROW, type: 'notice_new' } }) })
   await expect.poll(() => page.evaluate(() => navigator.serviceWorker.ready.then(r => r.getNotifications()).then(l => l.map(n => [n.title, n.body, n.tag, n.data])))).toEqual([['নতুন নোটিশ', 'অ্যাপে দেখুন', ROW, { id: ROW }]])

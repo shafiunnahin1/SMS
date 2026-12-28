@@ -175,6 +175,7 @@ class SmsService
 - service account-এর JSON ফাইল ও `project_id` শুধু server-এর পরিবেশে (config → `services.fcm.project_id`, `services.fcm.credentials` ফাইলের পথ); **কখনো repository-তে নয়**, `.env.example`-এ শুধু placeholder (G17, D268 (11))। কোন Google library লাগবে তা G7-অনুমোদনসাপেক্ষ; না পেলে Laravel `Http` দিয়ে সরাসরি।
 - **একটি বার্তা = একটি ফোন।** সার্ভার ব্যবহারকারীর সব সক্রিয় `mobile_devices` সারিতে আলাদা আলাদা পাঠায়।
 - পাঠানো queue-তে: `SendPushJob` (`TenantAwareJob` + `institutionId`, D25), `afterCommit()` — ঘটনাটি DB-তে লেখা হলে তবেই push (D199-এর ধারা: বিজ্ঞপ্তি ঘটনার সাথে লেখা DB সারি)।
+- **শব্দ ও কম্পন (D386 (3), SND.1):** Android অ্যাপ 1.2.0 বা পরের হলে `android.notification.channel_id` = `ips_alerts` (শব্দ, কম্পন, পর্দার ওপরে ভেসে ওঠা; Android 8-এর আগের ফোনের জন্য `sound`, `default_vibrate_timings`, `notification_priority`); পুরোনো অ্যাপে আগের মতো `ips_general`। সংস্করণ `mobile_devices.app_version` থেকে (`MobileDevice::hasAlerts()`)। ফোনের সাইলেন্ট ও "বিরক্ত করবেন না" বহাল। ব্রাউজারে `push-sw.js` কম্পন চায়; শব্দ ব্রাউজারের, কিছু ব্রাউজার কম্পন মানে না। অ্যাপের অংশ: `owner/sound-alarm-session-brief.md`।
 - FCM-এর উত্তর:
   - সফল → পাঠানো হয়েছে ধরা হয় (FCM "পৌঁছেছে/পড়েছে" জানায় না; সেটির দাবি করা হয় না)।
   - `UNREGISTERED` / `INVALID_ARGUMENT` (token অচল) → সেই `mobile_devices`-এর token মুছে দেওয়া; আর চেষ্টা নয়।

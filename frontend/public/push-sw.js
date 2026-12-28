@@ -11,7 +11,7 @@ self.addEventListener('push', (e) => {
   const { title, body, tag } = message?.notification ?? {}
   if (!title) return
   const id = message.data?.notification_id
-  e.waitUntil(self.registration.showNotification(title, { body, tag: tag || id, data: { id } }))
+  e.waitUntil(self.registration.showNotification(title, { body, tag: tag || id, vibrate: [200, 100, 200], data: { id } }))
 })
 
 self.addEventListener('notificationclick', (e) => {

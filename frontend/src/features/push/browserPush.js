@@ -4,7 +4,7 @@ import api from '../../api/axios'
 // each opening of the site by the same person refreshes the token. Off inside the IPS Live app, which has its own push (appPush.js).
 // Kept in this browser: a random device id and who turned it on. The push token is not kept, shown or logged here (D38).
 const KEY = 'browser_push'
-const WORKER = '/push-sw.js?v=1'      // raise it with every change of public/push-sw.js (nginx and Cloudflare keep .js files)
+const WORKER = '/push-sw.js?v=2'      // raise it with every change of public/push-sw.js (nginx and Cloudflare keep .js files)
 const LIMIT = 3000                    // a logout waits this long at most
 
 export const PLATFORM_ROLES = ['super_admin', 'content_writer', 'content_moderator']

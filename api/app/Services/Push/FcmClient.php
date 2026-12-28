@@ -16,6 +16,9 @@ class FcmClient
     public const RETRY = 'retry';     // Google is busy or not reachable: worth another try later
     public const FAILED = 'failed';   // refused for another reason: trying again changes nothing
 
+    /** for a phone before Android 8, which has no channels; from Android 8 on the channel decides */
+    private const LOUD = ['sound' => 'default', 'default_vibrate_timings' => true, 'notification_priority' => 'PRIORITY_HIGH'];
+
     private const TOKEN_URL = 'https://oauth2.googleapis.com/token';
     private const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 
@@ -36,8 +39,9 @@ class FcmClient
      * @param  array<string,string>  $data
      * @param  bool  $dataOnly  the app itself shows it (D383 (4)): Android hands it over at once, and adds no message of its own
      * @param  string|null  $link  only for a browser (D378 WPUSH.1): the full https address its message opens; null = a phone
+     * @param  bool  $alerts  the app has the channel with sound and vibration (D386 (3)); an older one gets its message as before
      */
-    public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null, bool $dataOnly = false): string
+    public function send(string $pushToken, string $title, string $body, array $data, ?string $link = null, bool $dataOnly = false, bool $alerts = false): string
     {
         $tag = (string) ($data['notification_id'] ?? '');
         try {
@@ -48,7 +52,7 @@ class FcmClient
                     'token' => $pushToken,
                     'data' => array_map('strval', $data),
                 ] + ($dataOnly ? [] : ['notification' => ['title' => $title, 'body' => $body]]) + ($dataOnly ? ['android' => ['priority' => 'HIGH']] : ($link === null
-                    ? ['android' => ['notification' => ['channel_id' => 'ips_general', 'tag' => $tag]]]
+                    ? ['android' => ['notification' => ['channel_id' => $alerts ? 'ips_alerts' : 'ips_general', 'tag' => $tag] + ($alerts ? self::LOUD : [])]]
                     : ['webpush' => ['notification' => ['tag' => $tag], 'fcm_options' => ['link' => $link]]]))]);
         } catch (ConnectionException) {
             return self::RETRY;

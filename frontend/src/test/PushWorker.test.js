@@ -30,13 +30,13 @@ describe('the push service worker (D378 WPUSH.2)', () => {
   it('a changed file needs a new address, since .js files are kept for a year', () => {
     // changed push-sw.js? raise WORKER's ?v= in browserPush.js, then put both new values here
     expect([createHash('sha256').update(code).digest('hex'), read('src/features/push/browserPush.js').match(/push-sw\.js\?v=\d+/)[0]])
-      .toEqual(['0c50282d2bf04c2f8e07a1174670ea3257ec5873dfa4a3fd0f76f62733430ded', 'push-sw.js?v=1'])
+      .toEqual(['d36f3d167ebde7a360caf55472dea4095da0bfb1c359df7f00d4c8f4a2ffa315', 'push-sw.js?v=2'])
   })
 
   it('shows the message as it came, and nothing for one it cannot read', async () => {
     const { self, run } = worker()
     await run('push', { data: { json: () => ({ notification: { title: 'T', body: 'B', tag: ID }, data: { notification_id: ID, type: 'notice_new' } }) } })
-    expect(self.registration.showNotification).toHaveBeenCalledWith('T', { body: 'B', tag: ID, data: { id: ID } })
+    expect(self.registration.showNotification).toHaveBeenCalledWith('T', { body: 'B', tag: ID, vibrate: [200, 100, 200], data: { id: ID } })
     await run('push', { data: null })
     await run('push', { data: { json: () => ({}) } })
     expect(self.registration.showNotification).toHaveBeenCalledTimes(1)

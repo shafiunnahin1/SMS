@@ -46,7 +46,7 @@ class SendPushJob implements ShouldQueue
             // a browser opens the message on the person's own institution's address
             $link = $phones->contains(fn ($p) => $p->isBrowser()) ? app(DomainService::class)->primaryUrl(Tenancy::current()) . '/notifications/open/' . $this->notificationId : null;
             foreach ($phones as $phone) {
-                $result = $fcm->send($phone->push_token, $title, $body, ['notification_id' => $this->notificationId, 'type' => $this->type], $phone->isBrowser() ? $link : null, in_array($this->type, Push::DATA_ONLY, true));
+                $result = $fcm->send($phone->push_token, $title, $body, ['notification_id' => $this->notificationId, 'type' => $this->type], $phone->isBrowser() ? $link : null, in_array($this->type, Push::DATA_ONLY, true), $phone->hasAlerts());
                 Log::info('push', ['type' => $this->type, 'device_id' => $phone->id, 'result' => $result, 'try' => $this->try]);
                 if ($result === FcmClient::SENT && !$phone->isBrowser()) $this->sms = null;   // reached: no SMS instead
                 if ($result === FcmClient::RETRY) {

@@ -10,6 +10,8 @@ class MobileDevice extends Model
 {
     use BelongsToInstitution;
 
+    // D386 (3) SND.1: from this version on the IPS Live app for Android has the notification channel with sound and vibration
+    public const ALERTS_FROM = '1.2.0';
     public const WEB = 'web';   // D378 WPUSH.1: a browser that holds a push token; it never signs in through the mobile API
 
     protected $fillable = ['institution_id', 'user_id', 'device_uuid', 'platform', 'app_version'];
@@ -25,6 +27,8 @@ class MobileDevice extends Model
     public function scopePhones($q) { return $q->where('platform', '!=', self::WEB); }
 
     public function isBrowser(): bool { return $this->platform === self::WEB; }
+
+    public function hasAlerts(): bool { return $this->platform === 'android' && version_compare((string) $this->app_version, self::ALERTS_FROM, '>='); }
 
     public function isRevoked(): bool { return $this->revoked_at !== null; }
 }
