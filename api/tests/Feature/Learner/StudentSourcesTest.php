@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Learner;
 
-use App\Models\{AuditLog, LearnerProfile, PlatformSetting, QbChapter, QbClassLevel, QbPrice, QbQuestion, QbQuestionOccurrence, QbQuestionType, QbStudentScopeAccess, QbSubject, User};
+use App\Models\{AuditLog, LearnerProfile, PageGuide, PlatformSetting, QbChapter, QbClassLevel, QbPrice, QbQuestion, QbQuestionOccurrence, QbQuestionType, QbStudentScopeAccess, QbSubject, User};
 use App\Services\Learner\{LearnerRegistrationService, StudentSourceService};
 use App\Support\{QbSource, Tenancy};
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -300,6 +300,27 @@ class StudentSourcesTest extends TestCase
         $this->travel(1)->minutes();
         $this->save(['board', 'admission'], [['type' => 'school', 'name' => 'টেস্ট পরীক্ষা']])->assertOk();
         $this->assertSame([$board->id, $test->id], $this->seen($u));
+    }
+
+    // QBSRC.2: the student's guide tells about the choice by source; a text the Super Admin has edited is left alone
+    public function test_the_guide_of_the_students_page_gets_the_new_line_once(): void
+    {
+        $guide = fn (?int $by) => PageGuide::create(['page_key' => 'student/question-bank', 'version' => 1, 'updated_by' => $by, 'title_bn' => 'ক', 'title_en' => 'A',
+            'steps_bn' => "বিষয়, অধ্যায় ও টপিক বেছে নিন।\n২", 'steps_en' => "Pick the subject, chapter and topic.\n2", 'mistakes_bn' => 'খ', 'mistakes_en' => 'B']);
+        PageGuide::where('page_key', 'student/question-bank')->delete();
+        $m = require database_path('migrations/2027_02_12_000001_update_the_student_question_bank_page_guide.php');
+        $g = $guide(null);
+        $m->up();
+        $m->up();
+        $g->refresh();
+        [$bn, $en] = [explode("\n", $g->steps_bn), explode("\n", $g->steps_en)];
+        $this->assertSame([2, 3, 3, '২', '2'], [$g->version, count($bn), count($en), $bn[2], $en[2]]);
+        $this->assertStringContainsString('"উৎস"', $bn[1]);
+        $this->assertStringContainsString('"Source"', $en[1]);
+        $g->delete();
+        $own = $guide($this->super->id);
+        $m->up();
+        $this->assertSame(1, $own->fresh()->version);
     }
 
     public function test_teachers_are_not_touched(): void

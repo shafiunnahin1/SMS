@@ -6765,10 +6765,12 @@
   "title_en": "Question bank",
   "steps_bn": [
    "বিষয়, অধ্যায় ও টপিক বেছে নিন।",
+   "\"উৎস\" থেকে বোর্ড বা পরীক্ষার নাম বাছলে শুধু সেই উৎসের প্রশ্ন দেখায়। প্রতিটি প্রশ্নের নিচে তার উৎস লেখা থাকে।",
    "না-কেনা অংশ ওয়ালেট থেকে কিনুন; মেয়াদ দেখায়।"
   ],
   "steps_en": [
    "Pick the subject, chapter and topic.",
+   "Pick a board or an exam under \"Source\" to see only its questions. The source is written under each question.",
    "Buy what is not bought from the wallet; the validity shows."
   ],
   "mistakes_bn": [

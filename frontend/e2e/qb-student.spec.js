@@ -53,6 +53,7 @@ test('QB.9 a student reads a question free and sees the answer priced', async ({
 
   await student.locator('[data-testid="qb-study-list"]').getByText(tag).first().click()
   const item = student.locator('[data-testid="qb-study-item"]')
+  await expect(item).toContainText('উৎস: বোর্ড')                                          // D382 QBSRC.2
   await expect(item).toContainText(`ত্বরণের একক কী? ${tag}`)
   await expect(item.locator('[data-testid="qb-answer"]')).toHaveCount(0)
   await expect(item.locator('[data-action="buy"]')).toContainText('1.25')
