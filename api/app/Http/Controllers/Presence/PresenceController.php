@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Presence;
 
+use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{MobileDevice, PresenceGap};
 use App\Services\Presence\{PresenceDay, PresenceIngest, PresencePeople, PresencePhones, PresenceReview, PresenceSettings};
@@ -55,10 +56,20 @@ class PresenceController extends Controller
         $phones = MobileDevice::where('user_id', $u->id)->whereNotNull('attendance_status')->orderByDesc('attendance_status_at')->get();
         return response()->json(['success' => true, 'data' => [
             'date' => $date, 'mode' => $this->settings->mode(), 'type' => $type, 'working_day' => $this->people->workingDay($date), 'on_leave' => $this->people->onLeave($type, $payee, $date),
-            'start' => $this->settings->start($type), 'row' => PresenceReview::row($row),
+            'start' => $this->settings->start($type), 'by_hand' => PresencePeople::byHand($u), 'row' => PresenceReview::row($row),
             'gaps' => PresenceGap::current()->where('user_id', $u->id)->whereDate('date', $date)->orderBy('out_at')->get()->map(fn ($g) => PresenceGapController::row($g))->values(),
             'phones' => $phones->map(fn ($p) => PresencePhoneController::row($p))->values(),
         ]]);
+    }
+
+    /** PUT /presence/by-hand {on}: D383 (4) WIFI.2, "I give attendance by hand"; the person's other choices in the column stay */
+    public function byHand(Request $request)
+    {
+        $on = (bool) $request->validate(['on' => 'required|boolean'])['on'];
+        $u = $request->user();
+        if ($u->headOfficeId !== null || !$this->people->of($u)) throw new BusinessException('no teacher or staff record', 'presence_not_staff', 403);
+        $u->forceFill(['notification_preferences' => array_merge($u->notification_preferences ?? [], ['presence_by_hand' => $on])])->save();
+        return response()->json(['success' => true, 'data' => ['by_hand' => $on], 'message' => __('messages.saved')]);
     }
 
     /** GET /presence/days?date= (admin), also in the trial */

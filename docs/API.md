@@ -540,7 +540,8 @@ DELETE /push-device                            {device_uuid} -> {registered: fal
 # Attendance by the institution's Wi-Fi router (D383 WIFI.1; module teacher_attendance). A phone needs a teacher or staff record, else 403 presence_not_staff
 POST /presence/phone                           own phone, from the site inside the app; {device_uuid, app_version, agreed?} -> {status: approved|pending|refused|revoked|replaced, path, and when approved: key, salt, away_minutes, routers: [{id, hash}]}. The key is shown once; first phone approved, a further one waits for the admin
 DELETE /presence/phone                         {device_uuid}: ends the key; the approval stays
-GET  /presence/me?date=                        own day: row, gaps, phones; null without a teacher or staff record
+GET  /presence/me?date=                        own day: row, gaps, phones, by_hand; null without a teacher or staff record
+PUT  /presence/by-hand                         WIFI.2, own choice "I give attendance by hand"; {on}: no reminder about the phone; the admin sees it in /presence/days
 POST /presence/events                          no login: Authorization: Bearer <attendance key>, 60 a minute per key; {sent_at, events: [{id (uuid), event: in|out|seen, source: wifi|button, router_id, occurred_at, age_seconds|null}]} (1-200) -> {results: [{id, status: saved|duplicate|review|seen|too_old|unknown_router|not_working_day|off}], mode, away_minutes, routers}. `bssid`/`ssid` anywhere = 422; 401 only for a key that is void for good
 POST /presence/status                          same key; {permission: always|foreground|denied|default, location: bool}
 GET|PUT /presence/settings                     admin; {mode: off|trial|on, teacher_start, staff_start, late_minutes, away_minutes, browser, weekly_holidays}; `on` = 422 while a start time, the weekly holidays or a router is missing
@@ -555,7 +556,7 @@ POST /presence/requests/{id}/cancel            own, while it waits
 GET  /teacher-attendance/requests/{teacher|staff}?status=   WIFI.6; admin, page tick t-att, or the key staff.{teacher|staff}_attendance.store; with the row the day has by now
 POST /teacher-attendance/requests/{teacher|staff}/{id}/decision   same; {decision: approve|reject, status?: present|late, check_in?, check_out?, note?}; the first decision holds (409); 403 own_matter
 POST /teacher-attendance/cancel, /hr/staff-attendance/cancel   WIFI.6; {teacher_id|staff_id, date, note?}: the entry goes, its values stay in the audit log, no router or device fills the day again
-GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial
+GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial; each person with by_hand and phone: none|unknown|off|on (WIFI.2)
 GET  /presence/review                          admin; {clock, payroll, silent, together}
 GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)
 PUT|DELETE /writer/push-device                 content_writer, content_moderator, super_admin on the central host, own browser; as /push-device, platform: web only, kept in platform_push_devices (D378 WPUSH.3)

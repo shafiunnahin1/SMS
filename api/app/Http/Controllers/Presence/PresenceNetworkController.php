@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Presence;
 
 use App\Http\Controllers\Controller;
-use App\Models\{AuditLog, Institution, PresenceNetwork};
+use App\Models\{AuditLog, Institution, PresenceNetwork, StaffMember};
 use App\Services\Presence\PresenceSettings;
 use App\Support\Tenancy;
 use Illuminate\Http\Request;
@@ -87,7 +87,9 @@ class PresenceNetworkController extends Controller
         $i = Tenancy::current()->fresh();
         $s = $this->settings->all($i);
         $weekly = (array) data_get($i->settings, 'hr.weekly_holidays', []);
-        return $s + ['weekly_holidays' => $weekly, 'fallback_start' => data_get($i->settings, 'devices.staff_start'), 'missing' => $this->settings->missing($s, $weekly)];
+        return $s + ['weekly_holidays' => $weekly, 'fallback_start' => data_get($i->settings, 'devices.staff_start'), 'missing' => $this->settings->missing($s, $weekly),
+            // WIFI.2: attendance needs a record with a login
+            'staff' => StaffMember::where('status', '!=', 'inactive')->count(), 'staff_without_login' => StaffMember::where('status', '!=', 'inactive')->whereNull('user_id')->count()];
     }
 
     private static function row(PresenceNetwork $n): array

@@ -61,7 +61,7 @@ class PresenceAnnouncer
     /** another phone waits for the admin */
     public function phoneWaiting(MobileDevice $phone, User $u): void
     {
-        $this->bell->later($this->admins($u->id), 'request_waiting', 'bell.request_presence_phone', ['name' => $u->name], ['of' => 'presence_phone'], "request-presence_phone:{$phone->id}:" . now()->getTimestamp());
+        $this->bell->later($this->admins($u->id), 'request_waiting', 'bell.request_presence_phone', ['name' => $u->name], ['of' => 'phone'], "request-presence_phone:{$phone->id}:" . now()->getTimestamp());
     }
 
     /** @param 'approved'|'refused'|'revoked' $state */

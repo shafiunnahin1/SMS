@@ -18,6 +18,7 @@ import StatusBadge from '../../components/StatusBadge'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import Ltr from '../../components/bidi/Ltr'
 import StatCard from '../../ui/variants/StatCard'
+import { PhoneAttendanceNote } from '../../features/presence/PhoneAttendance'   // D383 WIFI.2
 import HijriToday from '../../features/hijri/HijriToday'   // D214 MAD.2
 import UpcomingSiblings from '../../features/students/UpcomingSiblings'   // D318 UPC.1
 
@@ -37,6 +38,7 @@ export default function Dashboard() {
       <PageHeader title={t('dashboard.title')} />
       <HijriToday />
       <p className="text-sm text-content-muted" dir="auto">{t('dashboard.hello', { name: user?.name })}</p>
+      <PhoneAttendanceNote />
       {!View ? null : data.isPending ? <Loader type="cards" count={4} /> : data.isError ? <ErrorState onRetry={data.refetch} /> : <View d={data.data} />}
       <UpcomingSiblings />
     </div>

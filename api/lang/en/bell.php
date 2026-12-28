@@ -117,6 +117,8 @@ return [
     // D383 (6) WIFI.1: the time only, never late or a reason
     'presence_in_title' => 'Check in', 'presence_in_body' => 'You were checked in today at :time.',
     'presence_out_title' => 'Check out', 'presence_out_body' => 'You were checked out today at :time.',
+    'presence_off_title' => 'Attendance phone is off', 'presence_off_body' => 'Your automatic attendance is off. Press "Turn on location" in the app.',   // D383 (4), (13) WIFI.2
+    'presence_silent_title' => 'Attendance phone is silent', 'presence_silent_body' => 'Nothing came from your phone on the last working day. Please open the IPS Live app once.',
     'presence_edited_title' => 'Your attendance', 'presence_edited_body' => 'The office entered or changed your attendance of :date.',
     'request_presence_phone_title' => 'New attendance phone', 'request_presence_phone_body' => 'A new attendance phone of :name waits for approval.',
     'presence_phone_approved_title' => 'Attendance phone', 'presence_phone_approved_body' => 'Your attendance phone was approved. Please open the app once.',

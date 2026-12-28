@@ -20,6 +20,7 @@ const DonDonors = r3('Donations', 'Donors'), DonFunds = r3('Donations', 'Funds')
 const hr = (name) => r3('Hr', name)
 const HrStaff = hr('Staff'), HrComponents = hr('Components'), HrRevisions = hr('Revisions'), HrIncrements = hr('Increments'), HrBonus = hr('Bonus'), HrAdjustments = hr('Adjustments')
 const MyAttendance = lazy(() => import('../pages/r3/MyAttendance'))   // D383 WIFI.6
+const PresenceSettings = lazy(() => import('../pages/admin/settings/PresenceSettings'))   // D383 WIFI.2
 const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrReports = hr('HrReports'), MySalary = hr('MySalary'), MyLeave = hr('MyLeave')
 const StaffAccounts = r3('Staff', 'StaffAccounts'), MyProfile = r3('Staff', 'MyProfile')
 const Expenses = r3('Money', 'Expenses'), Refunds = r3('Money', 'Refunds'), Inventory = r3('Money', 'Inventory'), CashBook = r3('Money', 'CashBook')
@@ -324,6 +325,7 @@ export const tenantRoutes = [
     { path: 'settings/domain', element: S(DomainSettings) },   // D270 CDM.2
     { path: 'access', element: S(PeopleAccess) },   // D205 PERM.3
     { path: 'admission', element: S(AdmissionCycles) },   // D209 ACY.1
+    { path: 'settings/presence', element: S(PresenceSettings) },   // D383 WIFI.2
     { path: 'settings/memo', element: S(MemoSettings) },   // D210 MEMO.1
     { path: 'settings/madrasa', element: S(MadrasaSettings) },   // D214 MAD.1
     { path: 'settings/terminology', element: S(Terminology) },   // D374 TERM.1

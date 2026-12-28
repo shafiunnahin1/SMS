@@ -136,6 +136,7 @@ export const MENU = {
       it('domain',    '/admin/settings/domain',    'ডোমেইন', { feature: 'custom_domain', since: 'R2', tab: 'site' }),   // D270 CDM.2: bootstrap `features.custom_domain` (the gate's view)
       it('payments',  '/admin/settings/payments',  'পেমেন্ট সেটআপ', { module: 'online_payment' }),
       it('sms-sender','/admin/settings/sms',       'SMS Sender ID', { since: 'R2' }),
+      it('presence',  '/admin/settings/presence',  'হাজিরার রাউটার', { module: 'teacher_attendance' }),   // D383 (4) WIFI.2, the admin's own
       it('memo',      '/admin/settings/memo',      'স্মারক নম্বর', { since: 'R3', tab: 'memo' }),   // D210 MEMO.1
       it('madrasa',   '/admin/settings/madrasa',   'মাদ্রাসা সেটিংস', { since: 'R3', tab: 'basics' }),   // D214 MAD.1
       it('memo-register','/admin/memo-register',   'স্মারক রেজিস্টার', { since: 'R3', tab: 'memo' }),

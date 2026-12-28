@@ -16,6 +16,8 @@
 | `{type:"forget"}` | চাবি মোছে, শোনা বন্ধ |
 | `{type:"lock", on:bool}` | ফিঙ্গারপ্রিন্ট/PIN চালু বা বন্ধ |
 
+**বার্তার রূপ (WIFI.2-এ ঠিক হয়েছে):** দুই দিকেই JSON লেখা। পাতা ডাকে `window.IPSLivePresence.postMessage(text)`; অ্যাপের উত্তর আসে একই object-এর `message` event-এ, `event.data` হিসেবে (Android-এর `WebViewCompat.addWebMessageListener` ঠিক এভাবেই দেয়)। প্রতিটি উত্তরে একই `type` থাকবে; শুধু `enroll`-এর উত্তর `info`। `router`, `enroll` ও `test`-এর উত্তর ২০ সেকেন্ডের মধ্যে, `mark` ৩০ সেকেন্ডের মধ্যে; না এলে পাতা "উত্তর আসেনি" দেখায়। `url` হলো `https://<host>/api/v1/presence`; অ্যাপ এর শেষে `/events` বা `/status` যোগ করবে। ফোনের পরিচয় `IPSLivePush.getInfo().device_uuid` থেকে আসে।
+
 অবস্থা জানানো: `POST /api/v1/presence/status`, একই চাবি, body `{permission, location:bool}`; অবস্থা বদলালে ও দিনে একবার। মনে করানোর পুশ: `data.type = "presence_off"`; অ্যাপ এটি পেলে নিজের স্থায়ী লেখাটিই নতুন করে দেখায়, আলাদা নোটিফিকেশন নয়।
 
 ফোনের ব্যাকগ্রাউন্ড অনুরোধ: `POST /api/v1/presence/events`, `Authorization: Bearer <হাজিরা-চাবি>`, body `{sent_at, events:[{id: uuid, event:"in"|"out"|"seen", source:"wifi"|"button", router_id, occurred_at, age_seconds|null}]}`। `age_seconds` = ঘটনার পর ফোনের monotonic সময়; সার্ভারের সময় থেকে বাদ দিয়ে আসল সময়। ফোন মাঝে restart হলে null, তখন `occurred_at`। `out`-এ `router_id` হলো যে রাউটার থেকে বিচ্ছিন্ন হয়েছে। উত্তরে সর্বশেষ `routers`-এর তালিকা যায়, যাতে রাউটার বদলালে ফোন নিজে থেকে নতুন তালিকা পায়। একই `id` দুবার এলে একবারই বসবে। `seen` হাজিরা নয়, শুধু ৪ নম্বর অংশের (iPhone) জন্য রাউটারের বর্তমান ঠিকানা জানায়।

@@ -14,6 +14,7 @@ import { Input } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import Loader from '../../components/Loader'
 import OwnProfile from '../../features/profile/OwnProfile'
+import { PhoneAttendanceNote } from '../../features/presence/PhoneAttendance'
 
 // D88-D91 pages: the principal manages staff accounts and departments; a staff member sees only the departments they are an active
 // member of and picks one as the working context. The menu only reflects access - every request is still checked by the API (D91).
@@ -94,6 +95,7 @@ export function MyProfile() {
   return (
     <div>
       <PageHeader title={t('r3.staff.profile')} subtitle={t('r3.staff.profile_hint')} />
+      <PhoneAttendanceNote />   {/* D383 WIFI.2: a staff member's first page */}
       <Card><form className="grid gap-3 sm:grid-cols-2" noValidate onSubmit={handleSubmit(save)}>
         <Input label={t('r3.name')} error={errors.name?.message} {...register('name', { required: t('r3.name') })} />
         <div className="flex items-end"><Button type="submit" loading={isSubmitting}>{t('common.save')}</Button></div>

@@ -21,11 +21,12 @@ class PresenceReview
         foreach (['teacher', 'staff'] as $type) {
             $rows[$type] = PresenceDay::model($type)::whereDate('date', $date)->get()->keyBy($type . '_id');
         }
+        $phones = MobileDevice::where('attendance_status', 'approved')->whereNull('revoked_at')->get()->keyBy('user_id');
         $list = [];
         foreach ($people as $userId => [$type, $payee]) {
             $r = $this->day->compute($events, $userId);
             $list[] = ['user_id' => $userId, 'type' => $type, 'id' => $payee->id, 'name' => $payee->user->name] + $this->computed($type, $date, $r)
-                + ['row' => self::row($rows[$type]->get($payee->id))];
+                + ['row' => self::row($rows[$type]->get($payee->id)), 'by_hand' => PresencePeople::byHand($payee->user), 'phone' => self::phone($phones->get($userId))];
         }
         usort($list, fn ($a, $b) => [$a['type'] === 'staff', $a['name']] <=> [$b['type'] === 'staff', $b['name']]);
         return ['date' => $date, 'working_day' => $this->people->workingDay($date), 'people' => $list];
@@ -36,6 +37,14 @@ class PresenceReview
         $in = $r['in'] ? PresenceDay::clock($r['in']) : null;
         return ['check_in' => $in ? substr($in, 0, 5) : null, 'check_out' => $r['out'] ? substr(PresenceDay::clock($r['out']), 0, 5) : null,
             'late' => $in !== null && $this->day->late($type, $date, $in), 'undecided' => $r['held'], 'source' => $r['source']];
+    }
+
+    /** D383 (4) WIFI.2: none = no approved phone, unknown = it has not told its state yet, off = the permission or the location is missing */
+    public static function phone(?MobileDevice $p): string
+    {
+        if (!$p) return 'none';
+        if ($p->attendance_location_on === false || ($p->attendance_permission !== null && $p->attendance_permission !== 'always')) return 'off';
+        return $p->attendance_permission === null ? 'unknown' : 'on';
     }
 
     public static function row($row): ?array
@@ -81,7 +90,7 @@ class PresenceReview
     }
 
     /** approved phones that said nothing on the last whole working day; Android may have taken the permission away, so no push is relied on */
-    private function silent(array $people): array
+    public function silent(array $people): array
     {
         $day = CarbonImmutable::today(PresencePeople::ZONE)->subDay();
         for ($n = 0; $n < 14 && !$this->people->workingDay($day->toDateString()); $n++) $day = $day->subDay();
