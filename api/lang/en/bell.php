@@ -122,6 +122,7 @@ return [
     'presence_edited_title' => 'Your attendance', 'presence_edited_body' => 'The office entered or changed your attendance of :date.',
     'request_presence_phone_title' => 'New attendance phone', 'request_presence_phone_body' => 'A new attendance phone of :name waits for approval.',
     'presence_phone_approved_title' => 'Attendance phone', 'presence_phone_approved_body' => 'Your attendance phone was approved. Please open the app once.',
+    'presence_browser_approved_title' => 'Attendance browser', 'presence_browser_approved_body' => 'Your attendance browser is approved. On the school\'s Wi-Fi press the button on your own attendance page.',
     'presence_phone_refused_title' => 'Attendance phone', 'presence_phone_refused_body' => 'Your attendance phone was not approved. Please ask the office.',
     'presence_phone_revoked_title' => 'Attendance phone', 'presence_phone_revoked_body' => 'Your attendance phone was cancelled. Please ask the office.',
     // D383 (11) WIFI.6

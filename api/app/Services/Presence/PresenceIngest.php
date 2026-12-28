@@ -53,12 +53,14 @@ class PresenceIngest
         return $suspect ? 'review' : 'saved';
     }
 
+    public static function isPublic(?string $ip): bool { return $ip && filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false; }
+
     /** IPv4 and IPv6 apart; never a private or container address */
     private function address(PresenceNetwork $router, array $e, CarbonImmutable $at, CarbonImmutable $now, CarbonImmutable $sentAt, ?string $ip): void
     {
         $fresh = (int) config('presence.fresh_seconds');
         if (abs($now->getTimestamp() - $at->getTimestamp()) > $fresh || abs($sentAt->getTimestamp() - CarbonImmutable::parse($e['occurred_at'])->getTimestamp()) > $fresh) return;
-        if (!$ip || !filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) return;
+        if (!self::isPublic($ip)) return;
         $v = str_contains($ip, ':') ? 'last_ipv6' : 'last_ipv4';
         $router->forceFill([$v => $ip, "{$v}_at" => $now])->save();
     }

@@ -67,9 +67,10 @@ function Settings() {
 
 function Rules({ d }) {
   const { t } = useTranslation()
+  const when = useMoment()
   const { locale } = useLocale()
   const qc = useQueryClient()
-  const [f, setF] = useState({ mode: d.mode, teacher_start: d.teacher_start ?? '', staff_start: d.staff_start ?? '', late_minutes: String(d.late_minutes), away_minutes: String(d.away_minutes), weekly_holidays: d.weekly_holidays })
+  const [f, setF] = useState({ mode: d.mode, teacher_start: d.teacher_start ?? '', staff_start: d.staff_start ?? '', late_minutes: String(d.late_minutes), away_minutes: String(d.away_minutes), weekly_holidays: d.weekly_holidays, browser: d.browser })
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const put = (k) => (e) => setF(v => ({ ...v, [k]: e.target.value }))
@@ -77,8 +78,8 @@ function Rules({ d }) {
   const save = async (e) => {
     e.preventDefault(); setErrors({}); setSaving(true)
     try {
-      const { weekly_holidays, teacher_start, staff_start, ...rest } = f
-      const r = await api.put('/presence/settings', { ...rest, ...(calendar ? {} : { weekly_holidays, teacher_start: teacher_start || null, staff_start: staff_start || null }), late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
+      const { weekly_holidays, teacher_start, staff_start, browser, ...rest } = f
+      const r = await api.put('/presence/settings', { ...rest, ...(browser === d.browser ? {} : { browser }), ...(calendar ? {} : { weekly_holidays, teacher_start: teacher_start || null, staff_start: staff_start || null }), late_minutes: Number(f.late_minutes), away_minutes: Number(f.away_minutes) })
       qc.setQueryData(['presence', 'settings'], r.data.data); toast(t('common.saved'))
     } catch (err) { setErrors(fieldErrors(err)) } finally { setSaving(false) }
   }
@@ -101,6 +102,13 @@ function Rules({ d }) {
           {!calendar && <>{start('teacher_start')}{start('staff_start')}</>}
           <Input name="late_minutes" type="number" min={0} max={240} ltr required label={t('presence.late_minutes')} value={f.late_minutes} onChange={put('late_minutes')} error={errors.late_minutes} />
           <Input name="away_minutes" type="number" min={5} max={120} ltr required label={t('presence.away_minutes')} value={f.away_minutes} onChange={put('away_minutes')} error={errors.away_minutes} />
+        </div>
+        <div className="flex flex-col gap-1" data-testid="presence-browser">
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" role="switch" name="browser" className="mt-1 h-4 w-4 accent-[var(--color-primary)]" checked={f.browser} onChange={e => setF(v => ({ ...v, browser: e.target.checked }))} />
+            <span>{t('presence.browser')}<span className="block text-xs text-content-muted">{t('presence.browser_hint')}</span></span>
+          </label>
+          {d.browser && d.browser_check && <p className="text-xs" role="status">{t(d.browser_check.here ? 'presence.browser_here' : 'presence.browser_not_here')} {t('presence.browser_known')}: {when(d.browser_check.known_at)}</p>}
         </div>
         {(d.staff === 0 || d.staff_without_login > 0) && <p className="text-sm text-content-muted" data-testid="presence-staff">{d.staff === 0 ? t('presence.no_staff') : t('presence.no_login', { n: d.staff_without_login })} <Link className="text-primary-fg underline" to="/admin/hr/staff">{t('presence.staff_link')}</Link></p>}
         <div><Button type="submit" loading={saving}>{t('common.save')}</Button></div>
@@ -179,8 +187,8 @@ function Phones() {
     <Card><ul className="flex flex-col divide-y divide-line" data-testid="phone-list">{list.map(p => (
       <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-3" data-status={p.status}>
         <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="font-medium" dir="auto">{p.name}</span><span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs">{t(`presence.phone.status.${p.status}`)}</span></div>
-          <p className="text-xs text-content-muted">{t('presence.phone.seen')}: {when(p.last_seen_at)} · {t('presence.phone.app')} <Ltr>{p.app_version}</Ltr></p>
-          {p.status === 'approved' && <p className="text-xs text-content-muted">{t(`presence.phone_state.${p.location_on === false || (p.permission && p.permission !== 'always') ? 'off' : p.permission ? 'on' : 'unknown'}`)}</p>}</div>
+          <p className="text-xs text-content-muted">{t('presence.phone.seen')}: {when(p.last_seen_at)} · {p.browser ? t('presence.source_browser') : <>{t('presence.phone.app')} <Ltr>{p.app_version}</Ltr></>}</p>
+          {p.status === 'approved' && !p.browser && <p className="text-xs text-content-muted">{t(`presence.phone_state.${p.location_on === false || (p.permission && p.permission !== 'always') ? 'off' : p.permission ? 'on' : 'unknown'}`)}</p>}</div>
         <div className="flex flex-wrap gap-2">
           {['pending', 'refused', 'replaced', 'revoked'].includes(p.status) && <Button write variant={p.status === 'pending' ? 'primary' : 'ghost'} loading={busy === p.id} onClick={() => decide(p, 'approve')}>{t('presence.phone.approve')}</Button>}
           {p.status === 'pending' && <Button write variant="secondary" disabled={busy === p.id} onClick={() => decide(p, 'refuse')}>{t('presence.phone.refuse')}</Button>}
@@ -206,7 +214,7 @@ function Days() {
               <div><div className="font-medium" dir="auto">{p.name}</div>
                 <div className="text-xs text-content-muted">{t(`presence.types.${p.type}`)} · {p.by_hand ? t('presence.day.by_hand_person') : t(`presence.phone_state.${p.phone}`)}</div></div>
               <div><span className="text-content-muted">{t('presence.day.router')}: </span>{span(p.check_in, p.check_out)}
-                {p.late && <> <StatusBadge status="late" /></>}{p.undecided && <div className="text-xs text-content-muted">{t('presence.day.undecided')}</div>}</div>
+                {p.source === 'browser' && <span className="text-xs text-content-muted"> · {t('presence.source_browser')}</span>}{p.late && <> <StatusBadge status="late" /></>}{p.undecided && <div className="text-xs text-content-muted">{t('presence.day.undecided')}</div>}</div>
               <div><span className="text-content-muted">{t('presence.day.saved')}: </span>{p.row ? <><StatusBadge status={p.row.status} /> {span(p.row.check_in, p.row.check_out)}{p.row.by_hand && <span className="text-xs text-content-muted"> · {t('presence.day.by_hand')}</span>}</> : t('presence.day.no_row')}</div>
             </li>))}</ul></Card>)}
       </>}</Loaded>

@@ -15,6 +15,7 @@ import StatusBadge from '../../components/StatusBadge'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input } from '../../components/FormField'
+import BrowserAttendance from '../../features/presence/BrowserAttendance'
 import PhoneAttendance, { useOwnDay } from '../../features/presence/PhoneAttendance'
 
 // D383 (11) WIFI.6: /teacher, /staff and /accountant my-attendance - today's own attendance and the requests for a day that was missed
@@ -56,6 +57,7 @@ export default function MyAttendance() {
           : <p className="text-content-muted">{t(me.data.on_leave ? 'r3.hr.areq.on_leave' : 'r3.hr.areq.nothing_yet')}</p>}
       </Card>
       {me.data.phones && <PhoneAttendance me={me.data} />}
+      <BrowserAttendance me={me.data} />
       <Card>
         <form className="flex flex-col gap-3" onSubmit={e => { e.preventDefault(); send('new', '/presence/requests', { date: f.date, check_in: f.check_in || null, check_out: f.check_out || null, reason: f.reason || null }, 'r3.hr.areq.sent') }}>
           <h2 className="font-semibold">{t('r3.hr.areq.new')}</h2>

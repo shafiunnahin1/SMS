@@ -35,7 +35,7 @@ class PresenceReminder
         $people = array_filter($this->people->all(), fn ($who) => in_array($who[0], $due, true));
         $silent = array_column($this->review->silent($people), 'phone_id');
         $told = 0;
-        foreach (MobileDevice::where('attendance_status', 'approved')->whereNull('revoked_at')->whereIn('user_id', array_keys($people))->get() as $phone) {
+        foreach (MobileDevice::phones()->where('attendance_status', 'approved')->whereNull('revoked_at')->whereIn('user_id', array_keys($people))->get() as $phone) {
             [$type, $payee] = $people[$phone->user_id];
             $what = in_array($phone->id, $silent, true) ? 'presence_silent' : (PresenceReview::phone($phone) === 'off' ? 'presence_off' : null);
             if (!$what || PresencePeople::byHand($payee->user) || $this->people->onLeave($type, $payee, $date)

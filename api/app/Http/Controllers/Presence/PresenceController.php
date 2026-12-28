@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Presence;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{MobileDevice, PresenceGap};
-use App\Services\Presence\{PresenceDay, PresenceIngest, PresencePeople, PresencePhones, PresenceReview, PresenceSettings};
+use App\Services\Presence\{PresenceBrowser, PresenceDay, PresenceIngest, PresencePeople, PresencePhones, PresenceReview, PresenceSettings};
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +45,7 @@ class PresenceController extends Controller
     }
 
     /** GET /presence/me?date= : the own day only */
-    public function me(Request $request, PresenceDay $day)
+    public function me(Request $request, PresenceDay $day, PresenceBrowser $browser)
     {
         $date = $this->date($request);
         $u = $request->user();
@@ -53,13 +53,23 @@ class PresenceController extends Controller
         if (!$who) return response()->json(['success' => true, 'data' => null]);   // no teacher or staff record: there is nothing to show
         [$type, $payee] = $who;
         $row = PresenceDay::model($type)::where($type . '_id', $payee->id)->whereDate('date', $date)->first();
-        $phones = MobileDevice::where('user_id', $u->id)->whereNotNull('attendance_status')->orderByDesc('attendance_status_at')->get();
+        $phones = MobileDevice::phones()->where('user_id', $u->id)->whereNotNull('attendance_status')->orderByDesc('attendance_status_at')->get();
         return response()->json(['success' => true, 'data' => [
             'date' => $date, 'mode' => $this->settings->mode(), 'type' => $type, 'working_day' => $this->people->workingDay($date), 'on_leave' => $this->people->onLeave($type, $payee, $date),
             'start' => $this->settings->start($type, null, $date), 'end' => app(\App\Services\Calendar\Hours::class)->on($type, $date)['end'] /* D386 (2) */, 'by_hand' => PresencePeople::byHand($u), 'row' => PresenceReview::row($row),
             'gaps' => PresenceGap::current()->where('user_id', $u->id)->whereDate('date', $date)->orderBy('out_at')->get()->map(fn ($g) => PresenceGapController::row($g))->values(),
+            'browser' => $browser->on() ? ['status' => $browser->status($u, PresenceBrowser::secret($request))] : null,   // WIFI.3
             'phones' => $phones->map(fn ($p) => PresencePhoneController::row($p))->values(),
         ]]);
+    }
+
+    /** POST /presence/browser/mark {event: in | out}: D383 (5) WIFI.3, the button in the person's approved browser */
+    public function browser(Request $request, PresenceBrowser $browser)
+    {
+        $event = $request->validate(['event' => 'required|in:in,out'])['event'];
+        $secret = PresenceBrowser::secret($request);
+        $browser->mark($request->user(), $secret, $event, $request->ip());
+        return response()->json(['success' => true, 'data' => ['mode' => $this->settings->mode()]])->withCookie(PresencePhoneController::cookie($secret, $request));   // its time starts anew
     }
 
     /** PUT /presence/by-hand {on}: D383 (4) WIFI.2, "I give attendance by hand"; the person's other choices in the column stay */

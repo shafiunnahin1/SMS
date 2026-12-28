@@ -1031,6 +1031,8 @@ return [
     // D383 WIFI.1
     'GET api/v1/presence/me' => ['admin', 'accountant', 'teacher', 'institution_staff'],
     'POST api/v1/presence/phone' => ['admin', 'accountant', 'teacher', 'institution_staff'],
+    'POST api/v1/presence/browser' => ['admin', 'accountant', 'teacher', 'institution_staff'],
+    'POST api/v1/presence/browser/mark' => ['admin', 'accountant', 'teacher', 'institution_staff'],
     'PUT api/v1/presence/by-hand' => ['admin', 'accountant', 'teacher', 'institution_staff'],
     'DELETE api/v1/presence/phone' => ['admin', 'accountant', 'teacher', 'institution_staff'],
     'GET api/v1/presence/settings' => ['admin'],

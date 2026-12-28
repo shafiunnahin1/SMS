@@ -43,6 +43,7 @@ class PresenceReview
     public static function phone(?MobileDevice $p): string
     {
         if (!$p) return 'none';
+        if ($p->isBrowser()) return 'browser';   // WIFI.3: only by its button
         if ($p->attendance_location_on === false || ($p->attendance_permission !== null && $p->attendance_permission !== 'always')) return 'off';
         return $p->attendance_permission === null ? 'unknown' : 'on';
     }
@@ -96,7 +97,7 @@ class PresenceReview
         for ($n = 0; $n < 14 && !$this->people->workingDay($day->toDateString()); $n++) $day = $day->subDay();
         $date = $day->toDateString();
         [$from] = PresencePeople::bounds($date);
-        return MobileDevice::where('attendance_status', 'approved')->whereNull('revoked_at')->where('attendance_status_at', '<', $from)
+        return MobileDevice::phones()->where('attendance_status', 'approved')->whereNull('revoked_at')->where('attendance_status_at', '<', $from)
             ->where(fn ($q) => $q->whereNull('attendance_seen_at')->orWhere('attendance_seen_at', '<', $from))->get()
             ->filter(fn ($p) => isset($people[$p->user_id]) && !$this->people->onLeave($people[$p->user_id][0], $people[$p->user_id][1], $date))
             ->map(fn ($p) => ['phone_id' => $p->id, 'user_id' => $p->user_id, 'name' => $people[$p->user_id][1]->user->name, 'last_seen_at' => $p->attendance_seen_at?->toIso8601String(), 'date' => $date])->values()->all();

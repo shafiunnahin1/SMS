@@ -53,14 +53,15 @@ class PresenceDay
         $out = null;
         $held = false;
         if ($open) {
-            $all = $open->source === 'button' ? ['most' => false, 'down' => false] : $this->together($day, $open);
+            $pressed = in_array($open->source, ['button', 'browser'], true);   // the person said it: nothing to wait for
+            $all = $pressed ? ['most' => false, 'down' => false] : $this->together($day, $open);
             $wait = match (true) {
-                $open->source === 'button' => 0,
+                $pressed => 0,
                 $all['most'] => max((int) config('presence.network_hold_minutes') * 60, $away),
                 default => $away + (int) config('presence.window_minutes') * 60,   // the others of a leaving together report within these minutes
             };
             // phones report together after an outage, so a leaving also waits a few minutes from its arrival for the others
-            $from = max($open->occurred_at->getTimestamp() + $wait, $open->source === 'button' ? 0 : $open->received_at->getTimestamp() + (int) config('presence.window_minutes') * 60);
+            $from = max($open->occurred_at->getTimestamp() + $wait, $pressed ? 0 : $open->received_at->getTimestamp() + (int) config('presence.window_minutes') * 60);
             $held = !$all['down'] && now()->getTimestamp() < $from;
             if (!$all['down'] && !$held) $out = CarbonImmutable::instance($open->occurred_at);
         }
@@ -77,6 +78,7 @@ class PresenceDay
             $here = false;
             $gone = $returned = false;
             foreach ($events as $x) {
+                if ($x->source === 'browser') continue;                // WIFI.3: a browser never leaves the router, so it says nothing about the network
                 $t = $x->occurred_at->getTimestamp();
                 if ($t < $at - $w) $here = $x->event === 'in';
                 elseif ($t <= $at + $w && $x->event === 'in') $gone ? $returned = true : $here = true;

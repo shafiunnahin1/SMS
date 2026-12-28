@@ -67,7 +67,8 @@ class PresenceAnnouncer
     /** @param 'approved'|'refused'|'revoked' $state */
     public function phoneDecided(MobileDevice $phone, string $state): void
     {
-        $this->bell->later([(int) $phone->user_id], 'access_changed', "bell.presence_phone_{$state}", [], [], "presence_phone_{$state}:{$phone->id}:" . now()->getTimestamp());
+        $text = $phone->isBrowser() && $state === 'approved' ? 'bell.presence_browser_approved' : "bell.presence_phone_{$state}";   // WIFI.3
+        $this->bell->later([(int) $phone->user_id], 'access_changed', $text, [], [], "presence_phone_{$state}:{$phone->id}:" . now()->getTimestamp());
     }
 
     /** 09:52 -> 9:52 AM, in the digits of the person's language */

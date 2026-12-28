@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 // D383 (2), (4), (13) WIFI.1: the admin's routers and the settings of the router attendance
 class PresenceNetworkController extends Controller
 {
-    public function __construct(private PresenceSettings $settings, private \App\Services\Calendar\Hours $hours) {}
+    public function __construct(private PresenceSettings $settings, private \App\Services\Calendar\Hours $hours, private \App\Services\Presence\PresenceBrowser $browser) {}
 
     /** GET /presence/settings */
     public function settings() { return response()->json(['success' => true, 'data' => $this->state()]); }
@@ -94,6 +94,8 @@ class PresenceNetworkController extends Controller
             // D386 (2): the start times that count today
             'today' => ['name' => $this->hours->special($today, $hours)['name'] ?? null, 'teacher_start' => $start('teacher'), 'staff_start' => $start('staff')],
             'missing' => $this->settings->missing($s, $weekly),
+            // WIFI.3: would a browser on the admin's present network be taken? The addresses themselves are never shown
+            'browser_check' => ['here' => $this->browser->router(request()->ip()) !== null, 'known_at' => PresenceNetwork::active()->get()->flatMap(fn ($n) => [$n->last_ipv4_at, $n->last_ipv6_at])->filter()->max()?->toIso8601String()],
             // WIFI.2: attendance needs a record with a login
             'staff' => StaffMember::where('status', '!=', 'inactive')->count(), 'staff_without_login' => StaffMember::where('status', '!=', 'inactive')->whereNull('user_id')->count()];
     }

@@ -122,6 +122,7 @@ return [
     'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => ':date তারিখের আপনার হাজিরা অফিস থেকে দেওয়া বা বদলানো হয়েছে।',
     'request_presence_phone_title' => 'হাজিরার নতুন ফোন', 'request_presence_phone_body' => ':name-এর হাজিরার নতুন ফোন অনুমোদনের অপেক্ষায় আছে।',
     'presence_phone_approved_title' => 'হাজিরার ফোন', 'presence_phone_approved_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়েছে। অ্যাপটি একবার খুলুন।',
+    'presence_browser_approved_title' => 'হাজিরার ব্রাউজার', 'presence_browser_approved_body' => 'আপনার হাজিরার ব্রাউজার অনুমোদিত হয়েছে। স্কুলের WiFi-তে থেকে নিজের হাজিরার পাতায় বোতাম চাপুন।',
     'presence_phone_refused_title' => 'হাজিরার ফোন', 'presence_phone_refused_body' => 'আপনার হাজিরার ফোন অনুমোদিত হয়নি। অফিসে কথা বলুন।',
     'presence_phone_revoked_title' => 'হাজিরার ফোন', 'presence_phone_revoked_body' => 'আপনার হাজিরার ফোন বাতিল করা হয়েছে। অফিসে কথা বলুন।',
     // D383 (11) WIFI.6

@@ -9,6 +9,7 @@ return [
     'network_hold_minutes' => 60,   // so long a leaving together waits for the phones to come back, before it counts as going home
     'clock_tolerance_seconds' => 300,
     'fresh_seconds' => 120,         // the public address is kept only from an event this new
+    'browser_minutes' => 15,        // WIFI.3: a browser is at the school when a phone on the router showed the same public address this recently
     'max_age_days' => 7,            // an older event is not taken any more
     'settle_hours' => 3,            // presence:settle looks at the days of events received within this time
     'twin_seconds' => 30, 'twin_days' => 5, 'twin_window_days' => 14,   // two phones that keep coming and going at the same moment

@@ -668,6 +668,8 @@ Route::prefix('v1')->group(function () {
             Route::put('/by-hand', [\App\Http\Controllers\Presence\PresenceController::class, 'byHand']);   // WIFI.2
             Route::post('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'store'])->middleware('throttle:20,1');
             Route::delete('/phone', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'destroy']);
+            Route::post('/browser', [\App\Http\Controllers\Presence\PresencePhoneController::class, 'storeBrowser'])->middleware('throttle:20,1');   // WIFI.3
+            Route::post('/browser/mark', [\App\Http\Controllers\Presence\PresenceController::class, 'browser'])->middleware('throttle:20,1');
         });
         Route::middleware(['role:admin', 'module:teacher_attendance'])->prefix('presence')->group(function () {
             Route::get('/settings', [\App\Http\Controllers\Presence\PresenceNetworkController::class, 'settings']);

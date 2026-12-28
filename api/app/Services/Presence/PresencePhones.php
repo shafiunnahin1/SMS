@@ -55,10 +55,11 @@ class PresencePhones
             if ($decision === 'approve') {
                 if ($phone->isRevoked()) throw new BusinessException('revoked', 'device_revoked', 409);
                 if ($this->someoneElse($phone)) throw new BusinessException('the phone of another person', 'presence_phone_taken', 409);
-                MobileDevice::where('user_id', $phone->user_id)->where('id', '!=', $phone->id)->where('attendance_status', 'approved')
-                    ->update(['attendance_status' => 'replaced', 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()] + self::noKey());
+                $others = MobileDevice::where('user_id', $phone->user_id)->where('id', '!=', $phone->id)->where('attendance_status', 'approved');
+                (clone $others)->phones()->update(self::noKey());
+                $others->update(['attendance_status' => 'replaced', 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()]);
             }
-            $phone->forceFill(['attendance_status' => $state, 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()] + self::noKey())->save();
+            $phone->forceFill(['attendance_status' => $state, 'attendance_status_at' => now(), 'attendance_decided_by' => auth()->id()] + ($phone->isBrowser() ? [] : self::noKey()))->save();   // WIFI.3: a browser keeps its secret, which is worth nothing without the approval and the login
             match ($state) {
                 'approved' => AuditLog::record('presence.phone_approved', $phone),
                 'refused' => AuditLog::record('presence.phone_refused', $phone),
@@ -72,20 +73,20 @@ class PresencePhones
     /** the app gives its key back (somebody else signs in on the phone); the approval stays */
     public function forget(User $u, string $uuid): void
     {
-        MobileDevice::where('user_id', $u->id)->where('device_uuid', $uuid)->update(self::noKey());
+        MobileDevice::where('user_id', $u->id)->phones()->where('device_uuid', $uuid)->update(self::noKey());
     }
 
     /** a changed password, role or a closed account; also from the central host, so the person's institution is bound here */
     public function voidKeys(User $u): void
     {
         $i = $u->institution_id ? Institution::find($u->institution_id) : null;
-        if ($i) Tenancy::as($i, fn () => MobileDevice::where('user_id', $u->id)->whereNotNull('attendance_key_hash')->update(self::noKey()));
+        if ($i) Tenancy::as($i, fn () => MobileDevice::where('user_id', $u->id)->phones()->whereNotNull('attendance_key_hash')->update(self::noKey()));
     }
 
     /** the phone behind an attendance key and its person, or null: the key is void for good */
     public function byKey(?string $key): ?array
     {
-        $phone = $key ? MobileDevice::where('attendance_key_hash', self::hash($key))->first() : null;
+        $phone = $key ? MobileDevice::phones()->where('attendance_key_hash', self::hash($key))->first() : null;
         if (!$phone || $phone->isRevoked() || $phone->attendance_status !== 'approved') return null;
         $u = User::inTenant()->find($phone->user_id);
         return $u && $this->people->of($u) ? [$phone, $u] : null;
@@ -102,7 +103,7 @@ class PresencePhones
         return MobileDevice::anyInstitution()->where('device_uuid', $phone->device_uuid)->where('user_id', '!=', $phone->user_id)->where('attendance_status', 'approved')->whereNull('revoked_at')->exists();
     }
 
-    private static function hash(string $key): string { return hash('sha256', $key); }
+    public static function hash(string $key): string { return hash('sha256', $key); }
 
     private static function noKey(): array { return ['attendance_key_hash' => null, 'attendance_salt' => null]; }
 }

@@ -170,3 +170,43 @@ describe('the router page of the admin', () => {
     expect(screen.getByTestId('review-clock').textContent).toContain('Nothing here')
   })
 })
+
+// D383 (5) WIFI.3
+describe('attendance by the browser', () => {
+  it('is there only when the institution has it on, and never inside the app', async () => {
+    answer(me()); const a = wrap(<MyAttendance />)
+    await screen.findByRole('button', { name: 'Send request' })
+    expect(screen.queryByTestId('browser-attendance')).toBeNull()
+    a.unmount(); app({ info: INFO }); answer(me({ browser: { status: null } })); wrap(<MyAttendance />)
+    await screen.findByTestId('phone-attendance')
+    expect(screen.queryByTestId('browser-attendance')).toBeNull()
+  })
+  it('asks first, then the buttons; a refusal of the server is shown', async () => {
+    answer(me({ browser: { status: null } })); const a = wrap(<MyAttendance />)
+    fireEvent.click(await screen.findByRole('button', { name: 'I agree, start' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/presence/browser', { agreed: true }))
+    a.unmount(); answer(me({ browser: { status: 'pending' } })); const b = wrap(<MyAttendance />)
+    await screen.findByText(/This browser waits for the admin/)
+    expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull()
+    b.unmount(); answer(me({ browser: { status: 'approved' } })); wrap(<MyAttendance />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Check in' }))
+    await waitFor(() => expect(useUiStore.getState().addToast).toHaveBeenCalledWith('Sent'))
+    expect(api.post).toHaveBeenLastCalledWith('/presence/browser/mark', { event: 'in' })
+    api.post.mockRejectedValue({ response: { status: 422, data: { message: 'Not on the Wi-Fi.' } } })
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Check out' })).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Check out' }))
+    expect((await screen.findByRole('alert')).textContent).toBe('Not on the Wi-Fi.')
+  })
+  it('the admin switches it on and sees whether this browser matches', async () => {
+    useAuthStore.setState({ role: 'admin', user: { id: 9, role: 'admin' } })
+    const s = { mode: 'on', late_minutes: 10, away_minutes: 15, browser: false, browser_check: { here: false, known_at: null }, weekly_holidays: [5], missing: [], staff: 1, staff_without_login: 0 }
+    answer({ '/presence/settings': { data: s } }); const a = wrap(<PresenceSettings />)
+    fireEvent.click(await screen.findByRole('switch', { name: /iPhone or a browser/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/presence/settings', expect.objectContaining({ browser: true })))
+    a.unmount(); answer({ '/presence/settings': { data: { ...s, browser: true, browser_check: { here: true, known_at: '2026-11-18T03:00:00Z' } } }, '/presence/phones': { data: [{ id: 3, name: 'Mina', status: 'approved', browser: true, app_version: 'web' }] } }); wrap(<PresenceSettings />)
+    expect((await screen.findByTestId('presence-browser')).textContent).toContain('is recognised as being on')
+    fireEvent.click(screen.getByRole('tab', { name: 'Phones' }))
+    expect((await screen.findByTestId('phone-list')).textContent).toMatch(/Browser(?!.*web)/)
+  })
+})

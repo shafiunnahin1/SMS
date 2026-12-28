@@ -563,4 +563,5 @@ php artisan make:migration update_the_my_attendance_page_guides   # D383 WIFI.2:
 php artisan make:migration update_the_weekly_holiday_page_guides   # D386 HRS.1: data only, two guide texts nobody has edited
 php artisan make:migration update_the_hours_page_guides   # D386 HRS.2: data only, two guide texts nobody has edited
 php artisan make:migration update_the_sms_settings_page_guide   # D386 WAKE.1: data only, two guide texts nobody has edited (SMS settings, router page)
+php artisan make:migration update_the_browser_attendance_page_guides   # D383 WIFI.3: data only, four guide texts nobody has edited
 ```
