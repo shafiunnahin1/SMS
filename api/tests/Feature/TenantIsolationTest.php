@@ -912,7 +912,7 @@ class TenantIsolationTest extends TestCase
     private function seedTc(array $t): int
     {
         $student = $this->seedStudent($t);
-        return Tenancy::as($t['institution'], fn () => \App\Models\TcCertificate::create(['student_id' => $student, 'tc_number' => 'TC-T-' . $student . '-' . random_int(1000, 9999), 'issued_date' => now()->toDateString(), 'issued_by' => $t['admin']->id])->id);
+        return Tenancy::as($t['institution'], fn () => \App\Models\TcCertificate::create(['student_id' => $student, 'tc_number' => 'TC-T-' . $student . '-' . uniqid(), 'issued_date' => now()->toDateString(), 'issued_by' => $t['admin']->id])->id);
     }
 
     private function seedCycle(array $t, string $status = 'draft'): int
