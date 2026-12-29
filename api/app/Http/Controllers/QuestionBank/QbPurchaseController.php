@@ -81,7 +81,7 @@ class QbPurchaseController extends Controller
         $item = $this->purchases->item($f['item_type'], (int) $f['item_id']);
         $open = QbUnlock::where('item_type', $f['item_type'])->where('item_id', $item->id)->exists();
         return response()->json(['success' => true, 'data' => ['unlocked' => $open] + $this->priceOnly($this->purchases->quote($f['item_type'], $item))
-            + ['balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))]]);
+            + ['balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance]]);
     }
 
     /** POST /question-bank/buy {item_type, item_id} */
@@ -92,7 +92,7 @@ class QbPurchaseController extends Controller
         $r = $this->purchases->buy($request->user(), $f['item_type'], (int) $f['item_id']);
         return response()->json(['success' => true, 'data' => ['item_type' => $r['unlock']->item_type, 'item_id' => (int) $r['unlock']->item_id,
             'charged' => $r['charged'], 'already_owned' => $r['already'], 'reason' => $r['unlock']->reason,
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))], 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
+            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance], 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
     }
 
     /** POST /question-bank/buy-many {question_ids}: a paper's not-yet-bought questions, after the teacher confirmed the total. Each is
@@ -104,7 +104,7 @@ class QbPurchaseController extends Controller
         $charged = 0;
         foreach ($f['question_ids'] as $id) $charged += Money::toPaisa($this->purchases->buy($request->user(), 'question', (int) $id)['charged']);
         return response()->json(['success' => true, 'data' => ['charged' => Money::format($charged), 'count' => count($f['question_ids']),
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))], 'message' => __('messages.saved')]);
+            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance], 'message' => __('messages.saved')]);
     }
 
     /** GET /question-bank/spending?from=&to= (admin): per person who bought - total, count, by item type; the caps */

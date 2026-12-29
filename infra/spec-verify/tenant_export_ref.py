@@ -112,6 +112,7 @@ def topo(tenant,out):
 # ====================================================================================================================================
 # Export policy (D38). Tables that are NOT exported, each with the reason. Everything else with institution_id IS exported.
 EXCLUDED={
+ 'wallet_gift_transactions':'D390: platform gift money ledger','wallet_gift_redemptions':'D390: uses of platform coupons; platform-owned',
  'qb_question_comments':'D387: threads shared by all institutions; replies, parents and writers belong to other tenants or are gone, so a copy could not be linked',
  'qb_question_comment_reports':'D387: reports about comments of any institution; not portable',
  'leave_substitution_operations':'D199/D200: request receipts bind tenant, actor and resource digests; not portable or replayable elsewhere',

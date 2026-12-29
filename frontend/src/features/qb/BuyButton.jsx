@@ -19,7 +19,7 @@ export default function BuyButton({ type, id, label }) {
       const q = data.data
       if (q.price === null) { toast(t('qbb.not_for_sale'), 'error'); return }
       useUiStore.getState().openConfirm({
-        title: t('qbb.confirm_title', { price: q.price }), description: t('qbb.confirm_hint', { balance: q.balance }), type: 'info', confirmLabel: t('qbb.buy'),
+        title: t('qbb.confirm_title', { price: q.price }), description: [t('qbb.confirm_hint', { balance: q.balance }), Number(q.gift_balance) > 0 && t('wallet.gift.first', { gift: q.gift_balance })].filter(Boolean).join(' '), type: 'info', confirmLabel: t('qbb.buy'),
         onConfirm: async () => {
           try {
             const r = await api.post('/question-bank/buy', { item_type: type, item_id: id })

@@ -103,10 +103,10 @@ class SubscriptionController extends Controller
 
     public function invoices()
     {
-        $rows = SubscriptionInvoice::orderByDesc('id')->limit(100)->get();
+        $rows = SubscriptionInvoice::with('payment')->orderByDesc('id')->limit(100)->get();
         $lines = SubscriptionInvoiceLine::whereIn('subscription_invoice_id', $rows->pluck('id'))->orderBy('id')->get()->groupBy('subscription_invoice_id');
         return response()->json(['success' => true, 'data' => $rows->map(fn ($v) => ['id' => $v->id, 'invoice_number' => $v->invoice_number, 'billing_period' => $v->billing_period,
-            'amount' => $v->amount, 'discount' => $v->discount, 'tax' => $v->tax, 'total' => $v->total, 'issued_at' => $v->issued_at?->toIso8601String(),
+            'amount' => $v->amount, 'discount' => $v->discount, 'tax' => $v->tax, 'total' => $v->total, 'gift_amount' => (string) ($v->payment?->gift_amount ?? '0.00'), 'issued_at' => $v->issued_at?->toIso8601String(),
             'lines' => ($lines[$v->id] ?? collect())->map(fn ($l) => $l->only(['module_key', 'billing_cycle', 'days', 'unit_price', 'amount', 'discount'])
                 + ['period_start' => $l->period_start->toDateString(), 'period_end' => $l->period_end->toDateString()])->values()])->values()]);
     }

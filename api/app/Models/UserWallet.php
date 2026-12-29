@@ -12,5 +12,5 @@ class UserWallet extends Model
 
     const CREATED_AT = null;
     protected $fillable = ['institution_id', 'user_id', 'balance'];
-    protected $casts = ['balance' => 'decimal:2'];
+    protected $casts = ['balance' => 'decimal:2', 'gift_balance' => 'decimal:2'];
 }

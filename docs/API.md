@@ -29,6 +29,11 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /super/reports/revenue | রেভিনিউ রিপোর্ট |
 | GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
 | PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
+| GET | /super/wallet/gift-coupons | D390 GIFT.2: `coupons[]` (`code`, `amount`, `max_redemptions`, `redeemed_count`, `last_day`, `audience`, `given`, `most`, `state`), `totals` (গিফট `given`, `spent`, `held`; মডিউল-বিলের `bills_real`, `bills_gift`) |
+| POST | /super/wallet/gift-coupons | `{code, amount, max_redemptions, last_day, audience: institution, teacher, student বা all, note?}` |
+| POST | /super/wallet/gift-coupons/{id}/stop | নতুন ব্যবহার বন্ধ; দেওয়া টাকা থাকে |
+| GET | /wallet/gift | প্রতিষ্ঠানের `gift_balance` ও গিফটের শেষ ১০০টি লেনদেন (admin বা ওয়ালেট পাতার অনুমতি) |
+| POST | /wallet/gift-coupon, /student/wallet/gift-coupon, /parent/children/{id}/gift-coupon | `{code}` → প্রতিষ্ঠান, নিজের বা নিজের সন্তানের ওয়ালেটের গিফট ব্যালেন্সে; এক ওয়ালেটে এক কুপন একবার; পরপর ৫টি ভুল কোডে ১৫ মিনিট বন্ধ (`gift_coupon_*`) |
 | GET | /super/wallet/cash | D390 GIFT.1: ক্যাশ নিয়ে দেওয়া শেষ ৫০টি রিচার্জ: `wallet`, `id`, `name`, `student_id`, `institution`, `amount`, `balance`, `reversed`, `note`, `by` |
 | GET | /super/wallet/cash/find?q= | শিক্ষার্থীর আইডি, নাম বা মোবাইল, অথবা প্রতিষ্ঠানের নাম; সব প্রতিষ্ঠান মিলিয়ে সব মিল (সর্বোচ্চ ৩০, `more`) |
 | POST | /super/wallet/cash | `{key (uuid), wallet: student বা institution, id, amount, note?}` → আসল ব্যালেন্সে সঙ্গে সঙ্গে, এক `key`-তে একবার; অন্য অঙ্কে একই `key` → 409 `cash_already_written`; প্রতিষ্ঠানের নগদ দিন বন্ধ → 409 `day_closed` |

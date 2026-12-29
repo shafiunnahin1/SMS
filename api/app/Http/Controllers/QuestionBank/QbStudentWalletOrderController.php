@@ -5,7 +5,7 @@ namespace App\Http\Controllers\QuestionBank;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{AuditLog, QbQuizPackage, QbStudentOrder, User};
-use App\Services\Wallet\StudentWalletService;
+use App\Services\Wallet\{GiftWallet, StudentWalletService};
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -43,14 +43,17 @@ class QbStudentWalletOrderController extends Controller
             if (!$paid) return ['paid' => true, 'opened' => count($free), 'ref' => null, 'amount' => '0.00'];
             $paisa = array_sum(array_map(fn ($p) => Money::toPaisa((string) $p['price']), $paid));
             $ref = 'QB' . Tenancy::current()->id . 'W' . strtoupper(Str::random(8));                  // <= 20 chars, [A-Z0-9]
+            $gift = $this->wallets->pay($user, $paisa, 'qb:' . $ref, $user->id);            // wallet_insufficient rolls everything back
+            $parts = GiftWallet::split(array_map(fn ($p) => Money::toPaisa((string) $p['price']), $paid), $gift);
+            if ($gift > 0) foreach ($paid as $k => $p) $paid[$k]['gift'] = Money::format($parts[$k]);   // D390 (2): the item's part paid with gift money
             $order = QbStudentOrder::create(['student_user_id' => $user->id, 'ref' => $ref, 'items' => $paid, 'amount' => Money::format($paisa), 'status' => 'paid']);
-            $this->wallets->move($user, 'purchase', -$paisa, 'qb:' . $ref, $user->id);            // wallet_insufficient rolls everything back
             foreach ($paid as $p) QbStudentController::unlock($user, $p, $order->id);
             AuditLog::create(['institution_id' => $order->institution_id, 'user_id' => $user->id, 'action' => 'qb.student_order.paid',
                 'model' => 'QbStudentOrder', 'model_id' => $order->id, 'new_data' => ['gateway' => 'wallet'], 'ip_address' => request()->ip()]);
             return ['paid' => true, 'opened' => count($free) + count($paid), 'ref' => $ref, 'amount' => Money::format($paisa)];
         });
-        $result['balance'] = (string) $this->wallets->wallet($user)->balance;
+        $wallet = $this->wallets->wallet($user);
+        $result += ['balance' => (string) $wallet->balance, 'gift_balance' => (string) $wallet->gift_balance];
         return response()->json(['success' => true, 'data' => $result]);
     }
 }

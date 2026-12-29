@@ -571,6 +571,15 @@ php artisan make:migration tell_the_question_bank_guides_about_comments   # D387
 Tenant scoped; purge before `users`. The questions themselves are platform rows.
 
 ```bash
+# D390 GIFT.2: one migration, 2027_02_16_000001_add_the_gift_balance_and_gift_coupons (and gift_balance on institutions and user_wallets, gift_amount on payments)
+php artisan make:migration create_wallet_gift_transactions_table
+php artisan make:migration create_wallet_gift_coupons_table
+php artisan make:migration create_wallet_gift_redemptions_table
+php artisan make:migration tell_the_wallet_guides_about_gift_money   # D390 GIFT.2: data only, guide texts nobody has edited
+```
+`wallet_gift_coupons` are platform rows (no `institution_id`); the other two are tenant scoped and purged before `user_wallets`.
+
+```bash
 php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
 php artisan make:migration update_the_my_attendance_page_guides   # D383 WIFI.2: data only, three guide texts nobody has edited
 php artisan make:migration update_the_weekly_holiday_page_guides   # D386 HRS.1: data only, two guide texts nobody has edited

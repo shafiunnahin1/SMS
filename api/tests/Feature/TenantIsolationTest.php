@@ -241,6 +241,7 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/hifz/records/{id}' => fn (array $other) => $this->seedHifz($other),
             'GET api/v1/hifz/students/{id}/progress' => fn (array $other) => $this->seedStudent($other),
             'GET api/v1/hifz/batches/{id}/overview' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\Batch::create(['program_id' => \App\Models\Program::create(['name' => 'P'])->id, 'name' => 'HZ'])->id),
+            'POST api/v1/parent/children/{id}/gift-coupon' => null,   // D390 GIFT.2, parent only: CrossTenantRouteTest plans it
             'GET api/v1/parent/children/{id}/hifz' => null,   // parent only: CrossTenantRouteTest plans it
             'GET api/v1/exams/{id}/seat-plan' => fn (array $other) => $this->seedExam($other),
             'GET api/v1/exams/{id}/seat-plan/print' => fn (array $other) => $this->seedExam($other),

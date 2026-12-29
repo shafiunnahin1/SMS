@@ -27,6 +27,7 @@ class CrossTenantRouteTest extends TestCase
             'GET api/v1/parent/children/{id}/export'       => ['parent', "parent/children/{$theirs['student']}/export"],
             'GET api/v1/parent/children/{id}/results'      => ['parent', "parent/children/{$theirs['student']}/results"],
             'POST api/v1/parent/children/{id}/leave-requests' => ['parent', "parent/children/{$theirs['student']}/leave-requests"],   // D197 AAD.3
+            'POST api/v1/parent/children/{id}/gift-coupon' => ['parent', "parent/children/{$theirs['student']}/gift-coupon"],   // D390 GIFT.2
             'GET api/v1/parent/children/{id}/final-results' => ['parent', "parent/children/{$theirs['student']}/final-results"],   // D197 AAD.2
             'GET api/v1/parent/children/{id}/hifz'         => ['parent', "parent/children/{$theirs['student']}/hifz"],   // D214 MAD.1
             'GET api/v1/parent/children/{id}/analytics'    => ['parent', "parent/children/{$theirs['student']}/analytics"],   // D248 ANL.1

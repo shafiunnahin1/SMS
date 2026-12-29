@@ -2,7 +2,7 @@
 
 namespace App\Services\QuestionBank;
 
-use App\Models\{Institution, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, QbUnlock, QbWriterEarning, QbWriterWallet, QbWriterWalletTxn};
+use App\Models\{Institution, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, QbUnlock, QbWriterEarning, QbWriterWallet, QbWriterWalletTxn, WalletGiftTransaction};
 use App\Services\Learner\StudentPackService;
 use App\Support\{Money, Tenancy};
 
@@ -35,7 +35,9 @@ class QbReconcileService
         $scopes = QbStudentScopeAccess::whereNotNull('qb_student_order_id')->get()->groupBy('qb_student_order_id');
         $packages = QbStudentPackageAccess::whereNotNull('qb_student_order_id')->get(['id', 'qb_student_order_id', 'qb_quiz_package_id'])->groupBy('qb_student_order_id');
         foreach (QbStudentUnlock::get(['id', 'price']) as $u) $sales['student_unlock'][$u->id] = Money::toPaisa((string) $u->price);
-        foreach (QbUnlock::get(['id', 'price']) as $u) $sales['institution_unlock'][$u->id] = Money::toPaisa((string) $u->price);
+        // D390 (2): a writer's sale is the part paid with real money, so the gift part is taken off
+        $gifts = WalletGiftTransaction::whereNull('user_id')->where('type', 'purchase')->where('reference', 'like', 'qb:%')->pluck('amount', 'reference');
+        foreach (QbUnlock::get(['id', 'price', 'item_type', 'item_id']) as $u) $sales['institution_unlock'][$u->id] = Money::toPaisa((string) $u->price) + Money::toPaisa((string) ($gifts["qb:{$u->item_type}:{$u->item_id}"] ?? '0'));
 
         $orders = QbStudentOrder::get(['id', 'status', 'amount', 'items'])->keyBy('id');
         foreach ([$unlocks, $scopes, $packages] as $grants) {
@@ -51,9 +53,10 @@ class QbReconcileService
             }
             foreach ($items as $p) {
                 $price = Money::toPaisa((string) $p['price']);
+                $gift = Money::toPaisa($p['gift'] ?? null);
                 if ($p['item_type'] === 'quiz_package') {
                     $rows = ($packages[$order->id] ?? collect())->where('qb_quiz_package_id', (int) $p['item_id']);
-                    foreach ($rows as $r) $sales['quiz_package'][$r->id] = $price;
+                    foreach ($rows as $r) $sales['quiz_package'][$r->id] = $price - $gift;
                     $this->count($rows->count(), $order->id, $p, $add);
                     continue;
                 }
@@ -65,6 +68,7 @@ class QbReconcileService
                     continue;
                 }
                 $rows = ($unlocks[$order->id] ?? collect())->where('item_type', $p['item_type'])->where('item_id', (int) $p['item_id']);
+                foreach ($rows as $r) $sales['student_unlock'][$r->id] -= $gift;
                 $this->count($rows->count(), $order->id, $p, $add);
                 if ($rows->contains(fn ($r) => Money::toPaisa((string) $r->price) !== $price)) $add('grant_price_differs', ['order' => $order->id, 'grants' => $rows->pluck('id')->all()]);
             }

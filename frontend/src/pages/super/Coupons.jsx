@@ -13,6 +13,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { Input, Select } from '../../components/FormField'
 import { EmptyState } from '../../components/StateViews'
 import List from '../../ui/variants/List'
+import GiftCoupons from '../../features/wallet/GiftCoupons'
 
 const KEY = ['super', 'coupons']
 const PRESETS = [1, 3, 6, 12]
@@ -52,6 +53,7 @@ export default function Coupons() {
       <PageHeader title={t('subscription.coupons_title')} />
       <NewCoupon onDone={() => qc.invalidateQueries({ queryKey: KEY })} />
       <Card><List columns={cols} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} empty={<EmptyState title={t('subscription.no_coupons')} />} /></Card>
+      <GiftCoupons />
     </div>
   )
 }

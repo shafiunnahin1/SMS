@@ -191,7 +191,7 @@ class QbStudentController extends Controller
                 $from = $running ? \Illuminate\Support\Carbon::parse($running) : now();
                 $access = QbStudentPackageAccess::create(['student_user_id' => $user->id, 'qb_quiz_package_id' => $package->id, 'starts_at' => now(),
                     'expires_at' => $from->copy()->addDays($package->validity_days), 'qb_student_order_id' => $orderId]);
-                app(QbEarningService::class)->credit('quiz_package', $access->id, 'quiz_package', $package->id, (string) $p['price']);   // QB.10b
+                app(QbEarningService::class)->credit('quiz_package', $access->id, 'quiz_package', $package->id, self::realPart($p));   // QB.10b
             });
             return;
         }
@@ -213,8 +213,14 @@ class QbStudentController extends Controller
             $valid = app(StudentValidityService::class)->forUser($user);      // D165 (3): fixed now; an exam batch's date may move it later
             $unlock = QbStudentUnlock::create(['student_user_id' => $user->id, 'item_type' => $p['item_type'], 'item_id' => $p['item_id'], 'price' => $p['price'],
                 'reason' => $p['reason'], 'qb_student_order_id' => $orderId, 'expires_at' => $valid['expires_at'], 'qb_exam_batch_id' => $valid['qb_exam_batch_id']]);
-            app(QbEarningService::class)->credit('student_unlock', $unlock->id, $p['item_type'], (int) $p['item_id'], (string) $p['price']);   // QB.10b
+            app(QbEarningService::class)->credit('student_unlock', $unlock->id, $p['item_type'], (int) $p['item_id'], self::realPart($p));   // QB.10b
         });
+    }
+
+    /** D390 (2): a writer's share is reckoned on the part paid with real money */
+    private static function realPart(array $p): string
+    {
+        return Money::format(Money::toPaisa((string) $p['price']) - Money::toPaisa($p['gift'] ?? null));
     }
 
     public function owned(User $user, string $type, array $ids): array

@@ -435,6 +435,13 @@ return [
     'GET api/v1/wallet/recharge-requests' => ['admin'],   // D218 WAL.1
     'POST api/v1/wallet/recharge-requests' => ['admin'],
     'GET api/v1/wallet/recharge-requests/{id}/receipt' => ['admin'],
+    'GET api/v1/super/wallet/gift-coupons' => ['super_admin'],   // D390 GIFT.2
+    'POST api/v1/super/wallet/gift-coupons' => ['super_admin'],
+    'POST api/v1/super/wallet/gift-coupons/{id}/stop' => ['super_admin'],
+    'GET api/v1/wallet/gift' => ['admin'],
+    'POST api/v1/wallet/gift-coupon' => ['admin'],
+    'POST api/v1/student/wallet/gift-coupon' => ['student'],
+    'POST api/v1/parent/children/{id}/gift-coupon' => ['parent'],
     'GET api/v1/super/wallet/cash' => ['super_admin'],   // D390 GIFT.1
     'GET api/v1/super/wallet/cash/find' => ['super_admin'],
     'POST api/v1/super/wallet/cash' => ['super_admin'],

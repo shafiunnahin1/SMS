@@ -4,6 +4,7 @@ namespace App\Services\Billing;
 
 use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, SmsCreditTransaction, Coupon, CouponRedemption, Institution, InstitutionModuleSubscription, ModulePrice, Payment, SubscriptionInvoice, SubscriptionInvoiceLine};
+use App\Services\Wallet\GiftWallet;
 use App\Support\{Money, Tenancy};
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -120,22 +121,25 @@ class SubscriptionBillingService
         return DB::transaction(function () use ($i, $quote, $ref, $total, $by) {
             $locked = Institution::whereKey($i->id)->lockForUpdate()->first();
             $balance = Money::toPaisa((string) $locked->sms_balance);
-            if ($total > $balance) throw new BusinessException('the wallet balance is not enough', 'wallet_insufficient', 422, ['balance' => Money::format($balance), 'total' => $quote['total']]);
-            if ($total > 0) {
-                $locked->forceFill(['sms_balance' => Money::format($balance - $total)])->save();
-                Tenancy::as($i, fn () => SmsCreditTransaction::create(['type' => 'subscription', 'amount' => Money::format(-$total), 'balance_after' => Money::format($balance - $total), 'reference' => 'INV-' . $ref, 'created_by' => $by]));
+            $gift = app(GiftWallet::class)->part($locked, $total);                                       // D390 (2): gift money first
+            $real = $total - $gift;
+            if ($real > $balance) throw new BusinessException('the wallet balance is not enough', 'wallet_insufficient', 422, ['balance' => Money::format($balance + $gift), 'total' => $quote['total']]);
+            if ($gift > 0) Tenancy::as($i, fn () => app(GiftWallet::class)->take($locked, $gift, 'INV-' . $ref, $by));
+            if ($real > 0) {
+                $locked->forceFill(['sms_balance' => Money::format($balance - $real)])->save();
+                Tenancy::as($i, fn () => SmsCreditTransaction::create(['type' => 'subscription', 'amount' => Money::format(-$real), 'balance_after' => Money::format($balance - $real), 'reference' => 'INV-' . $ref, 'created_by' => $by]));
             }
-            return $this->complete($i, $ref, $quote, $total > 0 ? 'wallet' : 'coupon', null, $by);
+            return $this->complete($i, $ref, $quote, $total > 0 ? 'wallet' : 'coupon', null, $by, $gift);
         });
     }
 
     /** Record a paid (or fully discounted) bill: payment, invoice, lines, coupon use, and each module's new period - once per ref */
-    public function complete(Institution $institution, string $ref, array $quote, string $method, ?string $trxId, ?int $by): ?SubscriptionInvoice
+    public function complete(Institution $institution, string $ref, array $quote, string $method, ?string $trxId, ?int $by, int $gift = 0): ?SubscriptionInvoice
     {
-        return Tenancy::as($institution, fn () => DB::transaction(function () use ($institution, $ref, $quote, $method, $trxId, $by) {
+        return Tenancy::as($institution, fn () => DB::transaction(function () use ($institution, $ref, $quote, $method, $trxId, $by, $gift) {
             Institution::whereKey($institution->id)->lockForUpdate()->first();
             if (Payment::where('invoice_no', $ref)->exists()) return null;                             // a parallel or repeated callback
-            $payment = Payment::create(['amount' => $quote['total'], 'method' => $method, 'trx_id' => $trxId, 'status' => 'completed', 'paid_at' => now(), 'invoice_no' => $ref]);
+            $payment = Payment::create(['amount' => $quote['total'], 'gift_amount' => Money::format($gift), 'method' => $method, 'trx_id' => $trxId, 'status' => 'completed', 'paid_at' => now(), 'invoice_no' => $ref]);
             $starts = array_map(fn ($l) => CarbonImmutable::parse($l['period_start']), $quote['lines']);
             $ends = array_map(fn ($l) => CarbonImmutable::parse($l['period_end']), $quote['lines']);
             $invoice = SubscriptionInvoice::create(['payment_id' => $payment->id, 'invoice_number' => 'INV-' . $ref, 'plan_name' => 'modules',

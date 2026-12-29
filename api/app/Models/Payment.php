@@ -14,6 +14,7 @@ class Payment extends Model
     protected $fillable = [
         'institution_id',
         'amount',
+        'gift_amount',
         'method',
         'trx_id',
         'status',
@@ -25,6 +26,7 @@ class Payment extends Model
 
     protected $casts = [
         'amount' => 'decimal:2',
+        'gift_amount' => 'decimal:2',
         'paid_at' => 'datetime',
         'refunded_amount' => 'decimal:2',
     ];

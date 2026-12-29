@@ -5080,3 +5080,57 @@ CREATE TABLE qb_question_comment_reports (
     FOREIGN KEY (qb_question_comment_id) REFERENCES qb_question_comments(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+-- ---------- D390 (2)-(3) GIFT.2: gift balance beside the real one, and gift coupons ----------
+-- Gift money pays only for the question bank and module bills, before the real balance, and is never paid out.
+ALTER TABLE institutions ADD COLUMN gift_balance DECIMAL(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE user_wallets ADD COLUMN gift_balance DECIMAL(10,2) NOT NULL DEFAULT 0;
+ALTER TABLE payments ADD COLUMN gift_amount DECIMAL(10,2) NOT NULL DEFAULT 0;   -- the part of `amount` paid with gift money (no income)
+
+CREATE TABLE wallet_gift_transactions (           -- append-only (D32); amount signed (+ in, - out)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NULL,                 -- NULL = the institution's own wallet
+    type ENUM('coupon','welcome','purchase','refund') NOT NULL,   -- welcome: an opening balance (GIFT.3)
+    amount DECIMAL(10,2) NOT NULL,
+    balance_after DECIMAL(10,2) NOT NULL,
+    reference VARCHAR(100) NULL,                  -- gift-coupon:{id} | qb:{type}:{id} | qb:{order ref} | INV-{ref}
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    INDEX idx_wallet_gift_txn_wallet (institution_id, user_id, id),
+    INDEX idx_wallet_gift_txn_reference (institution_id, reference),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);
+
+CREATE TABLE wallet_gift_coupons (                -- platform rows of the Super Admin; the discount coupons (`coupons`) are apart
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    code VARCHAR(30) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    max_redemptions INT UNSIGNED NOT NULL,
+    redeemed_count INT UNSIGNED NOT NULL DEFAULT 0,
+    last_day DATE NOT NULL,
+    audience ENUM('institution','teacher','student','all') NOT NULL,
+    note VARCHAR(255) NULL,
+    stopped_at TIMESTAMP NULL,                    -- no new use; money already given stays
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_wallet_gift_coupon_code (code)
+);
+
+CREATE TABLE wallet_gift_redemptions (            -- a coupon once for each wallet
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    wallet_gift_coupon_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NULL,                 -- the student whose wallet got it; NULL = the institution's
+    wallet_key VARCHAR(30) NOT NULL,              -- institution:{id} | user:{id}: user_id may be NULL, so the unique key needs its own column
+    wallet_gift_transaction_id BIGINT UNSIGNED NOT NULL,
+    redeemed_by BIGINT UNSIGNED NULL,             -- who typed the code (a guardian types for a child)
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_wallet_gift_redemption (wallet_gift_coupon_id, wallet_key),
+    INDEX idx_wallet_gift_redemptions_inst (institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (wallet_gift_coupon_id) REFERENCES wallet_gift_coupons(id),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (wallet_gift_transaction_id) REFERENCES wallet_gift_transactions(id)
+);

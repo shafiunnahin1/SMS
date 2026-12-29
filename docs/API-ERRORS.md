@@ -211,3 +211,5 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 403 | প্রতিষ্ঠানে মন্তব্য বন্ধ; বা প্রশ্নের উত্তর এই ব্যক্তির কাছে খোলা নয় (`…/questions/{id}/comments`, QBL.3) | `qb_comments_off`, `qb_comments_locked` |
 | 429 | এক দিনে ৩০টির বেশি মন্তব্য | `qb_comments_day` |
 | 422 | নিজের মন্তব্যে রিপোর্ট | `qb_comment_own` |
+| 422 | গিফট কুপন নেওয়া হয়নি (`…/gift-coupon`, D390 GIFT.2) | `gift_coupon_unknown`, `gift_coupon_stopped`, `gift_coupon_expired`, `gift_coupon_not_for_you`, `gift_coupon_used`, `gift_coupon_finished` |
+| 429 | পরপর ৫টি ভুল কুপন, ১৫ মিনিট বন্ধ | `gift_coupon_wait` |

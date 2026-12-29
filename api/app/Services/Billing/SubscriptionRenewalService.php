@@ -54,7 +54,7 @@ class SubscriptionRenewalService
             return 'renewed';
         } catch (BusinessException $e) {
             if ($e->errorCode !== 'wallet_insufficient') throw $e;
-            if ($firstDay) $this->notify($institution, __('wallet.renew_short_title'), __('wallet.renew_short_body', ['total' => $quote['total'], 'balance' => (string) $institution->fresh()->sms_balance]), 'subscription_renew_short');
+            if ($firstDay) $this->notify($institution, __('wallet.renew_short_title'), __('wallet.renew_short_body', ['total' => $quote['total'], 'balance' => self::usable($institution->fresh())]), 'subscription_renew_short');
             return 'short';
         }
     }
@@ -102,8 +102,14 @@ class SubscriptionRenewalService
         $quote = $this->quoteDropping($institution, $items, $now);
         if ($quote === null || Money::toPaisa($quote['total']) === 0) return;
         $key = $institution->auto_renew ? 'wallet.renew_remind_body' : 'wallet.renew_remind_off_body';
-        $this->notify($institution, __('wallet.renew_remind_title'), __($key, ['total' => $quote['total'], 'balance' => (string) $institution->sms_balance,
+        $this->notify($institution, __('wallet.renew_remind_title'), __($key, ['total' => $quote['total'], 'balance' => self::usable($institution),
             'days' => (int) config('subscriptions.remind_days_before', 7)]), 'subscription_renew_remind');
+    }
+
+    /** D390 (2): what the wallet can pay a module bill with - the real balance and the gift money */
+    private static function usable(Institution $i): string
+    {
+        return Money::format(Money::toPaisa((string) $i->sms_balance) + Money::toPaisa((string) $i->gift_balance));
     }
 
     private function notify(Institution $institution, string $title, string $body, string $type): void

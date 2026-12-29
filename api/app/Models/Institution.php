@@ -25,7 +25,7 @@ class Institution extends Model
         'subscription_expires_at' => 'datetime', 'theme_updated_at' => 'datetime',
         'onboarding_completed' => 'boolean', 'is_head_office' => 'boolean',
         'switched_by' => 'integer', 'switched_at' => 'datetime',
-        'sms_balance' => 'decimal:2', 'auto_renew' => 'boolean', 'sms_universal_enabled' => 'boolean', 'sms_own_enabled' => 'boolean', 'sms_api_key' => 'encrypted',
+        'sms_balance' => 'decimal:2', 'gift_balance' => 'decimal:2', 'auto_renew' => 'boolean', 'sms_universal_enabled' => 'boolean', 'sms_own_enabled' => 'boolean', 'sms_api_key' => 'encrypted',
     ];
 
     public function subscriptionPlan() { return $this->belongsTo(SubscriptionPlan::class, 'subscription_plan_id'); }

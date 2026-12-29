@@ -13,6 +13,7 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { GiftCard } from '../../features/wallet/GiftMoney'
 
 const blank = { amount: '', method: 'bkash', trx_reference: '', note: '' }
 
@@ -63,6 +64,7 @@ export default function StudentWallet() {
       <PageHeader title={t('wallet.title')} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
         <p className="text-sm text-content-muted mt-1">{t('wallet.student_pays_for')}</p></Card>
+      <GiftCard balance={d.gift_balance} rows={d.gifts} url="/student/wallet/gift-coupon" onDone={() => qc.invalidateQueries({ queryKey: ['student', 'wallet'] })} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           {d.bkash && (

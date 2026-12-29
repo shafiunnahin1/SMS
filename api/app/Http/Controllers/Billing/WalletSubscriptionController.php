@@ -30,6 +30,6 @@ class WalletSubscriptionController extends Controller
 
         $invoice = $this->billing->payFromWallet($i, $quote, $ref, $request->user()->id);
         return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['paid' => true, 'invoice_number' => $invoice->invoice_number, 'total' => $quote['total'],
-            'balance' => (string) $i->refresh()->sms_balance]]);
+            'balance' => (string) $i->refresh()->sms_balance, 'gift_balance' => (string) $i->gift_balance]]);
     }
 }

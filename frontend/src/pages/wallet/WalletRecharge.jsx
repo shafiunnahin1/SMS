@@ -16,6 +16,7 @@ import { Input, Select } from '../../components/FormField'
 import Modal from '../../ui/variants/Modal'
 import PrintTable from '../../features/print/PrintTable'
 import BanglaQrImage from './BanglaQrImage'
+import { GiftCard } from '../../features/wallet/GiftMoney'
 
 const blank = { amount: '', method: 'bkash', trx_reference: '', payer_account: '', note: '' }
 const QR = 'bangla_qr'
@@ -28,6 +29,7 @@ export default function WalletRecharge() {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const q = useQuery({ queryKey: ['wallet', 'recharge'], queryFn: () => api.get('/wallet/recharge-requests').then(r => r.data.data) })
+  const gift = useQuery({ queryKey: ['wallet', 'gift'], queryFn: () => api.get('/wallet/gift').then(r => r.data.data) })
   const [f, setF] = useState(blank)
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -70,6 +72,7 @@ export default function WalletRecharge() {
       <BkashRecharge open={recharging} onClose={() => setRecharging(false)} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
         <p className="text-sm text-content-muted mt-1">{t('wallet.pays_for_all')}</p></Card>
+      <div data-noprint><GiftCard balance={gift.data?.gift_balance} rows={gift.data?.transactions} url="/wallet/gift-coupon" onDone={() => qc.invalidateQueries({ queryKey: ['wallet'] })} /></div>
       <div className="grid gap-4 lg:grid-cols-2" data-noprint>
         <Card className="flex flex-col gap-3">
           <h2 className="font-semibold">{t('wallet.where_to_send')}</h2>

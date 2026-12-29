@@ -156,6 +156,10 @@ Route::prefix('v1')->group(function () {
         // D193 EXP.1 (D38): back an institution up; restore an export / backup as a NEW institution
         Route::post('/institutions/{id}/backup',    [\App\Http\Controllers\Export\SuperExportController::class, 'backup'])->whereNumber('id');
         Route::post('/institutions/import',           [\App\Http\Controllers\Export\SuperExportController::class, 'import']);
+        // D390 GIFT.2: gift coupons
+        Route::get('/wallet/gift-coupons',               [\App\Http\Controllers\Wallet\GiftCouponController::class, 'index']);
+        Route::post('/wallet/gift-coupons',              [\App\Http\Controllers\Wallet\GiftCouponController::class, 'store']);
+        Route::post('/wallet/gift-coupons/{id}/stop',    [\App\Http\Controllers\Wallet\GiftCouponController::class, 'stop'])->whereNumber('id');
         // D390 GIFT.1: a wallet credited for cash handed over
         Route::get('/wallet/cash',                       [\App\Http\Controllers\Wallet\CashRechargeController::class, 'index']);
         Route::get('/wallet/cash/find',                  [\App\Http\Controllers\Wallet\CashRechargeController::class, 'find']);
@@ -982,6 +986,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/',                               [\App\Http\Controllers\Wallet\StudentWalletController::class, 'show']);
             Route::post('/recharge-requests',             [\App\Http\Controllers\Wallet\StudentWalletController::class, 'request'])->middleware('throttle:10,1');
             Route::post('/bkash',                         [\App\Http\Controllers\Wallet\StudentWalletController::class, 'bkash'])->middleware('throttle:10,1');
+            Route::post('/gift-coupon',                   [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'student'])->middleware('throttle:10,1');   // D390 GIFT.2
         });
         Route::middleware(['role:student', 'module:question_bank'])->prefix('student/qb')->group(function () {
             Route::get('/curriculum',                     [QbStudentController::class, 'curriculum']);
@@ -1074,6 +1079,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/wallet/recharge-requests',       [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'index'])->middleware('role:admin');
             Route::post('/wallet/recharge-requests',      [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'store'])->middleware(['role:admin', 'throttle:10,1']);
             Route::get('/wallet/recharge-requests/{id}/receipt', [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'receipt'])->whereNumber('id')->middleware('role:admin');
+            Route::get('/wallet/gift',                    [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'show'])->middleware('role:admin');   // D390 GIFT.2
+            Route::post('/wallet/gift-coupon',            [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'institution'])->middleware(['role:admin', 'throttle:10,1']);
             Route::get('/wallet/bangla-qr',               [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'banglaQr'])->middleware('role:admin');   // D263 WQR.1
             Route::get('/wallet/channels/{method}/qr',    [\App\Http\Controllers\Wallet\WalletRechargeController::class, 'channelQr'])->middleware('role:admin');   // D264 WQR.3
             Route::post('/subscription/sms-credits',      [SmsCreditController::class, 'purchase'])->middleware(['role:admin', 'throttle:10,1']);   // D58: bKash recharge
@@ -1865,6 +1872,7 @@ Route::prefix('v1')->group(function () {
         // ── Parent (Step 4.7) ──
         Route::middleware('role:parent')->group(function () {
             Route::get('/parent/children',                [DashboardController::class, 'parentChildren']);
+            Route::post('/parent/children/{id}/gift-coupon', [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'child'])->whereNumber('id')->middleware('throttle:10,1');   // D390 GIFT.2
             Route::get('/parent/dashboard',               [DashboardController::class, 'parent']);
             Route::get('/parent/children/{id}/attendance', [AttendanceController::class, 'forParent'])->whereNumber('id')->middleware('module:attendance');
             Route::get('/parent/consents',                [ConsentController::class, 'mine'])->middleware('module:students');

@@ -3764,6 +3764,7 @@
    "তারপর \"টাকা পাঠিয়েছি\" ফর্মে পদ্ধতি, অঙ্ক ও লেনদেন নম্বর লিখে বা রসিদের ছবি দিয়ে \"যাচাইয়ের জন্য পাঠান\" চাপুন।",
    "\"রিচার্জের অনুরোধ\" অংশে যাচাইয়ের অবস্থা দেখুন; গ্রহণ না হলে কারণও লেখা থাকে।",
    "\"রিচার্জ ও খরচের হিসাব\" অংশে প্রতিটি যোগ ও কাটা দেখুন; পুরনোগুলোর জন্য \"আরও\" চাপুন।",
+   "\"গিফট ব্যালেন্স\" আলাদা দেখানো হয়: SN-LMS-এর দেওয়া টাকা। প্রশ্নব্যাংক ও মডিউলের বিলে আগে এই টাকা কাটে, তারপর আসল টাকা; SMS বা ডোমেইনে লাগে না, তোলা যায় না। গিফট কুপন থাকলে নম্বর লিখে \"যোগ করুন\" চাপুন।",
    "প্রিন্ট: ওপরের \"প্রিন্ট\" চাপলে রিচার্জের অনুরোধ এবং পর্দায় থাকা লেনদেনগুলো ছাপে; পুরনোগুলো লাগলে আগে \"আরও\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
   "steps_en": [
@@ -3773,6 +3774,7 @@
    "Then in the \"I have sent money\" form give the method, amount and transaction ID, or attach the receipt, and press \"Send for checking\".",
    "\"Top-up requests\" shows the state of each; one that was not accepted shows the reason.",
    "\"Recharges and spending\" shows every addition and charge; press \"More\" for older ones.",
+   "The \"Gift balance\" is shown apart: money given by SN-LMS. The question bank and module bills take it first, then the real money; it does not pay for SMS or a domain and cannot be paid out. If you have a gift coupon, type its code and press \"Add\".",
    "Print: \"Print\" on top prints the top-up requests and the transactions on the screen; press \"More\" first for older ones. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
@@ -6897,11 +6899,13 @@
   "title_en": "Wallet",
   "steps_bn": [
    "ব্যালান্স দেখুন; প্রশ্নব্যাংক কেনা এখান থেকে হয়।",
-   "অঙ্ক দিয়ে bKash-এ টাকা যোগ করুন; যাচাইয়ের পর ব্যালান্সে আসে।"
+   "অঙ্ক দিয়ে bKash-এ টাকা যোগ করুন; যাচাইয়ের পর ব্যালান্সে আসে।",
+   "গিফট কুপন থাকলে নম্বর লিখে \"যোগ করুন\" চাপুন। টাকা \"গিফট ব্যালেন্স\"-এ আসে; প্রশ্ন কিনলে আগে সেখান থেকে কাটে।"
   ],
   "steps_en": [
    "See the balance; question-bank purchases are paid from it.",
-   "Enter an amount and top up with bKash; it is added after checking."
+   "Enter an amount and top up with bKash; it is added after checking.",
+   "If you have a gift coupon, type its code and press \"Add\". The money goes to the \"Gift balance\", which pays first when you buy questions."
   ],
   "mistakes_bn": [
    "পেমেন্ট ব্যর্থ হলে আবার পাঠানোর আগে ব্যালান্স না দেখা।"

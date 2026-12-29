@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\BusinessException;
 use App\Models\{AuditLog, Institution, Program, QbConcept, QbQuestion, QbResource, QbUnlock, SmsCreditTransaction, Teacher, User};
+use App\Services\Wallet\GiftWallet;
 use App\Support\{Money, Tenancy};
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -52,19 +53,23 @@ final class QbPurchaseService
                 if ($cap !== null && $this->spentThisMonth($user) + $price > $cap) throw new BusinessException('the monthly question-bank limit is reached', 'qb_teacher_cap_reached', 422);
             }
             $balance = Money::toPaisa((string) $locked->sms_balance);
-            if ($price > $balance) throw new BusinessException('the wallet balance is too low', 'wallet_balance_too_low', 402);
+            $gifts = app(GiftWallet::class);
+            $gift = $gifts->part($locked, $price);                                  // D390 (2): gift money first, the rest from the real balance
+            $real = $price - $gift;
+            if ($real > $balance) throw new BusinessException('the wallet balance is too low', 'wallet_balance_too_low', 402);
 
             $txn = null;
-            if ($price > 0) {
-                $locked->forceFill(['sms_balance' => Money::format($balance - $price)])->save();
-                $txn = SmsCreditTransaction::create(['type' => 'qb_purchase', 'amount' => Money::format(-$price), 'balance_after' => Money::format($balance - $price),
+            $gifts->take($locked, $gift, "qb:{$type}:{$item->id}", $user->id);
+            if ($real > 0) {
+                $locked->forceFill(['sms_balance' => Money::format($balance - $real)])->save();
+                $txn = SmsCreditTransaction::create(['type' => 'qb_purchase', 'amount' => Money::format(-$real), 'balance_after' => Money::format($balance - $real),
                     'reference' => "qb:{$type}:{$item->id}", 'created_by' => $user->id]);
             }
             $reason = $price === 0 ? 'free' : ($q['rule_id'] !== null ? 'partial_free' : 'paid');
             $unlock = QbUnlock::create(['item_type' => $type, 'item_id' => $item->id, 'unlocked_by' => $user->id, 'price' => Money::format($price),
                 'reason' => $reason, 'qb_price_rule_id' => $q['rule_id'], 'wallet_txn_ref' => $txn ? (string) $txn->id : null]);
             AuditLog::record('qb.bought', $unlock, ['item' => "{$type}:{$item->id}", 'price' => Money::format($price)]);
-            app(QbEarningService::class)->credit('institution_unlock', $unlock->id, $type, $item->id, Money::format($price));   // QB.10b: same transaction
+            app(QbEarningService::class)->credit('institution_unlock', $unlock->id, $type, $item->id, Money::format($real));   // QB.10b: same transaction; no share of gift money
             return ['unlock' => $unlock, 'charged' => Money::format($price), 'already' => false];
         });
     }

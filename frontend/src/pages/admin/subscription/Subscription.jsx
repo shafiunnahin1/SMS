@@ -104,7 +104,7 @@ export default function Subscription() {
           { key: 'billing_period', label: t('subscription.period'), render: v => <Ltr>{v.billing_period}</Ltr> },
           { key: 'modules', label: t('subscription.module'), render: v => v.lines.map(l => name(l.module_key)).join(', ') },
           { key: 'discount', label: t('subscription.discount'), render: v => <Ltr>{fmtMoney(v.discount, locale)}</Ltr> },
-          { key: 'total', label: t('subscription.total'), render: v => <Ltr>{fmtMoney(v.total, locale)}</Ltr> },
+          { key: 'total', label: t('subscription.total'), render: v => <><Ltr>{fmtMoney(v.total, locale)}</Ltr>{Number(v.gift_amount) > 0 && <span className="block text-xs text-content-muted">{t('wallet.gift.of_bill', { gift: fmtMoney(v.gift_amount, locale) })}</span>}</> },
         ]} rows={invoices.data ?? []} loading={invoices.isPending} error={invoices.isError} onRetry={invoices.refetch}
           empty={<EmptyState title={t('subscription.no_invoices')} />} />
       </Card>

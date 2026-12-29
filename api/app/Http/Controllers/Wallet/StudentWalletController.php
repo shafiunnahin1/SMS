@@ -26,7 +26,7 @@ class StudentWalletController extends Controller
         $w = $this->wallets->wallet($u);
         $rows = UserWalletTransaction::where('user_id', $u->id)->orderByDesc('id')->limit(100)->get();
         $requests = WalletRechargeRequest::where('user_id', $u->id)->orderByDesc('id')->limit(50)->get();
-        return response()->json(['success' => true, 'data' => ['balance' => (string) $w->balance, 'min' => WalletRechargeService::MIN, 'methods' => WalletRechargeRequest::METHODS,
+        return response()->json(['success' => true, 'data' => ['balance' => (string) $w->balance, 'gift_balance' => (string) ($w->gift_balance ?? '0.00'), 'gifts' => GiftCouponRedeemController::rows($u->id), 'min' => WalletRechargeService::MIN, 'methods' => WalletRechargeRequest::METHODS,
             'instructions' => (string) PlatformSetting::read('wallet_recharge_instructions', ''), 'bkash' => app(BkashService::class)->configured(),
             'transactions' => $rows->map(fn ($t) => ['id' => $t->id, 'type' => $t->type, 'amount' => (string) $t->amount, 'balance_after' => (string) $t->balance_after, 'created_at' => $t->created_at?->toIso8601String()])->values(),
             'requests' => $requests->map(fn ($r) => WalletRechargeController::row($r))->values()]]);

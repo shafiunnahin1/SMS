@@ -157,6 +157,18 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d390_gift_routes_give_staff_nothing_and_match_live_routes(): void
+    {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/.*/gift(-coupons?)?(/|$)#', $c->uri()) === 1);
+        $this->assertCount($live->count(), DepartmentRouteCatalog::D390_GIFT);
+        foreach (DepartmentRouteCatalog::D390_GIFT as $entry) {
+            $this->assertSame(['D390', []], [$entry['approval'], $entry['permission_options']]);
+            $route = $live->first(fn ($c) => $c->uri() === $entry['uri'] && in_array(explode('|', $entry['method'])[0], $c->methods(), true));
+            $this->assertNotNull($route, $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+        }
+    }
+
     public function test_d390_cash_routes_are_the_super_admins_and_match_live_routes(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);

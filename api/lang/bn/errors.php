@@ -454,6 +454,13 @@ return [
     // D390 GIFT.1
     'cash_already_written' => 'এই রিচার্জ আগেই লেখা হয়েছে: ৳:amount। ভুল হলে নিচের তালিকা থেকে ফেরত নিন।',
     'cash_reversed' => 'এই রিচার্জ আগেই ফেরত নেওয়া হয়েছে।',
+    'gift_coupon_wait' => 'বারবার ভুল কুপন দেওয়া হয়েছে। :minutes মিনিট পরে আবার চেষ্টা করুন।',
+    'gift_coupon_unknown' => 'এই নম্বরের কোনো গিফট কুপন নেই।',
+    'gift_coupon_stopped' => 'এই কুপন বন্ধ করা হয়েছে।',
+    'gift_coupon_expired' => 'এই কুপনের মেয়াদ শেষ।',
+    'gift_coupon_not_for_you' => 'এই কুপন এই ওয়ালেটের জন্য নয়।',
+    'gift_coupon_used' => 'এই ওয়ালেটে কুপনটি আগেই ব্যবহার করা হয়েছে।',
+    'gift_coupon_finished' => 'এই কুপন যতজন পাওয়ার কথা, ততজন পেয়ে গেছেন।',
     'cash_reverse_range' => 'সর্বোচ্চ ৳:max ফেরত নেওয়া যায়।',
     'cash_reverse_balance' => 'ওয়ালেটে এখন আছে ৳:balance; তার বেশি ফেরত নেওয়া যায় না।',
 ];

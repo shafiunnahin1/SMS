@@ -16,6 +16,22 @@ class StudentWalletService
         return UserWallet::firstOrCreate(['user_id' => $u->id], ['balance' => '0.00']);
     }
 
+    /** D390 (2) GIFT.2: a question-bank order - the gift money first, the rest from the real balance; answers the gift part (paisa) */
+    public function pay(User $u, int $paisa, string $reference, ?int $by): int
+    {
+        return DB::transaction(function () use ($u, $paisa, $reference, $by) {
+            $this->wallet($u);
+            $w = UserWallet::where('user_id', $u->id)->lockForUpdate()->firstOrFail();
+            $gifts = app(GiftWallet::class);
+            $gift = $gifts->part($w, $paisa);
+            $held = Money::toPaisa((string) $w->balance);
+            if ($paisa - $gift > $held) throw new BusinessException('the wallet balance is not enough', 'wallet_insufficient', 422, ['balance' => Money::format($held + $gift), 'total' => Money::format($paisa)]);
+            $gifts->take($w, $gift, $reference, $by);
+            if ($paisa > $gift) $this->move($u, 'purchase', $gift - $paisa, $reference, $by);
+            return $gift;
+        });
+    }
+
     /** +amount (recharge / refund / adjustment) or -amount (purchase); null when the reference was already written */
     public function move(User $u, string $type, int $paisa, ?string $reference, ?int $by): ?UserWalletTransaction
     {

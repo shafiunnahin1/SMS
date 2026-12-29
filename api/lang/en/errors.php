@@ -454,6 +454,13 @@ return [
     // D390 GIFT.1
     'cash_already_written' => 'This top-up is already written: ৳:amount. If it is wrong, take it back from the list below.',
     'cash_reversed' => 'This top-up was already taken back.',
+    'gift_coupon_wait' => 'Too many wrong coupons. Try again in :minutes minutes.',
+    'gift_coupon_unknown' => 'There is no gift coupon with this code.',
+    'gift_coupon_stopped' => 'This coupon has been stopped.',
+    'gift_coupon_expired' => 'This coupon has expired.',
+    'gift_coupon_not_for_you' => 'This coupon is not for this wallet.',
+    'gift_coupon_used' => 'This wallet has already used the coupon.',
+    'gift_coupon_finished' => 'Everyone this coupon was meant for has already used it.',
     'cash_reverse_range' => 'At most ৳:max can be taken back.',
     'cash_reverse_balance' => 'The wallet holds ৳:balance now; no more than that can be taken back.',
 ];
