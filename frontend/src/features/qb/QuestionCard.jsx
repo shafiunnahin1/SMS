@@ -14,18 +14,18 @@ export default function QuestionCard({ q, no, code, chips, classes, source, lead
   const { t } = useTranslation()
   const options = q.options ?? []
   return (
-    <Card className="flex flex-col gap-0 overflow-hidden p-0 shadow-sm" data-question={q.id}>
-      <header className="flex flex-wrap items-start gap-3 bg-surface-muted/40 px-5 py-4">
+    <Card className="flex flex-col gap-0 overflow-hidden !p-0 shadow-sm" data-question={q.id}>
+      <header className="flex flex-wrap items-start gap-3 bg-surface-muted/40 px-4 py-3 lg:px-5 lg:py-4">
         {lead}
         <span className="flex h-9 w-9 items-center justify-center rounded-token bg-primary font-semibold text-on-primary"><Ltr>{no}</Ltr></span>
-        <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Ltr className="font-semibold">{code}</Ltr>
           <div className="flex flex-wrap gap-1.5 text-xs">
             {chips.filter(Boolean).map(x => <span key={x} className="rounded-token bg-primary-soft px-2 py-0.5" dir="auto">{x}</span>)}
           </div>
         </div>
       </header>
-      <div className="flex flex-col gap-3 border-t border-border-subtle px-5 py-4">
+      <div className="flex flex-col gap-3 border-t border-border-subtle px-4 py-3 lg:px-5 lg:py-4">
         {body ?? <>
         <div className="text-base leading-8"><MathText text={q.question_text} media={q.media ?? []} /></div>
         {options.length > 0 && (
@@ -56,7 +56,7 @@ export default function QuestionCard({ q, no, code, chips, classes, source, lead
           </div>
         ) : <p className="text-sm text-content-muted" role="status">{t('qbaq.locked')}</p>)}
       </div>
-      <footer className="flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface-muted/50 px-5 py-3 text-xs text-content-muted">
+      <footer className="flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface-muted/50 px-4 py-3 lg:px-5 text-xs text-content-muted">
         <span>{t('qbaq.class')}: {classes || '—'}</span>
         <span>{t('qbaq.marks')}: <Ltr>{q.marks}</Ltr></span>
         <span>{t('qbaq.difficulty')}: {t(`qbaq.level.${q.difficulty}`)}</span>

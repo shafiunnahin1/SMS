@@ -84,11 +84,11 @@ export function ListBar({ lists, value, onChange, reload }) {
     onConfirm: async () => { if (await send(() => api.delete(`/student/qb/lists/${at.id}`))) onChange(null) } })
   const markAll = async () => { const r = await send(() => api.post(`/student/qb/lists/${at.id}/read`)); if (r?.marked?.length) setUndo({ list: at.id, ids: r.marked }) }
   const takeBack = async () => { if (await send(() => api.post('/student/qb/reads/undo', { question_ids: undo.ids }))) setUndo(null) }
-  const pill = (on) => `inline-flex min-h-10 max-w-full items-center gap-2 rounded-full px-4 py-1.5 text-sm [border:1px_solid_var(--line)] ${on ? 'bg-primary text-on-primary' : 'bg-surface hover:bg-surface-muted'}`
+  const pill = (on) => `inline-flex min-h-10 max-w-60 shrink-0 items-center whitespace-nowrap gap-2 rounded-full px-4 py-1.5 text-sm [border:1px_solid_var(--line)] ${on ? 'bg-primary text-on-primary' : 'bg-surface hover:bg-surface-muted'}`
   return (
-    <Card className="flex flex-col gap-3 px-5 py-4 shadow-sm" data-testid="qb-lists" data-noprint>
-      <h2 className="text-sm font-semibold">{t('qbst.lists.title')}</h2>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={t('qbst.lists.title')}>
+    <Card className="flex flex-col gap-2 !px-3 !py-2 shadow-sm lg:!px-5 lg:!py-3" data-testid="qb-lists" data-noprint>
+      <h2 className="sr-only">{t('qbst.lists.title')}</h2>
+      <div className="flex gap-2 overflow-x-auto lg:flex-wrap" role="group" aria-label={t('qbst.lists.title')}>
         <button type="button" className={pill(!at)} aria-pressed={!at} onClick={() => onChange(null)} data-list="all">{t('qbst.lists.every')}</button>
         {lists.map(l => (
           <button key={l.id} type="button" className={pill(l.id === value)} aria-pressed={l.id === value} onClick={() => onChange(l.id)} data-list={l.id}>
@@ -98,7 +98,7 @@ export function ListBar({ lists, value, onChange, reload }) {
         <button type="button" className={pill(false)} onClick={() => setForm({ name: '' })} data-action="new-list"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbst.lists.new')}</button>
       </div>
       {at && (
-        <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
           <p className="min-w-40 flex-1 text-sm" data-testid="qb-list-progress" role="status">{t('qbst.lists.progress', { total: at.total, read: at.read })}
             {at.reminder && <span className="block text-xs text-content-muted" data-testid="qb-list-time">{at.reminder.days
               ? t('qbst.lists.time_every', { days: at.reminder.days.length === 7 ? t('qbst.lists.time_daily') : WEEK.filter(d => at.reminder.days.includes(d)).map(d => dayName(d, locale)).join(', '), time: fmtTime(at.reminder.at, locale) })

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { Lock, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, Lock, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
@@ -85,6 +85,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
     ...found.filter(s => s.type === type && s.name).map(s => ({ value: JSON.stringify([type, s.name, s.label]), label: `${typeName(type)}: ${s.label} (${s.questions})` }))])
   if (source && !sourceOptions.some(o => o.value === source)) sourceOptions.push({ value: source, label: sName ? `${typeName(sType)}: ${sLabel}` : t('qbst.source_whole', { type: typeName(sType) }) })   // kept when the place has none
   const rows = list.data?.data ?? []
+  const offers = (packs.data ?? []).filter(p => p.owned_until || p.price != null)
   const meta = tab === 'questions' ? list.data?.meta : null
   const turn = (n) => { setOpen(null); setTurned({ at, page: n }); listTop.current?.scrollIntoView?.({ block: 'start' }) }
   const pick = (next) => { setOpen(null); setPlace(next); setMore(m => ({ ...m, question_type_id: '', year: '' })) }   // another place has its own types and years
@@ -116,36 +117,39 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   }
 
   return (
-    <div className="flex flex-col gap-4" data-testid="qb-study">
+    <div className="flex flex-col gap-3" data-testid="qb-study">
       <PageHeader title={t('qbst.title')}
         tabs={<Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />} />
       {validity.data && (   // D165 (3): how long a purchase made today lasts, before paying
         <p className={`text-sm ${validity.data.days_left < 30 ? 'font-semibold' : 'text-content-muted'}`} data-testid="qb-validity" role="note">
           {t('qbst.validity', { date: fmtDate(validity.data.expires_at, locale) })}{validity.data.days_left < 30 ? ` ${t('qbst.validity_short', { n: validity.data.days_left })}` : ''}
         </p>)}
-      {(packs.data ?? []).length > 0 && (
-        <Card className="flex flex-col gap-2" data-testid="qb-packs">
-          <h2 className="text-sm font-semibold">{t('qbst.packs')}</h2>
-          <ul className="flex flex-col gap-2">
-            {packs.data.map(p => (
-              <li key={p.item_type} className="flex flex-wrap items-center justify-between gap-2 text-sm" data-pack={p.item_type}>
-                <span>{t(`qbst.pack.${p.item_type}`, { name: name(p) })}</span>
-                {p.owned_until ? <span className="text-content-muted">{t('qbst.pack_owned', { date: fmtDate(p.owned_until, locale) })}</span>
-                  : p.price != null ? <Button variant="secondary" onClick={() => buy(p.item_type, p.item_id)} loading={busy} data-action="buy-pack">{t('qbst.pack_buy', { price: p.price })}</Button>
-                  : <span className="text-content-muted">{t('qbst.pack_not_for_sale')}</span>}
-              </li>))}
-          </ul>
+      {offers.length > 0 && (   // folded, so the questions start on the first screen (owner 2026-12-29); a pack without a price is not shown
+        <Card className="!py-0" data-testid="qb-packs">
+          <details className="group">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              <span className="flex-1">{t('qbst.packs')}</span><ChevronDown aria-hidden="true" className="h-4 w-4 group-open:rotate-180" />
+            </summary>
+            <ul className="flex flex-col gap-2 pb-3">
+              {offers.map(p => (
+                <li key={p.item_type} className="flex flex-wrap items-center justify-between gap-2 text-sm" data-pack={p.item_type}>
+                  <span>{t(`qbst.pack.${p.item_type}`, { name: name(p) })}</span>
+                  {p.owned_until ? <span className="text-content-muted">{t('qbst.pack_owned', { date: fmtDate(p.owned_until, locale) })}</span>
+                    : <Button variant="secondary" onClick={() => buy(p.item_type, p.item_id)} loading={busy} data-action="buy-pack">{t('qbst.pack_buy', { price: p.price })}</Button>}
+                </li>))}
+            </ul>
+          </details>
         </Card>)}
       {tab === 'questions' && lists.data && <ListBar lists={lists.data} value={chosen} onChange={(id) => { reset(); setListId(id) }} reload={list.refetch} />}
       <div ref={listTop} className="grid scroll-mt-20 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">
-          <Card className="flex flex-wrap items-center gap-3 px-5 py-4 shadow-sm">
+          <div className="flex items-center gap-3">
             <p className="flex-1 font-semibold">{tab === 'questions' ? <><Ltr>{meta?.total ?? 0}</Ltr> {t('qbaq.questions')}</> : t(tab === 'concepts' ? 'qb.concepts' : 'qbst.resources')}</p>
             <Button variant="secondary" className="xl:hidden" onClick={() => setDrawer(true)} aria-haspopup="dialog" data-action="open-filter">
               <SlidersHorizontal aria-hidden="true" className="h-4 w-4" />{t('qbaq.filter')}
               {active > 0 && <span className="rounded-full bg-primary px-2 text-xs text-on-primary"><Ltr>{active}</Ltr></span>}
             </Button>
-          </Card>
+          </div>
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />
             : tab === 'resources' && !place.subject ? <EmptyState title={t('qbst.pick_subject')} />
             : list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} />

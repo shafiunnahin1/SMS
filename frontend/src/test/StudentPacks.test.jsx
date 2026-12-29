@@ -31,3 +31,13 @@ describe('student packs (D165)', () => {
     expect(container.textContent).toMatch(/500/)
   })
 })
+
+// owner 2026-12-29: the questions start on the first screen - a pack without a price takes no room
+it('shows no pack box when nothing is for sale', async () => {
+  api.get.mockImplementation((url) => Promise.resolve({ data: { data: url === '/student/qb/packs' ? [{ ...packs[0], price: null }] : url === '/student/qb/curriculum' ? { subjects: [], my_class_level_id: 9 }
+    : url === '/student/qb/validity' ? { expires_at: '2027-05-20T17:59:59Z', rule: 'exam_batch', days_left: 200 } : [] } }))
+  wrap(<QbStudy />)
+  await screen.findByTestId('qb-validity')
+  await waitFor(() => expect(api.get.mock.calls.some(c => c[0] === '/student/qb/packs')).toBe(true))
+  expect(screen.queryByTestId('qb-packs')).toBe(null)
+})
