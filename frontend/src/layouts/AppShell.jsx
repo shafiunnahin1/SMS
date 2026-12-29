@@ -6,6 +6,7 @@ import { inPanel, grantedPaths, allowedPath, mergedNav, ownRedirect, ownHidden, 
 import { LAYOUTS, DEFAULT_LAYOUT } from './registry'
 import { buildNav, MENU, foldTabs, tabsFor } from '../nav/menu'
 import PageTabs from '../features/nav/PageTabs'
+import { HeaderSlots } from '../features/nav/headerSlots'
 import PagePrintBar from '../features/print/PagePrintBar'
 import { navLabel } from '../i18n'
 import { useAuthStore } from '../store/authStore'
@@ -69,7 +70,7 @@ export default function AppShell() {
     <Suspense fallback={<Loader type="page" fullScreen />}>
       <Layout nav={foldTabs(nav, (l) => navLabel(l, locale))} user={user} institution={institution} theme={theme}>
         {user.role === 'admin' && <BranchSessionBanner />}
-        <div data-print-root>   {/* D360 MENU.2: Print / PDF / JPG / Share for the page below */}
+        <HeaderSlots><div data-print-root>   {/* D360 MENU.2: Print / PDF / JPG / Share for the page below */}
         {!PLATFORM_ROLES.includes(user.role) && <PagePrintBar />}
         <PageTabs tabs={tabsFor(nav, location.pathname)} />   {/* D360 MENU.1: the other pages of this page's group */}
         {!PLATFORM_ROLES.includes(user.role) && <GuideHost />}   {/* D350 GDE.2: the open menu page's guide pop-up */}
@@ -81,7 +82,7 @@ export default function AppShell() {
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense></div>
           : <Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense>}
         </div>
-        </div>
+        </div></HeaderSlots>
       </Layout>
     </Suspense>
   )

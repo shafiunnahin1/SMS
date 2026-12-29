@@ -24,8 +24,8 @@ export default function SyllabusAdmin() {
   const [tab, setTab] = useState('units')
   return (
     <div className="flex flex-col gap-4" data-testid="syllabus-admin">
-      <PageHeader title={t('syl.title')} />
-      <Tabs label={t('syl.title')} value={tab} onChange={setTab} items={['units', 'overview', 'plans', 'behind', 'settings'].map(k => ({ key: k, label: t(`syl.tabs.${k}`) }))} />
+      <PageHeader title={t('syl.title')}
+        tabs={<Tabs label={t('syl.title')} value={tab} onChange={setTab} items={['units', 'overview', 'plans', 'behind', 'settings'].map(k => ({ key: k, label: t(`syl.tabs.${k}`) }))} />} />
       {tab === 'units' && <Units />}
       {tab === 'overview' && <Overview />}
       {tab === 'plans' && <Plans />}

@@ -42,10 +42,10 @@ export default function AttendanceTakePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('attendance.title')} />
+      <PageHeader title={t('attendance.title')}
+        tabs={batches.data?.length > 0 && <Tabs items={[{ key: 'take', label: t('attendance.take') }, { key: 'report', label: t('attendance.report.title') }]} value={tab} onChange={setTab} label={t('attendance.title')} />} />
       {batches.isPending ? <Card><Loader type="form" fields={2} /></Card> : batches.isError ? <ErrorState onRetry={batches.refetch} /> : !batches.data.length ? <EmptyState /> : (
         <>
-          <Tabs items={[{ key: 'take', label: t('attendance.take') }, { key: 'report', label: t('attendance.report.title') }]} value={tab} onChange={setTab} label={t('attendance.title')} />
           {tab === 'take'
             ? <TakeSheet batchSelect={<Select label={term('batch')} value={chosen} onChange={e => setBatchId(e.target.value)} options={options} />}
                 batchId={chosen} date={date} setDate={setDate} />

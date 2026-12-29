@@ -75,8 +75,8 @@ export default function Training() {
   const tabs = ['programs', ...(canManage ? ['add'] : []), 'report']
   return (
     <div className="flex flex-col gap-4" data-testid="cpd">
-      <PageHeader title={t('cpd.title')} />
-      <Tabs items={tabs.map(k => ({ key: k, label: t(`cpd.tabs.${k}`) }))} value={tab} onChange={(k) => { setTab(k); setOpen(null) }} label={t('cpd.title')} />
+      <PageHeader title={t('cpd.title')}
+        tabs={<Tabs items={tabs.map(k => ({ key: k, label: t(`cpd.tabs.${k}`) }))} value={tab} onChange={(k) => { setTab(k); setOpen(null) }} label={t('cpd.title')} />} />
       {tab === 'programs' && !open && <Card>
         {programs.isPending ? <Loader type="skeleton" rows={3} /> : programs.isError ? <ErrorState onRetry={programs.refetch} /> : !programs.data.length ? <EmptyState title={t('cpd.none')} /> : (
           <ul className="flex flex-col divide-y divide-line" data-testid="programs">{programs.data.map(p => (

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FileDown, Image as ImageIcon, Printer, Share2 } from 'lucide-react'
+import { InHeader } from '../nav/headerSlots'
 import Button from '../../components/Button'
 import { useUiStore } from '../../store/uiStore'
 import { useInstitutionStore } from '../../store/institutionStore'
@@ -60,12 +61,13 @@ export default function PagePrintBar({ title }) {
     window.print()
   }
   if (!printable) return <span ref={ref} hidden />
-  return (
-    <div ref={ref} className="mb-3 flex flex-wrap justify-end gap-2" data-noprint data-testid="page-print-bar">
+  const bar = (
+    <div ref={ref} className={`${title == null ? '' : 'mb-3 '}flex flex-wrap justify-end gap-1.5 sm:gap-2 [&>button]:max-sm:!gap-1 [&>button]:max-sm:!px-2`} data-noprint data-testid="page-print-bar">
       <Button variant="secondary" onClick={print}><Printer aria-hidden="true" className="h-4 w-4" />{t('page_print.print')}</Button>
       <Button variant="secondary" loading={busy} onClick={run(async (a) => save(await pagePdf(a, meta(a)), `${name()}.pdf`))}><FileDown aria-hidden="true" className="h-4 w-4" />{t('page_print.pdf')}</Button>
       <Button variant="secondary" loading={busy} onClick={run(async (a) => save(await pageJpg(a, meta(a)), `${name()}.jpg`))}><ImageIcon aria-hidden="true" className="h-4 w-4" />{t('page_print.jpg')}</Button>
       <Button variant="secondary" loading={busy} onClick={run(async (a) => { if (!(await sharePage(a, meta(a), name()))) save(await pagePdf(a, meta(a)), `${name()}.pdf`) })}><Share2 aria-hidden="true" className="h-4 w-4" />{t('page_print.share')}</Button>
     </div>
   )
+  return title == null ? <InHeader name="print" className="mb-3">{bar}</InHeader> : bar   // a window's own bar stays in the window
 }

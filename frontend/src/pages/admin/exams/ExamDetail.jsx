@@ -76,14 +76,14 @@ export default function ExamDetail() {
     <div className="flex flex-col gap-4">
       <PageHeader title={<span className="inline-flex items-center gap-2"><span dir="auto">{e.name}</span> <StatusBadge status={e.status} /></span>}
         actions={<>{!locked && <Button onClick={publish}><Send aria-hidden="true" className="h-4 w-4" />{t('exams.publish')}</Button>}
-          {(!locked || isAdmin) && <Button variant="danger" onClick={removeExam} data-action="delete-exam"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_exam')}</Button>}</>} />
+          {(!locked || isAdmin) && <Button variant="danger" onClick={removeExam} data-action="delete-exam"><Trash2 aria-hidden="true" className="h-4 w-4" />{t('exams.delete_exam')}</Button>}</>}
+        tabs={<Tabs items={[{ key: 'subjects', label: t('exams.subjects') }, { key: 'papers', label: t('exam_paper.tab') }, { key: 'marks', label: t('exams.marks') }, { key: 'merit', label: t('merit.tab') }]} value={tab} onChange={setTab} label={e.name} />} />
       {locked && <ResultSms examId={id} />}
       <p className="text-sm text-content-muted" dir="auto">
         {e.group ? <><Link to={`${base}/groups/${e.group.id}`} className="underline">{e.group.name}</Link> · </> : <><Link to={`${base}/old`} className="underline">{t('exam_groups.old')}</Link> · </>}
         {e.program?.name}{e.batch ? ` — ${e.batch.name}` : ''} · {e.group ? null : <>{t(`exams.types.${e.exam_type}`)} · </>}<Ltr>{e.academic_year}</Ltr>
         {e.start_date ? <> · <Ltr>{e.start_date}</Ltr></> : null}{e.start_time ? <> · <Ltr>{e.start_time}{e.end_time ? `–${e.end_time}` : ''}</Ltr></> : null}
       </p>
-      <Tabs items={[{ key: 'subjects', label: t('exams.subjects') }, { key: 'papers', label: t('exam_paper.tab') }, { key: 'marks', label: t('exams.marks') }, { key: 'merit', label: t('merit.tab') }]} value={tab} onChange={setTab} label={e.name} />
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
         : !subjects.data.length ? <EmptyState title={t('exams.no_subjects', { unit: term('program') })} />
         : <SubjectFolders examId={id} subjects={subjects.data} locked={locked} onSaved={refresh} programId={isTeacher ? null : (e.program?.id ?? e.program_id)}

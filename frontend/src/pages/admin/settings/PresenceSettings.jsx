@@ -39,8 +39,8 @@ export default function PresenceSettings() {
   const [tab, setTab] = useState('settings')
   return (
     <div className="flex flex-col gap-4" data-testid="presence-page">
-      <PageHeader title={t('presence.title')} subtitle={t('presence.hint')} />
-      <Tabs items={TABS.map(k => ({ key: k, label: t(`presence.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('presence.title')} />
+      <PageHeader title={t('presence.title')} subtitle={t('presence.hint')}
+        tabs={<Tabs items={TABS.map(k => ({ key: k, label: t(`presence.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('presence.title')} />} />
       {tab === 'settings' && <Settings />}
       {tab === 'phones' && <Phones />}
       {tab === 'days' && <Days />}

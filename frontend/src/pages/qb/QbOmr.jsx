@@ -37,8 +37,8 @@ export default function QbOmr() {
   const ready = !!form.data?.locked_at
   return (
     <div className="flex flex-col gap-4" data-testid="qb-omr">
-      <PageHeader title={t('qbomr.title')} />
-      <Tabs items={['form', 'scan', 'review', 'results'].map(k => ({ key: k, label: t(`qbomr.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('qbomr.title')} />
+      <PageHeader title={t('qbomr.title')}
+        tabs={<Tabs items={['form', 'scan', 'review', 'results'].map(k => ({ key: k, label: t(`qbomr.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('qbomr.title')} />} />
       {tab === 'form' && <OmrDesigner id={id} form={form.data} onSaved={form.refetch} viewOnly={viewOnly} />}
       {tab !== 'form' && !ready && <EmptyState title={t('qbomr.generate_first')} />}
       {tab === 'scan' && ready && <ScanTab id={id} form={form.data} />}

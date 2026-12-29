@@ -34,8 +34,8 @@ export default function AiReviews() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('ai_review.title')} />
-      <Tabs items={STATUSES.map(k => ({ key: k, label: t(`ai_review.status.${k}`) }))} value={status} onChange={setStatus} label={t('ai_review.title')} />
+      <PageHeader title={t('ai_review.title')}
+        tabs={<Tabs items={STATUSES.map(k => ({ key: k, label: t(`ai_review.status.${k}`) }))} value={status} onChange={setStatus} label={t('ai_review.title')} />} />
       {list.isPending ? <Loader type="skeleton" rows={4} /> : list.isError ? <ErrorState onRetry={list.refetch} />
         : !list.data.length ? <EmptyState title={t('ai_review.empty')} /> : (
         <ul className="flex flex-col gap-3" data-testid="ai-reviews">

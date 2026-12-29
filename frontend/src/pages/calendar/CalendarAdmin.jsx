@@ -29,8 +29,8 @@ export default function CalendarAdmin() {
   const [tab, setTab] = useState('holidays')
   return (
     <div className="flex flex-col gap-4" data-testid="calendar-admin">
-      <PageHeader title={t('cal.title')} />
-      <Tabs items={[{ key: 'holidays', label: t('cal.holidays') }, { key: 'hours', label: t('cal.hours.tab') }, { key: 'events', label: t('cal.events') }, { key: 'month', label: t('cal.month_view') }, { key: 'years', label: t('cal.years') }, { key: 'seats', label: t('seat.title') }]} value={tab} onChange={setTab} label={t('cal.title')} />
+      <PageHeader title={t('cal.title')}
+        tabs={<Tabs items={[{ key: 'holidays', label: t('cal.holidays') }, { key: 'hours', label: t('cal.hours.tab') }, { key: 'events', label: t('cal.events') }, { key: 'month', label: t('cal.month_view') }, { key: 'years', label: t('cal.years') }, { key: 'seats', label: t('seat.title') }]} value={tab} onChange={setTab} label={t('cal.title')} />} />
       {tab === 'holidays' ? <Holidays /> : tab === 'hours' ? <Hours /> : tab === 'events' ? <EventsAdmin /> : tab === 'month' ? <Card><MonthCalendar admin /></Card> : tab === 'seats' ? <SeatPlan /> : <Years />}
     </div>
   )

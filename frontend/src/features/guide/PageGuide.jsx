@@ -7,6 +7,7 @@ import api from '../../api/axios'
 import { MENU } from '../../nav/menu'
 import Button from '../../components/Button'
 import DirIcon from '../../components/DirIcon'
+import { InHeader } from '../nav/headerSlots'
 import Check from '../academic/Check'
 
 // D350 GDE.2 (replaces D317 GDE.1's fold-out): every menu page's guide opens as a pop-up by default. The text (title, steps,
@@ -137,10 +138,10 @@ export default function PageGuide({ pageKey, page }) {
     catch { qc.invalidateQueries({ queryKey: ['guide-dismissals'] }) }
   }
   return (
-    <div className="mb-3 flex justify-end">
-      <Button variant="ghost" onClick={() => setOpen(true)} aria-haspopup="dialog" data-action="open-guide"><HelpCircle aria-hidden="true" className="h-4 w-4" />{t('guide.show')}</Button>
+    <>
+      <InHeader name="guide" className="mb-3 flex justify-end"><Button variant="ghost" onClick={() => setOpen(true)} aria-haspopup="dialog" data-action="open-guide"><HelpCircle aria-hidden="true" className="h-4 w-4" />{t('guide.show')}</Button></InHeader>
       {open && <GuideDialog guide={g} topic={topic} dismissed={dismissed} onDismiss={setDismissed} onClose={() => setOpen(false)} />}
-    </div>
+    </>
   )
 }
 

@@ -41,7 +41,8 @@ export default function QbLibrary() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="qb-library">
-      <PageHeader title={t('qb.study_materials')} />
+      <PageHeader title={t('qb.study_materials')}
+        tabs={<Tabs label={t('qb.study_materials')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qb.resources') }]} />} />
       <Card className="grid gap-3 sm:grid-cols-3">
         <Select label={t('qb.subject')} placeholder={t('qb.pick')} value={place.subject} name="subject"
           options={tree.data.subjects.map(s => ({ value: String(s.id), label: name(s) }))} onChange={e => pick({ subject: e.target.value, chapter: '', topic: '' })} />
@@ -50,7 +51,6 @@ export default function QbLibrary() {
         <Select label={t('qb.topic')} placeholder={t('qb.pick')} value={place.topic} name="topic"
           options={(chapter?.topics ?? []).map(tp => ({ value: String(tp.id), label: name(tp) }))} onChange={e => pick({ ...place, topic: e.target.value })} />
       </Card>
-      <Tabs label={t('qb.study_materials')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qb.resources') }]} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />

@@ -38,8 +38,8 @@ export default function Reports() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={t('reports.title')} />
-      <Tabs items={types.map(x => ({ key: x, label: t(`reports.types.${x}`) }))} value={type} onChange={setType} label={t('reports.title')} />
+      <PageHeader title={t('reports.title')}
+        tabs={<Tabs items={types.map(x => ({ key: x, label: t(`reports.types.${x}`) }))} value={type} onChange={setType} label={t('reports.title')} />} />
       <Card className="grid gap-3 sm:grid-cols-3" data-testid="report-filters">
         {needs.includes('program') && <Select label={term('program')} placeholder={t('common.all')} value={f.program_id} onChange={set('program_id')}
           options={(programs.data ?? []).map(p => ({ value: p.id, label: p.name }))} />}

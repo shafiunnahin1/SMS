@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { InHeader } from './headerSlots'
 import Tabs from '../../ui/variants/Tabs'
 
 // D360 MENU.1: pages of one menu group shown as tabs on top of each of them. Only the pages this person may open are passed in
@@ -12,8 +13,8 @@ export default function PageTabs({ tabs }) {
   // MENU.7: a tab may carry its own, clearer name (tabLabel)
   const active = [...tabs].sort((a, b) => b.path.length - a.path.length).find(i => pathname === i.path || pathname.startsWith(i.path + '/'))
   return (
-    <div className="mb-3" data-testid="page-tabs">
+    <InHeader name="tabs" className="mb-3"><div data-testid="page-tabs">
       <Tabs items={tabs.map(i => ({ key: i.path, label: i.tabLabel ?? i.label }))} value={active?.path} onChange={go} label={t('nav_tabs.page_tabs')} />
-    </div>
+    </div></InHeader>
   )
 }

@@ -56,10 +56,10 @@ export default function StudentProfile() {
         <span dir="auto">{s.name}</span> <span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr></span> <SessionTag session={s.session} /></span>}
         actions={<>
           {!s.anonymized_at && <Button variant="secondary" onClick={() => setErasing(true)} data-action="anonymize"><UserX aria-hidden="true" className="h-4 w-4" />{t('privacy.anonymize')}</Button>}
-          <Button variant="secondary" onClick={remove}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button></>} />
+          <Button variant="secondary" onClick={remove}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button></>}
+        tabs={<Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
+        value={tab} onChange={setTab} label={s.name} />} />
       <Anonymize open={erasing} student={s} onClose={() => setErasing(false)} onDone={() => { setErasing(false); refresh() }} />
-      <Tabs items={[{ key: 'profile', label: t('students.profile') }, { key: 'enrollments', label: t('students.enrollments') }, { key: 'consents', label: t('students.consents') }, { key: 'dues', label: t('due_block.tab') }]}
-        value={tab} onChange={setTab} label={s.name} />
       {tab === 'profile' && <ProfileForm student={s} onSaved={refresh} />}
       {tab === 'profile' && !s.anonymized_at && <StudentPassword key={s.id} student={s} />}
       {tab === 'profile' && <Referrer student={s} onSaved={refresh} />}

@@ -25,8 +25,8 @@ export default function PromotionTc() {
   const [tab, setTab] = useState('promote')
   return (
     <div className="flex flex-col gap-4" data-testid="promotion-tc">
-      <PageHeader title={t('ptc.title')} />
-      <Tabs items={[{ key: 'promote', label: t('ptc.promote') }, { key: 'tc', label: t('ptc.tc') }]} value={tab} onChange={setTab} label={t('ptc.title')} />
+      <PageHeader title={t('ptc.title')}
+        tabs={<Tabs items={[{ key: 'promote', label: t('ptc.promote') }, { key: 'tc', label: t('ptc.tc') }]} value={tab} onChange={setTab} label={t('ptc.title')} />} />
       {tab === 'promote' ? <Promote /> : <Tc />}
     </div>
   )

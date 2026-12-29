@@ -25,8 +25,8 @@ export default function Installments() {
   const [tab, setTab] = useState('plans')
   return (
     <div className="flex flex-col gap-4" data-testid="installments">
-      <PageHeader title={t('inst.title')} />
-      <Tabs items={[{ key: 'plans', label: t('inst.plans') }, { key: 'overdue', label: t('inst.overdue') }]} value={tab} onChange={setTab} label={t('inst.title')} />
+      <PageHeader title={t('inst.title')}
+        tabs={<Tabs items={[{ key: 'plans', label: t('inst.plans') }, { key: 'overdue', label: t('inst.overdue') }]} value={tab} onChange={setTab} label={t('inst.title')} />} />
       {tab === 'plans' ? <Plans /> : <Overdue />}
     </div>
   )

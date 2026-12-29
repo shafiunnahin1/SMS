@@ -117,7 +117,8 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
 
   return (
     <div className="flex flex-col gap-4" data-testid="qb-study">
-      <PageHeader title={t('qbst.title')} />
+      <PageHeader title={t('qbst.title')}
+        tabs={<Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />} />
       {validity.data && (   // D165 (3): how long a purchase made today lasts, before paying
         <p className={`text-sm ${validity.data.days_left < 30 ? 'font-semibold' : 'text-content-muted'}`} data-testid="qb-validity" role="note">
           {t('qbst.validity', { date: fmtDate(validity.data.expires_at, locale) })}{validity.data.days_left < 30 ? ` ${t('qbst.validity_short', { n: validity.data.days_left })}` : ''}
@@ -135,7 +136,6 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
               </li>))}
           </ul>
         </Card>)}
-      <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />
       {tab === 'questions' && lists.data && <ListBar lists={lists.data} value={chosen} onChange={(id) => { reset(); setListId(id) }} reload={list.refetch} />}
       <div ref={listTop} className="grid scroll-mt-20 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">

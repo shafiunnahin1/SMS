@@ -29,9 +29,9 @@ export default function AttendanceDevices({ mode = 'admin' }) {
   const [tab, setTab] = useState(tabs[0])
   return (
     <div className="flex flex-col gap-4" data-testid="devices-page">
-      <PageHeader title={t(isAdmin ? 'adv.title' : 'adv.cards_title')} />
+      <PageHeader title={t(isAdmin ? 'adv.title' : 'adv.cards_title')}
+        tabs={tabs.length > 1 && <Tabs items={tabs.map(k => ({ key: k, label: t(`adv.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('adv.title')} />} />
       <p className="text-sm text-content-muted">{t('adv.privacy_hint')}</p>
-      {tabs.length > 1 && <Tabs items={tabs.map(k => ({ key: k, label: t(`adv.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('adv.title')} />}
       {tab === 'devices' && <Devices />}
       {tab === 'cards' && <Cards isAdmin={isAdmin} />}
       {tab === 'punches' && <Punches />}

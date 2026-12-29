@@ -27,8 +27,8 @@ export default function Transport() {
   const [tab, setTab] = useState('routes')
   return (
     <div className="flex flex-col gap-4" data-testid="transport">
-      <PageHeader title={t('trn.title')} />
-      <Tabs label={t('trn.title')} value={tab} onChange={setTab} items={['routes', 'vehicles'].map(k => ({ key: k, label: t(`trn.tabs.${k}`) }))} />
+      <PageHeader title={t('trn.title')}
+        tabs={<Tabs label={t('trn.title')} value={tab} onChange={setTab} items={['routes', 'vehicles'].map(k => ({ key: k, label: t(`trn.tabs.${k}`) }))} />} />
       {tab === 'vehicles' ? <Vehicles /> : <Routes />}
     </div>
   )

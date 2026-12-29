@@ -26,12 +26,12 @@ export default function Branches() {
   const list = useQuery({ queryKey: ['branches'], queryFn: () => api.get('/branches').then(r => r.data.data) })
   return (
     <div className="flex flex-col gap-4" data-testid="branches-page">
-      <PageHeader title={t('mb.title')} />
+      <PageHeader title={t('mb.title')}
+        tabs={list.data && !list.data.is_branch && <Tabs items={['branches', 'report'].map(k => ({ key: k, label: t(`mb.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('mb.title')} />} />
       <p className="text-sm text-content-muted">{t('mb.hint')}</p>
       {list.isPending ? <Loader type="skeleton" rows={3} /> : list.isError ? <ErrorState onRetry={list.refetch} />
         : list.data.is_branch ? <Card><p data-testid="is-branch">{t('mb.is_branch')}</p></Card>
         : <>
-          <Tabs items={['branches', 'report'].map(k => ({ key: k, label: t(`mb.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('mb.title')} />
           {tab === 'branches' ? <BranchList rows={list.data.branches} /> : <Report />}
         </>}
     </div>

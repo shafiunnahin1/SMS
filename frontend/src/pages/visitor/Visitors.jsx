@@ -79,8 +79,8 @@ export default function Visitors() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="visitors">
-      <PageHeader title={t('vis.title')} />
-      <Tabs items={['today', 'report'].map(k => ({ key: k, label: t(`vis.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('vis.title')} />
+      <PageHeader title={t('vis.title')}
+        tabs={<Tabs items={['today', 'report'].map(k => ({ key: k, label: t(`vis.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('vis.title')} />} />
       {tab === 'today' ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="flex flex-col gap-3">

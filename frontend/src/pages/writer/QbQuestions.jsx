@@ -160,11 +160,11 @@ export default function QbQuestions() {
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => navigate('/writer/questions/start')} data-action="start"><Plus aria-hidden="true" className="h-4 w-4" />{t('qb.new_question')}</Button>
           <Button variant="secondary" onClick={() => navigate('/writer/questions/new')} data-action="new">{t('qbn.straight_to_editor')}</Button>
-        </div>} />
+        </div>}
+        tabs={<Tabs label={t('qb.state')} value={status} onChange={(s) => { setPage(1); setParams({ status: s }) }}
+            items={STATUSES.map(s => ({ key: s, label: s === 'all' ? t('qb.all') : t(`qb.status.${s}`) }))} />} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">
-          <Tabs label={t('qb.state')} value={status} onChange={(s) => { setPage(1); setParams({ status: s }) }}
-            items={STATUSES.map(s => ({ key: s, label: s === 'all' ? t('qb.all') : t(`qb.status.${s}`) }))} />
           <Card data-testid="qb-bulk-toolbar" className="sticky top-0 z-20 flex min-h-20 flex-wrap items-center gap-3 bg-surface px-5 py-4 shadow-sm">
             <div className="flex-1">
               <p className="font-semibold"><bdi>{meta?.total ?? 0}</bdi> {t('qb.questions')}</p>

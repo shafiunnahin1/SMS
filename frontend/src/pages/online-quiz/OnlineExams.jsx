@@ -66,8 +66,8 @@ export default function OnlineExams() {
   const tabs = ['list', ...(canManage ? ['add'] : [])]
   return (
     <div className="flex flex-col gap-4" data-testid="online-exams">
-      <PageHeader title={t('oqz.title')} />
-      <Tabs items={tabs.map(k => ({ key: k, label: t(`oqz.tabs.${k}`) }))} value={tab} onChange={(k) => { setTab(k); setOpen(null); if (k === 'add' && !editing) setF(BLANK) }} label={t('oqz.title')} />
+      <PageHeader title={t('oqz.title')}
+        tabs={<Tabs items={tabs.map(k => ({ key: k, label: t(`oqz.tabs.${k}`) }))} value={tab} onChange={(k) => { setTab(k); setOpen(null); if (k === 'add' && !editing) setF(BLANK) }} label={t('oqz.title')} />} />
       {tab === 'list' && !open && <Card>
         {exams.isPending ? <Loader type="skeleton" rows={3} /> : exams.isError ? <ErrorState onRetry={exams.refetch} /> : !exams.data.length ? <EmptyState title={t('oqz.none')} /> : (
           <ul className="flex flex-col divide-y divide-line" data-testid="exams">{exams.data.map(x => (

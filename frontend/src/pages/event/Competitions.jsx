@@ -54,8 +54,8 @@ export default function Competitions() {
 
   return (
     <div className="flex flex-col gap-4" data-testid="competitions">
-      <PageHeader title={t('evt.title')} />
-      <Tabs items={['events', 'points'].map(k => ({ key: k, label: t(`evt.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('evt.title')} />
+      <PageHeader title={t('evt.title')}
+        tabs={<Tabs items={['events', 'points'].map(k => ({ key: k, label: t(`evt.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('evt.title')} />} />
       {tab === 'events' ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="flex flex-col gap-3">

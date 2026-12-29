@@ -30,8 +30,8 @@ export default function Library() {
   const [tab, setTab] = useState(tabs[0])
   return (
     <div className="flex flex-col gap-4" data-testid="library">
-      <PageHeader title={t('lib.title')} />
-      {tabs.length > 1 && <Tabs label={t('lib.title')} value={tab} onChange={setTab} items={tabs.map(k => ({ key: k, label: t(`lib.tabs.${k}`) }))} />}
+      <PageHeader title={t('lib.title')}
+        tabs={tabs.length > 1 && <Tabs label={t('lib.title')} value={tab} onChange={setTab} items={tabs.map(k => ({ key: k, label: t(`lib.tabs.${k}`) }))} />} />
       {tab === 'books' && <Books />}
       {tab === 'issue' && <Issue />}
       {tab === 'issued' && <Out kind="issued" />}

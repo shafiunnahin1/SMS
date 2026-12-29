@@ -28,8 +28,8 @@ export default function Hostel() {
   const [hostel, setHostel] = useState(null)
   return (
     <div className="flex flex-col gap-4" data-testid="hostel">
-      <PageHeader title={t('hst.title')} />
-      <Tabs label={t('hst.title')} value={tab} onChange={setTab} items={TABS.map(k => ({ key: k, label: t(`hst.tabs.${k}`) }))} />
+      <PageHeader title={t('hst.title')}
+        tabs={<Tabs label={t('hst.title')} value={tab} onChange={setTab} items={TABS.map(k => ({ key: k, label: t(`hst.tabs.${k}`) }))} />} />
       {DAILY[tab] && <div data-noprint><HostelPicker value={hostel} onChange={setHostel} /></div>}
       {DAILY[tab] && (() => { const Part = DAILY[tab]; return <Part hostelId={hostel} /> })()}
       {tab === 'hostels' && <Hostels onRooms={(h) => { setHostel(h.id); setTab('rooms') }} />}

@@ -26,9 +26,9 @@ export default function Risk() {
   const [tab, setTab] = useState('list')
   return (
     <div className="flex flex-col gap-4" data-testid="risk">
-      <PageHeader title={t('risk.title')} />
+      <PageHeader title={t('risk.title')}
+        tabs={admin && <Tabs items={[{ key: 'list', label: t('risk.list') }, { key: 'settings', label: t('risk.settings') }]} value={tab} onChange={setTab} label={t('risk.title')} />} />
       <p className="text-sm text-content-muted">{t('risk.ethic')}</p>
-      {admin && <Tabs items={[{ key: 'list', label: t('risk.list') }, { key: 'settings', label: t('risk.settings') }]} value={tab} onChange={setTab} label={t('risk.title')} />}
       {tab === 'list' || !admin ? <Flags admin={admin} /> : <Settings />}
     </div>
   )

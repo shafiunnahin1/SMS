@@ -61,8 +61,8 @@ export default function Alumni() {
   const tabs = ['list', ...(canManage ? ['add'] : []), 'stats']
   return (
     <div className="flex flex-col gap-4" data-testid="alumni">
-      <PageHeader title={t('alm.title')} />
-      <Tabs items={tabs.map(k => ({ key: k, label: t(`alm.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('alm.title')} />
+      <PageHeader title={t('alm.title')}
+        tabs={<Tabs items={tabs.map(k => ({ key: k, label: t(`alm.tabs.${k}`) }))} value={tab} onChange={setTab} label={t('alm.title')} />} />
       {tab === 'list' && <Card className="flex flex-col gap-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <Input name="q" label={t('alm.search')} value={q} onChange={(e) => setQ(e.target.value)} />
