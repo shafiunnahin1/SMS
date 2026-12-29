@@ -1421,6 +1421,11 @@ final class DepartmentRouteCatalog
         ['method' => 'DELETE', 'uri' => 'api/v1/student/qb/reads/{questionId}', 'action' => 'App\\Http\\Controllers\\QuestionBank\\QbStudentListController@unread', 'current_roles' => ['student'], 'preserve_nonstaff_roles' => ['student'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:question_bank'], 'selector_variants' => [], 'resource_scope' => 'tenant; the caller\'s own lists and read marks only; no department-staff permission', 'approval' => 'D387', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
+    /** D391: questions of the bank updated from a file (super admin) */
+    public const D391 = [
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/super/qb/updates/imports/{id}/questions.json', 'action' => 'App\\Http\\Controllers\\QuestionBank\\QbBulkUpdateController@questions', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; the platform question bank (no institution data)', 'approval' => 'D391', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+    ];
+
     /** D389 QBL.4: the platform's answers to comments on questions */
     public const D389 = [
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/writer/comments', 'action' => 'App\\Http\\Controllers\\QuestionBank\\QbCommentReplyController@index', 'current_roles' => ['content_moderator', 'content_writer', 'super_admin'], 'preserve_nonstaff_roles' => ['content_moderator', 'content_writer', 'super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; a content writer only the comments on the own questions, an answer is deleted only by who wrote it', 'approval' => 'D389', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],

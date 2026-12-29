@@ -223,6 +223,7 @@ const QbExamBatches     = lazy(() => import('../pages/super/QbExamBatches'))   /
 const QbComments        = lazy(() => import('../pages/qb/QbComments'))   // D387 QBL.3
 const QbCommentReviews  = lazy(() => import('../pages/super/QbCommentReviews'))   // D387 QBL.3
 const QbStudentSources  = lazy(() => import('../pages/super/QbStudentSources'))   // D382 QBSRC.2
+const QbBulkUpdate              = lazy(() => import('../pages/super/QbBulkUpdate'))   // D391 QBUP.1
 const AiPlatform        = lazy(() => import('../pages/super/AiPlatform'))   // D164 AI-P1.5
 const ModulePrices      = lazy(() => import('../pages/super/ModulePrices'))   // D187 SUB.3
 const OnlineQuizFees = lazy(() => import('../pages/super/OnlineQuizFees'))   // D247 OQZ.2
@@ -489,6 +490,7 @@ export const centralRoutes = [
     { path: 'qb/exam-batches', element: S(QbExamBatches) },   // D165 ST.2
     { path: 'qb/comments', element: S(QbCommentReviews) },   // D387 QBL.3
     { path: 'qb/student-sources', element: S(QbStudentSources) },   // D382 QBSRC.2
+    { path: 'qb/updates', element: S(QbBulkUpdate) },   // D391 QBUP.1
   ]),
   // D65 QB.2: the question-bank writers' panel (writers, moderators and the Super Admin)
   area('/writer', ['content_writer', 'content_moderator', 'super_admin'], [

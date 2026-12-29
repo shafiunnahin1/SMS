@@ -497,6 +497,7 @@ export const MENU = {
     it('qb-questions','/writer/questions','প্রশ্নব্যাংক: প্রশ্ন',{icon:'FileText'}),
     it('qb-finder','/writer/finder','প্রশ্নব্যাংক: প্রশ্ন খুঁজুন',{icon:'Search', since: 'R1'}),
     it('qb-imports','/writer/imports','প্রশ্নব্যাংক: JSON/TOON আমদানি',{icon:'Upload', since: 'R1'}),
+    it('qb-updates','/super-admin/qb/updates','প্রশ্নব্যাংক: ফাইল থেকে হালনাগাদ',{icon:'Upload', since: 'R3'}),   // D391 QBUP.1
     it('qb-concepts','/writer/concepts','প্রশ্নব্যাংক: কনসেপ্ট',{icon:'Sparkles'}),
     it('qb-resources','/writer/resources','প্রশ্নব্যাংক: স্লাইড, বই ও PDF',{icon:'Folder'}),
     it('qb-pricing','/super-admin/qb/pricing','প্রশ্নব্যাংক: দাম ও নিয়ম',{icon:'Tags'}),
@@ -800,6 +801,7 @@ Generated from the menu above. A page whose module the institution has not bough
 | super_admin | - | প্রশ্নব্যাংক: প্রশ্ন | `/writer/questions` | - |
 | super_admin | - | প্রশ্নব্যাংক: প্রশ্ন খুঁজুন | `/writer/finder` | - |
 | super_admin | - | প্রশ্নব্যাংক: JSON/TOON আমদানি | `/writer/imports` | - |
+| super_admin | - | প্রশ্নব্যাংক: ফাইল থেকে হালনাগাদ | `/super-admin/qb/updates` | - |
 | super_admin | - | প্রশ্নব্যাংক: কনসেপ্ট | `/writer/concepts` | - |
 | super_admin | - | প্রশ্নব্যাংক: স্লাইড, বই ও PDF | `/writer/resources` | - |
 | super_admin | - | প্রশ্নব্যাংক: দাম ও নিয়ম | `/super-admin/qb/pricing` | - |

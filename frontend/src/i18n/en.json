@@ -2039,6 +2039,15 @@
    "summary": "{{rules}} rules",
    "inactive": "inactive"
   },
+  "qbup": {
+   "title": "Question bank: update from a file",
+   "download_title": "1. Download the list of questions with ids",
+   "download_hint": "All questions of one import in a JSON file. The update file needs these ids.",
+   "download": "Download the list",
+   "download_failed": "The list could not be downloaded. Try again.",
+   "no_imports": "No import has sent questions yet",
+   "questions": "{{n}} questions"
+  },
   "qbi": {
    "ai_prompt": "AI prompt",
    "ai_prompt_hint": "Choose a class and subject to get a question-writing prompt with current chapters and topics.",

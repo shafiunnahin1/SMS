@@ -122,6 +122,8 @@ Route::prefix('v1')->group(function () {
         Route::put('/qb/exam-batches/{id}',           [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'update'])->whereNumber('id');
         Route::get('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'show']);   // D382 QBSRC.1
         Route::put('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'update']);
+        // D391 QBUP.1: the questions of one import with their ids
+        Route::get('/qb/updates/imports/{id}/questions.json', [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'questions'])->whereUuid('id')->middleware('throttle:20,1');
         // D387 (3) QBL.3: reported comments of every institution
         Route::get('/qb/comment-reviews',             [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'all']);
         Route::put('/qb/comment-reviews/{id}',        [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'decide'])->whereNumber('id');
