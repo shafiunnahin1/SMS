@@ -362,4 +362,17 @@ class StudentSourcesTest extends TestCase
         $rows = $this->api('GET', $this->hostOf($school), 'question-bank/questions', $this->makeUser($school, 'admin'))->assertOk()->json('data');
         $this->assertEqualsCanonicalizing([$closed->id, $none->id], array_column($rows, 'id'));
     }
+
+    /** the editor shows what the students' check takes a row for, and a save that sends the note back leaves the type as it was */
+    public function test_the_editor_gets_the_worked_out_type_of_every_row(): void
+    {
+        $q = $this->question(['board' => 'Dhaka', 'exam_type' => 'SSC', 'note' => 'some site'], ['institution_name' => 'আলো কলেজ'], ['note' => 'book']);
+        $get = fn () => $this->api('GET', 'admin.' . config('tenancy.base_domain'), "writer/questions/{$q->id}", $this->super)->assertOk()->json('data.occurrences');
+        $rows = $get();
+        $this->assertSame([['board', 'some site'], ['college', null], ['book', 'book']], array_map(fn ($o) => [$o['source_type'], $o['note']], $rows));
+        $body = ['qb_question_type_id' => $this->type, 'qb_subject_id' => $this->math->id, 'qb_chapter_id' => $this->ch->id, 'difficulty' => 1, 'marks' => '1', 'question_text' => 'Q?',
+            'options' => [['label' => 'ক', 'content_text' => '4', 'is_correct' => true], ['label' => 'খ', 'content_text' => '5', 'is_correct' => false]], 'occurrences' => $rows];
+        $this->api('PUT', 'admin.' . config('tenancy.base_domain'), "writer/questions/{$q->id}", $this->super, $body)->assertOk();
+        $this->assertSame($rows, $get());
+    }
 }

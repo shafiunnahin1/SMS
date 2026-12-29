@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\QuestionBank\QbQuestionRequest;
 use App\Models\{AuditLog, QbCurriculumNode, QbQuestion, QbQuestionOccurrence, QbQuestionRevision, QbQuestionType, QbSubject, User};
 use App\Services\QbQuestionWriter;
+use App\Support\QbSource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -299,12 +300,16 @@ class QbQuestionController extends Controller
 
     private function row(QbQuestion $q): array
     {
+        $parts = $this->writer->parts($q);
+        // what the students' check takes each source row for: the editor shows it, as an imported row says it nowhere (D384 (1))
+        $types = $q->occurrences()->toBase()->selectRaw(QbSource::typeSql() . ' as source_type')->pluck('source_type');   // the order of parts(): by id
+        $parts['occurrences'] = array_map(fn ($row, $type) => $row + ['source_type' => $type], $parts['occurrences'], $types->all());
         return $q->only(['id', 'qb_question_type_id', 'qb_subject_id', 'qb_chapter_id', 'qb_topic_id', 'difficulty', 'marks', 'language', 'content_mode',
             'question_json', 'question_text', 'answer_json', 'answer_text', 'explanation_json', 'explanation_text', 'status', 'review_note', 'created_by', 'reviewed_by'])
             + ['class_level_ids' => $q->classLevels()->pluck('qb_class_levels.id')->all(), 'curriculum_node_ids' => $q->curriculumNodes()->pluck('qb_curriculum_nodes.id')->all(), 'published_at' => $q->published_at?->toIso8601String(),
                 'updated_at' => $q->updated_at?->toIso8601String()]
             + ['curriculum_breadcrumbs' => $q->curriculumNodes()->with('version.subject', 'parent')->get()->map(fn ($node) => $this->curriculumBreadcrumb($node))->values()->all()]
-            + $this->writer->parts($q) + ['media' => $q->media()->get()->map(fn ($m) => QbMediaController::view($m))->values()->all()];
+            + $parts + ['media' => $q->media()->get()->map(fn ($m) => QbMediaController::view($m))->values()->all()];
     }
 
     private function curriculumBreadcrumb(\App\Models\QbCurriculumNode $node): array
