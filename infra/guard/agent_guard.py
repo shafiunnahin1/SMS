@@ -197,6 +197,9 @@ R21_CONTROLLERS.update({'HRS.1': {'WeeklyHolidayController': 'D386'}, 'HRS.2': {
 R21_APPROVED.update({'QBL.1': ('D387', ['QBSRC.2']), 'QBL.2': ('D387', ['QBL.1']), 'QBL.3': ('D387', ['QBL.2'])})
 R21_TABLES.update({'QBL.1': {t: 'D387' for t in ('qb_student_lists', 'qb_student_list_items', 'qb_question_reads')}, 'QBL.2': {'qb_student_lists': 'D387'}, 'QBL.3': {t: 'D387' for t in ('qb_question_comments', 'qb_question_comment_reports')}})
 R21_CONTROLLERS.update({'QBL.1': {'QbStudentListController': 'D387'}, 'QBL.2': {'QbStudentListController': 'D387'}, 'QBL.3': {'QbCommentController': 'D387', 'QbCommentReviewController': 'D387'}})
+# D389: the platform answers comments on questions
+R21_APPROVED.update({'QBL.4': ('D389', ['QBL.3'])})
+R21_CONTROLLERS.update({'QBL.4': {'QbCommentReplyController': 'D389'}})
 R21_ADDITIONAL_DECISIONS.update({'QBSRC.1': [*R21_ADDITIONAL_DECISIONS.get('QBSRC.1', []), 'D384']})   # D384: how the source type is worked out
 R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
 R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
