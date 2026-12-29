@@ -200,6 +200,9 @@ R21_CONTROLLERS.update({'QBL.1': {'QbStudentListController': 'D387'}, 'QBL.2': {
 # D389: the platform answers comments on questions
 R21_APPROVED.update({'QBL.4': ('D389', ['QBL.3'])})
 R21_CONTROLLERS.update({'QBL.4': {'QbCommentReplyController': 'D389'}})
+# D391: update existing questions from a file
+R21_APPROVED.update({'QBUP.1': ('D391', ['QBL.4']), 'QBUP.2': ('D391', ['QBUP.1'])})
+R21_CONTROLLERS.update({'QBUP.1': {'QbBulkUpdateController': 'D391'}, 'QBUP.2': {'QbBulkUpdateController': 'D391'}})
 R21_ADDITIONAL_DECISIONS.update({'QBSRC.1': [*R21_ADDITIONAL_DECISIONS.get('QBSRC.1', []), 'D384']})   # D384: how the source type is worked out
 R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
 R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
