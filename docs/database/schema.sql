@@ -5005,10 +5005,13 @@ CREATE TABLE qb_student_lists (
     student_user_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(60) NOT NULL,
     is_favourite TINYINT(1) NOT NULL DEFAULT 0,   -- the list every student has from the start; never renamed or deleted
+    remind_at TIMESTAMP NULL,                     -- D387 QBL.2: the next moment the student is told to read the list; NULL = no reading time
+    remind_days JSON NULL,                        -- ISO weekdays (1 = Monday) it comes back on; NULL = once
     created_at TIMESTAMP NULL,
     updated_at TIMESTAMP NULL,
     UNIQUE KEY unique_qb_student_list_name (student_user_id, name),
     INDEX idx_qb_student_lists_inst (institution_id, student_user_id),
+    INDEX idx_qb_student_lists_remind (institution_id, remind_at),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (student_user_id) REFERENCES users(id)
 );

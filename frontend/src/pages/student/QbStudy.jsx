@@ -35,7 +35,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const [open, setOpen] = useState(null)                     // a concept or a PDF being read
   const [more, setMore] = useState({ class_level_id: '', question_type_id: '', year: '' })
   const lists = useStudentLists()                            // D387 QBL.1: the student's own lists
-  const [listId, setListId] = useState(null)
+  const [listId, setListId] = useState(() => Number(params.get('list')) || null)   // QBL.2: a message about a reading time opens its list
   const [read, setRead] = useState('')                       // '' | '1' | '0'
   const [typed, setTyped] = useState('')                     // the search box; `words` follows it after a pause
   const [words, setWords] = useState('')
@@ -56,8 +56,9 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const inClass = more.class_level_id ? { ...q, class_level_id: more.class_level_id } : q
   const facets = useQuery({ queryKey: ['qb-study', 'sources', inClass], enabled: tab === 'questions',
     queryFn: () => api.get('/student/qb/questions', { params: { ...inClass, facets: 1, per_page: 1 } }).then(r => r.data.meta ?? {}) })
+  const chosen = lists.data && !lists.data.some(l => l.id === listId) ? null : listId       // a list deleted meanwhile
   const asked = tab !== 'questions' ? q : { ...q, ...Object.fromEntries(Object.entries(more).filter(([, v]) => v)), ...(words ? { q: words } : {}),
-    ...(source ? { source_type: sType, source_name: sName ?? undefined } : {}), ...(listId ? { list_id: listId } : {}), ...(read ? { read } : {}) }
+    ...(source ? { source_type: sType, source_name: sName ?? undefined } : {}), ...(chosen ? { list_id: chosen } : {}), ...(read ? { read } : {}) }
   const at = JSON.stringify(asked)
   const page = tab === 'questions' && turned.at === at ? turned.page : 1                     // another place or source starts at the first page
   const list = useQuery({ queryKey: ['qb-study', tab, asked, page], queryFn: () => api.get(`/student/qb/${tab}`, { params: page > 1 ? { ...asked, page } : asked }).then(r => r.data), enabled: tab === 'questions' || (tab === 'resources' ? Boolean(place.subject) : Boolean(place.topic)) })
@@ -135,7 +136,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
           </ul>
         </Card>)}
       <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />
-      {tab === 'questions' && lists.data && <ListBar lists={lists.data} value={listId} onChange={(id) => { reset(); setListId(id) }} reload={list.refetch} />}
+      {tab === 'questions' && lists.data && <ListBar lists={lists.data} value={chosen} onChange={(id) => { reset(); setListId(id) }} reload={list.refetch} />}
       <div ref={listTop} className="grid scroll-mt-20 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">
           <Card className="flex flex-wrap items-center gap-3 px-5 py-4 shadow-sm">
@@ -148,7 +149,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />
             : tab === 'resources' && !place.subject ? <EmptyState title={t('qbst.pick_subject')} />
             : list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} />
-            : rows.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : listId && !active ? 'qbst.lists.empty' : active ? 'qbaq.none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
+            : rows.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : chosen && !active ? 'qbst.lists.empty' : active ? 'qbaq.none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
             : tab === 'questions' ? (
               <div className="flex flex-col gap-4" data-testid="qb-study-list">
                 {rows.map((x, i) => (

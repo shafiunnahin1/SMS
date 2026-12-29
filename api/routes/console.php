@@ -14,6 +14,8 @@ Artisan::command('inspire', function () {
 // QB.10: quiz attempts whose time is over are submitted by the server
 \Illuminate\Support\Facades\Schedule::command('qb:close-quiz-attempts')->everyMinute()->withoutOverlapping();
 
+\Illuminate\Support\Facades\Schedule::command('qb:list-reminders')->everyMinute()->withoutOverlapping();   // D387 (2) QBL.2
+
 // Step 9.1 (D64): queue backlog alert - Laravel's queue:monitor fires QueueBusy above the limit (listener: AppServiceProvider)
 \Illuminate\Support\Facades\Schedule::command('queue:monitor ' . collect(config('monitoring.queues'))->map(fn ($q) => 'redis:' . $q)->implode(',')
     . ' --max=' . config('monitoring.queue_depth'))->everyFiveMinutes();

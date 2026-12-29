@@ -441,4 +441,6 @@ return [
     'qb_list_full' => 'A list holds at most :n questions.',
     'qb_list_fixed' => 'The favourites list cannot be renamed or deleted.',
     'qb_list_name_taken' => 'You already have a list with this name.',
+    'qb_list_time_past' => 'This time is over. Choose a time to come.',   // D387 (2) QBL.2
+    'qb_list_time_far' => 'Choose a time within a year.',
 ];

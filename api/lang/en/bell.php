@@ -129,4 +129,6 @@ return [
     'request_staff_attendance_title' => 'Attendance request', 'request_staff_attendance_body' => ':name sent an attendance request.',
     'presence_request_approved_title' => 'Attendance request', 'presence_request_approved_body' => 'Your attendance request of :date was approved.',
     'presence_request_rejected_title' => 'Attendance request', 'presence_request_rejected_body' => 'Your attendance request of :date was not approved.',
+    'qb_list_due_title' => 'Time to read', 'qb_list_due_body' => 'Questions left to read in the list ":list": :n.',   // D387 (2) QBL.2
+    'qb_list_due_favourites_title' => 'Time to read', 'qb_list_due_favourites_body' => 'Questions left to read in your favourites: :n.',
 ];

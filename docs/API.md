@@ -578,6 +578,7 @@ GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-
 GET|POST /student/qb/lists                     D387 QBL.1, the student's own; the favourites first (name null); total and read count only questions the student may see; POST {name}: 422 qb_lists_full (50)
 PUT|DELETE /student/qb/lists/{id}              422 qb_list_fixed on the favourites
 PUT|DELETE /student/qb/lists/{id}/questions/{questionId}   a question the student may see, bought or not; 422 qb_list_full (500)
+PUT|DELETE /student/qb/lists/{id}/reminder     D387 QBL.2, Bangladesh time: {at: 'YYYY-MM-DDTHH:MM'} once (to come, within a year) or {days: [1..7], time: 'HH:MM'}; `reminder` {at, days} on each list
 POST /student/qb/lists/{id}/read               marks the whole list read; {marked: [ids]} = those not read before
 PUT|DELETE /student/qb/reads/{questionId}, POST /student/qb/reads/undo {question_ids}
 GET  /student/qb/questions                     also ?list_id=&read=0|1; each row has read and list_ids

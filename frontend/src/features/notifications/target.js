@@ -36,6 +36,7 @@ export const PAGES = {
   payment_review: ['online'], stock_low: ['inventory'], domain_state: ['domain'], admin_new: ['handover'], import_finished: ['imports'],
   // PUSH.3 part 4 (settings_changed carries the menu key of the page)
   attendance_present: ['attendance'], attendance_late: ['attendance'], hifz_entry: ['hifz'], cashbook_closed: ['cashbook'], cashbook_reopened: ['cashbook'], voucher_reversed: ['acc-vouchers'],
+  qb_list_due: ['question-bank'],   // D387 QBL.2
   finance_daily: (data) => (data?.expenses ? ['expenses', 'acc-vouchers'] : ['acc-vouchers', 'expenses']), settings_changed: (data) => (data?.page ? [data.page] : []),
 }
 
@@ -55,7 +56,7 @@ export function targetOf(message, role, nav = []) {
   for (const key of typeof wanted === 'function' ? wanted(message.data, role) : wanted) {
     if (key.startsWith('/')) return key
     const hit = items.find(i => i.key === key) ?? items.find(i => bare(i.key) === bare(key) && fits(key, i.path))
-    if (hit) return hit.path
+    if (hit) return hit.path + (message.type === 'qb_list_due' && message.data?.list_id ? `?list=${Number(message.data.list_id)}` : '')
   }
   return null
 }

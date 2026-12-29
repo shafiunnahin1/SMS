@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bookmark, BookmarkCheck, Check, CheckCheck, Pencil, Plus, Trash2 } from 'lucide-react'
+import { AlarmClock, Bookmark, BookmarkCheck, Check, CheckCheck, Pencil, Plus, Trash2 } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
 import { Input } from '../../components/FormField'
 import Modal from '../../ui/variants/Modal'
+import { useLocale } from '../../ui/I18nProvider'
+import { dayOf, dhakaDay, fmtDate, fmtTime } from '../../i18n/format'
+import WeekdayBoxes, { dayName, WEEK } from '../../pages/calendar/WeekdayBoxes'
 
 // D387 QBL.1: a student's own named lists of questions, and the questions marked read. `reload` refreshes the page's question list.
 export const useStudentLists = () => useQuery({ queryKey: ['qb-study', 'lists'], queryFn: () => api.get('/student/qb/lists').then(r => r.data.data) })
@@ -24,7 +27,7 @@ const useSend = (reload) => {
       return r?.data?.data ?? true
     } catch (e) {
       const d = e.response?.data
-      useUiStore.getState().addToast(d?.errors?.name?.[0] ?? d?.message ?? t('qbst.lists.failed'), 'error')
+      useUiStore.getState().addToast(Object.values(d?.errors ?? {})[0]?.[0] ?? d?.message ?? t('qbst.lists.failed'), 'error')
       return null
     } finally { setBusy(false) }
   }
@@ -32,11 +35,41 @@ const useSend = (reload) => {
 }
 const useListName = () => { const { t } = useTranslation(); return (l) => (l.is_favourite ? t('qbst.lists.favourites') : l.name) }
 
+/** D387 QBL.2: when a list is to be read - once, or on weekdays; Bangladesh time */
+function ReadingTime({ list, onClose, send, busy }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const now = list.reminder
+  const hhmm = now ? new Date(now.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka' }) : '20:00'
+  const [f, setF] = useState({ weekly: Boolean(now?.days), day: now && !now.days ? dayOf(now.at) : dhakaDay(), time: hhmm, days: now?.days ?? [] })
+  const save = async (e) => {
+    e.preventDefault()
+    if (await send(() => api.put(`/student/qb/lists/${list.id}/reminder`, f.weekly ? { days: f.days, time: f.time } : { at: `${f.day}T${f.time}` }))) onClose()
+  }
+  const drop = async () => { if (await send(() => api.delete(`/student/qb/lists/${list.id}/reminder`))) onClose() }
+  return (
+    <form onSubmit={save} className="flex flex-col gap-4" data-testid="qb-reading-time">
+      <div className="flex flex-wrap gap-x-6 gap-y-2" role="radiogroup" aria-label={t('qbst.lists.time')}>
+        {[false, true].map(w => <label key={String(w)} className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="weekly" checked={f.weekly === w} onChange={() => setF({ ...f, weekly: w })} data-weekly={w ? '1' : '0'} />{t(w ? 'qbst.lists.time_weekly' : 'qbst.lists.time_once')}</label>)}
+      </div>
+      {f.weekly ? <WeekdayBoxes legend={t('qbst.lists.time_days')} days={f.days} locale={locale} onChange={days => setF({ ...f, days })} />
+        : <Input label={t('qbst.lists.time_day')} name="day" type="date" ltr min={dhakaDay()} value={f.day} onChange={e => setF({ ...f, day: e.target.value })} />}
+      <Input label={t('qbst.lists.time_at')} name="time" type="time" ltr value={f.time} onChange={e => setF({ ...f, time: e.target.value })} hint={t('qbst.lists.time_hint')} />
+      <div className="flex flex-wrap justify-end gap-2">
+        {now && <Button variant="danger" onClick={drop} disabled={busy} data-action="drop-time">{t('qbst.lists.time_off')}</Button>}
+        <Button type="submit" loading={busy} disabled={!f.time || (f.weekly ? !f.days.length : !f.day)} data-action="save-time">{t('common.save')}</Button>
+      </div>
+    </form>
+  )
+}
+
 /** the row of lists above the questions, and the chosen list's progress with its buttons */
 export function ListBar({ lists, value, onChange, reload }) {
   const { t } = useTranslation()
+  const { locale } = useLocale()
   const nameOf = useListName()
   const [send, busy] = useSend(reload)
+  const [timing, setTiming] = useState(false)
   const [form, setForm] = useState(null)                     // null | {id?, name}
   const [undo, setUndo] = useState(null)                     // the marks of the last press on a whole list: {list, ids}
   const at = lists.find(l => l.id === value)
@@ -66,7 +99,11 @@ export function ListBar({ lists, value, onChange, reload }) {
       </div>
       {at && (
         <div className="flex flex-wrap items-center gap-2 border-t border-border-subtle pt-3">
-          <p className="min-w-40 flex-1 text-sm" data-testid="qb-list-progress" role="status">{t('qbst.lists.progress', { total: at.total, read: at.read })}</p>
+          <p className="min-w-40 flex-1 text-sm" data-testid="qb-list-progress" role="status">{t('qbst.lists.progress', { total: at.total, read: at.read })}
+            {at.reminder && <span className="block text-xs text-content-muted" data-testid="qb-list-time">{at.reminder.days
+              ? t('qbst.lists.time_every', { days: at.reminder.days.length === 7 ? t('qbst.lists.time_daily') : WEEK.filter(d => at.reminder.days.includes(d)).map(d => dayName(d, locale)).join(', '), time: fmtTime(at.reminder.at, locale) })
+              : t('qbst.lists.time_on', { day: fmtDate(at.reminder.at, locale), time: fmtTime(at.reminder.at, locale) })}</span>}</p>
+          <Button variant="secondary" onClick={() => setTiming(true)} aria-haspopup="dialog" data-action="reading-time"><AlarmClock aria-hidden="true" className="h-4 w-4" />{t('qbst.lists.time')}</Button>
           {undo?.list === at.id && <Button variant="secondary" onClick={takeBack} loading={busy} data-action="undo-read">{t('qbst.lists.undo')}</Button>}
           {at.total > at.read && <Button variant="secondary" onClick={markAll} loading={busy} data-action="read-all"><CheckCheck aria-hidden="true" className="h-4 w-4" />{t('qbst.lists.read_all')}</Button>}
           {!at.is_favourite && <>
@@ -75,6 +112,7 @@ export function ListBar({ lists, value, onChange, reload }) {
           </>}
         </div>
       )}
+      <Modal open={timing && Boolean(at)} onClose={() => setTiming(false)} title={t('qbst.lists.time')}>{timing && at && <ReadingTime key={at.id} list={at} onClose={() => setTiming(false)} send={send} busy={busy} />}</Modal>
       <Modal open={Boolean(form)} onClose={() => setForm(null)} title={t(form?.id ? 'qbst.lists.rename' : 'qbst.lists.new')}>
         <form onSubmit={save} className="flex flex-col gap-3">
           <Input label={t('qbst.lists.name')} name="list_name" value={form?.name ?? ''} maxLength={60} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} />

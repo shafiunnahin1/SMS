@@ -78,4 +78,5 @@ return [
     'presence_edited_title' => 'আপনার হাজিরা', 'presence_edited_body' => 'অফিস থেকে আপনার হাজিরা দেওয়া বা বদলানো হয়েছে।',
     'presence_off_title' => 'হাজিরার ফোন চালু নেই', 'presence_off_body' => 'আপনার স্বয়ংক্রিয় হাজিরা বন্ধ। অ্যাপে "লোকেশন চালু করুন" চাপুন।',   // D383 (4) WIFI.2
     'presence_request_title' => 'হাজিরার অনুরোধ', 'presence_request_body' => 'আপনার হাজিরার অনুরোধের সিদ্ধান্ত হয়েছে।',   // D383 (11) WIFI.6
+    'qb_list_due_title' => 'পড়ার সময় হয়েছে', 'qb_list_due_body' => 'আপনার প্রশ্নের তালিকা পড়ার সময় হয়েছে।',   // D387 (2) QBL.2
 ];

@@ -788,6 +788,8 @@ return [
     'PUT api/v1/student/qb/lists/{id}' => ['student'],
     'DELETE api/v1/student/qb/lists/{id}' => ['student'],
     'POST api/v1/student/qb/lists/{id}/read' => ['student'],
+    'PUT api/v1/student/qb/lists/{id}/reminder' => ['student'],
+    'DELETE api/v1/student/qb/lists/{id}/reminder' => ['student'],
     'PUT api/v1/student/qb/lists/{id}/questions/{questionId}' => ['student'],
     'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}' => ['student'],
     'POST api/v1/student/qb/reads/undo' => ['student'],

@@ -432,6 +432,8 @@ class TenantIsolationTest extends TestCase
             'PUT api/v1/student/qb/lists/{id}' => null,
             'DELETE api/v1/student/qb/lists/{id}' => null,
             'POST api/v1/student/qb/lists/{id}/read' => null,
+            'PUT api/v1/student/qb/lists/{id}/reminder' => null,
+            'DELETE api/v1/student/qb/lists/{id}/reminder' => null,
             'PUT api/v1/student/qb/lists/{id}/questions/{questionId}' => null,
             'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}' => null,
             'PUT api/v1/student/qb/reads/{questionId}' => null,

@@ -129,4 +129,6 @@ return [
     'request_staff_attendance_title' => 'হাজিরার অনুরোধ', 'request_staff_attendance_body' => ':name হাজিরার একটি অনুরোধ পাঠিয়েছেন।',
     'presence_request_approved_title' => 'হাজিরার অনুরোধ', 'presence_request_approved_body' => ':date তারিখের আপনার হাজিরার অনুরোধ অনুমোদিত হয়েছে।',
     'presence_request_rejected_title' => 'হাজিরার অনুরোধ', 'presence_request_rejected_body' => ':date তারিখের আপনার হাজিরার অনুরোধ অনুমোদিত হয়নি।',
+    'qb_list_due_title' => 'পড়ার সময় হয়েছে', 'qb_list_due_body' => '":list" তালিকার :nটি প্রশ্ন পড়া বাকি।',   // D387 (2) QBL.2
+    'qb_list_due_favourites_title' => 'পড়ার সময় হয়েছে', 'qb_list_due_favourites_body' => 'পছন্দের তালিকার :nটি প্রশ্ন পড়া বাকি।',
 ];

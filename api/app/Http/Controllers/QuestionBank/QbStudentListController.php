@@ -5,7 +5,8 @@ namespace App\Http\Controllers\QuestionBank;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\{QbQuestionRead, QbStudentList, QbStudentListItem, User};
-use App\Services\Learner\StudentPackService;
+use App\Services\Learner\{ListReminder, StudentPackService};
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -58,6 +59,27 @@ class QbStudentListController extends Controller
     public function destroy(Request $request, int $id)
     {
         $this->changeable($request->user(), $id)->delete();
+        return response()->json(['success' => true]);
+    }
+
+    /** PUT /student/qb/lists/{id}/reminder {at: 'YYYY-MM-DDTHH:MM'} once, or {days: [1..7], time: 'HH:MM'} on weekdays; Bangladesh time (D387 (2) QBL.2) */
+    public function remind(Request $request, int $id)
+    {
+        $list = $this->own($request->user())->findOrFail($id);
+        $f = $request->validate(['at' => 'required_without:days|prohibits:days,time|date_format:Y-m-d\TH:i', 'days' => 'required_without:at|array|min:1|max:7',
+            'days.*' => 'integer|between:1,7|distinct', 'time' => 'required_with:days|date_format:H:i']);
+        $days = isset($f['days']) ? collect($f['days'])->map(fn ($d) => (int) $d)->sort()->values()->all() : null;
+        $at = $days ? ListReminder::next($days, $f['time']) : ListReminder::stored(CarbonImmutable::createFromFormat('Y-m-d\TH:i', $f['at'], ListReminder::ZONE)->startOfMinute());
+        if ($at->lte(now())) throw \Illuminate\Validation\ValidationException::withMessages(['at' => __('errors.qb_list_time_past')]);
+        if ($at->gt(now()->addYear())) throw \Illuminate\Validation\ValidationException::withMessages(['at' => __('errors.qb_list_time_far')]);
+        $list->update(['remind_at' => $at, 'remind_days' => $days]);
+        return response()->json(['success' => true, 'data' => $this->row($list)]);
+    }
+
+    /** DELETE /student/qb/lists/{id}/reminder */
+    public function forget(Request $request, int $id)
+    {
+        $this->own($request->user())->findOrFail($id)->update(['remind_at' => null, 'remind_days' => null]);
         return response()->json(['success' => true]);
     }
 
@@ -134,6 +156,7 @@ class QbStudentListController extends Controller
 
     private function row(QbStudentList $l): array
     {
-        return ['id' => $l->id, 'name' => $l->is_favourite ? null : $l->name, 'is_favourite' => $l->is_favourite];
+        return ['id' => $l->id, 'name' => $l->is_favourite ? null : $l->name, 'is_favourite' => $l->is_favourite,
+            'reminder' => $l->remind_at ? ['at' => $l->remind_at->toIso8601String(), 'days' => $l->remind_days] : null];
     }
 }

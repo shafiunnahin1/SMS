@@ -160,7 +160,7 @@ class DepartmentRouteInventoryTest extends TestCase
     public function test_d387_student_list_routes_are_the_students_own_and_match_live_routes(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);
-        $this->assertCount(10, DepartmentRouteCatalog::D387);
+        $this->assertCount(12, DepartmentRouteCatalog::D387);
         foreach (DepartmentRouteCatalog::D387 as $entry) {
             $this->assertSame(['D387', 'preserve_nonstaff_boundary', [], ['student']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
             $method = explode('|', $entry['method'])[0];

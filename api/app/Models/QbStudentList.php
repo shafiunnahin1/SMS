@@ -10,8 +10,8 @@ class QbStudentList extends Model
 {
     use BelongsToInstitution;
 
-    protected $fillable = ['institution_id', 'student_user_id', 'name', 'is_favourite'];
-    protected $casts = ['is_favourite' => 'boolean'];
+    protected $fillable = ['institution_id', 'student_user_id', 'name', 'is_favourite', 'remind_at', 'remind_days'];
+    protected $casts = ['is_favourite' => 'boolean', 'remind_at' => 'datetime', 'remind_days' => 'array'];
 
     public function items() { return $this->hasMany(QbStudentListItem::class); }
 }

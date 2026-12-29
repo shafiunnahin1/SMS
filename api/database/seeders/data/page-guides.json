@@ -6767,13 +6767,15 @@
    "বিষয়, অধ্যায় ও টপিক বেছে নিন।",
    "\"উৎস\" থেকে বোর্ড বা পরীক্ষার নাম বাছলে শুধু সেই উৎসের প্রশ্ন দেখায়। প্রতিটি প্রশ্নের নিচে তার উৎস লেখা থাকে।",
    "না-কেনা অংশ ওয়ালেট থেকে কিনুন; মেয়াদ দেখায়।",
-   "\"তালিকায় রাখুন\" চেপে প্রশ্ন পছন্দের তালিকায় বা নিজের নামে বানানো তালিকায় রাখুন। পড়া শেষে \"পড়া হয়েছে\" চিহ্ন দিন; পুরো তালিকায় একসাথেও দেওয়া যায়।"
+   "\"তালিকায় রাখুন\" চেপে প্রশ্ন পছন্দের তালিকায় বা নিজের নামে বানানো তালিকায় রাখুন। পড়া শেষে \"পড়া হয়েছে\" চিহ্ন দিন; পুরো তালিকায় একসাথেও দেওয়া যায়।",
+   "তালিকা বেছে \"পড়ার সময়\" চেপে একবারের বা সপ্তাহের বাছাই করা দিনের সময় দিন। সময় হলে ঘণ্টায় ও ফোনে নোটিফিকেশন যাবে; সব প্রশ্ন পড়া থাকলে যাবে না।"
   ],
   "steps_en": [
    "Pick the subject, chapter and topic.",
    "Pick a board or an exam under \"Source\" to see only its questions. The source is written under each question.",
    "Buy what is not bought from the wallet; the validity shows.",
-   "Press \"Keep in a list\" to keep a question in your favourites or in a list you name yourself. Mark a question as read when you are done; a whole list can be marked at once."
+   "Press \"Keep in a list\" to keep a question in your favourites or in a list you name yourself. Mark a question as read when you are done; a whole list can be marked at once.",
+   "Choose a list and press \"Reading time\" to set a time once or on chosen weekdays. The bell and your phone tell you when it comes, unless every question is read."
   ],
   "mistakes_bn": [
    "দাম ও মেয়াদ না দেখে কেনা।"

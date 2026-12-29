@@ -980,6 +980,8 @@ Route::prefix('v1')->group(function () {
             Route::put('/lists/{id}',                     [QbStudentListController::class, 'update'])->whereNumber('id');
             Route::delete('/lists/{id}',                  [QbStudentListController::class, 'destroy'])->whereNumber('id');
             Route::post('/lists/{id}/read',               [QbStudentListController::class, 'readAll'])->whereNumber('id')->middleware('throttle:30,1');
+            Route::put('/lists/{id}/reminder',            [QbStudentListController::class, 'remind'])->whereNumber('id')->middleware('throttle:60,1');   // QBL.2
+            Route::delete('/lists/{id}/reminder',         [QbStudentListController::class, 'forget'])->whereNumber('id');
             Route::put('/lists/{id}/questions/{questionId}', [QbStudentListController::class, 'add'])->whereNumber(['id', 'questionId']);
             Route::delete('/lists/{id}/questions/{questionId}', [QbStudentListController::class, 'remove'])->whereNumber(['id', 'questionId']);
             Route::post('/reads/undo',                    [QbStudentListController::class, 'undo']);

@@ -562,6 +562,7 @@ Tenant scoped; purge before `teachers`, `staff_members` and `users`.
 php artisan make:migration create_qb_student_lists_table
 php artisan make:migration create_qb_student_list_items_table
 php artisan make:migration create_qb_question_reads_table
+php artisan make:migration add_a_reading_time_to_the_question_lists   # D387 QBL.2: remind_at, remind_days and an index on qb_student_lists
 ```
 Tenant scoped; purge before `users`. The questions themselves are platform rows.
 

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '../i18n'
 import api from '../api/axios'
 import { useUiStore } from '../store/uiStore'
+import { targetOf } from '../features/notifications/target'
 import QbStudy from '../pages/student/QbStudy'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
@@ -12,10 +13,10 @@ const row = (id, over) => ({ id, qb_subject_id: 1, qb_question_type_id: 1, quest
 const tree = { class_levels: [], my_class_level_id: null, subjects: [{ id: 1, code: 'M', name_bn: 'গণিত', name_en: 'Maths', class_level_ids: [], chapters: [] }] }
 const lists = [{ id: 7, name: null, is_favourite: true, total: 3, read: 1 }, { id: 8, name: 'পরীক্ষা', is_favourite: false, total: 0, read: 0 }]
 let rows
-const show = async () => {
+const show = async (address = '/student/question-bank') => {
   api.get.mockImplementation((url) => Promise.resolve({ data: url === '/student/qb/curriculum' ? { data: tree } : url === '/student/qb/lists' ? { data: lists }
     : url === '/student/qb/questions' ? { data: rows, meta: { current_page: 1, last_page: 1, total: rows.length, per_page: 20 } } : { data: url.endsWith('validity') ? null : [] } }))
-  const { container } = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><QbStudy /></MemoryRouter></QueryClientProvider>)
+  const { container } = render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter initialEntries={[address]}><QbStudy /></MemoryRouter></QueryClientProvider>)
   await screen.findByTestId('qb-lists')
   return (s) => container.querySelector(s) ?? document.querySelector(s)
 }
@@ -88,5 +89,40 @@ describe('the student keeps questions in lists and marks them read', () => {
     expect(api.delete).not.toHaveBeenCalled()
     await useUiStore.getState().confirmModal.onConfirm()
     expect(api.delete).toHaveBeenCalledWith('/student/qb/lists/8')
+  })
+
+  // D387 QBL.2
+  it('sets a reading time once or on weekdays, shows it, and takes it off', async () => {
+    const at = await show()
+    fireEvent.click(at('[data-list="8"]'))
+    fireEvent.click(at('[data-action="reading-time"]'))
+    const box = within(await screen.findByTestId('qb-reading-time'))
+    expect(at('[data-action="drop-time"]')).toBeNull()
+    fireEvent.change(at('[name="day"]'), { target: { value: '2030-01-05' } })
+    fireEvent.change(at('[name="time"]'), { target: { value: '19:30' } })
+    fireEvent.click(at('[data-action="save-time"]'))
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/student/qb/lists/8/reminder', { at: '2030-01-05T19:30' }))
+    await waitFor(() => expect(screen.queryByTestId('qb-reading-time')).toBeNull())
+    expect(box).toBeTruthy()
+
+    fireEvent.click(at('[data-action="reading-time"]'))
+    fireEvent.click(await waitFor(() => at('[data-weekly="1"]')))
+    expect(at('[data-action="save-time"]').disabled).toBe(true)
+    fireEvent.click(screen.getByLabelText('শনিবার')); fireEvent.click(screen.getByLabelText('সোমবার'))
+    fireEvent.click(at('[data-action="save-time"]'))
+    await waitFor(() => expect(api.put).toHaveBeenLastCalledWith('/student/qb/lists/8/reminder', { days: [1, 6], time: '20:00' }))
+  })
+
+  it('tells the set time in Bangladesh time and opens the list a message names', async () => {
+    lists[0].reminder = { at: '2030-01-05T13:30:00+00:00', days: [1, 6] }
+    const at = await show('/student/question-bank?list=7')
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/student/qb/questions', { params: { list_id: 7 } }))
+    expect(screen.getByTestId('qb-list-time')).toHaveTextContent(/শনিবার, সোমবার, .*7:30/)
+    fireEvent.click(at('[data-action="reading-time"]'))
+    expect((await waitFor(() => at('[name="time"]'))).value).toBe('19:30')
+    fireEvent.click(at('[data-action="drop-time"]'))
+    await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/student/qb/lists/7/reminder'))
+    delete lists[0].reminder
+    expect(targetOf({ type: 'qb_list_due', data: { list_id: 7 } }, 'student', [{ key: 'question-bank', path: '/student/question-bank' }])).toBe('/student/question-bank?list=7')
   })
 })
