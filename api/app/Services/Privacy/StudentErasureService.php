@@ -29,6 +29,8 @@ class StudentErasureService
                     'avatar' => null, 'is_active' => false, 'password' => Str::random(40)])->save();
                 app(TokenService::class)->revokeAll($s->user);
                 \App\Http\Controllers\Ai\AiAttachmentController::forget($s->user->id);   // D166 (5): chat photos at once
+                \App\Models\QbStudentList::where('student_user_id', $s->user->id)->delete();      // D387 (4): the own lists (their items cascade) and read marks
+                \App\Models\QbQuestionRead::where('student_user_id', $s->user->id)->delete();
             }
             StudentFiles::deleteAll($s);                                                    // photo and every other file of this student
             Consent::where('student_id', $s->id)->delete();

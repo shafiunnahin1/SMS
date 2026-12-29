@@ -195,7 +195,10 @@
   "qb_paper_items",
   "qb_paper_variants",
   "qb_practice_attempts",
+  "qb_question_reads",
   "qb_quiz_attempts",
+  "qb_student_lists",
+  "qb_student_list_items",
   "qb_student_orders",
   "qb_student_package_access",
   "qb_student_scope_access",
@@ -1366,10 +1369,30 @@
    },
    "polymorphic": []
   },
+  "qb_question_reads": {
+   "refs": {
+    "qb_question_id": "qb_questions",
+    "student_user_id": "users"
+   },
+   "polymorphic": []
+  },
   "qb_quiz_attempts": {
    "refs": {
     "qb_quiz_id": "qb_quizzes",
     "student_user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "qb_student_lists": {
+   "refs": {
+    "student_user_id": "users"
+   },
+   "polymorphic": []
+  },
+  "qb_student_list_items": {
+   "refs": {
+    "qb_question_id": "qb_questions",
+    "qb_student_list_id": "qb_student_lists"
    },
    "polymorphic": []
   },
@@ -1798,8 +1821,14 @@
    "qb_subject_id": "qb_subjects",
    "qb_chapter_id": "qb_chapters"
   },
+  "qb_question_reads": {
+   "qb_question_id": "qb_questions"
+  },
   "qb_quiz_attempts": {
    "qb_quiz_id": "qb_quizzes"
+  },
+  "qb_student_list_items": {
+   "qb_question_id": "qb_questions"
   },
   "qb_student_package_access": {
    "qb_quiz_package_id": "qb_quiz_packages"

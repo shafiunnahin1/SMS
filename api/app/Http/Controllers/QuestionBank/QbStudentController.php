@@ -5,7 +5,7 @@ namespace App\Http\Controllers\QuestionBank;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\{QbContentPublicResource, QbQuestionPublicResource};
-use App\Models\{Program, QbConcept, QbQuestion, QbQuestionOccurrence, QbQuestionType, QbQuizPackage, QbResource, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, Student, User};
+use App\Models\{Program, QbConcept, QbQuestion, QbQuestionOccurrence, QbQuestionRead, QbQuestionType, QbQuizPackage, QbResource, QbStudentList, QbStudentListItem, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, Student, User};
 use App\Services\Billing\BkashService;
 use App\Services\Learner\{StudentPackService, StudentSourceService, StudentValidityService};
 use App\Services\{QbEarningService, QbPricingService};
@@ -37,13 +37,19 @@ class QbStudentController extends Controller
         $f = $request->validate(['qb_subject_id' => 'nullable|integer', 'qb_chapter_id' => 'nullable|integer', 'qb_topic_id' => 'nullable|integer',
             'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:50',
             'source_type' => 'nullable|required_with:source_name|in:' . implode(',', QbSource::TYPES), 'source_name' => 'nullable|string|max:200', 'facets' => 'nullable|boolean',
-            'class_level_id' => 'nullable|integer', 'question_type_id' => 'nullable|integer', 'year' => 'nullable|integer|min:1900|max:2100']);
+            'class_level_id' => 'nullable|integer', 'question_type_id' => 'nullable|integer', 'year' => 'nullable|integer|min:1900|max:2100',
+            'list_id' => 'nullable|integer', 'read' => 'nullable|boolean']);   // D387 QBL.1: an own list; read or not read
+        $mine = QbStudentList::where('student_user_id', $request->user()->id);
+        if ($f['list_id'] ?? null) (clone $mine)->findOrFail($f['list_id']);
+        $marks = QbQuestionRead::where('student_user_id', $request->user()->id);
         $found = $this->packs->visible($request->user())
             ->when($f['class_level_id'] ?? null, fn ($q, $v) => $q->whereHas('classLevels', fn ($c) => $c->where('qb_class_levels.id', $v)))
             ->when($f['qb_subject_id'] ?? null, fn ($q, $v) => $q->where('qb_subject_id', $v))
             ->when($f['qb_chapter_id'] ?? null, fn ($q, $v) => $q->where('qb_chapter_id', $v))
             ->when($f['qb_topic_id'] ?? null, fn ($q, $v) => $q->where('qb_topic_id', $v))
             ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'));
+        if ($f['list_id'] ?? null) $found->whereIn('qb_questions.id', QbStudentListItem::where('qb_student_list_id', $f['list_id'])->select('qb_question_id'));
+        if (isset($f['read'])) $found->{$request->boolean('read') ? 'whereIn' : 'whereNotIn'}('qb_questions.id', (clone $marks)->select('qb_question_id'));
         $facets = $request->boolean('facets') ? $this->sources->found(clone $found)->map(fn ($r) => ['type' => $r->type, 'name' => $r->name === '' ? null : $r->name,
             'label' => $r->label === '' ? null : $r->label, 'questions' => (int) $r->questions])->values() : null;
         $choices = $facets === null ? [] : ['sources' => $facets,   // the filter's other choices at this place: only what this student may see
@@ -54,9 +60,13 @@ class QbStudentController extends Controller
             ->when($f['year'] ?? null, fn ($q, $v) => $q->whereHas('occurrences', fn ($o) => $o->where('year', $v)))
             ->with(['classLevels:id', 'type'])->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
         $labels = $this->sources->labels(collect($page->items())->pluck('id')->all());
-        $open = $this->owned($request->user(), 'question', collect($page->items())->pluck('id')->all());
+        $ids = collect($page->items())->pluck('id')->all();
+        $open = $this->owned($request->user(), 'question', $ids);
+        $read = (clone $marks)->whereIn('qb_question_id', $ids)->pluck('qb_question_id')->all();
+        $kept = QbStudentListItem::whereIn('qb_question_id', $ids)->whereIn('qb_student_list_id', (clone $mine)->select('id'))->get(['qb_question_id', 'qb_student_list_id'])->groupBy('qb_question_id');
         return response()->json(['success' => true,
             'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + ['sources' => $labels[$q->id] ?? [],
+                'read' => in_array($q->id, $read), 'list_ids' => ($kept[$q->id] ?? collect())->pluck('qb_student_list_id')->values()->all(),
                 'class_level_ids' => $q->classLevels->pluck('id')->values()->all(),
                 'type' => $q->type ? $q->type->only(['id', 'slug', 'name_bn', 'name_en']) + ['structure' => $q->type->ui_config['structure'] ?? null] : null,   // how the page draws it
                 'price' => in_array($q->id, $open, true) ? null : $this->quote($request->user(), 'question', $q)['price']])->values(),

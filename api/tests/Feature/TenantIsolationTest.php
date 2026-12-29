@@ -428,6 +428,14 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/student/qb/resources/{id}'         => null,   // D165 ST.4: platform catalogue (published); CrossTenantRouteTest plans it
             'POST api/v1/student/qb/practice/{id}/submit'  => null,   // D165 ST.4: own round (StudentPracticeTest: another student 404)
             'GET api/v1/student/qb/orders/{ref}'           => null,
+            // D387 QBL.1: a student's own lists and marks (StudentListsTest: another student 404)
+            'PUT api/v1/student/qb/lists/{id}' => null,
+            'DELETE api/v1/student/qb/lists/{id}' => null,
+            'POST api/v1/student/qb/lists/{id}/read' => null,
+            'PUT api/v1/student/qb/lists/{id}/questions/{questionId}' => null,
+            'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}' => null,
+            'PUT api/v1/student/qb/reads/{questionId}' => null,
+            'DELETE api/v1/student/qb/reads/{questionId}' => null,
             // QB.10: student-only routes (the admin is 403); catalogue rows (packages, quizzes) and the student's own attempts -
             // QbQuizTest: another student's attempt is a 404
             'POST api/v1/student/qb/quiz-packages/{id}/buy' => null,

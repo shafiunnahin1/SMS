@@ -6,7 +6,7 @@ use App\Http\Controllers\Exams\{ExamController, ResultController};
 use App\Http\Controllers\Fees\{FeeController, FeeRefundController};
 use App\Http\Controllers\Sms\{SmsCreditController, SmsLogController, SmsSenderController};
 use App\Http\Controllers\Public\{BootstrapController, HealthController};
-use App\Http\Controllers\QuestionBank\{QbBlueprintController, QbConceptController, QbCurriculumController, QbEarningController, QbFinderController, QbImportController, QbGraphDatasetController, QbLibraryController, QbMediaController, QbOmrFormController, QbPaperController, QbPaperFolderController, QbPricingController, QbPurchaseController, QbQuestionController, QbPublicQuizController, QbQuizController, QbResourceController, QbStudentController, QbStudentOrderCallbackController, QbStudentQuizController, QbStudentWalletOrderController, QbWithdrawalController, QbWriterController};
+use App\Http\Controllers\QuestionBank\{QbBlueprintController, QbConceptController, QbCurriculumController, QbEarningController, QbFinderController, QbImportController, QbGraphDatasetController, QbLibraryController, QbMediaController, QbOmrFormController, QbPaperController, QbPaperFolderController, QbPricingController, QbPurchaseController, QbQuestionController, QbPublicQuizController, QbQuizController, QbResourceController, QbStudentController, QbStudentListController, QbStudentOrderCallbackController, QbStudentQuizController, QbStudentWalletOrderController, QbWithdrawalController, QbWriterController};
 use App\Http\Controllers\Privacy\StudentPrivacyController;
 use App\Http\Controllers\Reports\ReportController;
 use App\Http\Controllers\Shared\{AuditLogController, DashboardController, NotificationController};
@@ -974,6 +974,17 @@ Route::prefix('v1')->group(function () {
             // D238 MST.1: my mistakes - derived from the student's own practice rounds and quizzes; a practice round from them
             Route::get('/mistakes',                       [\App\Http\Controllers\Learner\QbMistakeController::class, 'index']);
             Route::post('/mistakes/practice',             [\App\Http\Controllers\Learner\QbMistakeController::class, 'practice'])->middleware('throttle:30,1');
+            // D387 QBL.1: the student's own lists of questions, and the questions marked read
+            Route::get('/lists',                          [QbStudentListController::class, 'index']);
+            Route::post('/lists',                         [QbStudentListController::class, 'store'])->middleware('throttle:60,1');
+            Route::put('/lists/{id}',                     [QbStudentListController::class, 'update'])->whereNumber('id');
+            Route::delete('/lists/{id}',                  [QbStudentListController::class, 'destroy'])->whereNumber('id');
+            Route::post('/lists/{id}/read',               [QbStudentListController::class, 'readAll'])->whereNumber('id')->middleware('throttle:30,1');
+            Route::put('/lists/{id}/questions/{questionId}', [QbStudentListController::class, 'add'])->whereNumber(['id', 'questionId']);
+            Route::delete('/lists/{id}/questions/{questionId}', [QbStudentListController::class, 'remove'])->whereNumber(['id', 'questionId']);
+            Route::post('/reads/undo',                    [QbStudentListController::class, 'undo']);
+            Route::put('/reads/{questionId}',             [QbStudentListController::class, 'read'])->whereNumber('questionId');
+            Route::delete('/reads/{questionId}',          [QbStudentListController::class, 'unread'])->whereNumber('questionId');
         });
         // ── Question bank (D66, QB.10): the student's quizzes - free / public / package (while access lasts); marked on the server ──
         Route::middleware(['role:student', 'module:quiz'])->prefix('student/qb')->group(function () {

@@ -4997,3 +4997,44 @@ CREATE TABLE staff_attendance_requests (
     FOREIGN KEY (staff_id) REFERENCES staff_members(id),
     FOREIGN KEY (decided_by) REFERENCES users(id)
 );
+
+-- ---------- D387 QBL.1: a student's own lists of questions, and the questions marked read ----------
+CREATE TABLE qb_student_lists (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_user_id BIGINT UNSIGNED NOT NULL,
+    name VARCHAR(60) NOT NULL,
+    is_favourite TINYINT(1) NOT NULL DEFAULT 0,   -- the list every student has from the start; never renamed or deleted
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_student_list_name (student_user_id, name),
+    INDEX idx_qb_student_lists_inst (institution_id, student_user_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_user_id) REFERENCES users(id)
+);
+
+CREATE TABLE qb_student_list_items (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    qb_student_list_id BIGINT UNSIGNED NOT NULL,
+    qb_question_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_student_list_item (qb_student_list_id, qb_question_id),
+    INDEX idx_qb_student_list_items_inst (institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_student_list_id) REFERENCES qb_student_lists(id) ON DELETE CASCADE,
+    FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id) ON DELETE CASCADE
+);
+
+CREATE TABLE qb_question_reads (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    student_user_id BIGINT UNSIGNED NOT NULL,
+    qb_question_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_question_read (student_user_id, qb_question_id),
+    INDEX idx_qb_question_reads_inst (institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (student_user_id) REFERENCES users(id),
+    FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id) ON DELETE CASCADE
+);

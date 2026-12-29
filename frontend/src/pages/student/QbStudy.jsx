@@ -17,6 +17,7 @@ import Tabs from '../../ui/variants/Tabs'
 import MathText from '../../features/qb/MathText'
 import { BoardAnswer, BoardQuestion } from '../../features/qb/BoardQuestion'
 import QuestionCard from '../../features/qb/QuestionCard'
+import { ListBar, ListButtons, useStudentLists } from '../../features/qb/MyLists'
 import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import { fmtDate } from '../../i18n/format'
 
@@ -33,6 +34,9 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const [place, setPlace] = useState({ subject: '', chapter: '', topic: '' })
   const [open, setOpen] = useState(null)                     // a concept or a PDF being read
   const [more, setMore] = useState({ class_level_id: '', question_type_id: '', year: '' })
+  const lists = useStudentLists()                            // D387 QBL.1: the student's own lists
+  const [listId, setListId] = useState(null)
+  const [read, setRead] = useState('')                       // '' | '1' | '0'
   const [typed, setTyped] = useState('')                     // the search box; `words` follows it after a pause
   const [words, setWords] = useState('')
   const [shown, setShown] = useState(() => new Set())        // cards whose answer panel is open
@@ -53,7 +57,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const facets = useQuery({ queryKey: ['qb-study', 'sources', inClass], enabled: tab === 'questions',
     queryFn: () => api.get('/student/qb/questions', { params: { ...inClass, facets: 1, per_page: 1 } }).then(r => r.data.meta ?? {}) })
   const asked = tab !== 'questions' ? q : { ...q, ...Object.fromEntries(Object.entries(more).filter(([, v]) => v)), ...(words ? { q: words } : {}),
-    ...(source ? { source_type: sType, source_name: sName ?? undefined } : {}) }
+    ...(source ? { source_type: sType, source_name: sName ?? undefined } : {}), ...(listId ? { list_id: listId } : {}), ...(read ? { read } : {}) }
   const at = JSON.stringify(asked)
   const page = tab === 'questions' && turned.at === at ? turned.page : 1                     // another place or source starts at the first page
   const list = useQuery({ queryKey: ['qb-study', tab, asked, page], queryFn: () => api.get(`/student/qb/${tab}`, { params: page > 1 ? { ...asked, page } : asked }).then(r => r.data), enabled: tab === 'questions' || (tab === 'resources' ? Boolean(place.subject) : Boolean(place.topic)) })
@@ -92,8 +96,8 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
   const label = (n) => (n ? name(n) || n.name_bn : null)
   const chips = (x) => { const c = inTree[`c${x.qb_chapter_id}`]
     return [label(typeOf(x)), label(inTree[`s${x.qb_subject_id}`]), c && t('qbaq.chapter_n', { n: c.number ?? '', name: label(c) }), label(inTree[`t${x.qb_topic_id}`])] }
-  const active = [place.subject, place.chapter, place.topic, ...(tab === 'questions' ? [more.class_level_id, more.question_type_id, more.year, source, words] : [])].filter(Boolean).length
-  const reset = () => { pick({ subject: '', chapter: '', topic: '' }); setMore({ class_level_id: '', question_type_id: '', year: '' }); setSource(''); setTyped(''); setWords('') }
+  const active = [place.subject, place.chapter, place.topic, ...(tab === 'questions' ? [more.class_level_id, more.question_type_id, more.year, source, words, read] : [])].filter(Boolean).length
+  const reset = () => { pick({ subject: '', chapter: '', topic: '' }); setMore({ class_level_id: '', question_type_id: '', year: '' }); setSource(''); setRead(''); setTyped(''); setWords('') }
   const toggle = (id) => setShown(x => { const n = new Set(x); n.has(id) ? n.delete(id) : n.add(id); return n })
 
   const walletFail = (e) => useUiStore.getState().addToast(e.response?.data?.error === 'wallet_insufficient' ? t('wallet.insufficient_topup') : (e.response?.data?.message ?? t('qbst.payment.failed')), 'error')
@@ -131,6 +135,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
           </ul>
         </Card>)}
       <Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />
+      {tab === 'questions' && lists.data && <ListBar lists={lists.data} value={listId} onChange={(id) => { reset(); setListId(id) }} reload={list.refetch} />}
       <div ref={listTop} className="grid scroll-mt-20 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">
           <Card className="flex flex-wrap items-center gap-3 px-5 py-4 shadow-sm">
@@ -143,15 +148,16 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
           {tab === 'concepts' && !place.topic ? <EmptyState title={t('qb.pick_topic')} />
             : tab === 'resources' && !place.subject ? <EmptyState title={t('qbst.pick_subject')} />
             : list.isPending ? <Loader /> : list.isError ? <ErrorState onRetry={list.refetch} />
-            : rows.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : active ? 'qbaq.none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
+            : rows.length === 0 ? <EmptyState title={t(tab === 'questions' ? (source ? 'qbst.source_none' : listId && !active ? 'qbst.lists.empty' : active ? 'qbaq.none' : 'qb.no_questions') : tab === 'resources' ? 'qbst.no_resources' : 'qb.no_concepts')} />
             : tab === 'questions' ? (
               <div className="flex flex-col gap-4" data-testid="qb-study-list">
                 {rows.map((x, i) => (
                   <QuestionCard key={x.id} q={x} no={((meta?.current_page ?? 1) - 1) * (meta?.per_page ?? 20) + i + 1} code={code(x)} chips={chips(x)} shown={shown.has(x.id)} onToggle={x.unlocked ? () => toggle(x.id) : undefined}
                     classes={(x.class_level_ids ?? []).slice(0, 3).map(id => label(classes.find(c => c.id === id))).filter(Boolean).join(', ')} source={(x.sources ?? []).map(sourceOf).join(' | ')}
                     body={<BoardQuestion q={x} type={typeOf(x)} english={english(x)} />} answer={x.unlocked && <BoardAnswer q={x} type={typeOf(x)} english={english(x)} />}
-                    actions={!x.unlocked && (x.price != null ? <Button onClick={() => buy('questions', x.id)} loading={busy} data-action="buy"><Lock aria-hidden="true" className="h-4 w-4" />{t('qbst.buy_resource', { price: x.price })}</Button>
-                      : <span className="text-sm text-content-muted">{t('qbb.not_for_sale')}</span>)} />
+                    actions={<>{!x.unlocked && (x.price != null ? <Button onClick={() => buy('questions', x.id)} loading={busy} data-action="buy"><Lock aria-hidden="true" className="h-4 w-4" />{t('qbst.buy_resource', { price: x.price })}</Button>
+                      : <span className="text-sm text-content-muted">{t('qbb.not_for_sale')}</span>)}
+                      {lists.data && <ListButtons q={x} lists={lists.data} reload={list.refetch} />}</>} />
                 ))}
               </div>
             ) : (
@@ -220,6 +226,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
               <Select label={t('qbaq.type')} placeholder={t('qbst.all')} value={more.question_type_id} name="type" options={types.map(x => ({ value: String(x.id), label: label(x) }))} onChange={e => setMore(m => ({ ...m, question_type_id: e.target.value }))} />
               {sourceOptions.length > 0 && <Select label={t('qbst.source')} placeholder={t('qbst.all_sources')} value={source} name="source" options={sourceOptions} onChange={e => setSource(e.target.value)} />}
               <Select label={t('qbaq.year')} placeholder={t('qbst.all')} value={more.year} name="year" options={(facets.data?.years ?? []).map(y => ({ value: String(y), label: String(y) }))} onChange={e => setMore(m => ({ ...m, year: e.target.value }))} />
+              <Select label={t('qbst.lists.read_filter')} placeholder={t('qbst.all')} value={read} name="read" options={[{ value: '1', label: t('qbst.lists.is_read') }, { value: '0', label: t('qbst.lists.not_read') }]} onChange={e => setRead(e.target.value)} />
             </>}
             {drawer && <div className="sticky -bottom-4 -mx-4 -mb-4 mt-auto border-t bg-surface p-4 xl:hidden">
               <Button className="w-full" onClick={() => setDrawer(false)} data-action="show-results">{tab === 'questions' ? t('qbaq.show_results', { n: meta?.total ?? 0 }) : t('common.close')}</Button>

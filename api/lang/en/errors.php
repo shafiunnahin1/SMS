@@ -437,4 +437,8 @@ return [
     'attendance_request_future' => 'That time has not come yet.',
     'attendance_request_leave' => 'There is an approved leave on this day.',
     'attendance_request_waiting' => 'A request for this day is waiting already.',
+    'qb_lists_full' => 'You can have at most :n lists.',
+    'qb_list_full' => 'A list holds at most :n questions.',
+    'qb_list_fixed' => 'The favourites list cannot be renamed or deleted.',
+    'qb_list_name_taken' => 'You already have a list with this name.',
 ];

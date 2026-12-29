@@ -782,6 +782,17 @@ return [
     'POST api/v1/student/qb/practice/{id}/submit' => ['student'],
     'GET api/v1/student/qb/mistakes' => ['student'],   // D238 MST.1
     'POST api/v1/student/qb/mistakes/practice' => ['student'],
+    // D387 QBL.1
+    'GET api/v1/student/qb/lists' => ['student'],
+    'POST api/v1/student/qb/lists' => ['student'],
+    'PUT api/v1/student/qb/lists/{id}' => ['student'],
+    'DELETE api/v1/student/qb/lists/{id}' => ['student'],
+    'POST api/v1/student/qb/lists/{id}/read' => ['student'],
+    'PUT api/v1/student/qb/lists/{id}/questions/{questionId}' => ['student'],
+    'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}' => ['student'],
+    'POST api/v1/student/qb/reads/undo' => ['student'],
+    'PUT api/v1/student/qb/reads/{questionId}' => ['student'],
+    'DELETE api/v1/student/qb/reads/{questionId}' => ['student'],
     'GET api/v1/super/qb/exam-batches' => ['super_admin'],
     'POST api/v1/super/qb/exam-batches' => ['super_admin'],
     'PUT api/v1/super/qb/exam-batches/{id}' => ['super_admin'],

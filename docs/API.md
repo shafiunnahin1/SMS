@@ -575,6 +575,12 @@ GET|PUT /push-preference                       every signed-in person of an inst
 PUT|DELETE /writer/push-device                 content_writer, content_moderator, super_admin on the central host, own browser; as /push-device, platform: web only, kept in platform_push_devices (D378 WPUSH.3)
 GET|PUT /writer/push-preference                the same people, own choice; {on} -> {offered, on, web}; offered = the server has the public Firebase values (D378 WPUSH.3)
 GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-sender/approve | /reject
+GET|POST /student/qb/lists                     D387 QBL.1, the student's own; the favourites first (name null); total and read count only questions the student may see; POST {name}: 422 qb_lists_full (50)
+PUT|DELETE /student/qb/lists/{id}              422 qb_list_fixed on the favourites
+PUT|DELETE /student/qb/lists/{id}/questions/{questionId}   a question the student may see, bought or not; 422 qb_list_full (500)
+POST /student/qb/lists/{id}/read               marks the whole list read; {marked: [ids]} = those not read before
+PUT|DELETE /student/qb/reads/{questionId}, POST /student/qb/reads/undo {question_ids}
+GET  /student/qb/questions                     also ?list_id=&read=0|1; each row has read and list_ids
 ```
 
 ### Public Website & Admission — docs/modules/public-website.md

@@ -207,3 +207,4 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 409 | ফোনটি অন্য একজনের হাজিরার ফোন | `presence_phone_taken` |
 | 409 | ফাঁকটির সিদ্ধান্ত আগেই হয়েছে | `presence_already_decided` |
 | 409 | এই দিনের একটি অনুরোধ আগেই অপেক্ষায় (`/presence/requests`, WIFI.6) | `attendance_request_waiting` |
+| 422 | শিক্ষার্থীর তালিকার সীমা ৫০টি, এক তালিকায় ৫০০ প্রশ্ন, পছন্দের তালিকা বদলায় না (`/student/qb/lists`, QBL.1) | `qb_lists_full`, `qb_list_full`, `qb_list_fixed` |

@@ -558,6 +558,14 @@ php artisan make:migration create_staff_attendance_requests_table   # D383 WIFI.
 Tenant scoped; purge before `teachers`, `staff_members` and `users`.
 
 ```bash
+# D387 QBL.1: one migration, 2027_02_13_000001_create_the_question_lists_of_students
+php artisan make:migration create_qb_student_lists_table
+php artisan make:migration create_qb_student_list_items_table
+php artisan make:migration create_qb_question_reads_table
+```
+Tenant scoped; purge before `users`. The questions themselves are platform rows.
+
+```bash
 php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
 php artisan make:migration update_the_my_attendance_page_guides   # D383 WIFI.2: data only, three guide texts nobody has edited
 php artisan make:migration update_the_weekly_holiday_page_guides   # D386 HRS.1: data only, two guide texts nobody has edited
