@@ -76,6 +76,7 @@ describe('module subscriptions (D187)', () => {
   it('creates a coupon with presets, chosen modules and limits, and pauses it', async () => {
     api.get.mockImplementation(url => Promise.resolve({ data: { data: url === '/super/module-prices'
       ? [{ module_key: 'expenses', monthly_price: '0.00', yearly_price: '0.00' }, { module_key: 'fees', monthly_price: '0.00', yearly_price: '0.00' }]
+      : url === '/super/wallet/welcome-offers' ? []   // D390 GIFT.3: another part of the same page
       : [{ id: 4, code: 'HELLO25', percent: '25.00', valid_until: '2027-02-02', discount_months: 3, applies_to_modules: ['expenses'], applies_to_types: null,
           max_redemptions: 2, per_institution_limit: 1, redeemed_count: 1, status: 'active', note: null, discount_given: '75.00' }] } }))
     api.post.mockResolvedValue({ data: { data: {} } })

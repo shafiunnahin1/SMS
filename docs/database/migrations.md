@@ -580,6 +580,10 @@ php artisan make:migration tell_the_wallet_guides_about_gift_money   # D390 GIFT
 `wallet_gift_coupons` are platform rows (no `institution_id`); the other two are tenant scoped and purged before `user_wallets`.
 
 ```bash
+php artisan make:migration create_wallet_welcome_offers_table   # D390 GIFT.3: platform rows (no institution_id)
+```
+
+```bash
 php artisan make:migration add_soft_grey_theme_preset   # D385 SOFT.1: data only, one row when it is missing
 php artisan make:migration update_the_my_attendance_page_guides   # D383 WIFI.2: data only, three guide texts nobody has edited
 php artisan make:migration update_the_weekly_holiday_page_guides   # D386 HRS.1: data only, two guide texts nobody has edited

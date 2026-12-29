@@ -159,9 +159,10 @@ class DepartmentRouteInventoryTest extends TestCase
 
     public function test_d390_gift_routes_give_staff_nothing_and_match_live_routes(): void
     {
-        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/.*/gift(-coupons?)?(/|$)#', $c->uri()) === 1);
-        $this->assertCount($live->count(), DepartmentRouteCatalog::D390_GIFT);
-        foreach (DepartmentRouteCatalog::D390_GIFT as $entry) {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/.*/(gift(-coupons?)?|welcome-offers)(/|$)#', $c->uri()) === 1);
+        $entries = [...DepartmentRouteCatalog::D390_GIFT, ...DepartmentRouteCatalog::D390_WELCOME];
+        $this->assertCount($live->count(), $entries);
+        foreach ($entries as $entry) {
             $this->assertSame(['D390', []], [$entry['approval'], $entry['permission_options']]);
             $route = $live->first(fn ($c) => $c->uri() === $entry['uri'] && in_array(explode('|', $entry['method'])[0], $c->methods(), true));
             $this->assertNotNull($route, $entry['uri']);

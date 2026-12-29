@@ -26,6 +26,7 @@ class TokenService
         $web = fn () => $user->tokens()->where('name', 'not like', \App\Services\Mobile\MobileTokenService::PREFIX . '%')->where('name', 'not like', LastingLogin::PREFIX . '%');
         $ids = $web()->orderByDesc('id')->pluck('id');
         $web()->whereIn('id', $ids->slice(config('auth_policy.max_tokens_per_user')))->delete();
+        app(\App\Services\Wallet\WelcomeGift::class)->signedIn($user);   // D390 (3) GIFT.3: a new student's opening balance
         return $new->plainTextToken;
     }
 

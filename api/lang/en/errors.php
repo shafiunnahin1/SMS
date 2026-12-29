@@ -454,6 +454,9 @@ return [
     // D390 GIFT.1
     'cash_already_written' => 'This top-up is already written: ৳:amount. If it is wrong, take it back from the list below.',
     'cash_reversed' => 'This top-up was already taken back.',
+    'welcome_offer_overlap' => 'Another offer for the same kind of account is on in these days. Turn it off first, or choose other days.',
+    'welcome_offer_finished' => 'The budget of this offer is used up. Make a new offer.',
+    'welcome_offer_budget' => 'The budget must cover at least one account.',
     'gift_coupon_wait' => 'Too many wrong coupons. Try again in :minutes minutes.',
     'gift_coupon_unknown' => 'There is no gift coupon with this code.',
     'gift_coupon_stopped' => 'This coupon has been stopped.',

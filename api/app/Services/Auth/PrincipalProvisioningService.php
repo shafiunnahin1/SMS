@@ -224,6 +224,7 @@ class PrincipalProvisioningService
         $user->forceFill(['password' => $password, 'must_change_password' => true, 'is_active' => true])->save();
         app(TokenService::class)->revokeAll($user);
         $i->forceFill(['status' => 'active'])->save();
+        app(\App\Services\Wallet\WelcomeGift::class)->approved($i);   // D390 (3) GIFT.3
         $this->audit('institution.activated', $i, $by, ['reason' => 'super_admin_provisioning', 'first_admin_id' => $user->id]);
         return $password;
     }
@@ -329,6 +330,7 @@ class PrincipalProvisioningService
             || !$request->contact_verified_at || !$this->bound($request, $user)) throw $this->conflict();
         $user->forceFill(['is_active' => true, 'must_change_password' => false])->save();
         $i->forceFill(['status' => 'active'])->save();
+        app(\App\Services\Wallet\WelcomeGift::class)->approved($i);   // D390 (3) GIFT.3
         $request->forceFill(['status' => 'consumed', 'consumed_at' => now()])->save();
         $this->audit('institution.activated', $i, $user->id);
     }

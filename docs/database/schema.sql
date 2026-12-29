@@ -5094,7 +5094,7 @@ CREATE TABLE wallet_gift_transactions (           -- append-only (D32); amount s
     type ENUM('coupon','welcome','purchase','refund') NOT NULL,   -- welcome: an opening balance (GIFT.3)
     amount DECIMAL(10,2) NOT NULL,
     balance_after DECIMAL(10,2) NOT NULL,
-    reference VARCHAR(100) NULL,                  -- gift-coupon:{id} | qb:{type}:{id} | qb:{order ref} | INV-{ref}
+    reference VARCHAR(100) NULL,                  -- gift-coupon:{id} | welcome:{offer id} | welcome:{hash of the mobile}:{offer id} (self-registered) | qb:{type}:{id} | qb:{order ref} | INV-{ref}
     created_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP NULL,
     INDEX idx_wallet_gift_txn_wallet (institution_id, user_id, id),
@@ -5133,4 +5133,21 @@ CREATE TABLE wallet_gift_redemptions (            -- a coupon once for each wall
     FOREIGN KEY (wallet_gift_coupon_id) REFERENCES wallet_gift_coupons(id),
     FOREIGN KEY (user_id) REFERENCES users(id),
     FOREIGN KEY (wallet_gift_transaction_id) REFERENCES wallet_gift_transactions(id)
+);
+
+-- D390 (3) GIFT.3: opening balances - platform rows of the Super Admin; the gift itself is a `welcome` row of wallet_gift_transactions
+CREATE TABLE wallet_welcome_offers (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    audience ENUM('institution','teacher','student') NOT NULL,   -- teacher: self-registered teachers, from TCH.1
+    amount DECIMAL(10,2) NOT NULL,
+    first_day DATE NOT NULL,                      -- accounts created from this day ...
+    last_day DATE NOT NULL,                       -- ... to this day get it
+    budget DECIMAL(12,2) NOT NULL,
+    spent DECIMAL(12,2) NOT NULL DEFAULT 0,
+    given_count INT UNSIGNED NOT NULL DEFAULT 0,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,      -- goes off by itself when the budget cannot pay one more
+    created_by BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_wallet_welcome_offers_find (audience, is_active, first_day)
 );

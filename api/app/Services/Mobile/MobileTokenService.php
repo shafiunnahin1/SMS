@@ -44,6 +44,7 @@ class MobileTokenService
         $user->tokens()->where('name', $name)->delete();          // a new sign-in on the same phone replaces its old token
         $new = $user->createToken($name, ['*']);                   // no expires_at: the idle rule below decides
         $new->accessToken->forceFill(['ip_hash' => hash('sha256', $request->ip() . config('app.key'))])->save();
+        app(\App\Services\Wallet\WelcomeGift::class)->signedIn($user);   // D390 (3) GIFT.3: a new student's opening balance
         return [$device, $new->plainTextToken];
     }
 

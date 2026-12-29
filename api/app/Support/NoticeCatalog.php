@@ -184,7 +184,7 @@ final class NoticeCatalog
             'installment_plan.created', 'letter.cancelled', 'letter.issued', 'memo.cancelled', 'memo.issued', 'notice.deleted', 'online_exam.deleted', 'refund.approved', 'refund.rejected',
             'risk.acknowledged', 'risk.resolved', 'salary.advance.disbursed', 'salary.advance.requested', 'salary.payroll.item_hold', 'salary.payroll.item_release', 'salary.payroll.payment_failed',
             'salary.revision.cancelled', 'salary.revision.rejected', 'scholarship.revoked', 'site.testimonial_approved', 'site.testimonial_rejected', 'sms_wallet.recharged', 'student.updated_by_staff', 'student.password_shown', 'student.password_renewed',
-            'student.updated_by_teacher', 'tc.cancelled', 'user_wallet.recharged', 'wallet.gift_coupon_created', 'wallet.gift_coupon_stopped', 'wallet.gift_redeemed', 'year_section.created', 'year_student.cancelled', 'year_student.state',
+            'student.updated_by_teacher', 'tc.cancelled', 'user_wallet.recharged', 'wallet.gift_coupon_created', 'wallet.gift_coupon_stopped', 'wallet.gift_redeemed', 'wallet.welcome_offer_created', 'wallet.welcome_offer_off', 'wallet.welcome_offer_on', 'year_section.created', 'year_student.cancelled', 'year_student.state',
         ],
         'the person has no account yet; admission results go by SMS' => [
             'activation.delivery_pending', 'activation.issued', 'activation.verified', 'admission.admitted', 'admission.completed', 'admission.confirmed', 'admission.declined', 'admission.promoted',

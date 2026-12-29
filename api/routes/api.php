@@ -156,6 +156,10 @@ Route::prefix('v1')->group(function () {
         // D193 EXP.1 (D38): back an institution up; restore an export / backup as a NEW institution
         Route::post('/institutions/{id}/backup',    [\App\Http\Controllers\Export\SuperExportController::class, 'backup'])->whereNumber('id');
         Route::post('/institutions/import',           [\App\Http\Controllers\Export\SuperExportController::class, 'import']);
+        // D390 GIFT.3: opening balances
+        Route::get('/wallet/welcome-offers',             [\App\Http\Controllers\Wallet\WelcomeOfferController::class, 'index']);
+        Route::post('/wallet/welcome-offers',            [\App\Http\Controllers\Wallet\WelcomeOfferController::class, 'store']);
+        Route::patch('/wallet/welcome-offers/{id}',      [\App\Http\Controllers\Wallet\WelcomeOfferController::class, 'update'])->whereNumber('id');
         // D390 GIFT.2: gift coupons
         Route::get('/wallet/gift-coupons',               [\App\Http\Controllers\Wallet\GiftCouponController::class, 'index']);
         Route::post('/wallet/gift-coupons',              [\App\Http\Controllers\Wallet\GiftCouponController::class, 'store']);

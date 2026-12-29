@@ -1421,6 +1421,13 @@ final class DepartmentRouteCatalog
         ['method' => 'DELETE', 'uri' => 'api/v1/student/qb/reads/{questionId}', 'action' => 'App\\Http\\Controllers\\QuestionBank\\QbStudentListController@unread', 'current_roles' => ['student'], 'preserve_nonstaff_roles' => ['student'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:question_bank'], 'selector_variants' => [], 'resource_scope' => 'tenant; the caller\'s own lists and read marks only; no department-staff permission', 'approval' => 'D387', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
+    /** D390 GIFT.3: opening balances for new accounts (super admin) */
+    public const D390_WELCOME = [
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/super/wallet/welcome-offers', 'action' => 'App\\Http\\Controllers\\Wallet\\WelcomeOfferController@index', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; opening balances for new accounts', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+        ['method' => 'POST', 'uri' => 'api/v1/super/wallet/welcome-offers', 'action' => 'App\\Http\\Controllers\\Wallet\\WelcomeOfferController@store', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; opening balances for new accounts', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+        ['method' => 'PATCH', 'uri' => 'api/v1/super/wallet/welcome-offers/{id}', 'action' => 'App\\Http\\Controllers\\Wallet\\WelcomeOfferController@update', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; opening balances for new accounts', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+    ];
+
     /** D390 GIFT.2: gift coupons - made by the super admin, used by the owner of a wallet or a guardian for a child */
     public const D390_GIFT = [
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/super/wallet/gift-coupons', 'action' => 'App\\Http\\Controllers\\Wallet\\GiftCouponController@index', 'current_roles' => ['super_admin'], 'preserve_nonstaff_roles' => ['super_admin'], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; gift coupons of the platform', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
