@@ -307,6 +307,7 @@ export const MENU = {
     it('concepts','/writer/concepts','কনসেপ্ট',{icon:'Sparkles'}),
     it('resources','/writer/resources','স্লাইড, বই ও PDF',{icon:'Folder'}),
     it('earnings','/writer/earnings','আয় ও টাকা তোলা',{icon:'Wallet'}),
+    it('question-comments','/writer/comments','প্রশ্নের মন্তব্য',{icon:'MessageCircle'}),   // D389 QBL.4
     it('ai-reviews','/writer/ai-reviews','AI উত্তর যাচাই',{icon:'MessageCircle'}),   // D164 AI-P1.4
   ],
   content_moderator: [
@@ -315,6 +316,7 @@ export const MENU = {
     it('finder','/writer/finder','প্রশ্ন খুঁজুন',{icon:'Search'}),
     it('review-concepts','/writer/concepts','কনসেপ্ট যাচাই',{icon:'Sparkles'}),
     it('review-resources','/writer/resources','স্লাইড, বই ও PDF যাচাই',{icon:'Folder'}),
+    it('question-comments','/writer/comments','প্রশ্নের মন্তব্য',{icon:'MessageCircle'}),   // D389 QBL.4
     it('ai-reviews','/writer/ai-reviews','AI উত্তর যাচাই',{icon:'MessageCircle'}),   // D164 AI-P1.4
   ],
   super_admin: [
@@ -345,6 +347,7 @@ export const MENU = {
     it('qb-withdrawals','/super-admin/qb/withdrawals','প্রশ্নব্যাংক: লেখকের টাকা তোলা',{icon:'Wallet'}),
     it('qb-exam-batches','/super-admin/qb/exam-batches','প্রশ্নব্যাংক: পরীক্ষা-ব্যাচ (SSC/HSC)',{icon:'CalendarCheck', since: 'R1'}),   // D165 ST.2
     it('qb-student-sources','/super-admin/qb/student-sources','প্রশ্নব্যাংক: শিক্ষার্থী যে উৎসের প্রশ্ন দেখবে',{icon:'ListChecks', since: 'R3'}),   // D382 QBSRC.2
+    it('qb-question-comments','/writer/comments','প্রশ্নব্যাংক: প্রশ্নের মন্তব্য',{icon:'MessageCircle', since: 'R1'}),   // D389 QBL.4
     it('qb-comment-reviews','/super-admin/qb/comments','প্রশ্নব্যাংক: রিপোর্ট করা মন্তব্য',{icon:'MessageCircle', since: 'R1'}),   // D387 QBL.3
     it('ai-help','/super-admin/ai-help','AI সহকারী: নির্দেশনা',{icon:'LifeBuoy', since: 'R1'}),   // D166 AI-Q4 part 2
     it('ai-platform','/super-admin/ai','AI সহকারী: সেটিং ও রিপোর্ট',{icon:'Sparkles', since: 'R1'}),   // D164 AI-P1.5

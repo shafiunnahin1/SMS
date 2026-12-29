@@ -4,7 +4,9 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
-import CommentsButton from '../features/qb/MyComments'
+import CommentsButton, { LinkedComments } from '../features/qb/MyComments'
+import QbCommentReplies from '../pages/writer/QbCommentReplies'
+import { targetOf } from '../features/notifications/target'
 import QbComments from '../pages/qb/QbComments'
 import QbCommentReviews from '../pages/super/QbCommentReviews'
 import { buildNav } from '../nav/menu'
@@ -96,5 +98,42 @@ describe('comments on a question', () => {
     wrap(<QbCommentReviews />)
     expect((await screen.findByTestId('qb-comment-reviews')).textContent).toContain('School A')
     expect(button('switch-comments')).toBeNull()
+  })
+})
+
+// D389 QBL.4
+describe('the answers of the question bank team', () => {
+  afterEach(async () => { vi.clearAllMocks(); await i18n.changeLanguage('bn') })
+
+  it('lists the comments without an answer, answers one, and deletes an own answer at the second press', async () => {
+    await i18n.changeLanguage('en')
+    api.get.mockResolvedValue(thread([comment(1, { question: { id: 9, question_text: 'What is 2+2?' }, replies: [comment(2, { role: 'platform', class: null, mine: true })] })], { waiting: 3 }))
+    api.post.mockResolvedValue({ data: {} })
+    api.delete.mockResolvedValue({ data: {} })
+    wrap(<QbCommentReplies />)
+    await screen.findByText('text 1')
+    expect(api.get).toHaveBeenCalledWith('/writer/comments', { params: { waiting: 1, page: 1 } })
+    expect(screen.getByText('Without an answer (3)')).toBeInTheDocument()
+    expect(row(2).textContent).toContain('You · Question bank team')
+    expect(button('reply', row(2))).toBeNull()
+    expect(button('open-question').getAttribute('href')).toBe('/writer/questions/9')
+    fireEvent.click(button('reply', row(1)))
+    fireEvent.change(row(1).querySelector('textarea'), { target: { value: 'Fixed' } })
+    fireEvent.click(button('send-comment'))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/writer/comments/1/reply', { body: 'Fixed' }))
+    await waitFor(() => expect(button('delete-comment', row(2)).disabled).toBe(false))
+    fireEvent.click(button('delete-comment', row(2)))
+    expect(api.delete).not.toHaveBeenCalled()
+    fireEvent.click(button('delete-comment', row(2)))
+    await waitFor(() => expect(api.delete).toHaveBeenCalledWith('/writer/comments/2'))
+  })
+
+  it('is in the menu of the three roles, and the message opens the comments of its question', async () => {
+    for (const role of ['content_writer', 'content_moderator', 'super_admin']) expect(buildNav(role, { release: 'R3' }).flatMap(i => i.children ?? [i]).map(i => i.path)).toContain('/writer/comments')
+    expect(targetOf({ type: 'qb_comment_reply', data: { question_id: 7 } }, 'student', [{ key: 'question-bank', path: '/student/question-bank' }])).toBe('/student/question-bank?question=7')
+    api.get.mockResolvedValue(thread([comment(1)]))
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={['/student/question-bank?question=7']}><LinkedComments base="/student/qb" /></MemoryRouter></QueryClientProvider>)
+    await screen.findByText('text 1')
+    expect(api.get).toHaveBeenCalledWith('/student/qb/questions/7/comments', { params: { page: 1 } })
   })
 })

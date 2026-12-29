@@ -237,6 +237,10 @@ Route::prefix('v1')->group(function () {
         // D164 (3) AI-P1.4: the review of the AI assistant's answers
         Route::get('/ai-reviews',                     [\App\Http\Controllers\Ai\AiReviewController::class, 'index']);
         Route::put('/ai-reviews/{id}',                [\App\Http\Controllers\Ai\AiReviewController::class, 'update'])->whereNumber('id');
+        // D389 QBL.4: answers to comments on questions
+        Route::get('/comments',                       [\App\Http\Controllers\QuestionBank\QbCommentReplyController::class, 'index']);
+        Route::post('/comments/{id}/reply',           [\App\Http\Controllers\QuestionBank\QbCommentReplyController::class, 'store'])->whereNumber('id')->middleware('throttle:30,1');
+        Route::delete('/comments/{id}',               [\App\Http\Controllers\QuestionBank\QbCommentReplyController::class, 'destroy'])->whereNumber('id');
         // QB.10b: the writer's own earnings and withdrawal requests
         Route::middleware('role:content_writer')->group(function () {
             Route::get('/earnings',                   [QbEarningController::class, 'summary']);

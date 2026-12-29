@@ -131,4 +131,5 @@ return [
     'presence_request_rejected_title' => 'Attendance request', 'presence_request_rejected_body' => 'Your attendance request of :date was not approved.',
     'qb_list_due_title' => 'Time to read', 'qb_list_due_body' => 'Questions left to read in the list ":list": :n.',   // D387 (2) QBL.2
     'qb_list_due_favourites_title' => 'Time to read', 'qb_list_due_favourites_body' => 'Questions left to read in your favourites: :n.',
+    'qb_comment_reply_title' => 'An answer to your comment', 'qb_comment_reply_body' => 'The question bank team has answered your comment.',   // D389 (5) QBL.4
 ];

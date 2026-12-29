@@ -795,6 +795,10 @@ return [
     'POST api/v1/student/qb/reads/undo' => ['student'],
     'PUT api/v1/student/qb/reads/{questionId}' => ['student'],
     'DELETE api/v1/student/qb/reads/{questionId}' => ['student'],
+    // D389 QBL.4
+    'GET api/v1/writer/comments' => ['content_writer', 'content_moderator', 'super_admin'],
+    'POST api/v1/writer/comments/{id}/reply' => ['content_writer', 'content_moderator', 'super_admin'],
+    'DELETE api/v1/writer/comments/{id}' => ['content_writer', 'content_moderator', 'super_admin'],
     // D387 QBL.3
     'GET api/v1/student/qb/questions/{id}/comments' => ['student'],
     'POST api/v1/student/qb/questions/{id}/comments' => ['student'],

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { Flag, MessageCircle, Reply, Trash2 } from 'lucide-react'
 import api from '../../api/axios'
@@ -25,13 +26,13 @@ export function useWriterName() {
   }
 }
 
-function Write({ label, onSend, onCancel, busy }) {
+export function Write({ label, hint, onSend, onCancel, busy }) {
   const { t } = useTranslation()
   const [body, setBody] = useState('')
   const send = async (e) => { e.preventDefault(); if (await onSend(body)) setBody('') }
   return (
     <form onSubmit={send} className="flex flex-col gap-2">
-      <Textarea label={label} name="body" rows={2} maxLength={MAX} value={body} onChange={e => setBody(e.target.value)} hint={t('qbcm.rules')} />
+      <Textarea label={label} name="body" rows={2} maxLength={MAX} value={body} onChange={e => setBody(e.target.value)} hint={hint ?? t('qbcm.rules')} />
       <div className="flex justify-end gap-2">
         {onCancel && <Button variant="ghost" onClick={onCancel}>{t('common.cancel')}</Button>}
         <Button type="submit" loading={busy} disabled={!body.trim()} data-action="send-comment">{t('qbcm.send')}</Button>
@@ -120,4 +121,13 @@ export default function CommentsButton({ q, base, reload }) {
     <Button variant="secondary" onClick={() => setOpen(true)} aria-haspopup="dialog" data-action="comments"><MessageCircle aria-hidden="true" className="h-4 w-4" />{t('qbcm.title')}{q.comments > 0 && <> (<Ltr>{q.comments}</Ltr>)</>}</Button>
     <Modal open={open} onClose={() => { setOpen(false); reload?.() }} title={t('qbcm.title')}>{open && <Thread q={q} base={base} />}</Modal>
   </>
+}
+
+/** D389 (5) QBL.4: the message about an answer leads to ?question=<id>, which opens that question's comments */
+export function LinkedComments({ base }) {
+  const { t } = useTranslation()
+  const [params, setParams] = useSearchParams()
+  const id = Number(params.get('question')) || null
+  const close = () => setParams(p => { const next = new URLSearchParams(p); next.delete('question'); return next }, { replace: true })
+  return <Modal open={id !== null} onClose={close} title={t('qbcm.title')}>{id !== null && <Thread key={id} q={{ id }} base={base} />}</Modal>
 }

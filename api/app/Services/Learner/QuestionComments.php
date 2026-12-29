@@ -4,7 +4,8 @@ namespace App\Services\Learner;
 
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\QuestionBank\QbStudentController;
-use App\Models\{AuditLog, Institution, QbClassLevel, QbQuestion, QbQuestionComment, QbQuestionCommentReport, QbUnlock, User};
+use App\Models\{AuditLog, Institution, PortalPageSetting, QbClassLevel, QbQuestion, QbQuestionComment, QbQuestionCommentReport, QbUnlock, User};
+use App\Services\Notifications\Bell;
 use App\Support\Tenancy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\{DB, RateLimiter};
@@ -14,12 +15,15 @@ use Illuminate\Support\Facades\{DB, RateLimiter};
  * across institutions (anyInstitution). What leaves it about a writer of another institution is the role and, for a student, the platform
  * class - never a name, an institution or an id. Self-registered students share one institution without knowing each other, so among them
  * the name is left out too. Every write runs in the tenant of the row it writes.
+ * D389 QBL.4: the platform's people (the Super Admin, moderators, and a writer on the own questions) read the comments and answer them. An
+ * answer is a row with author_role 'platform' in the institution of the comment it answers, and reaches every reader without a name.
  */
 class QuestionComments
 {
     public const PER_DAY = 30;
     public const REPORTS = 3;
     public const LENGTH = 1000;
+    public const TEAM = 'platform';
     private const PAGE = 20;
     private const REPLIES = 100;
 
@@ -65,9 +69,7 @@ class QuestionComments
 
     public function write(User $user, QbQuestion $q, string $body, ?int $parentId): array
     {
-        $body = self::clean($body);
-        if ($body === '') throw \Illuminate\Validation\ValidationException::withMessages(['body' => __('validation.required', ['attribute' => 'body'])]);
-        if (self::hasContact($body)) throw \Illuminate\Validation\ValidationException::withMessages(['body' => __('errors.qb_comment_contact')]);
+        $body = self::text($body);
         $parent = null;
         if ($parentId) {
             $to = $this->shown()->where('qb_question_id', $q->id)->whereNotNull('body')->findOrFail($parentId);
@@ -88,24 +90,84 @@ class QuestionComments
         self::remove(QbQuestionComment::where('user_id', $user->id)->findOrFail($id));
     }
 
-    /** the row goes; with replies of others under it only the writer and the text go, so the replies still make sense */
+    /** D389 (2) QBL.4: the comments for the platform's people, a comment with its replies as one, the one written to last first. `waiting`: only
+     *  those nobody of the platform has answered. Of a commenter they get the role and the class, also the Super Admin */
+    public function forTeam(User $by, bool $waiting, int $page): array
+    {
+        $ofPeople = fn () => $this->shown()->where('author_role', '!=', self::TEAM)->whereNotNull('body');
+        $threads = fn () => $this->shown()->whereNull('parent_id')->where('author_role', '!=', self::TEAM)
+            ->where(fn ($w) => $w->whereNotNull('body')->orWhereIn('id', $ofPeople()->whereNotNull('parent_id')->select('parent_id')))
+            ->when($by->role === 'content_writer', fn ($q) => $q->whereIn('qb_question_id', QbQuestion::where('created_by', $by->id)->select('id')));
+        $open = fn () => $threads()->whereNotIn('id', QbQuestionComment::anyInstitution()->where('author_role', self::TEAM)->whereNotNull('parent_id')->select('parent_id'));
+        $last = "(select max(r.id) from qb_question_comments r where r.parent_id = qb_question_comments.id and r.author_role <> '" . self::TEAM . "')";
+        $top = ($waiting ? $open() : $threads())->orderByRaw("greatest(id, coalesce($last, 0)) desc")->paginate(self::PAGE, ['*'], 'page', $page);
+        $replies = $this->shown()->whereIn('parent_id', collect($top->items())->pluck('id'))->orderBy('id')->get()->groupBy('parent_id');
+        $rows = collect($top->items())->concat($replies->flatten(1));
+        $classes = QbClassLevel::whereIn('id', $rows->pluck('qb_class_level_id')->filter()->unique())->get(['id', 'name_bn', 'name_en'])->keyBy('id');
+        $questions = QbQuestion::whereIn('id', $rows->pluck('qb_question_id')->unique())->get(['id', 'question_text'])->keyBy('id');
+        $about = fn ($c) => $c->body === null ? ['id' => $c->id, 'removed' => true] : ['id' => $c->id, 'removed' => false, 'body' => $c->body, 'role' => $c->author_role,
+            'class' => $classes->get($c->qb_class_level_id)?->only(['name_bn', 'name_en']), 'mine' => (int) $c->user_id === $by->id, 'created_at' => $c->created_at?->toIso8601String()];
+        return ['data' => collect($top->items())->map(fn ($c) => $about($c) + ['question' => $questions->get($c->qb_question_id)?->only(['id', 'question_text']),
+            'replies' => ($replies[$c->id] ?? collect())->map($about)->values()->all()])->values()->all(),
+            'meta' => ['current_page' => $top->currentPage(), 'last_page' => $top->lastPage(), 'total' => $top->total(), 'waiting' => $open()->count()]];
+    }
+
+    /** D389 (1), (5), (7): the platform answers a comment. The row stands in that comment's institution; the commenter is told by the bell and a push */
+    public function answer(User $by, int $id, string $body): void
+    {
+        $to = $this->shown()->whereNotNull('body')->where('author_role', '!=', self::TEAM)
+            ->when($by->role === 'content_writer', fn ($q) => $q->whereIn('qb_question_id', QbQuestion::where('created_by', $by->id)->select('id')))->findOrFail($id);
+        $top = $to->parent_id ?? $to->id;
+        if ($top !== $to->id) $this->shown()->findOrFail($top);
+        $body = self::text($body);
+        Tenancy::as(Institution::findOrFail($to->institution_id), fn () => DB::transaction(function () use ($by, $to, $top, $body) {
+            $row = QbQuestionComment::create(['user_id' => $by->id, 'qb_question_id' => $to->qb_question_id, 'parent_id' => $top, 'body' => $body, 'author_role' => self::TEAM]);
+            if (!$to->user_id || !self::on() || ($to->author_role === 'student' && PortalPageSetting::where('portal', 'student')->where('page_key', 'question-bank')->value('mode') === 'off')) return;
+            app(Bell::class)->later([(int) $to->user_id], 'qb_comment_reply', 'bell.qb_comment_reply', [], ['question_id' => (int) $to->qb_question_id], "qb-comment-reply:{$row->id}");
+        }));
+    }
+
+    /** a person of the platform takes an own answer away */
+    public function withdraw(User $by, int $id): void
+    {
+        $c = QbQuestionComment::anyInstitution()->where('author_role', self::TEAM)->where('user_id', $by->id)->findOrFail($id);
+        Tenancy::as(Institution::findOrFail($c->institution_id), fn () => self::remove($c));
+    }
+
+    /** the row goes, and the platform's answers with it (D389 (7)); with replies of others under it only the writer and the text go, so the
+     *  replies still make sense */
     private static function remove(QbQuestionComment $c): void
     {
         DB::transaction(function () use ($c) {
             $c = QbQuestionComment::whereKey($c->id)->lockForUpdate()->first();
             if (!$c) return;
-            if (QbQuestionComment::anyInstitution()->where('parent_id', $c->id)->exists()) {
+            if (self::answeredByOthers($c->id)) {
                 $c->update(['user_id' => null, 'body' => null, 'qb_class_level_id' => null]);
                 return;
             }
             $parent = $c->parent_id;
+            self::dropAnswers($c->id);
             $c->delete();
             // a comment taken away earlier goes with its last reply
             $empty = $parent ? QbQuestionComment::anyInstitution()->whereKey($parent)->whereNull('body')->first() : null;
-            if ($empty && !QbQuestionComment::anyInstitution()->where('parent_id', $parent)->exists()) {
+            if ($empty && !self::answeredByOthers($parent)) {
+                self::dropAnswers($parent);
                 Tenancy::as(Institution::findOrFail($empty->institution_id), fn () => QbQuestionComment::whereKey($empty->id)->delete());
             }
         });
+    }
+
+    /** someone who is not of the platform replied to it */
+    private static function answeredByOthers(int $id): bool
+    {
+        return QbQuestionComment::anyInstitution()->where('parent_id', $id)->where('author_role', '!=', self::TEAM)->exists();
+    }
+
+    private static function dropAnswers(int $id): void
+    {
+        foreach (QbQuestionComment::anyInstitution()->where('parent_id', $id)->where('author_role', self::TEAM)->get(['id', 'institution_id']) as $r) {
+            Tenancy::as(Institution::findOrFail($r->institution_id), fn () => QbQuestionComment::whereKey($r->id)->delete());
+        }
     }
 
     /** D27 erasure of a person: their comments and the reports they made */
@@ -130,7 +192,7 @@ class QuestionComments
         $rows = ($all ? QbQuestionComment::anyInstitution() : QbQuestionComment::query())->whereNotNull('body')->select('qb_question_comments.*')->selectSub($this->reports(), 'reports')
             ->where(fn ($w) => $w->whereNotNull('hidden_at')->orWhereRaw('(' . $this->reports()->toRawSql() . ') > cleared_reports'))
             ->orderByRaw('hidden_at is not null')->orderByDesc('id')->limit(200)->get();
-        $names = $all ? collect() : User::whereIn('id', $rows->pluck('user_id')->filter())->pluck('name', 'id');
+        $names = $all ? collect() : User::whereIn('id', $rows->where('author_role', '!=', self::TEAM)->pluck('user_id')->filter())->pluck('name', 'id');
         $places = $all ? Institution::whereIn('id', $rows->pluck('institution_id')->unique())->pluck('name', 'id') : collect();
         $questions = QbQuestion::whereIn('id', $rows->pluck('qb_question_id')->unique())->pluck('question_text', 'id');
         $classes = QbClassLevel::whereIn('id', $rows->pluck('qb_class_level_id')->filter()->unique())->get(['id', 'name_bn', 'name_en'])->keyBy('id');
@@ -171,7 +233,7 @@ class QuestionComments
     {
         $i = Tenancy::current();
         $known = $i->id !== LearnerRegistrationService::institution()->id;                        // self-registered students are strangers to each other
-        $near = $rows->filter(fn ($c) => $known && (int) $c->institution_id === (int) $i->id);
+        $near = $rows->filter(fn ($c) => $known && $c->author_role !== self::TEAM && (int) $c->institution_id === (int) $i->id);
         $names = User::whereIn('id', $near->pluck('user_id')->filter()->unique())->pluck('name', 'id');
         $classes = QbClassLevel::whereIn('id', $rows->pluck('qb_class_level_id')->filter()->unique())->get(['id', 'name_bn', 'name_en'])->keyBy('id');
         $mine = $rows->where('user_id', $user->id)->pluck('id');
@@ -181,6 +243,15 @@ class QuestionComments
             'class' => $classes->get($c->qb_class_level_id)?->only(['name_bn', 'name_en']), 'mine' => $mine->contains($c->id), 'hidden' => $mine->contains($c->id) && !$seen->contains($c->id),
             'reported' => $told->contains($c->id), 'created_at' => $c->created_at?->toIso8601String()]
             + ($known && (int) $c->institution_id === (int) $i->id && isset($names[$c->user_id]) ? ['name' => $names[$c->user_id]] : []);
+    }
+
+    /** the text as it is kept, or a refusal */
+    private static function text(string $body): string
+    {
+        $body = self::clean($body);
+        if ($body === '') throw \Illuminate\Validation\ValidationException::withMessages(['body' => __('validation.required', ['attribute' => 'body'])]);
+        if (self::hasContact($body)) throw \Illuminate\Validation\ValidationException::withMessages(['body' => __('errors.qb_comment_contact')]);
+        return $body;
     }
 
     private static function clean(string $body): string

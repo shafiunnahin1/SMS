@@ -17,7 +17,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import QuestionCard from '../../features/qb/QuestionCard'
-import CommentsButton from '../../features/qb/MyComments'
+import CommentsButton, { LinkedComments } from '../../features/qb/MyComments'
 import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import BuyButton from '../../features/qb/BuyButton'
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
@@ -181,6 +181,7 @@ export default function QbAllQuestions() {
   if (tree.isError) return <ErrorState onRetry={tree.refetch} />
   return (
     <div className="flex flex-col gap-4" data-testid="qb-all-questions">
+      <LinkedComments base="/question-bank" />
       <PageHeader title={paper.data ? t('qbaq.add_to', { title: paper.data.title }) : t('qbaq.title')} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section className="flex min-w-0 flex-col gap-4">

@@ -465,6 +465,7 @@ export const MENU = {
     it('concepts','/writer/concepts','কনসেপ্ট',{icon:'Sparkles'}),
     it('resources','/writer/resources','স্লাইড, বই ও PDF',{icon:'Folder'}),
     it('earnings','/writer/earnings','আয় ও টাকা তোলা',{icon:'Wallet'}),
+    it('question-comments','/writer/comments','প্রশ্নের মন্তব্য',{icon:'MessageCircle'}),   // D389 QBL.4
     it('ai-reviews','/writer/ai-reviews','AI উত্তর যাচাই',{icon:'MessageCircle'}),   // D164 AI-P1.4
   ],
   content_moderator: [
@@ -473,6 +474,7 @@ export const MENU = {
     it('finder','/writer/finder','প্রশ্ন খুঁজুন',{icon:'Search'}),
     it('review-concepts','/writer/concepts','কনসেপ্ট যাচাই',{icon:'Sparkles'}),
     it('review-resources','/writer/resources','স্লাইড, বই ও PDF যাচাই',{icon:'Folder'}),
+    it('question-comments','/writer/comments','প্রশ্নের মন্তব্য',{icon:'MessageCircle'}),   // D389 QBL.4
     it('ai-reviews','/writer/ai-reviews','AI উত্তর যাচাই',{icon:'MessageCircle'}),   // D164 AI-P1.4
   ],
   super_admin: [
@@ -770,12 +772,14 @@ Generated from the menu above. A page whose module the institution has not bough
 | content_writer | - | কনসেপ্ট | `/writer/concepts` | - |
 | content_writer | - | স্লাইড, বই ও PDF | `/writer/resources` | - |
 | content_writer | - | আয় ও টাকা তোলা | `/writer/earnings` | - |
+| content_writer | - | প্রশ্নের মন্তব্য | `/writer/comments` | - |
 | content_writer | - | AI উত্তর যাচাই | `/writer/ai-reviews` | - |
 | content_moderator | - | ড্যাশবোর্ড | `/writer/dashboard` | - |
 | content_moderator | - | প্রশ্ন যাচাই | `/writer/questions` | - |
 | content_moderator | - | প্রশ্ন খুঁজুন | `/writer/finder` | - |
 | content_moderator | - | কনসেপ্ট যাচাই | `/writer/concepts` | - |
 | content_moderator | - | স্লাইড, বই ও PDF যাচাই | `/writer/resources` | - |
+| content_moderator | - | প্রশ্নের মন্তব্য | `/writer/comments` | - |
 | content_moderator | - | AI উত্তর যাচাই | `/writer/ai-reviews` | - |
 | super_admin | - | ড্যাশবোর্ড | `/super-admin/dashboard` | - |
 | super_admin | - | প্রতিষ্ঠান | `/super-admin/institutions` | - |

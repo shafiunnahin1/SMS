@@ -157,6 +157,20 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d389_answer_routes_are_the_platforms_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(3, DepartmentRouteCatalog::D389);
+        foreach (DepartmentRouteCatalog::D389 as $entry) {
+            $this->assertSame(['D389', 'preserve_nonstaff_boundary', [], ['content_moderator', 'content_writer', 'super_admin']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
     public function test_d387_comment_routes_are_never_a_staff_duty_and_match_live_routes(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);

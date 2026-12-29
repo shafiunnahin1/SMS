@@ -29,7 +29,8 @@ class Push
         'attendance_present', 'hifz_entry', 'cash_book', 'finance_daily', 'settings_changed',
         'presence_in', 'presence_out', 'presence_edited', 'presence_request', 'presence_off',   // D383 (6) WIFI.1: a teacher's or staff member's own attendance
         'message_new', 'emergency_alert',   // D374 MSG.1, CPL.3
-        'qb_list_due'];   // D387 (2) QBL.2: the reading time a student set for an own list
+        'qb_list_due',   // D387 (2) QBL.2: the reading time a student set for an own list
+        'qb_comment_reply'];   // D389 (5) QBL.4: the platform answered a comment on a question
 
     /** bell message types that share the switch and the text of one event; every other type is its own event */
     public const EVENT_OF = [

@@ -210,4 +210,78 @@ class QuestionCommentsTest extends TestCase
         $this->assertNull(QbQuestionComment::anyInstitution()->find($alone));
         $this->assertSame(0, QbQuestionCommentReport::anyInstitution()->count());
     }
+
+    private function team(string $method, User $u, string $path = 'comments', array $data = []) { return $this->api($method, config('tenancy.central_domains')[0], "writer/$path", $u, $data); }
+
+    // D389 QBL.4
+    public function test_the_platform_answers_without_a_name_and_the_commenter_is_told(): void
+    {
+        [$ana, $far, $mod] = [$this->student($this->a, 'Ana Rahman'), $this->student($this->b, 'Far Person'), $this->makeUser(null, 'content_moderator')];
+        $mod->update(['name' => 'Moderator Name']);
+        $id = $this->write($ana, 'There is a mistake')->json('data.id');
+        $sub = $this->write($far, 'Yes, line 2', $id)->json('data.id');
+        $page = $this->team('GET', $mod, 'comments?waiting=1')->assertOk()->assertJsonPath('meta.waiting', 1);
+        $this->assertEqualsCanonicalizing(['id', 'removed', 'body', 'role', 'class', 'mine', 'created_at', 'question', 'replies'], array_keys($page->json('data.0')));
+        foreach (['Ana Rahman', 'Far Person', 'COMMENTS-', 'institution', 'SECRET'] as $never) $this->assertStringNotContainsString($never, $page->getContent());
+        $this->assertStringNotContainsString('COMMENTS-', $this->team('GET', $this->super)->assertOk()->getContent());
+        $this->team('POST', $mod, "comments/$id/reply", ['body' => 'call 01712345678'])->assertStatus(422);
+        $this->team('POST', $mod, "comments/$id/reply", ['body' => 'Fixed, thank you'])->assertCreated();
+        $this->team('GET', $mod, 'comments?waiting=1')->assertJsonPath('meta.waiting', 0)->assertJsonPath('data', []);
+        $this->team('POST', $this->super, "comments/$sub/reply", ['body' => 'Line 2 too'])->assertCreated();
+        foreach ([$ana, $far] as $reader) {
+            $answers = array_slice($this->read($reader)[0]['replies'], 1);
+            $this->assertSame([['Fixed, thank you', 'platform'], ['Line 2 too', 'platform']], array_map(fn ($r) => [$r['body'], $r['role']], $answers));
+            $this->assertArrayNotHasKey('name', $answers[0]);
+            $this->assertStringNotContainsString('Moderator Name', json_encode($answers));
+            $told = $reader->notifications()->get()->where('data.type', 'qb_comment_reply');
+            $this->assertCount(1, $told);
+            $this->assertSame($this->q->id, $told->first()->data['data']['question_id']);
+        }
+        $rows = QbQuestionComment::anyInstitution()->where('author_role', 'platform')->orderBy('id')->get();
+        $this->assertSame([$this->a->id, $this->b->id], $rows->map(fn ($r) => (int) $r->institution_id)->all());
+        $this->team('POST', $mod, "comments/{$rows[1]->id}/reply", ['body' => 'x'])->assertNotFound();      // an answer is not answered
+        $this->team('DELETE', $mod, "comments/{$rows[1]->id}")->assertNotFound();                             // someone else's
+        $this->team('DELETE', $mod, "comments/$id")->assertNotFound();
+        $this->team('DELETE', $mod, "comments/{$rows[0]->id}")->assertOk();
+        foreach (range(1, 31) as $n) Tenancy::withoutTenancy(fn () => app(QuestionComments::class)->answer($mod, $id, "n $n"));   // no limit a day
+        $this->api('GET', $this->hostOf($this->a), 'writer/comments', $this->makeUser($this->a, 'admin'))->assertNotFound();
+    }
+
+    public function test_a_writer_answers_only_on_own_questions(): void
+    {
+        [$own, $other] = [$this->makeUser(null, 'content_writer'), User::create(['name' => 'Other writer', 'email' => 'w2@example.test', 'password' => 'Secret@1234', 'role' => 'content_writer', 'is_active' => true])];
+        $this->q->update(['created_by' => $own->id]);
+        $id = $this->write($this->student($this->a, 'Writer'), 'why?')->json('data.id');
+        $this->team('GET', $other)->assertOk()->assertJsonPath('data', [])->assertJsonPath('meta.waiting', 0);
+        $this->team('POST', $other, "comments/$id/reply", ['body' => 'x'])->assertNotFound();
+        $this->team('GET', $own)->assertJsonPath('data.0.id', $id);
+        $this->team('POST', $own, "comments/$id/reply", ['body' => 'Because'])->assertCreated();
+        $this->assertSame(0, QbQuestionComment::anyInstitution()->whereNull('parent_id')->where('author_role', 'platform')->count());
+    }
+
+    public function test_the_thread_written_to_last_comes_first_and_an_answer_goes_with_its_comment(): void
+    {
+        [$u, $far] = [$this->student($this->a, 'Writer'), $this->student($this->b, 'Far')];
+        [$one, $two] = [$this->write($u, 'one')->json('data.id'), $this->write($far, 'two')->json('data.id')];
+        $this->team('POST', $this->super, "comments/$one/reply", ['body' => 'answer'])->assertCreated();
+        $this->assertSame([$two, $one], array_column($this->team('GET', $this->super)->json('data'), 'id'));      // an own answer moves nothing
+        $again = $this->write($far, 'still wrong', $one)->json('data.id');
+        $this->assertSame([$one, $two], array_column($this->team('GET', $this->super)->json('data'), 'id'));
+        $this->ask('DELETE', $u, "comments/$one")->assertOk();                                                     // someone replied: the thread stays
+        $this->assertCount(2, collect($this->read($far))->firstWhere('id', $one)['replies']);
+        $this->ask('DELETE', $far, "comments/$again")->assertOk();
+        $this->assertSame([$two], QbQuestionComment::anyInstitution()->pluck('id')->all());
+        $this->team('POST', $this->super, "comments/$two/reply", ['body' => 'answer'])->assertCreated();
+        $this->ask('DELETE', $far, "comments/$two")->assertOk();
+        $this->assertSame(0, QbQuestionComment::anyInstitution()->count());
+    }
+
+    public function test_nobody_is_told_where_comments_are_off(): void
+    {
+        $u = $this->student($this->a, 'Writer');
+        $id = $this->write($u, 'hi')->json('data.id');
+        $this->ask('PUT', $this->makeUser($this->a, 'admin'), 'comment-settings', ['enabled' => false])->assertOk();
+        $this->team('POST', $this->super, "comments/$id/reply", ['body' => 'answer'])->assertCreated();
+        $this->assertSame(0, $u->notifications()->count());
+    }
 }

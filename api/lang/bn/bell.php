@@ -131,4 +131,5 @@ return [
     'presence_request_rejected_title' => 'হাজিরার অনুরোধ', 'presence_request_rejected_body' => ':date তারিখের আপনার হাজিরার অনুরোধ অনুমোদিত হয়নি।',
     'qb_list_due_title' => 'পড়ার সময় হয়েছে', 'qb_list_due_body' => '":list" তালিকার :nটি প্রশ্ন পড়া বাকি।',   // D387 (2) QBL.2
     'qb_list_due_favourites_title' => 'পড়ার সময় হয়েছে', 'qb_list_due_favourites_body' => 'পছন্দের তালিকার :nটি প্রশ্ন পড়া বাকি।',
+    'qb_comment_reply_title' => 'মন্তব্যের উত্তর এসেছে', 'qb_comment_reply_body' => 'প্রশ্নব্যাংক টিম আপনার মন্তব্যের উত্তর দিয়েছে।',   // D389 (5) QBL.4
 ];

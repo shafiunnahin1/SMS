@@ -204,6 +204,7 @@ const QbPricing         = lazy(() => import('../pages/super/QbPricing'))
 const QbBlueprints      = lazy(() => import('../pages/super/QbBlueprints'))   // R2.1.5 (D126 (3))
 const QbDashboard       = lazy(() => import('../pages/writer/QbDashboard'))   // R2.1.1 (D110)
 const QbFinder          = lazy(() => import('../pages/writer/QbFinder'))   // R2.1.2 (D114 (3))
+const QbCommentReplies          = lazy(() => import('../pages/writer/QbCommentReplies'))   // D389 QBL.4
 const QbImports         = lazy(() => import('../pages/writer/QbImports'))   // R2.1.3 (D123)
 const QbImportReview    = lazy(() => import('../pages/writer/QbImportReview'))
 const QbQuestions       = lazy(() => import('../pages/writer/QbQuestions'))
@@ -494,6 +495,7 @@ export const centralRoutes = [
     { path: 'dashboard', element: S(QbDashboard) },
     { path: 'questions', element: S(QbQuestions) },
     { path: 'ai-reviews', element: S(AiReviews) },   // D164 AI-P1.4
+    { path: 'comments', element: S(QbCommentReplies) },   // D389 QBL.4
     { path: 'finder', element: S(QbFinder) },
     { path: 'imports', element: S(QbImports) },
     { path: 'imports/:id', element: S(QbImportReview) },

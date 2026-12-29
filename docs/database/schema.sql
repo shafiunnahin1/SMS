@@ -5050,7 +5050,7 @@ CREATE TABLE qb_question_comments (
     user_id BIGINT UNSIGNED NULL,                 -- NULL (with body NULL) = taken away; kept only because others replied
     qb_question_id BIGINT UNSIGNED NOT NULL,
     parent_id BIGINT UNSIGNED NULL,               -- one level: a reply to a reply stands under the same comment
-    author_role VARCHAR(10) NOT NULL,             -- student | teacher (the head teacher writes as teacher)
+    author_role VARCHAR(10) NOT NULL,             -- student | teacher (the head teacher writes as teacher) | platform (an answer of the question bank team, D389)
     qb_class_level_id BIGINT UNSIGNED NULL,       -- a student's class when it was written
     body VARCHAR(1000) NULL,
     hidden_at TIMESTAMP NULL,                     -- hidden by an admin; 3 reports since the last look hide it too, worked out when read

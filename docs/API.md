@@ -586,6 +586,8 @@ GET|POST /student/qb/questions/{id}/comments   D387 QBL.3; ?page=; POST {body, p
 DELETE /student/qb/comments/{id}               an own comment            POST /student/qb/comments/{id}/report   once a person; 3 reports hide it
 the same four under /question-bank             admin, teacher; for a question the institution has bought
 GET /question-bank/comment-reviews             admin (page qb-comments): reported or hidden comments written in the institution; PUT /{id} {hidden}; PUT /question-bank/comment-settings {enabled}
+GET  /writer/comments                          D389 QBL.4: central host; super_admin, content_moderator, content_writer (only comments on the own questions); ?waiting=1&page=; a comment with question and replies, role and class only; meta.waiting
+POST /writer/comments/{id}/reply {body}        the answer of the question bank team; every reader sees it with role platform, without a name; the commenter gets the bell and a push        DELETE /writer/comments/{id}   an own answer
 GET /super/qb/comment-reviews                  super_admin: of every institution, with its name, without the writer's; PUT /{id} {hidden}
 ```
 

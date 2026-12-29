@@ -18,7 +18,7 @@ import MathText from '../../features/qb/MathText'
 import { BoardAnswer, BoardQuestion } from '../../features/qb/BoardQuestion'
 import QuestionCard from '../../features/qb/QuestionCard'
 import { ListBar, ListButtons, useStudentLists } from '../../features/qb/MyLists'
-import CommentsButton from '../../features/qb/MyComments'
+import CommentsButton, { LinkedComments } from '../../features/qb/MyComments'
 import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import { fmtDate } from '../../i18n/format'
 
@@ -119,6 +119,7 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
 
   return (
     <div className="flex flex-col gap-3" data-testid="qb-study">
+      <LinkedComments base="/student/qb" />
       <PageHeader title={t('qbst.title')}
         tabs={<Tabs label={t('qbst.title')} value={tab} onChange={(k) => { setOpen(null); setTab(k) }} items={[{ key: 'questions', label: t('qb.questions') }, { key: 'concepts', label: t('qb.concepts') }, { key: 'resources', label: t('qbst.resources') }]} />} />
       {validity.data && (   // D165 (3): how long a purchase made today lasts, before paying

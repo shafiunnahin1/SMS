@@ -79,4 +79,5 @@ return [
     'presence_off_title' => 'Attendance phone is off', 'presence_off_body' => 'Your automatic attendance is off. Press "Turn on location" in the app.',   // D383 (4) WIFI.2
     'presence_request_title' => 'Attendance request', 'presence_request_body' => 'Your attendance request was decided.',   // D383 (11) WIFI.6
     'qb_list_due_title' => 'Time to read', 'qb_list_due_body' => 'It is time to read your list of questions.',   // D387 (2) QBL.2
+    'qb_comment_reply_title' => 'An answer to your comment', 'qb_comment_reply_body' => 'The question bank team has answered your comment.',   // D389 (5) QBL.4
 ];
