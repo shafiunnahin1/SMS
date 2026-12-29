@@ -193,10 +193,10 @@ R21_APPROVED.update({'SOFT.1': ('D385', ['LGL.1'])})   # D385: a soft look as a 
 # D386: weekly holiday, hours by date, push sound, morning alarm
 R21_APPROVED.update({'HRS.1': ('D386', ['WIFI.2']), 'HRS.2': ('D386', ['HRS.1']), 'SND.1': ('D386', ['HRS.2']), 'WAKE.1': ('D386', ['SND.1'])})
 R21_CONTROLLERS.update({'HRS.1': {'WeeklyHolidayController': 'D386'}, 'HRS.2': {'InstitutionHoursController': 'D386'}, 'WAKE.1': {'AlarmController': 'D386'}})
-# D387: lists, read marks, reading time and comments in the student question bank
-R21_APPROVED.update({'QBS.1': ('D387', ['QBSRC.2']), 'QBS.2': ('D387', ['QBS.1']), 'QBS.3': ('D387', ['QBS.2'])})
-R21_TABLES.update({'QBS.1': {t: 'D387' for t in ('qb_student_lists', 'qb_student_list_items', 'qb_question_reads')}, 'QBS.2': {'qb_student_lists': 'D387'}, 'QBS.3': {t: 'D387' for t in ('qb_question_comments', 'qb_question_comment_reports')}})
-R21_CONTROLLERS.update({'QBS.1': {'QbStudentListController': 'D387'}, 'QBS.2': {'QbStudentListController': 'D387'}, 'QBS.3': {'QbCommentController': 'D387', 'QbCommentReviewController': 'D387'}})
+# D387 (task ids D388): lists, read marks, reading time and comments in the student question bank
+R21_APPROVED.update({'QBL.1': ('D387', ['QBSRC.2']), 'QBL.2': ('D387', ['QBL.1']), 'QBL.3': ('D387', ['QBL.2'])})
+R21_TABLES.update({'QBL.1': {t: 'D387' for t in ('qb_student_lists', 'qb_student_list_items', 'qb_question_reads')}, 'QBL.2': {'qb_student_lists': 'D387'}, 'QBL.3': {t: 'D387' for t in ('qb_question_comments', 'qb_question_comment_reports')}})
+R21_CONTROLLERS.update({'QBL.1': {'QbStudentListController': 'D387'}, 'QBL.2': {'QbStudentListController': 'D387'}, 'QBL.3': {'QbCommentController': 'D387', 'QbCommentReviewController': 'D387'}})
 R21_ADDITIONAL_DECISIONS.update({'QBSRC.1': [*R21_ADDITIONAL_DECISIONS.get('QBSRC.1', []), 'D384']})   # D384: how the source type is worked out
 R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
 R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
