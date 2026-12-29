@@ -102,6 +102,9 @@ class CrossTenantRouteTest extends TestCase
         'GET api/v1/student/qb/questions/{id}', 'GET api/v1/student/qb/concepts/{id}', 'GET api/v1/student/qb/resources/{id}', 'POST api/v1/student/qb/practice/{id}/submit', 'GET api/v1/student/qb/orders/{ref}',
         'PUT api/v1/student/qb/lists/{id}', 'DELETE api/v1/student/qb/lists/{id}', 'POST api/v1/student/qb/lists/{id}/read', 'PUT api/v1/student/qb/lists/{id}/reminder', 'DELETE api/v1/student/qb/lists/{id}/reminder', 'PUT api/v1/student/qb/lists/{id}/questions/{questionId}', 'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}',   // D387 QBL.1: own lists (StudentListsTest: another student, another institution 404)
         'PUT api/v1/student/qb/reads/{questionId}', 'DELETE api/v1/student/qb/reads/{questionId}',   // catalogue ids; the mark is the caller's own
+        // D387 QBL.3: catalogue question ids, and comments every institution shares; only the writer deletes one (QuestionCommentsTest)
+        'GET api/v1/student/qb/questions/{id}/comments', 'POST api/v1/student/qb/questions/{id}/comments', 'DELETE api/v1/student/qb/comments/{id}', 'POST api/v1/student/qb/comments/{id}/report',
+        'GET api/v1/question-bank/questions/{id}/comments', 'POST api/v1/question-bank/questions/{id}/comments', 'DELETE api/v1/question-bank/comments/{id}', 'POST api/v1/question-bank/comments/{id}/report',
         'GET api/mobile/v1/offline/download/{token}',          // D280 RM.16: a one-time token bound to the user, the phone and the institution (MobileOfflineLinkTest)
         'POST api/v1/student/qb/quiz-packages/{id}/buy', 'POST api/v1/student/qb/quiz-packages/{id}/wallet-buy', 'POST api/v1/student/qb/quizzes/{id}/attempts',   // QB.10: catalogue rows
         'PUT api/v1/admin/settings/payments/gateways/{gateway}',   // D217 OPAY.3: a registry key, not a row id

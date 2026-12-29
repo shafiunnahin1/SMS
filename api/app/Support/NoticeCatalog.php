@@ -175,7 +175,7 @@ final class NoticeCatalog
             'roll_setup.applied', 'roll_setup.locked', 'roll_setup.manual', 'roll_setup.saved', 'roll_setup.unlocked', 'salary.revision.approved', 'subscription.paid', 'teacher_payout.approved',
         ],
         "not in the owner's list of D365: the change is seen on its own page (a message needs a new decision)" => [
-            'exam.marks_deleted', 'qb.caps.updated',
+            'exam.marks_deleted', 'qb.caps.updated', 'qb_comments.on', 'qb_comments.off',
             'behavior.corrected', 'certificate.cancelled', 'cpd.training_corrected', 'department_duty_assignment.revoked', 'department_membership.created', 'department_membership.updated',
             'domain.disabled', 'enrollment.roll_changed', 'event.attendance', 'event.result_corrected', 'event.result_removed', 'expense.cancelled', 'expense.corrected', 'fee_waiver.ended',
             'fees.due_block_exempted', 'fees.due_block_exemption_removed', 'hifz.deleted', 'homework.deleted', 'homework.updated', 'hostel.mess_adjusted', 'installment.due_changed',
@@ -222,6 +222,7 @@ final class NoticeCatalog
             'platform.super_admin_created', 'platform.super_admin_updated', 'sms_wallet.adjusted', 'theme_preset.created', 'theme_preset.deleted', 'theme_preset.updated', 'wallet.bangla_qr_set', 'wallet.channel_qr_set', 'wallet.channel_set', 'wallet.instructions_updated',
         ],
         'question-bank editing, seen on its own page' => [
+            'qb_comment.hidden', 'qb_comment.restored',   // D387 QBL.3
             'qb.blueprint.created', 'qb.bought', 'qb.chapters.created', 'qb.chapters.deleted', 'qb.chapters.updated', 'qb.class-levels.created', 'qb.class-levels.deleted', 'qb.class-levels.updated',
             'qb.curriculum-nodes.created', 'qb.curriculum-nodes.deleted', 'qb.curriculum-nodes.updated', 'qb.curriculum-versions.created', 'qb.curriculum-versions.deleted', 'qb.curriculum-versions.updated',
             'qb.exam_batch_created', 'qb.exam_batch_updated', 'qb.graph_dataset.created', 'qb.graph_dataset.deleted', 'qb.graph_dataset.updated', 'qb.import.created', 'qb.import.editor_draft_opened',

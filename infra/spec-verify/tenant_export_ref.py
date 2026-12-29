@@ -112,6 +112,8 @@ def topo(tenant,out):
 # ====================================================================================================================================
 # Export policy (D38). Tables that are NOT exported, each with the reason. Everything else with institution_id IS exported.
 EXCLUDED={
+ 'qb_question_comments':'D387: threads shared by all institutions; replies, parents and writers belong to other tenants or are gone, so a copy could not be linked',
+ 'qb_question_comment_reports':'D387: reports about comments of any institution; not portable',
  'leave_substitution_operations':'D199/D200: request receipts bind tenant, actor and resource digests; not portable or replayable elsewhere',
  'leave_substitution_slots':'D199/D200: cover state is rebuilt from leaves in the new institution; not exported',
  'leave_substitution_events':'D199/D200: cover history references receipts and digests; not exported',

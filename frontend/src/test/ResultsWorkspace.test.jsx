@@ -45,7 +45,7 @@ describe('results workspace (D158)', () => {
   it('puts exam and question-bank items in one admin "পরীক্ষা" group', () => {   // D323 EXM.1: "ফলাফল" joined "পরীক্ষা ও ফলাফল", so the menu has one exams item
     const nav = buildNav('admin', { modules: ['exams', 'question_bank', 'merit_list'], release: 'R7', roles: ['admin'] })
     const group = nav.find(i => i.key === 'exam-group')
-    expect(group.children.map(c => c.key)).toEqual(['exams', 'question-bank', 'qb-papers', 'study-materials', 'qb-spending', 'merit-list'])
+    expect(group.children.map(c => c.key)).toEqual(['exams', 'question-bank', 'qb-papers', 'study-materials', 'qb-spending', 'qb-comments', 'merit-list'])
     expect(nav.find(i => i.key === 'question-bank')).toBeUndefined()
   })
 })

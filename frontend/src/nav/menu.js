@@ -55,6 +55,7 @@ export const MENU = {
       it('qb-papers','/admin/question-bank/papers','প্রশ্নপত্র', { icon: 'FileText', module: 'question_bank', tab: 'qb' }),
       it('study-materials','/admin/study-materials','শিক্ষা-উপকরণ', { icon: 'Folder', module: 'question_bank' }),
       it('qb-spending','/admin/question-bank/spending','প্রশ্নব্যাংকের খরচ', { icon: 'Wallet', module: 'question_bank', tab: 'qb' }),
+      it('qb-comments','/admin/question-bank/comments','প্রশ্নের মন্তব্য', { icon: 'MessageCircle', module: 'question_bank', tab: 'qb' }),   // D387 QBL.3
       it('admit-cards','/admin/exams/admit-cards','প্রবেশপত্র', { icon: 'IdCard', module: 'admit_card' }),
       it('merit-list','/admin/exams/merit-list','মেধা তালিকা', { icon: 'Medal', module: 'merit_list', tab: 'results' }),
       it('result-sheets','/admin/exams/result-sheets','ফাইনাল ফলাফল ও Tabulation', { icon: 'Trophy', module: 'result_sheets', tab: 'results' }),
@@ -344,6 +345,7 @@ export const MENU = {
     it('qb-withdrawals','/super-admin/qb/withdrawals','প্রশ্নব্যাংক: লেখকের টাকা তোলা',{icon:'Wallet'}),
     it('qb-exam-batches','/super-admin/qb/exam-batches','প্রশ্নব্যাংক: পরীক্ষা-ব্যাচ (SSC/HSC)',{icon:'CalendarCheck', since: 'R1'}),   // D165 ST.2
     it('qb-student-sources','/super-admin/qb/student-sources','প্রশ্নব্যাংক: শিক্ষার্থী যে উৎসের প্রশ্ন দেখবে',{icon:'ListChecks', since: 'R3'}),   // D382 QBSRC.2
+    it('qb-comment-reviews','/super-admin/qb/comments','প্রশ্নব্যাংক: রিপোর্ট করা মন্তব্য',{icon:'MessageCircle', since: 'R1'}),   // D387 QBL.3
     it('ai-help','/super-admin/ai-help','AI সহকারী: নির্দেশনা',{icon:'LifeBuoy', since: 'R1'}),   // D166 AI-Q4 part 2
     it('ai-platform','/super-admin/ai','AI সহকারী: সেটিং ও রিপোর্ট',{icon:'Sparkles', since: 'R1'}),   // D164 AI-P1.5
     it('subscriptions','/super-admin/subscriptions','সাবস্ক্রিপশন',{icon:'CreditCard', since: 'R3'}),   // D187 SUB.3

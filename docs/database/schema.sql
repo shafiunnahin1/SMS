@@ -5041,3 +5041,42 @@ CREATE TABLE qb_question_reads (
     FOREIGN KEY (student_user_id) REFERENCES users(id),
     FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id) ON DELETE CASCADE
 );
+
+-- D387 (3) QBL.3: comments on a question, shared by all institutions; the row belongs to its writer's institution and is read elsewhere only
+-- through App\Services\Learner\QuestionComments (role and class, never a name or an institution)
+CREATE TABLE qb_question_comments (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NULL,                 -- NULL (with body NULL) = taken away; kept only because others replied
+    qb_question_id BIGINT UNSIGNED NOT NULL,
+    parent_id BIGINT UNSIGNED NULL,               -- one level: a reply to a reply stands under the same comment
+    author_role VARCHAR(10) NOT NULL,             -- student | teacher (the head teacher writes as teacher)
+    qb_class_level_id BIGINT UNSIGNED NULL,       -- a student's class when it was written
+    body VARCHAR(1000) NULL,
+    hidden_at TIMESTAMP NULL,                     -- hidden by an admin; 3 reports since the last look hide it too, worked out when read
+    hidden_by BIGINT UNSIGNED NULL,
+    cleared_reports INT UNSIGNED NOT NULL DEFAULT 0,   -- how many reports there were at the last look
+    created_at TIMESTAMP NULL,
+    updated_at TIMESTAMP NULL,
+    INDEX idx_qb_question_comments_question (qb_question_id, parent_id, id),
+    INDEX idx_qb_question_comments_inst (institution_id, id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (qb_question_id) REFERENCES qb_questions(id) ON DELETE CASCADE,
+    FOREIGN KEY (parent_id) REFERENCES qb_question_comments(id) ON DELETE SET NULL,
+    FOREIGN KEY (qb_class_level_id) REFERENCES qb_class_levels(id) ON DELETE SET NULL,
+    FOREIGN KEY (hidden_by) REFERENCES users(id) ON DELETE SET NULL
+);
+
+CREATE TABLE qb_question_comment_reports (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,      -- the reporter's
+    qb_question_comment_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_question_comment_report (qb_question_comment_id, user_id),
+    INDEX idx_qb_question_comment_reports_inst (institution_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (qb_question_comment_id) REFERENCES qb_question_comments(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);

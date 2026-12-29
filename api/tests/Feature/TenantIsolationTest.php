@@ -438,6 +438,16 @@ class TenantIsolationTest extends TestCase
             'DELETE api/v1/student/qb/lists/{id}/questions/{questionId}' => null,
             'PUT api/v1/student/qb/reads/{questionId}' => null,
             'DELETE api/v1/student/qb/reads/{questionId}' => null,
+            // D387 QBL.3: catalogue question ids; a comment is shared, only its writer deletes it (QuestionCommentsTest)
+            'GET api/v1/student/qb/questions/{id}/comments' => null,
+            'POST api/v1/student/qb/questions/{id}/comments' => null,
+            'DELETE api/v1/student/qb/comments/{id}' => null,
+            'POST api/v1/student/qb/comments/{id}/report' => null,
+            'GET api/v1/question-bank/questions/{id}/comments' => null,
+            'POST api/v1/question-bank/questions/{id}/comments' => null,
+            'DELETE api/v1/question-bank/comments/{id}' => null,
+            'POST api/v1/question-bank/comments/{id}/report' => null,
+            'PUT api/v1/question-bank/comment-reviews/{id}' => fn (array $other) => $this->seedQuestionComment($other),
             // QB.10: student-only routes (the admin is 403); catalogue rows (packages, quizzes) and the student's own attempts -
             // QbQuizTest: another student's attempt is a 404
             'POST api/v1/student/qb/quiz-packages/{id}/buy' => null,
@@ -1078,6 +1088,14 @@ class TenantIsolationTest extends TestCase
             $form = \App\Models\QbOmrForm::firstOrCreate(['qb_paper_id' => $paper], ['code' => 'ISO' . $t['institution']->id, 'settings_json' => []]);
             return \App\Models\QbOmrScan::create(['qb_omr_form_id' => $form->id, 'layout_version' => 1, 'answers_json' => [], 'answered_count' => 0, 'status' => 'needs_review', 'source' => 'upload'])->id;
         });
+    }
+
+    private function seedQuestionComment(array $t): int   // D387 QBL.3
+    {
+        $subject = \App\Models\QbSubject::create(['name_bn' => 'ব', 'name_en' => 'S']);
+        $question = \App\Models\QbQuestion::create(['qb_subject_id' => $subject->id, 'qb_chapter_id' => \App\Models\QbChapter::create(['qb_subject_id' => $subject->id, 'name_bn' => '১', 'name_en' => '1'])->id,
+            'qb_question_type_id' => \App\Models\QbQuestionType::firstOrCreate(['slug' => 'mcq'], ['name_bn' => 'ব', 'name_en' => 'MCQ', 'family' => 'mcq'])->id, 'question_text' => 'Q', 'status' => 'published', 'created_by' => $t['admin']->id]);
+        return Tenancy::as($t['institution'], fn () => \App\Models\QbQuestionComment::create(['user_id' => $t['admin']->id, 'qb_question_id' => $question->id, 'author_role' => 'teacher', 'body' => 'x'])->id);
     }
 
     private function seedPaperFolder(array $t): int

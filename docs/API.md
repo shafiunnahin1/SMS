@@ -581,7 +581,12 @@ PUT|DELETE /student/qb/lists/{id}/questions/{questionId}   a question the studen
 PUT|DELETE /student/qb/lists/{id}/reminder     D387 QBL.2, Bangladesh time: {at: 'YYYY-MM-DDTHH:MM'} once (to come, within a year) or {days: [1..7], time: 'HH:MM'}; `reminder` {at, days} on each list
 POST /student/qb/lists/{id}/read               marks the whole list read; {marked: [ids]} = those not read before
 PUT|DELETE /student/qb/reads/{questionId}, POST /student/qb/reads/undo {question_ids}
-GET  /student/qb/questions                     also ?list_id=&read=0|1; each row has read and list_ids
+GET  /student/qb/questions                     also ?list_id=&read=0|1; each row has read, list_ids and comments (their number; null while the answer is not open, or comments are off)
+GET|POST /student/qb/questions/{id}/comments   D387 QBL.3; ?page=; POST {body, parent_id?} (1000 characters, 30 a day; no phone number, email or link). A comment: id, body, role, class, name (own institution only), mine, reported, hidden, removed, created_at, replies
+DELETE /student/qb/comments/{id}               an own comment            POST /student/qb/comments/{id}/report   once a person; 3 reports hide it
+the same four under /question-bank             admin, teacher; for a question the institution has bought
+GET /question-bank/comment-reviews             admin (page qb-comments): reported or hidden comments written in the institution; PUT /{id} {hidden}; PUT /question-bank/comment-settings {enabled}
+GET /super/qb/comment-reviews                  super_admin: of every institution, with its name, without the writer's; PUT /{id} {hidden}
 ```
 
 ### Public Website & Admission — docs/modules/public-website.md

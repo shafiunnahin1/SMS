@@ -62,11 +62,12 @@ class QbStudentController extends Controller
         $labels = $this->sources->labels(collect($page->items())->pluck('id')->all());
         $ids = collect($page->items())->pluck('id')->all();
         $open = $this->owned($request->user(), 'question', $ids);
+        $talk = app(\App\Services\Learner\QuestionComments::class)->counts($open);                     // D387 (3) QBL.3: only where the answer is open
         $read = (clone $marks)->whereIn('qb_question_id', $ids)->pluck('qb_question_id')->all();
         $kept = QbStudentListItem::whereIn('qb_question_id', $ids)->whereIn('qb_student_list_id', (clone $mine)->select('id'))->get(['qb_question_id', 'qb_student_list_id'])->groupBy('qb_question_id');
         return response()->json(['success' => true,
             'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + ['sources' => $labels[$q->id] ?? [],
-                'read' => in_array($q->id, $read), 'list_ids' => ($kept[$q->id] ?? collect())->pluck('qb_student_list_id')->values()->all(),
+                'comments' => $talk[$q->id] ?? null, 'read' => in_array($q->id, $read), 'list_ids' => ($kept[$q->id] ?? collect())->pluck('qb_student_list_id')->values()->all(),
                 'class_level_ids' => $q->classLevels->pluck('id')->values()->all(),
                 'type' => $q->type ? $q->type->only(['id', 'slug', 'name_bn', 'name_en']) + ['structure' => $q->type->ui_config['structure'] ?? null] : null,   // how the page draws it
                 'price' => in_array($q->id, $open, true) ? null : $this->quote($request->user(), 'question', $q)['price']])->values(),
@@ -240,7 +241,7 @@ class QbStudentController extends Controller
     }
 
     /** The self-registered student's own class (D165), else the platform class of the student's program (programs.qb_class_level_id), or null */
-    private function myClass(User $user): ?int
+    public function myClass(User $user): ?int
     {
         if ($own = \App\Models\LearnerProfile::where('user_id', $user->id)->value('qb_class_level_id')) return (int) $own;
         $programId = Student::where('user_id', $user->id)->value('program_id');

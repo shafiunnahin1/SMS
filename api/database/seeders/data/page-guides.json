@@ -2707,20 +2707,22 @@
   "title_en": "Question bank",
   "steps_bn": [
    "কী কাজে: তৈরি প্রশ্নের ভাণ্ডার থেকে প্রশ্ন খোঁজা, কেনা আর প্রশ্নপত্রে নেওয়া।",
-   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র, প্রশ্নব্যাংকের খরচ আর প্রশ্নের মন্তব্য পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "শ্রেণি, বিষয়, অধ্যায় ও ধরন দিয়ে প্রশ্ন খুঁজুন।",
    "\"উত্তর ও সমাধান দেখান\" চাপে প্রশ্ন যাচাই করুন।",
    "প্রশ্ন বেছে নিন; না কেনা প্রশ্ন আগে কিনতে হয় (প্রতিষ্ঠানের ওয়ালেট থেকে)।",
    "বাছাই করা প্রশ্ন প্রশ্নপত্রে যোগ করুন।",
+   "\"মন্তব্য\" চেপে প্রশ্ন নিয়ে মন্তব্য পড়ুন, লিখুন বা কারও মন্তব্যের উত্তর দিন; উত্তর খোলা থাকলেই বোতামটি আসে। অন্য প্রতিষ্ঠানের কেউ আপনার নাম দেখেন না। খারাপ মন্তব্যে \"রিপোর্ট\" চাপুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
    "What for: searching, buying and adding questions from the ready question store to a paper.",
-   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
+   "The tabs on top hold the question bank, question papers, question bank spending and question comments side by side; only the tabs you are allowed show.",
    "Find questions by class, subject, chapter and type.",
    "Check them with \"Show answer & solution\".",
    "Select questions; unbought ones must be bought first (from the institution wallet).",
    "Add the selected questions to a question paper.",
+   "Press \"Comments\" to read, write or answer comments on a question; the button shows once its answer is open. Nobody in another institution sees your name. Press \"Report\" on a bad comment.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
@@ -2739,7 +2741,7 @@
   "title_en": "Question papers",
   "steps_bn": [
    "কী কাজে: প্রশ্নব্যাংক থেকে প্রশ্ন নিয়ে পরীক্ষার প্রশ্নপত্র বানানো আর ছাপা।",
-   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র, প্রশ্নব্যাংকের খরচ আর প্রশ্নের মন্তব্য পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন প্রশ্নপত্র\" চাপুন; দরকার হলে ফোল্ডার বেছে নিন।",
    "প্রশ্নব্যাংক থেকে প্রশ্ন যোগ করুন এবং পূর্ণ নম্বর দেখুন।",
    "গুছিয়ে রাখতে \"নতুন ফোল্ডার\" বানিয়ে প্রশ্নপত্র সরান।",
@@ -2748,7 +2750,7 @@
   ],
   "steps_en": [
    "What for: building exam question papers from the question bank and printing them.",
-   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
+   "The tabs on top hold the question bank, question papers, question bank spending and question comments side by side; only the tabs you are allowed show.",
    "Press \"New question paper\"; pick a folder if needed.",
    "Add questions from the question bank and see the full marks.",
    "Make a \"New folder\" and move papers to keep them tidy.",
@@ -2771,7 +2773,7 @@
   "title_en": "Question bank spending",
   "steps_bn": [
    "কী কাজে: প্রশ্ন কিনতে কোন শিক্ষক কত খরচ করলেন দেখা আর মাসিক সীমা দেওয়া।",
-   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র আর প্রশ্নব্যাংকের খরচ পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র, প্রশ্নব্যাংকের খরচ আর প্রশ্নের মন্তব্য পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "তারিখ দিয়ে খরচের সময়কাল বেছে নিন।",
    "প্রত্যেক শিক্ষকের মোট খরচ ও কেনা প্রশ্ন দেখুন।",
    "প্রতি শিক্ষকের মাসিক সীমা (৳) দিন; খালি = কোনো সীমা নেই।",
@@ -2780,7 +2782,7 @@
   ],
   "steps_en": [
    "What for: seeing how much each teacher spent buying questions and setting a monthly limit.",
-   "The tabs on top hold the question bank, question papers and question bank spending side by side; only the tabs you are allowed show.",
+   "The tabs on top hold the question bank, question papers, question bank spending and question comments side by side; only the tabs you are allowed show.",
    "Pick the period with the dates.",
    "See each teacher's total and items bought.",
    "Set each teacher's monthly cap (৳); empty = no cap.",
@@ -2796,6 +2798,34 @@
    "No cap, so spending runs high.",
    "A cap too low for teachers to buy.",
    "Looking at the wrong period."
+  ]
+ },
+ "admin/question-bank/comments": {
+  "title_bn": "প্রশ্নের মন্তব্য",
+  "title_en": "Question comments",
+  "steps_bn": [
+   "কী কাজে: এই প্রতিষ্ঠানের কেউ প্রশ্নে যে মন্তব্য লিখেছেন আর অন্যরা রিপোর্ট করেছেন, তা দেখে সিদ্ধান্ত নেওয়া।",
+   "এই পাতার ওপরের ট্যাবে প্রশ্নব্যাংক, প্রশ্নপত্র, প্রশ্নব্যাংকের খরচ আর প্রশ্নের মন্তব্য পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "৩ জন রিপোর্ট করলে মন্তব্যটি নিজে থেকেই লুকিয়ে যায়, আপনি দেখা পর্যন্ত।",
+   "মন্তব্য পড়ে খারাপ হলে \"লুকান\", ঠিক থাকলে \"ঠিক আছে, রাখুন\" বা \"আবার দেখান\" চাপুন।",
+   "\"মন্তব্য বন্ধ করুন\" চাপলে এই প্রতিষ্ঠানের শিক্ষার্থী ও শিক্ষকেরা মন্তব্য দেখতে বা লিখতে পারবেন না; একই বোতামে আবার চালু হয়।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
+  ],
+  "steps_en": [
+   "What for: looking at comments on questions written by people of this institution that others have reported.",
+   "The tabs on top hold the question bank, question papers, question bank spending and question comments side by side; only the tabs you are allowed show.",
+   "After 3 reports a comment is hidden by itself until you look at it.",
+   "Read it: press \"Hide\" if it is bad, \"Fine, keep it\" or \"Show again\" if it is not.",
+   "\"Turn comments off\" stops students and teachers of this institution from reading or writing comments; the same button turns them on again.",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
+  ],
+  "mistakes_bn": [
+   "না পড়ে শুধু রিপোর্ট দেখে লুকানো।",
+   "কে রিপোর্ট করেছেন তা খোঁজা; এটি কাউকে দেখানো হয় না।"
+  ],
+  "mistakes_en": [
+   "Hiding a comment because of a report without reading it.",
+   "Looking for who reported it; nobody is shown that."
   ]
  },
  "admin/quiz": {
@@ -4127,13 +4157,15 @@
    "বিষয়, অধ্যায় ও ধরন দিয়ে প্রশ্ন ছাঁকুন।",
    "দরকারি প্রশ্নে টিক দিন বা \"সব বাছুন\"।",
    "না-কেনা প্রশ্ন থাকলে দাম দেখে কিনুন; টাকা প্রতিষ্ঠানের ওয়ালেট থেকে যায়।",
-   "বাছাই প্রশ্ন প্রশ্নপত্রে যোগ করুন।"
+   "বাছাই প্রশ্ন প্রশ্নপত্রে যোগ করুন।",
+   "\"মন্তব্য\" চেপে প্রশ্ন নিয়ে মন্তব্য পড়ুন, লিখুন বা কারও মন্তব্যের উত্তর দিন; উত্তর খোলা থাকলেই বোতামটি আসে। অন্য প্রতিষ্ঠানের কেউ আপনার নাম দেখেন না। খারাপ মন্তব্যে \"রিপোর্ট\" চাপুন।"
   ],
   "steps_en": [
    "Filter questions by subject, chapter and type.",
    "Tick the ones you need or \"Select all\".",
    "For questions not bought, check the price and buy; the institution wallet pays.",
-   "Add the selected questions to a paper."
+   "Add the selected questions to a paper.",
+   "Press \"Comments\" to read, write or answer comments on a question; the button shows once its answer is open. Nobody in another institution sees your name. Press \"Report\" on a bad comment."
   ],
   "mistakes_bn": [
    "দাম না দেখে অনেক প্রশ্ন কেনা।",
@@ -6768,14 +6800,16 @@
    "\"উৎস\" থেকে বোর্ড বা পরীক্ষার নাম বাছলে শুধু সেই উৎসের প্রশ্ন দেখায়। প্রতিটি প্রশ্নের নিচে তার উৎস লেখা থাকে।",
    "না-কেনা অংশ ওয়ালেট থেকে কিনুন; মেয়াদ দেখায়।",
    "\"তালিকায় রাখুন\" চেপে প্রশ্ন পছন্দের তালিকায় বা নিজের নামে বানানো তালিকায় রাখুন। পড়া শেষে \"পড়া হয়েছে\" চিহ্ন দিন; পুরো তালিকায় একসাথেও দেওয়া যায়।",
-   "তালিকা বেছে \"পড়ার সময়\" চেপে একবারের বা সপ্তাহের বাছাই করা দিনের সময় দিন। সময় হলে ঘণ্টায় ও ফোনে নোটিফিকেশন যাবে; সব প্রশ্ন পড়া থাকলে যাবে না।"
+   "তালিকা বেছে \"পড়ার সময়\" চেপে একবারের বা সপ্তাহের বাছাই করা দিনের সময় দিন। সময় হলে ঘণ্টায় ও ফোনে নোটিফিকেশন যাবে; সব প্রশ্ন পড়া থাকলে যাবে না।",
+   "\"মন্তব্য\" চেপে প্রশ্ন নিয়ে মন্তব্য পড়ুন, লিখুন বা কারও মন্তব্যের উত্তর দিন; উত্তর খোলা থাকলেই বোতামটি আসে। অন্য প্রতিষ্ঠানের কেউ আপনার নাম দেখেন না। খারাপ মন্তব্যে \"রিপোর্ট\" চাপুন।"
   ],
   "steps_en": [
    "Pick the subject, chapter and topic.",
    "Pick a board or an exam under \"Source\" to see only its questions. The source is written under each question.",
    "Buy what is not bought from the wallet; the validity shows.",
    "Press \"Keep in a list\" to keep a question in your favourites or in a list you name yourself. Mark a question as read when you are done; a whole list can be marked at once.",
-   "Choose a list and press \"Reading time\" to set a time once or on chosen weekdays. The bell and your phone tell you when it comes, unless every question is read."
+   "Choose a list and press \"Reading time\" to set a time once or on chosen weekdays. The bell and your phone tell you when it comes, unless every question is read.",
+   "Press \"Comments\" to read, write or answer comments on a question; the button shows once its answer is open. Nobody in another institution sees your name. Press \"Report\" on a bad comment."
   ],
   "mistakes_bn": [
    "দাম ও মেয়াদ না দেখে কেনা।"

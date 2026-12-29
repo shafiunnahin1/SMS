@@ -49,6 +49,7 @@ class QbPurchaseController extends Controller
             ->with(['classLevels:id', 'occurrences'])
             ->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
         $open = QbUnlock::where('item_type', 'question')->whereIn('item_id', collect($page->items())->pluck('id'))->pluck('item_id')->map(fn ($v) => (int) $v)->all();
+        $talk = $request->user()->role === 'institution_staff' ? [] : app(\App\Services\Learner\QuestionComments::class)->counts($open);   // D387 (3) QBL.3
         $meta = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()];
         if (!empty($f['facets'])) $meta['facets'] = [
             'question_types' => \App\Models\QbQuestionType::orderBy('id')->get(['id', 'slug', 'name_bn', 'name_en']),
@@ -57,7 +58,7 @@ class QbPurchaseController extends Controller
         ];
         return response()->json(['success' => true,
             'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + [
-                'class_level_ids' => $q->classLevels->pluck('id')->values()->all(),
+                'class_level_ids' => $q->classLevels->pluck('id')->values()->all(), 'comments' => $talk[$q->id] ?? null,
                 'sources' => $q->occurrences->map(fn ($o) => $o->only(['board', 'institution_name', 'exam_type', 'year']))->values()->all(),
             ])->values(),
             'meta' => $meta]);

@@ -18,6 +18,7 @@ import MathText from '../../features/qb/MathText'
 import { BoardAnswer, BoardQuestion } from '../../features/qb/BoardQuestion'
 import QuestionCard from '../../features/qb/QuestionCard'
 import { ListBar, ListButtons, useStudentLists } from '../../features/qb/MyLists'
+import CommentsButton from '../../features/qb/MyComments'
 import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import { fmtDate } from '../../i18n/format'
 
@@ -162,7 +163,8 @@ export default function QbStudy({ initialTab = 'questions' }) {   // D195 STP.1:
                     body={<BoardQuestion q={x} type={typeOf(x)} english={english(x)} />} answer={x.unlocked && <BoardAnswer q={x} type={typeOf(x)} english={english(x)} />}
                     actions={<>{!x.unlocked && (x.price != null ? <Button onClick={() => buy('questions', x.id)} loading={busy} data-action="buy"><Lock aria-hidden="true" className="h-4 w-4" />{t('qbst.buy_resource', { price: x.price })}</Button>
                       : <span className="text-sm text-content-muted">{t('qbb.not_for_sale')}</span>)}
-                      {lists.data && <ListButtons q={x} lists={lists.data} reload={list.refetch} />}</>} />
+                      {lists.data && <ListButtons q={x} lists={lists.data} reload={list.refetch} />}
+                      <CommentsButton q={x} base="/student/qb" reload={list.refetch} /></>} />
                 ))}
               </div>
             ) : (

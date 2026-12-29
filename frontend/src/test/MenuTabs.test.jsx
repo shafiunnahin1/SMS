@@ -117,7 +117,7 @@ describe('exams menu tab groups (D360 MENU.10)', () => {
     expect(paths).not.toContain('/admin/question-bank/papers')
     expect(paths).not.toContain('/admin/question-bank/spending')
     expect(paths).not.toContain('/admin/exams/result-sheets')
-    expect(tabsFor(nav, '/admin/question-bank/spending').map(i => i.path)).toEqual(['/admin/question-bank', '/admin/question-bank/papers', '/admin/question-bank/spending'])
+    expect(tabsFor(nav, '/admin/question-bank/spending').map(i => i.path)).toEqual(['/admin/question-bank', '/admin/question-bank/papers', '/admin/question-bank/spending', '/admin/question-bank/comments'])
     expect(tabsFor(nav, '/admin/exams/merit-list').map(i => i.path)).toEqual(['/admin/exams/merit-list', '/admin/exams/result-sheets'])
   })
   it('gives a merit-list-only tick no tabulation tab', () => {

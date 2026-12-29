@@ -90,7 +90,7 @@ final class AdminPageRoutes
         ['* exams/{id}/subjects/{subjectId}/mcq-import', ['results']], ['* exams/{id}/subjects/{subjectId}/marks', ['results']], ['* exams/{id}/subjects/{subjectId}/submission', ['results']],
         ['* exams*', ['exams']], ['* exam-groups*', ['exams', 'result-sheets']], ['* results*', ['results']], ['* result-sheets*', ['result-sheets']],
         ['* online-exams*', ['quiz']], ['* online-exam-questions/*', ['quiz']], ['* exam-attempts/*', ['quiz']],
-        ['* question-bank/spending', ['qb-spending']], ['* question-bank/caps', ['qb-spending']],
+        ['* question-bank/spending', ['qb-spending']], ['* question-bank/caps', ['qb-spending']], ['* question-bank/comment-reviews*', ['qb-comments']], ['* question-bank/comment-settings', ['qb-comments']],
         ['POST question-bank/papers', ['qb-papers', 'question-bank']],   // the question page's "make a paper"
         ['* question-bank/papers*', ['qb-papers']], ['* question-bank/paper-folders*', ['qb-papers']], ['* question-bank/omr-scans/*', ['qb-papers']],
         ['* question-bank/concepts*', ['question-bank', 'study-materials']], ['* question-bank/resources*', ['question-bank', 'study-materials']],

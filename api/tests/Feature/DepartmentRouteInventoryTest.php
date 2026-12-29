@@ -157,6 +157,21 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d387_comment_routes_are_never_a_staff_duty_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $this->assertCount(13, DepartmentRouteCatalog::D387_COMMENTS);
+        foreach (DepartmentRouteCatalog::D387_COMMENTS as $entry) {
+            $roles = match (true) { str_contains($entry['uri'], '/super/') => ['super_admin'], str_contains($entry['uri'], '/student/') => ['student'], str_contains($entry['uri'], 'comment-') => ['admin'], default => ['admin', 'teacher'] };
+            $this->assertSame(['D387', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
     public function test_d387_student_list_routes_are_the_students_own_and_match_live_routes(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);

@@ -219,6 +219,8 @@ const QbPaperEdit       = lazy(() => import('../pages/qb/QbPaperEdit'))
 const QbOmr             = lazy(() => import('../pages/qb/QbOmr'))
 const AiChat            = lazy(() => import('../pages/ai/AiChat'))   // D164 AI-P1.3
 const QbExamBatches     = lazy(() => import('../pages/super/QbExamBatches'))   // D165 ST.2
+const QbComments        = lazy(() => import('../pages/qb/QbComments'))   // D387 QBL.3
+const QbCommentReviews  = lazy(() => import('../pages/super/QbCommentReviews'))   // D387 QBL.3
 const QbStudentSources  = lazy(() => import('../pages/super/QbStudentSources'))   // D382 QBSRC.2
 const AiPlatform        = lazy(() => import('../pages/super/AiPlatform'))   // D164 AI-P1.5
 const ModulePrices      = lazy(() => import('../pages/super/ModulePrices'))   // D187 SUB.3
@@ -285,6 +287,7 @@ export const tenantRoutes = [
     { path: 'ai-help', element: S(HelpArticles) },   // D166 AI-Q4 part 2
     { path: 'study-materials', element: S(QbLibrary) },   // D134: concepts and resources
     { path: 'question-bank/spending', element: S(QbSpending) },   // QB.7
+    { path: 'question-bank/comments', element: S(QbComments) },   // D387 QBL.3
     { path: 'question-bank/papers', element: S(QbPapers) },   // QB.8
     { path: 'question-bank/all-questions', element: S(QbAllQuestions) },   // D133: qbank's All Questions
     { path: 'question-bank/papers/:id', element: S(QbPaperEdit) },
@@ -483,6 +486,7 @@ export const centralRoutes = [
     { path: 'subscriptions', element: S(SubscriptionStatus) },
     { path: 'ai-help', element: S(HelpArticles, { mode: 'super' }) },   // D166 AI-Q4 part 2
     { path: 'qb/exam-batches', element: S(QbExamBatches) },   // D165 ST.2
+    { path: 'qb/comments', element: S(QbCommentReviews) },   // D387 QBL.3
     { path: 'qb/student-sources', element: S(QbStudentSources) },   // D382 QBSRC.2
   ]),
   // D65 QB.2: the question-bank writers' panel (writers, moderators and the Super Admin)

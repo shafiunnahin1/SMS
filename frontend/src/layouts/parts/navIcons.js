@@ -11,7 +11,7 @@ export const ITEM_ICONS = {
   programs: 'School', batches: 'Layers', 'next-year': 'CalendarPlus', 'roll-setup': 'ListOrdered', 'year-sections': 'Split', 'year-end': 'CalendarPlus', subjects: 'BookOpen',
   routine: 'CalendarClock', substitution: 'Repeat', calendar: 'CalendarDays', syllabus: 'BookOpenCheck', homework: 'NotebookPen', 'online-class': 'Video', promotion: 'TrendingUp',
   results: 'FileCheck', exams: 'ClipboardCheck', 'question-bank': 'Library', ai: 'Sparkles', 'qb-papers': 'FileText', 'study-materials': 'FolderOpen',
-  'qb-spending': 'Receipt', 'admit-cards': 'Ticket', 'merit-list': 'Trophy', 'result-sheets': 'Sheet', quiz: 'MonitorCheck',
+  'qb-spending': 'Receipt', 'qb-comments': 'MessageCircle', 'admit-cards': 'Ticket', 'merit-list': 'Trophy', 'result-sheets': 'Sheet', quiz: 'MonitorCheck',
   collect: 'HandCoins', dues: 'AlertCircle', 'fee-reminders': 'BellRing', installments: 'CalendarRange', categories: 'Tags', waivers: 'BadgePercent', online: 'CreditCard', refunds: 'BadgeX',
   scholarships: 'Medal', expenses: 'Wallet', cashbook: 'BookText', teacher_payouts: 'Banknote', payouts: 'Banknote', 'acc-vouchers': 'Receipt',
   'acc-accounts': 'ListTree', 'acc-budgets': 'PiggyBank', 'acc-bank': 'Landmark', 'acc-reports': 'LineChart',

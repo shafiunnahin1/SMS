@@ -19,6 +19,7 @@ class QuestionAnswerNeverLeaksTest extends TestCase
 
     /** Files that may touch the question models directly (each with its reason); everything else must use the public resource */
     private const DIRECT = [
+        'app/Services/Learner/QuestionComments.php' => 'D387 QBL.3: finds a question and gives the reviewers its question_text only, never an answer',
         'app/Http/Controllers/QuestionBank/QbQuestionController.php' => "the writers' panel (central host, writer roles only)",
         'app/Http/Controllers/QuestionBank/QbCurriculumController.php' => 'only asks whether a curriculum node is in use',
         'app/Http/Controllers/QuestionBank/QbWriterController.php' => "counts a writer's questions for the Super Admin",

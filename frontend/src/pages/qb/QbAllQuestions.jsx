@@ -17,6 +17,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import QuestionCard from '../../features/qb/QuestionCard'
+import CommentsButton from '../../features/qb/MyComments'
 import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import BuyButton from '../../features/qb/BuyButton'
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
@@ -207,7 +208,7 @@ export default function QbAllQuestions() {
               classes={q.class_level_ids.slice(0, 3).map(id => nm(classes[id])).filter(Boolean).join(', ')}
               source={q.sources[0] && [q.sources[0].board, q.sources[0].institution_name, q.sources[0].exam_type, q.sources[0].year].filter(Boolean).join(' · ')}
               lead={<input type="checkbox" aria-label={t('qbaq.select_q', { n: code(q) })} title={!q.unlocked ? t('qbaq.buy_to_select') : undefined} checked={picked.has(q.id)} disabled={!q.unlocked} onChange={() => toggle(q)} className="mt-2 h-5 w-5" name={`q-${q.id}`} />}
-              actions={!q.unlocked && <BuyButton type="question" id={q.id} />} />
+              actions={<>{!q.unlocked && <BuyButton type="question" id={q.id} />}<CommentsButton q={q} base="/question-bank" reload={list.refetch} /></>} />
           ))}
           {meta && meta.last_page > 1 && (
             <div className="flex flex-wrap items-center gap-2 text-sm">

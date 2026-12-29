@@ -122,6 +122,9 @@ Route::prefix('v1')->group(function () {
         Route::put('/qb/exam-batches/{id}',           [\App\Http\Controllers\SuperAdmin\QbExamBatchController::class, 'update'])->whereNumber('id');
         Route::get('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'show']);   // D382 QBSRC.1
         Route::put('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'update']);
+        // D387 (3) QBL.3: reported comments of every institution
+        Route::get('/qb/comment-reviews',             [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'all']);
+        Route::put('/qb/comment-reviews/{id}',        [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'decide'])->whereNumber('id');
         // D164 AI-P1.5: the assistant's free answers and daily limit, and its usage report
         Route::get('/ai-settings',                    [\App\Http\Controllers\Ai\AiPlatformController::class, 'settings']);
         Route::put('/ai-settings',                    [\App\Http\Controllers\Ai\AiPlatformController::class, 'update']);
@@ -927,8 +930,18 @@ Route::prefix('v1')->group(function () {
                 Route::get('/omr-scans/{id}/image', [QbOmrFormController::class, 'scanImage'])->whereNumber('id');
                 Route::get('/papers/{id}/omr-form/results.csv', [QbOmrFormController::class, 'resultsCsv'])->whereNumber('id');
             });
+            // D387 (3) QBL.3: comments on questions; the reported ones and the institution's switch are the admin's
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/comment-reviews',            [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'index']);
+                Route::put('/comment-reviews/{id}',       [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'update'])->whereNumber('id');
+                Route::put('/comment-settings',           [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'settings']);
+            });
             // R2.1.5 (D126 (1)): qbank's folders for papers - the head teacher and teachers (not a D90 staff duty)
             Route::middleware('role:admin,teacher')->group(function () {
+                Route::get('/questions/{id}/comments',    [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'index'])->whereNumber('id');
+                Route::post('/questions/{id}/comments',   [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'store'])->whereNumber('id')->middleware('throttle:20,1');
+                Route::delete('/comments/{id}',           [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'destroy'])->whereNumber('id');
+                Route::post('/comments/{id}/report',      [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'report'])->whereNumber('id')->middleware('throttle:30,1');
                 Route::get('/paper-folders',              [QbPaperFolderController::class, 'index']);
                 Route::post('/paper-folders',             [QbPaperFolderController::class, 'store']);
                 Route::put('/paper-folders/{id}',         [QbPaperFolderController::class, 'update'])->whereNumber('id');
@@ -987,6 +1000,11 @@ Route::prefix('v1')->group(function () {
             Route::post('/reads/undo',                    [QbStudentListController::class, 'undo']);
             Route::put('/reads/{questionId}',             [QbStudentListController::class, 'read'])->whereNumber('questionId');
             Route::delete('/reads/{questionId}',          [QbStudentListController::class, 'unread'])->whereNumber('questionId');
+            // D387 (3) QBL.3: comments on a question whose answer the student may open
+            Route::get('/questions/{id}/comments',        [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'index'])->whereNumber('id');
+            Route::post('/questions/{id}/comments',       [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'store'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::delete('/comments/{id}',               [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'destroy'])->whereNumber('id');
+            Route::post('/comments/{id}/report',          [\App\Http\Controllers\QuestionBank\QbCommentController::class, 'report'])->whereNumber('id')->middleware('throttle:30,1');
         });
         // ── Question bank (D66, QB.10): the student's quizzes - free / public / package (while access lasts); marked on the server ──
         Route::middleware(['role:student', 'module:quiz'])->prefix('student/qb')->group(function () {

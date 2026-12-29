@@ -18,7 +18,7 @@ final class PortalPages
             'my-class' => null, 'attendance' => '#^student/attendance#', 'routine' => null, 'calendar' => null,
             'homework' => '#^student/homework#', 'syllabus' => '#^student/syllabus#', 'online-class' => '#^student/online-classes#',
             'materials' => '#^student/qb/(concepts|resources)#', 'results' => '#^student/(results|final-results|exams/)#',
-            'question-bank' => '#^student/qb/(questions|curriculum|packs|validity|orders|wallet-orders|lists|reads)#',
+            'question-bank' => '#^student/qb/(questions|curriculum|packs|validity|orders|wallet-orders|lists|reads|comments)#',
             'qb-quizzes' => '#^student/qb/(quizzes|quiz-packages|attempts)#', 'practice' => '#^student/qb/practice#',
             'mistakes' => '#^student/qb/mistakes#', 'quiz' => '#^student/online-exams#', 'ai' => null, 'fees' => '#^student/fees#',
             'wallet' => '#^student/wallet#', 'scholarships' => '#^student/scholarships#', 'awards' => '#^student/(awards|events)#',

@@ -443,4 +443,9 @@ return [
     'qb_list_name_taken' => 'You already have a list with this name.',
     'qb_list_time_past' => 'This time is over. Choose a time to come.',   // D387 (2) QBL.2
     'qb_list_time_far' => 'Choose a time within a year.',
+    'qb_comments_off' => 'Comments are off in your institution.',   // D387 (3) QBL.3
+    'qb_comments_locked' => 'You can read and write comments only where the answer is open to you.',
+    'qb_comment_contact' => 'A comment cannot hold a phone number, an email address or a link.',
+    'qb_comments_day' => 'You have written :n comments today. You can write again tomorrow.',
+    'qb_comment_own' => 'You cannot report your own comment.',
 ];

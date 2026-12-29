@@ -208,3 +208,6 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 409 | ফাঁকটির সিদ্ধান্ত আগেই হয়েছে | `presence_already_decided` |
 | 409 | এই দিনের একটি অনুরোধ আগেই অপেক্ষায় (`/presence/requests`, WIFI.6) | `attendance_request_waiting` |
 | 422 | শিক্ষার্থীর তালিকার সীমা ৫০টি, এক তালিকায় ৫০০ প্রশ্ন, পছন্দের তালিকা বদলায় না (`/student/qb/lists`, QBL.1) | `qb_lists_full`, `qb_list_full`, `qb_list_fixed` |
+| 403 | প্রতিষ্ঠানে মন্তব্য বন্ধ; বা প্রশ্নের উত্তর এই ব্যক্তির কাছে খোলা নয় (`…/questions/{id}/comments`, QBL.3) | `qb_comments_off`, `qb_comments_locked` |
+| 429 | এক দিনে ৩০টির বেশি মন্তব্য | `qb_comments_day` |
+| 422 | নিজের মন্তব্যে রিপোর্ট | `qb_comment_own` |
