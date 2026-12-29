@@ -1744,7 +1744,7 @@
   "steps_bn": [
    "কী কাজে: বেশি বা ভুল নেওয়া টাকা ফেরত দেওয়ার অনুরোধ অনুমোদন করা আর ফেরত দেওয়া লিখে রাখা।",
    "এই পাতার ওপরের ট্যাবে ছাড়, রিফান্ড ও বৃত্তি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
-   "রিফান্ডের অনুরোধ আসে ফি রসিদ থেকে।",
+   "\"রিফান্ডের অনুরোধ\" চেপে রসিদ নম্বর দিন, \"রসিদ খুঁজুন\" চাপুন, কোন খাতে কত ফেরত তা, মাধ্যম ও কারণ লিখে \"অনুরোধ পাঠান\" চাপুন।",
    "তালিকায় রসিদ নম্বর, অঙ্ক, পদ্ধতি ও কারণ দেখুন।",
    "যাচাই করে \"অনুমোদন\" বা \"প্রত্যাখ্যান\" করুন।",
    "টাকা ফেরত দেওয়ার পর \"টাকা ফেরত দিন\" চাপুন।",
@@ -1753,7 +1753,7 @@
   "steps_en": [
    "What for: approving requests to give back money taken in excess or by mistake, and recording the refund.",
    "The tabs on top hold waivers, refunds and scholarships side by side; only the tabs you are allowed show.",
-   "Refund requests start from a fee receipt.",
+   "Press \"Request a refund\", give the receipt number and press \"Find receipt\"; write how much to give back for which fee, the method and the reason, then \"Send request\".",
    "See the receipt number, amount, method and reason in the list.",
    "Check it and press \"Approve\" or \"Reject\".",
    "After paying the money back press \"Pay out\".",
@@ -2400,7 +2400,7 @@
   "steps_bn": [
    "কী কাজে: খাতা, কলম, পোশাকের মতো পণ্যের মজুদ, বিক্রি ও বিতরণের হিসাব রাখা।",
    "\"নতুন পণ্য\" চেপে কোড, নাম, একক, বিক্রয়মূল্য ও পুনঃক্রয়-সীমা দিন; বিক্রি করতে চাইলে \"বিক্রয়যোগ্য\" টিক দিন।",
-   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
+   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। টাকা দেওয়া হয়ে থাকলে মাধ্যম বাছুন, খরচটি নিজে থেকে \"আয়-ব্যয়\" ও ক্যাশবুকে ওঠে। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
    "বিক্রি হলে \"বিক্রি\" চেপে পরিমাণ ও টাকা নেওয়ার মাধ্যম দিন; টাকা ক্যাশবুকে ওঠে।",
    "বিনা মূল্যে দিলে \"বিতরণ\" চেপে পরিমাণ ও কাকে দেওয়া হলো লিখুন।",
    "\"কম মজুদ\" ঘরে \"হ্যাঁ\" দেখালে নতুন করে কিনুন।",
@@ -2409,19 +2409,19 @@
   "steps_en": [
    "What for: keeping the stock, sale and issue of goods such as notebooks, pens and uniforms.",
    "Press \"New item\" and give the code, name, unit, sale price and reorder level; tick \"Can be sold\" if it is for sale.",
-   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. The average cost is worked out by itself.",
+   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. If it is paid, choose how, and the cost goes to \"Income & expenses\" and the cash book by itself. The average cost is worked out by itself.",
    "For a sale press \"Sell\" and give the quantity and payment method; the money goes to the cash book.",
    "When giving without payment press \"Issue\" and write the quantity and whom it was issued to.",
    "When \"Low stock\" shows \"Yes\", buy again.",
    "Print: open the item list and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "\"গ্রহণ\" করলে কেনার খরচ ক্যাশবুকে যায় ভাবা; খরচটি \"আয়-ব্যয়\" পাতায় আলাদা লিখুন।",
+   "মাধ্যম বেছে \"গ্রহণ\" করার পর একই খরচ \"আয়-ব্যয়\" পাতায় আবার লেখা; তাতে খরচ দুবার ওঠে।",
    "একক-মূল্যের ঘরে মোট দাম লেখা।",
    "মজুদের বেশি বিক্রি বা বিতরণ করতে চাওয়া; নেওয়া হয় না।"
   ],
   "mistakes_en": [
-   "Thinking \"Receive\" puts the purchase in the cash book; write that cost on the \"Income & expenses\" page.",
+   "Writing the cost again on the \"Income & expenses\" page after receiving with a payment method; it is then counted twice.",
    "Writing the total price in the unit cost box.",
    "Trying to sell or issue more than the stock; it is refused."
   ]
@@ -5154,7 +5154,7 @@
   "steps_bn": [
    "কী কাজে: খাতা, কলম, পোশাকের মতো পণ্যের মজুদ, বিক্রি ও বিতরণের হিসাব রাখা।",
    "\"নতুন পণ্য\" চেপে কোড, নাম, একক, বিক্রয়মূল্য ও পুনঃক্রয়-সীমা দিন; বিক্রি করতে চাইলে \"বিক্রয়যোগ্য\" টিক দিন।",
-   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
+   "মাল এলে পণ্যের পাশে \"গ্রহণ\" চেপে পরিমাণ ও একক-মূল্য দিন। টাকা দেওয়া হয়ে থাকলে মাধ্যম বাছুন, খরচটি নিজে থেকে \"আয়-ব্যয়\" ও ক্যাশবুকে ওঠে। গড় ক্রয়মূল্য নিজে থেকে হিসাব হয়।",
    "বিক্রি হলে \"বিক্রি\" চেপে পরিমাণ ও টাকা নেওয়ার মাধ্যম দিন; টাকা ক্যাশবুকে ওঠে।",
    "বিনা মূল্যে দিলে \"বিতরণ\" চেপে পরিমাণ ও কাকে দেওয়া হলো লিখুন।",
    "\"কম মজুদ\" ঘরে \"হ্যাঁ\" দেখালে নতুন করে কিনুন।",
@@ -5163,19 +5163,19 @@
   "steps_en": [
    "What for: keeping the stock, sale and issue of goods such as notebooks, pens and uniforms.",
    "Press \"New item\" and give the code, name, unit, sale price and reorder level; tick \"Can be sold\" if it is for sale.",
-   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. The average cost is worked out by itself.",
+   "When goods arrive press \"Receive\" beside the item and give the quantity and unit cost. If it is paid, choose how, and the cost goes to \"Income & expenses\" and the cash book by itself. The average cost is worked out by itself.",
    "For a sale press \"Sell\" and give the quantity and payment method; the money goes to the cash book.",
    "When giving without payment press \"Issue\" and write the quantity and whom it was issued to.",
    "When \"Low stock\" shows \"Yes\", buy again.",
    "Print: open the item list and press \"Print\" on top. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],
   "mistakes_bn": [
-   "\"গ্রহণ\" করলে কেনার খরচ ক্যাশবুকে যায় ভাবা; খরচটি \"আয়-ব্যয়\" পাতায় আলাদা লিখুন।",
+   "মাধ্যম বেছে \"গ্রহণ\" করার পর একই খরচ \"আয়-ব্যয়\" পাতায় আবার লেখা; তাতে খরচ দুবার ওঠে।",
    "একক-মূল্যের ঘরে মোট দাম লেখা।",
    "মজুদের বেশি বিক্রি বা বিতরণ করতে চাওয়া; নেওয়া হয় না।"
   ],
   "mistakes_en": [
-   "Thinking \"Receive\" puts the purchase in the cash book; write that cost on the \"Income & expenses\" page.",
+   "Writing the cost again on the \"Income & expenses\" page after receiving with a payment method; it is then counted twice.",
    "Writing the total price in the unit cost box.",
    "Trying to sell or issue more than the stock; it is refused."
   ]
@@ -5242,6 +5242,7 @@
   "steps_bn": [
    "কী কাজে: বেশি বা ভুল নেওয়া ফি ফেরত দেওয়ার অনুরোধ দেখা, আর টাকা ফেরত দেওয়া লিখে রাখা।",
    "এই পাতার ওপরের ট্যাবে ছাড় ও রিফান্ড পাশাপাশি আছে।",
+   "\"রিফান্ডের অনুরোধ\" চেপে রসিদ নম্বর দিন, \"রসিদ খুঁজুন\" চাপুন, কোন খাতে কত ফেরত তা, মাধ্যম ও কারণ লিখে \"অনুরোধ পাঠান\" চাপুন।",
    "তালিকায় রসিদ নম্বর, পরিমাণ, মাধ্যম, কারণ ও অবস্থা দেখুন।",
    "অনুরোধ অনুমোদন বা প্রত্যাখ্যান করেন অ্যাডমিন; আপনি চাপলে কাজ হবে না।",
    "অনুমোদনের পর আগে টাকা ফেরত দিন, তারপর \"টাকা ফেরত দিন\" চাপুন।",
@@ -5250,6 +5251,7 @@
   "steps_en": [
    "What for: seeing the requests to give back a fee and recording that the money was given back.",
    "The tabs on top hold discounts and refunds side by side.",
+   "Press \"Request a refund\", give the receipt number and press \"Find receipt\"; write how much to give back for which fee, the method and the reason, then \"Send request\".",
    "See the receipt number, amount, method, reason and status in the list.",
    "The admin approves or rejects a request; it does not work for you.",
    "After approval give the money back first, then press \"Pay out\".",

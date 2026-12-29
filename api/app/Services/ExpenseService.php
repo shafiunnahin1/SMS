@@ -14,6 +14,8 @@ class ExpenseService
 {
     private array $newReceiptPaths = [];
     private const INPUT_FIELDS = ['category', 'title', 'amount', 'expense_date', 'note', 'payment_method', 'receipt', 'fund_id'];
+    /** the category of a store purchase paid when the goods were received (InventoryService); its ledger account is 1500, not an expense */
+    public const STORE_CATEGORY = 'মালামাল কেনা';
     private const FIELDS = ['category', 'title', 'amount', 'expense_date', 'note', 'receipt_path', 'payment_method', 'source', 'payroll_run_id', 'fund_id'];
 
     public function listing(array $filters)

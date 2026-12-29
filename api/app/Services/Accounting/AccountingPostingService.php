@@ -114,14 +114,14 @@ class AccountingPostingService
             'lines' => [...$debits, $this->line($this->accounting->moneyAccount($r->method)->code, 0, $total)]];
     }
 
-    /** expense: Dr mapped expense account (expense_map, else 5900) · Cr money; a negative (correction) row swaps the sides */
+    /** expense: Dr mapped expense account (expense_map, else 5900; a store purchase is stock, 1500) · Cr money; a negative (correction) row swaps the sides */
     private function expense(int $id): ?array
     {
         $e = Expense::find($id);
         if (!$e || in_array($e->source, self::OWN_EXPENSE_SOURCES, true)) return null;
         $p = Money::toPaisa((string) $e->amount); if ($p === 0) return null;
         $map = $this->accounting->settings()['expense_map'];
-        $code = is_array($map) && isset($map[$e->category]) ? (string) $map[$e->category] : '5900';
+        $code = is_array($map) && isset($map[$e->category]) ? (string) $map[$e->category] : ($e->category === \App\Services\ExpenseService::STORE_CATEGORY ? '1500' : '5900');
         $money = $this->accounting->moneyAccount($e->payment_method)->code;
         $lines = $p > 0 ? [$this->line($code, $p, 0), $this->line($money, 0, $p)] : [$this->line($money, -$p, 0), $this->line($code, 0, -$p)];
         return ['type' => 'payment', 'date' => $e->expense_date->toDateString(), 'narration' => mb_substr('Expense: '.$e->title, 0, 255), 'lines' => $lines];
@@ -165,7 +165,7 @@ class AccountingPostingService
 
     /**
      * store sale: Dr money · Cr 4400, and Dr 5700 · Cr 1500 at the item's moving-average cost; a money-back return reverses both.
-     * Receipts of stock (`receive`) carry no payment, so the supplier payment is an expense (map its category to 1500).
+     * A receipt of stock (`receive`) posts nothing here: when paid, its price is an expense row (category STORE_CATEGORY, account 1500).
      */
     private function store(int $id): ?array
     {

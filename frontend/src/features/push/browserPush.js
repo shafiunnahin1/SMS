@@ -17,7 +17,7 @@ const inApp = () => !!window.IPSLivePush || /IPSLiveAndroid/.test(navigator.user
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
 const write = (kept) => { try { kept ? localStorage.setItem(KEY, JSON.stringify(kept)) : localStorage.removeItem(KEY) } catch { /* storage blocked */ } }
 const limited = (work, ms) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))])
-const uuid = () => {                  // crypto.randomUUID is missing in older browsers
+export const uuid = () => {                  // crypto.randomUUID is missing in older browsers
   const b = crypto.getRandomValues(new Uint8Array(16))
   b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80
   return [...b].map((x, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + x.toString(16).padStart(2, '0')).join('')

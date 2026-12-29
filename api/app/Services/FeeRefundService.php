@@ -67,9 +67,10 @@ class FeeRefundService
 
     public function refundable(string $receipt): array
     {
-        $rows = FeePayment::where('receipt_no', $receipt)->whereNull('reverses_id')->where('paid_amount', '>', 0)->get();
+        $rows = FeePayment::with(['student' => fn ($q) => $q->withTrashed()->with('user:id,name'), 'feeCategory:id,name'])->where('receipt_no', $receipt)->whereNull('reverses_id')->where('paid_amount', '>', 0)->get();
         abort_if($rows->isEmpty(), 404);
         return $rows->map(fn ($line) => ['fee_payment_id' => $line->id, 'student_id' => $line->student_id,
+            'student_name' => $line->student?->user?->name ?? $line->student?->student_id, 'category' => $line->feeCategory?->name, 'month' => $line->month, 'online' => $line->online_payment_id !== null,
             'receipt_no' => $line->receipt_no, 'paid_amount' => $line->paid_amount,
             'refundable_amount' => Money::format($line->status === 'waived' || $line->online_payment_id ? 0 : max(0, $this->balance($line)))])->all();
     }

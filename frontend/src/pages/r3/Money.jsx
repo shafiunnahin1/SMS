@@ -8,6 +8,7 @@ import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
 import { useInstitutionName } from '../../features/brand/institutionName'
 import ResourcePage from '../../features/r3/ResourcePage'
+import RefundRequest from '../../features/r3/RefundRequest'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
@@ -39,7 +40,7 @@ export function Expenses() {
 }
 
 export function Refunds() {
-  return <ResourcePage title="r3.money.refunds" endpoint="fee-refunds" intro="r3.money.refunds_hint"
+  return <ResourcePage createWith={{ label: 'r3.refund.new', Form: RefundRequest }} title="r3.money.refunds" endpoint="fee-refunds" intro="r3.money.refunds_hint"
     columns={[{ key: 'original_receipt_no', label: 'r3.receipt_no' }, { key: 'amount', label: 'r3.amount', kind: 'money' }, { key: 'method', label: 'r3.method', kind: 'enum' },
       { key: 'reason', label: 'r3.reason' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
     actions={[{ key: 'approve', label: 'r3.approve', when: r => r.status === 'requested', path: r => `/fee-refunds/${r.id}/approve` },
@@ -56,7 +57,8 @@ export function Inventory() {
       { name: 'unit', label: 'r3.inv.unit' }, { name: 'sale_price', label: 'r3.inv.price', kind: 'money' }, { name: 'reorder_level', label: 'r3.inv.reorder' },
       { name: 'is_sellable', label: 'r3.inv.sellable', kind: 'checkbox' }] }}
     edit={{ fields: [{ name: 'name', label: 'r3.name', required: true }, { name: 'sale_price', label: 'r3.inv.price', kind: 'money' }, { name: 'reorder_level', label: 'r3.inv.reorder' }] }}
-    actions={[{ key: 'receive', label: 'r3.inv.receive', path: () => '/inventory/receive', body: r => ({ item_id: r.id }), fields: [...qty, { name: 'unit_amount', label: 'r3.inv.unit_cost', kind: 'money', required: true }] },
+    actions={[{ key: 'receive', label: 'r3.inv.receive', path: () => '/inventory/receive', body: r => ({ item_id: r.id }), fields: [...qty, { name: 'unit_amount', label: 'r3.inv.unit_cost', kind: 'money', required: true },
+        { name: 'payment_method', label: 'r3.inv.paid_by', kind: 'select', options: METHODS, wide: true }, { name: 'supplier', label: 'r3.inv.supplier' }, { name: 'reference', label: 'r3.inv.bill_no' }] },
       { key: 'sale', label: 'r3.inv.sell', when: r => r.is_sellable, path: () => '/inventory/sale', body: r => ({ item_id: r.id }), fields: [...qty, { name: 'payment_method', label: 'r3.method', kind: 'select', options: METHODS }] },
       { key: 'issue', label: 'r3.inv.issue', path: () => '/inventory/issue', body: r => ({ item_id: r.id }), fields: [...qty, { name: 'issued_to_type', label: 'r3.inv.issued_to', kind: 'select', options: ['student', 'teacher', 'staff', 'department'], required: true }, { name: 'note', label: 'r3.note', wide: true }] }]} />
 }

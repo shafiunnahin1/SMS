@@ -22,6 +22,7 @@ import MoreRows, { useMoreRows } from '../list/moreRows'
 // R3.12: one list page for the R3 money/HR screens. The page config names the endpoint, the columns, the create form and the row
 // actions; the server decides everything (roles, module, amounts) - a refused action shows the server's message, nothing is computed here.
 // `views`: a row button that only shows something (`onOpen(row)`), so it stays for a person who may only read.
+// `createWith`: { label, Form } for a new row that needs more than a list of fields; Form gets onClose and onSaved.
 // Column kinds: money (taka, LTR), status (StatusBadge), date (LTR), text (dir=auto). Field kinds: text, money, date, select, checkbox, textarea.
 // every row of a paged list (25 a page by default): a chooser that stops at the 25th person would hide the rest
 export async function everyRow(endpoint, params = {}) {
@@ -87,7 +88,7 @@ function FormModal({ open, title, fields, defaults, onClose, onSubmit }) {
   )
 }
 
-export default function ResourcePage({ title, endpoint, params, columns, create, edit, actions = [], views = [], pdfs = [], intro }) {
+export default function ResourcePage({ title, endpoint, params, columns, create, createWith, edit, actions = [], views = [], pdfs = [], intro }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const qc = useQueryClient()
@@ -139,7 +140,7 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
     ...columns.map((c, i) => ({ key: c.key, label: t(c.label), primary: i === 0, numeric: c.kind === 'money', render: r => cell(c, r) })),
     ...(edit || actions.length || views.length || pdfs.length ? [{ key: 'actions', label: t('common.actions'), action: true, render: r => <div className="flex flex-wrap gap-1">{rowActions(r)}</div> }] : []),
   ]
-  const modal = form?.mode === 'action'
+  const modal = form?.mode === 'with' ? null : form?.mode === 'action'
     ? { title: t(form.action.label), fields: form.action.fields, defaults: {}, submit: (v, se) => send(form.action.method ?? 'post', form.action.path(form.row), () => (form.action.prepare ? form.action.prepare(form.row, clean(v)) : { ...(form.action.body?.(form.row) ?? {}), ...clean(v) }), se, form.action.fields) }
     : form?.mode === 'edit'
       ? { title: t('common.edit'), fields: edit.fields, defaults: Object.fromEntries(edit.fields.map(f => [f.name, f.kind === 'date' && form.row[f.name] ? dayOf(form.row[f.name]) : form.row[f.name] ?? ''])),
@@ -148,8 +149,10 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
   return (
     <div>
       <PageHeader title={t(title)} subtitle={intro ? t(intro) : undefined}
-        actions={create ? <Button onClick={() => setForm({ mode: 'create' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(create.label)}</Button> : null} />
+        actions={create ? <Button onClick={() => setForm({ mode: 'create' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(create.label)}</Button>
+          : createWith ? <Button onClick={() => setForm({ mode: 'with' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(createWith.label)}</Button> : null} />
       <Card><List columns={cols} rows={list.rows} loading={list.isPending} error={list.isError && !list.rows.length} onRetry={list.refetch} /><MoreRows list={list} /></Card>
+      {form?.mode === 'with' && <createWith.Form onClose={() => setForm(null)} onSaved={() => { qc.invalidateQueries({ queryKey: [endpoint] }); setForm(null) }} />}
       {modal && <FormModal open title={modal.title} fields={modal.fields} defaults={modal.defaults} onClose={() => setForm(null)} onSubmit={modal.submit} />}
     </div>
   )
