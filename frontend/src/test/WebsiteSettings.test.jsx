@@ -12,6 +12,8 @@ vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi
 const data = { enabled: false, headline: 'Dhanmondi', tagline: '', about: 'A good school', show_programs: true, show_notices: true, admission_open: true, admission_message: '',
   contact: { phone: '', email: '', address: '', map_url: '', map_place: '', facebook_url: '', whatsapp: '' }, seo: { title: '', description: '' }, alert_sms: false, hero_url: null, site_url: 'https://dhanmondi.example.test' }
 const at = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><WebsiteSettings /></MemoryRouter></QueryClientProvider>)
+// the fields stand a moment before the data is put into them; what is typed in between is lost, so wait for the data first
+const filled = () => screen.findByDisplayValue('Dhanmondi')
 
 // D202 PUB.3: the admin's website screen - counts, the Google preview, saving (switching the site on updates the app at once),
 // and the server's link error shown on its field.
@@ -39,6 +41,7 @@ describe('website settings (D202 PUB.3)', () => {
   it('shows the server error on the link field', async () => {
     api.put.mockRejectedValue({ response: { data: { errors: { 'contact.map_url': ['The map link must start with https://'] } } } })
     at()
+    await filled()
     fireEvent.change(await screen.findByLabelText('Map link'), { target: { value: 'http://x' } })
     fireEvent.click(screen.getByText('Save'))
     expect(await screen.findByText('The map link must start with https://')).toBeInTheDocument()
@@ -47,6 +50,7 @@ describe('website settings (D202 PUB.3)', () => {
   // D370 WEBD.8 (4)
   it('says which Facebook link the home page can show', async () => {
     at()
+    await filled()
     const field = await screen.findByLabelText(/^Facebook page link/)
     expect(field.closest('div')).toHaveTextContent('Give the address of a public Facebook page')
     expect(field.closest('div')).toHaveTextContent('A profile, group, share or post link shows no posts.')
@@ -56,6 +60,7 @@ describe('website settings (D202 PUB.3)', () => {
   it('takes the place for the map, and shows it on Google Maps before saving', async () => {
     api.put.mockImplementation((url, body) => Promise.resolve({ data: { data: { ...data, ...body } } }))
     at()
+    await filled()
     const field = await screen.findByLabelText('Place on the map')
     expect(field.closest('div')).toHaveTextContent(/its name with the upazila, or its coordinates/)
     expect(field.closest('div')).toHaveTextContent(/If empty, the map looks for the address/)
@@ -74,6 +79,7 @@ describe('website settings (D202 PUB.3)', () => {
   it('shows the refusal of a web link on the place field', async () => {
     api.put.mockRejectedValue({ response: { data: { errors: { 'contact.map_place': ['Not a web link here'] } } } })
     at()
+    await filled()
     const field = await screen.findByLabelText('Place on the map')
     fireEvent.change(field, { target: { value: 'https://maps.app.goo.gl/x' } })
     fireEvent.click(screen.getByText('Save'))
