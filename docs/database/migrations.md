@@ -591,3 +591,7 @@ php artisan make:migration update_the_hours_page_guides   # D386 HRS.2: data onl
 php artisan make:migration update_the_sms_settings_page_guide   # D386 WAKE.1: data only, two guide texts nobody has edited (SMS settings, router page)
 php artisan make:migration update_the_browser_attendance_page_guides   # D383 WIFI.3: data only, four guide texts nobody has edited
 ```
+
+```bash
+php artisan make:migration add_teachers_institution_type   # D390 TCH.1: institutions.institution_type gains `teachers`
+```

@@ -11,12 +11,14 @@ import { Input, PasswordInput, Select } from '../../components/FormField'
 import AuthFrame from '../auth/AuthFrame'
 
 // D165 (1) ST.1 /learner-signup (central host): a student registers with a name, their own mobile and a password (no guardian, no
-// age), picks a class, gets a code on that mobile and enters it; then logs in on the learners host (login_host from the server)
-export default function LearnerSignup() {
+// age), picks a class, gets a code on that mobile and enters it; then logs in on the learners host (login_host from the server).
+// D390 (4) TCH.1: the same form without a class makes a teacher's own account (pages/central/TeacherSignup.jsx)
+export default function LearnerSignup({ teacher = false }) {
+  const url = teacher ? '/public/teacher-accounts' : '/public/learners'
   const { t, i18n } = useTranslation()
   const [pending, setPending] = useState(null)        // { id, phone }
   const [done, setDone] = useState(null)              // { login_host, login }
-  const classes = useQuery({ queryKey: ['learner-class-levels'], queryFn: () => api.get('/public/learners/class-levels').then(r => r.data.data) })
+  const classes = useQuery({ queryKey: ['learner-class-levels'], enabled: !teacher, queryFn: () => api.get('/public/learners/class-levels').then(r => r.data.data) })
   const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm()
   const code = useForm()
   const toast = (m) => useUiStore.getState().addToast(m, 'error')
@@ -29,21 +31,21 @@ export default function LearnerSignup() {
   const submit = async (v) => {
     try {
       await ensureCsrf()
-      const { data } = await api.post('/public/learners', { ...v, qb_class_level_id: v.qb_class_level_id ? Number(v.qb_class_level_id) : null, accept_terms: Boolean(v.accept_terms) })
+      const { data } = await api.post(url, { ...v, ...(teacher ? {} : { qb_class_level_id: v.qb_class_level_id ? Number(v.qb_class_level_id) : null }), accept_terms: Boolean(v.accept_terms) })
       setPending(data.data)
     } catch (e) { fieldErrors(e, setError) }
   }
   const verify = async (v) => {
-    try { setDone((await api.post(`/public/learners/${pending.id}/verify`, { code: v.code })).data.data) } catch (e) { fieldErrors(e, code.setError) }
+    try { setDone((await api.post(`${url}/${pending.id}/verify`, { code: v.code })).data.data) } catch (e) { fieldErrors(e, code.setError) }
   }
   const resend = async () => {
-    try { await api.post(`/public/learners/${pending.id}/resend`); useUiStore.getState().addToast(t('learner.code_resent')) } catch (e) { fieldErrors(e, code.setError) }
+    try { await api.post(`${url}/${pending.id}/resend`); useUiStore.getState().addToast(t('learner.code_resent')) } catch (e) { fieldErrors(e, code.setError) }
   }
   const loginUrl = done ? `${window.location.protocol}//${done.login_host}${window.location.port ? `:${window.location.port}` : ''}/login` : null
   const name = (c) => (i18n.language === 'en' ? c.name_en : c.name_bn)
 
   return (
-    <AuthFrame title={t('learner.signup_title')}>
+    <AuthFrame title={t(teacher ? 'learner.teacher_title' : 'learner.signup_title')}>
       {done ? (
         <div className="flex flex-col gap-3 text-sm" role="status" data-testid="learner-done">
           <p>{t('learner.done')}</p>
@@ -59,11 +61,12 @@ export default function LearnerSignup() {
         </form>
       ) : (
         <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4" noValidate data-testid="learner-signup">
+          {teacher && <p className="text-sm text-content-muted">{t('learner.teacher_about')}</p>}
           <Input label={t('learner.name')} autoComplete="name" error={errors.name?.message} {...register('name', { required: t('auth.required') })} />
           <Input label={t('learner.phone')} ltr inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" error={errors.phone?.message} {...register('phone', { required: t('auth.required') })} />
-          <Select label={t('learner.class')} placeholder={t('learner.class_pick')} error={errors.qb_class_level_id?.message}
-            options={(classes.data ?? []).map(c => ({ value: c.id, label: name(c) }))} {...register('qb_class_level_id')} />
-          <PasswordInput label={t('learner.password')} autoComplete="new-password" error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
+          {!teacher && <Select label={t('learner.class')} placeholder={t('learner.class_pick')} error={errors.qb_class_level_id?.message}
+            options={(classes.data ?? []).map(c => ({ value: c.id, label: name(c) }))} {...register('qb_class_level_id')} />}
+          <PasswordInput label={t('learner.password')} autoComplete="new-password" hint={teacher ? t('learner.teacher_password_hint') : undefined} error={errors.password?.message} {...register('password', { required: t('auth.required') })} />
           <PasswordInput label={t('learner.password_again')} autoComplete="new-password" error={errors.password_confirmation?.message}
             {...register('password_confirmation', { required: t('auth.required'), validate: v => v === watch('password') || t('learner.password_mismatch') })} />
           <label className="flex items-start gap-2 text-sm">

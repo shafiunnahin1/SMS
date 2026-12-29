@@ -182,7 +182,7 @@ function Queue() {
           {q.data.map(r => (
             <li key={r.id} className="py-2 flex flex-col gap-1">
               <span className="flex flex-wrap items-center gap-2"><span className="font-medium">{r.amount === null ? t('wallet.amount_pending') : <Ltr>{fmtMoney(r.amount, locale)}</Ltr>}</span><span>{r.institution?.name}</span>
-                {r.student && <span data-testid="student-wallet">· {t('wallet.student_of', { name: r.student.name })} (<Ltr>{r.student.username}</Ltr>)</span>}
+                {r.student && <span data-testid="student-wallet">· {t(r.student.teacher ? 'wallet.teacher_of' : 'wallet.student_of', { name: r.student.name })} (<Ltr>{r.student.username}</Ltr>)</span>}
                 <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`wallet.statuses.${r.status}`)}</span></span>
               <span className="text-content-muted">{r.created_at && fmtDate(r.created_at, locale)} · {t(`wallet.methods.${r.method}`)}{r.trx_reference ? <> · <Ltr>{r.trx_reference}</Ltr></> : null}{r.payer_account ? <> · {t('wallet.payer')}: <Ltr>{r.payer_account}</Ltr></> : null}{r.note ? ` · ${r.note}` : ''}</span>
               <span className="flex flex-wrap items-end gap-2">

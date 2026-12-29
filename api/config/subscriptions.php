@@ -18,7 +18,7 @@ return [
     // the billing-only keys ship with the module whose routes they bill (config/release.php mirrors the protected scope file)
     'released_with' => ['student_reg' => 'students', 'staff_reg' => 'hr_payroll'],
     // Individual learners buy question-bank items per order (D165), not institution modules (docs/DECISIONS.md 2026-11-02 SUB.1)
-    'exempt_types' => ['learners'],
+    'exempt_types' => ['learners', 'teachers'],
     // D187 (2): a module needs its companions (docs/pricing/modules.csv `requires`); each companion must already have a paid
     // period running, be free, or be bought together
     'requires' => [

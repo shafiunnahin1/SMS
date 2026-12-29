@@ -112,6 +112,26 @@ return [
         'onboarding' => ['public_site' => false, 'programs' => 'none', 'batches' => [], 'fee_categories' => []],
     ],
 
+    // D390 (4) TCH.1: the one platform institution of every self-registered teacher - no admin, no institutional modules
+    'teachers' => [
+        'label'          => ['bn' => 'শিক্ষক (নিজে নিবন্ধিত)', 'en' => 'Self-registered teachers', 'ar' => 'معلمون مسجلون ذاتيا'],
+        'default_layout' => 'mobile-compact',
+        'default_preset' => 'tutor-lite',
+        'roles'          => ['teacher'],
+        'terms' => [
+            'institution'   => ['bn' => 'প্ল্যাটফর্ম', 'en' => 'Platform', 'ar' => 'المنصة'],
+            'program'       => ['bn' => 'শ্রেণি',     'en' => 'Class', 'ar' => 'الصف'],
+            'programs'      => ['bn' => 'শ্রেণিসমূহ', 'en' => 'Classes', 'ar' => 'الصفوف'],
+            'batch'         => ['bn' => 'ব্যাচ',       'en' => 'Batch', 'ar' => 'الدفعة'],
+            'batches'       => ['bn' => 'ব্যাচসমূহ',   'en' => 'Batches', 'ar' => 'الدفعات'],
+            'academic_year' => ['bn' => 'বছর',         'en' => 'Year', 'ar' => 'السنة'],
+            'enrollment'    => ['bn' => 'নিবন্ধন',     'en' => 'Registration', 'ar' => 'التسجيل'],
+            'tuition_fee'   => ['bn' => 'ফি',          'en' => 'Fee', 'ar' => 'الرسوم'],
+        ],
+        'modules' => [],   // the question bank comes with TCH.2
+        'onboarding' => ['public_site' => false, 'programs' => 'none', 'batches' => [], 'fee_categories' => []],
+    ],
+
     // Modules a type may include but an institution must switch on itself (institutions.settings.opt_in_modules)
     'opt_in' => ['hifz', 'donations'],
 ];

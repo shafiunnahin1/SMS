@@ -40,7 +40,7 @@ class BranchController extends Controller
         if (is_string($request->input('slug'))) $request->merge(['slug' => strtolower(trim($request->input('slug')))]);
         $in = $request->validate([
             'name' => 'required|string|max:150', 'branch_name' => 'required|string|max:100',
-            'slug' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::notIn([...config('tenancy.reserved_slugs'), config('tenancy.learners_slug')]), 'unique:institutions,slug'],
+            'slug' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', Rule::notIn([...config('tenancy.reserved_slugs'), config('tenancy.learners_slug'), config('tenancy.teachers_slug')]), 'unique:institutions,slug'],
             'institution_type' => ['required', Rule::in(['school', 'college', 'coaching'])],
             'phone' => 'nullable|string|max:20', 'email' => 'nullable|email|max:100', 'address' => 'nullable|string|max:500',
             'admin' => 'required|array:name,contact', 'admin.name' => 'required|string|max:100',

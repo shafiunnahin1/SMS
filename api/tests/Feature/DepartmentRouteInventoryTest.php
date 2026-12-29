@@ -157,6 +157,20 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d390_teacher_routes_are_public_or_teacher_and_match_live_routes(): void
+    {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/(public/teacher-accounts|teacher/wallet)(/(?!gift)|$)#', $c->uri()) === 1);
+        $this->assertCount($live->count(), DepartmentRouteCatalog::D390_TEACHER);
+        foreach (DepartmentRouteCatalog::D390_TEACHER as $entry) {
+            $roles = str_contains($entry['uri'], 'public/') ? [] : ['teacher'];
+            $this->assertSame(['D390', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = $live->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+        }
+    }
+
     public function test_d390_gift_routes_give_staff_nothing_and_match_live_routes(): void
     {
         $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/.*/(gift(-coupons?)?|welcome-offers)(/|$)#', $c->uri()) === 1);

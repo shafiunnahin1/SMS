@@ -18,13 +18,13 @@ import { GiftCard } from '../../features/wallet/GiftMoney'
 const blank = { amount: '', method: 'bkash', trx_reference: '', note: '' }
 
 // D218 WAL.3 /student/wallet: the student's own wallet - balance and ledger, a bKash top-up (comes back here with ?recharge=) and a
-// manual top-up with the receipt that the platform checks.
-export default function StudentWallet() {
+// manual top-up with the receipt that the platform checks. D390 TCH.1 /teacher/wallet: the same page for a self-registered teacher.
+export default function StudentWallet({ base = '/student/wallet' }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const qc = useQueryClient()
   const [params, setParams] = useSearchParams()
-  const q = useQuery({ queryKey: ['student', 'wallet'], queryFn: () => api.get('/student/wallet').then(r => r.data.data) })
+  const q = useQuery({ queryKey: [base], queryFn: () => api.get(base).then(r => r.data.data) })
   const [f, setF] = useState(blank)
   const [file, setFile] = useState(null)
   const [bkashAmount, setBkashAmount] = useState('')
@@ -45,7 +45,7 @@ export default function StudentWallet() {
   const fieldErrors = (err) => setErrors(Object.fromEntries(Object.entries(err.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]])))
   const payBkash = async () => {
     setBusy(true); setErrors({})
-    try { window.location.assign((await api.post('/student/wallet/bkash', { amount: bkashAmount })).data.data.bkash_url) } catch (err) { fieldErrors(err); setBusy(false) }
+    try { window.location.assign((await api.post(`${base}/bkash`, { amount: bkashAmount })).data.data.bkash_url) } catch (err) { fieldErrors(err); setBusy(false) }
   }
   const send = async (e) => {
     e.preventDefault()
@@ -54,17 +54,17 @@ export default function StudentWallet() {
     Object.entries(f).forEach(([k, v]) => { if (v !== '') fd.append(k, v) })
     if (file) fd.append('receipt', file)
     try {
-      await api.post('/student/wallet/recharge-requests', fd)
+      await api.post(`${base}/recharge-requests`, fd)
       useUiStore.getState().addToast(t('wallet.requested'))
       setF(blank); setFile(null); e.target.reset()
-    } catch (err) { fieldErrors(err) } finally { setBusy(false); qc.invalidateQueries({ queryKey: ['student', 'wallet'] }) }
+    } catch (err) { fieldErrors(err) } finally { setBusy(false); qc.invalidateQueries({ queryKey: [base] }) }
   }
   return (
     <div className="flex flex-col gap-4" data-testid="student-wallet">
       <PageHeader title={t('wallet.title')} />
       <Card><p className="text-sm text-content-muted">{t('wallet.balance')}</p><p className="text-2xl font-semibold" data-testid="wallet-balance"><Ltr>{fmtMoney(d.balance, locale)}</Ltr></p>
-        <p className="text-sm text-content-muted mt-1">{t('wallet.student_pays_for')}</p></Card>
-      <GiftCard balance={d.gift_balance} rows={d.gifts} url="/student/wallet/gift-coupon" onDone={() => qc.invalidateQueries({ queryKey: ['student', 'wallet'] })} />
+        <p className="text-sm text-content-muted mt-1">{t(base === '/teacher/wallet' ? 'wallet.teacher_pays_for' : 'wallet.student_pays_for')}</p></Card>
+      <GiftCard balance={d.gift_balance} rows={d.gifts} url={`${base}/gift-coupon`} onDone={() => qc.invalidateQueries({ queryKey: [base] })} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           {d.bkash && (

@@ -30,7 +30,7 @@ CREATE TABLE institutions (
     name VARCHAR(150) NOT NULL,
     slug VARCHAR(100) UNIQUE NOT NULL,           -- default subdomain: {slug}.APP_BASE_DOMAIN
     -- R6: custom domains live in institution_domains (see docs/modules/custom-domain.md)
-    institution_type ENUM('school','college','coaching','private_batch','learners') NOT NULL DEFAULT 'school',   -- D165: learners = the platform's self-registered students
+    institution_type ENUM('school','college','coaching','private_batch','learners','teachers') NOT NULL DEFAULT 'school',   -- D165: learners = the platform's self-registered students; D390: teachers = its self-registered teachers
     enabled_modules JSON NULL,                   -- Super Admin overrides: {"hostel": true, "library": false}
     terminology JSON NULL,                       -- label overrides: {"batch": {"bn": "শাখা", "en": "Section"}}
     settings JSON NULL,                          -- {"fee_proration": "none", "use_programs": true, ...}

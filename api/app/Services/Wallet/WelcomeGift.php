@@ -7,7 +7,8 @@ use App\Support\{Money, Tenancy};
 use Illuminate\Support\Facades\DB;
 
 // D390 (3) GIFT.3: the opening balance. An account made on a day of the offer gets it once in its life, into the gift balance: an
-// institution when it is approved, a student at the first sign-in. A self-registered account's mobile gets it once, also when the
+// institution when it is approved, a student at the first sign-in, a self-registered
+// teacher as the account opens. A self-registered account's mobile gets it once, also when the
 // account is gone. The offer goes off by itself when its budget cannot pay one more. A trouble here never stops a sign-in or an approval.
 // The ledger row is the record; an audit row needs a signed-in person, and at a sign-in there is none yet.
 class WelcomeGift
@@ -20,7 +21,8 @@ class WelcomeGift
 
     public function signedIn(User $u): void
     {
-        if ($u->role === 'student' && Tenancy::current()) $this->give('student', $u);
+        // a teacher has a wallet, and so an opening balance, on the teachers host only (D390 (4) 3); it is given as the account opens (TCH.1)
+        if ($u->role === 'student' || ($u->role === 'teacher' && Tenancy::current()?->institution_type === 'teachers')) $this->give($u->role, $u);
     }
 
     private function give(string $audience, Institution|User $owner): void
@@ -40,7 +42,7 @@ class WelcomeGift
         $o = WalletWelcomeOffer::whereKey($offerId)->lockForUpdate()->first();   // two sign-ins at once, and the budget, wait for each other here
         $user = $owner instanceof User ? $owner : null;
         if (!$o?->is_active || WalletGiftTransaction::where('type', 'welcome')->where('user_id', $user?->id)->exists()) return;
-        $mark = $user && Tenancy::current()->institution_type === 'learners' ? $this->mobile($user) . ':' : '';
+        $mark = $user && in_array(Tenancy::current()->institution_type, ['learners', 'teachers'], true) ? $this->mobile($user) . ':' : '';
         if ($mark !== '' && WalletGiftTransaction::where('reference', 'like', "welcome:{$mark}%")->exists()) return;
 
         [$each, $budget, $spent] = [Money::toPaisa((string) $o->amount), Money::toPaisa((string) $o->budget), Money::toPaisa((string) $o->spent)];

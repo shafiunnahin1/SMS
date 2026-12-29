@@ -25,7 +25,8 @@ class AuthController extends Controller
         if (!in_array($user->role, config('release.roles', []), true)) {
             return response()->json(['success' => false, 'error' => 'role_not_available', 'message' => __('errors.role_not_available')], 403);
         }
-        if (in_array($user->role, User::PLATFORM_ROLES, true)) {   // web-only roles (section 1)
+        // web-only roles (section 1); D390 TCH.1: the app has no pages for a self-registered teacher, and its lists would show the others
+        if (in_array($user->role, User::PLATFORM_ROLES, true) || \App\Support\Tenancy::current()?->institution_type === 'teachers') {
             return response()->json(['success' => false, 'error' => 'role_not_available_on_mobile', 'message' => __('errors.role_not_available_on_mobile')], 403);
         }
         // DECISIONS 2026-12-10 (RM.1): the spec has no mobile second-factor step yet, so a 2FA account is not given a phone token

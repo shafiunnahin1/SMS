@@ -14,7 +14,7 @@ class GiftCoupons
     public const TRIES = 5;
     public const WAIT = 900;   // seconds
 
-    /** $student = whose wallet (a guardian's chosen child, or the student); null = the wallet of the bound institution */
+    /** $student = whose wallet (a guardian's chosen child, the student, or D390 TCH.1 a self-registered teacher); null = the wallet of the bound institution */
     public function redeem(User $by, ?User $student, string $code): array
     {
         $key = "gift-coupon:{$by->id}";
@@ -37,7 +37,7 @@ class GiftCoupons
         if (!$c) throw $no('unknown');
         if ($c->stopped_at) throw $no('stopped');
         if ($c->last_day->lt(today())) throw $no('expired');
-        if (!in_array($c->audience, ['all', $student ? 'student' : 'institution'], true)) throw $no('not_for_you');
+        if (!in_array($c->audience, ['all', $student ? $student->role : 'institution'], true)) throw $no('not_for_you');
         $walletKey = $student ? "user:{$student->id}" : "institution:{$institution->id}";
         if (WalletGiftRedemption::where('wallet_gift_coupon_id', $c->id)->where('wallet_key', $walletKey)->exists()) throw $no('used');
         if ($c->redeemed_count >= $c->max_redemptions) throw $no('finished');
@@ -47,7 +47,7 @@ class GiftCoupons
         $txn = app(GiftWallet::class)->add($wallet, 'coupon', Money::toPaisa((string) $c->amount), "gift-coupon:{$c->id}", $by->id);
         WalletGiftRedemption::create(['wallet_gift_coupon_id' => $c->id, 'user_id' => $student?->id, 'wallet_key' => $walletKey, 'wallet_gift_transaction_id' => $txn->id, 'redeemed_by' => $by->id]);
         $c->increment('redeemed_count');
-        AuditLog::record('wallet.gift_redeemed', $txn, ['coupon_id' => $c->id, 'wallet' => $student ? 'student' : 'institution']);
+        AuditLog::record('wallet.gift_redeemed', $txn, ['coupon_id' => $c->id, 'wallet' => $student ? $student->role : 'institution']);
         return ['amount' => (string) $c->amount, 'gift_balance' => (string) $txn->balance_after];
     }
 

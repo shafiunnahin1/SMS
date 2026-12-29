@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
-import { MENU } from '../../nav/menu'
 import { navLabel } from '../../i18n'
 import { fmtDate } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
@@ -11,7 +10,7 @@ import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import { ErrorState, EmptyState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
-import { GUIDE_ROLES } from '../../features/guide/PageGuide'
+import { GUIDE_ROLES, guideMenu } from '../../features/guide/PageGuide'
 import { useUiStore } from '../../store/uiStore'
 
 const FIELDS = ['title', 'steps', 'mistakes']
@@ -20,7 +19,7 @@ const flat = list => list.flatMap(i => (i.children ? flat(i.children) : [i]))
 /** every institution menu page once (its key = path without the leading slash), with the roles whose menu holds it */
 function menuPages(locale) {
   const pages = new Map()
-  for (const role of GUIDE_ROLES) for (const i of flat(MENU[role] ?? []).filter(x => x.path)) {
+  for (const role of GUIDE_ROLES) for (const i of flat(guideMenu(role)).filter(x => x.path)) {
     const key = i.path.slice(1)
     const label = typeof i.label === 'string' ? navLabel(i.label, locale) : key
     const p = pages.get(key) ?? { key, label, roles: [] }

@@ -127,7 +127,7 @@ class WelcomeOfferTest extends TestCase
 
     public function test_an_offer_is_for_days_to_come_and_alone_in_its_days(): void
     {
-        foreach ([['first_day' => today()->subDay()->toDateString()], ['last_day' => today()->subDay()->toDateString()], ['amount' => '0'], ['budget' => '19'], ['audience' => 'teacher']] as $bad) {
+        foreach ([['first_day' => today()->subDay()->toDateString()], ['last_day' => today()->subDay()->toDateString()], ['amount' => '0'], ['budget' => '19'], ['audience' => 'all']] as $bad) {
             $this->api('POST', $this->central, 'super/wallet/welcome-offers', $this->super, $this->offer($bad))->assertStatus(422)->assertJsonValidationErrors(array_key_first($bad));
         }
         $id = $this->make();

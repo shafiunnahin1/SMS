@@ -31,6 +31,9 @@ class RouteMiddlewareContractTest extends TestCase
         'POST api/v1/public/learners' => 'D165 ST.1: central host; an inactive student account in the learners institution until the mobile code, signup limiter',
         'POST api/v1/public/learners/{id}/verify' => 'D165 ST.1: central host; the mobile code switches the pending account on, challenge limiter',
         'POST api/v1/public/learners/{id}/resend' => 'D165 ST.1: central host; a new code to the pending account\'s own mobile, resend limiter',
+        'POST api/v1/public/teacher-accounts' => 'D390 TCH.1: central host; an inactive teacher account in the teachers institution until the mobile code, signup limiter',
+        'POST api/v1/public/teacher-accounts/{id}/verify' => 'D390 TCH.1: central host; the mobile code switches the pending account on, challenge limiter',
+        'POST api/v1/public/teacher-accounts/{id}/resend' => 'D390 TCH.1: central host; a new code to the pending account\'s own mobile, resend limiter',
         'GET api/v1/bootstrap' => 'theme, terms, enabled modules - allow-listed settings only',
         'GET api/v1/health' => 'status only',
         'POST api/v1/auth/login' => 'throttle:login', 'POST api/v1/auth/verify-otp' => 'throttle:otp',   // D68 (4)

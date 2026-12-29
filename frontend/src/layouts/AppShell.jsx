@@ -64,6 +64,9 @@ export default function AppShell() {
     return () => { delete document.documentElement.dataset.shell }
   }, [])
 
+  // D390 TCH.1: a self-registered teacher has the wallet and the profile only; any other teacher page (the home too) opens the wallet
+  const toWallet = institution?.institution_type === 'teachers' && location.pathname.startsWith('/teacher/') && !nav.some(i => i.path === location.pathname)
+
   const outlet = useMemo(() => ({ nav }), [nav])   // D365 BELL.2: a bell message opens a page of this person's own menu
 
   return (
@@ -76,7 +79,8 @@ export default function AppShell() {
         {!PLATFORM_ROLES.includes(user.role) && <GuideHost />}   {/* D350 GDE.2: the open menu page's guide pop-up */}
         {/* D353 ONEP.1: an own-work page is now its admin page - opened there when ticked, gone ("none") otherwise */}
         <div data-print-area>
-        {ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
+        {toWallet ? <Navigate to="/teacher/wallet" replace />
+          : ownHidden(user.role, pages, location.pathname) ? <Navigate to={ROLE_HOME[user.role]} replace />
           : ownRedirect(user.role, pages, location.pathname) ? <Navigate to={ownRedirect(user.role, pages, location.pathname)} replace />
           : panel && !allowedPath(pages, location.pathname) ? <Navigate to={grantedPaths(pages)[0] ?? ROLE_HOME[user.role]} replace />
           : viewOnly ? <div data-readonly="1"><p className="mb-3 rounded-token bg-surface-muted p-3 text-sm text-content-muted" data-testid="view-only">{t('access.view_only')}</p><Suspense fallback={<Loader type="page" />}><Outlet context={outlet} /></Suspense></div>

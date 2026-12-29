@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 // D218 WAL.3: a student's own wallet - the balance and ledger, a manual top-up with the receipt (a Super Admin decides, as for the
-// institution wallet) and a bKash top-up on the platform's merchant (the D58 flow; the wallet is credited only by the callback).
+// institution wallet; D390 TCH.1: a self-registered teacher's too) and a bKash top-up on the platform's merchant (the D58 flow; the wallet is credited only by the callback).
 class StudentWalletController extends Controller
 {
     public function __construct(private StudentWalletService $wallets, private WalletRechargeService $recharges) {}
@@ -56,6 +56,7 @@ class StudentWalletController extends Controller
         if (!$payment) return response()->json(['success' => false, 'error' => 'recharge_failed', 'message' => __('errors.recharge_failed')], 502);
         $back = $request->headers->get('origin');
         Cache::put("user_wallet_recharge:{$ref}", ['institution_id' => Tenancy::current()->id, 'user_id' => $request->user()->id, 'amount' => $amount, 'payment_id' => $payment['paymentID'],
+            'page' => $request->user()->role === 'teacher' ? '/teacher/wallet' : '/student/wallet',   // D390 TCH.1
             'return' => ($back && parse_url($back, PHP_URL_HOST) === $request->getHost()) ? $back : $request->getSchemeAndHttpHost()], now()->addDay());
         return response()->json(['success' => true, 'data' => ['bkash_url' => $payment['bkashURL'], 'ref' => $ref, 'amount' => $amount]]);
     }

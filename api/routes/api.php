@@ -70,6 +70,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/public/learners', [\App\Http\Controllers\Learner\LearnerSignupController::class, 'store'])->middleware('throttle:signup');
         Route::post('/public/learners/{id}/verify', [\App\Http\Controllers\Learner\LearnerSignupController::class, 'verify'])->middleware('throttle:activation-verify')->whereNumber('id');
         Route::post('/public/learners/{id}/resend', [\App\Http\Controllers\Learner\LearnerSignupController::class, 'resend'])->middleware('throttle:activation-resend')->whereNumber('id');
+        // D390 (4) TCH.1: a teacher's own registration (the account lives on teach.<base domain>)
+        Route::post('/public/teacher-accounts', [\App\Http\Controllers\Learner\TeacherRegistrationController::class, 'store'])->middleware('throttle:signup');
+        Route::post('/public/teacher-accounts/{id}/verify', [\App\Http\Controllers\Learner\TeacherRegistrationController::class, 'verify'])->middleware('throttle:activation-verify')->whereNumber('id');
+        Route::post('/public/teacher-accounts/{id}/resend', [\App\Http\Controllers\Learner\TeacherRegistrationController::class, 'resend'])->middleware('throttle:activation-resend')->whereNumber('id');
     });
 
     // D350 GDE.2: the Super Admin edits the platform-wide page guide texts (no tenant rows, so no tenancy bypass)
@@ -368,7 +372,7 @@ Route::prefix('v1')->group(function () {
     Route::middleware(['tenant', 'locale', 'throttle:activation-verify'])->post('/auth/activate', [\App\Http\Controllers\Auth\AccountActivationController::class, 'store']);
 
     // ─── 3. Tenant host only ───────────────────────────────────
-    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class, \App\Http\Middleware\PortalPageGate::class])->group(function () {   // D205 PERM.1: teacher feature switches; D322 ACC.7: portal pages
+    Route::middleware(['tenant', 'locale', 'auth:sanctum', 'tenant.user', 'password.fresh', 'subscription', \App\Http\Middleware\SelfTeacherBoundary::class, \App\Http\Middleware\AdminPanelSwitch::class, \App\Http\Middleware\DepartmentModeSwitch::class, \App\Http\Middleware\StaffIdentityBoundary::class, \App\Http\Middleware\TeacherFeatureGate::class, \App\Http\Middleware\PortalPageGate::class])->group(function () {   // D205 PERM.1: teacher feature switches; D322 ACC.7: portal pages
         Route::get('/teacher/features', [\App\Http\Controllers\Admin\TeacherFeatureController::class, 'mine'])->middleware('role:teacher');
         // D350 GDE.2: a menu page's guide pop-up and the user's own "do not show automatically" choices (self only)
         Route::get('/page-guides/{page}', [\App\Http\Controllers\Guides\PageGuideController::class, 'show'])->where('page', \App\Http\Controllers\Guides\PageGuideController::KEY);
@@ -991,6 +995,13 @@ Route::prefix('v1')->group(function () {
             Route::post('/recharge-requests',             [\App\Http\Controllers\Wallet\StudentWalletController::class, 'request'])->middleware('throttle:10,1');
             Route::post('/bkash',                         [\App\Http\Controllers\Wallet\StudentWalletController::class, 'bkash'])->middleware('throttle:10,1');
             Route::post('/gift-coupon',                   [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'student'])->middleware('throttle:10,1');   // D390 GIFT.2
+        });
+        // D390 (4) TCH.1: a self-registered teacher's own wallet, the same as a student's; 404 at every real institution (SelfTeacherBoundary)
+        Route::middleware('role:teacher')->prefix('teacher/wallet')->group(function () {
+            Route::get('/',                               [\App\Http\Controllers\Wallet\StudentWalletController::class, 'show']);
+            Route::post('/recharge-requests',             [\App\Http\Controllers\Wallet\StudentWalletController::class, 'request'])->middleware('throttle:10,1');
+            Route::post('/bkash',                         [\App\Http\Controllers\Wallet\StudentWalletController::class, 'bkash'])->middleware('throttle:10,1');
+            Route::post('/gift-coupon',                   [\App\Http\Controllers\Wallet\GiftCouponRedeemController::class, 'student'])->middleware('throttle:10,1');
         });
         Route::middleware(['role:student', 'module:question_bank'])->prefix('student/qb')->group(function () {
             Route::get('/curriculum',                     [QbStudentController::class, 'curriculum']);

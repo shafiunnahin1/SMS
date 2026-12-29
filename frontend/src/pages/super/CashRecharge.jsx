@@ -57,7 +57,7 @@ function Who({ r }) {
   const inst = r.wallet === 'institution'
   return (
     <div className="min-w-0 flex-1 text-sm">
-      <p className="font-medium">{r.name} <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs">{t(inst ? 'wallet.cash.is_institution' : r.learner ? 'wallet.cash.is_learner' : 'wallet.cash.is_student')}</span></p>
+      <p className="font-medium">{r.name} <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs">{t(inst ? 'wallet.cash.is_institution' : r.teacher ? 'wallet.cash.is_teacher' : r.learner ? 'wallet.cash.is_learner' : 'wallet.cash.is_student')}</span></p>
       <p className="text-content-muted">
         {inst ? <Ltr>{r.host}</Ltr> : r.learner ? <Ltr>{r.phone}</Ltr> : <>{t('wallet.cash.id')}: <Ltr>{r.student_id}</Ltr> · {r.institution}</>}
         {r.class ? ` · ${r.class}` : ''}
@@ -121,7 +121,7 @@ export function CashList() {
                 <p className="flex flex-wrap items-center gap-2"><span className="font-medium"><Ltr>{fmtMoney(r.amount, locale)}</Ltr></span><span>{r.name}</span>
                   {r.student_id && <span className="text-content-muted">{t('wallet.cash.id')}: <Ltr>{r.student_id}</Ltr></span>}
                   {r.reversed !== null && <span className="rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium">{t('wallet.cash.taken', { amount: fmtMoney(r.reversed, locale) })}</span>}</p>
-                <p className="text-content-muted">{[r.created_at && fmtDate(r.created_at, locale), r.learner ? t('wallet.cash.is_learner') : r.institution, r.by && t('wallet.cash.by', { name: r.by }), r.note].filter(Boolean).join(' · ')}</p>
+                <p className="text-content-muted">{[r.created_at && fmtDate(r.created_at, locale), r.learner ? t(r.teacher ? 'wallet.cash.is_teacher' : 'wallet.cash.is_learner') : r.institution, r.by && t('wallet.cash.by', { name: r.by }), r.note].filter(Boolean).join(' · ')}</p>
               </div>
               {r.reversed === null && <Button variant="ghost" write onClick={() => setUndo(r)} data-action="cash-undo">{t('wallet.cash.undo')}</Button>}
             </li>

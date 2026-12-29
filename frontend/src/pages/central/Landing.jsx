@@ -240,6 +240,7 @@ export default function Landing() {
                   {d.signup_open && <Link to="/signup" className={primaryBtn} data-action="signup">{t('lnd.register')}</Link>}
                   <Link to="/login" className={d.signup_open ? secondaryBtn : primaryBtn}>{t('central.login')}</Link>
                   <Link to="/learner-signup" className={secondaryBtn}>{t('learner.signup_link')}</Link>
+                  <Link to="/teacher-signup" className={secondaryBtn} data-action="teacher-signup">{t('learner.teacher_link')}</Link>
                 </div>
               </div>
             </section>
@@ -266,6 +267,7 @@ export default function Landing() {
               <li><Link to="/login" className="underline-offset-4 hover:underline">{t('central.login')}</Link></li>
               {device3d && <li><button type="button" className="underline-offset-4 hover:underline" onClick={to3d}>{t('lnd3d.view_3d')}</button></li>}
               <li><Link to="/learner-signup" className="underline-offset-4 hover:underline">{t('learner.signup_link')}</Link></li>
+              <li><Link to="/teacher-signup" className="underline-offset-4 hover:underline">{t('learner.teacher_link')}</Link></li>
               <li><Link to="/privacy" className="underline-offset-4 hover:underline">{t('legal.privacy')}</Link></li>
               <li><Link to="/terms" className="underline-offset-4 hover:underline">{t('legal.terms')}</Link></li>
             </ul>

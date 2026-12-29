@@ -13,7 +13,7 @@ import { EmptyState } from '../../components/StateViews'
 import List from '../../ui/variants/List'
 
 const KEY = ['super', 'welcome-offers']
-const FOR = ['institution', 'student']   // teachers with TCH.1
+const FOR = ['institution', 'teacher', 'student']
 const blank = { audience: 'student', amount: '', budget: '', first_day: '', last_day: '' }
 const paisa = (v, digits) => {
   const m = new RegExp(`^(\\d{1,${digits}})(?:\\.(\\d{1,2}))?$`).exec(String(v).trim())
@@ -47,7 +47,7 @@ export default function WelcomeOffers() {
   return (
     <section className="flex flex-col gap-4" data-testid="welcome-offers">
       <h2 className="text-lg font-semibold">{t('wallet.welcome.title')}</h2>
-      <p className="text-sm text-content-muted">{t('wallet.welcome.about')} {t('wallet.welcome.teacher_later')}</p>
+      <p className="text-sm text-content-muted">{t('wallet.welcome.about')}</p>
       <NewOffer onDone={again} />
       <Card><List columns={cols} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} empty={<EmptyState title={t('wallet.welcome.none')} />} /></Card>
     </section>

@@ -22,6 +22,8 @@ return [
     // A tenant can never take these slugs
     // D165 (1): the host of the self-registered students' platform institution (learn.<base domain>); no other institution may take it
     'learners_slug'   => 'learn',
+    // D390 (4) TCH.1: the host of the self-registered teachers' platform institution (teach.<base domain>)
+    'teachers_slug'   => 'teach',
     'reserved_slugs'  => ['www','admin','api','app','mail','smtp','ftp','domains','cdn','static',
                           'assets','status','support','help','blog','docs','demo','test','staging','dev'],
 ];

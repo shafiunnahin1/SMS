@@ -435,6 +435,10 @@ return [
     'GET api/v1/wallet/recharge-requests' => ['admin'],   // D218 WAL.1
     'POST api/v1/wallet/recharge-requests' => ['admin'],
     'GET api/v1/wallet/recharge-requests/{id}/receipt' => ['admin'],
+    'GET api/v1/teacher/wallet' => ['teacher'],   // D390 TCH.1: 404 outside the teachers host
+    'POST api/v1/teacher/wallet/recharge-requests' => ['teacher'],
+    'POST api/v1/teacher/wallet/bkash' => ['teacher'],
+    'POST api/v1/teacher/wallet/gift-coupon' => ['teacher'],
     'GET api/v1/super/wallet/welcome-offers' => ['super_admin'],   // D390 GIFT.3
     'POST api/v1/super/wallet/welcome-offers' => ['super_admin'],
     'PATCH api/v1/super/wallet/welcome-offers/{id}' => ['super_admin'],

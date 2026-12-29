@@ -222,6 +222,10 @@ export const MENU = {
     it('risk','/teacher/risk','সহায়তা প্রয়োজন',{icon:'LifeBuoy',module:'risk_alerts'}),
     it('analytics','/teacher/analytics','বিশ্লেষণ',{icon:'LineChart',module:'analytics'}),   // D248 ANL.2
   ],
+  self_teacher: [   // D390 TCH.1: a self-registered teacher (institution type `teachers`); the server opens nothing else for them
+    it('wallet','/teacher/wallet','ওয়ালেট',{icon:'Wallet',primary:true}),
+    it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound',primary:true}),
+  ],
   student: [
     it('dashboard','/student/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true, since: 'R1.1' }),
     it('my-class','/student/my-class','আমার শ্রেণি',{icon:'GraduationCap',module:'question_bank'}),   // D165 ST.1/ST.5: class (learners) or batch only (an institution's student)
@@ -413,5 +417,5 @@ export function buildNav(role, { modules = [], settings = {}, roles = [], releas
   const label = (l) => (l && typeof l === 'object' && l.term ? term(l.term) : translate(l))
   // D348 YE.3: navHidden items stay in the menu list (page keys, grants, old addresses) but are not shown; the year-end page links them
   const map = (i) => ({ ...i, label: label(i.label), ...(i.tabLabel ? { tabLabel: label(i.tabLabel) } : {}), children: i.children?.filter(ok).map(map) })
-  return (MENU[role] ?? []).filter(ok).map(map).filter((i) => !i.children || i.children.length)
+  return (MENU[role === 'teacher' && institutionType === 'teachers' ? 'self_teacher' : role] ?? []).filter(ok).map(map).filter((i) => !i.children || i.children.length)
 }

@@ -38,7 +38,9 @@ export const GUIDES = {
 export const GUIDE_ROLES = ['admin', 'teacher', 'institution_staff', 'accountant', 'parent', 'student']
 const flat = list => list.flatMap(i => (i.children ? flat(i.children) : [i]))
 /** every menu page key of the institution roles: its path without the leading slash */
-export const menuPageKeys = () => [...new Set(GUIDE_ROLES.flatMap(r => flat(MENU[r] ?? []).filter(i => i.path).map(i => i.path.slice(1))))]
+/** a role's menu for the guides; a self-registered teacher's own pages are teacher pages too (D390 TCH.1) */
+export const guideMenu = (role) => [...(MENU[role] ?? []), ...(role === 'teacher' ? MENU.self_teacher : [])]
+export const menuPageKeys = () => [...new Set(GUIDE_ROLES.flatMap(r => flat(guideMenu(r)).filter(i => i.path).map(i => i.path.slice(1))))]
 const topicKeys = () => Object.values(TOPICS).flatMap(areas => Object.entries(areas).map(([a, p]) => `${a}/${p}`))
 let known = null
 /** the page key of a path, when that path is a menu page (or a topic page) */

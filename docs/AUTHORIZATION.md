@@ -381,6 +381,10 @@ export const MENU = {
     it('risk','/teacher/risk','সহায়তা প্রয়োজন',{icon:'LifeBuoy',module:'risk_alerts'}),
     it('analytics','/teacher/analytics','বিশ্লেষণ',{icon:'LineChart',module:'analytics'}),   // D248 ANL.2
   ],
+  self_teacher: [   // D390 TCH.1: a self-registered teacher (institution type `teachers`); the server opens nothing else for them
+    it('wallet','/teacher/wallet','ওয়ালেট',{icon:'Wallet',primary:true}),
+    it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound',primary:true}),
+  ],
   student: [
     it('dashboard','/student/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true, since: 'R1.1' }),
     it('my-class','/student/my-class','আমার শ্রেণি',{icon:'GraduationCap',module:'question_bank'}),   // D165 ST.1/ST.5: class (learners) or batch only (an institution's student)
@@ -664,6 +668,7 @@ Generated from the menu above. A page whose module the institution has not bough
 | institution_staff | - | AI সহকারী | `/staff/ai` | `ai_assistant` |
 | teacher | - | ড্যাশবোর্ড | `/teacher/dashboard` | - |
 | teacher | - | আমার প্রোফাইল | `/teacher/profile` | - |
+| teacher | - | ওয়ালেট (শুধু নিজে অ্যাকাউন্ট খোলা শিক্ষক, D390 TCH.1) | `/teacher/wallet` | - |
 | teacher | - | ছাত্রছাত্রী | `/teacher/students` | `students` |
 | teacher | - | ভর্তির রেফারেল | `/teacher/referrals` | `leads` |
 | teacher | - | উপস্থিতি | `/teacher/attendance` | `attendance` |

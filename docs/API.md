@@ -29,8 +29,11 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /super/reports/revenue | রেভিনিউ রিপোর্ট |
 | GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
 | PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
+| POST | /public/teacher-accounts | D390 TCH.1 (মূল সাইট, লগইন ছাড়া): `{name, phone, password, password_confirmation, accept_terms}` → `{id, phone}` (আড়াল করা); নম্বরে চালু অ্যাকাউন্ট থাকলে 422 `learner_phone_taken` |
+| POST | /public/teacher-accounts/{id}/verify, …/resend | `{code}` → অ্যাকাউন্ট ও ওয়ালেট চালু, `{login_host, login}`; `resend` নতুন কোড পাঠায় |
+| GET, POST | /teacher/wallet, …/recharge-requests, …/bkash, …/gift-coupon | নিজে অ্যাকাউন্ট খোলা শিক্ষকের ওয়ালেট, `/student/wallet`-এর মতোই; আসল প্রতিষ্ঠানে 404। তাঁদের জন্য আর কোনো tenant route খোলা নয় (404) |
 | GET | /super/wallet/welcome-offers | D390 GIFT.3: শুরুর ব্যালেন্সের অফার: `audience`, `amount`, `first_day`, `last_day`, `budget`, `spent`, `given_count`, `most`, `state` |
-| POST | /super/wallet/welcome-offers | `{audience: institution বা student, amount, first_day, last_day, budget}`; একই ধরনের অ্যাকাউন্টের চালু অফারের তারিখ মিলে গেলে 422 `welcome_offer_overlap` |
+| POST | /super/wallet/welcome-offers | `{audience: institution, teacher বা student, amount, first_day, last_day, budget}`; একই ধরনের অ্যাকাউন্টের চালু অফারের তারিখ মিলে গেলে 422 `welcome_offer_overlap` |
 | PATCH | /super/wallet/welcome-offers/{id} | `{on}`; বাজেট শেষ হলে আর চালু হয় না (422 `welcome_offer_finished`) |
 | GET | /super/wallet/gift-coupons | D390 GIFT.2: `coupons[]` (`code`, `amount`, `max_redemptions`, `redeemed_count`, `last_day`, `audience`, `given`, `most`, `state`), `totals` (গিফট `given`, `spent`, `held`; মডিউল-বিলের `bills_real`, `bills_gift`) |
 | POST | /super/wallet/gift-coupons | `{code, amount, max_redemptions, last_day, audience: institution, teacher, student বা all, note?}` |

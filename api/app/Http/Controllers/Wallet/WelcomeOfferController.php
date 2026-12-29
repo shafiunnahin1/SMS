@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 // D390 (3) GIFT.3 (central host, Super Admin): opening balances for new accounts - make an offer, turn it on or off.
 class WelcomeOfferController extends Controller
 {
-    private const FOR = ['institution', 'student'];   // teachers with TCH.1 (D390 (3) 5)
+    private const FOR = ['institution', 'teacher', 'student'];
 
     /** GET /super/wallet/welcome-offers */
     public function index()

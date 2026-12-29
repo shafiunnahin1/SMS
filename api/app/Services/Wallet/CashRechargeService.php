@@ -16,9 +16,10 @@ class CashRechargeService
 {
     public const LIMIT = 30;                       // people or institutions one search shows
     private const MODEL = 'CashRecharge';          // audit rows of this work; model_id = the ledger row
+    private const SELF = ['learners', 'teachers'];   // the platform's institutions of self-registered people (D165, D390 TCH.1): no wallet of their own
     private const PHONES = ['phone', 'guardian_phone', 'father_phone', 'mother_phone'];
 
-    /** every match on the platform: an institution's student by ID, name or mobile; a self-registered student by mobile; an institution by name */
+    /** every match on the platform: an institution's student by ID, name or mobile; a self-registered student or teacher by mobile; an institution by name */
     public function find(string $q): array
     {
         $q = trim(Digits::english($q));
@@ -33,16 +34,16 @@ class CashRechargeService
                     foreach (self::PHONES as $c) $w->orWhereIn($c, $phones);
                     $w->orWhereHas('parents', fn ($p) => $p->whereIn('users.phone', $phones));
                 })->orderByRaw('student_id = ? desc', [$q])->orderBy('id')->limit(self::LIMIT + 1)->get();
-            $learners = !$phones ? collect() : User::with('institution:id,name')->whereHas('institution', fn ($i) => $i->where('institution_type', 'learners'))
-                ->where('role', 'student')->where('is_active', true)->whereIn('phone', $phones)->get();
-            $institutions = Institution::where('institution_type', '!=', 'learners')->where('name', 'like', $like)->orderBy('name')->limit(self::LIMIT + 1)->get(['id', 'name', 'slug', 'status', 'sms_balance']);
+            $learners = !$phones ? collect() : User::with('institution:id,name')->whereHas('institution', fn ($i) => $i->whereIn('institution_type', self::SELF))
+                ->whereIn('role', ['student', 'teacher'])->where('is_active', true)->whereIn('phone', $phones)->get();
+            $institutions = Institution::whereNotIn('institution_type', self::SELF)->where('name', 'like', $like)->orderBy('name')->limit(self::LIMIT + 1)->get(['id', 'name', 'slug', 'status', 'sms_balance']);
             $balances = UserWallet::whereIn('user_id', $students->pluck('user_id')->concat($learners->pluck('id'))->filter())->pluck('balance', 'user_id');
             $levels = LearnerProfile::whereIn('user_id', $learners->pluck('id'))->pluck('qb_class_level_id', 'user_id');
             $levelNames = QbClassLevel::whereIn('id', $levels->filter())->get(['id', 'name_bn'])->pluck('name_bn', 'id');
             $rows = $institutions->map(fn ($i) => ['wallet' => 'institution', 'id' => $i->id, 'name' => $i->name, 'host' => $i->slug, 'status' => $i->status, 'balance' => (string) $i->sms_balance, 'open' => true])
                 ->concat($students->map(fn ($s) => ['wallet' => 'student', 'id' => $s->user_id, 'name' => $s->user?->name ?? $s->name_en, 'student_id' => $s->student_id, 'institution' => $s->institution?->name,
                     'class' => collect([$s->program?->name, $s->batch?->name])->filter()->unique()->implode(' · ') ?: null, 'balance' => (string) ($balances[$s->user_id] ?? '0.00'), 'open' => (bool) $s->user?->is_active]))
-                ->concat($learners->map(fn ($u) => ['wallet' => 'student', 'id' => $u->id, 'name' => $u->name, 'learner' => true, 'phone' => $u->phone,
+                ->concat($learners->map(fn ($u) => ['wallet' => 'student', 'id' => $u->id, 'name' => $u->name, 'learner' => true, 'teacher' => $u->role === 'teacher', 'phone' => $u->phone,
                     'class' => $levelNames[$levels[$u->id] ?? 0] ?? null, 'balance' => (string) ($balances[$u->id] ?? '0.00'), 'open' => true]));
             return ['rows' => $rows->take(self::LIMIT)->values()->all(), 'more' => $rows->count() > self::LIMIT];
         });
@@ -105,7 +106,7 @@ class CashRechargeService
                 $u = $w === 'student' ? $people->get($r->user_id) : null;
                 $taken = $back[$w]["cash-back:{$r->id}"] ?? null;
                 return ['wallet' => $w, 'id' => $r->id, 'name' => $u ? $u->name : $r->institution?->name, 'student_id' => $u ? ($codes[$u->id] ?? null) : null,
-                    'institution' => $u && $u->institution?->institution_type !== 'learners' ? $u->institution?->name : null, 'learner' => $u?->institution?->institution_type === 'learners',
+                    'institution' => $u && !in_array($u->institution?->institution_type, self::SELF, true) ? $u->institution?->name : null, 'learner' => in_array($u?->institution?->institution_type, self::SELF, true), 'teacher' => $u?->role === 'teacher',
                     'amount' => (string) $r->amount, 'balance' => (string) ($u ? ($balances[$u->id] ?? '0.00') : $r->institution?->sms_balance), 'reversed' => $taken === null ? null : ltrim((string) $taken, '-'),
                     'note' => $a->new_data['note'] ?? null, 'by' => $a->user?->name, 'created_at' => $r->created_at?->toIso8601String()];
             })->filter()->values()->all();
@@ -122,8 +123,8 @@ class CashRechargeService
     /** inside the wallet's own institution, its row (and a student's wallet row) locked, so two presses wait for each other */
     private function in(string $wallet, int $id, \Closure $work): array
     {
-        $owner = $wallet === 'student' ? (User::whereKey($id)->where('role', 'student')->whereNotNull('institution_id')->first() ?? abort(404)) : null;
-        $institution = Institution::where($owner ? [] : [['institution_type', '!=', 'learners']])->findOrFail($owner?->institution_id ?? $id);
+        $owner = $wallet === 'student' ? (User::whereKey($id)->where(fn ($q) => $q->where('role', 'student')->orWhere(fn ($t) => $t->where('role', 'teacher')->whereHas('institution', fn ($i) => $i->where('institution_type', 'teachers'))))->whereNotNull('institution_id')->first() ?? abort(404)) : null;
+        $institution = Institution::when(!$owner, fn ($q) => $q->whereNotIn('institution_type', self::SELF))->findOrFail($owner?->institution_id ?? $id);
         return Tenancy::as($institution, fn () => DB::transaction(function () use ($institution, $owner, $work) {
             if ($owner) {
                 app(StudentWalletService::class)->wallet($owner);

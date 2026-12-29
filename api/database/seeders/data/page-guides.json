@@ -6894,6 +6894,28 @@
    "Looking for a quiz after it expires."
   ]
  },
+ "teacher/wallet": {
+  "title_bn": "ওয়ালেট",
+  "title_en": "Wallet",
+  "steps_bn": [
+   "ওপরে আপনার আসল ব্যালেন্স দেখুন।",
+   "bKash-এ টাকা যোগ করতে অঙ্ক লিখে \"bKash দিয়ে পে করুন\" চাপুন; টাকা দেওয়া হলেই ব্যালেন্সে আসে।",
+   "অন্যভাবে টাকা পাঠালে নিচের ফরমে অঙ্ক, লেনদেন নম্বর ও রসিদ দিন; যাচাইয়ের পর যোগ হয়।",
+   "গিফট কুপন থাকলে নম্বর লিখে \"যোগ করুন\" চাপুন। টাকা \"গিফট ব্যালেন্স\"-এ আসে; তোলা যায় না।"
+  ],
+  "steps_en": [
+   "Your real balance is at the top.",
+   "To add money with bKash, enter the amount and press \"Pay with bKash\"; it is added as soon as it is paid.",
+   "If you sent money another way, fill in the form with the amount, transaction number and receipt; it is added after checking.",
+   "If you have a gift coupon, type its code and press \"Add\". The money goes to the \"Gift balance\" and cannot be paid out."
+  ],
+  "mistakes_bn": [
+   "পেমেন্ট ব্যর্থ হলে ব্যালেন্স না দেখে আবার পাঠানো।"
+  ],
+  "mistakes_en": [
+   "Paying again after a failure without checking the balance."
+  ]
+ },
  "student/wallet": {
   "title_bn": "ওয়ালেট",
   "title_en": "Wallet",
