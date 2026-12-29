@@ -367,12 +367,13 @@ class StudentSourcesTest extends TestCase
     public function test_the_editor_gets_the_worked_out_type_of_every_row(): void
     {
         $q = $this->question(['board' => 'Dhaka', 'exam_type' => 'SSC', 'note' => 'some site'], ['institution_name' => 'আলো কলেজ'], ['note' => 'book']);
-        $get = fn () => $this->api('GET', 'admin.' . config('tenancy.base_domain'), "writer/questions/{$q->id}", $this->super)->assertOk()->json('data.occurrences');
-        $rows = $get();
-        $this->assertSame([['board', 'some site'], ['college', null], ['book', 'book']], array_map(fn ($o) => [$o['source_type'], $o['note']], $rows));
+        $get = fn () => $this->api('GET', 'admin.' . config('tenancy.base_domain'), "writer/questions/{$q->id}", $this->super)->assertOk()->json('data');
+        $before = $get();
+        $rows = $before['occurrences'];
+        $this->assertSame([['board', 'some site'], ['college', null], ['book', 'book']], array_map(null, $before['source_types'], array_column($rows, 'note')));
         $body = ['qb_question_type_id' => $this->type, 'qb_subject_id' => $this->math->id, 'qb_chapter_id' => $this->ch->id, 'difficulty' => 1, 'marks' => '1', 'question_text' => 'Q?',
             'options' => [['label' => 'ক', 'content_text' => '4', 'is_correct' => true], ['label' => 'খ', 'content_text' => '5', 'is_correct' => false]], 'occurrences' => $rows];
         $this->api('PUT', 'admin.' . config('tenancy.base_domain'), "writer/questions/{$q->id}", $this->super, $body)->assertOk();
-        $this->assertSame($rows, $get());
+        $this->assertSame([$rows, $before['source_types']], [$get()['occurrences'], $get()['source_types']]);
     }
 }

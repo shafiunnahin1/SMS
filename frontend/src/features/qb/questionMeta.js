@@ -14,7 +14,7 @@ export function questionCode(slug, id) {
 export const SOURCE_TYPES = ['board', 'school', 'college', 'madrasa', 'admission', 'model_test', 'book', 'other']
 
 // a source row <-> the existing occurrence fields: note = source type, institution_name = full name, board = short name.
-// An imported row has free text (or nothing) in its note; the server then works the type out (`source_type`, App\Support\QbSource). The editor
+// An imported row has free text (or nothing) in its note; the server then works the type out (`source_types` of the question, App\Support\QbSource). The editor
 // shows that type, and saves the note as it was unless the person picks another type. A row without a note whose board, institution
 // or exam type was edited gets the shown type written down, or the server could work out another one.
 const worked = (s) => JSON.stringify([s.full, s.short, s.exam_type].map(v => (v ?? '').trim()))

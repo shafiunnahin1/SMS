@@ -108,7 +108,7 @@ export default function QbQuestionEdit() {
       creative_parts: q.data.creative_parts.map(p => ({ ...p, marks: s(p.marks), answer_text: s(p.answer_text) })),
       class_level_ids: (q.data.class_level_ids ?? []).map(String),
       curriculum_node_ids: (q.data.curriculum_node_ids ?? []).map(String),
-      occurrences: q.data.occurrences.map(occurrenceToSource), structured: fromQuestion(q.data) })
+      occurrences: q.data.occurrences.map((o, i) => occurrenceToSource({ ...o, source_type: q.data.source_types?.[i] })), structured: fromQuestion(q.data) })
   }, [q.data, reset])
 
   if (tree.isPending || types.isPending || (!isNew && q.isPending)) return <Loader type="page" />
