@@ -14,19 +14,23 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import BanglaQrImage from '../wallet/BanglaQrImage'
+import { CashDialog, CashList } from './CashRecharge'
 
 // D218 WAL.1 /super-admin/wallet-recharges: where institutions send money (the instructions they see), and the queue of manual
 // top-ups of every institution - open the receipt, approve (credits the wallet once) or reject with a reason. D263 WQR.2: the
 // Bangla QR image every wallet page shows; a request filed with the receipt alone is approved with the amount read off the receipt.
 export default function WalletRecharges() {
   const { t } = useTranslation()
+  const [cash, setCash] = useState(false)   // D390 GIFT.1: cash handed over, credited at once
   return (
     <div className="flex flex-col gap-4" data-testid="super-wallet">
-      <PageHeader title={t('wallet.super_title')} />
+      <PageHeader title={t('wallet.super_title')} actions={<Button write onClick={() => setCash(true)} data-action="cash">{t('wallet.cash.button')}</Button>} />
+      {cash && <CashDialog onClose={() => setCash(false)} />}
       <Instructions />
       <BanglaQr />
       <Channels />
       <Queue />
+      <CashList />
     </div>
   )
 }

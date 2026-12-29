@@ -43,7 +43,7 @@ class WalletRechargeService
         });
     }
 
-    private function checkRange(int $paisa): void
+    public function checkRange(int $paisa): void
     {
         if ($paisa < Money::toPaisa(self::MIN) || $paisa > Money::toPaisa(self::MAX)) throw new BusinessException('amount out of range', 'wallet_amount_range', 422, ['min' => self::MIN, 'max' => self::MAX]);
     }

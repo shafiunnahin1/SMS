@@ -103,6 +103,17 @@ class ExpenseService
             'source' => 'wallet', 'note' => $reference, 'added_by' => $by]);
     }
 
+    /** D390 (1) GIFT.1 internal operation: cash handed over for the institution's own wallet is its cash expense (amends D380 "never cash"), and what is
+     *  taken back reverses it. The caller holds the institution row; a cash day that is closed takes no cash row, as everywhere else. */
+    public function recordWalletCash(int $paisa, string $reference, int $by, ?Expense $reversalOf = null): Expense
+    {
+        $today = now()->toDateString();
+        app(CashBookService::class)->assertCashWrite($today, 'cash');
+        $locale = app(\App\Services\SmsService::class)->localeFor(null, \App\Support\Tenancy::current());
+        return Expense::create(['category' => self::WALLET_CATEGORY, 'title' => __('wallet.expense_title', [], $locale), 'amount' => Money::format($paisa), 'expense_date' => $today,
+            'payment_method' => 'cash', 'source' => 'wallet', 'note' => $reference, 'added_by' => $by, 'reversal_of_id' => $reversalOf?->id]);
+    }
+
     /** D223 TPO.1 internal operation: one row for a paid teacher payout; the caller holds the cashbook lock */
     public function recordTeacherPayout(\App\Models\TeacherPayout $payout, string $method, string $date, \App\Models\User $actor): Expense
     {

@@ -23,4 +23,9 @@ return [
     'request_sms_student' => 'SN-LMS: wallet recharge request from a student of :institution. Amount: :amount, by :method. Please approve.',
     'request_sms_no_amount' => 'see the receipt',
     'methods' => ['bkash' => 'bKash', 'nagad' => 'Nagad', 'rocket' => 'Rocket', 'upay' => 'Upay', 'bank' => 'bank', 'bangla_qr' => 'Bangla QR', 'other' => 'other'],
+    // D390 GIFT.1
+    'cash_title' => 'Wallet top-up in cash',
+    'cash_body' => '৳:amount taken in cash was added to the wallet. The balance is now ৳:balance.',
+    'cash_back_title' => 'Cash top-up corrected',
+    'cash_back_body' => '৳:amount of a wrong top-up was taken back from the wallet. The balance is now ৳:balance. Reason: :reason',
 ];

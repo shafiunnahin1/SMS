@@ -435,6 +435,10 @@ return [
     'GET api/v1/wallet/recharge-requests' => ['admin'],   // D218 WAL.1
     'POST api/v1/wallet/recharge-requests' => ['admin'],
     'GET api/v1/wallet/recharge-requests/{id}/receipt' => ['admin'],
+    'GET api/v1/super/wallet/cash' => ['super_admin'],   // D390 GIFT.1
+    'GET api/v1/super/wallet/cash/find' => ['super_admin'],
+    'POST api/v1/super/wallet/cash' => ['super_admin'],
+    'POST api/v1/super/wallet/cash/{wallet}/{id}/reverse' => ['super_admin'],
     'GET api/v1/super/wallet/recharge-requests' => ['super_admin'],
     'GET api/v1/super/wallet/recharge-requests/{id}/receipt' => ['super_admin'],
     'POST api/v1/super/wallet/recharge-requests/{id}/approve' => ['super_admin'],

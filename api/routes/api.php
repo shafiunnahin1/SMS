@@ -156,6 +156,11 @@ Route::prefix('v1')->group(function () {
         // D193 EXP.1 (D38): back an institution up; restore an export / backup as a NEW institution
         Route::post('/institutions/{id}/backup',    [\App\Http\Controllers\Export\SuperExportController::class, 'backup'])->whereNumber('id');
         Route::post('/institutions/import',           [\App\Http\Controllers\Export\SuperExportController::class, 'import']);
+        // D390 GIFT.1: a wallet credited for cash handed over
+        Route::get('/wallet/cash',                       [\App\Http\Controllers\Wallet\CashRechargeController::class, 'index']);
+        Route::get('/wallet/cash/find',                  [\App\Http\Controllers\Wallet\CashRechargeController::class, 'find']);
+        Route::post('/wallet/cash',                      [\App\Http\Controllers\Wallet\CashRechargeController::class, 'store']);
+        Route::post('/wallet/cash/{wallet}/{id}/reverse', [\App\Http\Controllers\Wallet\CashRechargeController::class, 'reverse'])->whereNumber('id');
         // D218 WAL.1: manual wallet top-ups of every institution, and where to send the money
         Route::get('/wallet/recharge-requests',               [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'index']);
         Route::get('/wallet/recharge-requests/{id}/receipt',  [\App\Http\Controllers\Wallet\SuperWalletRechargeController::class, 'receipt'])->whereNumber('id');

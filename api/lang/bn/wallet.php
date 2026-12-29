@@ -23,4 +23,9 @@ return [
     'request_sms_student' => 'SN-LMS: :institution-এর একজন শিক্ষার্থী ওয়ালেট রিচার্জের অনুরোধ দিয়েছে। টাকা: :amount, মাধ্যম: :method। অনুমোদন করুন।',
     'request_sms_no_amount' => 'রসিদে দেখুন',
     'methods' => ['bkash' => 'বিকাশ', 'nagad' => 'নগদ', 'rocket' => 'রকেট', 'upay' => 'উপায়', 'bank' => 'ব্যাংক', 'bangla_qr' => 'বাংলা QR', 'other' => 'অন্যান্য'],
+    // D390 GIFT.1
+    'cash_title' => 'ক্যাশে ওয়ালেট রিচার্জ',
+    'cash_body' => 'ক্যাশ নিয়ে ৳:amount ওয়ালেটে যোগ করা হয়েছে। এখন ব্যালেন্স ৳:balance।',
+    'cash_back_title' => 'ওয়ালেটের ক্যাশ রিচার্জ সংশোধন',
+    'cash_back_body' => 'ভুল রিচার্জের ৳:amount ওয়ালেট থেকে ফেরত নেওয়া হয়েছে। এখন ব্যালেন্স ৳:balance। কারণ: :reason',
 ];

@@ -29,6 +29,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /super/reports/revenue | রেভিনিউ রিপোর্ট |
 | GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
 | PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
+| GET | /super/wallet/cash | D390 GIFT.1: ক্যাশ নিয়ে দেওয়া শেষ ৫০টি রিচার্জ: `wallet`, `id`, `name`, `student_id`, `institution`, `amount`, `balance`, `reversed`, `note`, `by` |
+| GET | /super/wallet/cash/find?q= | শিক্ষার্থীর আইডি, নাম বা মোবাইল, অথবা প্রতিষ্ঠানের নাম; সব প্রতিষ্ঠান মিলিয়ে সব মিল (সর্বোচ্চ ৩০, `more`) |
+| POST | /super/wallet/cash | `{key (uuid), wallet: student বা institution, id, amount, note?}` → আসল ব্যালেন্সে সঙ্গে সঙ্গে, এক `key`-তে একবার; অন্য অঙ্কে একই `key` → 409 `cash_already_written`; প্রতিষ্ঠানের নগদ দিন বন্ধ → 409 `day_closed` |
+| POST | /super/wallet/cash/{wallet}/{id}/reverse | `{amount, reason}` → একটি উল্টো সারি; দেওয়া টাকা বা ওয়ালেটের ব্যালেন্সের বেশি নয় (`cash_reverse_range`, `cash_reverse_balance`), একবারই (409 `cash_reversed`) |
 | GET | /super/qb/updates/imports/{id}/questions.json | D391 QBUP.1: একটি আমদানির সব প্রশ্ন JSON ফাইলে: `id`, `file`, `file_index`, `record_index`, `type`, `status`, `question_text`, `labels[]`, `sources[]` |
 | POST | /super/qb/updates | D391 QBUP.2: `file` = JSON, বা `images/` সহ ZIP → `id`; কোনো প্রশ্ন বদলায় না, ফাইল ৭ দিন থাকে। প্রতি প্রশ্নে `id` আর যা বদলাবে: `stimulus`, `answers{ক: …}`, `correct`, `explanation`, `sources[{type}]` |
 | GET | /super/qb/updates/{id} | ফাইলের প্রতিটি প্রশ্ন, ব্যাংকের এখনকার অবস্থার সাথে মিলিয়ে: `row`, `id`, `status`, `state` (`change`, `same`, `error`), `fields[]`, `filled` (ভরা ঘর বদলাবে), `other_text`, `errors[]`, `seen` |

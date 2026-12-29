@@ -157,6 +157,21 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d390_cash_routes_are_the_super_admins_and_match_live_routes(): void
+    {
+        $resolver = app(DepartmentRoutePermissionResolver::class);
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => str_starts_with($c->uri(), 'api/v1/super/wallet/cash'));
+        $this->assertCount($live->count(), DepartmentRouteCatalog::D390);
+        foreach (DepartmentRouteCatalog::D390 as $entry) {
+            $this->assertSame(['D390', 'preserve_nonstaff_boundary', [], ['super_admin']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $method = explode('|', $entry['method'])[0];
+            $route = $live->first(fn ($c) => $c->uri() === $entry['uri'] && in_array($method, $c->methods(), true));
+            $this->assertNotNull($route, $method . ' ' . $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+            $this->assertSame('preserve_nonstaff_boundary', $resolver->resolve($this->request($route, $method))['resolved_mode']);
+        }
+    }
+
     public function test_d391_update_routes_are_the_super_admins_and_match_live_routes(): void
     {
         $resolver = app(DepartmentRoutePermissionResolver::class);

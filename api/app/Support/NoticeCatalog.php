@@ -74,6 +74,7 @@ final class NoticeCatalog
         'salary.revision.applied' => ['now', 'the employee'],
         'teacher_payout.paid' => ['now', 'the teacher'],
         'ai.review_rewritten' => ['now', 'the person who asked'],
+        'wallet.cash_recharged' => ['now', 'the owner of the wallet'], 'wallet.cash_reversed' => ['now', 'the owner of the wallet'],
         'wallet.recharge_approved' => ['now', 'the person who asked'], 'wallet.recharge_rejected' => ['now', 'the person who asked'],
 
         // parts B and C

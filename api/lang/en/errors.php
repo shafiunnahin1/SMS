@@ -451,4 +451,9 @@ return [
     'qb_comment_contact' => 'A comment cannot hold a phone number, an email address or a link.',
     'qb_comments_day' => 'You have written :n comments today. You can write again tomorrow.',
     'qb_comment_own' => 'You cannot report your own comment.',
+    // D390 GIFT.1
+    'cash_already_written' => 'This top-up is already written: ৳:amount. If it is wrong, take it back from the list below.',
+    'cash_reversed' => 'This top-up was already taken back.',
+    'cash_reverse_range' => 'At most ৳:max can be taken back.',
+    'cash_reverse_balance' => 'The wallet holds ৳:balance now; no more than that can be taken back.',
 ];
