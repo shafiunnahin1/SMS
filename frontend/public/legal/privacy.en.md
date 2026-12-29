@@ -20,7 +20,7 @@ SMS and payment providers receive only what their work needs. Teachers and staff
 
 The home page may show our Facebook page and a Google map. When you scroll near that part, your browser contacts Facebook (Meta) and Google directly. They then receive your IP address, details of your browser and device and the address of this website, and may set their own cookies, even if you have no account with them. Their own privacy policies apply to that data. None of the student or guardian data we keep is sent to them.
 
-When a student or teacher writes a comment in the question bank, the students and teachers of all institutions can see it. In other institutions only the role and a student's class show, never the name, photo, ID, phone or the institution's name. You can delete your own comment at any time.
+When a student or teacher writes a comment in the question bank, the students and teachers of all institutions and the question bank team can see it. In other institutions only the role and a student's class show, never the name, photo, ID, phone or the institution's name. You can delete your own comment at any time.
 
 ## 5. How long we keep it
 - SMS log: 180 days (the message text is removed after 90 days)
