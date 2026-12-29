@@ -203,6 +203,12 @@ R21_CONTROLLERS.update({'QBL.4': {'QbCommentReplyController': 'D389'}})
 # D391: update existing questions from a file
 R21_APPROVED.update({'QBUP.1': ('D391', ['QBL.4']), 'QBUP.2': ('D391', ['QBUP.1'])})
 R21_CONTROLLERS.update({'QBUP.1': {'QbBulkUpdateController': 'D391'}, 'QBUP.2': {'QbBulkUpdateController': 'D391'}})
+# D390: cash recharge, gift balance and coupons, opening balances, self-registered teachers
+R21_APPROVED.update({'GIFT.1': ('D390', ['QBUP.2']), 'GIFT.2': ('D390', ['GIFT.1']), 'GIFT.3': ('D390', ['GIFT.2']), 'TCH.1': ('D390', ['GIFT.3']), 'TCH.2': ('D390', ['TCH.1'])})
+R21_TABLES.update({'GIFT.2': {t: 'D390' for t in ('wallet_gift_transactions', 'wallet_gift_coupons', 'wallet_gift_redemptions', 'institutions', 'user_wallets', 'payments')}, 'GIFT.3': {'wallet_welcome_offers': 'D390'},
+    'TCH.1': {'institutions': 'D390'}, 'TCH.2': {'qb_teacher_unlocks': 'D390', 'qb_writer_earnings': 'D390'}})
+R21_CONTROLLERS.update({'GIFT.1': {'CashRechargeController': 'D390'}, 'GIFT.2': {'GiftCouponController': 'D390', 'GiftCouponRedeemController': 'D390'}, 'GIFT.3': {'WelcomeOfferController': 'D390'},
+    'TCH.1': {'TeacherRegistrationController': 'D390'}, 'TCH.2': {'TeacherQuestionBankController': 'D390'}})
 R21_ADDITIONAL_DECISIONS.update({'QBSRC.1': [*R21_ADDITIONAL_DECISIONS.get('QBSRC.1', []), 'D384']})   # D384: how the source type is worked out
 R21_APPROVED.update({'QBSRC.1': ('D382', ['LGL.1']), 'QBSRC.2': ('D382', ['QBSRC.1'])})   # D382: the question sources open to students
 R21_CONTROLLERS.update({'QBSRC.1': {'QbStudentSourceController': 'D382'}})
