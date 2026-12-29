@@ -30,6 +30,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
 | PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
 | GET | /super/qb/updates/imports/{id}/questions.json | D391 QBUP.1: একটি আমদানির সব প্রশ্ন JSON ফাইলে: `id`, `file`, `file_index`, `record_index`, `type`, `status`, `question_text`, `labels[]`, `sources[]` |
+| POST | /super/qb/updates | D391 QBUP.2: `file` = JSON, বা `images/` সহ ZIP → `id`; কোনো প্রশ্ন বদলায় না, ফাইল ৭ দিন থাকে। প্রতি প্রশ্নে `id` আর যা বদলাবে: `stimulus`, `answers{ক: …}`, `correct`, `explanation`, `sources[{type}]` |
+| GET | /super/qb/updates/{id} | ফাইলের প্রতিটি প্রশ্ন, ব্যাংকের এখনকার অবস্থার সাথে মিলিয়ে: `row`, `id`, `status`, `state` (`change`, `same`, `error`), `fields[]`, `filled` (ভরা ঘর বদলাবে), `other_text`, `errors[]`, `seen` |
+| GET | /super/qb/updates/{id}/questions?rows[]= | সর্বোচ্চ ৫০টির আগের ও নতুন মান |
+| POST | /super/qb/updates/{id}/apply | `{rows: [{row, seen}], published}` (সর্বোচ্চ ৫০) → প্রতিটির `result`: `done`, `same`, `changed` (দেখার পরে বদলেছে), `published` (টিক নেই), `error`; revision ও অডিট `qb.question.updated_from_file` |
 
 ## Students (role: admin)
 | Method | Endpoint | Description |

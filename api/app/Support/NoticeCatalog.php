@@ -228,7 +228,7 @@ final class NoticeCatalog
             'qb.curriculum-nodes.created', 'qb.curriculum-nodes.deleted', 'qb.curriculum-nodes.updated', 'qb.curriculum-versions.created', 'qb.curriculum-versions.deleted', 'qb.curriculum-versions.updated',
             'qb.exam_batch_created', 'qb.exam_batch_updated', 'qb.graph_dataset.created', 'qb.graph_dataset.deleted', 'qb.graph_dataset.updated', 'qb.import.created', 'qb.import.editor_draft_opened',
             'qb.import.finalized', 'qb.paper.finalized', 'qb.paper.revised', 'qb.paper.sets_added', 'qb.paper.sets_deleted', 'qb.price.created', 'qb.price_rule.created', 'qb.price_rule.updated',
-            'qb.quiz.created', 'qb.quiz.updated', 'qb.quiz_package.created', 'qb.quiz_package.updated', 'qb.student_order.paid', 'qb.student_sources', 'qb.subjects.created', 'qb.subjects.deleted', 'qb.subjects.updated',
+            'qb.question.updated_from_file', 'qb.quiz.created', 'qb.quiz.updated', 'qb.quiz_package.created', 'qb.quiz_package.updated', 'qb.student_order.paid', 'qb.student_sources', 'qb.subjects.created', 'qb.subjects.deleted', 'qb.subjects.updated',
             'qb.topics.created', 'qb.topics.deleted', 'qb.topics.updated', 'qb.writer.created',
         ],
     ];

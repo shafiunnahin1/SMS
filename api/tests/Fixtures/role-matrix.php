@@ -819,6 +819,10 @@ return [
     'GET api/v1/super/qb/student-sources' => ['super_admin'],
     'PUT api/v1/super/qb/student-sources' => ['super_admin'],
     'GET api/v1/super/qb/updates/imports/{id}/questions.json' => ['super_admin'],   // D391 QBUP.1
+    'POST api/v1/super/qb/updates' => ['super_admin'],
+    'GET api/v1/super/qb/updates/{id}' => ['super_admin'],
+    'GET api/v1/super/qb/updates/{id}/questions' => ['super_admin'],
+    'POST api/v1/super/qb/updates/{id}/apply' => ['super_admin'],
     'GET api/v1/student/qb/curriculum' => ['student'],   // QB.9: the student portal
     'GET api/v1/student/qb/questions' => ['student'],
     'GET api/v1/student/qb/questions/{id}' => ['student'],

@@ -39,6 +39,7 @@ class QuestionAnswerNeverLeaksTest extends TestCase
         'app/Services/Exams/ExamPaperService.php' => "D158 (4): reads the paper's questions' type family to size the exam's mark parts; returns kinds and marks only",
         'app/Services/QbPaperSets.php' => "D126 (2): freezing a final paper's sets reads which option is correct to store each set's answer key; the key is printed only with the answers copy and only for bought questions (QbPaperController::printable)",
         'app/Services/QbImportService.php' => "R2.1.3 (D123): duplicate check reads existing question texts of the same subject and type; staged records keep only the import's own content",
+        'app/Services/QbBulkUpdateService.php' => 'D391: the Super Admin updates questions from a file; every route is super_admin only',
         'app/Services/QbQuestionFinderService.php' => "R2.1.2 (D114 (3)): the finder reads published question texts to score them; returns the question text, ids and names, never an answer",
         'app/Services/Learner/StudentPackService.php' => 'D165 ST.3: reads only the subject / chapter of questions to decide which ids a pack opens; never returns a question',
         'app/Console/Commands/AiEvaluate.php' => "D164 (5): the owner-run quality gate samples published question texts for its set and counts hits; prints counts only, never an answer",

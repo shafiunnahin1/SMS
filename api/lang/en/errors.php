@@ -161,6 +161,9 @@ return [
     'qb_import_too_many_pages' => 'At most :max pages can be read at once.',
     'qb_import_nothing_changed' => 'Nothing was changed.',
     'qb_import_done' => 'This question is already imported.',
+    'qb_update_bad_json' => 'The file could not be read: :name. It is not valid JSON.',
+    'qb_update_json_only' => 'The question files in the ZIP must be .json.',
+    'qb_update_gone' => 'The file is no longer there. Upload it again.',
     'qb_import_not_ready' => 'The import is still being read.',
     'qb_dataset_in_use'     => 'This dataset is used by a saved question and cannot be deleted.',
     'qb_needs_options'      => 'Give at least two options.',   // QB.3

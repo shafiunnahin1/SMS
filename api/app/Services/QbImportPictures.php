@@ -230,7 +230,7 @@ class QbImportPictures
     }
 
     /** one entry's bytes; never more than its table entry promised, whatever the packed data unpacks to */
-    private function entry(ZipArchive $zip, array $row): string
+    public function entry(ZipArchive $zip, array $row): string
     {
         $in = $zip->getStreamIndex($row['index']);
         $bytes = $in ? stream_get_contents($in, $row['bytes'] + 1) : false;
@@ -239,7 +239,7 @@ class QbImportPictures
         return $bytes;
     }
 
-    private function open(string $path): ZipArchive
+    public function open(string $path): ZipArchive
     {
         $zip = new ZipArchive;
         if ($zip->open($path, ZipArchive::RDONLY) !== true) $this->refuse('qb_zip_broken');

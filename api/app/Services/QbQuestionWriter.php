@@ -89,10 +89,21 @@ class QbQuestionWriter
     public function revision(QbQuestion $q, User $user): void
     {
         $q->refresh();
-        QbQuestionRevision::create(['qb_question_id' => $q->id, 'edited_by' => $user->id,
-            'snapshot' => $q->only(['qb_question_type_id', 'qb_subject_id', 'qb_chapter_id', 'qb_topic_id', 'difficulty', 'marks', 'language', 'content_mode',
+        QbQuestionRevision::create(['qb_question_id' => $q->id, 'edited_by' => $user->id, 'snapshot' => $this->snapshot($q)]);
+    }
+
+    /** D391: before a change, the state as it is - only when the newest revision does not hold it already */
+    public function keepOld(QbQuestion $q, User $user): void
+    {
+        $last = QbQuestionRevision::where('qb_question_id', $q->id)->orderByDesc('id')->first()?->snapshot;
+        if ($last != json_decode(json_encode($this->snapshot($q->fresh())), true)) $this->revision($q, $user);
+    }
+
+    private function snapshot(QbQuestion $q): array
+    {
+        return $q->only(['qb_question_type_id', 'qb_subject_id', 'qb_chapter_id', 'qb_topic_id', 'difficulty', 'marks', 'language', 'content_mode',
                 'question_json', 'question_text', 'answer_json', 'answer_text', 'explanation_json', 'explanation_text', 'status'])
-                + ['class_level_ids' => $q->classLevels()->pluck('qb_class_levels.id')->all(), 'curriculum_node_ids' => $q->curriculumNodes()->pluck('qb_curriculum_nodes.id')->all()] + $this->parts($q)]);
+                + ['class_level_ids' => $q->classLevels()->pluck('qb_class_levels.id')->all(), 'curriculum_node_ids' => $q->curriculumNodes()->pluck('qb_curriculum_nodes.id')->all()] + $this->parts($q);
     }
 
     /** The parts with their answers - the writers' panel only; an institution or a student gets QbQuestionPublicResource */

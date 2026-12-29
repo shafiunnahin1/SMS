@@ -161,6 +161,9 @@ return [
     'qb_import_too_many_pages' => 'একবারে :max পৃষ্ঠার বেশি পড়া যাবে না।',
     'qb_import_nothing_changed' => 'কিছুই বদলানো হয়নি।',
     'qb_import_done' => 'এই প্রশ্নটি আগেই আমদানি হয়েছে।',
+    'qb_update_bad_json' => 'ফাইলটি পড়া যায়নি: :name। এটি ঠিক JSON নয়।',
+    'qb_update_json_only' => 'ZIP-এর ভেতরের প্রশ্নের ফাইল .json হতে হবে।',
+    'qb_update_gone' => 'ফাইলটি আর নেই। আবার আপলোড করুন।',
     'qb_import_not_ready' => 'আমদানি এখনো পড়া চলছে।',
     'qb_dataset_in_use'     => 'ডেটাসেটটি একটি save করা প্রশ্নে ব্যবহৃত, তাই মোছা যাবে না।',
     'qb_needs_options'      => 'অন্তত দুটি বিকল্প দিন।',   // QB.3

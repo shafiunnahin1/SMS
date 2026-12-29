@@ -14,7 +14,7 @@ import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import Check from '../../features/academic/Check'
-import MathText from '../../features/qb/MathText'
+import RecordText from '../../features/qb/RecordText'
 import { SOURCE_TYPES, sourceToOccurrence } from '../../features/qb/questionMeta'
 import { flattenCurriculum, isLanguagePaperSubject, subjectsForClasses, versionsForSubject } from '../../features/qb/curriculum'
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
@@ -341,18 +341,6 @@ export default function QbImportReview() {
 }
 
 const OPTION_LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
-
-// D373 (QBZ.1): [[image:name.png]] of a ZIP import is drawn from the import's own private pictures; a picture that is not there says so
-const PICTURE_MARK = /\[\[\s*image\s*:\s*([^[\]\r\n]{1,200}?)\s*\]\]/gi
-const pictureKey = name => name.replace(/\\/g, '/').split('/').pop().normalize('NFC').toLowerCase()
-function RecordText({ text, pictures = [] }) {
-  const { t } = useTranslation()
-  const shown = String(text ?? '').replace(PICTURE_MARK, (mark, name) => {
-    const picture = pictures.find(p => p.key === pictureKey(name))
-    return picture ? `<img data-qmx-media="${picture.id}" data-qmx-width="100" data-qmx-align="center">` : `[${t('qbi.no_picture', { name })}]`
-  })
-  return <MathText text={shown} media={pictures} />
-}
 
 /** what came with the ZIP: named but not there and refused (their questions cannot be sent), and there but named by no question (only told) */
 function PictureLists({ pictures, t, n }) {

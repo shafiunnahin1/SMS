@@ -124,6 +124,11 @@ Route::prefix('v1')->group(function () {
         Route::put('/qb/student-sources',             [\App\Http\Controllers\SuperAdmin\QbStudentSourceController::class, 'update']);
         // D391 QBUP.1: the questions of one import with their ids
         Route::get('/qb/updates/imports/{id}/questions.json', [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'questions'])->whereUuid('id')->middleware('throttle:20,1');
+        // D391 QBUP.2: a file of new answers for questions in the bank - upload, old beside new, write the chosen ones
+        Route::post('/qb/updates',                    [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'store'])->middleware('throttle:20,1');
+        Route::get('/qb/updates/{id}',                [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'show'])->whereUuid('id');
+        Route::get('/qb/updates/{id}/questions',      [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'compare'])->whereUuid('id');
+        Route::post('/qb/updates/{id}/apply',         [\App\Http\Controllers\QuestionBank\QbBulkUpdateController::class, 'apply'])->whereUuid('id');
         // D387 (3) QBL.3: reported comments of every institution
         Route::get('/qb/comment-reviews',             [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'all']);
         Route::put('/qb/comment-reviews/{id}',        [\App\Http\Controllers\QuestionBank\QbCommentReviewController::class, 'decide'])->whereNumber('id');
