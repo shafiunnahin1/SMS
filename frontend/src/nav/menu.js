@@ -152,8 +152,8 @@ export const MENU = {
     ]},
   ],
   institution_staff: [
-    it('profile','/staff/profile','আমার তথ্য',{since: 'R3',icon:'UserRound',staff_access:true}),
-    it('my-attendance','/staff/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance',staff_access:true}),   // D383 (11) WIFI.6
+    it('profile','/staff/profile','আমার তথ্য',{tab:'my-self',since: 'R3',icon:'UserRound',staff_access:true}),
+    it('my-attendance','/staff/my-attendance','নিজের হাজিরা',{tab:'my-self',icon:'CalendarCheck',module:'teacher_attendance',staff_access:true}),   // D383 (11) WIFI.6
     it('students','/staff/students','ছাত্রছাত্রী',{icon:'Users',module:'students',staffKey:'staff.student.index',staff_access:true}),   // D169 STW.2
     it('leads','/staff/leads','ভর্তি-আবেদন',{icon:'UserPlus',module:'leads',staffKey:'staff.lead.read',staff_access:true}),   // D204 GAP.3
     it('referrals','/staff/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',staff_access:true}),   // D203 REF.1: own identity, no duty key
@@ -232,54 +232,54 @@ export const MENU = {
     it('dashboard','/student/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true, since: 'R1.1' }),
     it('my-class','/student/my-class','আমার শ্রেণি',{icon:'GraduationCap',module:'question_bank'}),   // D165 ST.1/ST.5: class (learners) or batch only (an institution's student)
     it('attendance','/student/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance', since: 'R1.1' }),
-    it('routine','/student/routine','রুটিন',{icon:'Clock',module:'routine',primary:true, since: 'R1.1' }),
-    it('calendar','/student/calendar','একাডেমিক ক্যালেন্ডার',{icon:'CalendarCheck',module:'academic_calendar'}),   // D213 CAL.2
-    it('homework','/student/homework','হোমওয়ার্ক',{icon:'BookOpen',module:'homework', since: 'R1.1' }),
-    it('syllabus','/student/syllabus','সিলেবাস',{icon:'ListTree',module:'syllabus',hideWhen:s=>!s.syllabus?.show_parents}),   // D224 SYL.3; D246: only while the institution shows it
-    it('online-class','/student/online-class','অনলাইন ক্লাস',{icon:'Video',module:'online_class'}),   // D231 OCL.2
-    it('materials','/student/materials','শিক্ষা-উপকরণ',{icon:'Folder', since: 'R1.1' }),
-    it('results','/student/results','ফলাফল',{icon:'FileText',module:'exams',primary:true, since: 'R1.1' }),
-    it('question-bank','/student/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank'}),
-    it('qb-quizzes','/student/quizzes','কুইজ',{icon:'ClipboardCheck',module:'quiz'}),
-    it('practice','/student/practice','প্র্যাক্টিস',{icon:'ListChecks',module:'question_bank'}),   // D165 ST.4
-    it('mistakes','/student/mistakes','আমার ভুলগুলো',{icon:'ListChecks',module:'question_bank'}),   // D238 MST.2
+    it('routine','/student/routine','রুটিন',{tab:'my-plan',icon:'Clock',module:'routine',primary:true, since: 'R1.1' }),
+    it('calendar','/student/calendar','একাডেমিক ক্যালেন্ডার',{tab:'my-plan',icon:'CalendarCheck',module:'academic_calendar'}),   // D213 CAL.2
+    it('homework','/student/homework','হোমওয়ার্ক',{tab:'my-study',icon:'BookOpen',module:'homework', since: 'R1.1' }),
+    it('syllabus','/student/syllabus','সিলেবাস',{tab:'my-study',icon:'ListTree',module:'syllabus',hideWhen:s=>!s.syllabus?.show_parents}),   // D224 SYL.3; D246: only while the institution shows it
+    it('online-class','/student/online-class','অনলাইন ক্লাস',{tab:'my-study',icon:'Video',module:'online_class'}),   // D231 OCL.2
+    it('results','/student/results','ফলাফল',{tab:'my-result',icon:'FileText',module:'exams',primary:true, since: 'R1.1' }),
+    it('question-bank','/student/question-bank','প্রশ্নব্যাংক',{tab:'my-practice',icon:'Library',module:'question_bank'}),
+    it('materials','/student/materials','শিক্ষা-উপকরণ',{tab:'my-practice',icon:'Folder', since: 'R1.1' }),
+    it('qb-quizzes','/student/quizzes','কুইজ',{tab:'my-practice',icon:'ClipboardCheck',module:'quiz'}),
+    it('practice','/student/practice','প্র্যাক্টিস',{tab:'my-practice',icon:'ListChecks',module:'question_bank'}),   // D165 ST.4
+    it('mistakes','/student/mistakes','আমার ভুলগুলো',{tab:'my-practice',icon:'ListChecks',module:'question_bank'}),   // D238 MST.2
     it('quiz','/student/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz', since: 'R1.1' }),   // D247 OQZ.3
     it('ai','/student/ai','AI সহকারী',{icon:'Sparkles',module:'ai_assistant'}),   // D165 ST.6
-    it('fees','/student/fees','ফি',{icon:'Wallet',module:'fees',primary:true, since: 'R1.1' }),
-    it('wallet','/student/wallet','ওয়ালেট',{icon:'Wallet'}),   // D218 WAL.3
-    it('scholarships','/student/scholarships','বৃত্তি',{icon:'Medal',module:'scholarships'}),   // D236 SCH.3
-    it('awards','/student/awards','পুরস্কার',{icon:'Trophy',module:'events'}),   // D242 EVT.2
+    it('fees','/student/fees','ফি',{tab:'my-money',icon:'Wallet',module:'fees',primary:true, since: 'R1.1' }),
+    it('wallet','/student/wallet','ওয়ালেট',{tab:'my-money',icon:'Wallet'}),   // D218 WAL.3
+    it('scholarships','/student/scholarships','বৃত্তি',{tab:'my-money',icon:'Medal',module:'scholarships'}),   // D236 SCH.3
+    it('awards','/student/awards','পুরস্কার',{tab:'my-result',icon:'Trophy',module:'events'}),   // D242 EVT.2
     it('notices','/notices','নোটিশ',{icon:'Megaphone',module:'notices', since: 'R1.1' }),
-    it('library','/student/library','লাইব্রেরি',{icon:'Library',module:'library', since: 'R1.1' }),
-    it('transport','/student/transport','পরিবহন',{icon:'Bus',module:'transport'}),   // D229 TRN.2
-    it('hostel','/student/hostel','হোস্টেল',{icon:'Building2',module:'hostel'}),   // D233 HST.2
-    it('analytics','/student/analytics','বিশ্লেষণ',{icon:'LineChart',module:'analytics'}),   // D248 ANL.2
+    it('library','/student/library','লাইব্রেরি',{tab:'my-campus',icon:'Library',module:'library', since: 'R1.1' }),
+    it('transport','/student/transport','পরিবহন',{tab:'my-campus',icon:'Bus',module:'transport'}),   // D229 TRN.2
+    it('hostel','/student/hostel','হোস্টেল',{tab:'my-campus',icon:'Building2',module:'hostel'}),   // D233 HST.2
+    it('analytics','/student/analytics','বিশ্লেষণ',{tab:'my-result',icon:'LineChart',module:'analytics'}),   // D248 ANL.2
   ],
   parent: [
     it('dashboard','/parent/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
-    it('attendance','/parent/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true}),
-    it('leave','/parent/leave','ছুটির আবেদন',{icon:'CalendarOff',module:'student_leave'}),
-    it('homework','/parent/homework','হোমওয়ার্ক',{icon:'BookOpen',module:'homework'}),
+    it('attendance','/parent/attendance','উপস্থিতি',{tab:'my-days',icon:'CalendarCheck',module:'attendance',primary:true}),
+    it('leave','/parent/leave','ছুটির আবেদন',{tab:'my-days',icon:'CalendarOff',module:'student_leave'}),
+    it('homework','/parent/homework','হোমওয়ার্ক',{tab:'my-study',icon:'BookOpen',module:'homework'}),
     it('calendar','/parent/calendar','একাডেমিক ক্যালেন্ডার',{icon:'CalendarCheck',module:'academic_calendar'}),   // D213 CAL.2
-    it('syllabus','/parent/syllabus','সিলেবাস',{icon:'ListTree',module:'syllabus',hideWhen:s=>!s.syllabus?.show_parents}),   // D224 SYL.3; D246: only while the institution shows it
-    it('online-class','/parent/online-class','অনলাইন ক্লাস',{icon:'Video',module:'online_class'}),   // D231 OCL.2
-    it('results','/parent/results','ফলাফল',{icon:'FileText',module:'exams',primary:true}),
+    it('syllabus','/parent/syllabus','সিলেবাস',{tab:'my-study',icon:'ListTree',module:'syllabus',hideWhen:s=>!s.syllabus?.show_parents}),   // D224 SYL.3; D246: only while the institution shows it
+    it('online-class','/parent/online-class','অনলাইন ক্লাস',{tab:'my-study',icon:'Video',module:'online_class'}),   // D231 OCL.2
+    it('results','/parent/results','ফলাফল',{tab:'my-result',icon:'FileText',module:'exams',primary:true}),
     it('quiz','/parent/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz'}),   // D247 OQZ.3
     it('ai','/parent/ai','AI সহকারী',{icon:'MessageCircle',module:'ai_assistant'}),   // D166 AI-Q4: the help guide
-    it('fees','/parent/fees','ফি ও পেমেন্ট',{icon:'Wallet',module:'fees',primary:true}),
-    it('scholarships','/parent/child/scholarships','বৃত্তি',{icon:'Medal',module:'scholarships'}),   // D236 SCH.3
-    it('awards','/parent/child/awards','পুরস্কার',{icon:'Trophy',module:'events'}),   // D242 EVT.2
-    it('messages','/parent/messages','বার্তা', {icon:'MessageCircle', since: 'R2' }),
+    it('fees','/parent/fees','ফি ও পেমেন্ট',{tab:'my-fees',icon:'Wallet',module:'fees',primary:true}),
+    it('scholarships','/parent/child/scholarships','বৃত্তি',{tab:'my-fees',icon:'Medal',module:'scholarships'}),   // D236 SCH.3
+    it('awards','/parent/child/awards','পুরস্কার',{tab:'my-result',icon:'Trophy',module:'events'}),   // D242 EVT.2
+    it('messages','/parent/messages','বার্তা', {tab:'my-contact',icon:'MessageCircle', since: 'R2' }),
     it('testimonial','/parent/testimonial','মতামত দিন',{icon:'MessageSquare',module:'public_site'}),   // D286 WEB.3
-    it('notices','/notices','নোটিশ',{icon:'Megaphone',module:'notices'}),
-    it('meetings','/parent/meetings','সভা',{icon:'Users',module:'parent_meeting'}),
-    it('library','/parent/library','লাইব্রেরি',{icon:'Library',module:'library'}),   // D227 LIB.2
-    it('transport','/parent/transport','পরিবহন',{icon:'Bus',module:'transport'}),
-    it('hostel','/parent/hostel','হোস্টেল',{icon:'Building2',module:'hostel'}),   // D233 HST.2
-    it('hifz','/parent/hifz','হিফজ',{icon:'BookOpen',module:'hifz'}),   // D214 MAD.1
-    it('behavior','/parent/child/behavior','আচরণ',{icon:'Smile',module:'behavior'}),
-    it('health','/parent/child/health','স্বাস্থ্য',{icon:'HeartPulse',module:'health'}),
-    it('analytics','/parent/analytics','বিশ্লেষণ',{icon:'LineChart',module:'analytics'}),   // D248 ANL.2
+    it('notices','/notices','নোটিশ',{tab:'my-contact',icon:'Megaphone',module:'notices'}),
+    it('meetings','/parent/meetings','সভা',{tab:'my-contact',icon:'Users',module:'parent_meeting'}),
+    it('library','/parent/library','লাইব্রেরি',{tab:'my-campus',icon:'Library',module:'library'}),   // D227 LIB.2
+    it('transport','/parent/transport','পরিবহন',{tab:'my-campus',icon:'Bus',module:'transport'}),
+    it('hostel','/parent/hostel','হোস্টেল',{tab:'my-campus',icon:'Building2',module:'hostel'}),   // D233 HST.2
+    it('hifz','/parent/hifz','হিফজ',{tab:'my-study',icon:'BookOpen',module:'hifz'}),   // D214 MAD.1
+    it('behavior','/parent/child/behavior','আচরণ',{tab:'my-care',icon:'Smile',module:'behavior'}),
+    it('health','/parent/child/health','স্বাস্থ্য',{tab:'my-care',icon:'HeartPulse',module:'health'}),
+    it('analytics','/parent/analytics','বিশ্লেষণ',{tab:'my-result',icon:'LineChart',module:'analytics'}),   // D248 ANL.2
   ],
   accountant: [
     it('dashboard','/accountant/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
@@ -380,7 +380,10 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   donation: 'দান ও তহবিল',   // MENU.18: specialised
   basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট',   // MENU.20: settings
   'acc-dues': 'বকেয়া ও কিস্তি', 'acc-relief': 'ছাড় ও রিফান্ড', 'acc-pay': 'বেতন, অগ্রিম ও সমন্বয়',
-  'my-pay': 'আমার বেতন ও ছুটি', 'my-notice': 'নোটিশ ও বার্তা' }   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs); D392 MENU.24: the teacher's own pages
+  'my-pay': 'আমার বেতন ও ছুটি', 'my-notice': 'নোটিশ ও বার্তা',   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs); D392 MENU.24: the teacher's own pages
+  'my-plan': 'রুটিন ও ক্যালেন্ডার', 'my-study': 'হোমওয়ার্ক ও পাঠ', 'my-result': 'ফলাফল ও অগ্রগতি', 'my-practice': 'প্রশ্নব্যাংক ও অনুশীলন', 'my-money': 'ফি, ওয়ালেট ও বৃত্তি', 'my-campus': 'লাইব্রেরি, পরিবহন ও হোস্টেল',   // D392 MENU.25: the student (some shared with the guardian)
+  'my-days': 'উপস্থিতি ও ছুটি', 'my-fees': 'ফি ও বৃত্তি', 'my-contact': 'বার্তা, নোটিশ ও সভা', 'my-care': 'আচরণ ও স্বাস্থ্য',   // the guardian
+  'my-self': 'আমার তথ্য ও হাজিরা' }   // the staff
 
 // D392 MENU.24: a person's own pages (`my-` tabs) sit under different admin groups (D353); they still are one line, in the group that has
 // most of them, and that group's pages are the first tabs. Returns each own tab's pages in that order.
@@ -403,7 +406,7 @@ export function foldTabs(nav, translate = (l) => l) {
       if (!i.tab) return [i]
       if (own[i.tab]) {
         if (own[i.tab][0] !== i) return []
-        return [own[i.tab].length > 1 ? { ...i, label: translate(TAB_GROUPS[i.tab]), tabPaths: own[i.tab].map((x) => x.path) } : i]   // one page alone keeps its own name
+        return [own[i.tab].length > 1 ? { ...i, label: translate(TAB_GROUPS[i.tab]), shortLabel: i.label, tabPaths: own[i.tab].map((x) => x.path), ...(own[i.tab].some((x) => x.primary) ? { primary: true } : {}) } : i]   // one page alone keeps its own name; shortLabel: for the phone's bottom bar
       }
       if (seen.has(i.tab)) return []
       seen.add(i.tab)

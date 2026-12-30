@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import NavItem from '../layouts/parts/NavItem'
-import { buildNav, foldTabs, tabsFor } from '../nav/menu'
+import MobileCompactLayout from '../layouts/MobileCompactLayout'
+import { buildNav, foldTabs, MENU, tabsFor } from '../nav/menu'
 import { mergedNav, panelNav } from '../features/admin-panel/adminPanel'
 
 // D360 MENU.1: same-work pages fold into one menu line and show as tabs; each tab keeps its own page grant
@@ -276,5 +278,46 @@ describe("the teacher's own pages (D392 MENU.24)", () => {
       expect(screen.getByRole('link', { hidden: true }).className.includes('font-semibold')).toBe(on)
       unmount()
     }
+  })
+})
+
+// D392 MENU.25: the student, the guardian and the staff
+describe('the student, guardian and staff menus (D392 MENU.25)', () => {
+  const modules = (role) => [...new Set(MENU[role].map(i => i.module).filter(Boolean))]
+  const nav = (role, m = modules(role)) => buildNav(role, { modules: m, release: 'R3', settings: { syllabus: { show_parents: true } } })
+  const paths = (list) => list.map(i => i.path)
+
+  it.each([
+    ['student', 25, ['dashboard', 'my-class', 'attendance', 'routine', 'homework', 'results', 'question-bank', 'quiz', 'ai', 'fees', '/notices', 'library'], ['dashboard', 'routine', 'results', 'fees']],
+    ['parent', 24, ['dashboard', 'attendance', 'homework', 'calendar', 'results', 'quiz', 'ai', 'fees', 'messages', 'testimonial', 'library', 'child/behavior'], ['dashboard', 'attendance', 'results', 'fees']],
+  ])('%s: %i lines fold into twelve, no page lost, the phone bar keeps its four', (role, before, after, bar) => {
+    const full = nav(role)
+    const at = (p) => (p.startsWith('/') ? p : `/${role}/${p}`)
+    expect(full).toHaveLength(before)
+    const folded = foldTabs(full)
+    expect(paths(folded)).toEqual(after.map(at))
+    expect(paths(folded.filter(i => i.primary))).toEqual(bar.map(at))
+    expect(folded.flatMap(i => i.tabPaths ?? [i.path]).sort()).toEqual(paths(full).sort())
+    for (const i of folded.filter(x => x.tabPaths)) for (const p of i.tabPaths) expect(paths(tabsFor(full, p))).toEqual(i.tabPaths)
+  })
+
+  it('a page alone keeps its own name: a self-registered student has a wallet and no fees', () => {
+    const line = foldTabs(nav('student', ['question_bank', 'quiz'])).find(i => i.path === '/student/wallet')
+    expect(line.label).toBe('ওয়ালেট')
+    expect(line.tabPaths).toBeUndefined()
+  })
+
+  it('a staff member has one line for profile and own attendance', () => {
+    const own = nav('institution_staff', ['teacher_attendance']).filter(i => ['profile', 'my-attendance'].includes(i.key))
+    expect(paths(foldTabs(mergedNav(own, [], [], 'institution_staff')))).toEqual(['/staff/profile'])
+    expect(paths(tabsFor(own, '/staff/my-attendance'))).toEqual(['/staff/profile', '/staff/my-attendance'])
+  })
+
+  it("the phone's bottom bar marks the line on each of its tabs", () => {
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter initialEntries={['/parent/leave']}><MobileCompactLayout nav={foldTabs(nav('parent'))} user={{ id: 1, role: 'parent', name: 'P' }} institution={{ name: 'S' }} theme={{}} /></MemoryRouter></QueryClientProvider>)
+    const bar = screen.getByTestId('app-nav')
+    expect(bar.querySelector('a[href="/parent/attendance"]').className).toContain('font-semibold')
+    expect(bar.querySelector('a[href="/parent/attendance"]').textContent).toBe('উপস্থিতি')   // the short name fits
+    expect(bar.querySelector('a[href="/parent/results"]').className).not.toContain('font-semibold')
   })
 })

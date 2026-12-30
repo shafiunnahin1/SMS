@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 import BrandLogo from './parts/BrandLogo'
 import NavItem from './parts/NavItem'
@@ -18,6 +18,7 @@ const flat = (nav) => nav.flatMap(i => i.children ? i.children.map(c => ({ ...c,
 export default function MobileCompactLayout({ nav, user, institution, theme, children }) {
   const { t } = useTranslation()
   const [more, setMore] = useState(false)
+  const { pathname } = useLocation()
   const items = flat(nav)
   const tabs = items.filter(i => i.primary).slice(0, 4)
   return (
@@ -44,8 +45,8 @@ export default function MobileCompactLayout({ nav, user, institution, theme, chi
             const Icon = navIcon(i.icon)
             return (
               <li key={i.key}>
-                <NavLink to={i.path} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 h-16 text-xs ${isActive ? 'text-primary-fg font-semibold' : 'text-content-muted'}`}>
-                  <Icon aria-hidden="true" className="h-5 w-5" /><span className="truncate max-w-full px-1">{i.label}</span>
+                <NavLink to={i.path} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 h-16 text-xs ${isActive || i.tabPaths?.some(p => pathname === p || pathname.startsWith(p + '/')) ? 'text-primary-fg font-semibold' : 'text-content-muted'}`}>
+                  <Icon aria-hidden="true" className="h-5 w-5" /><span className="truncate max-w-full px-1">{i.shortLabel ?? i.label}</span>
                 </NavLink>
               </li>
             )
