@@ -207,4 +207,48 @@ class LeaveApproverTest extends TestCase
         $this->asked();
         Queue::assertPushed(SendSubstitutionSmsJob::class, 4);                                // two requests; the applicant has no phone
     }
+
+    public function test_the_application_on_paper_names_the_substitutes_and_is_only_for_the_applicant_and_the_approvers(): void
+    {
+        [$h, $karim, $admin] = [$this->s['host'], $this->s['karimUser'], $this->s['admin']];
+        $id = $this->asked();
+        $data = fn (int $leave) => Tenancy::as($this->s['i'], fn () => app(\App\Services\Hr\LeaveApplicationPdf::class)->data(LeaveApplication::with(['user', 'staff', 'type'])->findOrFail($leave)));
+        $covers = fn (int $leave) => array_map(fn ($c) => [$c['name'], $c['state'], count($c['periods'])], $data($leave)['covers']);
+        [$free, $second] = [$this->free->user->name, $this->second->user->name];
+        $this->assertSame([[$free, 'accepted', 1], [$free, 'waiting', 1]], $covers($id));
+
+        // the applicant's own and an approver's: a real file; nobody else's
+        foreach ([$this->api('GET', $h, "teacher/leave/{$id}/application.pdf", $karim), $this->api('GET', $h, "hr/leaves/{$id}/application.pdf", $admin), $this->panel('GET', $h, "hr/leaves/{$id}/application.pdf", $this->approver)] as $r)
+            $this->assertStringStartsWith('%PDF-', $r->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent());
+        $this->api('GET', $h, "teacher/leave/{$id}/application.pdf", $this->free->user)->assertNotFound();
+        $this->api('GET', $h, "hr/leaves/{$id}/application.pdf", $karim)->assertForbidden();
+        $this->api('GET', $h, 'teacher/leave', $karim)->assertOk()->assertJsonPath('data.0.printable', true);
+
+        // the approver gives the second period to another teacher; the leave days are those of today
+        $this->panel('PATCH', $h, "hr/leaves/{$id}/approve", $this->approver)->assertOk();
+        $this->act($this->approver, 'PUT', 'offer', $this->slots($id)[1], ['substitute_teacher_id' => (string) $this->second->id])->assertOk();
+        $this->assertEqualsCanonicalizing([[$free, 'accepted', 1], [$second, 'given', 1]], $covers($id));
+        $this->assertSame([5, 2, 3], array_values(\Illuminate\Support\Arr::only($data($id)['balances'][2030][0], ['allowed', 'used', 'remaining'])));
+
+        // a cancelled one says so and names no substitute
+        $this->api('PATCH', $h, "hr/leaves/{$id}/cancel", $admin, ['reason' => 'Plans changed'])->assertOk();
+        $this->assertSame([true, null], [$data($id)['over'], $data($id)['covers']]);
+        $html = Tenancy::as($this->s['i'], fn () => view('pdf.leave-application', $data($id) + ['institution' => $this->s['i'], 'theme' => ['primary_color' => '#000000'], 'logo' => null, 'locale' => 'bn', 'dir' => 'ltr'])->render());
+        $this->assertStringContainsString('<div class="void">' . __('hr.form.cancelled') . '</div>', $html);
+
+        // a draft has no paper, before or after it is thrown away
+        $draft = $this->api('POST', $h, 'teacher/leave', $karim, ['leave_type_id' => $this->type->id, 'from_date' => '2030-02-03', 'to_date' => '2030-02-03', 'draft' => true])->assertCreated()->json('data.id');
+        foreach ([false, true] as $thrown) {
+            if ($thrown) $this->api('PATCH', $h, "hr/leaves/{$draft}/cancel", $karim, ['reason' => 'Not needed'])->assertOk();
+            $this->api('GET', $h, "teacher/leave/{$draft}/application.pdf", $karim)->assertNotFound();
+            $this->api('GET', $h, "hr/leaves/{$draft}/application.pdf", $admin)->assertNotFound();
+            $this->api('GET', $h, 'teacher/leave', $karim)->assertOk()->assertJsonPath('data.0.printable', false);
+        }
+
+        // a staff member: empty lines for the names
+        $staff = Tenancy::as($this->s['i'], fn () => StaffMember::create(['name' => 'Office', 'designation' => 'Clerk', 'employee_id' => 'S-9', 'joining_date' => '2029-01-01', 'status' => 'active']));
+        $theirs = $this->api('POST', $h, 'hr/leaves', $admin, ['staff_id' => $staff->id, 'leave_type_id' => $this->type->id, 'from_date' => '2030-01-08', 'to_date' => '2030-01-08'])->assertCreated()->json('data.id');
+        $this->assertSame([[], 'Office', 'Clerk'], [$data($theirs)['covers'], $data($theirs)['name'], $data($theirs)['designation']]);
+        $this->assertStringStartsWith('%PDF-', $this->api('GET', $h, "hr/leaves/{$theirs}/application.pdf", $admin)->assertOk()->getContent());
+    }
 }

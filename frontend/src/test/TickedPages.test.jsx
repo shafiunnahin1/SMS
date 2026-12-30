@@ -156,7 +156,7 @@ const READS = {
   'hr-components': ['button BASICName:BasicType:Earning'],
   'hr-increments': ['button SPerson type:StaffEffective from:2027-01-01'],
   'hr-payroll': ['button 2026-11Type:—Title:—', 'button 2026-12Type:—Title:—', 'button Register', 'button items'],
-  leave: ['button CasualMost days a year:10Paid leave:Yes', 'button SType:CasualFrom:2099-01-01', 'button balance'],
+  leave: ['button Application (PDF)', 'button CasualMost days a year:10Paid leave:Yes', 'button SType:CasualFrom:2099-01-01', 'button balance'],
 }
 
 const CONTROLS = 'button, a[href], input, select, textarea'

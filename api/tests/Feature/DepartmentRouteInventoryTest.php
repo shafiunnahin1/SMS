@@ -159,11 +159,23 @@ class DepartmentRouteInventoryTest extends TestCase
 
     public function test_d366_leave_routes_give_staff_nothing_and_match_live_routes(): void
     {
-        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/(teacher/leave/|hr/leaves/cover-plan)#', $c->uri()) === 1);
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/(teacher/leave/(?!\{id\}/application)|hr/leaves/cover-plan)#', $c->uri()) === 1);
         $this->assertCount($live->count(), DepartmentRouteCatalog::D366);
         foreach (DepartmentRouteCatalog::D366 as $entry) {
             $roles = str_contains($entry['uri'], 'teacher/') ? ['teacher'] : ['admin'];
             $this->assertSame(['D366', 'preserve_nonstaff_boundary', [], $roles], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+            $route = $live->first(fn ($c) => $c->uri() === $entry['uri']);
+            $this->assertNotNull($route, $entry['uri']);
+            $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));
+        }
+    }
+
+    public function test_d393_leave_papers_give_staff_nothing_and_match_live_routes(): void
+    {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => str_ends_with($c->uri(), '/application.pdf'));
+        $this->assertCount($live->count(), DepartmentRouteCatalog::D393);
+        foreach (DepartmentRouteCatalog::D393 as $entry) {
+            $this->assertSame(['D393', 'preserve_nonstaff_boundary', [], [str_contains($entry['uri'], 'teacher/') ? 'teacher' : 'admin']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
             $route = $live->first(fn ($c) => $c->uri() === $entry['uri']);
             $this->assertNotNull($route, $entry['uri']);
             $this->assertSame($entry['action'], ltrim($route->getActionName(), '\\'));

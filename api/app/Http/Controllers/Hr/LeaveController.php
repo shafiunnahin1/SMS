@@ -21,7 +21,10 @@ class LeaveController extends Controller
     }
     public function mine(HrQueryRequest $request)
     {
-        return LeaveResource::collection(LeaveApplication::with(['user:id,name','staff:id,name','type:id,name'])->where('user_id',$request->user()->id)->orderByDesc('id')->paginate($request->integer('per_page',25)))
+        $page=LeaveApplication::with(['user:id,name','staff:id,name','type:id,name'])->where('user_id',$request->user()->id)->orderByDesc('id')->paginate($request->integer('per_page',25));
+        $asked=LeaveApplication::forReviewers()->whereKey($page->pluck('id'))->pluck('id')->flip();
+        $page->each(fn($l)=>$l->setAttribute('printable',$asked->has($l->id)));   // D393 (3): a draft, thrown away or not, has no paper
+        return LeaveResource::collection($page)
             ->additional(['success'=>true,'types'=>\App\Http\Resources\LeaveTypeResource::collection(LeaveType::orderBy('id')->get()),   // the teacher's own page asks for one of these
                 'balance'=>app(LeaveService::class)->ownBalance($request->user()->id)]);   // D393 (1) LVF.1
     }
@@ -58,6 +61,11 @@ class LeaveController extends Controller
     {
         return (new LeaveResource($service->submit($id,$request->user())))->additional(['success'=>true]);
     }
+    /** GET /hr/leaves/{id}/application.pdf - D393 (3) LVF.3: the application on paper, for who sees the leave page */
+    public function paper(int $id,\App\Services\Hr\LeaveApplicationPdf $pdf){return $this->pdf($pdf->render($id),$id);}
+    /** GET /teacher/leave/{id}/application.pdf - the applicant's own */
+    public function ownPaper(\Illuminate\Http\Request $request,int $id,\App\Services\Hr\LeaveApplicationPdf $pdf){return $this->pdf($pdf->render($id,$request->user()->id),$id);}
+    private function pdf(string $bytes,int $id){return response($bytes,200,['Content-Type'=>'application/pdf','Content-Disposition'=>'inline; filename="leave-'.$id.'.pdf"']);}
     public function transition(LeaveRequest $request,int $id,string $action,LeaveService $service)
     {
         app(\App\Services\Substitution\LeaveCoverService::class)->gaps=[];

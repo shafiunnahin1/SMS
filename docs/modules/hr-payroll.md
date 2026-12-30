@@ -26,7 +26,7 @@ Module key: `hr_payroll` (ছুটি-অংশ শিক্ষক ও কর�
 | GET | `/hr/leaves/balance?type=&id=` | প্রতিটি ধরনের `allowed`, `used`, `remaining`, `pending` (চলতি বছর, বা `year=`); শিক্ষকের নিজেরটি `GET /teacher/leave`-এর `balance` (D393 LVF.1) |
 
 ## পাতা
-`/admin/hr/leave` (তালিকা ও অনুমোদন), `/teacher/leave` (নিজের আবেদন ও অবশিষ্ট)।
+`/admin/hr/leave` (তালিকা ও অনুমোদন), `/teacher/leave` (নিজের আবেদন ও অবশিষ্ট)। দুই পাতার তালিকা থেকেই A4 আবেদনপত্র (PDF) ছাপা যায় (D393 LVF.3): `/hr/leaves/{id}/application.pdf`, `/teacher/leave/{id}/application.pdf`; খসড়ার কাগজ হয় না।
 
 ## পরীক্ষা
 `LeaveOverlapTest`, `LeaveBalanceTest` (সীমা, override, ক্যালেন্ডার-বছর সীমানা), `LeavePayrollLinkTest` (unpaid → `lwp_days`, paid → কর্তন নেই), `LeaveActorTest` (`user_id` অথবা `staff_id` ঠিক একটি)।

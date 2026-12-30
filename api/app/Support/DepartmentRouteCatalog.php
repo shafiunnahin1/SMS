@@ -1428,6 +1428,12 @@ final class DepartmentRouteCatalog
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/hr/leaves/cover-plan/candidates', 'action' => 'App\\Http\\Controllers\\Hr\\LeaveController@coverPlanCandidates', 'current_roles' => ['admin'], 'preserve_nonstaff_roles' => ['admin'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:hr_payroll', 'App\\Http\\Middleware\\ModuleMiddleware:substitution'], 'selector_variants' => [], 'resource_scope' => 'tenant; an approver plans the cover of a leave they enter; no department-staff permission', 'approval' => 'D366', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
+    /** D393 (3) LVF.3: a leave application on paper */
+    public const D393 = [
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/hr/leaves/{id}/application.pdf', 'action' => 'App\\Http\\Controllers\\Hr\\LeaveController@paper', 'current_roles' => ['admin'], 'preserve_nonstaff_roles' => ['admin'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:hr_payroll'], 'selector_variants' => [], 'resource_scope' => 'tenant; who sees the leave page; no department-staff permission', 'approval' => 'D393', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+        ['method' => 'GET|HEAD', 'uri' => 'api/v1/teacher/leave/{id}/application.pdf', 'action' => 'App\\Http\\Controllers\\Hr\\LeaveController@ownPaper', 'current_roles' => ['teacher'], 'preserve_nonstaff_roles' => ['teacher'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:hr_payroll'], 'selector_variants' => [], 'resource_scope' => 'tenant; the applicant Teacher own only; no department-staff permission', 'approval' => 'D393', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+    ];
+
     /** D390 (4) TCH.1: a teacher's own registration (central host) and own wallet (teachers host) */
     public const D390_TEACHER = [
         ['method' => 'POST', 'uri' => 'api/v1/public/teacher-accounts', 'action' => 'App\\Http\\Controllers\\Learner\\TeacherRegistrationController@store', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; no login; the pending account in the teachers institution only', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],

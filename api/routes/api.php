@@ -733,6 +733,7 @@ Route::prefix('v1')->group(function () {
                 Route::get('/leaves',[LeaveController::class,'index']);
                 Route::post('/leaves',[LeaveController::class,'store']);
                 Route::get('/leaves/balance',[LeaveController::class,'balance']);
+                Route::get('/leaves/{id}/application.pdf',[LeaveController::class,'paper'])->whereNumber('id');   // D393 (3) LVF.3
                 Route::get('/leaves/cover-plan',[LeaveController::class,'coverPlan'])->middleware('module:substitution');   // D366 (8) LCR.2
                 Route::get('/leaves/cover-plan/candidates',[LeaveController::class,'coverPlanCandidates'])->middleware('module:substitution');
             });
@@ -759,6 +760,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/teacher/leave',[LeaveController::class,'mine']);
             Route::post('/teacher/leave',[LeaveController::class,'apply']);
             Route::patch('/teacher/leave/{id}/submit',[LeaveController::class,'submit'])->whereNumber('id');   // D366 (4) LCR.1
+            Route::get('/teacher/leave/{id}/application.pdf',[LeaveController::class,'ownPaper'])->whereNumber('id');   // D393 (3) LVF.3
         });
 
         Route::middleware(['role:admin,teacher,institution_staff', 'module:attendance'])->group(function () {

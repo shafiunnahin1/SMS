@@ -165,6 +165,8 @@ export function Leave() {
     createWith={{ label: 'r3.hr.new_leave', Form: LeaveEntry }}
     // D366 (6) LCR.4: the substitutes of an approved leave are changed here too
     views={[{ key: 'balance', label: 'leave_balance.title', onOpen: setBalance }, addressView(setAddress), { key: 'periods', label: 'substitution.change', onOpen: setPeriods, when: r => has('substitution') && r.user_id && r.user_id !== me && r.status === 'approved' && dayOf(r.to_date) >= today() }]}
+    // D393 (3) LVF.3: the application on paper; one's own is printed on the own page
+    pdfs={[{ key: 'application', label: 'leave_address.paper', when: r => r.user_id !== me, path: r => `/hr/leaves/${r.id}/application.pdf` }]}
     // an approved leave can be cancelled only before it starts (LeaveService)
     actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true),
       tr('cancel', r => r.status === 'pending' || (r.status === 'approved' && dayOf(r.from_date) > today()), true)]} />
@@ -186,7 +188,8 @@ export function MyLeave() {
     create={{ label: 'r3.hr.ask_leave', transform: v => (plan ? { ...v, draft: true } : v), fields: [{ name: 'leave_type_id', label: 'r3.type', kind: 'select', required: true, wide: true,
       choices: (types.data?.types ?? []).map(o => ({ value: String(o.id), label: `${o.name} (${t('r3.hr.days_a_year', { n: o.max_days_per_year })})` })) }, ...LEAVE_DATES] }}
     actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]}
-    views={[addressView(setAddress)]}>{address && <LeaveAddressModal leave={address} onClose={() => setAddress(null)} />}{types.data?.balance?.length > 0 && <Card className="mb-4"><BalanceTable rows={types.data.balance} title={t('leave_balance.mine')} /></Card>}<MyLeavePlans /></ResourcePage>
+    views={[addressView(setAddress)]}
+    pdfs={[{ key: 'application', label: 'leave_address.paper', when: r => r.printable, path: r => `/teacher/leave/${r.id}/application.pdf` }]}>{address && <LeaveAddressModal leave={address} onClose={() => setAddress(null)} />}{types.data?.balance?.length > 0 && <Card className="mb-4"><BalanceTable rows={types.data.balance} title={t('leave_balance.mine')} /></Card>}<MyLeavePlans /></ResourcePage>
 }
 
 const HR_REPORTS = ['register', 'held', 'monthly-cost']

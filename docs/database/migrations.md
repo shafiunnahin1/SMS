@@ -610,4 +610,5 @@ php artisan make:migration tell_the_approver_guides_about_the_cover_plan   # D36
 php artisan make:migration tell_the_leave_guides_about_the_leave_days   # D393 LVF.1: page_guides texts of teacher/leave and admin/hr/leave (no schema change)
 php artisan make:migration add_leave_address_to_leave_applications   # D393 LVF.2: leave_applications.leave_address VARCHAR(255) NULL
 php artisan make:migration tell_the_leave_guides_about_the_leave_address   # D393 LVF.2: page_guides texts of teacher/leave and admin/hr/leave (no schema change)
+php artisan make:migration tell_the_leave_guides_about_the_application_paper   # D393 LVF.3: page_guides texts of teacher/leave and admin/hr/leave (no schema change)
 ```

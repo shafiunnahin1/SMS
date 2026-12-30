@@ -24,7 +24,7 @@ class TeacherFeatures
         'substitution' => ['GET teacher/substitution-offers', '* hr/leaves/{leave}/substitution-slots'],
         'referrals' => ['GET referrals', 'POST referrals'],
         'salary' => ['* teacher/salary', 'GET hr/people/{type}/{id}/salary'],
-        'own_leave' => ['GET teacher/leave', 'POST teacher/leave', 'PATCH hr/leaves/{id}/{action}'],
+        'own_leave' => ['GET teacher/leave', 'POST teacher/leave', 'GET teacher/leave/{id}/application.pdf', 'PATCH hr/leaves/{id}/{action}'],
         'notices' => ['GET notices', 'GET notices/{id}', 'POST notices/{id}/ack'],
     ];
 

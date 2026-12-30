@@ -1187,6 +1187,8 @@ return [
     'GET api/v1/teacher/leave' => ['teacher'],
     'POST api/v1/teacher/leave' => ['teacher'],
     'PATCH api/v1/teacher/leave/{id}/submit' => ['teacher'],   // D366 LCR.1
+    'GET api/v1/hr/leaves/{id}/application.pdf' => ['admin'],   // D393 LVF.3
+    'GET api/v1/teacher/leave/{id}/application.pdf' => ['teacher'],
     // D86 R3.5: service approval/own-history restrictions have dedicated tests.
     'GET api/v1/hr/salary-components' => ['admin', 'institution_staff', 'accountant'],
     'POST api/v1/hr/salary-components' => ['admin', 'institution_staff', 'accountant'],
