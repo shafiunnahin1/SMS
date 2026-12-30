@@ -162,4 +162,28 @@ class LeaveDraftTest extends TestCase
         $this->assertCount(3, $this->slots($id));
         Queue::assertPushed(SendBellJob::class, 1);                                          // the approvers are told once
     }
+
+    public function test_the_address_during_the_leave_is_seen_by_the_applicant_and_the_approvers_only(): void
+    {
+        ['host' => $h, 'karimUser' => $karim, 'admin' => $admin] = $this->s;
+        $this->draft(['leave_address' => str_repeat('x', 256)])->assertUnprocessable()->assertJsonValidationErrors('leave_address');
+        $id = $this->draft(['leave_address' => 'SECRET-ADDRESS'])->assertCreated()->assertJsonPath('data.leave_address', 'SECRET-ADDRESS')->json('data.id');
+        $this->api('GET', $h, 'teacher/leave', $karim)->assertJsonPath('data.0.leave_address', 'SECRET-ADDRESS');
+        $slot = $this->slots($id)[0];
+        $this->act($karim, 'PUT', 'nomination', $slot, ['substitute_teacher_id' => (string) $this->free->id])->assertSuccessful();
+        $this->api('PATCH', $h, "teacher/leave/{$id}/submit", $karim)->assertOk();
+        $this->api('GET', $h, 'hr/leaves', $admin)->assertOk()->assertJsonPath('data.0.leave_address', 'SECRET-ADDRESS');
+
+        // the one who is asked to take the class reads nothing of it, and it stands in no notice and no log
+        foreach (['teacher/substitution-offers', 'teacher/leave', 'notifications'] as $path)
+            $this->assertStringNotContainsString('SECRET-ADDRESS', $this->api('GET', $h, $path, $this->freeUser)->assertOk()->getContent(), $path);
+        $this->api('GET', $h, 'hr/leaves', $this->freeUser)->assertForbidden();
+        $this->api('PATCH', $h, "hr/leaves/{$id}/approve", $admin, ['leave_address' => 'Elsewhere'])->assertUnprocessable();   // not changed after handing in
+        $this->api('PATCH', $h, "hr/leaves/{$id}/approve", $admin)->assertOk();
+        Tenancy::as($this->s['i'], function () {
+            foreach (['audit_logs', 'notifications', 'sms_logs', 'leave_substitution_operations', 'leave_substitution_events'] as $table)
+                $this->assertStringNotContainsString('SECRET-ADDRESS', json_encode(\Illuminate\Support\Facades\DB::table($table)->get()), $table);
+            $this->assertSame('SECRET-ADDRESS', LeaveApplication::sole()->leave_address);
+        });
+    }
 }

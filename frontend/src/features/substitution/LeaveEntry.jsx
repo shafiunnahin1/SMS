@@ -34,8 +34,8 @@ export default function LeaveEntry({ onClose, onSaved }) {
   const id = (p) => `${teacher}|${p.routine_id}|${p.occurrence_date}`
   const free = useQueries({ queries: periods.map(p => ({ queryKey: ['cover-candidates', 'plan', id(p)], retry: false,
     queryFn: () => api.get('/hr/leaves/cover-plan/candidates', { params: { user_id: teacher, routine_id: p.routine_id, occurrence_date: p.occurrence_date } }).then(r => r.data.data) })) })
-  const save = async ({ who: w, approve: now, reason, ...v }) => {
-    const body = { ...clean(v), ...(reason ? { reason } : {}), [w.startsWith('teacher:') ? 'user_id' : 'staff_id']: Number(w.split(':')[1]) }
+  const save = async ({ who: w, approve: now, reason, leave_address: address, ...v }) => {
+    const body = { ...clean(v), ...(reason ? { reason } : {}), ...(address?.trim() ? { leave_address: address.trim() } : {}), [w.startsWith('teacher:') ? 'user_id' : 'staff_id']: Number(w.split(':')[1]) }
     try {
       if (!now) await api.post('/hr/leaves', body)
       else {
@@ -50,7 +50,7 @@ export default function LeaveEntry({ onClose, onSaved }) {
       if (![400, 404, 409, 422].includes(e.response?.status)) return
       const wrong = Object.entries(e.response.data?.errors ?? {})
       wrong.forEach(([f, m]) => setError(['user_id', 'staff_id'].includes(f) ? 'who' : f, { message: m[0] }))
-      if (!wrong.some(([f]) => ['user_id', 'staff_id', 'leave_type_id', 'from_date', 'to_date', 'reason'].includes(f))) useUiStore.getState().addToast(wrong[0]?.[1]?.[0] ?? e.response.data?.message ?? t('common.error'), 'error')
+      if (!wrong.some(([f]) => ['user_id', 'staff_id', 'leave_type_id', 'from_date', 'to_date', 'reason', 'leave_address'].includes(f))) useUiStore.getState().addToast(wrong[0]?.[1]?.[0] ?? e.response.data?.message ?? t('common.error'), 'error')
     }
   }
   const need = (label) => ({ required: t(label) })
@@ -62,6 +62,7 @@ export default function LeaveEntry({ onClose, onSaved }) {
         <Input label={t('r3.from')} type="date" ltr error={errors.from_date?.message} {...register('from_date', need('r3.from'))} />
         <Input label={t('r3.to')} type="date" ltr error={errors.to_date?.message} {...register('to_date', need('r3.to'))} />
         <div className="sm:col-span-2"><Input label={t('r3.reason')} error={errors.reason?.message} {...register('reason')} /></div>
+        <div className="sm:col-span-2"><Input label={t('leave_address.ask')} error={errors.leave_address?.message} {...register('leave_address', { maxLength: { value: 255, message: t('leave_address.long') } })} /></div>
         {who && <div className="sm:col-span-2"><LeaveBalance leave={{ [teacher ? 'user_id' : 'staff_id']: Number(who.split(':')[1]), from_date: from, to_date: to }} /></div>}
         <label className="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" className="mt-1" {...register('approve')} /><span>{t('substitution.by_phone')}<span className="block text-content-muted">{t('substitution.by_phone_hint')}</span></span></label>
         {wanted && <div className="flex flex-col gap-2 sm:col-span-2" data-testid="entry-periods">

@@ -121,14 +121,14 @@ class LeaveService
             $teacher = $this->cover->teacherOf($input['user_id'] ?? null);
             if ($teacher) {
                 [$key, $digest, $prior] = $this->cover->begin($actor, 'leave_create', ['type' => 'leave_application_collection', 'id' => null],
-                    array_intersect_key($input, array_flip(['user_id', 'leave_type_id', 'from_date', 'to_date', 'reason', 'override', 'override_reason'])) + ($draft ? ['draft' => true] : []) + ($entered ? ['approve' => true, 'cover_choices' => $input['cover_choices'] ?? null] : []), null);
+                    array_intersect_key($input, array_flip(['user_id', 'leave_type_id', 'from_date', 'to_date', 'reason', 'leave_address', 'override', 'override_reason'])) + ($draft ? ['draft' => true] : []) + ($entered ? ['approve' => true, 'cover_choices' => $input['cover_choices'] ?? null] : []), null);
                 if ($prior) return LeaveApplication::findOrFail($prior->leave_application_id);
             }
             $type = LeaveType::findOrFail($input['leave_type_id']);
             $dates = $this->dates($input);
             $this->check($input, $dates, $type, $actor);
             if ($draft && $this->query($actor->id, null)->where('status', 'draft')->where('from_date', '<=', $input['to_date'])->where('to_date', '>=', $input['from_date'])->exists()) $this->invalid('from_date');
-            $row = LeaveApplication::create(array_intersect_key($input, array_flip(['user_id','staff_id','leave_type_id','from_date','to_date','reason'])) +
+            $row = LeaveApplication::create(array_intersect_key($input, array_flip(['user_id','staff_id','leave_type_id','from_date','to_date','reason','leave_address'])) +
                 ['total_days' => count($dates), 'status' => $draft ? 'draft' : 'pending']);
             if (!$draft) $this->audit('leave.requested', $row, ['actor_id' => $actor->id, 'override' => $input['override'] ?? false,
                 'override_reason' => $input['override_reason'] ?? null] + ($entered ? ['entered' => true] : []));

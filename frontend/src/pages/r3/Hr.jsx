@@ -3,6 +3,7 @@ export { default as StaffAttendance } from '../../features/r3/StaffAttendanceShe
 import MyLeavePlans from '../../features/substitution/MyLeavePlans'
 import { useModules } from '../../hooks/useModules'
 import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
+import { LeaveAddressModal, addressView } from '../../features/hr/LeaveAddress'
 import { BalanceTable, LeaveBalanceModal } from '../../features/hr/LeaveBalance'
 import LeaveEntry from '../../features/substitution/LeaveEntry'
 import LeavePeriods from '../../features/substitution/LeavePeriods'
@@ -147,21 +148,23 @@ export function ProvidentFund() {
 
 const LEAVE_COLS = [{ key: 'leave_type', label: 'r3.type' }, { key: 'from_date', label: 'r3.from', kind: 'date' }, { key: 'to_date', label: 'r3.to', kind: 'date' },
   { key: 'total_days', label: 'r3.hr.days' }, { key: 'reason', label: 'r3.reason' }, { key: 'status', label: 'r3.status', kind: 'status' }]
-const LEAVE_DATES = [{ name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true }]
+const LEAVE_DATES = [{ name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true },
+  { name: 'leave_address', label: 'leave_address.ask', wide: true }]
 
 export function Leave() {
   const { has } = useModules()
   const me = useAuthStore(s => s.user?.id)
   const [periods, setPeriods] = useState(null)
   const [balance, setBalance] = useState(null)
+  const [address, setAddress] = useState(null)
   const tr = (a, when, danger) => ({ key: a, label: `r3.hr.leave.${a}`, when, danger, method: 'patch', fields: a === 'cancel' ? REASON : undefined, path: r => `/hr/leaves/${r.id}/${a}` })
   const typeFields = [{ name: 'name', label: 'r3.name', required: true }, { name: 'max_days_per_year', label: 'r3.hr.max_days', required: true }, { name: 'is_paid', label: 'r3.hr.paid_leave', kind: 'checkbox' }]
   // D201 SUBM.1: a pending Teacher leave with class periods is approved together with its substitutes (panel above the list)
-  return <div className="flex flex-col gap-6"><LeaveCoverApproval />{balance && <LeaveBalanceModal leave={balance} onClose={() => setBalance(null)} />}{periods && <LeavePeriods leave={periods} onClose={() => setPeriods(null)} />}<ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
+  return <div className="flex flex-col gap-6"><LeaveCoverApproval />{address && <LeaveAddressModal leave={address} onClose={() => setAddress(null)} />}{balance && <LeaveBalanceModal leave={balance} onClose={() => setBalance(null)} />}{periods && <LeavePeriods leave={periods} onClose={() => setPeriods(null)} />}<ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
     columns={[{ key: 'name', label: 'r3.name' }, ...LEAVE_COLS]}
     createWith={{ label: 'r3.hr.new_leave', Form: LeaveEntry }}
     // D366 (6) LCR.4: the substitutes of an approved leave are changed here too
-    views={[{ key: 'balance', label: 'leave_balance.title', onOpen: setBalance }, { key: 'periods', label: 'substitution.change', onOpen: setPeriods, when: r => has('substitution') && r.user_id && r.user_id !== me && r.status === 'approved' && dayOf(r.to_date) >= today() }]}
+    views={[{ key: 'balance', label: 'leave_balance.title', onOpen: setBalance }, addressView(setAddress), { key: 'periods', label: 'substitution.change', onOpen: setPeriods, when: r => has('substitution') && r.user_id && r.user_id !== me && r.status === 'approved' && dayOf(r.to_date) >= today() }]}
     // an approved leave can be cancelled only before it starts (LeaveService)
     actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true),
       tr('cancel', r => r.status === 'pending' || (r.status === 'approved' && dayOf(r.from_date) > today()), true)]} />
@@ -176,12 +179,14 @@ export function MyLeave() {
   const { t } = useTranslation()
   const { has } = useModules()
   const plan = has('substitution')
+  const [address, setAddress] = useState(null)
   const types = useQuery({ queryKey: ['teacher/leave', 'types'], queryFn: () => api.get('/teacher/leave').then(r => ({ types: r.data.types ?? [], balance: r.data.balance })) })
   if (types.data && !types.data.types.length) return <><PageHeader title={t('r3.hr.my_leave')} /><EmptyState title={t('r3.hr.no_leave_types')} /></>
   return <ResourcePage title="r3.hr.my_leave" endpoint="teacher/leave" columns={LEAVE_COLS} intro={plan ? 'r3.hr.my_leave_hint' : undefined}
     create={{ label: 'r3.hr.ask_leave', transform: v => (plan ? { ...v, draft: true } : v), fields: [{ name: 'leave_type_id', label: 'r3.type', kind: 'select', required: true, wide: true,
       choices: (types.data?.types ?? []).map(o => ({ value: String(o.id), label: `${o.name} (${t('r3.hr.days_a_year', { n: o.max_days_per_year })})` })) }, ...LEAVE_DATES] }}
-    actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]}>{types.data?.balance?.length > 0 && <Card className="mb-4"><BalanceTable rows={types.data.balance} title={t('leave_balance.mine')} /></Card>}<MyLeavePlans /></ResourcePage>
+    actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]}
+    views={[addressView(setAddress)]}>{address && <LeaveAddressModal leave={address} onClose={() => setAddress(null)} />}{types.data?.balance?.length > 0 && <Card className="mb-4"><BalanceTable rows={types.data.balance} title={t('leave_balance.mine')} /></Card>}<MyLeavePlans /></ResourcePage>
 }
 
 const HR_REPORTS = ['register', 'held', 'monthly-cost']

@@ -928,6 +928,7 @@ CREATE TABLE leave_applications (
     to_date DATE NOT NULL,
     total_days INT NOT NULL,
     reason TEXT,
+    leave_address VARCHAR(255) NULL,             -- D393 (2): where the person stays; for the applicant and those who see the leave page only
     status ENUM('pending','approved','rejected','cancelled','draft') DEFAULT 'pending',   -- D366 (1): 'draft' = not handed in, seen by its applicant only
     approved_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

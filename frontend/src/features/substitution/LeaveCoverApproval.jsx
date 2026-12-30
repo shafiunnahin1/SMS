@@ -10,6 +10,7 @@ import { useModules } from '../../hooks/useModules'
 import Ltr from '../../components/bidi/Ltr'
 import { COVER_KEYS, newKey, started, tellRefusal } from './cover'
 import PeriodChoices from './PeriodChoices'
+import LeaveAddress from '../hr/LeaveAddress'
 import LeaveBalance from '../hr/LeaveBalance'
 
 // D201 SUBM.1, D366 LCR.4: on the HR leave page, a pending Teacher leave that has class periods stands with its whole plan - who
@@ -49,6 +50,7 @@ function OneLeave({ leave, first, onDone }) {
       </button>
       {open && <>
         {(leave.leave_type || leave.reason) && <p className="text-sm text-content-muted" dir="auto">{[leave.leave_type, leave.reason].filter(Boolean).join(' · ')}</p>}
+        <LeaveAddress leave={leave} />
         <LeaveBalance leave={leave} />
         <PeriodChoices periods={slots.map(s => ({ ...s, key: s.id, over: started(s), current: s.substitute, free: candidates[live.indexOf(s)] }))}
           chosen={chosen} onPick={(s, v) => setPick(p => ({ ...p, [s.id]: v }))} />

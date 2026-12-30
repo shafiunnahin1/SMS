@@ -10,7 +10,7 @@ class LeaveApplication extends Model
 {
     use BelongsToInstitution, HasFactory;
     public $timestamps = false;
-    protected $fillable = ['institution_id', 'user_id', 'staff_id', 'leave_type_id', 'from_date', 'to_date', 'total_days', 'reason', 'status', 'approved_by'];
+    protected $fillable = ['institution_id', 'user_id', 'staff_id', 'leave_type_id', 'from_date', 'to_date', 'total_days', 'reason', 'leave_address', 'status', 'approved_by'];
     protected $casts = ['from_date' => 'date', 'to_date' => 'date', 'total_days' => 'integer'];
 
     /** D366 (1): a draft, handed in or thrown away, is its applicant's alone */

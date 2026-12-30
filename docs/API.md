@@ -787,6 +787,7 @@ PATCH /hr/leaves/{id}/approve | reject | cancel
 GET  /teacher/leave                      POST /teacher/leave       # D366: `draft: true` keeps it as the applicant's own draft
                                          # D366: POST /hr/leaves with `approve: true` (and `cover_choices`) enters and approves in one step
 GET  /hr/leaves/cover-plan?user_id=&from_date=&to_date=                      GET /hr/leaves/cover-plan/candidates?user_id=&routine_id=&occurrence_date=   # D366, module substitution
+                                         # D393: both POSTs take the optional `leave_address` (255), refused on PATCH; it is in the leave rows only, never in the substitution answers
                                          # D393: balance rows = leave_type_id, name, year, allowed, used, remaining, pending; GET /teacher/leave adds the teacher's own as `balance`
 PATCH /teacher/leave/{id}/submit         # D366: hands the own draft in; not a draft any more -> 409 leave_conflict
 

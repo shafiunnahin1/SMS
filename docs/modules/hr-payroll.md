@@ -6,7 +6,7 @@ Module key: `hr_payroll` (ছুটি-অংশ শিক্ষক ও কর�
 
 ## ছুটির ধরন ও আবেদন
 - `leave_types` (প্রতিষ্ঠানের নিজস্ব): নাম, `max_days_per_year`, `is_paid`। উদাহরণ: অসুস্থতা, নৈমিত্তিক, বার্ষিক। `is_paid = false` ছুটি payroll-এ **বিনা-বেতনের দিন (`lwp_days`)** হয় (`staff-payroll.md` §৭.৩)।
-- `leave_applications`: আবেদনকারী হয় শিক্ষক (`user_id`) অথবা অশিক্ষক কর্মচারী (`staff_id`) — **ঠিক একটি** (service-এ যাচাই)। `from_date`, `to_date`, `total_days` (সার্ভার গণনা করে, ছুটির দিন/সাপ্তাহিক ছুটি বাদ দিয়ে), `reason`, `status` (`pending|approved|rejected`), `approved_by`।
+- `leave_applications`: আবেদনকারী হয় শিক্ষক (`user_id`) অথবা অশিক্ষক কর্মচারী (`staff_id`) — **ঠিক একটি** (service-এ যাচাই)। `from_date`, `to_date`, `total_days` (সার্ভার গণনা করে, ছুটির দিন/সাপ্তাহিক ছুটি বাদ দিয়ে), `reason`, `leave_address` (ঐচ্ছিক, ২৫৫ অক্ষর; শুধু আবেদনকারী ও ছুটির পাতার দর্শক দেখেন, জমার পর বদলায় না; D393), `status` (`pending|approved|rejected`), `approved_by`।
 
 ## নিয়ম
 1. **ওভারল্যাপ নিষিদ্ধ:** একই জনের দুটি `approved/pending` ছুটির সময় ছুঁতে পারে না।

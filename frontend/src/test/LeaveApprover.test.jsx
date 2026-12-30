@@ -71,13 +71,13 @@ describe('the approver and the substitutes (D366 LCR.4)', () => {
     await within(box).findByRole('option', { name: 'Karim' }); await within(box).findByRole('option', { name: 'Casual' })
     expect(within(box).queryByRole('option', { name: 'Myself' })).toBeNull()                               // nobody enters their own
     const set = (label, value) => fireEvent.change(within(box).getByLabelText(label), { target: { value } })
-    set('Teacher / staff member', 'teacher:30'); set('Type', '2'); set('From', '2090-01-06'); set('To', '2090-01-07')
+    set('Teacher / staff member', 'teacher:30'); set('Type', '2'); set('From', '2090-01-06'); set('To', '2090-01-07'); set('Where will you stay during the leave (optional)', ' Village road 5 ')
     expect(within(box).queryByTestId('entry-periods')).toBeNull()
     fireEvent.click(within(box).getByRole('checkbox'))
     await waitFor(() => expect(within(box).getAllByRole('option', { name: 'Bayezid' })).toHaveLength(2))
     fireEvent.change(within(box).getAllByLabelText('Substitute teacher')[0], { target: { value: '7' } })
     fireEvent.click(within(box).getByRole('button', { name: 'Save as approved' }))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/hr/leaves', { user_id: 30, leave_type_id: '2', from_date: '2090-01-06', to_date: '2090-01-07', approve: true,
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/hr/leaves', { user_id: 30, leave_type_id: '2', from_date: '2090-01-06', to_date: '2090-01-07', leave_address: 'Village road 5', approve: true,
       cover_choices: [{ routine_id: 11, occurrence_date: '2090-01-06', substitute_teacher_id: 7 }, { routine_id: 13, occurrence_date: '2090-01-07', substitute_teacher_id: null }] }, { headers: { 'Idempotency-Key': expect.any(String) } }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
@@ -96,6 +96,17 @@ describe('the approver and the substitutes (D366 LCR.4)', () => {
     const box = await screen.findByRole('dialog')
     await within(box).findAllByTestId('leave-balance')
     expect(api.get).toHaveBeenCalledWith('/hr/leaves/balance', { params: { type: 'staff', id: 7, year: 2090 } })
+  })
+
+  it('shows where the person stays, in the plan and by a button of the list (D393 LVF.2)', async () => {
+    leaves = [leave({ leave_address: 'Village road 5' }), leave({ id: 5, user_id: null, staff_id: 7, name: 'Office' })]
+    at()
+    const card = await screen.findByTestId('leave-cover-approval')
+    expect(await within(card).findByText('Village road 5')).toBeInTheDocument()
+    const buttons = await screen.findAllByRole('button', { name: 'Address during leave' })
+    expect(new Set(buttons.map(b => b.closest('tr, li').textContent.includes('Office')))).toEqual(new Set([false]))   // none where no address was given
+    fireEvent.click(buttons[0])
+    expect(within(await screen.findByRole('dialog')).getByText('Village road 5')).toBeInTheDocument()
   })
 
   it('leaves out the own leave, and everything about substitutes without the module', async () => {

@@ -11,6 +11,7 @@ import { useModules } from '../../hooks/useModules'
 import { useLocale } from '../../ui/I18nProvider'
 import { dayOf, fmtDate } from '../../i18n/format'
 import { dayName } from '../../pages/calendar/WeekdayBoxes'
+import LeaveAddress from '../hr/LeaveAddress'
 import Ltr from '../../components/bidi/Ltr'
 import { slotAction, started, tellRefusal } from './cover'
 
@@ -90,6 +91,7 @@ function Plan({ leave, periods, onDone }) {
         <h3 className="font-semibold">{fmtDate(from, locale)}{to !== from && <> – {fmtDate(to, locale)}</>}{leave.leave_type && <> · <span dir="auto">{leave.leave_type}</span></>}</h3>
         <StatusBadge status={leave.status} />
       </div>
+      <LeaveAddress leave={leave} />
       {draft && <p className="rounded-token bg-amber-100 p-2 text-sm text-amber-800">{t('substitution.plan.not_sent')}</p>}
       {periods.isError ? <p className="text-sm">{t('common.error')} <Button variant="ghost" onClick={() => periods.refetch()}>{t('common.retry')}</Button></p>
         : periods.isPending ? <p className="text-sm text-content-muted">…</p>

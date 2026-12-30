@@ -13,6 +13,7 @@ class LeaveRequest extends FormRequest
             'staff_id'=>[$transition?'prohibited':'nullable','integer','min:1'],
             'from_date'=>[$transition?'prohibited':'required','date_format:Y-m-d'],
             'to_date'=>[$transition?'prohibited':'required','date_format:Y-m-d','after_or_equal:from_date'],
+            'leave_address'=>[$transition?'prohibited':'nullable','string','max:255'],   // D393 (2) LVF.2: given with the request, not changed afterwards
             'reason'=>'nullable|string|max:1000','override'=>'sometimes|boolean','override_reason'=>'nullable|string|max:255',
             // D200 SUBL.3: approval may carry the reviewed cover choice of every not-started period, and the scope digest it was read with
             // D366 (8) LCR.2: the approver's own entry of a leave asked for by phone is approved in the same step
