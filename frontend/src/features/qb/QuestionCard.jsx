@@ -4,6 +4,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import Ltr from '../../components/bidi/Ltr'
 import MathText from './MathText'
+import { useOwnBank } from './useOwnBank'
 
 const LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
 
@@ -12,6 +13,7 @@ const LABELS = ['ক', 'খ', 'গ', 'ঘ', 'ঙ', 'চ', 'ছ', 'জ']
  *  gives its own `body` and `answer` (BoardQuestion), and has no answer button (`onToggle`) on a question not bought. */
 export default function QuestionCard({ q, no, code, chips, classes, source, lead, actions, body, answer, shown, onToggle }) {
   const { t } = useTranslation()
+  const { k: ownKey } = useOwnBank()   // D390 TCH.2
   const options = q.options ?? []
   return (
     <Card className="flex flex-col gap-0 overflow-hidden !p-0 shadow-sm" data-question={q.id}>
@@ -54,7 +56,7 @@ export default function QuestionCard({ q, no, code, chips, classes, source, lead
             {q.explanation_text && <div><p className="font-semibold">{t('qbaq.explanation')}</p><MathText text={q.explanation_text} /></div>}
             </>}
           </div>
-        ) : <p className="text-sm text-content-muted" role="status">{t('qbaq.locked')}</p>)}
+        ) : <p className="text-sm text-content-muted" role="status">{t(ownKey('qbaq.locked'))}</p>)}
       </div>
       <footer className="flex flex-wrap items-center gap-3 border-t border-border-subtle bg-surface-muted/50 px-4 py-3 lg:px-5 text-xs text-content-muted">
         <span>{t('qbaq.class')}: {classes || '—'}</span>

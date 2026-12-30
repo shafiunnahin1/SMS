@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\QbQuestionPublicResource;
 use App\Models\{QbCurriculumNode, QbQuestion, QbUnlock, Teacher, User};
 use App\Services\{InstitutionSettings, QbPurchaseService};
+use App\Services\QuestionBank\QbOwned;
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 
@@ -48,8 +49,8 @@ class QbPurchaseController extends Controller
             ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'))
             ->with(['classLevels:id', 'occurrences'])
             ->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
-        $open = QbUnlock::where('item_type', 'question')->whereIn('item_id', collect($page->items())->pluck('id'))->pluck('item_id')->map(fn ($v) => (int) $v)->all();
-        $talk = $request->user()->role === 'institution_staff' ? [] : app(\App\Services\Learner\QuestionComments::class)->counts($open);   // D387 (3) QBL.3
+        $open = QbOwned::ids($request->user(), 'question', collect($page->items())->pluck('id'));
+        $talk = $request->user()->role === 'institution_staff' || QbOwned::alone() ? [] : app(\App\Services\Learner\QuestionComments::class)->counts($open);   // D387 (3) QBL.3
         $meta = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()];
         if (!empty($f['facets'])) $meta['facets'] = [
             'question_types' => \App\Models\QbQuestionType::orderBy('id')->get(['id', 'slug', 'name_bn', 'name_en']),
@@ -69,8 +70,8 @@ class QbPurchaseController extends Controller
     {
         $this->staffGate($request);
         $q = $this->purchases->item('question', $id);
-        $open = QbUnlock::where('item_type', 'question')->where('item_id', $q->id)->exists();
-        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['quote' => $open ? null : $this->priceOnly($this->purchases->quote('question', $q))]]);
+        $open = QbOwned::ids($request->user(), 'question', [$q->id]) !== [];
+        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['quote' => $open ? null : $this->priceOnly($this->purchases->quote($request->user(), 'question', $q))]]);
     }
 
     /** GET /question-bank/quote?item_type=&item_id= */
@@ -79,9 +80,9 @@ class QbPurchaseController extends Controller
         $this->staffGate($request);
         $f = $request->validate(['item_type' => 'required|in:question,concept,resource', 'item_id' => 'required|integer']);
         $item = $this->purchases->item($f['item_type'], (int) $f['item_id']);
-        $open = QbUnlock::where('item_type', $f['item_type'])->where('item_id', $item->id)->exists();
-        return response()->json(['success' => true, 'data' => ['unlocked' => $open] + $this->priceOnly($this->purchases->quote($f['item_type'], $item))
-            + ['balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance]]);
+        $open = QbOwned::ids($request->user(), $f['item_type'], [$item->id]) !== [];
+        return response()->json(['success' => true, 'data' => ['unlocked' => $open] + $this->priceOnly($this->purchases->quote($request->user(), $f['item_type'], $item))
+            + QbOwned::balances($request->user())]);
     }
 
     /** POST /question-bank/buy {item_type, item_id} */
@@ -91,8 +92,7 @@ class QbPurchaseController extends Controller
         $f = $request->validate(['item_type' => 'required|in:question,concept,resource', 'item_id' => 'required|integer', 'price' => 'prohibited', 'amount' => 'prohibited']);
         $r = $this->purchases->buy($request->user(), $f['item_type'], (int) $f['item_id']);
         return response()->json(['success' => true, 'data' => ['item_type' => $r['unlock']->item_type, 'item_id' => (int) $r['unlock']->item_id,
-            'charged' => $r['charged'], 'already_owned' => $r['already'], 'reason' => $r['unlock']->reason,
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance], 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
+            'charged' => $r['charged'], 'already_owned' => $r['already'], 'reason' => $r['unlock']->reason] + QbOwned::balances($request->user()), 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
     }
 
     /** POST /question-bank/buy-many {question_ids}: a paper's not-yet-bought questions, after the teacher confirmed the total. Each is
@@ -103,8 +103,7 @@ class QbPurchaseController extends Controller
         $f = $request->validate(['question_ids' => 'required|array|min:1|max:100', 'question_ids.*' => 'integer|distinct', 'price' => 'prohibited', 'amount' => 'prohibited']);
         $charged = 0;
         foreach ($f['question_ids'] as $id) $charged += Money::toPaisa($this->purchases->buy($request->user(), 'question', (int) $id)['charged']);
-        return response()->json(['success' => true, 'data' => ['charged' => Money::format($charged), 'count' => count($f['question_ids']),
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance)), 'gift_balance' => (string) Tenancy::current()->fresh()->gift_balance], 'message' => __('messages.saved')]);
+        return response()->json(['success' => true, 'data' => ['charged' => Money::format($charged), 'count' => count($f['question_ids'])] + QbOwned::balances($request->user()), 'message' => __('messages.saved')]);
     }
 
     /** GET /question-bank/spending?from=&to= (admin): per person who bought - total, count, by item type; the caps */

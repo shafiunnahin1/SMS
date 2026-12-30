@@ -2,7 +2,7 @@
 
 namespace App\Services\QuestionBank;
 
-use App\Models\{Institution, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, QbUnlock, QbWriterEarning, QbWriterWallet, QbWriterWalletTxn, WalletGiftTransaction};
+use App\Models\{Institution, QbStudentOrder, QbStudentPackageAccess, QbStudentScopeAccess, QbStudentUnlock, QbTeacherUnlock, QbUnlock, QbWriterEarning, QbWriterWallet, QbWriterWalletTxn, WalletGiftTransaction};
 use App\Services\Learner\StudentPackService;
 use App\Support\{Money, Tenancy};
 
@@ -17,7 +17,7 @@ class QbReconcileService
     public function run(): array
     {
         $issues = [];
-        $sales = ['student_unlock' => [], 'quiz_package' => [], 'institution_unlock' => []];   // source id => sale paisa
+        $sales = ['student_unlock' => [], 'quiz_package' => [], 'institution_unlock' => [], 'teacher_unlock' => []];   // source id => sale paisa
         foreach (Institution::orderBy('id')->cursor() as $institution) {
             Tenancy::as($institution, function () use ($institution, &$issues, &$sales) {
                 $this->institution((int) $institution->id, $issues, $sales);
@@ -38,6 +38,9 @@ class QbReconcileService
         // D390 (2): a writer's sale is the part paid with real money, so the gift part is taken off
         $gifts = WalletGiftTransaction::whereNull('user_id')->where('type', 'purchase')->where('reference', 'like', 'qb:%')->pluck('amount', 'reference');
         foreach (QbUnlock::get(['id', 'price', 'item_type', 'item_id']) as $u) $sales['institution_unlock'][$u->id] = Money::toPaisa((string) $u->price) + Money::toPaisa((string) ($gifts["qb:{$u->item_type}:{$u->item_id}"] ?? '0'));
+        // D390 (4) TCH.2: a self-registered teacher's purchase, less its gift part
+        $own = WalletGiftTransaction::whereNotNull('user_id')->where('type', 'purchase')->where('reference', 'like', 'qb:%')->get(['user_id', 'reference', 'amount'])->keyBy(fn ($g) => "{$g->user_id}:{$g->reference}");
+        foreach (QbTeacherUnlock::get(['id', 'teacher_user_id', 'price', 'item_type', 'item_id']) as $u) $sales['teacher_unlock'][$u->id] = Money::toPaisa((string) $u->price) + Money::toPaisa((string) ($own["{$u->teacher_user_id}:qb:{$u->item_type}:{$u->item_id}"]->amount ?? '0'));
 
         $orders = QbStudentOrder::get(['id', 'status', 'amount', 'items'])->keyBy('id');
         foreach ([$unlocks, $scopes, $packages] as $grants) {

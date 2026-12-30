@@ -115,7 +115,7 @@ return [
     // D390 (4) TCH.1: the one platform institution of every self-registered teacher - no admin, no institutional modules
     'teachers' => [
         'label'          => ['bn' => 'শিক্ষক (নিজে নিবন্ধিত)', 'en' => 'Self-registered teachers', 'ar' => 'معلمون مسجلون ذاتيا'],
-        'default_layout' => 'mobile-compact',
+        'default_layout' => 'sidebar-classic',   // TCH.2: the question bank needs the width on a computer; a phone gets the drawer
         'default_preset' => 'tutor-lite',
         'roles'          => ['teacher'],
         'terms' => [
@@ -128,7 +128,7 @@ return [
             'enrollment'    => ['bn' => 'নিবন্ধন',     'en' => 'Registration', 'ar' => 'التسجيل'],
             'tuition_fee'   => ['bn' => 'ফি',          'en' => 'Fee', 'ar' => 'الرسوم'],
         ],
-        'modules' => [],   // the question bank comes with TCH.2
+        'modules' => ['question_bank'],   // TCH.2: own purchases and papers
         'onboarding' => ['public_site' => false, 'programs' => 'none', 'batches' => [], 'fee_categories' => []],
     ],
 

@@ -5,9 +5,9 @@ namespace App\Http\Controllers\QuestionBank;
 use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QbQuestionPublicResource;
-use App\Models\{AuditLog, QbOmrForm, QbOmrScan, QbPaper, QbPaperItem, QbPaperRevision, QbPaperSection, QbPaperVariant, QbQuestion, QbUnlock, User};
+use App\Models\{AuditLog, QbOmrForm, QbOmrScan, QbPaper, QbPaperItem, QbPaperRevision, QbPaperSection, QbPaperVariant, QbQuestion, User};
 use App\Services\{PdfService, QbPaperSets, QbPricingService};
-use App\Services\QuestionBank\{QbOmrFormService, QbPaperHeader};
+use App\Services\QuestionBank\{QbOmrFormService, QbOwned, QbPaperHeader};
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,7 +38,7 @@ class QbPaperController extends Controller
     {
         $this->staffGate($request);
         $in = $this->defaultGrouping($this->validated($request));
-        if ($missing = $this->unbought($in)) return $missing;
+        if ($missing = $this->unbought($request->user(), $in)) return $missing;
         $paper = DB::transaction(function () use ($in, $request) {
             $paper = QbPaper::create(collect($in)->except('sections')->all() + ['created_by' => $request->user()->id, 'status' => 'draft']);
             $this->sections($paper, $in['sections']);
@@ -75,7 +75,7 @@ class QbPaperController extends Controller
         $paper = $this->find($request->user(), $id);
         if ($paper->status !== 'draft') return $this->revise($request, $paper, $sets);
         $in = $this->validated($request);
-        if ($missing = $this->unbought($in)) return $missing;
+        if ($missing = $this->unbought($request->user(), $in)) return $missing;
         DB::transaction(function () use ($paper, $in) {
             $paper->update(collect($in)->except('sections')->all());
             QbPaperItem::whereIn('qb_paper_section_id', QbPaperSection::where('qb_paper_id', $paper->id)->pluck('id'))->delete();
@@ -218,7 +218,7 @@ class QbPaperController extends Controller
         if ($number > max(1, (int) $paper->sets_count)) throw new BusinessException('this paper has no such set', 'qb_no_such_set', 422);
         $columns = $f['columns'] ?? 'auto';
         $layout = ['columns' => $columns, 'paper' => $f['paper'] ?? 'a4', 'orientation' => $f['orientation'] ?? 'portrait'];
-        $data = $this->printable($paper, $number, (bool) ($f['answers'] ?? false), $f['strategy'] ?? 'both', $revision?->id) + $layout + ['revision' => $revision?->revision_number];
+        $data = $this->printable($request->user(), $paper, $number, (bool) ($f['answers'] ?? false), $f['strategy'] ?? 'both', $revision?->id) + $layout + ['revision' => $revision?->revision_number];
         if (($f['format'] ?? null) === 'json') return response()->json(['success' => true, 'data' => $data]);
         $bytes = $pdf->render('pdf.qb-paper', ['paper' => $data], $layout['paper'], $layout['orientation'], true);   // D118 (4): graphs and diagrams drawn
         return response($bytes, 200, ['Content-Type' => 'application/pdf',
@@ -260,12 +260,11 @@ class QbPaperController extends Controller
         return $in + ['total_marks' => Money::format($total), 'sets_count' => $in['sets_count'] ?? 1];
     }
 
-    /** 422 with the questions this institution has not bought yet, and what they cost now; null when every one is bought */
-    private function unbought(array $in)
+    /** 422 with the questions this institution (or self-registered teacher) has not bought yet, and what they cost now; null when every one is bought */
+    private function unbought(User $user, array $in)
     {
         $ids = collect($in['sections'])->flatMap(fn ($s) => collect($s['items'])->pluck('qb_question_id'))->map(fn ($v) => (int) $v)->unique();
-        $have = QbUnlock::where('item_type', 'question')->whereIn('item_id', $ids)->pluck('item_id')->map(fn ($v) => (int) $v);
-        $missing = $ids->diff($have)->values();
+        $missing = $ids->diff(QbOwned::ids($user, 'question', $ids))->values();
         if ($missing->isEmpty()) return null;
         $pricing = app(QbPricingService::class);
         $total = QbQuestion::whereIn('id', $missing)->get()->sum(fn ($q) => Money::toPaisa($pricing->quote('institution', 'question', $q)['price'] ?? '0'));
@@ -310,7 +309,7 @@ class QbPaperController extends Controller
     }
 
     /** The paper as printed (D126 (2)): a final paper prints its frozen set; a draft previews the set computed the same way */
-    private function printable(QbPaper $paper, int $number, bool $answers, string $strategy, ?int $revisionId = null): array
+    private function printable(User $user, QbPaper $paper, int $number, bool $answers, string $strategy, ?int $revisionId = null): array
     {
         $row = $this->row($paper);
         $frozen = $paper->status === 'final' ? QbPaperVariant::current($paper, $revisionId)->where('variant_number', $number)->first() : null;
@@ -318,7 +317,7 @@ class QbPaperController extends Controller
         $list = $this->sectionList($paper);
         $layout = $frozen?->layout_json ?? $sets->layout($paper, $list, $number, $strategy, $sets->optionCounts($list));
         $questions = QbQuestion::whereIn('id', collect($row['sections'])->flatMap(fn ($s) => collect($s['items'])->pluck('qb_question_id')))->get()->keyBy('id');
-        $open = QbUnlock::where('item_type', 'question')->whereIn('item_id', $questions->keys())->pluck('item_id')->map(fn ($v) => (int) $v)->all();
+        $open = QbOwned::ids($user, 'question', $questions->keys());
         $marks = collect($row['sections'])->flatMap(fn ($s) => $s['items'])->mapWithKeys(fn ($it) => [$it['qb_question_id'] => $it['marks']]);   // keyed after the flatten: a flatten renumbers numeric keys
         $bySection = collect($row['sections'])->keyBy('id');
         $n = ['mcq' => 0, 'other' => 0];                          // D129: MCQs and written questions have separate serials
@@ -345,7 +344,8 @@ class QbPaperController extends Controller
         })->all();
         return $paper->only(['id', 'title', 'exam_name', 'duration_minutes', 'total_marks']) + ['instructions' => $paper->instructions_json['text'] ?? null,
             'set' => self::address($number), 'set_code' => $frozen?->code ?? QbPaperSets::code($number, max(1, (int) $paper->sets_count)), 'sets_count' => (int) $paper->sets_count,
-            'answers' => $answers, 'institution' => Tenancy::current()->name, 'sections' => $sections,
+            'answers' => $answers, 'institution' => QbOwned::alone() ? '' : Tenancy::current()->name,   // D390 TCH.2: no institution; the teacher writes the heading in the preview
+            'sections' => $sections,
             // owner request 2026-10-24: the heading's class and subjects load by themselves
             'class_name' => app(QbPaperHeader::class)->className($paper), 'subject_names' => implode(', ', array_filter(array_column($row['subjects'], 'name'))), 'subject_codes' => QbPaperHeader::codes($row['subjects']),
             'answer_key' => $answers ? $key : [],   // D126 (4): the set's own key (frozen sets only), with the answers copy

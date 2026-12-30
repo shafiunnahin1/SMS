@@ -19,6 +19,13 @@ class SelfTeacherBoundary
         'GET api/v1/profile', 'PUT api/v1/profile', 'POST api/v1/profile/contact', 'POST api/v1/profile/contact/verify', 'GET api/v1/teacher/features',
         'GET api/v1/page-guides/{page}', 'GET api/v1/guide-dismissals', 'PUT api/v1/guide-dismissals/{page}', 'DELETE api/v1/guide-dismissals/{page}',
         'GET ' . self::WALLET, 'POST ' . self::WALLET . '/recharge-requests', 'POST ' . self::WALLET . '/bkash', 'POST ' . self::WALLET . '/gift-coupon',
+        // TCH.2: the question bank with own purchases and own papers (QbOwned; papers and folders by created_by); comments, OMR, concepts and resources stay closed
+        'GET api/v1/question-bank/curriculum', 'GET api/v1/question-bank/questions', 'GET api/v1/question-bank/questions/{id}', 'GET api/v1/question-bank/quote',
+        'POST api/v1/question-bank/buy', 'POST api/v1/question-bank/buy-many', 'GET api/v1/question-bank/papers', 'POST api/v1/question-bank/papers',
+        'GET api/v1/question-bank/papers/{id}', 'PUT api/v1/question-bank/papers/{id}', 'DELETE api/v1/question-bank/papers/{id}', 'POST api/v1/question-bank/papers/{id}/finalize',
+        'GET api/v1/question-bank/papers/{id}/revisions', 'GET api/v1/question-bank/papers/{id}/pdf', 'GET api/v1/question-bank/paper-folders', 'POST api/v1/question-bank/paper-folders',
+        'PUT api/v1/question-bank/paper-folders/{id}', 'DELETE api/v1/question-bank/paper-folders/{id}', 'PUT api/v1/question-bank/papers/{id}/folder', 'GET api/v1/question-bank/blueprints',
+        'POST api/v1/question-bank/blueprints/{id}/plan', 'GET api/v1/question-bank/blueprints/{id}/candidates',
     ];
 
     public function handle(Request $request, Closure $next)

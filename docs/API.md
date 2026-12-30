@@ -31,7 +31,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
 | POST | /public/teacher-accounts | D390 TCH.1 (মূল সাইট, লগইন ছাড়া): `{name, phone, password, password_confirmation, accept_terms}` → `{id, phone}` (আড়াল করা); নম্বরে চালু অ্যাকাউন্ট থাকলে 422 `learner_phone_taken` |
 | POST | /public/teacher-accounts/{id}/verify, …/resend | `{code}` → অ্যাকাউন্ট ও ওয়ালেট চালু, `{login_host, login}`; `resend` নতুন কোড পাঠায় |
-| GET, POST | /teacher/wallet, …/recharge-requests, …/bkash, …/gift-coupon | নিজে অ্যাকাউন্ট খোলা শিক্ষকের ওয়ালেট, `/student/wallet`-এর মতোই; আসল প্রতিষ্ঠানে 404। তাঁদের জন্য আর কোনো tenant route খোলা নয় (404) |
+| GET, POST | /teacher/wallet, …/recharge-requests, …/bkash, …/gift-coupon | নিজে অ্যাকাউন্ট খোলা শিক্ষকের ওয়ালেট, `/student/wallet`-এর মতোই; আসল প্রতিষ্ঠানে 404। তাঁদের জন্য নিজের প্রোফাইল, নোটিফিকেশন ও নিচের প্রশ্নব্যাংক ছাড়া আর কোনো tenant route খোলা নয় (404) |
+| - | /question-bank/… (নিজে অ্যাকাউন্ট খোলা শিক্ষক, D390 TCH.2) | একই ঠিকানা ও উত্তর: `curriculum`, `questions`, `quote`, `buy`, `buy-many`, `papers…`, `paper-folders…`, `blueprints…`। কেনা যায় শুধু প্রশ্ন, প্রতিষ্ঠানের দামে, নিজের ওয়ালেট থেকে (কম হলে 422 `wallet_insufficient`); কেনা প্রশ্ন ও প্রশ্নপত্র শুধু তাঁর। মন্তব্য, OMR, কনসেপ্ট ও রিসোর্স 404 |
 | GET | /super/wallet/welcome-offers | D390 GIFT.3: শুরুর ব্যালেন্সের অফার: `audience`, `amount`, `first_day`, `last_day`, `budget`, `spent`, `given_count`, `most`, `state` |
 | POST | /super/wallet/welcome-offers | `{audience: institution, teacher বা student, amount, first_day, last_day, budget}`; একই ধরনের অ্যাকাউন্টের চালু অফারের তারিখ মিলে গেলে 422 `welcome_offer_overlap` |
 | PATCH | /super/wallet/welcome-offers/{id} | `{on}`; বাজেট শেষ হলে আর চালু হয় না (422 `welcome_offer_finished`) |

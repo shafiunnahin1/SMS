@@ -2,7 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\{QbBlueprint, QbQuestion, QbUnlock};
+use App\Models\{QbBlueprint, QbQuestion};
+use App\Services\QuestionBank\QbOwned;
 use App\Support\Money;
 use Illuminate\Support\Collection;
 
@@ -49,7 +50,7 @@ class QbBlueprintPlanner
             ->when($rule->difficulty, fn ($q, $v) => $q->where('difficulty', $v))
             ->when($bp->qb_class_level_id, fn ($q, $v) => $q->whereHas('classLevels', fn ($c) => $c->where('qb_class_levels.id', $v)))
             ->whereNotIn('id', $used ?: [0])->orderBy('id')->limit(2000)->get(['id', 'qb_question_type_id', 'question_text']);
-        $bought = QbUnlock::where('item_type', 'question')->whereIn('item_id', $rows->pluck('id'))->pluck('item_id')->map(fn ($v) => (int) $v)->flip();
+        $bought = collect(QbOwned::ids(request()->user(), 'question', $rows->pluck('id')))->flip();
         return $rows->filter(fn ($q) => $bought->has($q->id) || Money::toPaisa((string) ($this->pricing->quote('institution', 'question', $q)['price'] ?? '1')) === 0)->values();
     }
 }

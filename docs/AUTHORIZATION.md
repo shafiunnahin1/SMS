@@ -383,6 +383,8 @@ export const MENU = {
   ],
   self_teacher: [   // D390 TCH.1: a self-registered teacher (institution type `teachers`); the server opens nothing else for them
     it('wallet','/teacher/wallet','ওয়ালেট',{icon:'Wallet',primary:true}),
+    it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',tab:'qb',primary:true}),   // TCH.2
+    it('qb-papers','/teacher/question-bank/papers','প্রশ্নপত্র',{icon:'FileText',module:'question_bank',tab:'qb',primary:true}),
     it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound',primary:true}),
   ],
   student: [
@@ -668,7 +670,7 @@ Generated from the menu above. A page whose module the institution has not bough
 | institution_staff | - | AI সহকারী | `/staff/ai` | `ai_assistant` |
 | teacher | - | ড্যাশবোর্ড | `/teacher/dashboard` | - |
 | teacher | - | আমার প্রোফাইল | `/teacher/profile` | - |
-| teacher | - | ওয়ালেট (শুধু নিজে অ্যাকাউন্ট খোলা শিক্ষক, D390 TCH.1) | `/teacher/wallet` | - |
+| teacher | - | ওয়ালেট (শুধু নিজে অ্যাকাউন্ট খোলা শিক্ষক, D390 TCH.1; তাঁর মেনুতে আর থাকে প্রশ্নব্যাংক, প্রশ্নপত্র ও প্রোফাইল, TCH.2) | `/teacher/wallet` | - |
 | teacher | - | ছাত্রছাত্রী | `/teacher/students` | `students` |
 | teacher | - | ভর্তির রেফারেল | `/teacher/referrals` | `leads` |
 | teacher | - | উপস্থিতি | `/teacher/attendance` | `attendance` |

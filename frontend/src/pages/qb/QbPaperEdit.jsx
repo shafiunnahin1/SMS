@@ -13,6 +13,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import MathText from '../../features/qb/MathText'
+import { useOwnBank } from '../../features/qb/useOwnBank'
 
 // D173: set codes use only A-J per letter (A, AA, AAA); at most 255 sets for now - the server checks it again
 const MAX_SETS = 255
@@ -24,6 +25,7 @@ const EMPTY = { title: '', exam_name: '', duration_minutes: '', sets_count: '1',
 // them (buy-many), then saves. A final paper prints set A / B, with or without answers (Chromium PDF).
 export default function QbPaperEdit() {
   const { t } = useTranslation()
+  const { own, k: ownKey } = useOwnBank()   // D390 TCH.2
   const { id } = useParams()
   const isNew = id === 'new'
   const navigate = useNavigate()
@@ -96,7 +98,7 @@ export default function QbPaperEdit() {
     } catch (e) {
       const d = e.response?.data
       if (d?.error === 'qb_paper_unbought') {
-        useUiStore.getState().openConfirm({ title: t('qbpp.unbought_title', { n: d.data.ids.length, total: d.data.total }), description: t('qbpp.unbought_hint'), type: 'info', confirmLabel: t('qbb.buy'),
+        useUiStore.getState().openConfirm({ title: t('qbpp.unbought_title', { n: d.data.ids.length, total: d.data.total }), description: t(ownKey('qbpp.unbought_hint')), type: 'info', confirmLabel: t('qbb.buy'),
           onConfirm: async () => {
             try { await api.post('/question-bank/buy-many', { question_ids: d.data.ids }); await save() } catch (err) { toast(err.response?.data?.message ?? t('qbb.failed'), 'error') }
           } })
@@ -157,7 +159,7 @@ export default function QbPaperEdit() {
           </div>
           {!isNew && <div className="flex flex-wrap gap-2" data-testid="paper-primary-actions">
             {!final && <Button variant="secondary" onClick={() => navigate(`${base}/${id}/preview?set=A`)} data-action="preview" data-set="A"><Eye aria-hidden="true" className="h-4 w-4" />{t('qbpv.open')}</Button>}
-            {final && <Button variant="secondary" onClick={() => navigate(`${base}/${id}/omr`)} data-action="omr">{t('qbomr.title')}</Button>}
+            {final && !own && <Button variant="secondary" onClick={() => navigate(`${base}/${id}/omr`)} data-action="omr">{t('qbomr.title')}</Button>}
             {!final && <Button write variant="secondary" onClick={() => document.querySelector('[data-testid="paper-picker"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-action="add-questions-shortcut"><Plus aria-hidden="true" className="h-4 w-4" />{t('qbpp.add_questions')}</Button>}
             {!final && <Button write onClick={finalize} data-action="finalize">{t('qbpp.finalize')}</Button>}
           </div>}

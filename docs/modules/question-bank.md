@@ -69,6 +69,8 @@
 - শিক্ষার্থীর কেনা: `qb_student_unlocks` (**institution_id**, student_user_id, item_type, item_id, price, payment_ref) — UNIQUE(student_user_id, item_type, item_id)
 - `qb_student_orders` (**institution_id**, student_user_id, items JSON (server-calculated), amount, bkash payment_id, status `pending|paid|failed`, ref) — bKash প্ল্যাটফর্মের মার্চেন্টে (D58-এর একই BkashService), callback central host-এ
 
+- নিজে অ্যাকাউন্ট খোলা শিক্ষকের কেনা (D390 (4) TCH.2): `qb_teacher_unlocks` (**institution_id**, teacher_user_id, item_type, item_id, price, reason) — UNIQUE(teacher_user_id, item_type, item_id); প্রতিষ্ঠানের দাম, নিজের ওয়ালেট, শুধু তাঁর নিজের; লেখকের আয়ের source `teacher_unlock`
+
 **ঙ২. লেখকের আয় (প্ল্যাটফর্ম, টাকা — D32: কখনো মোছা নয়)**
 - `qb_writer_earnings` (writer_user_id, source `institution_unlock|student_unlock|quiz_package`, source_id, item_type, item_id, sale_amount, share_percent, amount, created_at) — প্রতিটি বিক্রিতে, বিক্রির একই transaction-এ
 - `qb_writer_wallets` (writer_user_id UNIQUE, balance DECIMAL(12,2)) + `qb_writer_wallet_txns` (writer_user_id, type `earning|withdrawal|adjustment`, amount ±, balance_after, reference, created_by)

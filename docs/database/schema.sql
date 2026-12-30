@@ -3542,6 +3542,22 @@ CREATE TABLE qb_unlocks (                                    -- one purchase per
 );
 ALTER TABLE teachers ADD COLUMN qb_monthly_cap DECIMAL(10,2) NULL;   -- D66: per-teacher monthly question-bank spending cap (NULL = the institution default)
 
+CREATE TABLE qb_teacher_unlocks (                             -- D390 (4) TCH.2: a self-registered teacher's own purchases (institution type `teachers`); only that teacher has them; never deleted (D32)
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    institution_id BIGINT UNSIGNED NOT NULL,
+    teacher_user_id BIGINT UNSIGNED NOT NULL,
+    item_type ENUM('question','concept','resource') NOT NULL,
+    item_id BIGINT UNSIGNED NOT NULL,
+    price DECIMAL(10,2) NOT NULL,                                -- the gift part is in wallet_gift_transactions (reference qb:<type>:<id>)
+    reason ENUM('paid','free','partial_free') NOT NULL,
+    qb_price_rule_id BIGINT UNSIGNED NULL,
+    created_at TIMESTAMP NULL,
+    UNIQUE KEY unique_qb_teacher_unlock (teacher_user_id, item_type, item_id),
+    INDEX idx_qb_teacher_unlocks_inst (institution_id, teacher_user_id),
+    FOREIGN KEY (institution_id) REFERENCES institutions(id),
+    FOREIGN KEY (teacher_user_id) REFERENCES users(id)
+);
+
 CREATE TABLE qb_exam_batches (                                 -- D165 (3) ST.2: SSC/HSC exam batches (platform; the Super Admin's)
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -3613,7 +3629,7 @@ CREATE TABLE qb_student_scope_access (                         -- D165 (2) ST.3:
 CREATE TABLE qb_writer_earnings (                            -- D66: a share of every sale, written in the sale's transaction; never deleted (D32)
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     writer_user_id BIGINT UNSIGNED NOT NULL,
-    source ENUM('institution_unlock','student_unlock','quiz_package') NOT NULL,
+    source ENUM('institution_unlock','student_unlock','quiz_package','teacher_unlock') NOT NULL,   -- D390: teacher_unlock = qb_teacher_unlocks
     source_id BIGINT UNSIGNED NOT NULL,
     item_type ENUM('question','concept','resource','quiz_package') NOT NULL,
     item_id BIGINT UNSIGNED NOT NULL,

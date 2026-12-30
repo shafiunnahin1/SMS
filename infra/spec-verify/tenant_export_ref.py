@@ -112,6 +112,7 @@ def topo(tenant,out):
 # ====================================================================================================================================
 # Export policy (D38). Tables that are NOT exported, each with the reason. Everything else with institution_id IS exported.
 EXCLUDED={
+ 'qb_teacher_unlocks':'D390: purchases of self-registered teachers; only in the platform institution, never in a real one',
  'wallet_gift_transactions':'D390: platform gift money ledger','wallet_gift_redemptions':'D390: uses of platform coupons; platform-owned',
  'qb_question_comments':'D387: threads shared by all institutions; replies, parents and writers belong to other tenants or are gone, so a copy could not be linked',
  'qb_question_comment_reports':'D387: reports about comments of any institution; not portable',

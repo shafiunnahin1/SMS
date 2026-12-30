@@ -23,7 +23,7 @@ class QbEarningService
         return Money::format(Money::toPaisa((string) (PlatformSetting::read(self::SHARE_KEY) ?? '0')));
     }
 
-    /** @param string $source institution_unlock | student_unlock | quiz_package */
+    /** @param string $source institution_unlock | student_unlock | quiz_package | teacher_unlock (D390 TCH.2) */
     public function credit(string $source, int $sourceId, string $itemType, int $itemId, string $saleAmount): void
     {
         Catalogue::asPlatform(function () use ($source, $sourceId, $itemType, $itemId, $saleAmount) {

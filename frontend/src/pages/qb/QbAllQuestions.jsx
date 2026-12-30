@@ -22,6 +22,7 @@ import { useDrawerFocus } from '../../features/qb/useDrawerFocus'
 import BuyButton from '../../features/qb/BuyButton'
 import CurriculumPicker from '../../features/qb/CurriculumPicker'
 import { flattenCurriculum, versionsForSubject } from '../../features/qb/curriculum'
+import { useOwnBank } from '../../features/qb/useOwnBank'
 
 // R2.1.5 / D133 (D110) /admin|teacher/question-bank/all-questions: qbank's All Questions - the question cards beside qbank's
 // "Search questions" filter (search, class, subject, chapter, topic, question type, source, year; many at a time, each narrowing
@@ -44,6 +45,7 @@ function offeredIds(tree) {
 
 export default function QbAllQuestions() {
   const { t } = useTranslation()
+  const { k: ownKey } = useOwnBank()   // D390 TCH.2
   const { locale } = useLocale()
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -171,7 +173,7 @@ export default function QbAllQuestions() {
     } catch (e) {
       const d = e.response?.data
       if (d?.error === 'qb_paper_unbought') {
-        useUiStore.getState().openConfirm({ title: t('qbpp.unbought_title', { n: d.data.ids.length, total: d.data.total }), description: t('qbpp.unbought_hint'), type: 'info', confirmLabel: t('qbb.buy'),
+        useUiStore.getState().openConfirm({ title: t('qbpp.unbought_title', { n: d.data.ids.length, total: d.data.total }), description: t(ownKey('qbpp.unbought_hint')), type: 'info', confirmLabel: t('qbb.buy'),
           onConfirm: async () => { try { await api.post('/question-bank/buy-many', { question_ids: d.data.ids }); await save() } catch (err) { toast(err.response?.data?.message ?? t('qbb.failed'), 'error') } } })
       } else toast(Object.values(d?.errors ?? {})[0]?.[0] ?? d?.message ?? t('common.error'), 'error')
     } finally { setBusy(false) }

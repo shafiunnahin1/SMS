@@ -122,11 +122,11 @@ class TeacherRegistrationTest extends TestCase
             $this->assertStringNotContainsString('01712345670', (string) $s->getContent(), $uri);
         }
         sort($open);
-        $this->assertSame(['alarm', 'auth/sessions', 'guide-dismissals', 'notifications', 'page-guides/{page}', 'profile', 'push-preference', 'teacher/features', 'teacher/wallet'], $open);
+        $this->assertSame(['alarm', 'auth/sessions', 'guide-dismissals', 'notifications', 'page-guides/{page}', 'profile', 'push-preference', 'question-bank/blueprints', 'question-bank/curriculum', 'question-bank/paper-folders', 'question-bank/papers', 'question-bank/questions', 'question-bank/quote', 'teacher/features', 'teacher/wallet'], $open);
         $this->api('POST', $host, 'students', $u, [])->assertNotFound();
         $this->postJson("http://{$host}/api/mobile/v1/auth/login", ['login' => '01712345678', 'password' => 'Boipora2026', 'device_uuid' => (string) \Illuminate\Support\Str::uuid(), 'app_version' => '9.0.0', 'platform' => 'android'])
             ->assertForbidden()->assertJsonPath('error', 'role_not_available_on_mobile');
-        $this->getJson("http://{$host}/api/v1/bootstrap")->assertOk()->assertJsonPath('data.modules', [])->assertJsonPath('data.roles', ['teacher']);
+        $this->getJson("http://{$host}/api/v1/bootstrap")->assertOk()->assertJsonPath('data.modules', ['question_bank'])->assertJsonPath('data.roles', ['teacher']);
     }
 
     public function test_a_teacher_inside_an_institution_has_no_wallet(): void

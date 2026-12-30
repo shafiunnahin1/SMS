@@ -34,9 +34,9 @@ describe('self-registered teachers (D390 TCH.1)', () => {
     expect(api.get).not.toHaveBeenCalledWith('/public/learners/class-levels')
   })
 
-  it('shows the wallet and the profile only; a teacher of an institution has no wallet', () => {
+  it('shows the wallet, the question bank, papers and the profile only; a teacher of an institution has no wallet', () => {
     const keys = (type) => buildNav('teacher', { modules: ['students', 'question_bank'], release: 'R3', institutionType: type }).map(i => i.key)
-    expect(keys('teachers').sort()).toEqual(['profile', 'wallet'])
+    expect(keys('teachers').sort()).toEqual(['profile', 'qb-papers', 'question-bank', 'wallet'])   // TCH.2
     expect(keys('school')).not.toContain('wallet')
   })
 

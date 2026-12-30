@@ -4158,16 +4158,16 @@
   "steps_bn": [
    "বিষয়, অধ্যায় ও ধরন দিয়ে প্রশ্ন ছাঁকুন।",
    "দরকারি প্রশ্নে টিক দিন বা \"সব বাছুন\"।",
-   "না-কেনা প্রশ্ন থাকলে দাম দেখে কিনুন; টাকা প্রতিষ্ঠানের ওয়ালেট থেকে যায়।",
+   "না-কেনা প্রশ্ন থাকলে দাম দেখে কিনুন; টাকা প্রতিষ্ঠানের ওয়ালেট থেকে যায়, নিজে অ্যাকাউন্ট খোলা শিক্ষকের নিজের ওয়ালেট থেকে।",
    "বাছাই প্রশ্ন প্রশ্নপত্রে যোগ করুন।",
-   "\"মন্তব্য\" চেপে প্রশ্ন নিয়ে মন্তব্য পড়ুন, লিখুন বা কারও মন্তব্যের উত্তর দিন; উত্তর খোলা থাকলেই বোতামটি আসে। অন্য প্রতিষ্ঠানের কেউ আপনার নাম দেখেন না। খারাপ মন্তব্যে \"রিপোর্ট\" চাপুন।"
+   "প্রতিষ্ঠানের শিক্ষক হলে \"মন্তব্য\" চেপে প্রশ্ন নিয়ে মন্তব্য পড়ুন, লিখুন বা কারও মন্তব্যের উত্তর দিন; উত্তর খোলা থাকলেই বোতামটি আসে। অন্য প্রতিষ্ঠানের কেউ আপনার নাম দেখেন না। খারাপ মন্তব্যে \"রিপোর্ট\" চাপুন।"
   ],
   "steps_en": [
    "Filter questions by subject, chapter and type.",
    "Tick the ones you need or \"Select all\".",
-   "For questions not bought, check the price and buy; the institution wallet pays.",
+   "For questions not bought, check the price and buy; the institution wallet pays, or the own wallet of a self-registered teacher.",
    "Add the selected questions to a paper.",
-   "Press \"Comments\" to read, write or answer comments on a question; the button shows once its answer is open. Nobody in another institution sees your name. Press \"Report\" on a bad comment."
+   "In an institution, press \"Comments\" to read, write or answer comments on a question; the button shows once its answer is open. Nobody in another institution sees your name. Press \"Report\" on a bad comment."
   ],
   "mistakes_bn": [
    "দাম না দেখে অনেক প্রশ্ন কেনা।",
@@ -4187,13 +4187,13 @@
    "\"নতুন প্রশ্নপত্র\" চাপুন ও ফোল্ডার বেছে নিন।",
    "প্রশ্নপত্র খুলে প্রশ্ন যোগ ও সাজান।",
    "\"প্রিভিউ\" দেখে ছাপার আগে মিলিয়ে নিন।",
-   "দরকারে OMR শিট তৈরি করুন; ফোল্ডারে গুছিয়ে রাখুন।"
+   "ফোল্ডারে গুছিয়ে রাখুন। প্রতিষ্ঠানের শিক্ষক দরকারে OMR শিটও তৈরি করতে পারেন।"
   ],
   "steps_en": [
    "Press \"New question paper\" and pick a folder.",
    "Open the paper, add and order questions.",
    "Check the \"Preview\" before printing.",
-   "Make an OMR sheet if needed; keep papers in folders."
+   "Keep papers in folders. A teacher of an institution can also make an OMR sheet if needed."
   ],
   "mistakes_bn": [
    "প্রিভিউ না দেখে ছাপা।",

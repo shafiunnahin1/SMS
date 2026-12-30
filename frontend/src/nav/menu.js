@@ -224,6 +224,8 @@ export const MENU = {
   ],
   self_teacher: [   // D390 TCH.1: a self-registered teacher (institution type `teachers`); the server opens nothing else for them
     it('wallet','/teacher/wallet','ওয়ালেট',{icon:'Wallet',primary:true}),
+    it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',tab:'qb',primary:true}),   // TCH.2
+    it('qb-papers','/teacher/question-bank/papers','প্রশ্নপত্র',{icon:'FileText',module:'question_bank',tab:'qb',primary:true}),
     it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound',primary:true}),
   ],
   student: [

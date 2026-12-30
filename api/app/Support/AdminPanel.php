@@ -59,6 +59,7 @@ final class AdminPanel
     /** a request without the panel header: null (their own rights) or false (the page is "none" for them) */
     private static function ownWork(Request $request, User $user, array $roles): ?bool
     {
+        if (Tenancy::current()?->institution_type === 'teachers') return null;   // D390 TCH.2: a self-registered teacher has no admin who ticks pages; SelfTeacherBoundary says what is open
         $path = preg_replace('#^api/v1/#', '', $request->route()->uri());
         $method = $request->method() === 'HEAD' ? 'GET' : $request->method();
         $target = in_array('admin', $roles, true) ? AdminPageRoutes::resolve($method, $path) : (self::OWN_ROUTES["$method $path"] ?? null);

@@ -3,6 +3,7 @@
  "design_only_tables": [],
  "generated_from": "docs/database/schema.sql (python3 infra/spec-verify/tenant_export_ref.py --write)",
  "excluded": {
+  "qb_teacher_unlocks": "D390: purchases of self-registered teachers; only in the platform institution, never in a real one",
   "wallet_gift_transactions": "D390: platform gift money ledger",
   "wallet_gift_redemptions": "D390: uses of platform coupons; platform-owned",
   "qb_question_comments": "D387: threads shared by all institutions; replies, parents and writers belong to other tenants or are gone, so a copy could not be linked",
