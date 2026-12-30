@@ -208,6 +208,9 @@ R21_APPROVED.update({'MENU.24': ('D392', ['MENU.23']), 'MENU.25': ('D392', ['MEN
 # D393: leave days on the screen, address during leave, printed application
 R21_APPROVED.update({'LVF.1': ('D393', ['LCR.4']), 'LVF.2': ('D393', ['LVF.1']), 'LVF.3': ('D393', ['LVF.2'])})
 R21_TABLES.update({'LVF.2': {'leave_applications': 'D393'}})
+# D394: one upload area for every file, links, files shared from other apps
+R21_APPROVED.update({'UPL.1': ('D394', ['LVF.3']), 'UPL.2': ('D394', ['UPL.1']), 'UPL.3': ('D394', ['UPL.2']), 'UPL.4': ('D394', ['UPL.3'])})
+R21_CONTROLLERS.update({'UPL.3': {'LinkFileController': 'D394'}})
 # D390: cash recharge, gift balance and coupons, opening balances, self-registered teachers
 R21_APPROVED.update({'GIFT.1': ('D390', ['QBUP.2']), 'GIFT.2': ('D390', ['GIFT.1']), 'GIFT.3': ('D390', ['GIFT.2']), 'TCH.1': ('D390', ['GIFT.3']), 'TCH.2': ('D390', ['TCH.1'])})
 R21_TABLES.update({'GIFT.2': {t: 'D390' for t in ('wallet_gift_transactions', 'wallet_gift_coupons', 'wallet_gift_redemptions', 'institutions', 'user_wallets', 'payments')}, 'GIFT.3': {'wallet_welcome_offers': 'D390'},
