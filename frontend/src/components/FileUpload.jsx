@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, CheckCircle2, ClipboardPaste, FileText, Upload, X } from 'lucide-react'
+import { Camera, CheckCircle2, ClipboardPaste, FileText, Link2, Upload, X } from 'lucide-react'
 import Button from './Button'
 import Ltr from './bidi/Ltr'
 import { addArea, useDropStore } from '../features/upload/dropArea'
+import { asLink, fetchLink, linkTypes } from '../features/upload/linkFile'
 import { useUploadProgress } from '../features/upload/useUploadProgress'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 
@@ -21,9 +22,9 @@ const size = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `
 // UPL.2: `multiple` takes and gives a list; `maxSize={null}` = the page checks the size itself; `hint` replaces the line of types and size;
 // `onWrong(text)` tells a refusal in the page's own way; `working` = a text while the page itself reads the file; `camera` ("user" | "environment")
 // adds a button that opens a phone's camera; `compact` = one line; `checkType={false}` = the page tells
-// which of many files it refused; `area` = its name in "where should the file go?"; `inputProps` go to the input.
+// which of many files it refused; `link={false}` = no file from a link (UPL.3); `area` = its name in "where should the file go?"; `inputProps` go to the input.
 // Size and type are checked here for a quick message only - the server validates again (it is the authority).
-export default function FileUpload({ accept, maxSize = 2, multiple = false, onUpload, preview = false, label, value = null, onChange, name, required, sent = null, done = null, error, hint, onWrong, working = null, camera, compact = false, area, inputProps, checkType = true }) {
+export default function FileUpload({ accept, maxSize = 2, multiple = false, onUpload, preview = false, label, value = null, onChange, name, required, sent = null, done = null, error, hint, onWrong, working = null, camera, compact = false, area, inputProps, checkType = true, link = true }) {
   const { t } = useTranslation()
   const id = useId()
   const root = useRef(null)
@@ -31,16 +32,20 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
   const [waiting, setWaiting] = useState(null)   // dropped or pasted, not sent yet
   const [urls, setUrls] = useState([])
   const own = useUploadProgress()
+  const [fetching, setFetching] = useState(false)
+  const [typing, setTyping] = useState(null)      // the link being typed, null = the box is closed
+  const stop = useRef(null)
   const over = useDropStore(s => s.target === id)
   const touch = useMediaQuery('(pointer: coarse)')
   const now = onUpload ? own : { sent, done }
   const sending = now.sent !== null
-  const busy = sending || Boolean(working)
+  const reading = fetching ? t('upload.fetching') : working
+  const busy = sending || Boolean(reading)
   const shown = onUpload ? waiting : Array.isArray(value) ? (value.length ? value : null) : value && [value]
 
   const send = (files) => { setWaiting(null); return own.track(files.length > 1 ? { name: t('upload.files', { n: files.length }) } : files[0], config => onUpload(files, config)).catch(() => {}) }   // the page or the interceptor tells why
-  const take = (files, picked) => {
-    if (busy || !files.length) return undefined
+  const take = (files, picked, linked) => {
+    if ((busy && !linked) || !files.length) return undefined
     const refuse = (text) => (onWrong ? onWrong(text) : setWrong(text))
     if (!multiple && files.length > 1) return refuse(t('upload.only_one'))
     if (maxSize && files.some(f => f.size > maxSize * 1024 * 1024)) return refuse(t('upload.too_big', { max: maxSize }))
@@ -50,10 +55,26 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
     if (!onUpload) return onChange?.(multiple ? files : files[0])
     return picked ? send(files) : setWaiting(files)
   }
-  const latest = useRef(take)
-  useEffect(() => { latest.current = take })
+  // the file a link brings is only shown, like a dropped one; the person sends it
+  const fromLink = async (text) => {
+    if (busy) return
+    const url = asLink(text)
+    if (!url) { setWrong(t('upload.link_wrong')); return }
+    setWrong(null); setFetching(true)
+    const mine = stop.current = new AbortController()
+    try {
+      const file = await fetchLink(url, accept, maxSize, mine.signal)
+      if (mine.signal.aborted) return
+      setTyping(null); latest.current.take([file], false, true)
+    } catch (e) { if (!mine.signal.aborted) setWrong(e.message || t('upload.link_failed')) }
+    finally { if (!mine.signal.aborted) setFetching(false) }
+  }
+  const latest = useRef({ take, fromLink })
+  useEffect(() => { latest.current = { take, fromLink } })
+  useEffect(() => () => stop.current?.abort(), [])
+  const linkable = link && linkTypes(accept).length > 0
   const heading = area ?? label ?? t('upload.file')
-  useEffect(() => addArea(id, { el: root.current, label: heading, take: files => latest.current(files) }), [id, heading])
+  useEffect(() => addArea(id, { el: root.current, label: heading, take: files => latest.current.take(files), link: linkable ? url => latest.current.fromLink(url) : null }), [id, heading, linkable])
   useEffect(() => () => urls.forEach(u => URL.revokeObjectURL?.(u)), [urls])
 
   const clear = () => { setWrong(null); setUrls([]); if (onUpload) setWaiting(null); else onChange?.(null) }
@@ -68,7 +89,7 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
     return undefined
   }
   const Icon = now.done && !shown ? CheckCircle2 : shown || busy ? FileText : Upload
-  const title = sending ? t('upload.sending', { n: now.sent }) : working ? working : shown ? shown.map(f => f.name).join(', ') : now.done ? t('upload.done', { name: now.done }) : t('upload.choose')
+  const title = sending ? t('upload.sending', { n: now.sent }) : reading ? reading : shown ? shown.map(f => f.name).join(', ') : now.done ? t('upload.done', { name: now.done }) : t('upload.choose')
   return (
     <div ref={root} data-write="1" data-upload={sending ? 'sending' : busy ? 'working' : shown ? 'chosen' : now.done ? 'done' : 'empty'} className="relative flex w-full min-w-0 flex-col gap-2">
       <input {...inputProps} id={id} type="file" name={name} accept={accept} multiple={multiple} required={required && !shown} disabled={busy} className="peer sr-only"
@@ -84,10 +105,19 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
           <div className="h-full bg-primary motion-safe:transition-all" style={{ width: `${now.sent}%` }} />
         </div>
       )}
-      {!busy && (shown || (touch && (camera || navigator.clipboard?.read))) && (
+      {!busy && (shown || linkable || (touch && (camera || navigator.clipboard?.read))) && (
         <div className="flex flex-wrap justify-center gap-2">
           {onUpload && waiting && <Button onClick={() => send(waiting)} data-action="upload"><Upload aria-hidden="true" className="h-4 w-4" />{t('upload.send')}</Button>}
           {shown && <Button variant="ghost" onClick={clear} data-action="remove-file"><X aria-hidden="true" className="h-4 w-4" />{t('upload.remove')}</Button>}
+          {!shown && linkable && typing === null && <Button variant="ghost" onClick={() => setTyping('')} data-action="link"><Link2 aria-hidden="true" className="h-4 w-4" />{t('upload.link')}</Button>}
+          {!shown && typing !== null && (
+            <div className="flex w-full flex-wrap gap-2">
+              <input type="url" dir="ltr" autoFocus value={typing} onChange={e => setTyping(e.target.value)} placeholder="https://" aria-label={t('upload.link_label')} maxLength={2000} data-action="link-url"
+                onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); fromLink(typing) } }}
+                className="h-10 min-w-0 flex-1 basis-40 rounded-token bg-surface px-3 text-sm text-content [border:1px_solid_var(--line)]" />
+              <Button variant="secondary" disabled={!typing.trim()} onClick={() => fromLink(typing)} data-action="link-get">{t('upload.link_get')}</Button>
+              <Button variant="ghost" onClick={() => { setTyping(null); setWrong(null) }}>{t('common.cancel')}</Button>
+            </div>)}
           {!shown && touch && camera && (
             <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-token px-4 text-sm font-medium text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg">
               <Camera aria-hidden="true" className="h-4 w-4" />{t('upload.camera')}

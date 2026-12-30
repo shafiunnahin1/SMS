@@ -561,6 +561,12 @@
    "suspended": "The institution's subscription is suspended — read only. Please contact the platform."
   },
   "upload": {
+   "link": "Bring from a link",
+   "link_label": "Link of the file",
+   "link_get": "Bring",
+   "fetching": "Bringing the file from the link…",
+   "link_wrong": "Give one whole link, with https://",
+   "link_failed": "The file could not be brought from the link",
    "files": "{{n}} files",
    "camera": "Take a photo",
    "pictures": "Pictures",

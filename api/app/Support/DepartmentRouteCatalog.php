@@ -1434,6 +1434,11 @@ final class DepartmentRouteCatalog
         ['method' => 'GET|HEAD', 'uri' => 'api/v1/teacher/leave/{id}/application.pdf', 'action' => 'App\\Http\\Controllers\\Hr\\LeaveController@ownPaper', 'current_roles' => ['teacher'], 'preserve_nonstaff_roles' => ['teacher'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:hr_payroll'], 'selector_variants' => [], 'resource_scope' => 'tenant; the applicant Teacher own only; no department-staff permission', 'approval' => 'D393', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
+    /** D394 (3) UPL.3: a file brought from a pasted link; it only passes through, no record is read or written */
+    public const D394 = [
+        ['method' => 'POST', 'uri' => 'api/v1/uploads/from-link', 'action' => 'App\\Http\\Controllers\\Uploads\\LinkFileController', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'any signed-in person on their own host; an outside file handed back to the caller; no business access', 'approval' => 'D394', 'staff_mode' => 'active_identity_self', 'permission_options' => []],
+    ];
+
     /** D390 (4) TCH.1: a teacher's own registration (central host) and own wallet (teachers host) */
     public const D390_TEACHER = [
         ['method' => 'POST', 'uri' => 'api/v1/public/teacher-accounts', 'action' => 'App\\Http\\Controllers\\Learner\\TeacherRegistrationController@store', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; no login; the pending account in the teachers institution only', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],

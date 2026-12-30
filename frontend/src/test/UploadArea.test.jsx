@@ -1,15 +1,19 @@
 import { useState } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react'
 import i18n from '../i18n'
+import api from '../api/axios'
 import FileUpload from '../components/FileUpload'
 import UploadHost from '../features/upload/UploadHost'
 import { useUploadProgress } from '../features/upload/useUploadProgress'
 import Modal from '../ui/variants/Modal'
 
+vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn() }, bindAuthStore: () => {} }))
 const png = (name = 'a.png') => new File(['x'], name, { type: 'image/png' })
 const carry = (...files) => ({ dataTransfer: { types: ['Files'], files } })
 const copied = (files, types = ['Files']) => ({ clipboardData: { files, types } })
+const text = (words) => ({ clipboardData: { files: [], types: ['text/plain'], getData: () => words } })
+const brought = (name, type) => ({ data: new Blob(['x'], { type }), headers: { 'content-disposition': `attachment; filename*=UTF-8''${encodeURIComponent(name)}` } })
 function Field({ label = 'Receipt', onFile = () => {}, ...props }) {
   const [file, setFile] = useState(null)
   return <FileUpload label={label} accept=".png,.pdf" value={file} onChange={f => { setFile(f); onFile(f) }} {...props} />
@@ -165,5 +169,51 @@ describe('upload area (D394 UPL.1)', () => {
       fireEvent.change(camera, { target: { files: [png('me.png')] } })
       expect(got).toHaveBeenCalledWith(expect.objectContaining({ name: 'me.png' }))
     } finally { vi.unstubAllGlobals() }
+  })
+
+  // UPL.3
+  it('a link pasted outside a text field brings the file, which waits to be sent; in a field, or with other words, it stays text', async () => {
+    const send = vi.fn()
+    api.post.mockReset().mockResolvedValue(brought('তালিকা.pdf', 'application/pdf'))
+    render(<><input aria-label="Note" /><FileUpload label="Paper" accept="image/*,.pdf" maxSize={50} onUpload={send} /></>)
+    fireEvent.paste(screen.getByLabelText('Note'), text('https://files.example.org/a.pdf'))
+    fireEvent.paste(document.body, text('see https://files.example.org/a.pdf'))
+    expect(api.post).not.toHaveBeenCalled()
+    fireEvent.paste(document.body, text(' https://files.example.org/a.pdf '))
+    expect(screen.getByText('Bringing the file from the link…')).toBeInTheDocument()
+    expect(await screen.findByText('তালিকা.pdf')).toBeInTheDocument()
+    expect(api.post.mock.calls.map(c => c.slice(0, 2))).toEqual([['/uploads/from-link', { url: 'https://files.example.org/a.pdf', types: ['jpg', 'png', 'webp', 'gif', 'pdf'], max_mb: 20 }]])
+    expect(send).not.toHaveBeenCalled()
+  })
+
+  it('a link typed in the area works without sending the form and tells why it did not', async () => {
+    const [got, submit] = [vi.fn(), vi.fn(e => e.preventDefault())]
+    api.post.mockReset().mockRejectedValueOnce({ response: { data: { text: async () => '{"message":"This file needs a login."}' } } }).mockResolvedValueOnce(brought('a.png', 'image/png'))
+    render(<form onSubmit={submit}><Field onFile={got} maxSize={2} /></form>)
+    fireEvent.click(screen.getByText('Bring from a link'))
+    const box = screen.getByLabelText('Link of the file')
+    fireEvent.change(box, { target: { value: 'a.png' } })
+    fireEvent.keyDown(box, { key: 'Enter' })
+    expect(screen.getByRole('alert')).toHaveTextContent('one whole link')
+    fireEvent.change(box, { target: { value: 'https://files.example.org/a.png' } })
+    fireEvent.click(screen.getByText('Bring'))
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('This file needs a login.'))
+    expect(got).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText('Bring'))
+    await waitFor(() => expect(got).toHaveBeenCalledWith(expect.objectContaining({ name: 'a.png', type: 'image/png' })))
+    expect(screen.queryByLabelText('Link of the file')).toBeNull()
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('with several areas it asks where the link goes, only among those a link may fill', async () => {
+    const [a, b] = [vi.fn(), vi.fn()]
+    api.post.mockReset().mockResolvedValue(brought('a.png', 'image/png'))
+    render(<><Field label="Photo" onFile={a} /><Field label="Paper" onFile={b} /><Field label="Backup" accept=".edux" /><Field label="Closed" link={false} /><UploadHost /></>)
+    fireEvent.paste(document.body, text('https://files.example.org/a.png'))
+    expect(screen.getByTestId('which-area')).toHaveTextContent('https://files.example.org/a.png')
+    expect(within(screen.getByTestId('which-area')).getAllByRole('button').map(x => x.textContent)).toEqual(['Photo', 'Paper'])
+    fireEvent.click(screen.getByRole('button', { name: 'Paper' }))
+    await waitFor(() => expect(b).toHaveBeenCalledTimes(1))
+    expect(a).not.toHaveBeenCalled()
   })
 })

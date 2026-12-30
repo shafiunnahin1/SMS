@@ -62,7 +62,7 @@ class RouteMiddlewareContractTest extends TestCase
         'GET api/v1/public/gallery', 'GET api/v1/public/gallery/{id}', 'GET api/v1/public/manifest'];   // D209 ACY.3, ACY.5; D210 CERT.1; D286 WEB.1; D364 GAL.1, LOGO.2
 
     /** Routes for a signed-in user on EITHER host (Super Admin on central, everyone else on their own host) */
-    private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout'];
+    private const ANY_HOST_AUTH = ['GET api/v1/auth/me', 'POST api/v1/auth/logout', 'POST api/v1/uploads/from-link' /* D394 UPL.3: an outside file, no tenant data */];
     // D273 RM.1: the mobile app's own-account routes (like the web's /auth/logout and sessions: no subscription or password gate);
     // every OTHER mobile route is a data route and must carry password.fresh and subscription as well
     private const MOBILE_ACCOUNT = ['POST api/mobile/v1/auth/logout', 'GET api/mobile/v1/devices', 'POST api/mobile/v1/devices/{id}/revoke', 'PUT api/mobile/v1/devices/current/push-token',

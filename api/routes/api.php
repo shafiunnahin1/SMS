@@ -33,6 +33,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['auth:sanctum', 'host.user'])->group(function () {
             Route::post('/auth/logout',       [LoginController::class, 'logout']);
             Route::get('/auth/me',            [LoginController::class, 'me']);
+            Route::post('/uploads/from-link', \App\Http\Controllers\Uploads\LinkFileController::class)->middleware(['password.fresh', 'throttle:link-file']);   // D394 (3) UPL.3
         });
     });
 

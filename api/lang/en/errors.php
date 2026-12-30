@@ -466,4 +466,13 @@ return [
     'gift_coupon_finished' => 'Everyone this coupon was meant for has already used it.',
     'cash_reverse_range' => 'At most ৳:max can be taken back.',
     'cash_reverse_balance' => 'The wallet holds ৳:balance now; no more than that can be taken back.',
+    // D394 (3) UPL.3
+    'link_https' => 'Only links that start with https:// work.',
+    'link_not_allowed' => 'Files cannot be brought from this address.',
+    'link_unreachable' => 'No file was found at the link. Open the link and check it.',
+    'link_login' => 'This file needs a login. For Google Drive choose "Anyone with the link", or download the file and give it here.',
+    'link_not_file' => 'This link opens a web page, not a file. That also happens when the file is not open to everyone.',
+    'link_type' => 'The file at the link is of a type that is not taken here. Taken: :types',
+    'link_too_big' => 'The file at the link is larger than :max MB.',
+    'link_slow' => 'The file did not arrive in 30 seconds. Download it and give it here.',
 ];

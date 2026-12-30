@@ -1901,7 +1901,7 @@
    "কী কাজে: শিক্ষার্থীদের বাড়ির কাজ দেওয়া, জমা দেখা আর গ্রেড দেওয়া।",
    "এই পাতার ওপরের ট্যাবে সিলেবাস আর হোমওয়ার্ক পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন হোমওয়ার্ক\" চাপুন; শাখা, বিষয় ও শিক্ষার্থী (সবাই বা কয়েকজন) বেছে নিন।",
-   "শিরোনাম, বিবরণ, জমার শেষ তারিখ দিন; দরকার হলে ফাইল (PDF বা ছবি, ৫ MB পর্যন্ত) দিন।",
+   "শিরোনাম, বিবরণ, জমার শেষ তারিখ দিন; দরকার হলে ফাইল (PDF বা ছবি, ৫ MB পর্যন্ত) দিন। ফাইল বাছা, পাতায় টেনে আনা, paste করা বা লিংক দেওয়া যায়।",
    "\"হোমওয়ার্ক দিন\" চাপুন।",
    "\"জমা\" খুলে কে জমা দিয়েছে দেখুন, কাগজে জমা চিহ্ন দিন, গ্রেড ও মতামত দিন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
@@ -1910,7 +1910,7 @@
    "What for: giving students homework, seeing submissions and grading them.",
    "The tabs on top hold the syllabus and homework side by side; only the tabs you are allowed show.",
    "Press \"New homework\"; pick the section, subject and students (everyone or some).",
-   "Give the title, description and due date; add a file (PDF or image, up to 5 MB) if needed.",
+   "Give the title, description and due date; add a file (PDF or image, up to 5 MB) if needed. Choose the file, drop it on the page, paste it or give its link.",
    "Press \"Give homework\".",
    "Open \"Submissions\" to see who submitted, mark paper hand-ins, and give grade and feedback.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
@@ -3252,7 +3252,7 @@
   "steps_bn": [
    "কী কাজে: পুরনো খাতা বা অন্য সফটওয়্যার থেকে শিক্ষার্থী, শিক্ষক, ফি, ফলাফল, উপস্থিতি বা সিলেবাস একসঙ্গে আনা।",
    "ওপরের ট্যাব থেকে \"ডেটা আমদানি\" ও \"এক্সপোর্ট / ব্যাকআপ\" পাতায় যাওয়া যায়; যেটির অনুমতি আছে শুধু সেটিই দেখা যায়।",
-   "\"কী আমদানি করবেন\" বেছে \"নমুনা ফাইল (Excel)\" নামান, তাতে তথ্য বসান, তারপর ফাইলটি (.xlsx বা UTF-8 .csv) দিন।",
+   "\"কী আমদানি করবেন\" বেছে \"নমুনা ফাইল (Excel)\" নামান, তাতে তথ্য বসান, তারপর ফাইলটি (.xlsx বা UTF-8 .csv) দিন। ফাইল বাছা, পাতায় টেনে আনা, paste করা বা লিংক দেওয়া যায়।",
    "\"ঘর মেলান\" ধাপে প্রতিটি তথ্যের জন্য ফাইলের কলাম বাছুন; * চিহ্নের ঘর বাদ দেওয়া যাবে না। তারপর \"সংরক্ষণ করে পরীক্ষা\" চাপুন।",
    "ভুল সারি থাকলে \"ত্রুটির তালিকা নামান\", ফাইল ঠিক করে আবার দিন; সব ঠিক থাকলে আমদানি চালান।",
    "ভুল হয়ে গেলে ৭ দিনের মধ্যে \"এই আমদানি ফেরান\" চাপুন। পুরনো ফি-রসিদ ও ফলাফল আমদানি করলে সেগুলো আর মোছা যায় না।",
@@ -3261,7 +3261,7 @@
   "steps_en": [
    "What for: bringing students, teachers, fees, results, attendance or the syllabus from an old register or other software in one go.",
    "The tabs on top lead to the data import and export pages; you see only the ones you have access to.",
-   "Choose \"What to import\", download the \"Template (Excel)\", fill it in and upload the file (.xlsx or UTF-8 .csv).",
+   "Choose \"What to import\", download the \"Template (Excel)\", fill it in and upload the file (.xlsx or UTF-8 .csv). Choose the file, drop it on the page, paste it or give its link.",
    "In \"Match the columns\" pick the column for each field; fields with * are required. Then press \"Save and check\".",
    "If rows have errors press \"Download the error report\", correct the file and upload again; when all is well run the import.",
    "If it went wrong press \"Undo this import\" within 7 days. Imported old fee receipts and results are never removed.",
@@ -3473,7 +3473,7 @@
    "\"সাধারণ\" ট্যাবে \"পাবলিক ওয়েবসাইট\" চালু করুন, হোম পাতার ডিজাইন বাছুন, বড় ছবি, পরিচিতি ও যোগাযোগ দিন।",
    "লোগো তিন রকম: হেডার লোগো (চওড়া, স্বচ্ছ PNG ভালো), বর্গাকার আইকন (অন্তত ৫১২ পিক্সেল, ফোনের হোম স্ক্রিনের জন্য) আর ব্রাউজার ট্যাবের আইকন। শেষ দুটি না দিলে হেডার লোগোই দেখায়।",
    "গ্লসি ডিজাইনের জন্য পরিসংখ্যান, ভাসমান কার্ড, অফিস সময় ও সাধারণ জিজ্ঞাসা লিখুন; যেটি খালি রাখবেন তা ওয়েবসাইটে দেখাবে না।",
-   "\"ফটো গ্যালারি\" ট্যাবে অ্যালবামের নাম দিয়ে \"অ্যালবাম তৈরি করুন\", তারপর \"ছবি ও সম্পাদনা\" খুলে \"ছবি যোগ করুন\"; একসাথে অনেক ছবি দেওয়া যায়, এক অ্যালবামে সর্বোচ্চ ২০০টি।",
+   "\"ফটো গ্যালারি\" ট্যাবে অ্যালবামের নাম দিয়ে \"অ্যালবাম তৈরি করুন\", তারপর \"ছবি ও সম্পাদনা\" খুলে \"ছবি যোগ করুন\"; একসাথে অনেক ছবি দেওয়া যায়, এক অ্যালবামে সর্বোচ্চ ২০০টি। ফাইল বাছা, পাতায় টেনে আনা, paste করা বা লিংক দেওয়া যায়।",
    "ছবির ক্যাপশন লিখুন, তীর চেপে ক্রম বদলান। \"লুকান\" চাপলে অ্যালবাম ওয়েবসাইটে দেখায় না; \"মুছুন\" চাপলে ছবির ফাইলও মুছে যায়।",
    "সংরক্ষণ করে \"সাইট দেখুন\" চেপে মিলিয়ে নিন।",
    "প্রিন্ট: এই পাতায় ছাপার মতো তালিকা নেই; ওয়েবসাইটের পাতা ব্রাউজারের প্রিন্ট থেকে ছাপা যায়।"
@@ -3484,7 +3484,7 @@
    "In the \"General\" tab switch on the \"Public website\", choose the home page design, and add the large image, introduction and contact.",
    "There are three logos: the header logo (wide, a transparent PNG is best), the square icon (at least 512 pixels, for a phone's home screen) and the browser tab icon. Without the last two the header logo is used.",
    "For the glossy design write the figures, floating cards, office hours and FAQ; anything left empty is not shown on the website.",
-   "In the \"Photo gallery\" tab name an album and press \"Create album\", then open \"Photos and editing\" and press \"Add photos\"; you can add many at once, up to 200 in an album.",
+   "In the \"Photo gallery\" tab name an album and press \"Create album\", then open \"Photos and editing\" and press \"Add photos\"; you can add many at once, up to 200 in an album. Choose the file, drop it on the page, paste it or give its link.",
    "Write captions and use the arrows to change the order. \"Hide\" takes the album off the website; removing a photo also deletes its file.",
    "Save and press \"View site\" to check.",
    "Print: this page has no list to print; a website page can be printed from the browser."
@@ -4027,13 +4027,13 @@
   "title_en": "Homework",
   "steps_bn": [
    "\"নতুন হোমওয়ার্ক\" চাপুন; ব্যাচ ও বিষয় বেছে নিন।",
-   "শিরোনাম, বিবরণ ও জমার তারিখ দিন; চাইলে ফাইল (PDF/ছবি, ৫ MB পর্যন্ত) দিন।",
+   "শিরোনাম, বিবরণ ও জমার তারিখ দিন; চাইলে ফাইল (PDF/ছবি, ৫ MB পর্যন্ত) দিন। ফাইল বাছা, পাতায় টেনে আনা, paste করা বা লিংক দেওয়া যায়।",
    "\"হোমওয়ার্ক দিন\" চাপুন।",
    "\"জমা\" খুলে কে জমা দিয়েছে দেখুন, গ্রেড ও মতামত দিয়ে সংরক্ষণ করুন।"
   ],
   "steps_en": [
    "Press \"New homework\"; pick the batch and subject.",
-   "Give a title, description and due date; add a file (PDF/image, up to 5 MB) if needed.",
+   "Give a title, description and due date; add a file (PDF/image, up to 5 MB) if needed. Choose the file, drop it on the page, paste it or give its link.",
    "Press \"Give homework\".",
    "Open \"Submissions\", see who handed in, give a grade and feedback and save."
   ],

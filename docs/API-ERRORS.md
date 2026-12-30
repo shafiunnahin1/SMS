@@ -214,3 +214,5 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 422 | গিফট কুপন নেওয়া হয়নি (`…/gift-coupon`, D390 GIFT.2) | `gift_coupon_unknown`, `gift_coupon_stopped`, `gift_coupon_expired`, `gift_coupon_not_for_you`, `gift_coupon_used`, `gift_coupon_finished` |
 | 422 | শুরুর ব্যালেন্সের অফার (`/super/wallet/welcome-offers`, D390 GIFT.3) | `welcome_offer_overlap`, `welcome_offer_finished` |
 | 429 | পরপর ৫টি ভুল কুপন, ১৫ মিনিট বন্ধ | `gift_coupon_wait` |
+| 422 | লিংক থেকে ফাইল আনা যায়নি (`/uploads/from-link`, D394 UPL.3) | `link_https`, `link_not_allowed`, `link_unreachable`, `link_login`, `link_not_file`, `link_type`, `link_too_big`, `link_slow` |
+| 429 | এক মিনিটে ১০টির বেশি লিংক | - |

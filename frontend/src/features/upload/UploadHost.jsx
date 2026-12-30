@@ -26,7 +26,7 @@ export default function UploadHost() {
       )}
       <Modal open={asking} onClose={closeAsk} title={t('upload.which')}>
         <div className="flex flex-col gap-2" data-testid="which-area">
-          <p className="break-all text-sm text-content-muted" dir="auto">{ask?.files.map(f => f.name).join(', ')}</p>
+          <p className="break-all text-sm text-content-muted" dir="auto">{ask?.url ?? ask?.files.map(f => f.name).join(', ')}</p>
           {ask?.areas.map(a => <Button key={a.id} variant="secondary" onClick={() => choose(a.id)}>{a.label}</Button>)}
         </div>
       </Modal>

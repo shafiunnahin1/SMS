@@ -182,6 +182,17 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d394_link_file_is_for_any_signed_in_person_and_opens_no_business(): void
+    {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => str_starts_with($c->uri(), 'api/v1/uploads/'))->values();
+        $this->assertCount(1, $live);
+        $this->assertCount(1, DepartmentRouteCatalog::D394);
+        $entry = DepartmentRouteCatalog::D394[0];
+        $this->assertSame(['D394', 'active_identity_self', [], []], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+        $this->assertSame([$entry['uri'], $entry['action']], [$live[0]->uri(), ltrim($live[0]->getActionName(), '\\')]);
+        foreach (['auth:sanctum', 'host.user', 'password.fresh', 'throttle:link-file'] as $m) $this->assertContains($m, $live[0]->gatherMiddleware());
+    }
+
     public function test_d390_teacher_routes_are_public_or_teacher_and_match_live_routes(): void
     {
         $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/(public/teacher-accounts|teacher/wallet)(/(?!gift)|$)#', $c->uri()) === 1);

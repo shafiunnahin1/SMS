@@ -1,10 +1,11 @@
 import { create } from 'zustand'
+import { asLink } from './linkFile'
 
 // D394 (1) UPL.1: every open upload area says it is here; a file dropped or pasted anywhere on the page goes to it. Nothing is ever sent
 // by this file: an area only shows what it was given (components/FileUpload.jsx).
 export const useDropStore = create(() => ({ over: false, target: null, ask: null }))
 const set = useDropStore.setState
-const areas = new Map()   // id -> { el, label, take }
+const areas = new Map()   // id -> { el, label, take, link }: link(url) only where a link may bring the file (UPL.3)
 
 const seen = (el) => el.isConnected && !el.querySelector('input[type=file]:disabled') && el.checkVisibility?.() !== false && !(el.closest('[data-readonly]') && el.closest('[data-write]'))
 /** the areas that may take a file now: with a window open (the last one opened) only those inside it */
@@ -39,9 +40,20 @@ const onDrop = (e) => {
   const list = usable()
   if (files.length) give(files, list, under(list, e.target))
 }
+const onLink = (e) => {
+  const url = asLink(e.clipboardData?.getData?.('text/plain'))
+  if (!url || e.defaultPrevented || e.target.closest?.('textarea, input, select, [contenteditable]')) return
+  const list = usable().filter(a => a.link)
+  if (!list.length) return
+  e.preventDefault()
+  const direct = under(list, e.target)
+  if (direct || list.length === 1) (direct ?? list[0]).link(url)
+  else set({ ask: { url, files: [], areas: list.map(({ id, label }) => ({ id, label })) } })
+}
 const onPaste = (e) => {
   const files = [...(e.clipboardData?.files ?? [])]
-  if (e.defaultPrevented || !files.length) return
+  if (!files.length) return onLink(e)
+  if (e.defaultPrevented) return
   const field = e.target.closest?.('textarea, input, [contenteditable]')
   // words copied in a text field stay words, also when a picture of them came along (a spreadsheet does that); a rich text keeps its own pictures
   if (field && (field.isContentEditable || field.hasAttribute('contenteditable') || [...e.clipboardData.types].includes('text/plain'))) return
@@ -63,6 +75,7 @@ export function addArea(id, area) {
 export function choose(id) {
   const { ask } = useDropStore.getState()
   set({ ask: null })
-  if (ask) areas.get(id)?.take(ask.files)
+  if (ask?.url) areas.get(id)?.link?.(ask.url)
+  else if (ask) areas.get(id)?.take(ask.files)
 }
 export const closeAsk = () => set({ ask: null })

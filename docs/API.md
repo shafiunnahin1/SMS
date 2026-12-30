@@ -12,6 +12,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | POST | /auth/forgot-password | পাসওয়ার্ড রিসেট: ইমেইলে লিংক, ফোনে কোড; শিক্ষার্থীর আইডি দিলে কোড অভিভাবকের ফোনে (D381). উত্তর সবসময় একই |
 | POST | /auth/reset-password | নতুন পাসওয়ার্ড সেট |
 | GET | /auth/me | লগইন ইউজারের তথ্য |
+| POST | /uploads/from-link | লিংকের ফাইল এনে সরাসরি ফেরত দেয় (D394 UPL.3); যেকোনো লগইন করা ব্যক্তি, মিনিটে ১০ বার। body: `url` (https), `types[]` (jpg, png, webp, gif, heic, pdf, xlsx, zip, json, csv, txt, toon), `max_mb` (২০-এর বেশি ধরা হয় না)। উত্তর: ফাইল (`Content-Disposition`-এ নাম) বা 422 `link_*`। কিছু জমা রাখে না, ঠিকানা log-এ যায় না |
 
 ## Super Admin (role: super_admin)
 | Method | Endpoint | Description |

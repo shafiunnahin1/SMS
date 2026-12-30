@@ -74,6 +74,8 @@ openConfirm({
 // UPL.2 (every upload place uses it): compact (one line), hint (instead of the line of types and size), area (its name in "where should the
 // file go?"), camera="user|environment" (a button that opens a phone's camera), working (a text while the page reads the file), maxSize={null} /
 // checkType={false} (the page checks), onWrong(text), inputProps. `multiple` takes and gives a list.
+// UPL.3: a pasted https link, or one typed in the area, brings the file through POST /uploads/from-link and waits like a dropped file;
+// link={false} where a link may not bring it (.edux and other types the route does not know are off by themselves)
 // 1. a field of a form: the form sends the file
 const { sent, done, track } = useUploadProgress()   // features/upload/useUploadProgress.js: the true percentage
 <FileUpload label={t('hw.file')} accept=".pdf,.jpg" maxSize={5} value={file} onChange={setFile} sent={sent} done={done} />
