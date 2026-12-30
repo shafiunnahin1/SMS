@@ -565,7 +565,7 @@
    "তারিখের সীমা বেছে \"দেখান\" চাপুন।",
    "ছুটিতে থাকা শিক্ষকের যে পিরিয়ডে বদলি লাগবে তা তালিকায় আসবে।",
    "প্রতিটি পিরিয়ডে একজন খালি শিক্ষককে বদলি হিসেবে দিন।",
-   "শিক্ষক গ্রহণ করলে পিরিয়ডটি নিশ্চিত হয় এবং তিনি সেই হাজিরা নেন।",
+   "ছুটি মঞ্জুর করার অনুমতি থাকলে আপনি \"শিক্ষক দিন\" চাপলেই পিরিয়ডটি নিশ্চিত হয়; অন্যদের ক্ষেত্রে শিক্ষক গ্রহণ করলে নিশ্চিত হয়। এরপর তিনি সেই হাজিরা নেন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
@@ -574,7 +574,7 @@
    "Choose the date range and press \"Show\".",
    "Periods of teachers on leave that need cover appear in the list.",
    "Give each period a free teacher as substitute.",
-   "When the teacher accepts, the period is confirmed and they take its attendance.",
+   "If you may approve leave, pressing \"Give the class\" confirms the period at once; for others it is confirmed when the teacher accepts. The teacher then takes its attendance.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
@@ -2135,10 +2135,10 @@
    "কী কাজে: কর্মচারীর ছুটি লেখা, আর শিক্ষক ও কর্মচারীর ছুটির আবেদন অনুমোদন দেওয়া।",
    "এই পাতার ওপরের ট্যাবে ছুটি আর শিক্ষক-কর্মচারী উপস্থিতি পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "প্রথমবার নিচের \"ছুটির ধরন\" অংশে \"নতুন ধরন\" চেপে ধরনগুলো যোগ করুন, যেমন নৈমিত্তিক, বছরে ১০ দিন, বেতনসহ। ধরন না থাকলে কেউ ছুটি চাইতে পারেন না।",
-   "কারও ছুটি লিখতে \"নতুন ছুটি\" চাপুন; শিক্ষক বা কর্মচারী, ধরন, শুরু ও শেষ তারিখ আর কারণ দিন।",
+   "কারও ছুটি লিখতে \"নতুন ছুটি\" চাপুন; শিক্ষক বা কর্মচারী, ধরন, শুরু ও শেষ তারিখ আর কারণ দিন। ফোনে বা মুখে চাওয়া ছুটি হলে নিচের ঘরে টিক দিন: ছুটিটি তখনই মঞ্জুর হয়, আর শিক্ষকের ক্লাস থাকলে সেখানেই বদলি শিক্ষক বাছা যায়।",
    "শিক্ষক নিজের \"ছুটি\" পাতা থেকেও আবেদন করতে পারেন; আবেদন এখানে আসে।",
    "তালিকায় \"অনুমোদন\" বা \"প্রত্যাখ্যান\" চাপুন।",
-   "শিক্ষকের ক্লাস থাকলে পিরিয়ডগুলো ওপরে আসে। প্রতিটিতে বদলি শিক্ষক বাছুন বা ফাঁকা রাখুন, তারপর \"এই বাছাইসহ অনুমোদন\" চাপুন।",
+   "শিক্ষকের ক্লাস থাকলে পুরো পরিকল্পনা ওপরে আসে: কে রাজি, কার উত্তর বাকি, কোন পিরিয়ড খালি। দরকারে শিক্ষক বদলান, তারপর \"এই বাছাইসহ অনুমোদন\" চাপুন। আপনি নতুন কাউকে বাছলে ক্লাসটি সঙ্গে সঙ্গে তাঁর হয়। মঞ্জুরের পর বদলাতে তালিকার \"ক্লাসের বদলি\" চাপুন।",
    "ছুটি বাতিল করতে \"বাতিল\" চেপে কারণ লিখুন; অনুমোদিত ছুটি শুরুর আগের দিন পর্যন্ত বাতিল করা যায়।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
@@ -2146,22 +2146,22 @@
    "What for: entering staff leave and approving the leave of teachers and staff.",
    "The tabs on top hold leave and staff attendance side by side; only the tabs you are allowed show.",
    "The first time, add the types in \"Leave types\" below with \"New type\", such as casual, 10 days a year, paid. Without a type nobody can ask for leave.",
-   "To enter a leave press \"New leave\"; give the teacher or staff member, type, first and last date and the reason.",
+   "To enter a leave press \"New leave\"; give the teacher or staff member, type, first and last date and the reason. For a leave asked for by phone or in person tick the box below: it is approved at once, and substitutes for a teacher's classes are chosen right there.",
    "Teachers can also ask from their own \"Leave\" page; the request comes here.",
    "Press \"Approve\" or \"Reject\" in the list.",
-   "If the teacher has classes, the periods show on top. Pick a substitute for each or leave it open, then press \"Approve with these choices\".",
+   "If the teacher has classes, the whole plan shows on top: who agreed, who has not answered, which periods are open. Change a teacher where needed, then press \"Approve with these choices\". Someone you pick gets the class at once. To change it after the approval press \"Class cover\" in the list.",
    "To cancel a leave press \"Cancel\" and write the reason; an approved leave can be cancelled until the day before it starts.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
    "ভুল ধরনের ছুটি দেওয়া।",
    "শেষ তারিখ ভুল দেওয়া।",
-   "অনুমোদনের পর বদলি না দেওয়া।"
+   "অনুমোদনের পর খালি পিরিয়ডে বদলি না দেওয়া।"
   ],
   "mistakes_en": [
    "The wrong leave type.",
    "A wrong end date.",
-   "Not arranging cover after approval."
+   "Not arranging cover for the periods still open after approval."
   ]
  },
  "admin/hr/payroll": {

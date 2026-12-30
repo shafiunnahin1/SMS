@@ -40,8 +40,8 @@ export function useOptions(endpoint, label = 'name', value = 'id') {
   return (q.data ?? []).map(o => ({ value: String(o[value]), label: typeof label === 'function' ? label(o) : o[label] }))
 }
 
-// a teacher or staff member as one select value "teacher:12" / "staff:7", sent as payee_type + payee_id
-function usePayees(enabled, teacherKey) {
+// a teacher or staff member as one select value "teacher:12" / "staff:7", sent as payee_type + payee_id; a teacher's leave names the login (`teacherKey`)
+export function usePayees(enabled, teacherKey) {
   const teachers = useOptions(enabled ? 'teachers' : null, 'name', teacherKey)
   const staff = useOptions(enabled ? 'hr/staff' : null)
   return [...teachers.map(o => ({ ...o, value: `teacher:${o.value}` })), ...staff.map(o => ({ ...o, value: `staff:${o.value}` }))]
@@ -56,8 +56,7 @@ const expand = (v) => {
 function Field({ f, register, errors, t }) {
   const options = useOptions(f.optionsFrom, f.optionLabel)
   const payees = usePayees(f.kind === 'payee', 'id')
-  const leavers = usePayees(f.kind === 'leaver', 'user_id')   // a teacher's leave names the login, a staff member's the staff record
-  if (f.kind === 'payee' || f.kind === 'leaver') return <Select label={t(f.label)} placeholder="—" options={f.kind === 'payee' ? payees : leavers} error={errors[f.name]?.message} {...register(f.name, { required: t(f.label) })} />
+  if (f.kind === 'payee') return <Select label={t(f.label)} placeholder="—" options={payees} error={errors[f.name]?.message} {...register(f.name, { required: t(f.label) })} />
   const label = t(f.label)
   const rules = f.required ? { required: label } : {}
   if (f.kind === 'select') {

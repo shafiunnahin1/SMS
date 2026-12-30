@@ -25,7 +25,7 @@ describe('substitution screens (D200 SUBL.5)', () => {
     at(<CoverDesk />)
     await screen.findByRole('option', { name: 'Free teacher' })
     fireEvent.change(screen.getByLabelText('Substitute teacher'), { target: { value: '7' } })
-    fireEvent.click(screen.getByText('Offer'))
+    fireEvent.click(screen.getByText('Give the class'))
     await waitFor(() => expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ method: 'put', url: '/hr/leaves/4/substitution-slots/9/offer',
       data: { substitute_teacher_id: '7', expected_versions: { slot: '3', source: 'a'.repeat(64) } } })))
     expect(api.request.mock.calls[0][0].headers['Idempotency-Key']).toBeTruthy()

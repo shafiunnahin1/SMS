@@ -25,9 +25,10 @@ export default function CoverDesk() {
   // D204 GAP.1: department staff see only the actions their selected department's duty keys allow (D201: one key each)
   const isStaff = usePageRole() === 'institution_staff'
   const edit = usePageEdit()   // D353 (3): every action for the admin and a person with this page ticked "edit", none for "view"
+  const decides = usePageEdit('leave')   // D366 (6), (7): who may approve leave gives a class at once; anybody else asks the teacher
   const keys = useStaffDepartmentStore(s => s.permissions)
   const can = isStaff ? { offer: keys.includes('staff.leave_substitution.offer'), clear: keys.includes('staff.leave_substitution.clear_offer'),
-    refresh: keys.includes('staff.leave_substitution.refresh_source') } : { offer: edit, clear: edit, refresh: edit }
+    refresh: keys.includes('staff.leave_substitution.refresh_source') } : { offer: edit, clear: edit, refresh: edit, decides }
   const list = useQuery({ queryKey: ['cover-needing', f], queryFn: () => api.get('/hr/substitution-slots', { params: f }).then(r => r.data.data) })
   const one = useQuery({ queryKey: ['cover-leave', leave], enabled: Boolean(leave), queryFn: () => api.get(`/hr/leaves/${leave}/substitution-slots`).then(r => r.data.data) })
   const reload = () => { qc.invalidateQueries({ queryKey: ['cover-needing'] }); qc.invalidateQueries({ queryKey: ['cover-leave'] }); qc.invalidateQueries({ queryKey: ['cover-candidates'] }) }

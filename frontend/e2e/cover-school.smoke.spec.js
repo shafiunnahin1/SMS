@@ -72,7 +72,7 @@ test('GAP.4 cover: the admin gives an uncovered period to a teacher, who has it 
   const pick = card.locator('select')
   await expect(pick.locator('option')).not.toHaveCount(1, { timeout: 15000 })
   await pick.selectOption(String(karim.id))
-  await card.getByRole('button', { name: /প্রস্তাব দিন|^Offer$/ }).click()
+  await card.getByRole('button', { name: /শিক্ষক দিন|^Give the class$/ }).click()
   noErrors()
 
   // the teacher has it, confirmed, with nothing left to accept or decline

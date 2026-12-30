@@ -3,6 +3,8 @@ export { default as StaffAttendance } from '../../features/r3/StaffAttendanceShe
 import MyLeavePlans from '../../features/substitution/MyLeavePlans'
 import { useModules } from '../../hooks/useModules'
 import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
+import LeaveEntry from '../../features/substitution/LeaveEntry'
+import LeavePeriods from '../../features/substitution/LeavePeriods'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../api/axios'
@@ -147,14 +149,17 @@ const LEAVE_COLS = [{ key: 'leave_type', label: 'r3.type' }, { key: 'from_date',
 const LEAVE_DATES = [{ name: 'from_date', label: 'r3.from', kind: 'date', required: true }, { name: 'to_date', label: 'r3.to', kind: 'date', required: true }, { name: 'reason', label: 'r3.reason', wide: true }]
 
 export function Leave() {
+  const { has } = useModules()
+  const me = useAuthStore(s => s.user?.id)
+  const [periods, setPeriods] = useState(null)
   const tr = (a, when, danger) => ({ key: a, label: `r3.hr.leave.${a}`, when, danger, method: 'patch', fields: a === 'cancel' ? REASON : undefined, path: r => `/hr/leaves/${r.id}/${a}` })
   const typeFields = [{ name: 'name', label: 'r3.name', required: true }, { name: 'max_days_per_year', label: 'r3.hr.max_days', required: true }, { name: 'is_paid', label: 'r3.hr.paid_leave', kind: 'checkbox' }]
   // D201 SUBM.1: a pending Teacher leave with class periods is approved together with its substitutes (panel above the list)
-  return <div className="flex flex-col gap-6"><LeaveCoverApproval /><ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
+  return <div className="flex flex-col gap-6"><LeaveCoverApproval />{periods && <LeavePeriods leave={periods} onClose={() => setPeriods(null)} />}<ResourcePage title="r3.hr.leaves" endpoint="hr/leaves"
     columns={[{ key: 'name', label: 'r3.name' }, ...LEAVE_COLS]}
-    create={{ label: 'r3.hr.new_leave', fields: [{ name: 'who', label: 'r3.hr.payee', kind: 'leaver' },
-      { name: 'leave_type_id', label: 'r3.type', kind: 'select', optionsFrom: 'hr/leave-types', required: true }, ...LEAVE_DATES],
-      transform: ({ who, ...v }) => ({ ...v, [who.startsWith('teacher:') ? 'user_id' : 'staff_id']: Number(who.split(':')[1]) }) }}
+    createWith={{ label: 'r3.hr.new_leave', Form: LeaveEntry }}
+    // D366 (6) LCR.4: the substitutes of an approved leave are changed here too
+    views={[{ key: 'periods', label: 'substitution.change', onOpen: setPeriods, when: r => has('substitution') && r.user_id && r.user_id !== me && r.status === 'approved' && dayOf(r.to_date) >= today() }]}
     // an approved leave can be cancelled only before it starts (LeaveService)
     actions={[tr('approve', r => r.status === 'pending'), tr('reject', r => r.status === 'pending', true),
       tr('cancel', r => r.status === 'pending' || (r.status === 'approved' && dayOf(r.from_date) > today()), true)]} />

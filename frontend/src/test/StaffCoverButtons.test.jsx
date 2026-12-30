@@ -27,23 +27,23 @@ describe('staff cover buttons follow the duty keys (D204 GAP.1)', () => {
     as('institution_staff', ['staff.leave_substitution.read'])
     at()
     expect(await screen.findAllByTestId('cover-slot')).toHaveLength(3)
-    for (const b of ['Offer', 'Withdraw offer', 'Reopen']) expect(screen.queryByText(b)).toBeNull()
+    for (const b of ['Give the class', 'Remove teacher', 'Reopen']) expect(screen.queryByText(b)).toBeNull()
     expect(api.get).not.toHaveBeenCalledWith(expect.stringContaining('/candidates'))
   })
 
   it('each key brings only its own button', async () => {
     as('institution_staff', ['staff.leave_substitution.read', 'staff.leave_substitution.clear_offer'])
     at()
-    expect(await screen.findByText('Withdraw offer')).toBeInTheDocument()
-    expect(screen.queryByText('Offer')).toBeNull()
+    expect(await screen.findByText('Remove teacher')).toBeInTheDocument()
+    expect(screen.queryByText('Give the class')).toBeNull()
     expect(screen.queryByText('Reopen')).toBeNull()
   })
 
   it('the admin sees every action', async () => {
     as('admin')
     at()
-    expect(await screen.findByText('Withdraw offer')).toBeInTheDocument()
-    expect(screen.getAllByText('Offer').length).toBeGreaterThan(0)
+    expect(await screen.findByText('Remove teacher')).toBeInTheDocument()
+    expect(screen.getAllByText('Give the class').length).toBeGreaterThan(0)
     expect(screen.getByText('Reopen')).toBeInTheDocument()
   })
 })

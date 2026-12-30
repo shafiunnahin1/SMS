@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import i18n from '../i18n'
 import api from '../api/axios'
+import { useInstitutionStore } from '../store/institutionStore'
 import LeaveCoverApproval from '../features/substitution/LeaveCoverApproval'
 
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), request: vi.fn() }, bindAuthStore: () => {} }))
@@ -14,7 +15,7 @@ const slot = (id, routine, date) => ({ id, leave_id: 4, version: '1', status: 'u
 // D201 SUBM.1: the admin approves a Teacher's leave with a choice for every period (a substitute or an explicit gap), sends the
 // scope digest the list was read with and a fresh Idempotency-Key, and sees which periods stayed open
 describe('leave approval with substitutes (D201 SUBM.1)', () => {
-  beforeEach(() => { api.get.mockReset(); api.request.mockReset(); i18n.changeLanguage('en') })
+  beforeEach(() => { api.get.mockReset(); api.request.mockReset(); i18n.changeLanguage('en'); useInstitutionStore.setState({ modules: ['hr_payroll', 'substitution'] }) })
 
   it('sends every period choice with the scope', async () => {
     api.get.mockImplementation((url) => Promise.resolve({ data: { data:

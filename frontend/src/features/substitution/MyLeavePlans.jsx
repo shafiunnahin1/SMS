@@ -12,13 +12,12 @@ import { useLocale } from '../../ui/I18nProvider'
 import { dayOf, fmtDate } from '../../i18n/format'
 import { dayName } from '../../pages/calendar/WeekdayBoxes'
 import Ltr from '../../components/bidi/Ltr'
-import { slotAction, tellRefusal } from './SlotCard'
+import { slotAction, started, tellRefusal } from './cover'
 
 // D366 LCR.3: a teacher's own leaves that are not decided yet - a draft (nobody else sees it) or one already handed in. Day by day
 // each period of theirs: a tap opens the teachers who are free then, a request goes to one of them, and the answer shows here.
 // The draft is handed in with every, some or no period covered.
 const KEYS = ['teacher/leave', 'cover-leave', 'cover-candidates', 'cover-offers']
-const started = (s) => new Date(`${s.occurrence_date}T${s.source_start_time}:00+06:00`) <= new Date()
 const asked = (s) => ['nominated', 'offered', 'confirmed'].includes(s.status)
 const TONE = { confirmed: 'bg-green-100 text-green-800', offered: 'bg-amber-100 text-amber-800', nominated: 'bg-amber-100 text-amber-800' }
 
