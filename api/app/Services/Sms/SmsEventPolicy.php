@@ -20,6 +20,7 @@ class SmsEventPolicy
         'holiday_new' => 'off',     // D213 CAL.1
         'risk_parent_notice' => 'off',   // D216 RISK.2
         'roll_published' => 'auto',   // D307 AY.6
+        'cover_request' => 'off',     // D366 (10) LCR.2: asking a substitute before the leave is approved, and the answer
     ];
 
     /** events whose SMS is part of a transaction the person is told about (receipts, pay changes): sent even without a marketing consent */

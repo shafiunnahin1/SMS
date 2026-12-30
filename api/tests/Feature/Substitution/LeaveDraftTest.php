@@ -15,7 +15,7 @@ use Tests\TestCase;
 // approved gives no class; nobody but the people concerned hears of it, and never the reason.
 class LeaveDraftTest extends TestCase
 {
-    use RefreshDatabase, ExamFixture;
+    use RefreshDatabase, ExamFixture, \Tests\Feature\Access\PanelRequests;
 
     private array $s;
     private Teacher $free;
@@ -107,6 +107,7 @@ class LeaveDraftTest extends TestCase
         $this->act($freeUser, 'PATCH', 'accept', $this->slots($id)[1])->assertOk();         // answered while pending
 
         // agreed but not approved: no class, no attendance
+        $this->tick($freeUser, ['period-att' => 'edit']);                                     // not for want of the page
         $this->travelTo('2030-01-06 09:10:00');
         $att = ['routine_id' => $this->sun->id, 'date' => '2030-01-06', 'records' => [['student_id' => $s['mine']->id, 'status' => 'present']]];
         $this->assertSame([], $this->api('GET', $h, 'teacher/periods/today', $freeUser)->assertOk()->json('data.periods'));

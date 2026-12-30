@@ -14,7 +14,7 @@ use Tests\TestCase;
 // them - and only them, only that date - take its attendance.
 class SlotReadTest extends TestCase
 {
-    use RefreshDatabase, ExamFixture;
+    use RefreshDatabase, ExamFixture, \Tests\Feature\Access\PanelRequests;
 
     public function test_reads_drive_the_flow_and_a_confirmed_cover_takes_attendance(): void
     {
@@ -34,7 +34,7 @@ class SlotReadTest extends TestCase
         $base = "hr/leaves/{$leave}/substitution-slots";
         $act = function ($as, string $method, string $suffix, array $slot, array $body = []) use ($h, $base) {
             $this->withHeader('Idempotency-Key', 'k-' . uniqid());
-            try { return $this->api($method, $h, "{$base}/{$slot['id']}/{$suffix}", $as, $body + ['expected_versions' => ['slot' => $slot['version'], 'source' => $slot['source']]]); }
+            try { return $this->{$suffix === 'offer' ? 'panel' : 'api'}($method, $h, "{$base}/{$slot['id']}/{$suffix}", $as, $body + ['expected_versions' => ['slot' => $slot['version'], 'source' => $slot['source']]]); }
             finally { $this->flushHeaders(); }
         };
 
@@ -53,16 +53,17 @@ class SlotReadTest extends TestCase
         // approval with the scope the read gave; the admin's list shows what is still open
         $read = $this->api('GET', $h, $base, $s['admin'])->assertOk()->json('data');
         $this->assertSame(['offered', $free->id], [$read['slots'][0]['status'], $read['slots'][0]['substitute']['id']]);
-        $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['expected_versions' => ['occurrence_scope' => $read['occurrence_scope']]])->assertOk();   // no choices: a gap
+        $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => null]], 'expected_versions' => ['occurrence_scope' => $read['occurrence_scope']]])->assertOk();   // the approver leaves it open
         $list = $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-01-20', $s['admin'])->assertOk()->json('data');
-        $this->assertSame([1, $slot['id'], 'Teacher', 'leave_approved'], [$list['total'], $list['slots'][0]['id'], $list['slots'][0]['applicant'] ? 'Teacher' : null, $list['slots'][0]['latest_event']]);
+        $this->assertSame([1, $slot['id'], 'Teacher', 'cover_cleared'], [$list['total'], $list['slots'][0]['id'], $list['slots'][0]['applicant'] ? 'Teacher' : null, $list['slots'][0]['latest_event']]);
         $this->assertStringNotContainsString('SECRET-REASON', json_encode($list));
         $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-03-20', $s['admin'])->assertStatus(422);
         $this->api('GET', $h, 'hr/substitution-slots', $s['karimUser'])->assertForbidden();
         $this->api('GET', $h, "{$base}/{$slot['id']}/candidates", $s['karimUser'])->assertForbidden();   // approved: the admin picks now
 
-        // offer -> the target sees it among their offers (nobody else's), accepts with the digests from that read
-        $act($s['admin'], 'PUT', 'offer', $list['slots'][0], ['substitute_teacher_id' => (string) $free->id])->assertOk();
+        // offer by a person with the substitutes page alone (D366 (6): an approver's choice is confirmed at once) -> the target sees it among their offers (nobody else's), accepts with the digests from that read
+        $asker = $this->tick($this->makeUser($s['i'], 'institution_staff'), ['substitution' => 'edit']);
+        $act($asker, 'PUT', 'offer', $list['slots'][0], ['substitute_teacher_id' => (string) $free->id])->assertOk();
         $this->assertSame(0, $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-01-20', $s['admin'])->json('data.total'));
         $this->assertSame(1, $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-01-20&status=offered', $s['admin'])->json('data.total'));
         $this->assertSame([], $this->api('GET', $h, 'teacher/substitution-offers', $s['otherUser'])->assertOk()->json('data'));

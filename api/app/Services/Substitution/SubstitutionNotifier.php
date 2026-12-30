@@ -17,14 +17,16 @@ class SubstitutionNotifier
     /** @param int|null $oldTarget the Teacher who held the slot before this event (for cleared / invalidated covers) */
     public function notify(LeaveSubstitutionEvent $e, ?int $oldTarget = null, ?string $as = null): void
     {
-        $type = $as ?? $e->event_type;   // a slot created already offered is told as an offer
+        $type = $as ?? $e->event_type;
+        // D366 (6), (9): confirmed by an approver, or still agreed when the leave is approved: the class is theirs now
+        if ($e->result_status === 'confirmed' && in_array($type, ['slot_created', 'leave_approved', 'cover_replaced'], true)) $type = 'cover_assigned';
         $leave = LeaveApplication::find($e->leave_application_id);
         $applicant = $leave?->user_id;
-        // D366 (10): the requests before approval, their answers and withdrawals are bell and push only; their SMS switch is LCR.2
+        // D366 (10): the requests before approval, their answers and withdrawals have an SMS switch of their own, off at first
         $asking = $leave?->status === 'draft' || ($leave?->status === 'pending' && in_array($type, ['offer_created', 'offer_accepted', 'offer_declined', 'cover_cleared'], true));
         $userOf = fn (?int $teacherId) => $teacherId ? Teacher::whereKey($teacherId)->value('user_id') : null;
         $ids = match ($type) {
-            'offer_created', 'cover_replaced' => [$userOf($e->substitute_teacher_id)],
+            'offer_created', 'cover_replaced', 'cover_assigned' => [$userOf($e->substitute_teacher_id)],
             'offer_accepted', 'offer_declined' => [$this->offeredBy($e), $applicant],
             'cover_cleared', 'source_invalidated', 'substitute_leave_invalidated', 'leave_cancelled', 'leave_rejected' => [$userOf($oldTarget), $oldTarget ? $applicant : null],
             'source_refreshed' => User::inTenant()->where('role', 'admin')->where('is_active', true)->pluck('id')->all(),
@@ -33,7 +35,7 @@ class SubstitutionNotifier
         $told = [];   // user id => the text they get
         foreach (array_filter($ids) as $id) $told[(int) $id] = $type;
         // D365 BELL.1 / D366 (9): the teacher who was asked or had agreed, and whose period now goes to another one, is told too
-        if (in_array($type, ['offer_created', 'cover_replaced'], true) && $oldTarget && $oldTarget !== (int) $e->substitute_teacher_id && $this->wasTold($e) && ($old = $userOf($oldTarget))) $told += [(int) $old => 'cover_cleared'];
+        if (in_array($type, ['offer_created', 'cover_replaced', 'cover_assigned'], true) && $oldTarget && $oldTarget !== (int) $e->substitute_teacher_id && $this->wasTold($e) && ($old = $userOf($oldTarget))) $told += [(int) $old => 'cover_cleared'];
         if ($asking) unset($told[(int) $e->user_id]);   // nobody is told what they have just done
         if (!$told) return;
         $institution = Tenancy::current();
@@ -54,8 +56,8 @@ class SubstitutionNotifier
             $prefs = $u->notification_preferences ?? [];
             $sms = $u->phone && ($prefs['sms'] ?? true) && ($prefs['leave_substitution'] ?? true) ? 'pending' : 'skipped';
             // D208: the institution's choice for this event - off: no SMS; manual: it waits in the SMS history; auto: as before
-            $mode = app(\App\Services\Sms\SmsEventPolicy::class)->mode('substitution', $institution);
-            if ($sms === 'pending' && ($asking || $mode === 'off')) $sms = 'skipped';
+            $mode = app(\App\Services\Sms\SmsEventPolicy::class)->mode($event = $asking ? 'cover_request' : 'substitution', $institution);
+            if ($sms === 'pending' && $mode === 'off') $sms = 'skipped';
             if ($sms === 'pending' && $mode === 'manual') $sms = 'manual';
             $body = __('substitution.' . $text, $vars, $loc);
             $words = app(\App\Services\Sms\SmsTemplates::class)->text('cover_' . preg_replace('/^cover_/', '', $text), $vars, $loc);   // D374 CPL.1
@@ -65,7 +67,7 @@ class SubstitutionNotifier
             $u->notify($notice);
             if (isset($phones[$u->id])) app(\App\Services\Push\Push::class)->tell($u, 'leave_substitution', $notice->id);
             if ($sms === 'pending') \App\Jobs\SendSubstitutionSmsJob::dispatch($u->id, (string) $notice->id, $institution->id)->afterCommit();
-            if ($sms === 'manual') app(\App\Services\Sms\SmsEventPolicy::class)->dispatch('substitution', $u->phone, $words);
+            if ($sms === 'manual') app(\App\Services\Sms\SmsEventPolicy::class)->dispatch($event, $u->phone, $words);
         }
     }
 

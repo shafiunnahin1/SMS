@@ -4,6 +4,7 @@
 return [
     'title' => 'বদলি ক্লাস',
     'offer_created' => ':date (:time) তারিখে :original-এর বদলে :class-এর :subject ক্লাস নিতে আপনাকে অনুরোধ করা হয়েছে। গ্রহণ বা প্রত্যাখ্যান করুন।',
+    'cover_assigned' => ':date (:time) তারিখে :original-এর বদলে :class-এর :subject ক্লাসটি আপনি নেবেন।',
     'cover_replaced' => ':date (:time) তারিখে :original-এর বদলে :class-এর :subject ক্লাস নিতে আপনাকে অনুরোধ করা হয়েছে। গ্রহণ বা প্রত্যাখ্যান করুন।',
     'offer_accepted' => ':substitute :date (:time) তারিখের :class-এর :subject বদলি ক্লাস গ্রহণ করেছেন।',
     'offer_declined' => ':date (:time) তারিখের :class-এর :subject বদলি ক্লাস প্রত্যাখ্যাত হয়েছে; পিরিয়ডটিতে বদলি নেই।',

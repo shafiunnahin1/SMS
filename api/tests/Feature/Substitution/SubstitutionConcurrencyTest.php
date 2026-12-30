@@ -84,6 +84,13 @@ class SubstitutionConcurrencyTest extends TestCase
         });
         $choice = fn (Routine $x, int $n, ?Teacher $t) => ['routine_id' => $x->id, 'occurrence_date' => $d($n), 'substitute_teacher_id' => $t?->id];
         $leave = $this->api('POST', $h, 'hr/leaves', $s['admin'], ['user_id' => $s['karimUser']->id, 'leave_type_id' => $type->id, 'from_date' => $d(0), 'to_date' => $d(4)])->assertCreated()->json('data.id');
+        // D366: the applicant asked Free for three periods; the approval keeps those requests open
+        foreach (['mon', 'tue', 'wed'] as $day) {
+            $x = collect($this->api('GET', $h, "hr/leaves/{$leave}/substitution-slots", $s['karimUser'])->assertOk()->json('data.slots'))->firstWhere('routine_id', $r[$day]->id);
+            $this->withHeader('Idempotency-Key', 'ask-' . $day);
+            $this->api('PUT', $h, "hr/leaves/{$leave}/substitution-slots/{$x['id']}/nomination", $s['karimUser'], ['substitute_teacher_id' => (string) $free->id, 'expected_versions' => ['slot' => $x['version'], 'source' => $x['source']]])->assertOk();
+            $this->flushHeaders();
+        }
         $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['cover_choices' => [$choice($r['sun'], 0, null), $choice($r['mon'], 1, $free), $choice($r['tue'], 2, $free), $choice($r['wed'], 3, $free), $choice($r['thu'], 4, null)]])
             ->assertOk()->assertJsonMissingPath('cover_gaps');
         $slotOf = fn (int $lv, Routine $x) => Tenancy::as($i, fn () => LeaveSubstitutionSlot::where('leave_application_id', $lv)->where('routine_id', $x->id)->firstOrFail());
@@ -97,7 +104,7 @@ class SubstitutionConcurrencyTest extends TestCase
         $sun = $slotOf($leave, $r['sun']);
         $out = $this->race($i, [$slotIn($sun, 'offer', $s['admin'], ['substitute_teacher_id' => (string) $free->id]), $slotIn($sun, 'offer', $admin2, ['substitute_teacher_id' => (string) $other->id])]);
         $this->assertSame([1, ['substitution_version_conflict']], $codes($out));
-        $this->assertSame(['offered', 3], array_slice($state($sun), 0, 2));
+        $this->assertSame(['confirmed', 3], array_slice($state($sun), 0, 2));   // D366 (6)
 
         // 2. accept versus a routine edit of the source: whatever the order, the slot ends cancelled - never confirmed on a changed source
         $mon = $slotOf($leave, $r['mon']);

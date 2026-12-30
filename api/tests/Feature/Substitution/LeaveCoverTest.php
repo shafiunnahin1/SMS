@@ -10,7 +10,7 @@ use Tests\Feature\Exams\ExamFixture;
 use Tests\TestCase;
 
 // D200 SUBL.3 (API.md materialization and reconciliation): creating a Teacher's leave makes unassigned slots for periods that
-// have not started; approval gives every occurrence one final event - an eligible explicit choice is offered (never confirmed),
+// have not started; approval gives every occurrence one final event - an eligible explicit choice is confirmed (D366 (6)),
 // an unavailable choice is a gap with a reason while the leave is still approved, covers the applicant owed on those dates go
 // back to a gap; reject / cancel cancel live slots and a new leave gets new slots; Idempotency-Key replay and conflict; a stale
 // occurrence_scope is refused; without a key the old behaviour stays and every period is a gap.
@@ -67,11 +67,11 @@ class LeaveCoverTest extends TestCase
         $this->assertSame('pending', Tenancy::as($s['i'], fn () => LeaveApplication::find($leave)->status));
         $scope = Tenancy::as($s['i'], fn () => app(LeaveCoverService::class)->scope(LeaveApplication::find($leave), $karim, ['2030-01-06', '2030-01-07']));
 
-        // Free is eligible -> offered; Other is busy on Monday -> a gap with the reason, and the leave is approved all the same
+        // Free is eligible -> confirmed at once (D366 (6)); Other is busy on Monday -> a gap with the reason, and the leave is approved all the same
         $approve = fn () => $this->keyed('k-approve', fn () => $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['cover_choices' => $pick($free->id, $other->id), 'expected_versions' => ['occurrence_scope' => $scope]]));
         $approve()->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('cover_gaps', [['routine_id' => $r2->id, 'occurrence_date' => '2030-01-07', 'reason' => 'target_busy']]);
         [$a, $b] = $slots($leave)->all();
-        $this->assertSame([['offered', 2, $free->id, 'offer_created'], ['unassigned', 2, null, 'leave_approved']], [[$a->status, $a->version, $a->substitute_teacher_id, $last($a)->event_type], [$b->status, $b->version, $b->substitute_teacher_id, $last($b)->event_type]]);
+        $this->assertSame([['confirmed', 2, $free->id, 'cover_assigned'], ['unassigned', 2, null, 'leave_approved']], [[$a->status, $a->version, $a->substitute_teacher_id, $last($a)->event_type], [$b->status, $b->version, $b->substitute_teacher_id, $last($b)->event_type]]);
         $this->assertSame('target_busy', $last($b)->reason_code);
         $this->assertSame([['unassigned', 2, null], 'substitute_leave_invalidated'], [[$owed->fresh()->status, $owed->fresh()->version, $owed->fresh()->substitute_teacher_id], $last($owed)->event_type]);
         $op = Tenancy::as($s['i'], fn () => LeaveSubstitutionOperation::where('action', 'leave_approve')->first());

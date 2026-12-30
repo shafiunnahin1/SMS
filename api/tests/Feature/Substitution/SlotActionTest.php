@@ -14,7 +14,9 @@ use Tests\TestCase;
 // recipient per event that a replay never repeats.
 class SlotActionTest extends TestCase
 {
-    use RefreshDatabase, ExamFixture;
+    use RefreshDatabase, ExamFixture, \Tests\Feature\Access\PanelRequests;
+
+    private ?User $asker = null;
 
     private array $s;
     private int $leave;
@@ -28,7 +30,7 @@ class SlotActionTest extends TestCase
             return ['slot' => (string) $slot->version, 'source' => app(SlotActionService::class)->sourceOf(LeaveApplication::find($this->leave), $slot)];
         });
         $this->withHeader('Idempotency-Key', $key ?? 'auto-' . ++$this->n);
-        try { return $this->api($method, $this->s['host'], "hr/leaves/{$this->leave}/substitution-slots/{$this->slot}/{$suffix}", $as, $body + ['expected_versions' => $expected]); }
+        try { return $this->{$as->is($this->asker ?? null) ? 'panel' : 'api'}($method, $this->s['host'], "hr/leaves/{$this->leave}/substitution-slots/{$this->slot}/{$suffix}", $as, $body + ['expected_versions' => $expected]); }
         finally { $this->flushHeaders(); }
     }
 
@@ -58,6 +60,8 @@ class SlotActionTest extends TestCase
         });
         $this->leave = $this->api('POST', $h, 'hr/leaves', $s['admin'], ['user_id' => $s['karimUser']->id, 'leave_type_id' => $type->id, 'from_date' => '2030-01-06', 'to_date' => '2030-01-06'])->assertCreated()->json('data.id');
         $this->slot = Tenancy::as($s['i'], fn () => LeaveSubstitutionSlot::where('leave_application_id', $this->leave)->value('id'));
+        // D366 (6), (7) LCR.2: an approver's choice is confirmed at once; a person with the substitutes page alone still asks
+        $this->asker = $this->tick($this->makeUser($s['i'], 'institution_staff'), ['substitution' => 'edit']);
         $to = fn (Teacher $t) => ['substitute_teacher_id' => (string) $t->id];
         $base = "hr/leaves/{$this->leave}/substitution-slots/{$this->slot}";
 
@@ -70,7 +74,8 @@ class SlotActionTest extends TestCase
         // a request (D366 LCR.1, was a silent nomination): only the applicant, only before approval; the asked teacher is told; replay and no-op
         $this->act($s['otherUser'], 'PUT', 'nomination', $to($free))->assertNotFound();
         $this->act($s['admin'], 'PUT', 'nomination', $to($free))->assertForbidden();
-        $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
+        $this->act($this->asker, 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
+        $this->act($s['admin'], 'DELETE', 'offer')->assertOk()->assertJsonPath('data.result_code', 'unchanged');   // D366 (6): an approver may choose before approval too (LeaveApproverTest)
         $before = Tenancy::as($s['i'], fn () => ['slot' => '1', 'source' => app(SlotActionService::class)->sourceOf(LeaveApplication::find($this->leave), LeaveSubstitutionSlot::find($this->slot))]);
         $first = $this->act($s['karimUser'], 'PUT', 'nomination', $to($free), 'nom-1')->assertOk()->assertJsonPath('data.result_slot_count', 1)->assertJsonPath('data.events.0.result_status', 'offered')->json('data');
         $this->assertSame([['offered', 2, $free->id, 'offer_created'], 1], [$this->state(), $this->notices($freeUser)]);
@@ -84,45 +89,46 @@ class SlotActionTest extends TestCase
         $this->assertSame([2, 0], [$this->notices($freeUser), $this->notices($s['karimUser'])]);   // asked, taken back; not the one who did it
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($karim))->assertStatus(409)->assertJsonPath('error', 'substitution_unavailable');
 
-        // approval offers Free; only the target accepts; the reviewer and the applicant are told once, a replay tells nobody again
-        $this->api('PATCH', $h, "hr/leaves/{$this->leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => $free->id]]])->assertOk();
-        $this->assertSame([['offered', 4, $free->id, 'offer_created'], 3], [$this->state(), $this->notices($freeUser)]);
+        // approved with a gap, then Free is asked; only the target accepts; the reviewer and the applicant are told once, a replay tells nobody again
+        $this->api('PATCH', $h, "hr/leaves/{$this->leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => null]]])->assertOk();
+        $this->act($this->asker, 'PUT', 'offer', $to($free))->assertOk();
+        $this->assertSame([['offered', 5, $free->id, 'offer_created'], 3], [$this->state(), $this->notices($freeUser)]);
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($other))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');   // not pending any more
         $this->act($s['otherUser'], 'PATCH', 'accept')->assertForbidden();
         $this->act($freeUser, 'PATCH', 'accept', [], 'acc-1')->assertOk()->assertJsonPath('data.events.0.result_status', 'confirmed');
-        $this->assertSame(['confirmed', 5, $free->id, 'offer_accepted'], $this->state());
-        $this->assertSame([1, 1], [$this->notices($s['admin']), $this->notices($s['karimUser'])]);
-        $this->act($freeUser, 'PATCH', 'accept', [], 'acc-1', ['slot' => '4', 'source' => Tenancy::as($s['i'], fn () => app(SlotActionService::class)->sourceOf(LeaveApplication::find($this->leave), LeaveSubstitutionSlot::find($this->slot)))])->assertOk();
-        $this->assertSame([5, 1, 1], [$this->state()[1], $this->notices($s['admin']), $this->notices($s['karimUser'])]);
+        $this->assertSame(['confirmed', 6, $free->id, 'offer_accepted'], $this->state());
+        $this->assertSame([1, 1], [$this->notices($this->asker), $this->notices($s['karimUser'])]);
+        $this->act($freeUser, 'PATCH', 'accept', [], 'acc-1', ['slot' => '5', 'source' => Tenancy::as($s['i'], fn () => app(SlotActionService::class)->sourceOf(LeaveApplication::find($this->leave), LeaveSubstitutionSlot::find($this->slot)))])->assertOk();
+        $this->assertSame([6, 1, 1], [$this->state()[1], $this->notices($this->asker), $this->notices($s['karimUser'])]);
         $this->act($freeUser, 'PATCH', 'accept')->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
 
         // replacing a confirmed cover needs a reason and a fresh acceptance; decline returns a gap
-        $this->act($s['admin'], 'PUT', 'offer', $to($other))->assertStatus(422);
-        $this->act($s['admin'], 'PUT', 'offer', $to($other) + ['reason' => 'Free is needed elsewhere'])->assertOk();
-        $this->assertSame([['offered', 6, $other->id, 'cover_replaced'], 1], [$this->state(), $this->notices($s['otherUser'])]);
+        $this->act($this->asker, 'PUT', 'offer', $to($other))->assertStatus(422);
+        $this->act($this->asker, 'PUT', 'offer', $to($other) + ['reason' => 'Free is needed elsewhere'])->assertOk();
+        $this->assertSame([['offered', 7, $other->id, 'cover_replaced'], 1], [$this->state(), $this->notices($s['otherUser'])]);
         $this->act($s['otherUser'], 'PATCH', 'decline', ['reason' => 'Busy'])->assertOk();
-        $this->assertSame(['unassigned', 7, null, 'offer_declined'], $this->state());
-        $this->act($s['admin'], 'PUT', 'offer', $to($karim))->assertStatus(409)->assertJsonPath('error', 'substitution_unavailable');
-        $this->act($s['admin'], 'PUT', 'offer', ['substitute_teacher_id' => '999999'])->assertStatus(422);
-        $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertOk();
-        $this->act($s['admin'], 'DELETE', 'offer')->assertOk();
-        $this->assertSame([['unassigned', 9, null, 'cover_cleared'], 6], [$this->state(), $this->notices($freeUser)]);   // asked and taken back before approval, offer, moved to another teacher (told since D365 BELL.1), offer again, cleared
-        $this->act($s['admin'], 'DELETE', 'offer')->assertOk()->assertJsonPath('data.result_code', 'unchanged');
+        $this->assertSame(['unassigned', 8, null, 'offer_declined'], $this->state());
+        $this->act($this->asker, 'PUT', 'offer', $to($karim))->assertStatus(409)->assertJsonPath('error', 'substitution_unavailable');
+        $this->act($this->asker, 'PUT', 'offer', ['substitute_teacher_id' => '999999'])->assertStatus(422);
+        $this->act($this->asker, 'PUT', 'offer', $to($free))->assertOk();
+        $this->act($this->asker, 'DELETE', 'offer')->assertOk();
+        $this->assertSame([['unassigned', 10, null, 'cover_cleared'], 6], [$this->state(), $this->notices($freeUser)]);   // asked and taken back before approval, offer, moved to another teacher (told since D365 BELL.1), offer again, cleared
+        $this->act($this->asker, 'DELETE', 'offer')->assertOk()->assertJsonPath('data.result_code', 'unchanged');
 
         // a routine change cancels the slot; only refresh-source reopens it, as a fresh gap with the new time
         $this->act($s['admin'], 'PATCH', 'refresh-source', ['reason' => 'x'])->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
         $this->api('PUT', $h, "routines/{$r1->id}", $s['admin'], ['program_id' => $s['p']->id, 'batch_id' => $s['a']->id, 'subject_id' => $s['bangla']->id, 'teacher_id' => $karim->id, 'day_of_week' => 'sun', 'start_time' => '09:05', 'end_time' => '09:50', 'room_no' => '101'])->assertOk();
-        $this->assertSame(['cancelled', 10, null, 'source_invalidated'], $this->state());
-        $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
+        $this->assertSame(['cancelled', 11, null, 'source_invalidated'], $this->state());
+        $this->act($this->asker, 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
         $this->act($s['admin'], 'PATCH', 'refresh-source')->assertStatus(422);
         $this->act($s['admin'], 'PATCH', 'refresh-source', ['reason' => 'Routine fixed'])->assertOk();
-        $this->assertSame(['unassigned', 11, null, 'source_refreshed'], $this->state());
+        $this->assertSame(['unassigned', 12, null, 'source_refreshed'], $this->state());
         $this->assertSame('09:05:00', Tenancy::as($s['i'], fn () => LeaveSubstitutionSlot::find($this->slot)->source_start_time));
-        $this->assertSame(3, $this->notices($s['admin']));   // accepted, declined (the admin made both offers), refreshed
+        $this->assertSame([2, 1], [$this->notices($this->asker), $this->notices($s['admin'])]);   // accepted, declined (the one who asked); refreshed
 
         // one event per version; nothing after the period started
-        $this->assertSame(11, Tenancy::as($s['i'], fn () => LeaveSubstitutionEvent::where('leave_substitution_slot_id', $this->slot)->count()));
+        $this->assertSame(12, Tenancy::as($s['i'], fn () => LeaveSubstitutionEvent::where('leave_substitution_slot_id', $this->slot)->count()));
         $this->travelTo('2030-01-06 10:00:00');
-        $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_period_started');
+        $this->act($this->asker, 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_period_started');
     }
 }

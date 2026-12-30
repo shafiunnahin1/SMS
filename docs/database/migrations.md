@@ -604,4 +604,5 @@ Tenant scoped (the `teachers` platform institution only); purged before `users`;
 
 ```bash
 php artisan make:migration add_draft_to_leave_applications_status   # D366 LCR.1: leave_applications.status gains `draft`
+php artisan make:migration add_cover_assigned_to_leave_substitution_events   # D366 LCR.2: leave_substitution_events.event_type gains `cover_assigned`
 ```

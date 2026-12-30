@@ -51,9 +51,29 @@ class SlotReadService
     {
         $routine = Routine::find($slot->routine_id);
         if (!$routine) return [];
-        $applicant = Teacher::where('user_id', $leave->user_id)->value('id');
-        return Teacher::with('user:id,name,is_active')->where('status', '!=', 'inactive')->whereNotNull('user_id')->whereNotIn('id', array_filter([$slot->original_teacher_id, $applicant]))
-            ->orderBy('id')->get()->filter(fn ($t) => $t->user?->is_active && $this->cover->unavailable($t->id, $routine, $slot->occurrence_date->toDateString(), $slot->id) === null)
+        return $this->free($routine, $slot->occurrence_date->toDateString(), [$slot->original_teacher_id, Teacher::where('user_id', $leave->user_id)->value('id')], $slot->id);
+    }
+
+    /** D366 (8) LCR.2: the periods of a teacher on these dates, before there is a leave (the approver enters one asked for by phone) */
+    public function plan(Teacher $teacher, array $dates): array
+    {
+        $occ = array_values($this->cover->occurrences($teacher, $dates));
+        \Illuminate\Database\Eloquent\Collection::make(array_column($occ, 0))->load(['program:id,name', 'batch:id,name', 'subject:id,name']);
+        usort($occ, fn ($a, $b) => [$a[1], $a[0]->start_time, $a[0]->id] <=> [$b[1], $b[0]->start_time, $b[0]->id]);
+        return array_map(fn ($o) => ['routine_id' => $o[0]->id, 'occurrence_date' => $o[1], 'source_start_time' => substr((string) $o[0]->start_time, 0, 5), 'source_end_time' => substr((string) $o[0]->end_time, 0, 5),
+            'source_room_no' => $o[0]->room_no, 'program' => $o[0]->program?->name, 'batch' => $o[0]->batch?->name, 'subject' => $o[0]->subject?->name], $occ);
+    }
+
+    public function planCandidates(Teacher $teacher, int $routineId, string $date): array
+    {
+        [$routine] = $this->cover->occurrences($teacher, [$date])[$routineId . '|' . $date] ?? abort(404);
+        return $this->free($routine, $date, [$teacher->id]);
+    }
+
+    private function free(Routine $routine, string $date, array $except, ?int $slotId = null): array
+    {
+        return Teacher::with('user:id,name,is_active')->where('status', '!=', 'inactive')->whereNotNull('user_id')->whereNotIn('id', array_filter($except))
+            ->orderBy('id')->get()->filter(fn ($t) => $t->user?->is_active && $this->cover->unavailable($t->id, $routine, $date, $slotId) === null)
             ->take(100)->map(fn ($t) => ['id' => $t->id, 'name' => $t->user->name])->values()->all();
     }
 

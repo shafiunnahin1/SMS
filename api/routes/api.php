@@ -733,6 +733,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('/leaves',[LeaveController::class,'index']);
                 Route::post('/leaves',[LeaveController::class,'store']);
                 Route::get('/leaves/balance',[LeaveController::class,'balance']);
+                Route::get('/leaves/cover-plan',[LeaveController::class,'coverPlan'])->middleware('module:substitution');   // D366 (8) LCR.2
+                Route::get('/leaves/cover-plan/candidates',[LeaveController::class,'coverPlanCandidates'])->middleware('module:substitution');
             });
         });
         Route::middleware(['role:teacher', 'module:substitution'])->get('/teacher/substitution-offers', [\App\Http\Controllers\Hr\SubstitutionOfferController::class, 'index']);   // D200 SUBL.5

@@ -4,6 +4,7 @@
 return [
     'title' => 'Substitute class',
     'offer_created' => 'You are asked to cover :subject, :class on :date (:time) for :original. Please accept or decline.',
+    'cover_assigned' => 'You will take :subject, :class on :date (:time) in place of :original.',
     'cover_replaced' => 'You are asked to cover :subject, :class on :date (:time) for :original. Please accept or decline.',
     'offer_accepted' => ':substitute accepted the cover of :subject, :class on :date (:time).',
     'offer_declined' => 'The cover of :subject, :class on :date (:time) was declined; the period has no substitute.',

@@ -4280,7 +4280,7 @@ CREATE TABLE leave_substitution_events (
     leave_application_id BIGINT UNSIGNED NOT NULL,
     version INT UNSIGNED NOT NULL,
     result_status ENUM('unassigned','nominated','offered','confirmed','cancelled') NOT NULL,
-    event_type ENUM('slot_created','leave_approved','nomination_set','nomination_cleared','offer_created','offer_accepted','offer_declined','cover_replaced','cover_cleared','leave_rejected','leave_cancelled','source_invalidated','substitute_leave_invalidated','source_refreshed') NOT NULL,
+    event_type ENUM('slot_created','leave_approved','nomination_set','nomination_cleared','offer_created','offer_accepted','offer_declined','cover_replaced','cover_cleared','leave_rejected','leave_cancelled','source_invalidated','substitute_leave_invalidated','source_refreshed','cover_assigned') NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     original_teacher_id BIGINT UNSIGNED NOT NULL,
     source_program_id BIGINT UNSIGNED NOT NULL,

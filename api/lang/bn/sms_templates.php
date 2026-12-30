@@ -35,6 +35,7 @@ return [
         'salary_updated' => 'বেতন সংশোধন',
         'salary_decrement' => 'বেতন হ্রাসের প্রস্তাব',
         'cover_offer_created' => 'বদলি ক্লাসের অনুরোধ',
+        'cover_assigned' => 'বদলি ক্লাসের দায়িত্ব',
         'cover_replaced' => 'বদলি ক্লাসের অনুরোধ (অন্য শিক্ষককে)',
         'cover_offer_accepted' => 'বদলি ক্লাস গ্রহণ',
         'cover_offer_declined' => 'বদলি ক্লাস প্রত্যাখ্যান',

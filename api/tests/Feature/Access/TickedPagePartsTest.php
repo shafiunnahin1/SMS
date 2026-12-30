@@ -76,7 +76,7 @@ class TickedPagePartsTest extends TestCase
             'reports' => ['GET attendance/report'], 'leads' => ['GET academic/referrers', 'GET admin/settings/general'],
             'acc-budgets' => ['GET accounting/accounts'], 'acc-bank' => ['GET accounting/accounts'], 'acc-reports' => ['GET accounting/accounts', 'GET accounting/budgets'],
             't-att' => ['GET hr/staff'], 'hr-revisions' => ['GET hr/staff'], 'hr-adjustments' => ['GET hr/staff'], 'hr-advances' => ['GET hr/staff'], 'hr-pf' => ['GET hr/staff'],
-            'leave' => ['GET hr/staff', 'GET hr/leaves/3/substitution-slots', 'GET hr/leaves/3/substitution-slots/2/candidates'], 'question-bank' => ['POST question-bank/papers'],
+            'leave' => ['GET hr/staff', 'GET hr/leaves/3/substitution-slots', 'GET hr/leaves/3/substitution-slots/2/candidates', 'PUT hr/leaves/3/substitution-slots/2/offer'], 'question-bank' => ['POST question-bank/papers'],
             'don-campaigns' => ['GET donation-funds'], 'don-list' => ['GET donation-funds', 'GET donors', 'GET donation-campaigns'],
         ];
         foreach ($opens as $page => $calls) foreach ($calls as $call) {
@@ -88,7 +88,7 @@ class TickedPagePartsTest extends TestCase
             'calendar' => ['POST events/3/results', 'POST exams', 'PUT exams/1', 'POST academic/years/2/new-student'], 'website' => ['PUT admin/theme', 'POST admin/site/achievers'],
             'sms' => ['POST subscription/sms-credits', 'GET subscription/modules'], 'wallet' => ['POST subscription/checkout'], 'reports' => ['POST attendance', 'GET attendance'],
             'acc-vouchers' => ['GET accounting/accounts', 'POST accounting/accounts'], 'acc-reports' => ['POST accounting/accounts', 'POST accounting/budgets'],
-            'hr-revisions' => ['POST hr/staff', 'PUT hr/staff/2', 'GET hr/staff/2'], 'leave' => ['DELETE hr/staff/2', 'GET hr/substitution-slots', 'PUT hr/leaves/3/substitution-slots/2/offer'],
+            'hr-revisions' => ['POST hr/staff', 'PUT hr/staff/2', 'GET hr/staff/2'], 'leave' => ['DELETE hr/staff/2', 'GET hr/substitution-slots'],
             'question-bank' => ['GET question-bank/papers', 'PUT question-bank/papers/3', 'DELETE question-bank/papers/3'], 'don-list' => ['POST donors', 'POST donation-funds', 'PUT donation-campaigns/2'],
             'madrasa' => ['PUT admin/settings/general'], 'leads' => ['PUT admin/settings/general', 'PUT students/5/referrer'],
         ];

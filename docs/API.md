@@ -785,6 +785,8 @@ GET  /hr/leave-types                     POST /hr/leave-types      PUT /hr/leave
 GET  /hr/leaves?status=&type=&id=        POST /hr/leaves           GET /hr/leaves/balance?type=&id=
 PATCH /hr/leaves/{id}/approve | reject | cancel
 GET  /teacher/leave                      POST /teacher/leave       # D366: `draft: true` keeps it as the applicant's own draft
+                                         # D366: POST /hr/leaves with `approve: true` (and `cover_choices`) enters and approves in one step
+GET  /hr/leaves/cover-plan?user_id=&from_date=&to_date=                      GET /hr/leaves/cover-plan/candidates?user_id=&routine_id=&occurrence_date=   # D366, module substitution
 PATCH /teacher/leave/{id}/submit         # D366: hands the own draft in; not a draft any more -> 409 leave_conflict
 
 ### R3.1 expense request/report details (D81)
@@ -859,8 +861,8 @@ This section refines only existing/materialized slot mutations. It does not defi
 |---|---|---|---|---|
 | nominate | PUT /hr/leaves/{leave}/substitution-slots/{slot}/nomination | substitute_teacher_id | own draft or pending / unassigned (D366: a request, no silent proposal; an open request to another teacher is taken back first) | offered / offer_created |
 | clear_nomination | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/nomination | none | own draft or pending / offered,confirmed (D366; `nominated`: rows from before) | unassigned / cover_cleared (nomination_cleared from nominated) |
-| offer | PUT /hr/leaves/{leave}/substitution-slots/{slot}/offer | substitute_teacher_id; reason when replacing confirmed | approved / unassigned,offered,confirmed | offered / offer_created, or cover_replaced from confirmed |
-| clear_offer | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/offer | reason when clearing confirmed | approved / offered,confirmed | unassigned / cover_cleared |
+| offer | PUT /hr/leaves/{leave}/substitution-slots/{slot}/offer | substitute_teacher_id; reason when replacing confirmed | approver (D366: the admin, or `edit` on the `leave` page): pending or approved / unassigned,nominated,offered,confirmed; others with the right: approved / unassigned,nominated,offered,confirmed | approver: confirmed / cover_assigned, or cover_replaced from confirmed; others: offered / offer_created, or cover_replaced from confirmed |
+| clear_offer | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/offer | reason when clearing confirmed | approver: pending or approved; others: approved / offered,confirmed | unassigned / cover_cleared |
 | accept | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/accept | none | draft, pending or approved (D366) / offered, own current target | confirmed / offer_accepted |
 | decline | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/decline | optional reason | draft, pending or approved (D366) / offered, own current target | unassigned / offer_declined |
 
@@ -930,7 +932,15 @@ Never returned: leave reason, leave type, medical or contact data, payroll, othe
 
 ## D366 leave drafts and requests before approval (LCR.1)
 
-A Teacher's own leave may be a `draft` (`leave_applications.status`). It is its applicant's alone: every reviewer read and write answers 404, the list leaves it out, no approver is told; it uses no balance, does not make the applicant unavailable and its slots never stand in the way of a leave that was handed in. One draft per day per person. On a draft or pending leave the applicant sends a request (`nomination`), the asked Teacher accepts or declines, and after accepting only the applicant (or later an approver) clears it. An agreement on a leave that is not approved gives no period and no attendance right. `submit` checks the overlap and the yearly limit again, keeps every slot and its answer, and only then tells the approvers. `PATCH /hr/leaves/{id}/cancel` by the applicant throws a draft away without a reason: the asked Teachers are told, the reviewers never see it. Requests, answers and withdrawals before approval go to the bell and push, not by SMS (the SMS switch is LCR.2); whoever did the step is not told of it.
+A Teacher's own leave may be a `draft` (`leave_applications.status`). It is its applicant's alone: every reviewer read and write answers 404, the list leaves it out, no approver is told; it uses no balance, does not make the applicant unavailable and its slots never stand in the way of a leave that was handed in. One draft per day per person. On a draft or pending leave the applicant sends a request (`nomination`), the asked Teacher accepts or declines, and after accepting only the applicant (or later an approver) clears it. An agreement on a leave that is not approved gives no period and no attendance right. `submit` checks the overlap and the yearly limit again, keeps every slot and its answer, and only then tells the approvers. `PATCH /hr/leaves/{id}/cancel` by the applicant throws a draft away without a reason: the asked Teachers are told, the reviewers never see it. Requests, answers and withdrawals before approval go to the bell and push, and by SMS only as the event `cover_request` says (`GET/PUT /admin/settings/sms-events`; off at first); whoever did the step is not told of it.
+
+## D366 the approver's side (LCR.2)
+
+This amends "offered, never confirmed" of the materialization contract above. On approval, a period without a choice, or whose choice is the Teacher already there, keeps its answer: `confirmed` stays confirmed when that Teacher is still available (otherwise `unassigned` / `cover_cleared` and a `cover_gaps` row with the reason), `offered` keeps waiting. A choice of null empties the period. Any other choice is `confirmed` at once (`cover_assigned`, or `cover_replaced` from confirmed). A period whose routine changed since the hand-in (its slot was cancelled) is reopened with its present time and is a gap unless chosen; it is not required in `cover_choices`. The Teacher of every confirmed cover is told at the approval (text `cover_assigned`).
+
+Approvers are the admin and every active user with `edit` on the `leave` page; the cover routes are open to that page. The `substitution` page alone, or the department duty key, asks as before (`offered`). Nobody approves a leave of their own, or enters one with `approve`: 403.
+
+`POST /hr/leaves` with `approve: true` creates and approves one leave in one transaction, with `override`, `override_reason` and, for a Teacher, `cover_choices`; the approvers get no "new request", the person gets "approved"; the audit has `leave.requested` and `leave.approved`, both with `entered`. One `Idempotency-Key` covers the whole step. `cover-plan` lists a Teacher's not-started periods on the working days of the dates (at most 93 days), before there is a leave; `candidates` is the picker for one of them.
 
 
 ## D199 leave-linked substitution: notifications (in-app only)

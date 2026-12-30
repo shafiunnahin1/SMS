@@ -42,6 +42,7 @@ final class SmsTextCatalog
         'salary_updated'      => ['salary', 'salary.updated', [], []],
         'salary_decrement'    => ['salary', 'salary.decrement_notice', [], []],
         'cover_offer_created' => ['substitution', 'substitution.offer_created', self::PERIOD + ['original_teacher' => 'original'], ['date', 'time', 'class']],
+        'cover_assigned'      => ['substitution', 'substitution.cover_assigned', self::PERIOD + ['original_teacher' => 'original'], ['date', 'time', 'class']],   // D366 LCR.2
         'cover_replaced'      => ['substitution', 'substitution.cover_replaced', self::PERIOD + ['original_teacher' => 'original'], ['date', 'time', 'class']],
         'cover_offer_accepted' => ['substitution', 'substitution.offer_accepted', self::PERIOD + ['cover_teacher' => 'substitute'], ['date', 'time', 'class']],
         'cover_offer_declined' => ['substitution', 'substitution.offer_declined', self::PERIOD, ['date', 'time', 'class']],

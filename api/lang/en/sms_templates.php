@@ -35,6 +35,7 @@ return [
         'salary_updated' => 'Salary revised',
         'salary_decrement' => 'Salary decrease proposed',
         'cover_offer_created' => 'Cover class asked',
+        'cover_assigned' => 'Cover class assigned',
         'cover_replaced' => 'Cover class asked (another teacher)',
         'cover_offer_accepted' => 'Cover class accepted',
         'cover_offer_declined' => 'Cover class declined',

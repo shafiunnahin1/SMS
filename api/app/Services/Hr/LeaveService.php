@@ -91,13 +91,15 @@ class LeaveService
             $actor = $this->actor($actor);
             if ($actor->role === 'teacher' && ((int) ($input['user_id'] ?? 0) !== $actor->id || isset($input['staff_id']))) throw new AuthorizationException();
             $draft = (bool) ($input['draft'] ?? false);
+            $entered = (bool) ($input['entered'] ?? false);
+            if ($entered && $this->ownLeave($actor, isset($input['user_id']) ? (int) $input['user_id'] : null, isset($input['staff_id']) ? (int) $input['staff_id'] : null)) throw new AuthorizationException();
             if ($draft && (int) ($input['user_id'] ?? 0) !== $actor->id) throw new AuthorizationException();
             $this->payee($input['user_id'] ?? null, $input['staff_id'] ?? null);
             // D200 SUBL.3: a Teacher's leave owns cover slots; a repeated request with the same Idempotency-Key replays the first result
             $teacher = $this->cover->teacherOf($input['user_id'] ?? null);
             if ($teacher) {
                 [$key, $digest, $prior] = $this->cover->begin($actor, 'leave_create', ['type' => 'leave_application_collection', 'id' => null],
-                    array_intersect_key($input, array_flip(['user_id', 'leave_type_id', 'from_date', 'to_date', 'reason', 'override', 'override_reason'])) + ($draft ? ['draft' => true] : []), null);
+                    array_intersect_key($input, array_flip(['user_id', 'leave_type_id', 'from_date', 'to_date', 'reason', 'override', 'override_reason'])) + ($draft ? ['draft' => true] : []) + ($entered ? ['approve' => true, 'cover_choices' => $input['cover_choices'] ?? null] : []), null);
                 if ($prior) return LeaveApplication::findOrFail($prior->leave_application_id);
             }
             $type = LeaveType::findOrFail($input['leave_type_id']);
@@ -107,11 +109,27 @@ class LeaveService
             $row = LeaveApplication::create(array_intersect_key($input, array_flip(['user_id','staff_id','leave_type_id','from_date','to_date','reason'])) +
                 ['total_days' => count($dates), 'status' => $draft ? 'draft' : 'pending']);
             if (!$draft) $this->audit('leave.requested', $row, ['actor_id' => $actor->id, 'override' => $input['override'] ?? false,
-                'override_reason' => $input['override_reason'] ?? null]);
+                'override_reason' => $input['override_reason'] ?? null] + ($entered ? ['entered' => true] : []));
             if ($teacher) $this->cover->created($row, $teacher, $dates, $actor, $key, $digest);
-            if (!$draft) $this->notify($row, 'requested');
+            if (!$draft && !$entered) $this->notify($row, 'requested');
             return $row;
         });
+    }
+
+    /** D366 (8) LCR.2: a leave asked for by phone, entered with its substitutes and approved in one step - all of it or nothing */
+    public function enter(array $input, User $actor): LeaveApplication
+    {
+        return DB::transaction(function () use ($input, $actor) {
+            $row = $this->create($input + ['entered' => true], $actor);
+            if ($row->status !== 'pending') return $row;   // the same request again
+            return $this->transition($row->id, 'approve', array_intersect_key($input, array_flip(['override', 'override_reason', 'cover_choices'])) + ['entered' => true], $actor);
+        });
+    }
+
+    /** nobody enters or approves their own leave (D366 (7)) */
+    private function ownLeave(User $actor, ?int $userId, ?int $staffId): bool
+    {
+        return $userId === $actor->id || ($staffId !== null && StaffMember::withTrashed()->whereKey($staffId)->where('user_id', $actor->id)->exists());
     }
 
     /** D366 (4): the applicant hands the draft in, with every, some or no period covered; only now the approvers see and hear of it */
@@ -164,13 +182,14 @@ class LeaveService
             }
             $state = ['approve' => 'approved', 'reject' => 'rejected', 'cancel' => 'cancelled'][$action] ?? null;
             if (!$state) $this->invalid('action');
+            if ($state === 'approved' && $this->ownLeave($actor, $row->user_id === null ? null : (int) $row->user_id, $row->staff_id === null ? null : (int) $row->staff_id)) throw new AuthorizationException();
             $reason = trim($input['reason'] ?? '');
             // D200 SUBL.3: replay by Idempotency-Key comes before every state check; a stale occurrence_scope is refused before any write
             $teacher = $this->cover->teacherOf($row->user_id);
             if ($teacher) {
                 $scope = $input['expected_versions']['occurrence_scope'] ?? null;
                 [$key, $digest, $prior] = $this->cover->begin($actor, 'leave_' . $action, ['type' => 'leave_application', 'id' => (string) $row->id],
-                    ['reason' => $reason, 'override' => (bool) ($input['override'] ?? false), 'override_reason' => $input['override_reason'] ?? '', 'cover_choices' => $input['cover_choices'] ?? null], $scope);
+                    ['reason' => $reason, 'override' => (bool) ($input['override'] ?? false), 'override_reason' => $input['override_reason'] ?? '', 'cover_choices' => $input['cover_choices'] ?? null], $scope, !($input['entered'] ?? false));
                 if ($prior) return $row;
                 if ($scope !== null) {
                     $current = $row->status === 'approved' ? $this->snapshot($row)['dates'] : $this->calendar->dates($row->from_date->toDateString(), $row->to_date->toDateString());
@@ -198,7 +217,7 @@ class LeaveService
                 $dates = $this->dates($candidate);
                 $this->check($candidate, $dates, $type, $actor, $row->id);
                 $row->total_days = count($dates); $row->approved_by = $actor->id;
-                $data += ['dates' => $dates, 'is_paid' => (bool) $type->is_paid];
+                $data += ['dates' => $dates, 'is_paid' => (bool) $type->is_paid] + (($input['entered'] ?? false) ? ['entered' => true] : []);
             }
             $row->status = $state; $row->save();
             if ($teacher) {

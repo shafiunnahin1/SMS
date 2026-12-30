@@ -37,6 +37,7 @@ final class OwnMatter
         // their own leave and its cover (a teacher's leave names the login, a staff member's the staff record)
         $leave = $route->parameter('leave') ?? (str_starts_with($uri, 'hr/leaves/{id}/') ? $route->parameter('id') : null);
         if ($leave !== null && LeaveApplication::whereKey((int) $leave)->where(fn ($q) => $q->where('user_id', $user->id)->orWhereIn('staff_id', $staffIds))->exists()) return true;
+        if ($uri === 'hr/leaves' && !$request->isMethodSafe() && ((int) $request->input('user_id') === (int) $user->id || in_array((int) $request->input('staff_id'), $staffIds, true))) return true;   // D366 (7)
         // their own pay: a person route, a payee in the request, or a pay row that names them
         if ((str_starts_with($uri, 'hr/people/{type}/{id}') || str_starts_with($uri, 'hr/final-settlement/{type}/{id}')) && $mine($route->parameter('type'), $route->parameter('id'))) return true;
         if (str_starts_with($uri, 'teacher-payouts/{id}') && TeacherPayout::whereKey((int) $route->parameter('id'))->whereIn('teacher_id', $teacherIds)->exists()) return true;

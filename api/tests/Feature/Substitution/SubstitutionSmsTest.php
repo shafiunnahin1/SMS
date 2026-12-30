@@ -17,7 +17,7 @@ use Tests\TestCase;
 // never sends again; a refused send is `failed` and not retried; the sweep re-queues only notices left pending for five minutes.
 class SubstitutionSmsTest extends TestCase
 {
-    use RefreshDatabase, ExamFixture;
+    use RefreshDatabase, ExamFixture, \Tests\Feature\Access\PanelRequests;
 
     private function notice(User $u, string $status)
     {
@@ -55,14 +55,19 @@ class SubstitutionSmsTest extends TestCase
         $s['i']->forceFill(['settings' => array_replace($s['i']->fresh()->settings ?? [], ['push' => ['enabled' => true]])])->save();
         $this->api('PUT', $h, 'push-device', $freeUser, ['device_uuid' => '6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f', 'platform' => 'android', 'app_version' => '1.1.0', 'push_token' => 'tok'])->assertOk();
 
-        // the approval offers Free: one notice with sms = pending and one queued job for it
+        // approved with a gap, then a person with the substitutes page alone asks Free (D366 (6)): one notice with sms = pending and one queued job for it
         $leave = $this->api('POST', $h, 'hr/leaves', $s['admin'], ['user_id' => $s['karimUser']->id, 'leave_type_id' => $type->id, 'from_date' => '2030-01-06', 'to_date' => '2030-01-06', 'reason' => 'SECRET-REASON'])->assertCreated()->json('data.id');
-        $approve = function () use ($h, $leave, $s, $r1, $free) {
-            $this->withHeader('Idempotency-Key', 'approve-1');
-            try { return $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => $free->id]]]); }
+        $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => null]]])->assertOk();
+        Queue::assertNotPushed(SendSubstitutionSmsJob::class);
+        $asker = $this->tick($this->makeUser($s['i'], 'institution_staff'), ['substitution' => 'edit']);
+        $asker->forceFill(['phone' => '01844444444', 'notification_preferences' => ['sms' => false]])->save();
+        $gap = $this->api('GET', $h, "hr/leaves/{$leave}/substitution-slots", $s['admin'])->assertOk()->json('data.slots.0');
+        $ask = function () use ($h, $leave, $asker, $gap, $free) {
+            $this->withHeader('Idempotency-Key', 'ask-1');
+            try { return $this->panel('PUT', $h, "hr/leaves/{$leave}/substitution-slots/{$gap['id']}/offer", $asker, ['substitute_teacher_id' => (string) $free->id, 'expected_versions' => ['slot' => $gap['version'], 'source' => $gap['source']]]); }
             finally { $this->flushHeaders(); }
         };
-        $approve()->assertOk();
+        $ask()->assertOk();
         $offer = $this->notice($freeUser, 'offered');
         $this->assertSame('pending', $offer->data['data']['sms']);
         Queue::assertPushed(SendSubstitutionSmsJob::class, 1);
@@ -77,16 +82,16 @@ class SubstitutionSmsTest extends TestCase
         $this->assertSame(['01811111111', $offer->data['body']], [$cover()[0][0], $cover()[0][1]]);
         $this->assertStringNotContainsString('SECRET-REASON', $cover()[0][1]);
         $this->assertSame('sent', $this->notice($freeUser, 'offered')->data['data']['sms']);
-        $approve()->assertOk();                                                        // a replay queues nothing more
+        $ask()->assertOk();                                                        // a replay queues nothing more
         Queue::assertPushed(SendSubstitutionSmsJob::class, 1);
 
-        // Free accepts: the applicant (phone, default preferences) gets an SMS intent; the admin switched SMS off -> skipped, no job
+        // Free accepts: the applicant (phone, default preferences) gets an SMS intent; the one who asked switched SMS off -> skipped, no job
         $slot = $this->api('GET', $h, 'teacher/substitution-offers', $freeUser)->assertOk()->json('data.0');
         $this->withHeader('Idempotency-Key', 'accept-1');
         $this->api('PATCH', $h, "hr/leaves/{$leave}/substitution-slots/{$slot['id']}/accept", $freeUser, ['expected_versions' => ['slot' => $slot['version'], 'source' => $slot['source']]])->assertOk();
         $this->flushHeaders();
         $toApplicant = $this->notice($s['karimUser'], 'confirmed');
-        $this->assertSame(['pending', 'skipped'], [$toApplicant->data['data']['sms'], $this->notice($s['admin'], 'confirmed')->data['data']['sms']]);
+        $this->assertSame(['pending', 'skipped'], [$toApplicant->data['data']['sms'], $this->notice($asker, 'confirmed')->data['data']['sms']]);
         Queue::assertPushed(SendSubstitutionSmsJob::class, 2);
 
         // the sweep: nothing while the intent is fresh; after five minutes the pending one is queued again (sent / skipped ones never)

@@ -26,7 +26,24 @@ class LeaveController extends Controller
     }
     public function store(LeaveRequest $request,LeaveService $service)
     {
-        return (new LeaveResource($service->create($request->validated(),$request->user())))->additional(['success'=>true])->response()->setStatusCode(201);
+        $data=$request->validated();
+        if(!$request->boolean('approve')) return (new LeaveResource($service->create($data,$request->user())))->additional(['success'=>true])->response()->setStatusCode(201);
+        $cover=app(\App\Services\Substitution\LeaveCoverService::class); $cover->gaps=[];
+        $row=$service->enter($data,$request->user());   // D366 (8) LCR.2
+        return (new LeaveResource($row))->additional(['success'=>true]+($cover->gaps?['cover_gaps'=>$cover->gaps]:[]))->response()->setStatusCode(201);
+    }
+    /** GET /hr/leaves/cover-plan - D366 (8) LCR.2: the periods a teacher's leave would leave open */
+    public function coverPlan(\Illuminate\Http\Request $request,LeaveService $service,\App\Services\Hr\HrCalendar $calendar,\App\Services\Substitution\SlotReadService $reads)
+    {
+        $data=$request->validate(['user_id'=>'required|integer|min:1','from_date'=>'required|date_format:Y-m-d','to_date'=>'required|date_format:Y-m-d|after_or_equal:from_date']);
+        if(\Carbon\Carbon::parse($data['from_date'])->diffInDays(\Carbon\Carbon::parse($data['to_date']))>92) throw \Illuminate\Validation\ValidationException::withMessages(['to_date'=>__('hr.invalid')]);
+        return response()->json(['success'=>true,'data'=>['periods'=>$reads->plan($service->payee((int)$data['user_id'],null),$calendar->dates($data['from_date'],$data['to_date']))]]);
+    }
+    /** GET /hr/leaves/cover-plan/candidates - who is free for one of those periods */
+    public function coverPlanCandidates(\Illuminate\Http\Request $request,LeaveService $service,\App\Services\Substitution\SlotReadService $reads)
+    {
+        $data=$request->validate(['user_id'=>'required|integer|min:1','routine_id'=>'required|integer|min:1','occurrence_date'=>'required|date_format:Y-m-d']);
+        return response()->json(['success'=>true,'data'=>$reads->planCandidates($service->payee((int)$data['user_id'],null),(int)$data['routine_id'],$data['occurrence_date'])]);
     }
     public function apply(LeaveRequest $request,LeaveService $service)
     {

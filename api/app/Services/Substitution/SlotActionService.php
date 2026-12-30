@@ -61,6 +61,8 @@ class SlotActionService
                 if (!$target || !Teacher::whereKey($target)->exists()) throw ValidationException::withMessages(['substitute_teacher_id' => __('hr.invalid')]);
                 if (!$routine || $this->cover->unavailable($target, $routine, $date, $slot->id, $action !== 'accept')) throw new BusinessException('unavailable', 'substitution_unavailable', 409);
             };
+            // D366 (6), (7): an approver (the admin, or a person with the leave page to edit) decides; the substitutes page or a duty key alone asks
+            $decides = $actor->role === 'admin' && \App\Support\AdminPanel::standing($actor, 'leave');
             $needReason = fn () => $reason !== null || throw ValidationException::withMessages(['reason' => __('hr.invalid')]);
 
             // [new status, new target, event type] or null = nothing changes (a zero-event receipt)
@@ -77,15 +79,20 @@ class SlotActionService
                     if ($slot->status !== 'unassigned') $change = ['unassigned', null, $slot->status === 'nominated' ? 'nomination_cleared' : 'cover_cleared'];
                     break;
                 case 'offer':
-                    $need(['approved'], ['unassigned', 'offered', 'confirmed']);
-                    if (!($slot->status === 'offered' && $same)) {
+                    $need($decides ? ['pending', 'approved'] : ['approved'], ['unassigned', 'nominated', 'offered', 'confirmed']);
+                    if ($decides) {
+                        if ($same && $slot->status === 'confirmed') break;
+                        if ($slot->status === 'confirmed') $needReason();
+                        $free($target);
+                        $change = ['confirmed', $target, $slot->status === 'confirmed' ? 'cover_replaced' : 'cover_assigned'];
+                    } elseif (!($slot->status === 'offered' && $same)) {
                         if ($slot->status === 'confirmed') $needReason();
                         $free($target);
                         $change = ['offered', $target, $slot->status === 'confirmed' ? 'cover_replaced' : 'offer_created'];
                     }
                     break;
                 case 'clear_offer':
-                    $need(['approved'], ['unassigned', 'offered', 'confirmed']);
+                    $need($decides ? ['pending', 'approved'] : ['approved'], ['unassigned', 'nominated', 'offered', 'confirmed']);
                     if ($slot->status !== 'unassigned') {
                         if ($slot->status === 'confirmed') $needReason();
                         $change = ['unassigned', null, 'cover_cleared'];

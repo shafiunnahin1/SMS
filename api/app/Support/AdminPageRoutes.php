@@ -113,7 +113,7 @@ final class AdminPageRoutes
 
         // staff and salary
         ['GET hr/leaves/{leave}/substitution-slots', ['substitution', 'leave']], ['GET hr/leaves/{leave}/substitution-slots/{slot}/candidates', ['substitution', 'leave']],   // the leave page approves with its covers
-        ['* hr/leaves/{leave}/substitution-slots*', ['substitution']], ['* hr/substitution-slots', ['substitution']],
+        ['* hr/leaves/{leave}/substitution-slots*', ['substitution', 'leave']], ['* hr/substitution-slots', ['substitution']],
         ['* hr/leave-types*', ['leave']], ['* hr/leaves*', ['leave']], ['* hr/adjustments*', ['hr-adjustments']], ['* hr/advances*', ['hr-advances']],
         ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],   // D359
         ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/increment-batches*', ['hr-increments']],

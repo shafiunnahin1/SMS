@@ -1181,6 +1181,8 @@ return [
     'GET api/v1/hr/leaves' => ['admin'],
     'POST api/v1/hr/leaves' => ['admin'],
     'GET api/v1/hr/leaves/balance' => ['admin'],
+    'GET api/v1/hr/leaves/cover-plan' => ['admin'],   // D366 LCR.2
+    'GET api/v1/hr/leaves/cover-plan/candidates' => ['admin'],
     'PATCH api/v1/hr/leaves/{id}/{action}' => ['admin','teacher'],
     'GET api/v1/teacher/leave' => ['teacher'],
     'POST api/v1/teacher/leave' => ['teacher'],
