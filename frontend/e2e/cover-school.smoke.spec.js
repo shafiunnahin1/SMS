@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test'
 import { login, tenantOf, watchConsole } from './helpers.js'
 
 // D204 GAP.4 (school demo only - playwright.config.js keeps it off the other tenants): a teacher's approved leave leaves a period
-// uncovered; the admin offers it to the demo teacher, who accepts it. The setup goes through the API with the admin's token (a new
+// uncovered; the admin gives it to the demo teacher. D366 (3) LCR.2: the approver's choice is confirmed at once, so the teacher finds
+// the class as their own and has nothing to answer. (Accepting a colleague's request: MyLeavePlans/Substitution.test and LeaveDraftTest.) The setup goes through the API with the admin's token (a new
 // teacher with a period next week), so every run makes its own period and never depends on what earlier runs left behind.
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const TEACHER = ['teacher@dhanmondischool.edu.bd', 'Teacher@1234']
@@ -30,7 +31,7 @@ async function apiAs(request, baseURL, identifier, password) {
   return call
 }
 
-test('GAP.4 cover: the admin offers an uncovered period, the teacher accepts it', async ({ page, request, browser }, testInfo) => {
+test('GAP.4 cover: the admin gives an uncovered period to a teacher, who has it at once', async ({ page, request, browser }, testInfo) => {
   const tenant = tenantOf(testInfo)
   const api = await apiAs(request, testInfo.project.use.baseURL, ...tenant.admin)
   const stamp = Date.now() % 1000000
@@ -74,14 +75,14 @@ test('GAP.4 cover: the admin offers an uncovered period, the teacher accepts it'
   await card.getByRole('button', { name: /প্রস্তাব দিন|^Offer$/ }).click()
   noErrors()
 
-  // the teacher accepts it
+  // the teacher has it, confirmed, with nothing left to accept or decline
   const teacher = await (await browser.newContext({ baseURL: testInfo.project.use.baseURL, locale: 'bn-BD', timezoneId: 'Asia/Dhaka' })).newPage()
   const teacherErrors = watchConsole(teacher)
   await login(teacher, ...TEACHER)
   await teacher.goto('/teacher/substitutions')
   const offer = teacher.locator('[data-testid="cover-slot"]', { hasText: at }).filter({ hasText: date }).first()
   await expect(offer).toBeVisible({ timeout: 20000 })
-  await offer.getByRole('button', { name: /^গ্রহণ$|^Accept$/ }).click()
-  await expect(teacher.locator('[data-testid="cover-slot"]', { hasText: at }).filter({ hasText: date }).first()).toContainText(/নিশ্চিত|Confirmed/, { timeout: 15000 })
+  await expect(offer.getByRole('button', { name: /^(গ্রহণ|Accept|প্রত্যাখ্যান|Decline)$/ })).toHaveCount(0)
+  await expect(offer).toContainText(/নিশ্চিত|Confirmed/, { timeout: 15000 })
   teacherErrors()
 })
