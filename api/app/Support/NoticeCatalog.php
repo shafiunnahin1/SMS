@@ -171,6 +171,7 @@ final class NoticeCatalog
             'health.updated', 'library.issued', 'library.returned', 'visitor.checked_in', 'visitor.checked_out', 'visitor.corrected',
         ],
         'another message of the same work already tells the person, or nothing is final yet' => [
+            'leave.draft_discarded',   // D366 LCR.1: the teachers who were asked are told by the cover notice
             'online_class.completed', 'meeting.completed',
             'admin.handover.stepped_down', 'attendance.staff_corrected', 'attendance.staff_saved', 'behavior.logged', 'domain.dns_verified', 'exam.result_sms_run', 'homework.paper_marked',
             'institution.registration_reviewed', 'notice.announced', 'online_payment.initiated', 'online_payment.review_accept_as_paid', 'online_payment.review_mark_refunded', 'online_payment.success',

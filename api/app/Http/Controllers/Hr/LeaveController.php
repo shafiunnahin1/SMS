@@ -10,7 +10,7 @@ class LeaveController extends Controller
 {
     public function index(HrQueryRequest $request)
     {
-        $data=$request->validated(); $query=LeaveApplication::with(['user:id,name','staff:id,name','type:id,name']);
+        $data=$request->validated(); $query=LeaveApplication::forReviewers()->with(['user:id,name','staff:id,name','type:id,name']);
         foreach(['status','leave_type_id'] as $field) if(isset($data[$field])) $query->where($field,$data[$field]);
         if(isset($data['type'],$data['id'])) $query->where($data['type']==='teacher'?'user_id':'staff_id',$data['id']);
         if(isset($data['month'])) {
@@ -34,6 +34,11 @@ class LeaveController extends Controller
         if(isset($data['staff_id']) || (isset($data['user_id']) && (int)$data['user_id']!==$request->user()->id)) abort(403);
         $data['user_id']=$request->user()->id;
         return (new LeaveResource($service->create($data,$request->user())))->additional(['success'=>true])->response()->setStatusCode(201);
+    }
+    /** PATCH /teacher/leave/{id}/submit - D366 (4) LCR.1: the applicant hands their own draft in */
+    public function submit(\Illuminate\Http\Request $request,int $id,LeaveService $service)
+    {
+        return (new LeaveResource($service->submit($id,$request->user())))->additional(['success'=>true]);
     }
     public function transition(LeaveRequest $request,int $id,string $action,LeaveService $service)
     {

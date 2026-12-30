@@ -601,3 +601,7 @@ php artisan make:migration create_qb_teacher_unlocks_table   # D390 TCH.2: and q
 php artisan make:migration tell_the_teacher_question_bank_guides_about_the_own_wallet   # D390 TCH.2: data only, guide texts nobody has edited
 ```
 Tenant scoped (the `teachers` platform institution only); purged before `users`; not exported.
+
+```bash
+php artisan make:migration add_draft_to_leave_applications_status   # D366 LCR.1: leave_applications.status gains `draft`
+```

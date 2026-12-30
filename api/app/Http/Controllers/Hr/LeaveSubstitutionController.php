@@ -53,12 +53,12 @@ class LeaveSubstitutionController extends Controller
         return response()->json(['success' => true, 'data' => $reads->needing($from, $to, $d['status'] ?? 'unassigned', (int) ($d['page'] ?? 1)) + ['from' => $from, 'to' => $to]]);
     }
 
-    /** GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates - the admin (pending or approved leave), the applicant (own pending leave) */
+    /** GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates - the admin (pending or approved leave), the applicant (own draft or pending leave) */
     public function candidates(Request $request, int $leave, int $slot, \App\Services\Substitution\SlotReadService $reads)
     {
         $row = $this->visibleLeave($request, $leave);
         $s = \App\Models\LeaveSubstitutionSlot::where('leave_application_id', $row->id)->findOrFail($slot);
-        $ok = in_array($request->user()->role, ['admin', 'institution_staff'], true) ? in_array($row->status, ['pending', 'approved'], true) : $row->status === 'pending';
+        $ok = in_array($row->status, in_array($request->user()->role, ['admin', 'institution_staff'], true) ? ['pending', 'approved'] : ['draft', 'pending'], true);
         abort_unless($ok && $s->status !== 'cancelled', 403);
         return response()->json(['success' => true, 'data' => $reads->candidates($row, $s)]);
     }
@@ -66,6 +66,7 @@ class LeaveSubstitutionController extends Controller
     private function visibleLeave(Request $request, int $leave): \App\Models\LeaveApplication
     {
         $row = \App\Models\LeaveApplication::findOrFail($leave);
+        if ((int) $row->user_id !== (int) $request->user()->id && !\App\Models\LeaveApplication::forReviewers()->whereKey($row->id)->exists()) abort(404);   // D366 (1): a draft
         // reviewers (the admin; D201: staff with the read key, any teacher's leave) see every leave; a teacher only their own
         if (!in_array($request->user()->role, ['admin', 'institution_staff'], true) && (int) $row->user_id !== (int) $request->user()->id) abort(404);
         return $row;

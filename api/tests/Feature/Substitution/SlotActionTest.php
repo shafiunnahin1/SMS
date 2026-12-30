@@ -67,25 +67,26 @@ class SlotActionTest extends TestCase
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($free) + ['status' => 'confirmed'])->assertStatus(422);
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($free), null, ['slot' => '1', 'source' => str_repeat('a', 64)])->assertStatus(409)->assertJsonPath('error', 'substitution_version_conflict');
 
-        // nomination: only the applicant, only while pending; no invitation is sent; replay and no-op
+        // a request (D366 LCR.1, was a silent nomination): only the applicant, only before approval; the asked teacher is told; replay and no-op
         $this->act($s['otherUser'], 'PUT', 'nomination', $to($free))->assertNotFound();
         $this->act($s['admin'], 'PUT', 'nomination', $to($free))->assertForbidden();
         $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');
         $before = Tenancy::as($s['i'], fn () => ['slot' => '1', 'source' => app(SlotActionService::class)->sourceOf(LeaveApplication::find($this->leave), LeaveSubstitutionSlot::find($this->slot))]);
-        $first = $this->act($s['karimUser'], 'PUT', 'nomination', $to($free), 'nom-1')->assertOk()->assertJsonPath('data.result_slot_count', 1)->assertJsonPath('data.events.0.result_status', 'nominated')->json('data');
-        $this->assertSame(['nominated', 2, $free->id, 'nomination_set'], $this->state());
+        $first = $this->act($s['karimUser'], 'PUT', 'nomination', $to($free), 'nom-1')->assertOk()->assertJsonPath('data.result_slot_count', 1)->assertJsonPath('data.events.0.result_status', 'offered')->json('data');
+        $this->assertSame([['offered', 2, $free->id, 'offer_created'], 1], [$this->state(), $this->notices($freeUser)]);
         $this->assertSame($first, $this->act($s['karimUser'], 'PUT', 'nomination', $to($free), 'nom-1', $before)->assertOk()->json('data'));   // replay comes before the stale check
-        $this->assertSame(2, $this->state()[1]);
+        $this->assertSame([2, 1], [$this->state()[1], $this->notices($freeUser)]);
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($other), 'nom-1')->assertStatus(409)->assertJsonPath('error', 'idempotency_conflict');
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($free))->assertOk()->assertJsonPath('data.result_code', 'unchanged')->assertJsonPath('data.events', []);
-        $this->act($s['karimUser'], 'PUT', 'nomination', $to($karim))->assertStatus(409)->assertJsonPath('error', 'substitution_unavailable');
+        $this->act($s['karimUser'], 'PUT', 'nomination', $to($other))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');   // the open request is taken back first
         $this->act($s['karimUser'], 'DELETE', 'nomination')->assertOk();
-        $this->assertSame(['unassigned', 3, null, 'nomination_cleared'], $this->state());
-        $this->assertSame(0, $this->notices($freeUser));
+        $this->assertSame(['unassigned', 3, null, 'cover_cleared'], $this->state());
+        $this->assertSame([2, 0], [$this->notices($freeUser), $this->notices($s['karimUser'])]);   // asked, taken back; not the one who did it
+        $this->act($s['karimUser'], 'PUT', 'nomination', $to($karim))->assertStatus(409)->assertJsonPath('error', 'substitution_unavailable');
 
         // approval offers Free; only the target accepts; the reviewer and the applicant are told once, a replay tells nobody again
         $this->api('PATCH', $h, "hr/leaves/{$this->leave}/approve", $s['admin'], ['cover_choices' => [['routine_id' => $r1->id, 'occurrence_date' => '2030-01-06', 'substitute_teacher_id' => $free->id]]])->assertOk();
-        $this->assertSame([['offered', 4, $free->id, 'offer_created'], 1], [$this->state(), $this->notices($freeUser)]);
+        $this->assertSame([['offered', 4, $free->id, 'offer_created'], 3], [$this->state(), $this->notices($freeUser)]);
         $this->act($s['karimUser'], 'PUT', 'nomination', $to($other))->assertStatus(409)->assertJsonPath('error', 'substitution_state_conflict');   // not pending any more
         $this->act($s['otherUser'], 'PATCH', 'accept')->assertForbidden();
         $this->act($freeUser, 'PATCH', 'accept', [], 'acc-1')->assertOk()->assertJsonPath('data.events.0.result_status', 'confirmed');
@@ -105,7 +106,7 @@ class SlotActionTest extends TestCase
         $this->act($s['admin'], 'PUT', 'offer', ['substitute_teacher_id' => '999999'])->assertStatus(422);
         $this->act($s['admin'], 'PUT', 'offer', $to($free))->assertOk();
         $this->act($s['admin'], 'DELETE', 'offer')->assertOk();
-        $this->assertSame([['unassigned', 9, null, 'cover_cleared'], 4], [$this->state(), $this->notices($freeUser)]);   // offer, moved to another teacher (told since D365 BELL.1), offer again, cleared
+        $this->assertSame([['unassigned', 9, null, 'cover_cleared'], 6], [$this->state(), $this->notices($freeUser)]);   // asked and taken back before approval, offer, moved to another teacher (told since D365 BELL.1), offer again, cleared
         $this->act($s['admin'], 'DELETE', 'offer')->assertOk()->assertJsonPath('data.result_code', 'unchanged');
 
         // a routine change cancels the slot; only refresh-source reopens it, as a fresh gap with the new time

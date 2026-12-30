@@ -784,7 +784,8 @@ GET /results/marksheet/{studentId}?exam_id=             [admin, teacher, parent(
 GET  /hr/leave-types                     POST /hr/leave-types      PUT /hr/leave-types/{id}
 GET  /hr/leaves?status=&type=&id=        POST /hr/leaves           GET /hr/leaves/balance?type=&id=
 PATCH /hr/leaves/{id}/approve | reject | cancel
-GET  /teacher/leave                      POST /teacher/leave
+GET  /teacher/leave                      POST /teacher/leave       # D366: `draft: true` keeps it as the applicant's own draft
+PATCH /teacher/leave/{id}/submit         # D366: hands the own draft in; not a draft any more -> 409 leave_conflict
 
 ### R3.1 expense request/report details (D81)
 
@@ -856,12 +857,12 @@ This section refines only existing/materialized slot mutations. It does not defi
 
 | Action | Method and future path | Body besides expected_versions | Allowed leave / slot state | Result state / event |
 |---|---|---|---|---|
-| nominate | PUT /hr/leaves/{leave}/substitution-slots/{slot}/nomination | substitute_teacher_id | own pending / unassigned,nominated | nominated / nomination_set |
-| clear_nomination | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/nomination | none | own pending / nominated | unassigned / nomination_cleared |
+| nominate | PUT /hr/leaves/{leave}/substitution-slots/{slot}/nomination | substitute_teacher_id | own draft or pending / unassigned (D366: a request, no silent proposal; an open request to another teacher is taken back first) | offered / offer_created |
+| clear_nomination | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/nomination | none | own draft or pending / offered,confirmed (D366; `nominated`: rows from before) | unassigned / cover_cleared (nomination_cleared from nominated) |
 | offer | PUT /hr/leaves/{leave}/substitution-slots/{slot}/offer | substitute_teacher_id; reason when replacing confirmed | approved / unassigned,offered,confirmed | offered / offer_created, or cover_replaced from confirmed |
 | clear_offer | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/offer | reason when clearing confirmed | approved / offered,confirmed | unassigned / cover_cleared |
-| accept | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/accept | none | approved / offered, own current target | confirmed / offer_accepted |
-| decline | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/decline | optional reason | approved / offered, own current target | unassigned / offer_declined |
+| accept | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/accept | none | draft, pending or approved (D366) / offered, own current target | confirmed / offer_accepted |
+| decline | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/decline | optional reason | draft, pending or approved (D366) / offered, own current target | unassigned / offer_declined |
 
 Only `expected_versions`, the specified target and bounded reason are accepted fields. Expected versions is exactly `{ "slot": "positive-decimal-version", "source": "lowercase-sha256" }`; target IDs are positive decimal strings. Reason is trimmed, nonempty when required, maximum255 Unicode code points; it is sensitive audit/history data, never routine request logging. Canonical action names are the table's action column. Resource is `{type:"leave_substitution_slot",leave_id:routeLeaveId,id:routeSlotId}`; context has institution_id, user_id and selected department_id or explicit null for a nonstaff branch. Payload includes only the action's validated fields, with absent optional reason normalized to null. All IDs/versions are strings. Unknown fields, numeric identifiers, missing key/version/digest and malformed data are422 validation_failed. GET/list response design must expose these preconditions safely before any route can become executable.
 
@@ -921,10 +922,15 @@ D199 (owner, 2026-11-09) chooses this leave-linked design over the simple `subst
 |---|---|---|---|
 | slots of one leave | `GET /hr/leaves/{leave}/substitution-slots` | admin; the applicant (own leave only) | `occurrence_scope` digest for the leave-wide actions, then per slot: `id`, `version`, `status`, `occurrence_date`, `source_start_time`, `source_end_time`, `source_room_no`, `routine_id`, current `program`/`batch`/`subject` names (labelled current, never historical), `substitute` `{id,name}` or null, `source` digest, latest event `type` and `reason_code` |
 | slots needing cover | `GET /hr/substitution-slots?from=&to=&status=` | admin | future slots of approved leaves, `status` in `unassigned` (default) or `offered`, range at most 31 days (default today .. +7), ordered by date, start time, id; 50 per page; same per-slot fields plus `leave_id` and the applicant's name |
-| my offers | `GET /teacher/substitution-offers` | the target Teacher | own `offered` slots and own `confirmed` future slots: `leave_id`, slot `id`, `version`, `status`, date, start/end, room, current program/batch/subject names, original Teacher name, `source` digest |
-| candidate picker | `GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates` | admin (approved leave); the applicant (own pending leave, for nomination) | at most 100 `{id,name}` of active, real, uniquely user-linked Teachers of the tenant, excluding the original Teacher and the applicant, who on that date have no overlapping routine period that weekday (strict `start < end AND end > start`), no pending or approved leave covering the date, and no `offered` or `confirmed` slot at an overlapping time |
+| my offers | `GET /teacher/substitution-offers` | the target Teacher | own `offered` slots and own `confirmed` future slots: `leave_id`, slot `id`, `version`, `status`, date, start/end, room, current program/batch/subject names, original Teacher name, `source` digest, `leave_approved` (D366: false = asked before approval, no class yet) |
+| candidate picker | `GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates` | admin (approved leave); the applicant (own draft or pending leave, to send a request, D366) | at most 100 `{id,name}` of active, real, uniquely user-linked Teachers of the tenant, excluding the original Teacher and the applicant, who on that date have no overlapping routine period that weekday (strict `start < end AND end > start`), no pending or approved leave covering the date, and no `offered` or `confirmed` slot at an overlapping time |
 
 Never returned: leave reason, leave type, medical or contact data, payroll, other Teachers' leave or calendar details. A candidate list is advisory; every mutation rechecks availability under the institution lock (P3). The `occurrence_scope` and `source` digests are exactly the D96/D99 values the mutation contract requires in `expected_versions`, computed by the server under no lock; a later write rejects a stale digest with 409 `substitution_version_conflict`.
+
+
+## D366 leave drafts and requests before approval (LCR.1)
+
+A Teacher's own leave may be a `draft` (`leave_applications.status`). It is its applicant's alone: every reviewer read and write answers 404, the list leaves it out, no approver is told; it uses no balance, does not make the applicant unavailable and its slots never stand in the way of a leave that was handed in. One draft per day per person. On a draft or pending leave the applicant sends a request (`nomination`), the asked Teacher accepts or declines, and after accepting only the applicant (or later an approver) clears it. An agreement on a leave that is not approved gives no period and no attendance right. `submit` checks the overlap and the yearly limit again, keeps every slot and its answer, and only then tells the approvers. `PATCH /hr/leaves/{id}/cancel` by the applicant throws a draft away without a reason: the asked Teachers are told, the reviewers never see it. Requests, answers and withdrawals before approval go to the bell and push, not by SMS (the SMS switch is LCR.2); whoever did the step is not told of it.
 
 
 ## D199 leave-linked substitution: notifications (in-app only)

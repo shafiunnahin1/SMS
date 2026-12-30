@@ -17,7 +17,7 @@ export const slotAction = (method, slot, suffix, body = {}) => api.request({
   data: { ...body, expected_versions: { slot: String(slot.version), source: slot.source } },
 })
 
-// One cover slot with the actions of the viewer: `admin` (offer / clear / reopen), `applicant` (nominate / clear), `target` (accept / decline)
+// One cover slot with the actions of the viewer: `admin` (offer / clear / reopen), `applicant` (ask / take back, D366), `target` (accept / decline)
 // D204 GAP.1: `can` narrows the admin-side actions for a department staff viewer to their duty keys (the server checks them again)
 export default function SlotCard({ slot, as, onDone, can = { offer: true, clear: true, refresh: true } }) {
   const { t } = useTranslation()
@@ -60,7 +60,7 @@ export default function SlotCard({ slot, as, onDone, can = { offer: true, clear:
         </div>
       )}
       <div className="flex flex-wrap items-end gap-2">
-        {as === 'applicant' && slot.status === 'nominated' && <Button variant="secondary" loading={busy} onClick={() => run('delete', 'nomination')}>{t('substitution.clear_nomination')}</Button>}
+        {as === 'applicant' && ['nominated', 'offered', 'confirmed'].includes(slot.status) && <Button variant="secondary" loading={busy} onClick={() => run('delete', 'nomination')}>{t('substitution.clear_nomination')}</Button>}
         {as === 'admin' && can.clear && ['offered', 'confirmed'].includes(slot.status) && (
           <Button variant="secondary" loading={busy} disabled={confirmed && !reason} onClick={() => run('delete', 'offer', confirmed ? { reason } : {})}>{t('substitution.clear_offer')}</Button>
         )}

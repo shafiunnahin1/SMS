@@ -53,6 +53,20 @@ class LeaveCoverService
         foreach ($occ as [$routine, $date]) $this->open($op, $leave, $teacher, $routine, $date, 'unassigned', null, null, $actor);
     }
 
+    /** D366 (4) LCR.1: a draft handed in keeps its slots and their answers; only a period the routine got since then is new */
+    public function submitted(LeaveApplication $leave, Teacher $teacher, array $dates, User $actor, string $key, string $digest): void
+    {
+        $occ = $this->occurrences($teacher, $dates);
+        $this->assertFree($occ, $leave->id);
+        $slots = LeaveSubstitutionSlot::where('leave_application_id', $leave->id)->orderBy('id')->lockForUpdate()->get();
+        $new = array_diff_key($occ, $slots->keyBy(fn ($s) => $s->routine_id . '|' . $s->occurrence_date->toDateString())->all());
+        // the calendar may have changed while it was a draft: a day that is no working day any more needs no cover
+        $gone = $slots->filter(fn ($s) => $s->status !== 'cancelled' && !in_array($s->occurrence_date->toDateString(), $dates, true) && $this->future($s->occurrence_date->toDateString(), $s->source_start_time));
+        $op = $this->receipts->record($actor, 'leave_submit', $key, $digest, 'submitted', 200, count($new) + $gone->count(), $leave->id);
+        foreach ($new as [$routine, $date]) $this->open($op, $leave, $teacher, $routine, $date, 'unassigned', null, null, $actor);
+        foreach ($gone as $slot) $this->move($op, $slot, 'cancelled', null, 'source_invalidated', 'working_dates_changed', $actor);
+    }
+
     /** @param array<int, array{routine_id: mixed, occurrence_date: mixed, substitute_teacher_id: mixed}>|null $choices */
     public function approved(LeaveApplication $leave, Teacher $teacher, array $dates, ?array $choices, User $actor, string $key, string $digest): void
     {
@@ -152,11 +166,17 @@ class LeaveCoverService
         return Carbon::parse($date . ' ' . $start)->greaterThan(now());
     }
 
+    /** D366 (1): a draft claims nothing - its slots never stand in the way of a leave that was handed in */
+    public static function handedIn($slots)
+    {
+        return $slots->whereNotIn('leave_application_id', LeaveApplication::where('status', 'draft')->select('id'));
+    }
+
     /** another leave's live slot already claims the same period: refused (the per-leave unique key does not see it) */
     private function assertFree(array $occ, int $leaveId): void
     {
         foreach ($occ as [$r, $date]) {
-            if (LeaveSubstitutionSlot::where('routine_id', $r->id)->whereDate('occurrence_date', $date)->where('status', '!=', 'cancelled')->where('leave_application_id', '!=', $leaveId)->exists()) {
+            if (self::handedIn(LeaveSubstitutionSlot::where('routine_id', $r->id))->whereDate('occurrence_date', $date)->where('status', '!=', 'cancelled')->where('leave_application_id', '!=', $leaveId)->exists()) {
                 throw new BusinessException('occurrence taken', 'substitution_state_conflict', 409);
             }
         }

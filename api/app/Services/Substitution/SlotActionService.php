@@ -13,8 +13,9 @@ use Illuminate\Validation\ValidationException;
 // D200 SUBL.4 (docs/API.md "D96 dated slot actions" and "source refresh boundary"; AUTHORIZATION.md D199): the six actions on an
 // existing slot plus refresh_source. Order inside the institution lock: find leave -> slot (404), who may act (403), replay by
 // Idempotency-Key, then stale version / source (409 substitution_version_conflict), period started, state, availability; a
-// change is exactly one version, one event, one receipt and its notices. The applicant nominates on their own pending leave;
-// the admin (never the applicant) offers, clears and refreshes on an approved leave; only the current target accepts or declines.
+// change is exactly one version, one event, one receipt and its notices. The applicant asks a free teacher on their own draft or
+// pending leave (D366 (2) LCR.1: `nominate` is a request the teacher answers at once, no silent proposal any more);
+// the admin (never the applicant) offers, clears and refreshes on an approved leave (never sees a draft); only the current target accepts or declines.
 class SlotActionService
 {
     public const ACTIONS = ['nominate', 'clear_nomination', 'offer', 'clear_offer', 'accept', 'decline', 'refresh_source'];
@@ -31,6 +32,7 @@ class SlotActionService
             $me = Teacher::where('user_id', $actor->id)->first();
             $applicant = $leave->user_id !== null && (int) $leave->user_id === (int) $actor->id;
             if (in_array($action, ['nominate', 'clear_nomination'], true) && $actor->role === 'teacher' && !$applicant) abort(404);   // another teacher's leave is not visible
+            if (in_array($action, ['offer', 'clear_offer', 'refresh_source'], true) && !LeaveApplication::forReviewers()->whereKey($leave->id)->exists()) abort(404);
             $slot = LeaveSubstitutionSlot::where('leave_application_id', $leave->id)->whereKey($slotId)->lockForUpdate()->firstOrFail();
             $may = match ($action) {
                 'nominate', 'clear_nomination' => $applicant && $me !== null,
@@ -54,7 +56,7 @@ class SlotActionService
             if (!Carbon::parse($date . ' ' . $slot->source_start_time)->greaterThan(now())) throw new BusinessException('started', 'substitution_period_started', 409);
             $routine = Routine::find($slot->routine_id);
             $state = fn () => throw new BusinessException('state', 'substitution_state_conflict', 409);
-            $need = fn (string $leaveStatus, array $slotStatuses) => ($leave->status === $leaveStatus && in_array($slot->status, $slotStatuses, true)) || $state();
+            $need = fn (array $leaveStatus, array $slotStatuses) => (in_array($leave->status, $leaveStatus, true) && in_array($slot->status, $slotStatuses, true)) || $state();
             $free = function (?int $target) use ($routine, $date, $slot, $action) {
                 if (!$target || !Teacher::whereKey($target)->exists()) throw ValidationException::withMessages(['substitute_teacher_id' => __('hr.invalid')]);
                 if (!$routine || $this->cover->unavailable($target, $routine, $date, $slot->id, $action !== 'accept')) throw new BusinessException('unavailable', 'substitution_unavailable', 409);
@@ -66,15 +68,16 @@ class SlotActionService
             $same = $target !== null && (int) $slot->substitute_teacher_id === $target;
             switch ($action) {
                 case 'nominate':
-                    $need('pending', ['unassigned', 'nominated']);
-                    if (!($slot->status === 'nominated' && $same)) { $free($target); $change = ['nominated', $target, 'nomination_set']; }
+                    // another teacher only after a decline or after the applicant took the request back (`nominated`: a proposal from before D366)
+                    $need(['draft', 'pending'], $same ? ['unassigned', 'nominated', 'offered', 'confirmed'] : ['unassigned', 'nominated']);
+                    if (!in_array($slot->status, ['offered', 'confirmed'], true)) { $free($target); $change = ['offered', $target, 'offer_created']; }
                     break;
                 case 'clear_nomination':
-                    $need('pending', ['unassigned', 'nominated']);
-                    if ($slot->status === 'nominated') $change = ['unassigned', null, 'nomination_cleared'];
+                    $need(['draft', 'pending'], ['unassigned', 'nominated', 'offered', 'confirmed']);
+                    if ($slot->status !== 'unassigned') $change = ['unassigned', null, $slot->status === 'nominated' ? 'nomination_cleared' : 'cover_cleared'];
                     break;
                 case 'offer':
-                    $need('approved', ['unassigned', 'offered', 'confirmed']);
+                    $need(['approved'], ['unassigned', 'offered', 'confirmed']);
                     if (!($slot->status === 'offered' && $same)) {
                         if ($slot->status === 'confirmed') $needReason();
                         $free($target);
@@ -82,20 +85,20 @@ class SlotActionService
                     }
                     break;
                 case 'clear_offer':
-                    $need('approved', ['unassigned', 'offered', 'confirmed']);
+                    $need(['approved'], ['unassigned', 'offered', 'confirmed']);
                     if ($slot->status !== 'unassigned') {
                         if ($slot->status === 'confirmed') $needReason();
                         $change = ['unassigned', null, 'cover_cleared'];
                     }
                     break;
                 case 'accept':
-                    $need('approved', ['offered']);
+                    $need(['draft', 'pending', 'approved'], ['offered']);
                     $target = (int) $slot->substitute_teacher_id;
                     $free($target);
                     $change = ['confirmed', $target, 'offer_accepted'];
                     break;
                 case 'decline':
-                    $need('approved', ['offered']);
+                    $need(['draft', 'pending', 'approved'], ['offered']);
                     $change = ['unassigned', null, 'offer_declined'];
                     break;
                 case 'refresh_source':
@@ -146,7 +149,7 @@ class SlotActionService
         if (!$routine || (int) $routine->teacher_id !== (int) $slot->original_teacher_id || !$original || $original->status === 'inactive' || !$original->user?->is_active
             || $routine->day_of_week !== (PeriodAttendanceService::DAY[Carbon::parse($date)->dayOfWeek] ?? null)) $state();
         if (!Carbon::parse($date . ' ' . $routine->start_time)->greaterThan(now())) throw new BusinessException('started', 'substitution_period_started', 409);
-        if (LeaveSubstitutionSlot::where('routine_id', $routine->id)->whereDate('occurrence_date', $date)->where('status', '!=', 'cancelled')->whereKeyNot($slot->id)->exists()) $state();
+        if (LeaveCoverService::handedIn(LeaveSubstitutionSlot::where('routine_id', $routine->id))->whereDate('occurrence_date', $date)->where('status', '!=', 'cancelled')->whereKeyNot($slot->id)->exists()) $state();
         return true;
     }
 }

@@ -23,7 +23,7 @@ function OneLeave({ leaveId, onDone }) {
   const candidates = useQueries({ queries: slots.map(s => ({ queryKey: ['cover-candidates', s.id, s.version], retry: false,
     queryFn: () => api.get(`/hr/leaves/${leaveId}/substitution-slots/${s.id}/candidates`).then(r => r.data.data) })) })
   if (!slots.length) return null
-  const chosen = (s) => pick[s.id] ?? (s.status === 'nominated' && s.substitute ? String(s.substitute.id) : '')
+  const chosen = (s) => pick[s.id] ?? (['nominated', 'offered', 'confirmed'].includes(s.status) && s.substitute ? String(s.substitute.id) : '')
   const approve = async () => {
     setBusy(true)
     try {

@@ -42,7 +42,8 @@ class SlotReadService
         $slots = LeaveSubstitutionSlot::where('substitute_teacher_id', $me->id)->whereIn('status', ['offered', 'confirmed'])
             ->whereRaw('TIMESTAMP(occurrence_date, source_start_time) > ?', [now()->format('Y-m-d H:i:s')])->orderBy('occurrence_date')->orderBy('source_start_time')->limit(200)->get();
         $leaves = LeaveApplication::whereIn('id', $slots->pluck('leave_application_id')->unique())->get()->keyBy('id');
-        return $this->rows($slots, $leaves);
+        // D366 (5): an agreement on a leave that is not approved yet is no class of theirs
+        return array_map(fn ($r) => $r + ['leave_approved' => $leaves[$r['leave_id']]->status === 'approved'], $this->rows($slots, $leaves));
     }
 
     /** teachers who may cover this slot right now (advisory: the action checks again) */

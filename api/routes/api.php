@@ -756,6 +756,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['role:teacher','module:hr_payroll'])->group(function () {
             Route::get('/teacher/leave',[LeaveController::class,'mine']);
             Route::post('/teacher/leave',[LeaveController::class,'apply']);
+            Route::patch('/teacher/leave/{id}/submit',[LeaveController::class,'submit'])->whereNumber('id');   // D366 (4) LCR.1
         });
 
         Route::middleware(['role:admin,teacher,institution_staff', 'module:attendance'])->group(function () {

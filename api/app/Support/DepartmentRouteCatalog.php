@@ -1421,6 +1421,11 @@ final class DepartmentRouteCatalog
         ['method' => 'DELETE', 'uri' => 'api/v1/student/qb/reads/{questionId}', 'action' => 'App\\Http\\Controllers\\QuestionBank\\QbStudentListController@unread', 'current_roles' => ['student'], 'preserve_nonstaff_roles' => ['student'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:question_bank'], 'selector_variants' => [], 'resource_scope' => 'tenant; the caller\'s own lists and read marks only; no department-staff permission', 'approval' => 'D387', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
     ];
 
+    /** D366 (4) LCR.1: a teacher hands their own leave draft in */
+    public const D366 = [
+        ['method' => 'PATCH', 'uri' => 'api/v1/teacher/leave/{id}/submit', 'action' => 'App\\Http\\Controllers\\Hr\\LeaveController@submit', 'current_roles' => ['teacher'], 'preserve_nonstaff_roles' => ['teacher'], 'current_module_feature_gates' => ['App\\Http\\Middleware\\ModuleMiddleware:hr_payroll'], 'selector_variants' => [], 'resource_scope' => 'tenant; the applicant Teacher own draft only; no department-staff permission', 'approval' => 'D366', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],
+    ];
+
     /** D390 (4) TCH.1: a teacher's own registration (central host) and own wallet (teachers host) */
     public const D390_TEACHER = [
         ['method' => 'POST', 'uri' => 'api/v1/public/teacher-accounts', 'action' => 'App\\Http\\Controllers\\Learner\\TeacherRegistrationController@store', 'current_roles' => [], 'preserve_nonstaff_roles' => [], 'current_module_feature_gates' => [], 'selector_variants' => [], 'resource_scope' => 'central host; no login; the pending account in the teachers institution only', 'approval' => 'D390', 'staff_mode' => 'preserve_nonstaff_boundary', 'permission_options' => []],

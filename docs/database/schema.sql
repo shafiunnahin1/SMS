@@ -928,7 +928,7 @@ CREATE TABLE leave_applications (
     to_date DATE NOT NULL,
     total_days INT NOT NULL,
     reason TEXT,
-    status ENUM('pending','approved','rejected','cancelled') DEFAULT 'pending',
+    status ENUM('pending','approved','rejected','cancelled','draft') DEFAULT 'pending',   -- D366 (1): 'draft' = not handed in, seen by its applicant only
     approved_by BIGINT UNSIGNED NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY unique_leave_application_tenant_identity (id, institution_id),

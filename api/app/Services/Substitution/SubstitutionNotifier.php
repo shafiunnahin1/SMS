@@ -18,7 +18,10 @@ class SubstitutionNotifier
     public function notify(LeaveSubstitutionEvent $e, ?int $oldTarget = null, ?string $as = null): void
     {
         $type = $as ?? $e->event_type;   // a slot created already offered is told as an offer
-        $applicant = LeaveApplication::whereKey($e->leave_application_id)->value('user_id');
+        $leave = LeaveApplication::find($e->leave_application_id);
+        $applicant = $leave?->user_id;
+        // D366 (10): the requests before approval, their answers and withdrawals are bell and push only; their SMS switch is LCR.2
+        $asking = $leave?->status === 'draft' || ($leave?->status === 'pending' && in_array($type, ['offer_created', 'offer_accepted', 'offer_declined', 'cover_cleared'], true));
         $userOf = fn (?int $teacherId) => $teacherId ? Teacher::whereKey($teacherId)->value('user_id') : null;
         $ids = match ($type) {
             'offer_created', 'cover_replaced' => [$userOf($e->substitute_teacher_id)],
@@ -31,6 +34,7 @@ class SubstitutionNotifier
         foreach (array_filter($ids) as $id) $told[(int) $id] = $type;
         // D365 BELL.1 / D366 (9): the teacher who was asked or had agreed, and whose period now goes to another one, is told too
         if (in_array($type, ['offer_created', 'cover_replaced'], true) && $oldTarget && $oldTarget !== (int) $e->substitute_teacher_id && $this->wasTold($e) && ($old = $userOf($oldTarget))) $told += [(int) $old => 'cover_cleared'];
+        if ($asking) unset($told[(int) $e->user_id]);   // nobody is told what they have just done
         if (!$told) return;
         $institution = Tenancy::current();
         $names = ['program' => Program::whereKey($e->source_program_id)->value('name'), 'batch' => $e->source_batch_id ? Batch::whereKey($e->source_batch_id)->value('name') : null,
@@ -51,7 +55,7 @@ class SubstitutionNotifier
             $sms = $u->phone && ($prefs['sms'] ?? true) && ($prefs['leave_substitution'] ?? true) ? 'pending' : 'skipped';
             // D208: the institution's choice for this event - off: no SMS; manual: it waits in the SMS history; auto: as before
             $mode = app(\App\Services\Sms\SmsEventPolicy::class)->mode('substitution', $institution);
-            if ($sms === 'pending' && $mode === 'off') $sms = 'skipped';
+            if ($sms === 'pending' && ($asking || $mode === 'off')) $sms = 'skipped';
             if ($sms === 'pending' && $mode === 'manual') $sms = 'manual';
             $body = __('substitution.' . $text, $vars, $loc);
             $words = app(\App\Services\Sms\SmsTemplates::class)->text('cover_' . preg_replace('/^cover_/', '', $text), $vars, $loc);   // D374 CPL.1

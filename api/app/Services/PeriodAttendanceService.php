@@ -34,7 +34,7 @@ class PeriodAttendanceService
         $own = Routine::with(['subject:id,name', 'batch:id,name', 'program:id,name'])->where('teacher_id', $teacher)->where('day_of_week', $day)->get()->map(fn (Routine $r) => $row($r));
         // D200 SUBL.5: periods this teacher covers today (a confirmed slot) are theirs for the day, marked `cover`
         $covers = \App\Models\LeaveSubstitutionSlot::with(['routine.subject:id,name', 'routine.batch:id,name', 'routine.program:id,name', 'originalTeacher.user:id,name'])
-            ->where('substitute_teacher_id', $teacher)->where('status', 'confirmed')->whereDate('occurrence_date', $date)->get()
+            ->where('substitute_teacher_id', $teacher)->where('status', 'confirmed')->whereHas('leave', fn ($q) => $q->where('status', 'approved'))->whereDate('occurrence_date', $date)->get()   // D366 (5): not before the leave is approved
             ->filter(fn ($s) => $s->routine !== null)->map(fn ($s) => $row($s->routine, (string) $s->originalTeacher?->user?->name));
         return $own->concat($covers)->sortBy('start_time')->values()->all();
     }
@@ -56,7 +56,7 @@ class PeriodAttendanceService
         if ($u->role === 'admin') return true;
         if ($u->role !== 'teacher' || !($teacher = Teacher::where('user_id', $u->id)->value('id'))) return false;
         if ((int) $teacher === (int) $r->teacher_id) return true;
-        return $date !== null && \App\Models\LeaveSubstitutionSlot::where('routine_id', $r->id)->where('substitute_teacher_id', $teacher)->where('status', 'confirmed')->whereDate('occurrence_date', $date)->exists();
+        return $date !== null && \App\Models\LeaveSubstitutionSlot::where('routine_id', $r->id)->where('substitute_teacher_id', $teacher)->where('status', 'confirmed')->whereHas('leave', fn ($q) => $q->where('status', 'approved'))->whereDate('occurrence_date', $date)->exists();
     }
 
     /** $data = { routine_id, date, records: [{student_id, status, note?}] } */

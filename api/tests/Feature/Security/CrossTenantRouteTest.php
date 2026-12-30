@@ -64,6 +64,7 @@ class CrossTenantRouteTest extends TestCase
             'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin', "academic/years/{$theirs['year']}/students/{$theirs['student']}/special-promote"],   // D317 NYA.2
             'POST api/v1/exams/{id}/subjects/{subjectId}/mcq-import' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/mcq-import"],
             'POST api/v1/exams/{id}/subjects/{subjectId}/submission' => ['admin', "exams/{$theirs['exam']}/subjects/{$theirs['subject']}/submission"],   // D162
+            'PATCH api/v1/teacher/leave/{id}/submit' => ['teacher', "teacher/leave/{$theirs['leave']}/submit"],   // D366 LCR.1
             'GET api/v1/hr/leaves/{leave}/substitution-slots' => ['admin', "hr/leaves/{$theirs['leave']}/substitution-slots"],   // D200 SUBL.5
             'GET api/v1/hr/leaves/{leave}/substitution-slots/{slot}/candidates' => ['admin', "hr/leaves/{$theirs['leave']}/substitution-slots/{$theirs['slot']}/candidates"],
             'PUT api/v1/hr/leaves/{leave}/substitution-slots/{slot}/nomination' => ['teacher', "hr/leaves/{$theirs['leave']}/substitution-slots/{$theirs['slot']}/nomination"],   // D200 SUBL.4

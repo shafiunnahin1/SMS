@@ -52,6 +52,7 @@ class TenantIsolationTest extends TestCase
             'GET api/mobile/v1/students/{id}/dues' => null, // D279: needs a phone token; CrossTenantRouteTest::MOBILE_ROW_IDS names MobileStudentDuesTest
             'POST api/mobile/v1/offline/items/{kind}/{id}/link' => null, // D278 RM.16: needs a phone token; CrossTenantRouteTest::MOBILE_ROW_IDS names MobileOfflineLinkTest
             'GET api/mobile/v1/offline/download/{token}' => null, // D280 RM.16: a one-time token, not a row id (MobileOfflineLinkTest)
+            'PATCH api/v1/teacher/leave/{id}/submit' => null, // D366 LCR.1: CrossTenantRouteTest
             'GET api/v1/hr/leaves/{leave}/substitution-slots' => null, // D200 SUBL.5: CrossTenantRouteTest
             'GET api/v1/hr/leaves/{leave}/substitution-slots/{slot}/candidates' => null,
             'PUT api/v1/hr/leaves/{leave}/substitution-slots/{slot}/nomination' => null, // D200 SUBL.4: CrossTenantRouteTest (a foreign leave and slot)

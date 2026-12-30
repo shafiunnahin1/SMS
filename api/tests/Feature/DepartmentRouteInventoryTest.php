@@ -157,6 +157,15 @@ class DepartmentRouteInventoryTest extends TestCase
         }
     }
 
+    public function test_d366_submit_route_is_the_applicants_and_matches_the_live_route(): void
+    {
+        $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => str_starts_with($c->uri(), 'api/v1/teacher/leave/'));
+        $this->assertCount($live->count(), DepartmentRouteCatalog::D366);
+        $entry = DepartmentRouteCatalog::D366[0];
+        $this->assertSame(['D366', 'preserve_nonstaff_boundary', [], ['teacher']], [$entry['approval'], $entry['staff_mode'], $entry['permission_options'], $entry['current_roles']]);
+        $this->assertSame([$entry['uri'], $entry['action']], [$live->first()->uri(), ltrim($live->first()->getActionName(), '\\')]);
+    }
+
     public function test_d390_teacher_routes_are_public_or_teacher_and_match_live_routes(): void
     {
         $live = collect(\Illuminate\Support\Facades\Route::getRoutes()->getRoutes())->filter(fn ($c) => preg_match('#^api/v1/(public/teacher-accounts|teacher/wallet)(/(?!gift)|$)#', $c->uri()) === 1);

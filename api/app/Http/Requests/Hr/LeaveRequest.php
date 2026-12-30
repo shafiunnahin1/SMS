@@ -20,6 +20,7 @@ class LeaveRequest extends FormRequest
             'cover_choices.*.routine_id'=>'required|integer|min:1','cover_choices.*.occurrence_date'=>'required|date_format:Y-m-d',
             'cover_choices.*.substitute_teacher_id'=>'present|nullable|integer|min:1',
             'expected_versions'=>[$transition?'nullable':'prohibited','array:occurrence_scope'],'expected_versions.occurrence_scope'=>'nullable|string|regex:/^[0-9a-f]{64}$/',
+            'draft'=>[$this->is('*/teacher/leave')?'sometimes':'prohibited','boolean'],   // D366 (1) LCR.1: only the applicant keeps a draft
             'institution_id'=>'prohibited','total_days'=>'prohibited','status'=>'prohibited','approved_by'=>'prohibited'];
     }
 }

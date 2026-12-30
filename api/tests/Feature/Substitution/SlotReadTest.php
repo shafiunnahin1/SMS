@@ -45,17 +45,17 @@ class SlotReadTest extends TestCase
         $this->api('GET', $h, $base, $s['otherUser'])->assertNotFound();
         $slot = $own->json('data.slots.0');
 
-        // the picker: only teachers who are free then (not the original, not the busy one); the applicant nominates from it
+        // the picker: only teachers who are free then (not the original, not the busy one); the applicant asks from it
         $this->assertSame([$free->id], array_column($this->api('GET', $h, "{$base}/{$slot['id']}/candidates", $s['karimUser'])->assertOk()->json('data'), 'id'));
         $this->api('GET', $h, "{$base}/{$slot['id']}/candidates", $s['otherUser'])->assertNotFound();
         $act($s['karimUser'], 'PUT', 'nomination', $slot, ['substitute_teacher_id' => (string) $free->id])->assertOk();
 
         // approval with the scope the read gave; the admin's list shows what is still open
         $read = $this->api('GET', $h, $base, $s['admin'])->assertOk()->json('data');
-        $this->assertSame(['nominated', $free->id], [$read['slots'][0]['status'], $read['slots'][0]['substitute']['id']]);
+        $this->assertSame(['offered', $free->id], [$read['slots'][0]['status'], $read['slots'][0]['substitute']['id']]);
         $this->api('PATCH', $h, "hr/leaves/{$leave}/approve", $s['admin'], ['expected_versions' => ['occurrence_scope' => $read['occurrence_scope']]])->assertOk();   // no choices: a gap
         $list = $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-01-20', $s['admin'])->assertOk()->json('data');
-        $this->assertSame([1, $slot['id'], 'Teacher', 'nomination_cleared'], [$list['total'], $list['slots'][0]['id'], $list['slots'][0]['applicant'] ? 'Teacher' : null, $list['slots'][0]['latest_event']]);
+        $this->assertSame([1, $slot['id'], 'Teacher', 'leave_approved'], [$list['total'], $list['slots'][0]['id'], $list['slots'][0]['applicant'] ? 'Teacher' : null, $list['slots'][0]['latest_event']]);
         $this->assertStringNotContainsString('SECRET-REASON', json_encode($list));
         $this->api('GET', $h, 'hr/substitution-slots?from=2030-01-01&to=2030-03-20', $s['admin'])->assertStatus(422);
         $this->api('GET', $h, 'hr/substitution-slots', $s['karimUser'])->assertForbidden();
