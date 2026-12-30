@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -88,10 +89,8 @@ function Upload({ onSent }) {
     <Card>
       <h2 className="font-semibold">{t('qbup.upload_title')}</h2>
       <form className="mt-2 flex flex-col gap-3" onSubmit={e => { e.preventDefault(); send.mutate() }}>
-        <label className="flex flex-col gap-1 text-sm">
-          <span>{t('qbup.upload_hint')}</span>
-          <input type="file" name="file" accept=".json,.zip,application/json,application/zip" onChange={e => { setFile(e.target.files[0] ?? null); send.reset() }} />
-        </label>
+        <p className="text-sm">{t('qbup.upload_hint')}</p>
+        <FileUpload name="file" maxSize={null} accept=".json,.zip,application/json,application/zip" value={file} onChange={f => { setFile(f); send.reset() }} working={send.isPending ? file?.name : null} />
         {tooBig && <p className="text-sm text-red-600" role="alert">{t('qbup.too_big', { json: n(JSON_MAX_MB), zip: n(ZIP_MAX_MB) })}</p>}
         {send.isPending && <p className="text-sm" role="status">{sent < 100 ? t('qbi.zip_sending', { percent: n(sent) }) : t('qbup.reading')}</p>}
         {send.isError && <p className="text-sm text-red-600" role="alert">{Object.values(send.error?.response?.data?.errors ?? {})[0]?.[0] ?? send.error?.response?.data?.message ?? t('qbi.failed')}</p>}

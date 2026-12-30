@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -51,12 +52,8 @@ export default function QbFinder() {
     ...(k === 'qb_chapter_id' ? { qb_topic_id: '' } : {}) }))
   const short = text.trim().length < MIN
   const r = find.data
-  const onPhoto = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
+  const onPhoto = async (file) => {   // read on this computer, nothing is sent
     if (!file) return
-    if (!file.type.startsWith('image/')) return setOcr({ busy: false, status: '', pct: 0, error: t('qbf.photo_type') })
-    if (file.size > MAX_PHOTO_BYTES) return setOcr({ busy: false, status: '', pct: 0, error: t('qbf.photo_size') })
     setOcr({ busy: true, status: '', pct: 0, error: '' })
     try {
       const read = await readPhoto(file, (status, p) => setOcr(o => ({ ...o, status, pct: Math.round(p * 100) })))
@@ -74,7 +71,7 @@ export default function QbFinder() {
       <Card>
         <div className="mb-3 flex flex-col gap-2" data-testid="qbf-photo">
           <h2 className="font-semibold">{t('qbf.step1')}</h2>
-          <input type="file" accept="image/*" name="photo" onChange={onPhoto} disabled={ocr.busy} className="text-sm" />
+          <FileUpload name="photo" accept="image/*" maxSize={MAX_PHOTO_BYTES / 1048576} onChange={onPhoto} onWrong={text => setOcr({ busy: false, status: '', pct: 0, error: text })} working={ocr.busy ? t('ai.photo_reading') : null} />
           {ocr.busy && (
             <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={ocr.pct} className="flex flex-col gap-1 text-sm">
               <span>{t(`qbf.ocr.${STEPS.includes(ocr.status) ? STEPS.indexOf(ocr.status) : 'busy'}`)} <span dir="ltr">{n(ocr.pct)}%</span></span>

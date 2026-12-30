@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -64,14 +65,11 @@ function BanglaQr() {
   if (q.isPending) return <Loader />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const done = (msg) => { useUiStore.getState().addToast(msg); setVersion(v => v + 1); qc.invalidateQueries({ queryKey: ['super', 'wallet', 'instructions'] }) }
-  const upload = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  const upload = async ([file], config) => {
     const fd = new FormData()
     fd.append('qr', file)
     setBusy(true)
-    try { await api.post('/super/wallet/bangla-qr', fd); done(t('wallet.qr_saved')) } catch { /* the interceptor shows the error */ } finally { setBusy(false) }
+    try { await api.post('/super/wallet/bangla-qr', fd, config); done(t('wallet.qr_saved')); return true } catch { return false /* the interceptor shows the error */ } finally { setBusy(false) }
   }
   const remove = async () => {
     setBusy(true)
@@ -82,11 +80,8 @@ function BanglaQr() {
       <h2 className="font-semibold">{t('wallet.qr_card_title')}</h2>
       {q.data.bangla_qr ? <BanglaQrImage key={version} url="/super/wallet/bangla-qr" version={version} /> : <p className="text-sm text-content-muted">{t('wallet.qr_none')}</p>}
       <span className="text-xs text-content-muted">{t('wallet.qr_card_hint')}</span>
+      <FileUpload name="qr" accept="image/png,image/jpeg,image/webp" maxSize={1} label={t('wallet.qr_upload')} area={t('wallet.qr_card_title')} onUpload={upload} />
       <div className="flex flex-wrap gap-2">
-        <label className={`inline-flex cursor-pointer items-center rounded-token bg-primary px-3 py-2 text-sm font-medium text-on-primary ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
-          {t('wallet.qr_upload')}
-          <input type="file" name="qr" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={upload} disabled={busy} />
-        </label>
         {q.data.bangla_qr && <Button variant="ghost" onClick={remove} disabled={busy} data-action="remove-qr">{t('wallet.qr_remove')}</Button>}
       </div>
     </Card>
@@ -119,15 +114,12 @@ function ChannelRow({ c }) {
   const [version, setVersion] = useState(0)
   const bangla = c.method === 'bangla_qr'
   const refresh = (msg) => { useUiStore.getState().addToast(msg); setVersion(v => v + 1); qc.invalidateQueries({ queryKey: ['super', 'wallet'] }) }
-  const run = async (fn, msg) => { setBusy(true); try { await fn(); refresh(msg) } catch { /* the interceptor shows the error */ } finally { setBusy(false) } }
+  const run = async (fn, msg) => { setBusy(true); try { await fn(); refresh(msg); return true } catch { return false /* the interceptor shows the error */ } finally { setBusy(false) } }
   const save = () => run(() => api.put(`/super/wallet/channels/${c.method}`, { account: account.trim() || null, label: label.trim() || null }), t('wallet.saved'))
-  const upload = (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file) return
+  const upload = ([file], config) => {
     const fd = new FormData()
     fd.append('qr', file)
-    run(() => api.post(`/super/wallet/channels/${c.method}/qr`, fd), t('wallet.qr_saved'))
+    return run(() => api.post(`/super/wallet/channels/${c.method}/qr`, fd, config), t('wallet.qr_saved'))
   }
   return (
     <li className="flex flex-col gap-2 py-3" data-testid={`channel-row-${c.method}`}>
@@ -140,10 +132,7 @@ function ChannelRow({ c }) {
         <Button onClick={save} disabled={busy} data-action="save-channel">{t('wallet.save')}</Button>
         {bangla ? <span className="text-xs text-content-muted">{t('wallet.channel_qr_above')}</span> : (
           <>
-            <label className={`inline-flex cursor-pointer items-center rounded-token border border-line px-3 py-2 text-sm font-medium ${busy ? 'opacity-60 pointer-events-none' : ''}`}>
-              {t('wallet.qr_upload')}
-              <input type="file" name={`qr-${c.method}`} accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={upload} disabled={busy} />
-            </label>
+            <div className="min-w-0 flex-1 basis-60"><FileUpload compact name={`qr-${c.method}`} accept="image/png,image/jpeg,image/webp" maxSize={1} label={t('wallet.qr_upload')} area={`${t('wallet.qr_upload')}: ${t(`wallet.methods.${c.method}`)}`} onUpload={upload} /></div>
             {c.has_qr && <Button variant="ghost" onClick={() => run(() => api.delete(`/super/wallet/channels/${c.method}/qr`), t('wallet.qr_removed'))} disabled={busy} data-action="remove-channel-qr">{t('wallet.qr_remove')}</Button>}
           </>
         )}

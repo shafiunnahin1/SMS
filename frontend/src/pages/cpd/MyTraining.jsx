@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -22,13 +24,14 @@ export default function MyTraining() {
   const [f, setF] = useState(blank)
   const [file, setFile] = useState(null)
   const [errors, setErrors] = useState({})
+  const up = useUploadProgress()
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
   const save = async (e) => {
     e.preventDefault(); setErrors({})
     const fd = new FormData()
     Object.entries(f).forEach(([k, v]) => { if (v !== '') fd.append(k, v) })
     if (file) fd.append('certificate', file)
-    try { await api.post('/teacher/trainings', fd); setF(blank); setFile(null); qc.invalidateQueries({ queryKey: ['cpd'] }); useUiStore.getState().addToast(t('cpd.self_added')) } catch (err) { setErrors(fieldErrors(err)) }
+    try { await up.track(file, config => api.post('/teacher/trainings', fd, config)); setF(blank); setFile(null); qc.invalidateQueries({ queryKey: ['cpd'] }); useUiStore.getState().addToast(t('cpd.self_added')) } catch (err) { setErrors(fieldErrors(err)) }
   }
   return (
     <div className="flex flex-col gap-4" data-testid="my-training">
@@ -60,8 +63,7 @@ export default function MyTraining() {
               <Input name="completed_date" type="date" ltr label={t('cpd.f.completed_date')} value={f.completed_date} onChange={set('completed_date')} error={errors.completed_date} required />
               <Input name="duration_hours" type="number" ltr label={t('cpd.f.duration_hours')} value={f.duration_hours} onChange={set('duration_hours')} error={errors.duration_hours} required />
             </div>
-            <label className="flex flex-col gap-1 text-sm">{t('cpd.certificate')}<input type="file" name="certificate" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-            {errors.certificate && <p className="text-xs text-danger">{errors.certificate}</p>}
+            <FileUpload name="certificate" accept=".pdf,.jpg,.jpeg,.png,.webp" maxSize={5} label={t('cpd.certificate')} value={file} onChange={setFile} sent={up.sent} done={up.done} error={errors.certificate} />
             <div><Button type="submit" data-action="save-own">{t('common.save')}</Button></div>
           </form>
         </Card>

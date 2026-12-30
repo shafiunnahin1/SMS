@@ -561,6 +561,9 @@
    "suspended": "The institution's subscription is suspended — read only. Please contact the platform."
   },
   "upload": {
+   "files": "{{n}} files",
+   "camera": "Take a photo",
+   "pictures": "Pictures",
    "choose": "Choose, drop or paste a file",
    "file": "File",
    "drop_here": "Drop it here",
@@ -2283,8 +2286,6 @@
   "qbf": {
    "step1": "1. Give the question's photo (or type the text below)",
    "step2": "2. Check the text read from it",
-   "photo_type": "Only image files can be used.",
-   "photo_size": "The photo cannot be larger than 12 MB.",
    "photo_empty": "No text was found in the photo.",
    "photo_failed": "The photo could not be read. Try again.",
    "ocr": {

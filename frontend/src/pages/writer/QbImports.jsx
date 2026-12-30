@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -179,12 +180,12 @@ export default function QbImports() {
       </div>
       <Card>
         <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); send.mutate() }}>
-          <label className="flex flex-col gap-1 text-sm">
-            <span className="font-medium">{t('qbi.files')}</span>
-            <input type="file" name="files" multiple accept=".json,.toon,.txt,.pdf,.zip,application/json,text/plain,application/pdf,application/zip" onChange={e => setFiles([...e.target.files])} />
+          <div className="flex flex-col gap-1">
+            <FileUpload name="files" multiple maxSize={null} accept=".json,.toon,.txt,.pdf,.zip,application/json,text/plain,application/pdf,application/zip" label={t('qbi.files')}
+              value={files} onChange={list => setFiles(list ?? [])} working={send.isPending && files.length ? t('qbi.check') : null} />
             <span className="text-xs text-content-muted">{t('qbi.files_hint')}</span>
             <span className="text-xs text-content-muted">{t('qbi.zip_hint')} <code dir="ltr">[[image:triangle.png]]</code></span>
-          </label>
+          </div>
           {zipProblem && <p className="text-sm text-red-600" role="alert">{t(`qbi.${zipProblem}`, { max: n(ZIP_MAX_MB) })}</p>}
           {isZip && send.isPending && <p className="text-sm" role="status" data-testid="qbi-sent">{sent < 100 ? t('qbi.zip_sending', { percent: n(sent) }) : t('qbi.zip_opening')}</p>}
           {isPdf && (

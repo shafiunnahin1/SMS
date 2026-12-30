@@ -1,4 +1,5 @@
-import { useId, useState } from 'react'
+import FileUpload from '../../../components/FileUpload'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowUp } from 'lucide-react'
@@ -55,13 +56,12 @@ function Photo({ p, n, count, act, busy, onMove }) {
 function Album({ a, n, count, act, busy, onMove, reload }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
-  const id = useId()
   const [open, setOpen] = useState(false)
   const [edit, setEdit] = useState(null)
   const [sending, setSending] = useState(null)
   const [failed, setFailed] = useState([])
   const url = `/admin/site/albums/${a.id}`
-  const upload = async (files) => {
+  const upload = async (files, config) => {
     const bad = []
     for (let i = 0; i < files.length; i++) {
       setSending({ done: i, total: files.length })
@@ -71,11 +71,12 @@ function Album({ a, n, count, act, busy, onMove, reload }) {
         const small = await shrinkImage(f)
         if (small.size > MAX_MB * 1024 * 1024) { bad.push(`${f.name}: ${t('upload.too_big', { max: MAX_MB })}`); continue }
         const body = new FormData(); body.append('photo', small)
-        await api.post(`${url}/items`, body)
+        await api.post(`${url}/items`, body, { onUploadProgress: e => e.total && config.onUploadProgress({ loaded: i + e.loaded / e.total, total: files.length }) })
       } catch (e) { bad.push(`${f.name}: ${errorOf(e, t)}`) }
     }
     setSending(null); setFailed(bad); await reload()
     if (files.length > bad.length) toast(t('gallery_admin.uploaded', { n: digits(files.length - bad.length, locale) }))
+    return !bad.length
   }
   const remove = () => useUiStore.getState().openConfirm({ title: t('gallery_admin.delete_album'), description: t('gallery_admin.delete_album_text', { name: a.title, n: digits(a.items.length, locale) }), type: 'danger',
     onConfirm: () => act(() => api.delete(url), t('site_admin.removed')) })
@@ -107,9 +108,7 @@ function Album({ a, n, count, act, busy, onMove, reload }) {
             </div>
           )}
           <div data-write="1" className="flex flex-col gap-1">
-            <label htmlFor={id} className={`self-start rounded-token bg-primary px-4 py-2 text-sm font-medium text-on-primary ${sending ? 'opacity-60' : 'cursor-pointer'}`}>{t('gallery_admin.add_photos')}</label>
-            <input id={id} type="file" multiple accept={TYPES.join(',')} className="sr-only" disabled={Boolean(sending)} onChange={e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) upload(f) }} />
-            <p className="text-xs text-content-muted">{t('gallery_admin.photo_hint')}</p>
+            <FileUpload multiple checkType={false} accept={TYPES.join(',')} maxSize={null} label={t('gallery_admin.add_photos')} area={a.title} hint={t('gallery_admin.photo_hint')} onUpload={upload} />
             <p className="text-sm" role="note">{t('gallery_admin.caption_warning')}</p>
             {sending && <p className="text-sm" role="status">{t('gallery_admin.sending')} {digits(sending.done + 1, locale)} / {digits(sending.total, locale)}</p>}
             {failed.length > 0 && <ul className="text-sm text-danger" role="alert">{failed.map((x, i) => <li key={i} dir="auto">{x}</li>)}</ul>}

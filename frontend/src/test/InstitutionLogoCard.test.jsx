@@ -22,7 +22,7 @@ describe('Institution logo upload', () => {
     expect(screen.getByTestId('institution-logo')).toHaveTextContent('ন')
     expect(screen.getByText('লোগো যোগ করুন')).toBeInTheDocument()
     fireEvent.change(screen.getByTestId('logo-input'), { target: { files: [png()] } })
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/theme/logo', expect.any(FormData)))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/admin/theme/logo', expect.any(FormData), { onUploadProgress: expect.any(Function) }))
     expect(api.post.mock.calls[0][1].get('logo')).toBeInstanceOf(File)
     expect(await screen.findByTestId('institution-logo-img')).toHaveAttribute('src', '/storage/institutions/1/branding/logo-x.png')
     expect(useInstitutionStore.getState().theme.logo_url).toBe('/storage/institutions/1/branding/logo-x.png')

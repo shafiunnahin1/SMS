@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -50,11 +51,10 @@ export default function QbConceptEdit() {
   const name = (n) => (locale === 'bn' ? n.name_bn : n.name_en) || n.name_en
   const v = watch()
 
-  const addPicture = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    const m = file && await uploadQbFile('/writer/media', file)
+  const addPicture = async ([file], config) => {
+    const m = await uploadQbFile('/writer/media', file, config)
     if (m) setValue('media', [...getValues('media'), m], { shouldDirty: true })
+    return Boolean(m)
   }
   const save = async (f) => {
     const body = { qb_topic_id: Number(f.qb_topic_id), title_bn: f.title_bn, title_en: f.title_en || null, body_text: f.body_text, media_ids: f.media.map(m => m.id) }
@@ -91,8 +91,7 @@ export default function QbConceptEdit() {
                     </figure>
                   ))}
                 </div>
-                <label className="text-sm"><span className="block mb-1">{t('qb.add_picture')}</span>
-                  <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={addPicture} name="picture" className="text-sm" /></label>
+                <FileUpload name="picture" accept="image/png,image/jpeg,image/webp,image/gif" maxSize={2} label={t('qb.pictures')} hint={t('qb.add_picture')} onUpload={addPicture} />
                 {errors.media_ids && <p role="alert" className="text-xs font-medium text-content">{errors.media_ids.message}</p>}
               </fieldset>
             </fieldset>

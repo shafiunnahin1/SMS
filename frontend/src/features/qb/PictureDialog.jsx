@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import Button from '../../components/Button'
@@ -42,10 +43,7 @@ export default function PictureDialog({ open, initial, onClose, onSave, onDelete
     )}>
       <div className="grid gap-4 sm:grid-cols-2" data-testid="qb-picture-dialog">
         <section className="flex min-w-0 flex-col gap-3">
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            <span>{edit ? t('qbed.picture_replace') : t('qbed.picture_choose')}</span>
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" name="picture_file" onChange={event => setFile(event.target.files?.[0] ?? null)} className="w-full text-sm" />
-          </label>
+          <FileUpload name="picture_file" accept="image/png,image/jpeg,image/webp,image/gif" maxSize={2} label={edit ? t('qbed.picture_replace') : t('qbed.picture_choose')} value={file} onChange={setFile} />
           <label className="flex flex-col gap-1 text-sm font-medium">
             <span>{t('qbed.picture_width')}</span>
             <span className="flex items-center gap-2"><input type="range" min="10" max="100" step="5" value={settings.width} onChange={event => set('width', Number(event.target.value))} aria-label={t('qbed.picture_width')} className="min-w-0 flex-1" /><bdi className="min-w-10 text-end">{settings.width}%</bdi></span>

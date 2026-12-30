@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -110,7 +112,7 @@ function Cards({ isAdmin }) {
   const [f, setF] = useState(blank)
   const [errors, setErrors] = useState({})
   const [file, setFile] = useState(null)
-  const [fileKey, setFileKey] = useState(0)
+  const up = useUploadProgress()
   const [rowErrors, setRowErrors] = useState([])
   const refresh = () => qc.invalidateQueries({ queryKey: ['att-cards'] })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
@@ -123,7 +125,7 @@ function Cards({ isAdmin }) {
     e.preventDefault(); setRowErrors([])
     if (!file) return
     const fd = new FormData(); fd.append('file', file)
-    try { const r = await api.post('/person-credentials/import', fd); setFile(null); setFileKey(k => k + 1); refresh(); useUiStore.getState().addToast(r.data.message) }
+    try { const r = await up.track(file, config => api.post('/person-credentials/import', fd, config)); setFile(null); refresh(); useUiStore.getState().addToast(r.data.message) }
     catch (err) { setRowErrors(err.response?.data?.errors ?? []) }
   }
   return (
@@ -156,7 +158,7 @@ function Cards({ isAdmin }) {
           <form className="flex flex-col gap-2" onSubmit={upload} data-testid="card-import">
             <h2 className="font-semibold">{t('adv.import')}</h2>
             <p className="text-xs text-content-muted">{t('adv.import_hint')}</p>
-            <input key={fileKey} type="file" name="file" accept=".csv,.xlsx" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            <FileUpload name="file" accept=".csv,.xlsx" maxSize={2} label={t('adv.import')} value={file} onChange={setFile} sent={up.sent} done={up.done} />
             {rowErrors.length > 0 && <ul className="text-xs text-danger" data-testid="import-errors">{rowErrors.map((r, n) => <li key={n}>{t('adv.row', { n: r.row ?? '?' })}: {r.error}</li>)}</ul>}
             <div><Button type="submit" variant="secondary" disabled={!file} data-action="import">{t('adv.upload')}</Button></div>
           </form>

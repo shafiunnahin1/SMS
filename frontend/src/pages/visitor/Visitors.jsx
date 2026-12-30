@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -37,10 +39,10 @@ export default function Visitors() {
   const [photo, setPhoto] = useState(null)
   const [editing, setEditing] = useState(null)
   const [errors, setErrors] = useState({})
-  const [photoKey, setPhotoKey] = useState(0)
+  const up = useUploadProgress()
   const refresh = () => qc.invalidateQueries({ queryKey: ['visitors'] })
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
-  const reset = () => { setF(blank); setPhoto(null); setEditing(null); setErrors({}); setPhotoKey(k => k + 1) }
+  const reset = () => { setF(blank); setPhoto(null); setEditing(null); setErrors({}) }
 
   const save = async (e) => {
     e.preventDefault(); setErrors({})
@@ -51,7 +53,7 @@ export default function Visitors() {
         const fd = new FormData()
         Object.entries(f).forEach(([k, v]) => { if (v !== '') fd.append(k, v) })
         if (photo) fd.append('photo', photo)
-        await api.post('/visitors/check-in', fd)
+        await up.track(photo, config => api.post('/visitors/check-in', fd, config))
       }
       reset(); refresh(); useUiStore.getState().addToast(t('vis.saved'))
     } catch (err) { setErrors(fieldErrors(err)) }
@@ -107,9 +109,7 @@ export default function Visitors() {
                 <Select name="id_type" label={t('vis.f.id_type')} value={f.id_type} onChange={set('id_type')} options={ID_TYPES.map(x => ({ value: x, label: t(`vis.id_types.${x}`) }))} />
                 <Input name="id_number" label={t('vis.f.id_number')} ltr value={f.id_number} onChange={set('id_number')} error={errors.id_number} />
               </div>
-              {!editing && <label className="flex flex-col gap-1 text-sm">{t('vis.f.photo')}
-                <input key={photoKey} type="file" name="photo" accept="image/jpeg,image/png,image/webp" capture="user" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} />
-                {errors.photo && <span className="text-danger text-xs">{errors.photo}</span>}</label>}
+              {!editing && <FileUpload name="photo" accept="image/png,image/jpeg,image/webp" maxSize={2} camera="user" label={t('vis.f.photo')} value={photo} onChange={setPhoto} sent={up.sent} done={up.done} error={errors.photo} />}
               <p className="text-xs text-content-muted">{t('vis.privacy_hint')}</p>
               <div className="flex gap-2"><Button type="submit" data-action="save-visitor">{editing ? t('common.save') : t('vis.check_in')}</Button>
                 {editing && <Button variant="ghost" onClick={reset}>{t('common.cancel')}</Button>}</div>

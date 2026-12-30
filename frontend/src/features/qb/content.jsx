@@ -13,11 +13,11 @@ import { Select, Textarea } from '../../components/FormField'
 export const EDITABLE = ['draft', 'rejected']
 
 /** POST a file to the writers' panel; the stored media row, or null (the error is shown) */
-export async function uploadQbFile(path, file) {
+export async function uploadQbFile(path, file, config) {
   const form = new FormData()
   form.append('file', file)
   try {
-    return (await api.post(path, form, multipart)).data.data
+    return (await api.post(path, form, { ...multipart, ...config })).data.data
   } catch (err) {
     useUiStore.getState().addToast(err.response?.data?.errors?.file?.[0] ?? err.response?.data?.message, 'error')
     return null

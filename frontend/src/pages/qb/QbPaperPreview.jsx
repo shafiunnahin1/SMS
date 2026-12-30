@@ -1,8 +1,9 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowUp, FileText, Image as ImageIcon, ImagePlus, Minus, Pencil, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react'
+import { AlignCenter, AlignJustify, AlignLeft, AlignRight, ArrowDown, ArrowUp, FileText, Image as ImageIcon, Minus, Pencil, Plus, Printer, RotateCcw, Trash2 } from 'lucide-react'
 import api from '../../api/axios'
 import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
@@ -91,7 +92,6 @@ export default function QbPaperPreview() {
   const blockMeta = useRef([])
   const paperRef = useRef(null)
   const drag = useRef(null)
-  const imageInput = useRef(null)
 
   useEffect(() => { try { window.localStorage.setItem(STORE, JSON.stringify(o)) } catch { /* private window: the settings just are not remembered */ } }, [o])
   useEffect(() => { const f = FONTS.find(x => x.value === o.font); if (f?.load) loadFont(f.load) }, [o.font])
@@ -149,10 +149,8 @@ export default function QbPaperPreview() {
     try { await downloadPaperJpg(paperRef.current, `paper-${id}-${set}.jpg`, printPrefs.pageSize, printPrefs.orientation) } catch { useUiStore.getState().addToast(t('qbpv.image_failed'), 'error') } finally { setJpgBusy(false) }
   }
   const addBox = (extra = {}) => { const box = { id: Date.now(), kind: 'text', wrap: 'topBottom', anchor: 'top', side: 'start', x: 40, y: 40, width: 240, height: 0, html: '', ...extra }; setBoxes(b => [...b, box]); setActiveBox(box.id) }
-  const addImage = (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    if (!file?.type.startsWith('image/')) return
+  const addImage = (file) => {
+    if (!file) return
     const reader = new FileReader()
     reader.onload = () => addBox({ kind: 'image', src: String(reader.result), width: 200 })
     reader.readAsDataURL(file)
@@ -610,8 +608,7 @@ export default function QbPaperPreview() {
             <label className="flex items-center gap-2"><input type="checkbox" checked={o.boxBorder} name="box_border" onChange={e => setOpt({ boxBorder: e.target.checked })} />{t('qbpv.box_border')}</label>
             <label className="flex items-center gap-2"><input type="checkbox" checked={o.boxBottomLine} name="box_bottom" onChange={e => setOpt({ boxBottomLine: e.target.checked })} />{t('qbpv.box_bottom')}</label>
             <button type="button" onClick={() => addBox()} className="rounded-token bg-primary px-3 py-2 font-medium text-on-primary" data-action="add-text-box">📝 {t('qbpv.add_box')}</button>
-            <button type="button" onClick={() => imageInput.current?.click()} className="flex items-center justify-center gap-1 rounded-token bg-primary px-3 py-2 font-medium text-on-primary" data-action="add-image"><ImagePlus aria-hidden="true" className="h-4 w-4" />{t('qbpv.add_image')}</button>
-            <input ref={imageInput} type="file" accept="image/*" className="hidden" onChange={addImage} data-testid="qb-image-input" />
+            <div className="col-span-2"><FileUpload compact accept="image/*" maxSize={null} label={t('qbpv.add_image')} onChange={addImage} inputProps={{ 'data-testid': 'qb-image-input' }} /></div>
             <p className="col-span-2 text-xs text-content-muted">{t('qbpv.drag_hint')}</p>
             <div className="col-span-2 flex flex-col gap-1"><span className="font-semibold">{t('qbpv.box_format')}</span>
               <div className="grid grid-cols-2 gap-2">

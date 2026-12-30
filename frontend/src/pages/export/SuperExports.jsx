@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
 import { useQuery } from '@tanstack/react-query'
@@ -28,14 +30,15 @@ export default function SuperExports() {
       bk.reset({})
     } catch (e) { fail(bk)(e) }
   }
+  const up = useUploadProgress()
   const onImport = async (v) => {
     try {
       const fd = new FormData()
-      if (v.file?.[0]) fd.append('file', v.file[0]); else fd.append('export_id', v.export_id)
+      if (v.file) fd.append('file', v.file); else fd.append('export_id', v.export_id)
       for (const k of ['new_slug', 'passphrase', 'status']) fd.append(k, v[k])
-      const { data } = await api.post('/super/institutions/import', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const { data } = await up.track(v.file, config => api.post('/super/institutions/import', fd, { headers: { 'Content-Type': 'multipart/form-data' }, ...config }))
       toast(t('exports.imported', { slug: data.data.slug }))
-      im.reset({ status: 'trial' })
+      im.reset({ status: 'trial', file: null })
     } catch (e) { fail(im)(e) }
   }
   return (
@@ -57,7 +60,7 @@ export default function SuperExports() {
         <h2 className="mb-2 font-semibold">{t('exports.import')}</h2>
         <form onSubmit={im.handleSubmit(onImport)} className="grid gap-3 sm:grid-cols-2" noValidate>
           <Input ltr inputMode="numeric" label={t('exports.export_id')} error={im.formState.errors.export_id?.message} {...im.register('export_id')} />
-          <Input type="file" accept=".edux" label={t('exports.or_file')} error={im.formState.errors.file?.message} {...im.register('file')} />
+          <FileUpload name="file" accept=".edux" maxSize={500} label={t('exports.or_file')} error={im.formState.errors.file?.message} value={im.watch('file')} onChange={f => { im.clearErrors('file'); im.setValue('file', f) }} sent={up.sent} done={up.done} />
           <Input ltr label={t('exports.new_slug')} error={im.formState.errors.new_slug?.message} {...im.register('new_slug', { required: t('exports.new_slug') })} />
           <Select label={t('exports.new_status')} options={['trial', 'active'].map(s => ({ value: s, label: t(`exports.inst_statuses.${s}`) }))} {...im.register('status')} />
           <Input type="password" autoComplete="off" label={t('exports.passphrase')} error={im.formState.errors.passphrase?.message} {...im.register('passphrase', { required: t('exports.passphrase') })} />

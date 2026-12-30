@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -159,16 +160,17 @@ export default function AiChat() {
   }
   const ask = () => { setFormulas([]); send(text.trim()) }
   // D166 (5) AI-Q5: the server reads the photo; its text lands in the box to be corrected before sending, formulas in MathLive
-  const readPhoto = async (file) => {
-    if (!file) return
+  const readPhoto = async (file, config) => {
+    if (!file) return false
     setReading(true)
     try {
       const form = new FormData()
       form.append('image', file)
-      const { data } = await api.post('/ai/attachments', form)
+      const { data } = await api.post('/ai/attachments', form, config)
       if (data.data.status === 'done') { setText(data.data.text); setFormulas(data.data.formulas ?? []); toast(t('ai.photo_check'), 'info') }
       else toast(data.message ?? t('common.error'), 'error')
-    } catch (e) { toast(e.response?.data?.message ?? t('common.error'), 'error') }
+      return data.data.status === 'done'
+    } catch (e) { toast(e.response?.data?.message ?? t('common.error'), 'error'); return false }
     finally { setReading(false); if (photo.current) photo.current.value = '' }
   }
   const fixFormula = (f, value) => {
@@ -247,6 +249,7 @@ export default function AiChat() {
                     <MathInsert compact initial={f.latex} label={t('ai.formula_fix')} onInsert={v => fixFormula(f, v)} />
                   </span>))}
               </div>)}
+            {canPhoto && <FileUpload compact name="ai_file" accept="image/png,image/jpeg,image/webp" maxSize={5} label={t('ai.photo')} onUpload={([file], config) => readPhoto(file, config)} />}
             <div className="flex items-end gap-2">
               {canPhoto && <>
                 <input ref={photo} type="file" accept="image/png,image/jpeg,image/webp" capture="environment" className="hidden" name="ai_photo" onChange={e => readPhoto(e.target.files?.[0])} data-testid="ai-photo-input" />

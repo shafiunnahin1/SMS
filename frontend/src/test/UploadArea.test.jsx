@@ -131,4 +131,39 @@ describe('upload area (D394 UPL.1)', () => {
       await waitFor(() => expect(got).toHaveBeenCalledWith(expect.objectContaining({ name: 'pasted.png', type: 'image/png' })))
     } finally { delete navigator.clipboard; vi.unstubAllGlobals() }
   })
+
+  // UPL.2
+  it('a list field takes several files; a closed form and a page busy reading take none', () => {
+    const got = vi.fn()
+    const area = (props, closed = false) => <fieldset disabled={closed}><FileUpload multiple maxSize={null} accept="image/*,.pdf" label="Sheets" onChange={got} {...props} /></fieldset>
+    const { rerender } = render(area({ value: [] }, true))
+    fireEvent.drop(document.body, carry(png()))
+    rerender(area({ value: [], working: 'Reading the photo' }))
+    expect(screen.getByText('Reading the photo')).toBeInTheDocument()
+    fireEvent.drop(document.body, carry(png()))
+    expect(got).not.toHaveBeenCalled()
+    rerender(area({ value: [] }))
+    expect(screen.getByText('Pictures, PDF')).toBeInTheDocument()
+    fireEvent.drop(document.body, carry(png(), png('b.png')))
+    expect(got.mock.calls[0][0].map(f => f.name)).toEqual(['a.png', 'b.png'])
+    rerender(area({ value: got.mock.calls[0][0] }))
+    expect(screen.getByText('a.png, b.png')).toBeInTheDocument()
+  })
+
+  it('the page can tell a refusal in its own way; the camera button is for a touch device', () => {
+    const [got, no] = [vi.fn(), vi.fn()]
+    const { unmount } = render(<Field onFile={got} onWrong={no} camera="user" />)
+    fireEvent.drop(document.body, carry(new File(['x'], 'a.exe')))
+    expect(no).toHaveBeenCalledWith('Only PNG, PDF')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.querySelector('[capture]')).toBeNull()
+    unmount()
+    vi.stubGlobal('matchMedia', () => ({ matches: true }))
+    try {
+      render(<Field onFile={got} camera="user" />)
+      const camera = document.querySelector('input[capture=user]')
+      fireEvent.change(camera, { target: { files: [png('me.png')] } })
+      expect(got).toHaveBeenCalledWith(expect.objectContaining({ name: 'me.png' }))
+    } finally { vi.unstubAllGlobals() }
+  })
 })

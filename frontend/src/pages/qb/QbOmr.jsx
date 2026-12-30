@@ -1,8 +1,9 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router-dom'
-import { Camera, Check, Download, Upload, X } from 'lucide-react'
+import { Camera, Check, Download, X } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { usePrint } from '../../hooks/usePrint'
@@ -122,9 +123,10 @@ function ScanTab({ id, form }) {
     <Card className="flex flex-col gap-3" data-testid="omr-scan">
       <p className="text-sm text-content-muted">{t('qbomr.scan_hint', { n: MAX_SHEETS })}</p>
       <p className="text-sm text-content-muted">{t('qbomr.photo_tips')}</p>
+      {/* read on this computer; the sheets go to the server only with "send" below */}
+      <FileUpload name="sheets" multiple maxSize={null} accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf" label={t('qbomr.upload')}
+        onChange={files => { if (files) add(files, 'upload') }} working={busy ? t('common.loading') : null} />
       <div className="flex flex-wrap gap-2">
-        <label data-write="1" className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Upload aria-hidden="true" className="h-4 w-4" />{t('qbomr.upload')}
-          <input type="file" className="sr-only" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/pdf" name="sheets" onChange={e => { add([...e.target.files], 'upload'); e.target.value = '' }} /></label>
         <label data-write="1" className="inline-flex cursor-pointer items-center gap-2 rounded-token border px-3 py-2 text-sm"><Camera aria-hidden="true" className="h-4 w-4" />{t('qbomr.camera')}
           <input type="file" className="sr-only" accept="image/*" capture="environment" name="camera" onChange={e => { add([...e.target.files], 'camera'); e.target.value = '' }} /></label>
         <Button write onClick={send} loading={busy} disabled={sheets.length === 0 || saved === sheets.length} data-action="send">{t('qbomr.send', { n: sheets.length - saved })}</Button>

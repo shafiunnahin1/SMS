@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -15,6 +17,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { dhakaDay } from '../../i18n/format'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
+const NOT_DONE = { hours: '', date: '', file: null }
 const TYPES = ['workshop', 'seminar', 'online', 'conference', 'certification']
 const FIELDS = ['title', 'provider', 'type', 'start_date', 'end_date', 'duration_hours', 'venue', 'cost', 'funded_by']
 
@@ -36,7 +39,9 @@ export default function Training() {
   const [editing, setEditing] = useState(null)
   const [errors, setErrors] = useState({})
   const [picked, setPicked] = useState([])
-  const [done, setDone] = useState({ hours: '', date: '', file: null })
+  const [typed, setDone] = useState(NOT_DONE)   // of one teacher (`id`): a certificate must not show under, or go to, another one
+  const of = (row) => (typed.id === row.id ? typed : { ...NOT_DONE, id: row.id })
+  const up = useUploadProgress()
   const [who, setWho] = useState(null)
   const [fix, setFix] = useState({})
   const history = useQuery({ queryKey: ['cpd', 'history', who], enabled: !!who, queryFn: () => api.get(`/teachers/${who}/trainings`).then(r => r.data.data) })
@@ -61,12 +66,13 @@ export default function Training() {
     try { const r = await api.post(`/training-programs/${open}/enroll`, { teacher_ids: picked }); setPicked([]); refresh(); toast(t('cpd.enrolled', { n: r.data.data.enrolled ?? picked.length })) } catch { /* interceptor */ }
   }
   const complete = async (row) => {
+    const done = of(row)
     const fd = new FormData()
     fd.append('_method', 'PATCH'); fd.append('teacher_id', row.teacher_id)
     if (done.hours !== '') fd.append('duration_hours', done.hours)
     if (done.date) fd.append('completed_date', done.date)
     if (done.file) fd.append('certificate', done.file)
-    try { await api.post(`/training-programs/${open}/complete`, fd); setDone({ hours: '', date: '', file: null }); refresh(); toast(t('cpd.completed')) } catch { /* interceptor */ }
+    try { await up.track(done.file, config => api.post(`/training-programs/${open}/complete`, fd, config)); setDone(NOT_DONE); refresh(); toast(t('cpd.completed')) } catch { /* interceptor */ }
   }
   const cancel = (row) => useUiStore.getState().openConfirm({ title: t('cpd.cancel'), description: t('cpd.cancel_hint', { name: row.teacher_name ?? '' }), confirmLabel: t('cpd.cancel'), type: 'danger',
     onConfirm: async () => { try { await api.patch(`/teacher-trainings/${row.id}/cancel`); refresh() } catch { /* interceptor */ } } })
@@ -112,9 +118,9 @@ export default function Training() {
                     {r.certificate_url && <a className="text-xs text-primary-fg underline" href={r.certificate_url} target="_blank" rel="noreferrer">{t('cpd.certificate')}</a>}
                   </div>
                   {canManage && r.status === 'planned' && <div className="flex flex-wrap items-end gap-2">
-                    <Input name="hours" type="number" ltr label={t('cpd.f.duration_hours')} placeholder={String(program.data.duration_hours ?? '')} value={done.hours} onChange={(e) => setDone({ ...done, hours: e.target.value })} />
-                    <Input name="date" type="date" ltr label={t('cpd.f.completed_date')} value={done.date} onChange={(e) => setDone({ ...done, date: e.target.value })} />
-                    <label className="flex flex-col gap-1 text-sm">{t('cpd.certificate')}<input type="file" name="certificate" accept="application/pdf,image/*" onChange={(e) => setDone({ ...done, file: e.target.files?.[0] ?? null })} /></label>
+                    <Input name="hours" type="number" ltr label={t('cpd.f.duration_hours')} placeholder={String(program.data.duration_hours ?? '')} value={of(r).hours} onChange={(e) => setDone({ ...of(r), hours: e.target.value })} />
+                    <Input name="date" type="date" ltr label={t('cpd.f.completed_date')} value={of(r).date} onChange={(e) => setDone({ ...of(r), date: e.target.value })} />
+                    <FileUpload compact name="certificate" accept=".pdf,.jpg,.jpeg,.png,.webp" maxSize={5} label={t('cpd.certificate')} area={`${t('cpd.certificate')}: ${r.teacher_name}`} value={of(r).file} onChange={file => setDone({ ...of(r), file })} sent={typed.id === r.id ? up.sent : null} />
                     <Button onClick={() => complete(r)} data-action="complete">{t('cpd.complete')}</Button>
                   </div>}
                   {canManage && r.status !== 'cancelled' && <div><Button variant="ghost" onClick={() => cancel(r)} data-action="cancel">{t('cpd.cancel')}</Button></div>}

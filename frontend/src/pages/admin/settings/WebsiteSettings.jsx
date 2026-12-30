@@ -1,3 +1,4 @@
+import FileUpload from '../../../components/FileUpload'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useForm } from 'react-hook-form'
@@ -74,15 +75,14 @@ function GeneralSettings() {
       toast(t('common.saved'))
     } catch (e) { Object.entries(e.response?.data?.errors ?? {}).forEach(([k, m]) => setError(k, { message: m[0] })) }
   }
-  const upload = async (file) => {
-    if (!file) return
+  const upload = async ([file], config) => {
     const body = new FormData(); body.append('hero', file)
-    setUploading(true)
     try {
-      const r = await api.post('/admin/settings/website/hero', body)
+      const r = await api.post('/admin/settings/website/hero', body, config)
       done({ ...q.data, hero_url: r.data.data.hero_url })
       toast(t('website.hero_done'))
-    } catch { /* the interceptor shows it */ } finally { setUploading(false) }
+      return true
+    } catch { return false }   // the interceptor shows it
   }
   if (q.isPending) return <Loader type="page" />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
@@ -125,11 +125,7 @@ function GeneralSettings() {
               ? <img src={q.data.hero_url} alt="" className="aspect-[3/1] w-full rounded-token object-cover" data-testid="hero-img" />
               : <div className="flex aspect-[3/1] w-full flex-col items-center justify-center gap-1 rounded-token bg-surface-muted text-sm text-content-muted" data-testid="hero-empty">
                   <ImageIcon aria-hidden="true" className="h-6 w-6" />{t('website.hero_none')}</div>}
-            <label data-write="1" className={`inline-flex w-fit cursor-pointer items-center gap-2 rounded-token px-3 h-10 text-sm font-medium bg-primary-soft text-primary-fg focus-within:ring-2 focus-within:ring-primary-fg ${uploading ? 'opacity-60' : ''}`}>
-              <ImagePlus aria-hidden="true" className="h-4 w-4 shrink-0" />{t(uploading ? 'website.uploading' : q.data.hero_url ? 'website.hero_change' : 'website.hero_add')}
-              <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp" disabled={uploading} onChange={e => upload(e.target.files?.[0])} data-testid="hero-input" />
-            </label>
-            <span className="text-xs text-content-muted">{t('website.hero_hint')}</span>
+            <FileUpload accept="image/png,image/jpeg,image/webp" maxSize={2} area={t('website.hero')} label={t(q.data.hero_url ? 'website.hero_change' : 'website.hero_add')} onUpload={upload} inputProps={{ 'data-testid': 'hero-input' }} />
           </div>
         </div>
         <Input label={t('website.headline')} hint={count(v.headline, 150)} maxLength={150} error={errors.headline?.message} {...register('headline')} />

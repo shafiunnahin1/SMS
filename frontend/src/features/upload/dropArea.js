@@ -6,7 +6,7 @@ export const useDropStore = create(() => ({ over: false, target: null, ask: null
 const set = useDropStore.setState
 const areas = new Map()   // id -> { el, label, take }
 
-const seen = (el) => el.isConnected && el.checkVisibility?.() !== false && !(el.closest('[data-readonly]') && el.closest('[data-write]'))
+const seen = (el) => el.isConnected && !el.querySelector('input[type=file]:disabled') && el.checkVisibility?.() !== false && !(el.closest('[data-readonly]') && el.closest('[data-write]'))
 /** the areas that may take a file now: with a window open (the last one opened) only those inside it */
 const usable = () => {
   const box = [...document.querySelectorAll('[role=dialog][aria-modal=true]')].filter(d => d.checkVisibility?.() !== false).at(-1)

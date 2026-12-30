@@ -1,3 +1,5 @@
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +22,7 @@ export default function ParentLeave() {
   const [f, setF] = useState({ child: '', from_date: '', to_date: '', reason: '' })
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
+  const up = useUploadProgress()
   const [clash, setClash] = useState([])
   const child = f.child || String(children.data?.[0]?.id ?? '')
   const send = async (e) => {
@@ -29,7 +32,7 @@ export default function ParentLeave() {
       const fd = new FormData()
       for (const k of ['from_date', 'to_date', 'reason']) fd.append(k, f[k])
       if (file) fd.append('attachment', file)
-      const { data } = await api.post(`/parent/children/${child}/leave-requests`, fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const { data } = await up.track(file, config => api.post(`/parent/children/${child}/leave-requests`, fd, { headers: { 'Content-Type': 'multipart/form-data' }, ...config }))
       useUiStore.getState().addToast(data.message)
       setClash(data.data.exam_clash ?? [])
       setF(x => ({ ...x, from_date: '', to_date: '', reason: '' })); setFile(null)
@@ -49,7 +52,7 @@ export default function ParentLeave() {
           <Input type="date" ltr label={t('student_leave.from')} value={f.from_date} onChange={e => setF(x => ({ ...x, from_date: e.target.value }))} />
           <Input type="date" ltr label={t('student_leave.to')} value={f.to_date} onChange={e => setF(x => ({ ...x, to_date: e.target.value }))} />
           <Textarea className="sm:col-span-2" label={t('student_leave.reason')} value={f.reason} onChange={e => setF(x => ({ ...x, reason: e.target.value }))} />
-          <Input type="file" accept=".pdf,.jpg,.jpeg,.png" label={t('student_leave.attachment_hint')} onChange={e => setFile(e.target.files?.[0] ?? null)} />
+          <div className="sm:col-span-2"><FileUpload accept=".pdf,.jpg,.jpeg,.png" maxSize={2} label={t('student_leave.attachment_hint')} value={file} onChange={setFile} sent={up.sent} done={up.done} /></div>
           <div className="sm:col-span-2 flex justify-end"><Button type="submit" loading={busy} disabled={!f.from_date || !f.to_date || !f.reason}>{t('student_leave.send')}</Button></div>
         </form>
         {clash.length > 0 && <p className="mt-3 text-sm" data-testid="leave-clash">{t('student_leave.exam_clash')} {clash.map((c, n) => <span key={n} dir="auto">{c.exam} · {c.subject} (<Ltr>{c.date}</Ltr>) </span>)}</p>}

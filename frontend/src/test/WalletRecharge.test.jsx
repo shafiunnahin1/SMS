@@ -108,7 +108,7 @@ describe('wallet top-up (D218 WAL.1)', () => {
     const card = await screen.findByTestId('qr-card')
     expect(card).toHaveTextContent('No QR uploaded.')
     fireEvent.change(card.querySelector('[name=qr]'), { target: { files: [new File(['x'], 'qr.png', { type: 'image/png' })] } })
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/super/wallet/bangla-qr', expect.any(FormData)))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/super/wallet/bangla-qr', expect.any(FormData), { onUploadProgress: expect.any(Function) }))
     const queue = await screen.findByTestId('queue')
     expect(queue).toHaveTextContent('Amount to be checked')
     fireEvent.click(queue.querySelector('[data-action=approve]'))
