@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import NavItem from '../layouts/parts/NavItem'
 import { buildNav, foldTabs, tabsFor } from '../nav/menu'
-import { panelNav } from '../features/admin-panel/adminPanel'
+import { mergedNav, panelNav } from '../features/admin-panel/adminPanel'
 
 // D360 MENU.1: same-work pages fold into one menu line and show as tabs; each tab keeps its own page grant
 const opts = { modules: ['fees', 'fee_installment', 'scholarships', 'accounting', 'teacher_payouts', 'cashbook', 'expenses'], release: 'R3' }
@@ -229,5 +232,49 @@ describe("the accountant's menu tab groups (D360 MENU.22)", () => {
   })
   it('without the installments module the dues page has no tabs', () => {
     expect(tabsFor(buildNav('accountant', { ...co, modules: ['fees'] }), a('fees/dues'))).toEqual([])
+  })
+})
+
+// D392 MENU.24: a teacher's menu is the own pages under the admin's groups plus the ticked admin pages (D353); the own ones fold too
+describe("the teacher's own pages (D392 MENU.24)", () => {
+  const co = { modules: ['teacher_attendance', 'hr_payroll', 'teacher_payouts', 'notices', 'substitution'], release: 'R3' }
+  const menu = (pages, o = co) => mergedNav(buildNav('teacher', o), buildNav('admin', o), pages, 'teacher')
+  const lines = (nav) => nav.flatMap(i => i.children ?? [i])
+  const PAY = ['/teacher/salary', '/teacher/leave', '/teacher/my-attendance', '/teacher/payouts']
+  const NOTE = ['/teacher/messages', '/notices']
+
+  it('salary, leave, own attendance and payouts are one line; notices and messages another; no page lost', () => {
+    const nav = menu([])
+    const folded = foldTabs(nav)
+    expect(lines(folded).map(i => i.path)).toEqual(['/teacher/dashboard', '/teacher/profile', '/teacher/substitutions', '/teacher/messages', '/teacher/salary'])
+    expect(folded.every(i => !i.children || i.children.length)).toBe(true)   // the group payouts left is gone, not empty
+    expect(lines(folded).find(i => i.path === '/teacher/salary').label).toBe('আমার বেতন ও ছুটি')
+    for (const g of [PAY, NOTE]) for (const p of g) expect(tabsFor(nav, p).map(i => i.path)).toEqual(g)
+    const shown = lines(folded).flatMap(i => (tabsFor(nav, i.path).length ? tabsFor(nav, i.path).map(x => x.path) : [i.path]))
+    expect(shown.sort()).toEqual(lines(nav).map(i => i.path).sort())
+  })
+
+  it('ticked admin pages stay their own lines and never mix with the own tabs', () => {
+    const nav = menu(['hr-payroll', 'leave', 'notices', 'teacher_payouts'])
+    const paths = lines(foldTabs(nav)).map(i => i.path)
+    for (const p of ['/admin/hr/payroll', '/admin/hr/leave', '/admin/notices', '/admin/teacher-payouts', '/teacher/salary', '/teacher/messages']) expect(paths).toContain(p)
+    expect(tabsFor(nav, '/teacher/salary').map(i => i.path)).toEqual(PAY)
+    expect(tabsFor(nav, '/admin/hr/leave').map(i => i.path)).not.toContain('/teacher/leave')
+  })
+
+  it('a single page left keeps its own name and has no tabs', () => {
+    const nav = menu([], { ...co, modules: ['teacher_payouts'] })
+    expect(lines(foldTabs(nav)).find(i => i.path === '/teacher/payouts').label).toBe('আমার পারিশ্রমিক')
+    expect(tabsFor(nav, '/teacher/payouts')).toEqual([])
+  })
+
+  it('the line is marked and its group open on every one of its tabs', () => {
+    const hr = foldTabs(menu([])).find(i => i.children?.some(c => c.path === '/teacher/salary'))
+    for (const [at, on] of [['/teacher/leave', true], ['/teacher/payouts', true], ['/teacher/dashboard', false]]) {
+      const { unmount } = render(<MemoryRouter initialEntries={[at]}><NavItem item={hr} /></MemoryRouter>)
+      expect(screen.getByRole('button').getAttribute('aria-expanded')).toBe(String(on))
+      expect(screen.getByRole('link', { hidden: true }).className.includes('font-semibold')).toBe(on)
+      unmount()
+    }
   })
 })

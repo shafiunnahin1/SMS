@@ -181,7 +181,7 @@ export const MENU = {
   teacher: [
     it('dashboard','/teacher/dashboard','ড্যাশবোর্ড',{icon:'LayoutDashboard',primary:true}),
     it('profile','/teacher/profile','আমার প্রোফাইল',{since: 'R3',icon:'UserRound'}),   // D292 PRF.1
-    it('my-attendance','/teacher/my-attendance','নিজের হাজিরা',{icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
+    it('my-attendance','/teacher/my-attendance','নিজের হাজিরা',{tab:'my-pay',icon:'CalendarCheck',module:'teacher_attendance'}),   // D383 (11) WIFI.6
     it('students','/teacher/students','ছাত্রছাত্রী',{icon:'Users',module:'students'}),   // D287 TSA.1
     it('referrals','/teacher/referrals','ভর্তির রেফারেল',{icon:'UserPlus',module:'leads',teacherFeature:'referrals'}),   // D203 REF.1
     it('attendance','/teacher/attendance','উপস্থিতি',{icon:'CalendarCheck',module:'attendance',primary:true,teacherFeature:'attendance'}),
@@ -208,12 +208,12 @@ export const MENU = {
       it('qb-papers','/teacher/question-bank/papers','প্রশ্নপত্র',{icon:'FileText',module:'question_bank',teacherFeature:'question_bank'}),
     ]},
     it('quiz','/teacher/quiz','অনলাইন পরীক্ষা',{icon:'ClipboardCheck',module:'online_quiz'}),   // D247 OQZ.2
-    it('messages','/teacher/messages','বার্তা', {icon:'MessageCircle', since: 'R2' }),
-    it('notices','/notices','নোটিশ',{icon:'Megaphone',module:'notices',teacherFeature:'notices'}),
+    it('messages','/teacher/messages','বার্তা', {tab:'my-notice',icon:'MessageCircle', since: 'R2' }),
+    it('notices','/notices','নোটিশ',{tab:'my-notice',icon:'Megaphone',module:'notices',teacherFeature:'notices'}),
     it('meetings','/teacher/meetings','অভিভাবক সভা',{icon:'Users',module:'parent_meeting'}),   // D235 MTG.2
-    it('salary','/teacher/salary','আমার বেতন',{icon:'Banknote',module:'hr_payroll',teacherFeature:'salary'}),
-    it('leave','/teacher/leave','ছুটি',{icon:'Plane',module:'hr_payroll',teacherFeature:'own_leave'}),
-    it('payouts','/teacher/payouts','আমার পারিশ্রমিক',{icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2
+    it('salary','/teacher/salary','আমার বেতন',{tab:'my-pay',icon:'Banknote',module:'hr_payroll',teacherFeature:'salary'}),
+    it('leave','/teacher/leave','ছুটি',{tab:'my-pay',icon:'Plane',module:'hr_payroll',teacherFeature:'own_leave'}),
+    it('payouts','/teacher/payouts','আমার পারিশ্রমিক',{tab:'my-pay',icon:'Banknote',module:'teacher_payouts'}),   // D223 TPO.2
     it('training','/teacher/training','আমার প্রশিক্ষণ',{icon:'GraduationCap',module:'cpd'}),   // D244 CPD.2
     it('library','/accountant/library','লাইব্রেরি জরিমানা',{icon:'Library',module:'library'}),   // D227 LIB.2
     it('hifz','/teacher/hifz','হিফজ',{icon:'BookOpen',module:'hifz'}),
@@ -379,21 +379,35 @@ export const TAB_GROUPS = { 'fee-records': 'বকেয়া, রসিদ ও
   transport: 'পরিবহন ও বাস ট্র্যাকিং',   // MENU.16: campus
   donation: 'দান ও তহবিল',   // MENU.18: specialised
   basics: 'সাধারণ সেটিং', site: 'ওয়েবসাইট ও চেহারা', memo: 'স্মারক', portals: 'শিক্ষার্থী ও অভিভাবক পোর্টাল', data: 'ডেটা আমদানি ও এক্সপোর্ট', billing: 'সাবস্ক্রিপশন ও ওয়ালেট',   // MENU.20: settings
-  'acc-dues': 'বকেয়া ও কিস্তি', 'acc-relief': 'ছাড় ও রিফান্ড', 'acc-pay': 'বেতন, অগ্রিম ও সমন্বয়' }   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs)
+  'acc-dues': 'বকেয়া ও কিস্তি', 'acc-relief': 'ছাড় ও রিফান্ড', 'acc-pay': 'বেতন, অগ্রিম ও সমন্বয়',
+  'my-pay': 'আমার বেতন ও ছুটি', 'my-notice': 'নোটিশ ও বার্তা' }   // MENU.22: the accountant's own menu (its own keys, so a ticked admin page never lands among these tabs); D392 MENU.24: the teacher's own pages
+
+// D392 MENU.24: a person's own pages (`my-` tabs) sit under different admin groups (D353); they still are one line, in the group that has
+// most of them, and that group's pages are the first tabs. Returns each own tab's pages in that order.
+const ownTabs = (nav) => {
+  const groups = {}
+  nav.forEach((g, at) => (g.children ?? [g]).forEach((i) => { if (i.tab?.startsWith('my-')) ((groups[i.tab] ??= {})[at] ??= []).push(i) }))
+  return Object.fromEntries(Object.entries(groups).map(([tab, by]) => [tab, Object.values(by).sort((a, b) => b.length - a.length).flat()]))
+}
 
 /** the menu with every tab group folded into its first visible page, and a page listed twice shown once */
 export function foldTabs(nav, translate = (l) => l) {
+  const own = ownTabs(nav)
   const fold = (list) => {
     const seen = new Set()
     const paths = new Set()
     return list.flatMap((i) => {
-      if (i.children) return [{ ...i, children: fold(i.children) }]
+      if (i.children) { const children = fold(i.children); return children.length ? [{ ...i, children }] : [] }
       if (i.path && paths.has(i.path)) return []   // two lines opening the same page show once
       if (i.path) paths.add(i.path)
       if (!i.tab) return [i]
+      if (own[i.tab]) {
+        if (own[i.tab][0] !== i) return []
+        return [own[i.tab].length > 1 ? { ...i, label: translate(TAB_GROUPS[i.tab]), tabPaths: own[i.tab].map((x) => x.path) } : i]   // one page alone keeps its own name
+      }
       if (seen.has(i.tab)) return []
       seen.add(i.tab)
-      return [{ ...i, label: translate(TAB_GROUPS[i.tab]) }]
+      return [{ ...i, label: translate(TAB_GROUPS[i.tab]), tabPaths: list.filter((x) => x.tab === i.tab).map((x) => x.path) }]   // the line is marked on each of its tabs
     })
   }
   return fold(nav)
@@ -405,7 +419,7 @@ export function tabsFor(nav, pathname) {
   const here = flat.filter((i) => i.tab && i.path && (pathname === i.path || pathname.startsWith(i.path + '/'))).sort((a, b) => b.path.length - a.path.length)[0]
   if (!here) return []
   const out = []
-  for (const i of flat) if (i.tab === here.tab && !out.some((o) => o.path === i.path)) out.push(i)
+  for (const i of ownTabs(nav)[here.tab] ?? flat) if (i.tab === here.tab && !out.some((o) => o.path === i.path)) out.push(i)
   return out.length > 1 ? out : []
 }
 

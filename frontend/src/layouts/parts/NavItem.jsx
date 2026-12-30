@@ -7,7 +7,9 @@ import { navIcon, itemIcon } from './navIcons'
 const STORE = 'nav.open-groups'
 const readOpen = () => { try { return JSON.parse(localStorage.getItem(STORE) ?? '{}') ?? {} } catch { return {} } }
 const writeOpen = (v) => { try { localStorage.setItem(STORE, JSON.stringify(v)) } catch { /* storage may be blocked */ } }
-const holds = (item, path) => (item.children ?? []).some(c => c.path && (path === c.path || path.startsWith(c.path + '/')))
+const at = (path, p) => Boolean(p) && (path === p || path.startsWith(p + '/'))
+// D392 MENU.24: a line that stands for several tabs (tabPaths) is the current one on each of them
+const holds = (item, path) => (item.children ?? []).some(c => (c.tabPaths ?? [c.path]).some(p => at(path, p)))
 
 // Layout Contract: every nav item with an active state. The active mark is border-s (it moves to the right edge in RTL).
 // Items never shrink (a long menu scrolls instead of squeezing rows together); below lg (phone drawer) a row is 44px tall with
@@ -44,7 +46,7 @@ export default function NavItem({ item, onNavigate, compact = false }) {
   const Icon = itemIcon(item)
   return (
     <NavLink to={item.path} onClick={onNavigate} title={item.label} aria-label={item.label}
-      className={({ isActive }) => `flex shrink-0 items-center h-11 lg:h-10 rounded-token text-base lg:text-sm border-s-4 ${compact ? 'justify-center w-11' : 'gap-3 px-3'} ${isActive ? 'border-primary bg-primary-soft font-semibold' : 'border-transparent hover:bg-primary-soft'}`}>
+      className={({ isActive }) => `flex shrink-0 items-center h-11 lg:h-10 rounded-token text-base lg:text-sm border-s-4 ${compact ? 'justify-center w-11' : 'gap-3 px-3'} ${isActive || item.tabPaths?.some(p => at(pathname, p)) ? 'border-primary bg-primary-soft font-semibold' : 'border-transparent hover:bg-primary-soft'}`}>
       <Icon aria-hidden="true" className="h-5 w-5 lg:h-4 lg:w-4 shrink-0" />
       {!compact && <span className="truncate">{item.label}</span>}
     </NavLink>
