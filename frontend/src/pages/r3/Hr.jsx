@@ -1,5 +1,7 @@
 import { useState } from 'react'
 export { default as StaffAttendance } from '../../features/r3/StaffAttendanceSheet'
+import MyLeavePlans from '../../features/substitution/MyLeavePlans'
+import { useModules } from '../../hooks/useModules'
 import LeaveCoverApproval from '../../features/substitution/LeaveCoverApproval'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
@@ -161,15 +163,18 @@ export function Leave() {
       create={{ label: 'r3.hr.new_leave_type', defaults: { is_paid: true }, fields: typeFields }} edit={{ fields: typeFields }} /></div>
 }
 
-/** /teacher/leave: the teacher's own requests (the API answers with their own only, and with the kinds of leave to choose from) */
+/** /teacher/leave: the teacher's own requests (the API answers with their own only, and with the kinds of leave to choose from).
+ *  D366 LCR.3: with the substitution module a new one is kept as a draft first, so substitutes can be asked before it is handed in */
 export function MyLeave() {
   const { t } = useTranslation()
+  const { has } = useModules()
+  const plan = has('substitution')
   const types = useQuery({ queryKey: ['teacher/leave', 'types'], queryFn: () => api.get('/teacher/leave').then(r => r.data.types ?? []) })
   if (types.data && !types.data.length) return <><PageHeader title={t('r3.hr.my_leave')} /><EmptyState title={t('r3.hr.no_leave_types')} /></>
-  return <ResourcePage title="r3.hr.my_leave" endpoint="teacher/leave" columns={LEAVE_COLS}
-    create={{ label: 'r3.hr.ask_leave', fields: [{ name: 'leave_type_id', label: 'r3.type', kind: 'select', required: true, wide: true,
+  return <ResourcePage title="r3.hr.my_leave" endpoint="teacher/leave" columns={LEAVE_COLS} intro={plan ? 'r3.hr.my_leave_hint' : undefined}
+    create={{ label: 'r3.hr.ask_leave', transform: v => (plan ? { ...v, draft: true } : v), fields: [{ name: 'leave_type_id', label: 'r3.type', kind: 'select', required: true, wide: true,
       choices: (types.data ?? []).map(o => ({ value: String(o.id), label: `${o.name} (${t('r3.hr.days_a_year', { n: o.max_days_per_year })})` })) }, ...LEAVE_DATES] }}
-    actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]} />
+    actions={[{ key: 'cancel', label: 'r3.hr.leave.cancel', danger: true, method: 'patch', fields: REASON, when: r => r.status === 'pending', path: r => `/hr/leaves/${r.id}/cancel` }]}><MyLeavePlans /></ResourcePage>
 }
 
 const HR_REPORTS = ['register', 'held', 'monthly-cost']

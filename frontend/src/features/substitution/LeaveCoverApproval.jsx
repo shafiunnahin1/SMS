@@ -6,6 +6,7 @@ import Card from '../../components/Card'
 import Button from '../../components/Button'
 import { Select } from '../../components/FormField'
 import { useUiStore } from '../../store/uiStore'
+import { tellRefusal } from './SlotCard'
 import Ltr from '../../components/bidi/Ltr'
 
 const newKey = () => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `${Date.now()}-${Math.random()}`)
@@ -32,7 +33,7 @@ function OneLeave({ leaveId, onDone }) {
         expected_versions: { occurrence_scope: q.data.occurrence_scope } } })
       useUiStore.getState().addToast(t('common.saved'))
       setGaps(data.cover_gaps ?? [])
-    } catch { /* the interceptor shows it (a changed plan is 409: the list reloads) */ } finally { setBusy(false); onDone() }
+    } catch (e) { tellRefusal(e) /* a changed plan is 409: the list reloads */ } finally { setBusy(false); onDone() }
   }
   return (
     <Card className="flex flex-col gap-3" data-testid="leave-cover-approval">

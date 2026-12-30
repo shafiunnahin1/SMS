@@ -22,6 +22,7 @@ import MoreRows, { useMoreRows } from '../list/moreRows'
 // R3.12: one list page for the R3 money/HR screens. The page config names the endpoint, the columns, the create form and the row
 // actions; the server decides everything (roles, module, amounts) - a refused action shows the server's message, nothing is computed here.
 // `views`: a row button that only shows something (`onOpen(row)`), so it stays for a person who may only read.
+// `children` stand between the title and the list.
 // `createWith`: { label, Form } for a new row that needs more than a list of fields; Form gets onClose and onSaved.
 // Column kinds: money (taka, LTR), status (StatusBadge), date (LTR), text (dir=auto). Field kinds: text, money, date, select, checkbox, textarea.
 // every row of a paged list (25 a page by default): a chooser that stops at the 25th person would hide the rest
@@ -88,7 +89,7 @@ function FormModal({ open, title, fields, defaults, onClose, onSubmit }) {
   )
 }
 
-export default function ResourcePage({ title, endpoint, params, columns, create, createWith, edit, actions = [], views = [], pdfs = [], intro }) {
+export default function ResourcePage({ title, endpoint, params, columns, create, createWith, edit, actions = [], views = [], pdfs = [], intro, children }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   const qc = useQueryClient()
@@ -151,6 +152,7 @@ export default function ResourcePage({ title, endpoint, params, columns, create,
       <PageHeader title={t(title)} subtitle={intro ? t(intro) : undefined}
         actions={create ? <Button onClick={() => setForm({ mode: 'create' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(create.label)}</Button>
           : createWith ? <Button onClick={() => setForm({ mode: 'with' })}><Plus aria-hidden="true" className="h-4 w-4" />{t(createWith.label)}</Button> : null} />
+      {children}
       <Card><List columns={cols} rows={list.rows} loading={list.isPending} error={list.isError && !list.rows.length} onRetry={list.refetch} /><MoreRows list={list} /></Card>
       {form?.mode === 'with' && <createWith.Form onClose={() => setForm(null)} onSaved={() => { qc.invalidateQueries({ queryKey: [endpoint] }); setForm(null) }} />}
       {modal && <FormModal open title={modal.title} fields={modal.fields} defaults={modal.defaults} onClose={() => setForm(null)} onSubmit={modal.submit} />}
