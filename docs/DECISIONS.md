@@ -697,3 +697,4 @@ R3.3 draft checkpoint focused evidence: py -3.14 %TEMP%/school-r33-contract-prob
 - 2026-12-30 · TCH.1 (D390) · the mobile app · login refused for them: it has no pages for a teacher without an institution and its lists would show the others · D390 (4)
 - 2026-12-30 · TCH.1 (D390) · the same mobile with a student's account or a teacher's account in an institution · allowed, the hosts are apart; only one active teacher account per mobile on the teachers host · D390 (4)
 - 2026-12-30 · TCH.1 (D390) · the wallet before TCH.2 · it can be recharged, but nothing can be bought yet; the page says so · D390 (4)
+- 2026-12-30 · GIFT.3 (D390) · who gets the student opening balance: only self-registered students, or also those an institution adds · every new student, the owner's answer ("সবাই"); the code already does this, nothing changed · D390 (3) 1
