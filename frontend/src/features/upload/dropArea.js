@@ -1,0 +1,68 @@
+import { create } from 'zustand'
+
+// D394 (1) UPL.1: every open upload area says it is here; a file dropped or pasted anywhere on the page goes to it. Nothing is ever sent
+// by this file: an area only shows what it was given (components/FileUpload.jsx).
+export const useDropStore = create(() => ({ over: false, target: null, ask: null }))
+const set = useDropStore.setState
+const areas = new Map()   // id -> { el, label, take }
+
+const seen = (el) => el.isConnected && el.checkVisibility?.() !== false && !(el.closest('[data-readonly]') && el.closest('[data-write]'))
+/** the areas that may take a file now: with a window open (the last one opened) only those inside it */
+const usable = () => {
+  const box = [...document.querySelectorAll('[role=dialog][aria-modal=true]')].filter(d => d.checkVisibility?.() !== false).at(-1)
+  return [...areas].map(([id, a]) => ({ id, ...a })).filter(a => seen(a.el) && (!box || box.contains(a.el)))
+}
+const under = (list, node) => list.find(a => a.el.contains(node))
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes('Files')
+const give = (files, list, direct) => {
+  if (direct) return direct.take(files)
+  if (list.length === 1) return list[0].take(files)
+  if (list.length > 1) set({ ask: { files, areas: list.map(({ id, label }) => ({ id, label })) } })
+  return undefined
+}
+
+const onOver = (e) => {
+  if (!hasFiles(e)) return
+  e.preventDefault()   // else the browser would leave the page and open the file
+  const list = usable()
+  if (e.dataTransfer) e.dataTransfer.dropEffect = list.length ? 'copy' : 'none'
+  const [over, target] = [list.length > 0, under(list, e.target)?.id ?? null]
+  const now = useDropStore.getState()
+  if (now.over !== over || now.target !== target) set({ over, target })
+}
+const onLeave = (e) => { if (!e.relatedTarget) set({ over: false, target: null }) }
+const onDrop = (e) => {
+  set({ over: false, target: null })
+  if (e.defaultPrevented || !hasFiles(e)) return
+  e.preventDefault()
+  const files = [...e.dataTransfer.files]
+  const list = usable()
+  if (files.length) give(files, list, under(list, e.target))
+}
+const onPaste = (e) => {
+  const files = [...(e.clipboardData?.files ?? [])]
+  if (e.defaultPrevented || !files.length) return
+  const field = e.target.closest?.('textarea, input, [contenteditable]')
+  // words copied in a text field stay words, also when a picture of them came along (a spreadsheet does that); a rich text keeps its own pictures
+  if (field && (field.isContentEditable || field.hasAttribute('contenteditable') || [...e.clipboardData.types].includes('text/plain'))) return
+  const list = usable()
+  if (!list.length) return
+  e.preventDefault()
+  give(files, list, under(list, e.target))
+}
+const EVENTS = { dragenter: onOver, dragover: onOver, dragleave: onLeave, drop: onDrop, paste: onPaste }
+
+export function addArea(id, area) {
+  if (!areas.size) for (const [k, f] of Object.entries(EVENTS)) document.addEventListener(k, f)
+  areas.set(id, area)
+  return () => {
+    areas.delete(id)
+    if (!areas.size) { for (const [k, f] of Object.entries(EVENTS)) document.removeEventListener(k, f); set({ over: false, target: null, ask: null }) }
+  }
+}
+export function choose(id) {
+  const { ask } = useDropStore.getState()
+  set({ ask: null })
+  if (ask) areas.get(id)?.take(ask.files)
+}
+export const closeAsk = () => set({ ask: null })

@@ -9,6 +9,8 @@ import { fmtDate, fmtMoney } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
@@ -34,6 +36,7 @@ export default function WalletRecharge() {
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
+  const { sent, done, track } = useUploadProgress()
   const [recharging, setRecharging] = useState(false)
   const [params, setParams] = useSearchParams()
   const back = params.get('recharge')
@@ -58,7 +61,7 @@ export default function WalletRecharge() {
     Object.entries(f).forEach(([k, v]) => { if (v !== '' && (k !== 'payer_account' || qr)) fd.append(k, v) })
     if (file) fd.append('receipt', file)
     try {
-      await api.post('/wallet/recharge-requests', fd)
+      await track(file, config => api.post('/wallet/recharge-requests', fd, ...(config ? [config] : [])))
       useUiStore.getState().addToast(t('wallet.requested'))
       setF(blank); setFile(null); e.target.reset()
     } catch (err) {
@@ -93,10 +96,8 @@ export default function WalletRecharge() {
             <Input name="amount" label={t('wallet.amount')} hint={t('wallet.min', { min: d.min })} inputMode="decimal" ltr value={f.amount} onChange={set('amount')} error={errors.amount} required={!qr} />
             <Input name="trx_reference" label={t('wallet.trx_reference')} hint={t('wallet.trx_hint')} ltr value={f.trx_reference} onChange={set('trx_reference')} error={errors.trx_reference} required={!qr} maxLength={100} />
             <div className="flex flex-col gap-1 text-sm">
-              <label htmlFor="wallet-receipt">{t(qr ? 'wallet.receipt_or' : 'wallet.receipt')}</label>
-              <input id="wallet-receipt" name="receipt" type="file" accept="image/jpeg,image/png,application/pdf" required={!qr} onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+              <FileUpload label={t(qr ? 'wallet.receipt_or' : 'wallet.receipt')} name="receipt" accept="image/jpeg,image/png,application/pdf" maxSize={5} required={!qr} value={file} onChange={setFile} sent={sent} done={done} error={errors.receipt} />
               <span className="text-xs text-content-muted">{t('wallet.receipt_hint')}</span>
-              {errors.receipt && <span className="text-xs text-red-600">{errors.receipt}</span>}
             </div>
             <Input name="note" label={t('wallet.note')} value={f.note} onChange={set('note')} maxLength={255} />
             <div><Button type="submit" disabled={busy} data-action="send">{t('wallet.send')}</Button></div>

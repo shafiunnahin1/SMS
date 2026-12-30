@@ -10,6 +10,7 @@ import { useTabTitle } from './features/brand/institutionName'
 import { makeRouter } from './router'
 import Loader from './components/Loader'
 import { makeQueryClient } from './lib/queryClient'
+import UploadHost from './features/upload/UploadHost'
 import Toaster from './components/Toaster'
 import ConfirmModal from './components/ConfirmModal'
 import { ErrorState } from './components/StateViews'
@@ -35,6 +36,7 @@ export default function App() {
           <UIProvider>
             <Routes />
             <Toaster />
+            <UploadHost />   {/* D394 UPL.1 */}
             <ConfirmModal />
           </UIProvider>
         </I18nProvider>

@@ -33,7 +33,7 @@ describe('wallet top-up (D218 WAL.1)', () => {
     const file = new File(['x'], 'slip.png', { type: 'image/png' })
     fireEvent.change(form.querySelector('[name=receipt]'), { target: { files: [file] } })
     fireEvent.submit(form)
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/wallet/recharge-requests', expect.any(FormData)))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/wallet/recharge-requests', expect.any(FormData), { onUploadProgress: expect.any(Function) }))
     const fd = api.post.mock.calls[0][1]
     expect([fd.get('amount'), fd.get('method'), fd.get('trx_reference'), fd.get('receipt').name]).toEqual(['1', 'bkash', 'BK9XA1', 'slip.png'])
   })
@@ -76,7 +76,7 @@ describe('wallet top-up (D218 WAL.1)', () => {
     expect(form.querySelector('[name=receipt]')).not.toBeRequired()
     fireEvent.change(form.querySelector('[name=receipt]'), { target: { files: [new File(['x'], 'slip.pdf', { type: 'application/pdf' })] } })
     fireEvent.submit(form)
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/wallet/recharge-requests', expect.any(FormData)))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/wallet/recharge-requests', expect.any(FormData), { onUploadProgress: expect.any(Function) }))
     const fd = api.post.mock.calls[0][1]
     expect([fd.get('method'), fd.get('amount'), fd.get('trx_reference'), fd.get('payer_account'), fd.get('receipt').name]).toEqual(['bangla_qr', null, null, null, 'slip.pdf'])
   })

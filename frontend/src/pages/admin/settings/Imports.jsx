@@ -39,19 +39,18 @@ export default function Imports() {
   const { locale } = useLocale()
   const qc = useQueryClient()
   const [jobId, setJobId] = useState(null)
-  const [uploading, setUploading] = useState(false)
   const [kind, setKind] = useState(() => { try { const k = new URLSearchParams(window.location.search).get('kind'); return k && KINDS[k] ? k : 'students' } catch { return 'students' } })   // D224 SYL.3: ?kind=syllabus
   const term = useTerms()
   const jobs = useQuery({ queryKey: ['imports'], queryFn: () => api.get('/imports').then(r => r.data.data) })
 
-  const upload = async ([file]) => {
-    setUploading(true)
+  const upload = async ([file], config) => {
     try {
       const fd = new FormData(); fd.append('kind', kind); fd.append('file', file)
-      const { data } = await api.post('/imports', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const { data } = await api.post('/imports', fd, { ...config, headers: { 'Content-Type': 'multipart/form-data' } })
       qc.invalidateQueries({ queryKey: ['imports'] })
       setJobId(data.data.id)
-    } catch (e) { err(e) } finally { setUploading(false) }
+      return true
+    } catch (e) { err(e); return false }
   }
   if (jobId) return <ImportJob id={jobId} onBack={() => { setJobId(null); qc.invalidateQueries({ queryKey: ['imports'] }) }} />
   return (
@@ -64,7 +63,7 @@ export default function Imports() {
         <Select label={t('imports.kind')} value={kind} onChange={e => setKind(e.target.value)}
           options={Object.keys(KINDS).map(k => ({ value: k, label: t(`imports.kinds.${k}`) }))} />
         {['fee_history', 'results'].includes(kind) && <p className="text-sm text-content-muted">{t('imports.kept_note')}</p>}
-        {uploading ? <Loader type="skeleton" rows={2} /> : <FileUpload accept=".xlsx,.csv" maxSize={5} label={t('imports.upload')} onUpload={upload} />}
+        <FileUpload accept=".xlsx,.csv" maxSize={5} label={t('imports.upload')} onUpload={upload} />
       </Card>
       <Card>
         <h2 className="font-semibold mb-2">{t('imports.history')}</h2>

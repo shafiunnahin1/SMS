@@ -12,6 +12,8 @@ import { fmtDate } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import StatusBadge from '../../components/StatusBadge'
@@ -34,6 +36,7 @@ export default function HomeworkTeacher() {
   const [form, setForm] = useState(null)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
+  const { sent, track } = useUploadProgress()
   const [open, setOpen] = useState(null)   // the homework whose submissions are shown
 
   const subject = opts.data?.subjects.find(s => String(s.id) === String(form?.subject_id))
@@ -45,7 +48,7 @@ export default function HomeworkTeacher() {
     for (const k of ['batch_id', 'teacher_id', 'title', 'description', 'due_date']) if (form[k]) fd.append(k, form[k])
     if (form.file) fd.append('file', form.file)
     try {
-      await api.post('/homework', fd)
+      await track(form.file, config => api.post('/homework', fd, ...(config ? [config] : [])))
       useUiStore.getState().addToast(t('common.saved'))
       setForm(null); qc.invalidateQueries({ queryKey: ['homework'] })
     } catch (e) {
@@ -87,7 +90,7 @@ export default function HomeworkTeacher() {
             <Input className="sm:col-span-2" label={t('hw.title_field')} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} name="title" maxLength={150} error={errors.title} />
             <Textarea className="sm:col-span-2" label={t('hw.description')} rows={4} value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))} name="description" maxLength={5000} />
             <Input label={t('hw.due_date')} type="date" ltr value={form.due_date} onChange={e => setForm(f => ({ ...f, due_date: e.target.value }))} name="due_date" error={errors.due_date} />
-            <Input label={t('hw.file')} type="file" accept=".pdf,image/*" onChange={e => setForm(f => ({ ...f, file: e.target.files?.[0] ?? null }))} name="file" error={errors.file} />
+            <div className="sm:col-span-2"><FileUpload label={t('hw.file')} accept=".pdf,.jpg,.jpeg,.png,.webp" maxSize={5} value={form.file} onChange={file => setForm(f => ({ ...f, file }))} sent={sent} name="file" error={errors.file} /></div>
             <div className="sm:col-span-2 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setForm(null)}>{t('common.cancel')}</Button>
               <Button write onClick={save} loading={busy} disabled={!subject || !form.title.trim() || (subject.batch_ids && !form.batch_id) || (isAdmin && !form.teacher_id)} data-action="save">{t('hw.give')}</Button>

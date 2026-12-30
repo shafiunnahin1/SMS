@@ -9,10 +9,12 @@ import { fmtDate } from '../../i18n/format'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
+import FileUpload from '../../components/FileUpload'
+import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import Loader from '../../components/Loader'
 import StatusBadge from '../../components/StatusBadge'
 import { EmptyState, ErrorState } from '../../components/StateViews'
-import { Input, Textarea } from '../../components/FormField'
+import { Textarea } from '../../components/FormField'
 
 // D212 /student/homework (and, read-only for one child, /parent/homework): the homework, its file, the own submission with its grade and
 // feedback; a student submits text and / or a file (again until it is graded)
@@ -25,6 +27,7 @@ export function HomeworkList({ items, subs, canSubmit }) {
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
+  const { sent, track } = useUploadProgress()
   const byHw = Object.fromEntries((subs ?? []).map(s => [s.homework_id, s]))
   const submit = async (h) => {
     setBusy(true)
@@ -32,7 +35,7 @@ export function HomeworkList({ items, subs, canSubmit }) {
     if (text.trim()) fd.append('text_answer', text.trim())
     if (file) fd.append('file', file)
     try {
-      await api.post(`/homework/${h.id}/submit`, fd)
+      await track(file, config => api.post(`/homework/${h.id}/submit`, fd, ...(config ? [config] : [])))
       useUiStore.getState().addToast(t('hw.sent'))
       setOpen(null); setText(''); setFile(null); qc.invalidateQueries({ queryKey: ['homework'] })
     } catch { /* the interceptor shows the error */ } finally { setBusy(false) }
@@ -53,12 +56,12 @@ export function HomeworkList({ items, subs, canSubmit }) {
             {sub?.grade || sub?.feedback ? <p className="text-sm">{t('hw.grade')}: <strong>{sub.grade ?? '—'}</strong>{sub.feedback ? ` · ${sub.feedback}` : ''}</p> : null}
             <div className="flex flex-wrap gap-2">
               {h.has_file && <Button variant="secondary" onClick={() => preview(`/homework/${h.id}/file`)} data-action="file">{t('hw.open_file')}</Button>}
-              {canSubmit && sub?.status !== 'graded' && open !== h.id && <Button onClick={() => setOpen(h.id)} data-action="open-submit">{sub ? t('hw.resubmit') : t('hw.submit')}</Button>}
+              {canSubmit && sub?.status !== 'graded' && open !== h.id && <Button onClick={() => { setFile(null); setOpen(h.id) }} data-action="open-submit">{sub ? t('hw.resubmit') : t('hw.submit')}</Button>}
             </div>
             {open === h.id && (
               <div className="flex flex-col gap-2" data-testid="submit-form">
                 <Textarea label={t('hw.answer')} rows={4} value={text} onChange={e => setText(e.target.value)} name="text_answer" maxLength={10000} />
-                <Input label={t('hw.file')} type="file" accept=".pdf,image/*" onChange={e => setFile(e.target.files?.[0] ?? null)} name="file" />
+                <FileUpload label={t('hw.file')} accept=".pdf,.jpg,.jpeg,.png,.webp" maxSize={5} value={file} onChange={setFile} sent={sent} name="file" />
                 <div className="flex gap-2">
                   <Button variant="secondary" onClick={() => setOpen(null)}>{t('common.cancel')}</Button>
                   <Button onClick={() => submit(h)} loading={busy} disabled={!text.trim() && !file} data-action="submit">{t('hw.submit')}</Button>

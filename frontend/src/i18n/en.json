@@ -561,7 +561,18 @@
    "suspended": "The institution's subscription is suspended — read only. Please contact the platform."
   },
   "upload": {
-   "choose": "Choose a file or drop it here",
+   "choose": "Choose, drop or paste a file",
+   "file": "File",
+   "drop_here": "Drop it here",
+   "which": "Where should the file go?",
+   "only_one": "One file at a time here",
+   "sending": "Uploading… {{n}}%",
+   "done": "Uploaded: {{name}}",
+   "change": "press to change",
+   "send": "Upload",
+   "remove": "Remove",
+   "paste": "Paste",
+   "nothing_to_paste": "No copied file was found",
    "limits": "{{types}} · up to {{max}} MB",
    "too_big": "The file is larger than {{max}} MB",
    "wrong_type": "Only {{types}}"
