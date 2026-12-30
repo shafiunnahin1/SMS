@@ -82,6 +82,22 @@ describe('the approver and the substitutes (D366 LCR.4)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('shows the days the person has, has used and has left, in this year and in the year of the leave (D393 LVF.1)', async () => {
+    const base = api.get.getMockImplementation()
+    api.get.mockImplementation((url, c) => (url === '/hr/leaves/balance' ? Promise.resolve({ data: { data: [{ leave_type_id: 2, name: 'Casual', year: c.params.year, allowed: 10, used: 3, remaining: 7, pending: 2 }, { leave_type_id: 3, name: 'Sick', year: c.params.year, allowed: 14, used: 1, remaining: 13, pending: 0 }] } }) : base(url, c)))
+    leaves = [leave(), leave({ id: 5, user_id: null, staff_id: 7, name: 'Office' })]
+    at()
+    const card = await screen.findByTestId('leave-cover-approval')
+    const tables = await within(card).findAllByTestId('leave-balance')
+    expect(tables).toHaveLength(2); expect(tables[1]).toHaveTextContent('2090')
+    expect(within(tables[1]).getAllByRole('row').map(r => r.textContent)).toEqual(['TypeAllowedUsedLeftWaiting', 'Casual10372', 'Sick141130', 'Total used4'])
+    const buttons = await screen.findAllByRole('button', { name: 'Leave days' })
+    fireEvent.click(buttons[1])                                                                           // a staff member has it in the list
+    const box = await screen.findByRole('dialog')
+    await within(box).findAllByTestId('leave-balance')
+    expect(api.get).toHaveBeenCalledWith('/hr/leaves/balance', { params: { type: 'staff', id: 7, year: 2090 } })
+  })
+
   it('leaves out the own leave, and everything about substitutes without the module', async () => {
     useAuthStore.setState({ user: { id: 30, role: 'admin' } })
     const { unmount } = at()

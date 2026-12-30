@@ -13,6 +13,7 @@ import { clean } from '../academic/useCrud'
 import { useOptions, usePayees } from '../r3/ResourcePage'
 import { newKey } from './cover'
 import PeriodChoices from './PeriodChoices'
+import LeaveBalance from '../hr/LeaveBalance'
 
 // The new-leave form of the leave page. As before it makes a request that waits for approval. D366 (8) LCR.4: ticked "asked by
 // phone", the leave is approved in the same step, with the substitutes of a teacher's periods chosen here.
@@ -61,6 +62,7 @@ export default function LeaveEntry({ onClose, onSaved }) {
         <Input label={t('r3.from')} type="date" ltr error={errors.from_date?.message} {...register('from_date', need('r3.from'))} />
         <Input label={t('r3.to')} type="date" ltr error={errors.to_date?.message} {...register('to_date', need('r3.to'))} />
         <div className="sm:col-span-2"><Input label={t('r3.reason')} error={errors.reason?.message} {...register('reason')} /></div>
+        {who && <div className="sm:col-span-2"><LeaveBalance leave={{ [teacher ? 'user_id' : 'staff_id']: Number(who.split(':')[1]), from_date: from, to_date: to }} /></div>}
         <label className="flex items-start gap-2 text-sm sm:col-span-2"><input type="checkbox" className="mt-1" {...register('approve')} /><span>{t('substitution.by_phone')}<span className="block text-content-muted">{t('substitution.by_phone_hint')}</span></span></label>
         {wanted && <div className="flex flex-col gap-2 sm:col-span-2" data-testid="entry-periods">
           {plan.isPending ? <p className="text-sm text-content-muted">…</p> : plan.isError ? <p className="text-sm">{t('common.error')} <Button variant="ghost" onClick={() => plan.refetch()}>{t('common.retry')}</Button></p>

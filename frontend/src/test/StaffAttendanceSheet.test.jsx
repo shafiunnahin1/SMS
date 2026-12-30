@@ -75,10 +75,11 @@ describe('leave', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/hr/leaves', { ...who, leave_type_id: '2', from_date: '2027-01-03', to_date: '2027-01-04' }))
   })
   it('a teacher asks for their own, or is told that no type is set yet', async () => {
-    answer({ '/teacher/leave': { data: [], types: [{ id: 2, name: 'Casual', max_days_per_year: 10 }] } })
+    answer({ '/teacher/leave': { data: [], types: [{ id: 2, name: 'Casual', max_days_per_year: 10 }], balance: [{ leave_type_id: 2, name: 'Casual', year: 2026, allowed: 10, used: 4, remaining: 6, pending: 1 }] } })
     const { unmount } = wrap(<MyLeave />)
     fireEvent.click(await screen.findByRole('button', { name: 'Ask for leave' }))
     await screen.findByRole('option', { name: 'Casual (10 days a year)' })
+    expect(screen.getByTestId('leave-balance')).toHaveTextContent('Casual10461')   // D393 LVF.1
     unmount(); answer({ '/teacher/leave': { data: [], types: [] } }); wrap(<MyLeave />)
     await screen.findByText('No leave type is set yet; tell the admin.')
   })

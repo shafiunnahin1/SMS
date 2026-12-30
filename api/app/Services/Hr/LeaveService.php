@@ -68,6 +68,28 @@ class LeaveService
         return $count;
     }
 
+    /** D393 (1) LVF.1: per leave type the days allowed, used (approved) and left in a calendar year; those waiting for a decision stand apart */
+    public function balance(?int $userId, ?int $staffId, int $year): array
+    {
+        $waiting = [];
+        foreach ($this->query($userId, $staffId)->where('status', 'pending')->where('from_date', '<=', $year.'-12-31')->where('to_date', '>=', $year.'-01-01')->get() as $leave) {
+            $days = array_filter($this->calendar->dates($leave->from_date->toDateString(), $leave->to_date->toDateString()), fn ($date) => (int) substr($date, 0, 4) === $year);
+            $waiting[$leave->leave_type_id] = ($waiting[$leave->leave_type_id] ?? 0) + count($days);
+        }
+        return LeaveType::orderBy('id')->get()->map(function ($type) use ($userId, $staffId, $year, $waiting) {
+            $used = $this->consumed($userId, $staffId, $type->id, $year);
+            return ['leave_type_id' => $type->id, 'name' => $type->name, 'year' => $year, 'allowed' => $type->max_days_per_year, 'used' => $used,
+                'remaining' => max(0, $type->max_days_per_year - $used), 'pending' => $waiting[$type->id] ?? 0];
+        })->all();
+    }
+
+    /** the teacher's own, this year; null when an old approval has no record of its days - their page opens all the same */
+    public function ownBalance(int $userId): ?array
+    {
+        try { return $this->balance($userId, null, now()->year); }
+        catch (BusinessException) { return null; }
+    }
+
     private function check(array $input, array $dates, LeaveType $type, User $actor, ?int $exclude = null): void
     {
         $overlap = $this->query($input['user_id'] ?? null, $input['staff_id'] ?? null)

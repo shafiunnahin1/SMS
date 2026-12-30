@@ -22,7 +22,8 @@ class LeaveController extends Controller
     public function mine(HrQueryRequest $request)
     {
         return LeaveResource::collection(LeaveApplication::with(['user:id,name','staff:id,name','type:id,name'])->where('user_id',$request->user()->id)->orderByDesc('id')->paginate($request->integer('per_page',25)))
-            ->additional(['success'=>true,'types'=>\App\Http\Resources\LeaveTypeResource::collection(LeaveType::orderBy('id')->get())]);   // the teacher's own page asks for one of these
+            ->additional(['success'=>true,'types'=>\App\Http\Resources\LeaveTypeResource::collection(LeaveType::orderBy('id')->get()),   // the teacher's own page asks for one of these
+                'balance'=>app(LeaveService::class)->ownBalance($request->user()->id)]);   // D393 (1) LVF.1
     }
     public function store(LeaveRequest $request,LeaveService $service)
     {
@@ -71,10 +72,6 @@ class LeaveController extends Controller
         if(!isset($data['type'],$data['id'])) abort(422);
         $teacher=$data['type']==='teacher';
         $service->payee($teacher?(int)$data['id']:null,$teacher?null:(int)$data['id']);
-        $year=(int)($data['year']??now()->year);
-        return response()->json(['success'=>true,'data'=>LeaveType::orderBy('id')->get()->map(function($type) use($service,$data,$teacher,$year) {
-            $used=$service->consumed($teacher?(int)$data['id']:null,$teacher?null:(int)$data['id'],$type->id,$year);
-            return ['leave_type_id'=>$type->id,'year'=>$year,'allowed'=>$type->max_days_per_year,'used'=>$used,'remaining'=>max(0,$type->max_days_per_year-$used)];
-        })]);
+        return response()->json(['success'=>true,'data'=>$service->balance($teacher?(int)$data['id']:null,$teacher?null:(int)$data['id'],(int)($data['year']??now()->year))]);
     }
 }

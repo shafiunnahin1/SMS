@@ -30,4 +30,25 @@ class LeaveBalanceTest extends LeaveTestCase
         catch (ValidationException $e) { $this->assertArrayHasKey('leave_type_id',$e->errors()); }
         $this->assertSame('pending',$b->fresh()->status);
     }
+
+    public function test_the_days_allowed_used_left_and_waiting_are_shown_to_the_approver_and_the_teachers_own(): void
+    {
+        $this->travelTo('2026-10-01 09:00:00');
+        [$i,$admin,$staff,$type]=$this->setupHr();$type->update(['name'=>'Casual','max_days_per_year'=>5]);[$teacher]=$this->teacher($i);$h=$this->hostOf($i);
+        $ask=fn(string $from,string $to,array $more=[])=>$this->api('POST',$h,'teacher/leave',$teacher,$more+['leave_type_id'=>$type->id,'from_date'=>$from,'to_date'=>$to])->assertCreated()->json('data.id');
+        $used=$ask('2026-10-20','2026-10-21');
+        $this->api('PATCH',$h,"hr/leaves/{$used}/approve",$admin)->assertOk();
+        $ask('2026-12-31','2027-01-01');                                                       // waits, one day in each year
+        $ask('2026-11-10','2026-11-10',['draft'=>true]);                                       // a draft counts nowhere
+        $row=fn(int $year,int $u,int $p)=>['leave_type_id'=>$type->id,'name'=>'Casual','year'=>$year,'allowed'=>5,'used'=>$u,'remaining'=>5-$u,'pending'=>$p];
+        $this->api('GET',$h,'teacher/leave',$teacher)->assertOk()->assertJsonPath('balance',[$row(2026,2,1)]);
+        $this->api('GET',$h,"hr/leaves/balance?type=teacher&id={$teacher->id}",$admin)->assertOk()->assertJsonPath('data',[$row(2026,2,1)]);
+        $this->api('GET',$h,"hr/leaves/balance?type=teacher&id={$teacher->id}&year=2027",$admin)->assertOk()->assertJsonPath('data',[$row(2027,0,1)]);
+        $this->api('GET',$h,"hr/leaves/balance?type=staff&id={$staff->id}",$admin)->assertOk()->assertJsonPath('data',[$row(2026,0,0)]);
+        $this->api('GET',$h,"hr/leaves/balance?type=staff&id={$staff->id}",$teacher)->assertForbidden();   // nobody else's
+
+        // an old approval without a record of its days: the own page opens, without the table
+        \App\Support\Tenancy::as($i,fn()=>AuditLog::where('model','LeaveApplication')->where('model_id',$used)->delete());
+        $this->api('GET',$h,'teacher/leave',$teacher)->assertOk()->assertJsonPath('balance',null)->assertJsonCount(3,'data');
+    }
 }

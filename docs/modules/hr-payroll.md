@@ -23,7 +23,7 @@ Module key: `hr_payroll` (ছুটি-অংশ শিক্ষক ও কর�
 | GET | `/hr/leaves` | ছুটির তালিকা (Admin; ফিল্টার: ধরন, স্থিতি, মাস, ব্যক্তি) |
 | POST | `/hr/leaves` | ছুটির আবেদন (Admin কারো হয়ে; শিক্ষক নিজের) |
 | PATCH | `/hr/leaves/{id}/approve` · `/reject` · `/cancel` | সিদ্ধান্ত |
-| GET | `/hr/leaves/balance?type=&id=` | চলতি বছরের অবশিষ্ট |
+| GET | `/hr/leaves/balance?type=&id=` | প্রতিটি ধরনের `allowed`, `used`, `remaining`, `pending` (চলতি বছর, বা `year=`); শিক্ষকের নিজেরটি `GET /teacher/leave`-এর `balance` (D393 LVF.1) |
 
 ## পাতা
 `/admin/hr/leave` (তালিকা ও অনুমোদন), `/teacher/leave` (নিজের আবেদন ও অবশিষ্ট)।
