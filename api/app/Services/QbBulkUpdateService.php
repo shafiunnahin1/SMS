@@ -18,8 +18,10 @@ class QbBulkUpdateService
 {
     private const JSON = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
     private const DIR = 'platform/qb-updates';
+    private const PICTURE = '/data-qmx-media=\\\\?["\']?(\d{1,10})/';
     private const KEEP_DAYS = 7;
     private const TEXT_MAX = 20000;                                     // as QbQuestionRequest
+    private const PICTURES_MAX = 10;                                    // as QbQuestionRequest's media_ids: with more, the editor could not save the question
     private const SHOWN_PICTURE = 900000000;                            // a picture not in the bank yet gets a number no qb_media row has
     /** what the downloaded list says about a question; read to check that the id is the right one, or not at all */
     private const TOLD = ['file', 'file_index', 'record_index', 'type', 'status', 'question_text', 'labels'];
@@ -276,9 +278,25 @@ class QbBulkUpdateService
                     'note' => $words, 'place' => collect($o->only(['board', 'institution_name', 'exam_type', 'year']))->filter()->implode(' · ')];
             }
         }
+        if (($n = $this->picturesAfter($q, $changes, $pictures)) > max(self::PICTURES_MAX, $q->media->count())) $err('too_many_pictures', ['n' => $n]);
         $told = $raw['question_text'] ?? null;
         return ['errors' => $errors, 'changes' => $errors ? [] : $changes, 'seen' => $this->state($q),
             'other_text' => (is_string($told) && trim($told) !== '' && $this->plain($told) !== $this->plain($q->question_text)) || (is_string($raw['type'] ?? null) && $raw['type'] !== '' && $raw['type'] !== $q->type?->slug)];
+    }
+
+    /** how many pictures write() would leave linked to the question; 0 when the new texts show none */
+    private function picturesAfter(QbQuestion $q, array $changes, array $pictures): int
+    {
+        $texts = array_filter($changes, fn ($c) => $c['field'] !== 'source' && is_string($c['new']));
+        $new = implode("\n", array_column($texts, 'new'));
+        $files = array_filter(array_map(fn ($n) => $pictures[QbPictureMarks::key($n['name'])]['file'] ?? null, QbPictureMarks::named(['explanation_text' => $new])));   // not in the bank yet; one file = one picture
+        if (!$files && !$this->pictureIds($new)) return 0;
+        $shown = fn (string $text) => preg_match_all(self::PICTURE, $text, $m) ? array_count_values(array_map('intval', $m[1])) : [];
+        $all = $shown($this->allTexts($q));
+        $replaced = $shown(implode("\n", array_filter(array_column($texts, 'old'), 'is_string')));
+        $added = $this->pictureIds($new);
+        $gone = array_filter(array_keys($all), fn ($id) => $all[$id] <= ($replaced[$id] ?? 0) && !in_array($id, $added, true));
+        return count(array_unique([...array_diff($q->media->pluck('id')->all(), $gone), ...$added, ...array_diff(array_keys($all), $gone)])) + count(array_unique($files));
     }
 
     /** what the person looked at: any later change of these makes the row ask for a new look */
@@ -326,7 +344,7 @@ class QbBulkUpdateService
     /** @return list<int> the bank's pictures a text shows */
     private function pictureIds(string $text): array
     {
-        preg_match_all('/data-qmx-media=\\\\?["\']?(\d{1,10})/', $text, $m);
+        preg_match_all(self::PICTURE, $text, $m);
         return array_values(array_unique(array_map('intval', $m[1])));
     }
 

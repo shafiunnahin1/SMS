@@ -2174,6 +2174,7 @@
     "picture_missing": "{{at}}: the ZIP has no picture \"{{name}}\"",
     "picture_size": "{{at}}: the picture \"{{name}}\" is over 2 MB",
     "picture_type": "{{at}}: \"{{name}}\" is not jpg, png, webp or gif",
+    "too_many_pictures": "the question would have {{n}} pictures; at most 10 are allowed",
     "picture_id": "{{at}}: shows a picture number the bank does not have",
     "no_stimulus": "This type of question has no stimulus",
     "many_stimuli": "This question has several stimuli; change them in the editor",

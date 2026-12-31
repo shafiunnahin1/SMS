@@ -208,6 +208,32 @@ class QbBulkUpdateTest extends TestCase
         $this->assertSame(0, $creative->media()->count());
     }
 
+    public function test_more_than_ten_pictures_in_one_question_are_told_before_anything_is_written(): void
+    {
+        $creative = $this->creative('পুরোনো');
+        $png = fn (int $n) => base64_decode(self::PNG) . $n;                 // another content each time
+        $marks = fn (array $ns) => implode(' ', array_map(fn ($n) => "[[image:p{$n}.png]]", $ns));
+        $file = fn (array $ns, array $row) => $this->zip(collect($ns)->mapWithKeys(fn ($n) => ["images/p{$n}.png" => $png($n)])->all() + ['a.json' => $this->fileOf([['id' => $creative->id] + $row])]);
+        $look = fn (array $ns, array $row) => [$id = $this->send($file($ns, $row), 'a.zip')->assertCreated()->json('data.id'), $this->rows($id)];
+
+        [$id, $rows] = $look(range(1, 11), ['stimulus' => $marks(range(1, 6)), 'answers' => ['ক' => $marks(range(6, 11))]]);
+        $this->assertSame([['code' => 'too_many_pictures', 'n' => 11]], $rows[0]['errors']);
+        $this->assertSame(['error'], $this->write($id, array_map(fn ($r) => ['row' => $r['row'], 'seen' => $r['seen'] ?? str_repeat('0', 40)], $rows)));
+        $this->assertSame(0, QbMedia::count());
+
+        // ten are allowed, a picture that stands twice is one
+        [$id, $rows] = $look(range(1, 10), ['stimulus' => $marks(range(1, 6)), 'answers' => ['ক' => $marks(range(6, 10))]]);
+        $this->assertSame(['done'], $this->write($id, $rows));
+        $this->assertSame(10, $creative->media()->count());
+
+        // those already there count, and those of a replaced text do not
+        [, $rows] = $look([11], ['answers' => ['খ' => $marks([11])]]);
+        $this->assertSame([['code' => 'too_many_pictures', 'n' => 11]], $rows[0]['errors']);
+        [$id, $rows] = $look([11], ['answers' => ['ক' => $marks([11])]]);
+        $this->assertSame(['done'], $this->write($id, $rows));
+        $this->assertSame(7, $creative->media()->count());
+    }
+
     public function test_a_passage_changes_without_its_questions(): void
     {
         $q = $this->question('stimulus_mcq_group', 'দল');
