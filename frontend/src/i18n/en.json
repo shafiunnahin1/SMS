@@ -587,6 +587,7 @@
     "papers": "OMR sheets"
    },
    "step": {
+    "training": "Open the programme and press \"Put here\" for the teacher whose certificate it is",
     "homework_own": "Press \"Submit\" on the homework it is for",
     "website": "Open the logo, big picture or gallery area and press \"Put here\"",
     "students": "Open the student's edit form and press \"Put here\"",

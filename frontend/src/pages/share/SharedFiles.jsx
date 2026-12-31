@@ -24,7 +24,7 @@ export default function SharedFiles() {
   if (q.isPending || !user) return <><PageHeader title={t('share.title')} /><Loader type="skeleton" rows={3} /></>
   const files = q.data?.files
   if (!files) return <><PageHeader title={t('share.title')} /><EmptyState title={t('share.nothing')} description={t('share.nothing_hint')} /></>
-  const places = placesFor(user.role, nav, files, self)
+  const places = placesFor(user, nav, files, self)
   const go = (p) => { hold(files, p.field, forgetShared); navigate(p.path, { replace: true }) }
   const away = async () => { await forgetShared(); qc.setQueryData(['shared-files', user?.id], null) }
   return (

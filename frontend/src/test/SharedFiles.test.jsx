@@ -11,6 +11,7 @@ import { letGo } from '../features/upload/dropArea'
 import { placesFor } from '../features/share/places'
 import { sharedFiles, forgetShared, readyForShare } from '../features/share/sharedFiles'
 import { buildNav } from '../nav/menu'
+import { mergedNav } from '../features/admin-panel/adminPanel'
 import { useAuthStore } from '../store/authStore'
 
 // D394 (4) UPL.4: a file shared from another app; the Android app's bridge stands in for the phone here
@@ -31,9 +32,9 @@ function phone({ files = [{ id: 'f1', name: 'রসিদ.jpg', mime: 'image/jpe
   }
   return told
 }
-const nav = (role) => buildNav(role, { modules: ['homework', 'ai_assistant', 'student_leave', 'cpd', 'visitors', 'data_migration', 'public_site', 'students', 'question_bank'], release: 'R3', roles: ['teacher', 'student'], institutionType: 'school' })
+const nav = (role) => buildNav(role, { modules: ['homework', 'ai_assistant', 'student_leave', 'hr_payroll', 'cpd', 'visitors', 'data_migration', 'public_site', 'students', 'question_bank'], release: 'R3', roles: ['teacher', 'student'], institutionType: 'school' })
 const file = (name, type, size = 10) => { const f = new File(['x'], name, { type }); Object.defineProperty(f, 'size', { value: size }); return f }
-const keys = (...a) => placesFor(...a).map(p => p.key)
+const keys = (user, ...a) => placesFor(typeof user === 'string' ? { role: user } : user, ...a).map(p => p.key)
 function Receipt({ onFile }) {
   const [f, setF] = useState(null)
   return <FileUpload label="Receipt" name="receipt" accept="image/jpeg,application/pdf" maxSize={5} value={f} onChange={x => { setF(x); onFile(x) }} />
@@ -63,8 +64,19 @@ describe('a file shared from another app (D394 UPL.4)', () => {
     expect(keys('student', nav('student').filter(i => i.key !== 'wallet'), [pdf])).toEqual(['homework_own'])
     expect(keys('parent', nav('parent'), [pdf])).toEqual(['leave'])
     expect(keys('admin', nav('admin'), [sheet])).toEqual(['imports'])
-    expect(keys('admin', nav('admin'), [jpg])).toEqual(expect.arrayContaining(['homework', 'wallet', 'profile', 'visitors', 'website', 'students', 'papers']))
+    expect(keys('admin', nav('admin'), [jpg])).toEqual(expect.arrayContaining(['homework', 'wallet', 'profile', 'visitors', 'website', 'students', 'papers', 'training']))
     expect(keys('teacher', nav('teacher'), [jpg])).not.toContain('students')
+  })
+
+  // the menu a teacher or staff member really gets (AppShell): the admin pages ticked for them, under other keys
+  it('finds the places in the merged menu of teachers and staff, and skips pages that are view only', () => {
+    const jpg = file('a.jpg', 'image/jpeg')
+    const at = (role, pages, access) => placesFor({ role, admin_pages: pages, admin_page_access: access }, mergedNav(nav(role), nav('admin'), pages, role), [jpg]).map(p => p.path)
+    expect(at('teacher', [])).toEqual(['/teacher/profile'])
+    expect(at('teacher', ['homework', 'visitors', 'students', 'ai', 'qb-papers'], { homework: 'edit', visitors: 'edit', students: 'edit', ai: 'edit', 'qb-papers': 'edit' })).toEqual(['/admin/homework', '/admin/ai', '/teacher/profile', '/admin/visitors', '/admin/students', '/admin/question-bank/papers'])
+    expect(at('teacher', ['visitors'], { visitors: 'view' })).not.toContain('/admin/visitors')
+    expect(at('institution_staff', ['visitors'], { visitors: 'edit' })).toContain('/admin/visitors')
+    expect(keys({ role: 'parent', portal_pages: { leave: 'view' } }, nav('parent'), [jpg])).toEqual([])
   })
 
   it('puts the file into the area of the chosen page, sends nothing, and forgets it on the phone', async () => {
