@@ -50,7 +50,10 @@ for (const [role, creds, ticks] of ROLES) {
       await page.goto(href)
       await page.waitForLoadState('networkidle')
       await expect(page, href).not.toHaveURL(/\/login/)
-      await expect(page.locator('main'), href).not.toContainText('404')
+      // no "404" standing by itself in any element. It was looked for in the whole text of the page, where a phone number, an ID or an
+      // amount with these digits also counted. A page that is not made yet is refused as well now.
+      await expect(page.locator('main').getByText(/(?<![\d০-৯.,\/+-])404(?![\d০-৯.,\/-]\d|\d)/), href).toHaveCount(0)
+      await expect(page.locator('main').getByTestId('not-built'), href).toHaveCount(0)
     }
     noErrors()
   })
