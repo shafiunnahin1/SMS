@@ -560,6 +560,39 @@
   "plan": {
    "suspended": "The institution's subscription is suspended — read only. Please contact the platform."
   },
+  "share": {
+   "title": "Where should the file go?",
+   "about": "The file is still only on this phone. Choose where it goes; on the next page look it over and send it yourself.",
+   "nothing": "No file came",
+   "nothing_hint": "Open the file in the other app and press Share again. A file is removed after 24 hours, once it is used, or when you log out.",
+   "left": "{{n}} files were not taken (at most 20 at a time, 50 MB each)",
+   "throw": "Throw the file away",
+   "no_place": "You have no place that takes a file of this type or size",
+   "no_place_many": "No place takes this many files at once. Share them one by one.",
+   "put_here": "Put here",
+   "open_area": "The file goes in when you open a file area",
+   "none_open": "No file area is open on this page; open it first",
+   "to": {
+    "homework": "File of a new homework",
+    "homework_own": "Hand in homework",
+    "ai": "Picture for the AI assistant",
+    "leave": "Paper of a leave request",
+    "wallet": "Payment receipt",
+    "training": "Training certificate",
+    "profile": "My photo",
+    "imports": "Data import file",
+    "visitors": "Photo of a visitor",
+    "website": "Logo or picture of the website",
+    "students": "Photo of a student",
+    "papers": "OMR sheets"
+   },
+   "step": {
+    "homework_own": "Press \"Submit\" on the homework it is for",
+    "website": "Open the logo, big picture or gallery area and press \"Put here\"",
+    "students": "Open the student's edit form and press \"Put here\"",
+    "papers": "Open the OMR page of the paper and press \"Put here\""
+   }
+  },
   "upload": {
    "link": "Bring from a link",
    "link_label": "Link of the file",

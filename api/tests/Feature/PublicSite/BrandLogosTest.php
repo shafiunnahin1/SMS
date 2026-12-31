@@ -117,6 +117,10 @@ class BrandLogosTest extends TestCase
         $this->api('GET', $host, 'public/manifest')->assertJsonPath('icons.0.sizes', 'any');
         $this->assertStringContainsString('rel="apple-touch-icon"', $this->get("http://{$host}/")->getContent());
         $this->api('POST', $host, 'admin/settings/website/icon', $admin, ['icon' => $this->png(600, 600)])->assertOk();
+        // D394 (4) UPL.4: Android's share list; files only, to the address that public/push-sw.js answers
+        $share = $this->api('GET', $host, 'public/manifest')->json('share_target');
+        $this->assertSame(['/share-target', 'POST', 'multipart/form-data', ['files'], 'files'], [$share['action'], $share['method'], $share['enctype'], array_keys($share['params']), $share['params']['files'][0]['name']]);
+        $this->assertStringContainsString("url.pathname === '{$share['action']}'", file_get_contents(base_path('../frontend/public/push-sw.js')));
         $this->assertSame(['192x192', '512x512'], array_column($this->api('GET', $host, 'public/manifest')->json('icons'), 'sizes'));
     }
 }

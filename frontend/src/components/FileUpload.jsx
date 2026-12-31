@@ -4,12 +4,11 @@ import { Camera, CheckCircle2, ClipboardPaste, FileText, Link2, Upload, X } from
 import Button from './Button'
 import Ltr from './bidi/Ltr'
 import { addArea, useDropStore } from '../features/upload/dropArea'
+import { fits, parts } from '../features/upload/fits'
 import { asLink, fetchLink, linkTypes } from '../features/upload/linkFile'
 import { useUploadProgress } from '../features/upload/useUploadProgress'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 
-const parts = (accept) => (accept ? accept.split(',').map(s => s.trim().toLowerCase()) : null)
-const fits = (f, types) => !types || types.some(x => (x.startsWith('.') ? f.name.toLowerCase().endsWith(x) : x.endsWith('/*') ? f.type.startsWith(x.slice(0, -1)) : f.type === x))
 // "image/jpeg,.pdf" -> "JPEG, PDF"
 const names = (accept, t) => [...new Set((parts(accept) ?? ['*']).filter(x => x !== 'text/plain').map(x => (x === 'image/*' ? t('upload.pictures') : x.replace(/^\.|^[a-z]+\/(?!\*)/g, '').toUpperCase())))].join(', ')
 const size = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
@@ -45,15 +44,17 @@ export default function FileUpload({ accept, maxSize = 2, multiple = false, onUp
 
   const send = (files) => { setWaiting(null); return own.track(files.length > 1 ? { name: t('upload.files', { n: files.length }) } : files[0], config => onUpload(files, config)).catch(() => {}) }   // the page or the interceptor tells why
   const take = (files, picked, linked) => {
-    if ((busy && !linked) || !files.length) return undefined
-    const refuse = (text) => (onWrong ? onWrong(text) : setWrong(text))
+    if ((busy && !linked) || !files.length) return false
+    const refuse = (text) => { if (onWrong) onWrong(text); else setWrong(text); return false }
     if (!multiple && files.length > 1) return refuse(t('upload.only_one'))
     if (maxSize && files.some(f => f.size > maxSize * 1024 * 1024)) return refuse(t('upload.too_big', { max: maxSize }))
     if (checkType && files.some(f => !fits(f, parts(accept)))) return refuse(t('upload.wrong_type', { types: names(accept, t) }))
     setWrong(null)
     if (preview) setUrls(files.filter(f => f.type.startsWith('image/')).map(f => URL.createObjectURL(f)))
-    if (!onUpload) return onChange?.(multiple ? files : files[0])
-    return picked ? send(files) : setWaiting(files)
+    if (!onUpload) onChange?.(multiple ? files : files[0])
+    else if (picked) send(files)
+    else setWaiting(files)
+    return true   // false = not taken, and the area says why
   }
   // the file a link brings is only shown, like a dropped one; the person sends it
   const fromLink = async (text) => {

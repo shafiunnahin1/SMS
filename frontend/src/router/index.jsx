@@ -123,6 +123,7 @@ const PaymentSettings = lazy(() => import('../pages/payments/PaymentSettings'))
 const HifzParent = lazy(() => import('../pages/hifz/HifzParent'))
 const MadrasaSettings = lazy(() => import('../pages/admin/MadrasaSettings'))
 const PublicCalendar = lazy(() => import('../pages/public/PublicCalendar'))
+const SharedFiles = lazy(() => import('../pages/share/SharedFiles'))   // D394 UPL.4
 const HomeworkTeacher = lazy(() => import('../pages/homework/HomeworkTeacher'))   // D212 HW.2
 const HomeworkStudent = lazy(() => import('../pages/homework/HomeworkStudent'))
 const HomeworkParent = lazy(() => import('../pages/homework/HomeworkParent'))
@@ -439,6 +440,8 @@ export const tenantRoutes = [
   // D365 BELL.2: the bell's own page, for all six roles of an institution; the app opens a push at /notifications/open/{id}
   { path: '/notifications', element: <ProtectedRoute role={['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent']}><AppShell /></ProtectedRoute>,
     children: [{ index: true, element: S(Notifications) }, { path: 'open/:id', element: S(OpenNotification) }] },
+  // D394 (4) UPL.4: a file shared from another app; the service worker (or the Android app) opens this address
+  { path: '/share', element: <ProtectedRoute role={['admin', 'teacher', 'accountant', 'institution_staff', 'student', 'parent']}><AppShell /></ProtectedRoute>, children: [{ index: true, element: S(SharedFiles) }] },
   { path: '/admission', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAdmission /></PublicGate></Suspense> },
   { path: '/calendar', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicCalendar /></PublicGate></Suspense> },   // D213 CAL.2: the public calendar
   { path: '/alumni', element: <Suspense fallback={<Loader type="page" />}><PublicGate><PublicAlumni /></PublicGate></Suspense> },   // D243 ALM.2: verified alumni, no contact data

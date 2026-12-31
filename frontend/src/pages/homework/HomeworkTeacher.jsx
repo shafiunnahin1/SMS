@@ -13,6 +13,7 @@ import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
 import FileUpload from '../../components/FileUpload'
+import { useDropStore } from '../../features/upload/dropArea'
 import { useUploadProgress } from '../../features/upload/useUploadProgress'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
@@ -33,7 +34,7 @@ export default function HomeworkTeacher() {
   const isAdmin = usePageRole() === 'admin'   // D353: a ticked teacher has the admin's form - the server asks for the teacher there
   const list = useQuery({ queryKey: ['homework', 'mine'], queryFn: () => api.get('/homework').then(r => r.data.data) })
   const opts = useQuery({ queryKey: ['homework', 'options'], queryFn: () => api.get('/homework/options').then(r => r.data.data) })
-  const [form, setForm] = useState(null)
+  const [form, setForm] = useState(() => (useDropStore.getState().held?.field ? { ...blank } : null))   // D394 UPL.4: a shared file is for a new one
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
   const { sent, track } = useUploadProgress()

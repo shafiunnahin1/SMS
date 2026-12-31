@@ -4,7 +4,7 @@ import api from '../../api/axios'
 // each opening of the site by the same person refreshes the token. Off inside the IPS Live app, which has its own push (appPush.js).
 // Kept in this browser: a random device id and who turned it on. The push token is not kept, shown or logged here (D38).
 const KEY = 'browser_push'
-const WORKER = '/push-sw.js?v=2'      // raise it with every change of public/push-sw.js (nginx and Cloudflare keep .js files)
+export const WORKER = '/push-sw.js?v=3'      // raise it with every change of public/push-sw.js (nginx and Cloudflare keep .js files)
 const LIMIT = 3000                    // a logout waits this long at most
 
 export const PLATFORM_ROLES = ['super_admin', 'content_writer', 'content_moderator']
@@ -13,7 +13,7 @@ export const pushUrl = (user, path) => (PLATFORM_ROLES.includes(user?.role) ? '/
 
 let firebase = null                   // the lazy part, once a token was asked for on this page
 
-const inApp = () => !!window.IPSLivePush || /IPSLiveAndroid/.test(navigator.userAgent)
+export const inApp = () => !!window.IPSLivePush || /IPSLiveAndroid/.test(navigator.userAgent)
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) } catch { return null } }
 const write = (kept) => { try { kept ? localStorage.setItem(KEY, JSON.stringify(kept)) : localStorage.removeItem(KEY) } catch { /* storage blocked */ } }
 const limited = (work, ms) => Promise.race([work, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))])

@@ -3,7 +3,7 @@ import { asLink } from './linkFile'
 
 // D394 (1) UPL.1: every open upload area says it is here; a file dropped or pasted anywhere on the page goes to it. Nothing is ever sent
 // by this file: an area only shows what it was given (components/FileUpload.jsx).
-export const useDropStore = create(() => ({ over: false, target: null, ask: null }))
+export const useDropStore = create(() => ({ over: false, target: null, ask: null, held: null }))
 const set = useDropStore.setState
 const areas = new Map()   // id -> { el, label, take, link }: link(url) only where a link may bring the file (UPL.3)
 
@@ -64,9 +64,34 @@ const onPaste = (e) => {
 }
 const EVENTS = { dragenter: onOver, dragover: onOver, dragleave: onLeave, drop: onDrop, paste: onPaste }
 
+// D394 (4) UPL.4: files shared from another app, carried to the page the person chose. The area named there takes them as soon as it is open;
+// else "put here" gives them to an area of the open page. `used` is called once an area took them.
+export const hold = (files, field = null, used = () => {}) => { set({ held: { files, field, used } }); settle() }
+export const letGo = () => set({ held: null })
+const settle = () => {
+  const { held } = useDropStore.getState()
+  const area = held?.field && [...areas.values()].find(a => a.el?.isConnected && a.el.querySelector(held.field))
+  if (area) putHeld(area)
+}
+const putHeld = (area) => {
+  const { held } = useDropStore.getState()
+  if (!held || area.take(held.files) === false) return   // the area says why it does not take them
+  set({ held: null }); held.used()
+}
+/** false = no open area on this page */
+export function putHere() {
+  const { held } = useDropStore.getState()
+  const list = usable()
+  if (!held || !list.length) return false
+  if (list.length === 1) putHeld(list[0])
+  else set({ ask: { held: true, files: held.files, areas: list.map(({ id, label }) => ({ id, label })) } })
+  return true
+}
+
 export function addArea(id, area) {
   if (!areas.size) for (const [k, f] of Object.entries(EVENTS)) document.addEventListener(k, f)
   areas.set(id, area)
+  if (useDropStore.getState().held) setTimeout(settle)
   return () => {
     areas.delete(id)
     if (!areas.size) { for (const [k, f] of Object.entries(EVENTS)) document.removeEventListener(k, f); set({ over: false, target: null, ask: null }) }
@@ -75,7 +100,8 @@ export function addArea(id, area) {
 export function choose(id) {
   const { ask } = useDropStore.getState()
   set({ ask: null })
-  if (ask?.url) areas.get(id)?.link?.(ask.url)
+  if (ask?.held) { const area = areas.get(id); if (area) putHeld(area) }
+  else if (ask?.url) areas.get(id)?.link?.(ask.url)
   else if (ask) areas.get(id)?.take(ask.files)
 }
 export const closeAsk = () => set({ ask: null })

@@ -76,6 +76,8 @@ openConfirm({
 // checkType={false} (the page checks), onWrong(text), inputProps. `multiple` takes and gives a list.
 // UPL.3: a pasted https link, or one typed in the area, brings the file through POST /uploads/from-link and waits like a dropped file;
 // link={false} where a link may not bring it (.edux and other types the route does not know are off by themselves)
+// UPL.4: files shared from another app (/share, features/share/): hold(files, field, used) carries them to the chosen page, whose area takes them
+// when it opens; a new upload place that should be offered there gets a row in features/share/places.js
 // 1. a field of a form: the form sends the file
 const { sent, done, track } = useUploadProgress()   // features/upload/useUploadProgress.js: the true percentage
 <FileUpload label={t('hw.file')} accept=".pdf,.jpg" maxSize={5} value={file} onChange={setFile} sent={sent} done={done} />
