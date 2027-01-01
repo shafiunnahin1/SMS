@@ -175,14 +175,18 @@ class QbImportController extends Controller
         return response()->json(['success' => true, 'data' => $this->record($batch, $r)]);
     }
 
-    /** POST /writer/imports/{id}/finalize: "import selected" - only selected, valid records, each as a draft of the importing writer */
+    /** POST /writer/imports/{id}/finalize {limit?, after?}: "import selected" - only selected, valid records, each as a draft of the importing writer */
     public function finalize(Request $request, string $uuid): JsonResponse
     {
         $batch = $this->find($request, $uuid);
         if ($batch->status !== 'ready') throw new \App\Exceptions\BusinessException('the import is still being read', 'qb_import_not_ready', 422);
-        $result = $this->imports->finalize($batch, $request->user());
+        // with a limit: the next ones after a record's id, so the page can send a large import in parts and show how far it is
+        $in = $request->validate(['limit' => 'sometimes|integer|between:1,200', 'after' => 'sometimes|integer|min:0']);
+        $part = isset($in['limit']) ? $this->imports->nextSelected($batch, (int) ($in['after'] ?? 0), (int) $in['limit']) : null;
+        $result = $this->imports->finalize($batch, $request->user(), $part['ids'] ?? null);
         AuditLog::record('qb.import.finalized', $batch, $result);
-        return response()->json(['success' => true, 'data' => $this->view($batch->fresh()), 'result' => $result]);
+        return response()->json(['success' => true, 'data' => $this->view($batch->fresh()), 'result' => $result]
+            + ($part ? ['part' => ['count' => count($part['ids']), 'last' => $part['ids'] ? end($part['ids']) : null, 'left' => $part['left']]] : []));
     }
 
     /** POST /writer/imports/{id}/records/{record}/reject {rejected}: D124 - a staged question the reviewer throws out stays listed, greyed, and can never be imported */

@@ -364,6 +364,23 @@ class QbJsonToonImportTest extends TestCase
         $this->api('GET', $this->central, "writer/imports/{$uuid}", $this->writer)->assertJsonPath('data.counts.imported', 2);
     }
 
+    public function test_a_large_import_goes_to_review_in_parts(): void
+    {
+        $q = fn (int $n) => ['question_type' => 'short', 'question_text' => "Name river number {$n}", 'settings' => ['subject' => ['name' => 'Mathematics']]];
+        $uuid = $this->upload($this->writer, 'five.json', json_encode(['schema_version' => QbImportService::SCHEMA_V5, 'document' => ['language' => 'en'], 'questions' => array_map($q, range(1, 5))]))->json('data.id');
+        QbImportRecord::query()->update(['selected' => true]);
+        $ids = QbImportRecord::orderBy('id')->pluck('id')->all();
+        QbImportRecord::whereKey($ids[0])->update(['duplicate_status' => 'possible']);      // stays behind, and must not come again in the next part
+        $send = fn (int $after) => $this->api('POST', $this->central, "writer/imports/{$uuid}/finalize", $this->writer, ['limit' => 2, 'after' => $after])->assertOk();
+        $one = $send(0);
+        $this->assertSame([1, 1, ['count' => 2, 'last' => $ids[1], 'left' => 3]], [$one->json('result.imported'), $one->json('result.duplicate_unresolved'), $one->json('part')]);
+        $two = $send($ids[1]);
+        $this->assertSame([2, 0, ['count' => 2, 'last' => $ids[3], 'left' => 1]], [$two->json('result.imported'), $two->json('result.duplicate_unresolved'), $two->json('part')]);
+        $this->assertSame([1, 0], [$send($ids[3])->json('result.imported'), $send($ids[4])->json('part.count')]);
+        $this->assertSame(4, QbImportRecord::whereNotNull('qb_question_id')->distinct()->count('qb_question_id'));
+        $this->api('POST', $this->central, "writer/imports/{$uuid}/finalize", $this->writer, ['limit' => 0])->assertStatus(422);
+    }
+
     public function test_an_invalid_record_cannot_be_selected_or_imported(): void
     {
         $uuid = $this->upload($this->writer, 'q.json', json_encode($this->questions()))->json('data.id');

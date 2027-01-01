@@ -270,12 +270,21 @@ class QbImportService
         return Storage::disk('private')->get($this->path($batch, 0)) ?? '';
     }
 
-    /** D154: "import selected" saves each selected, valid record as a review item owned by the importing writer. */
-    public function finalize(QbImportBatch $batch, User $user): array
+    /** @return array{ids: list<int>, left: int} the next selected records after one id, and how many wait behind them */
+    public function nextSelected(QbImportBatch $batch, int $after, int $limit): array
+    {
+        $q = QbImportRecord::where('qb_import_batch_id', $batch->id)->where('selected', true)->whereNull('qb_question_id')->where('id', '>', $after);
+        $ids = (clone $q)->orderBy('id')->limit($limit)->pluck('id')->all();
+        return ['ids' => $ids, 'left' => $ids ? $q->where('id', '>', end($ids))->count() : 0];
+    }
+
+    /** D154: "import selected" saves each selected, valid record as a review item owned by the importing writer; $ids = only these of them. */
+    public function finalize(QbImportBatch $batch, User $user, ?array $ids = null): array
     {
         $result = ['imported' => 0, 'invalid' => 0, 'duplicate_unresolved' => 0, 'skipped' => 0, 'failed' => 0];
         $batchId = $batch->id;
-        QbImportRecord::where('qb_import_batch_id', $batchId)->where('selected', true)->whereNull('qb_question_id')->orderBy('id')
+        QbImportRecord::where('qb_import_batch_id', $batchId)->where('selected', true)->whereNull('qb_question_id')
+            ->when($ids !== null, fn ($q) => $q->whereIn('id', $ids))->orderBy('id')
             ->chunkById(200, function ($records) use ($batch, $batchId, $user, &$result) {
                 foreach ($records as $r) {
                     if ($r->errors) { $result['invalid']++; continue; }

@@ -2288,6 +2288,8 @@
    "select_valid": "Select all valid",
    "select_none": "Clear selection",
    "import_selected": "Send selected to review",
+   "sending": "{{done}} of {{all}} sent",
+   "send_failed": "Not all could be sent. Those sent are safe; press again to send the rest.",
    "import_confirm": "The selected valid questions are sent to the question-bank moderation queue. Unselected questions are not affected.",
    "filter": {
     "all": "All",

@@ -7,6 +7,7 @@ import '../i18n'
 vi.mock('../api/axios', () => ({ bindAuthStore: vi.fn(), default: { get: vi.fn(), post: vi.fn(), patch: vi.fn() } }))
 const { default: api } = await import('../api/axios')
 const { default: QbImportReview } = await import('../pages/writer/QbImportReview')
+const { useUiStore } = await import('../store/uiStore')
 
 const id = 'batch-1'
 const batch = { id, files: [{ name: 'questions.json' }], format: 'json', status: 'ready', counts: { total: 1, parsed: 1, valid: 1, invalid: 0, duplicate: 0, imported: 0 }, pdf: null }
@@ -218,5 +219,38 @@ describe('D150 import source bulk settings', () => {
     fireEvent.click(await screen.findByTestId('qbi-full-editor'))
     expect(await screen.findByText('FULL EDITOR')).toBeInTheDocument()
     expect(api.post).toHaveBeenCalledWith(`/writer/imports/${id}/records/${record.id}/open-editor`)
+  })
+})
+
+// owner, 2027-01-01: a large import goes to review in parts, and the page says how far it is
+describe('sending the chosen questions to review', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    useUiStore.setState({ openConfirm: (c) => c.onConfirm(), addToast: vi.fn() })
+    api.get.mockImplementation(path => Promise.resolve({ data: path === `/writer/imports/${id}` ? { data: batch }
+      : path === '/writer/curriculum' ? { data: { subjects: [] } } : path.startsWith(`/writer/imports/${id}/records`) ? { data: [record], meta: { last_page: 1 } } : { data: [] } }))
+  })
+  const part = (imported, count, last, left) => ({ data: { result: { imported, invalid: 0, duplicate_unresolved: 1, skipped: 0, failed: 0 }, part: { count, last, left } } })
+
+  it('asks for the next part until nothing is left and adds the counts up', async () => {
+    let second
+    api.post.mockResolvedValueOnce(part(49, 50, 77, 20)).mockImplementationOnce(() => new Promise(r => { second = r }))
+    renderPage()
+    fireEvent.click(await screen.findByTestId('qbi-finalize'))
+    expect(await screen.findByTestId('qbi-sending')).toHaveTextContent(/(70|৭০)টির মধ্যে (50|৫০)টি/)
+    expect(screen.getByTestId('qbi-finalize')).toBeDisabled()
+    second(part(19, 20, 99, 0))
+    expect(await screen.findByTestId('qbi-result')).toHaveTextContent(/(68|৬৮)টি/)
+    expect(api.post.mock.calls.map(c => c[1])).toEqual([{ limit: 50, after: 0 }, { limit: 50, after: 77 }])
+    expect(screen.queryByTestId('qbi-sending')).toBeNull()
+  })
+
+  it('a part that fails keeps the count of those sent and says so', async () => {
+    api.post.mockResolvedValueOnce(part(49, 50, 77, 20)).mockRejectedValueOnce(new Error('offline'))
+    renderPage()
+    fireEvent.click(await screen.findByTestId('qbi-finalize'))
+    expect(await screen.findByTestId('qbi-result')).toHaveTextContent(/(49|৪৯)টি/)
+    expect(useUiStore.getState().addToast).toHaveBeenCalledWith(expect.stringContaining('সব পাঠানো যায়নি'), 'error')
+    expect(screen.getByTestId('qbi-finalize')).toBeEnabled()
   })
 })

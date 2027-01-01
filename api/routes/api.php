@@ -308,7 +308,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/imports/{id}/source.pdf',    [QbImportController::class, 'source'])->whereUuid('id');
             Route::post('/imports/{id}/settings',     [QbImportController::class, 'settings'])->whereUuid('id');
             Route::post('/imports/{id}/select',       [QbImportController::class, 'select'])->whereUuid('id');
-            Route::post('/imports/{id}/finalize',     [QbImportController::class, 'finalize'])->whereUuid('id')->middleware('throttle:10,1');
+            Route::post('/imports/{id}/finalize',     [QbImportController::class, 'finalize'])->whereUuid('id')->middleware('throttle:qb-import-send');
         });
         Route::post('/questions/{id}/submit',         [QbQuestionController::class, 'submit'])->whereNumber('id')->middleware('role:content_writer,super_admin');
         Route::post('/questions/{id}/publish',        [QbQuestionController::class, 'publish'])->whereNumber('id')->middleware('role:content_moderator,super_admin');

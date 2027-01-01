@@ -45,6 +45,7 @@ export default function QbImportReview() {
   const [bulk, setBulk] = useState({ subject: '', chapter: '', topic: '', type: '', difficulty: '', language: '', marks: '', class_levels: [], curriculum_node_ids: [] })
   const [bulkSources, setBulkSources] = useState([emptyBulkSource()])
   const [result, setResult] = useState(null)
+  const [sending, setSending] = useState(null)   // { done, all } while the chosen questions go to review
 
   const batch = useQuery({ queryKey: ['writer', 'import', id], queryFn: () => api.get(`/writer/imports/${id}`).then(r => r.data.data),
     refetchInterval: (q) => (q.state.data?.status === 'parsing' ? 1500 : false) })
@@ -53,7 +54,7 @@ export default function QbImportReview() {
   const tree = useQuery({ queryKey: ['writer', 'curriculum'], queryFn: () => api.get('/writer/curriculum').then(r => r.data.data) })
   const types = useQuery({ queryKey: ['writer', 'types'], queryFn: () => api.get('/writer/question-types').then(r => r.data.data) })
   const refresh = () => qc.invalidateQueries({ queryKey: ['writer', 'import', id] })
-  const act = useMutation({ mutationFn: ({ method = 'post', url, body, slow }) => api[method](`/writer/imports/${id}${url}`, body, ...(slow ? [{ timeout: 120000 }] : [])).then(r => r.data), onSuccess: refresh })
+  const act = useMutation({ mutationFn: ({ method = 'post', url, body }) => api[method](`/writer/imports/${id}${url}`, body).then(r => r.data), onSuccess: refresh })
   const openEditor = useMutation({
     mutationFn: (recordId) => api.post(`/writer/imports/${id}/records/${recordId}/open-editor`).then(r => r.data.data),
     onSuccess: (data) => { refresh(); navigate(`/writer/questions/${data.question_id}`) },
@@ -101,10 +102,30 @@ export default function QbImportReview() {
     window.open(`${URL.createObjectURL(blob)}#page=${page}`, '_blank', 'noopener')
   }
   const rejected = (r) => r.errors.length === 1 && r.errors[0].message === 'rejected by the reviewer'
-  const finalize = () => openConfirm({ title: t('qbi.import_selected'), description: t('qbi.import_confirm'), onConfirm: async () => {
-    const r = await act.mutateAsync({ url: '/finalize', slow: true })   // a thousand questions with pictures take longer than the usual 30 seconds
-    setResult(r.result)
-  } })
+  const finalize = () => openConfirm({ title: t('qbi.import_selected'), description: t('qbi.import_confirm'), onConfirm: () => { send() } })   // the popup closes; the page shows how far it is
+  const send = async () => {
+    const sum = {}
+    let after = 0
+    let done = 0
+    setResult(null)
+    setSending({ done: 0, all: null })
+    try {
+      for (;;) {                                         // 50 at a time: a thousand questions with pictures take longer than one request may
+        const { data } = await api.post(`/writer/imports/${id}/finalize`, { limit: 50, after }, { timeout: 120000 })
+        for (const [key, count] of Object.entries(data.result)) sum[key] = (sum[key] ?? 0) + count
+        done += data.part.count
+        setSending({ done, all: done + data.part.left })
+        if (!data.part.left) break
+        after = data.part.last
+      }
+    } catch (e) {
+      useUiStore.getState().addToast(e.response?.data?.message ?? t('qbi.send_failed'), 'error')
+    } finally {
+      setSending(null)
+      if (Object.keys(sum).length) setResult(sum)
+      refresh()
+    }
+  }
   const applyBulk = async () => {
     const changes = {}
     if (bulk.subject) changes.subject = Number(bulk.subject)
@@ -156,7 +177,8 @@ export default function QbImportReview() {
             <Button variant="secondary" onClick={() => setBulkOpen(true)} data-testid="qbi-open-bulk">{t('qbi.bulk')}</Button>
             <Button variant="secondary" onClick={() => act.mutate({ url: '/select', body: { all_valid: true, selected: true } })} data-testid="qbi-select-valid">{t('qbi.select_valid')}</Button>
             <Button variant="secondary" onClick={() => act.mutate({ url: '/select', body: { all_valid: true, selected: false } })}>{t('qbi.select_none')}</Button>
-            <Button onClick={finalize} loading={act.isPending} data-testid="qbi-finalize">{t('qbi.import_selected')}</Button>
+            <Button onClick={finalize} loading={act.isPending || sending !== null} data-testid="qbi-finalize">{t('qbi.import_selected')}</Button>
+            {sending?.all > 0 && <span className="self-center text-sm" role="status" data-testid="qbi-sending">{t('qbi.sending', { done: n(sending.done), all: n(sending.all) })}</span>}
           </div>
           {bulkOpen && <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-3 sm:items-center sm:p-5" onClick={() => setBulkOpen(false)}>
           <section role="dialog" aria-modal="true" aria-labelledby="qbi-bulk-title" onClick={e => e.stopPropagation()}
