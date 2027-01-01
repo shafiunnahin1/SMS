@@ -51,7 +51,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware(['tenant:central', 'throttle:60,1'])->post('/dev/fakeqr/pay', [\App\Http\Controllers\Payments\FeePaymentCallbackController::class, 'fakePay']);
     }
     // QB.10: the platform's public quizzes (central host, no login; checked on the server, nothing saved, never the right answers)
-    Route::middleware(['tenant:central', 'locale', 'throttle:30,1'])->prefix('public/qb')->group(function () {
+    Route::middleware(['tenant:central', 'locale', 'throttle:public-quiz'])->prefix('public/qb')->group(function () {
         Route::get('/quizzes',                            [QbPublicQuizController::class, 'index']);
         Route::get('/quizzes/{id}',                       [QbPublicQuizController::class, 'show'])->whereNumber('id');
         Route::post('/quizzes/{id}/check',                [QbPublicQuizController::class, 'check'])->whereNumber('id');

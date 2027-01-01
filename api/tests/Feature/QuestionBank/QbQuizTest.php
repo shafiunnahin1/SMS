@@ -145,6 +145,14 @@ class QbQuizTest extends TestCase
         $this->assertSame('2.00', (string) $row->score, 'the saved answer was marked');
     }
 
+    public function test_a_whole_class_behind_one_address_can_take_a_public_quiz(): void
+    {
+        $public = $this->quiz(['access' => 'public']);
+        for ($n = 0; $n < 40; $n++) $this->api('GET', $this->central, "public/qb/quizzes/{$public}")->assertOk();   // 30 a minute before
+        foreach (range(41, 300) as $n) \Illuminate\Support\Facades\RateLimiter::hit(md5('public-quiz' . 'public-quiz|127.0.0.1'));
+        $this->api('GET', $this->central, "public/qb/quizzes/{$public}")->assertStatus(429);
+    }
+
     public function test_public_quizzes_work_without_login_and_never_give_the_answers(): void
     {
         $public = $this->quiz(['access' => 'public']);

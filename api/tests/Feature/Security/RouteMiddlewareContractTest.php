@@ -46,9 +46,9 @@ class RouteMiddlewareContractTest extends TestCase
         'GET api/v1/billing/bkash/callback' => 'central host; finds its own record by ref (D58), throttle 60/min',
         'GET api/v1/qb/student-orders/bkash/callback' => 'QB.9: central host; finds its own order by ref, throttle 60/min',
         'GET api/v1/billing/subscription/bkash/callback' => 'D187 SUB.2: central host; finds its own checkout by ref, throttle 60/min',
-        'GET api/v1/public/qb/quizzes' => 'QB.10: central host; public quizzes only, throttle 30/min',
-        'GET api/v1/public/qb/quizzes/{id}' => 'QB.10: central host; questions without answers, throttle 30/min',
-        'POST api/v1/public/qb/quizzes/{id}/check' => 'QB.10: central host; marks only (never the answers), nothing saved, throttle 30/min',
+        'GET api/v1/public/qb/quizzes' => 'QB.10: central host; public quizzes only, throttle:public-quiz 300/min',
+        'GET api/v1/public/qb/quizzes/{id}' => 'QB.10: central host; questions without answers, throttle:public-quiz 300/min',
+        'POST api/v1/public/qb/quizzes/{id}/check' => 'QB.10: central host; marks only (never the answers), nothing saved, throttle:public-quiz 300/min',
         'GET api/v1/public/platform' => 'D251 LND.1: central host; landing page types, module prices and video only, throttle 60/min',
         'GET api/v1/public/platform/logo' => 'D262 LOGO.1: central host; the platform logo image the Super Admin uploaded, nothing private, throttle 120/min',
     ];

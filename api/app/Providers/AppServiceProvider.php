@@ -113,6 +113,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('device', fn (Request $r) => Limit::perMinute(60)->by('device|' . (string) $r->header('X-Device-Key', $r->ip())));
         RateLimiter::for('presence', fn (Request $r) => Limit::perMinute(60)->by('presence|' . hash('sha256', (string) ($r->bearerToken() ?? $r->ip()))));   // D383 WIFI.1: per attendance phone; a school shares one address
         RateLimiter::for('mobile-public', fn (Request $r) => Limit::perMinute(30)->by('mobile-public|' . $r->ip()));   // D273 RM.2: GET /api/mobile/v1/bootstrap/public
+        // a whole school sits behind one internet address: the public quizzes take as many requests as any page of the site (api_per_minute)
+        RateLimiter::for('public-quiz', fn (Request $r) => Limit::perMinute(300)->by('public-quiz|' . $r->ip()));
         RateLimiter::for('qb-import-send', fn (Request $r) => Limit::perMinute(120)->by('qb-import-send|' . $r->user()?->id));   // the review page sends 50 questions at a time
         RateLimiter::for('link-file', fn (Request $r) => Limit::perMinute(10)->by('link-file|' . $r->user()?->id));   // D394 (3) UPL.3
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)->by($request->ip() . '|' . mb_strtolower((string) $request->input('login'))));
