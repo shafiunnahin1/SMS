@@ -137,7 +137,7 @@ class InventoryService
 
     public function nextReceiptNo(): string
     {
-        $prefix = 'STR-' . date('Y') . '-';
+        $prefix = 'STR-' . now()->format('Y') . '-';
         $last = InventoryMovement::where('receipt_no', 'like', $prefix . '%')->orderByDesc('receipt_no')->value('receipt_no');
         return $prefix . str_pad((string) ($last ? ((int) substr($last, -5)) + 1 : 1), 5, '0', STR_PAD_LEFT);
     }

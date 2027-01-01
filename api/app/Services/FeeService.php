@@ -509,7 +509,7 @@ class FeeService
     public function nextReceiptNo(): string
     {
         Institution::whereKey(Tenancy::current()->id)->lockForUpdate()->value('id');
-        $prefix = 'RCP-' . date('Y') . '-';
+        $prefix = 'RCP-' . now()->format('Y') . '-';
         $last = FeePayment::where('receipt_no', 'like', $prefix . '%')->orderByDesc('receipt_no')->value('receipt_no');
         return $prefix . str_pad((string) ($last ? ((int) substr($last, -5)) + 1 : 1), 5, '0', STR_PAD_LEFT);
     }

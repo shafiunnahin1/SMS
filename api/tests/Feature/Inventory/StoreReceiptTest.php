@@ -9,6 +9,7 @@ class StoreReceiptTest extends InventoryTestCase
 {
     public function test_str_numbers_are_unique_gapless_and_independent_from_fee_receipts(): void
     {
+        $this->travelTo('2026-10-20 09:00:00');   // the numbers below carry the year of the day
         [$i, $admin] = $this->tenant(); $host = $this->hostOf($i);
         Tenancy::as($i, function () {
             $student = Student::create(['student_id' => 'S-1', 'guardian_phone' => '01711111111']);
