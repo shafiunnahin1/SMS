@@ -861,6 +861,7 @@
    "subjects_hint": "Every subject of the {{unit}} is added; you can change full marks, schedule and parts later.",
    "subjects": "Subjects & schedule",
    "marks": "Marks",
+   "marks_need_subjects": "This exam has no subjects yet. Add a subject first, then give the marks.",
    "no_subjects": "This {{unit}} has no subjects",
    "full_marks": "Full marks",
    "pass_marks": "Pass marks",

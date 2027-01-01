@@ -90,7 +90,9 @@ export default function ExamDetail() {
             entryLink={sid => (isTeacher ? `/teacher/marks/${id}/${sid}` : `${base}/${id}/entry/${sid}`)} onPapers={() => setTab('papers')} canTeacher={!isTeacher && canTeacher} isAdmin={isAdmin} />)}
       {tab === 'papers' && <PaperLinks examId={id} subjects={subjects.data ?? []} locked={locked} onChanged={() => qc.invalidateQueries({ queryKey: ['exams', 'subjects', id] })} />}
       {tab === 'merit' && <MeritList examId={id} programId={e.program_id ?? e.program?.id} fixedBatch={e.batch_id ?? e.batch?.id} />}
-      {tab === 'marks' && <MarksOverview examId={id} subjects={subjects.data ?? []} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />}
+      {tab === 'marks' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />
+        : !subjects.data.length ? <div data-testid="marks-no-subjects"><EmptyState title={t('exams.marks_need_subjects')} action={<Button onClick={() => setTab('subjects')}>{t('exams.subjects')}</Button>} /></div>
+        : <MarksOverview examId={id} subjects={subjects.data} locked={locked} entryBase={isTeacher ? '/teacher/marks' : `${base}`} teacher={isTeacher} />)}
     </div>
   )
 }
