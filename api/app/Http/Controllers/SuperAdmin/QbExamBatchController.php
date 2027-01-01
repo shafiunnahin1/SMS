@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\{AuditLog, QbExamBatch, QbStudentScopeAccess, QbStudentUnlock};
 use App\Services\Learner\StudentValidityService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 // D165 (3) ST.2: the Super Admin's SSC / HSC exam batches. Moving a batch's exam end date moves the validity of every purchase made
@@ -33,7 +32,7 @@ class QbExamBatchController extends Controller
         $b->update($f);
         $n = 0;
         if ($moved) {
-            $end = Carbon::parse($f['exam_ends_on'], StudentValidityService::TZ)->endOfDay()->utc();
+            $end = StudentValidityService::endOfDay($f['exam_ends_on']);
             $n = QbStudentUnlock::anyInstitution()->where('qb_exam_batch_id', $b->id)->update(['expires_at' => $end])
                 + QbStudentScopeAccess::anyInstitution()->where('qb_exam_batch_id', $b->id)->update(['expires_at' => $end]);   // ST.3: packs too
         }

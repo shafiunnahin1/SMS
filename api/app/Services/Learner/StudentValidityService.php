@@ -25,14 +25,21 @@ class StudentValidityService
         $classId = $profile?->qb_class_level_id ?? $this->programClass($user);
         $batch = $profile?->qb_exam_batch_id ? QbExamBatch::where('is_active', true)->find($profile->qb_exam_batch_id) : null;
         if ($batch && $classId && in_array($classId, array_map('intval', $batch->class_level_ids ?? []), true)) {
-            $end = Carbon::parse($batch->exam_ends_on->toDateString(), self::TZ)->endOfDay()->utc();
+            $end = self::endOfDay($batch->exam_ends_on->toDateString());
             if ($end->gt($at)) return ['expires_at' => $end, 'rule' => 'exam_batch', 'qb_exam_batch_id' => $batch->id];
         }
         $class = $classId ? QbClassLevel::find($classId) : null;
         if ($class && in_array($class->education_level, ['primary', 'secondary'], true) && !$this->batchCovers($class->id)) {
-            return ['expires_at' => $at->copy()->setTimezone(self::TZ)->endOfYear()->utc(), 'rule' => 'year_end', 'qb_exam_batch_id' => null];
+            return ['expires_at' => self::endOfDay($at->copy()->setTimezone(self::TZ)->endOfYear()->toDateString()), 'rule' => 'year_end', 'qb_exam_batch_id' => null];
         }
         return ['expires_at' => $at->copy()->addMonths(12), 'rule' => 'twelve_months', 'qb_exam_batch_id' => null];
+    }
+
+    /** 23:59:59 of a day in Dhaka, in the time zone of the application: a date-time is stored as its clock shows it, so a UTC one was read
+     *  back as a Dhaka one and ended six hours early (seen on 31 December 2026 at 18:00) */
+    public static function endOfDay(string $date): Carbon
+    {
+        return Carbon::parse($date, self::TZ)->endOfDay()->setTimezone(config('app.timezone'));
     }
 
     /** the active batches a class may choose (exam not over yet) */

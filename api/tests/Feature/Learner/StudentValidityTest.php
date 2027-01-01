@@ -68,6 +68,19 @@ class StudentValidityTest extends TestCase
         $this->api('GET', LearnerRegistrationService::host(), 'student/qb/validity', $u)->assertOk()->assertJsonPath('data.rule', 'twelve_months')->assertJsonPath('data.days_left', 365);
     }
 
+    public function test_the_last_day_counts_until_midnight_in_dhaka(): void
+    {
+        [$i, $u] = $this->learner($this->c8->id);
+        foreach (['18:00:01', '23:59:58'] as $time) {
+            Carbon::setTestNow(Carbon::parse("2026-12-31 {$time}", 'Asia/Dhaka')->setTimezone(config('app.timezone')));
+            $row = Tenancy::as($i, fn () => QbStudentUnlock::create(['student_user_id' => $u->id, 'item_type' => 'question', 'item_id' => strtotime($time), 'price' => '0.00', 'reason' => 'free',
+                'expires_at' => $this->rule($u, $i)['expires_at']]));
+            $this->assertTrue(Tenancy::as($i, fn () => QbStudentUnlock::active()->whereKey($row->id)->exists()), "bought at {$time}");
+        }
+        Carbon::setTestNow(Carbon::parse('2027-01-01 00:00:00', 'Asia/Dhaka')->setTimezone(config('app.timezone')));
+        $this->assertFalse(Tenancy::as($i, fn () => QbStudentUnlock::active()->exists()));
+    }
+
     public function test_expiry_locks_rebuy_works_and_a_moved_exam_date_moves_purchases(): void
     {
         $type = QbQuestionType::create(['slug' => 'short', 'name_bn' => 'সংক্ষিপ্ত', 'name_en' => 'Short', 'family' => 'short'])->id;
@@ -80,13 +93,13 @@ class StudentValidityTest extends TestCase
         $buy = fn () => $this->api('POST', $host, 'student/qb/orders', $u, ['items' => [['item_type' => 'question', 'item_id' => $q->id]]])->assertOk();
         $buy();
         $row = Tenancy::as($i, fn () => QbStudentUnlock::sole());
-        $this->assertSame([$this->ssc->id, '2027-05-20 17:59:59'], [$row->qb_exam_batch_id, $row->expires_at->format('Y-m-d H:i:s')]);   // 23:59:59 Dhaka = 17:59:59 UTC
+        $this->assertSame([$this->ssc->id, '2027-05-20 23:59:59'], [$row->qb_exam_batch_id, $row->expires_at->setTimezone('Asia/Dhaka')->format('Y-m-d H:i:s')]);   // as stored and read back (D165 (3)); corrected with the owner's word, 2026-12-31
         $this->assertTrue($this->api('GET', $host, "student/qb/questions/{$q->id}", $u)->json('data.unlocked'));
 
         // the board postpones the exam: every purchase under the batch moves with it
         $this->api('PUT', 'admin.' . config('tenancy.base_domain'), "super/qb/exam-batches/{$this->ssc->id}", $this->super,
             ['name' => 'SSC 2027', 'kind' => 'ssc', 'class_level_ids' => [$this->c9->id], 'exam_ends_on' => '2027-06-30'])->assertOk()->assertJsonPath('data.purchases_moved', 1);
-        $this->assertSame('2027-06-30 17:59:59', Tenancy::as($i, fn () => QbStudentUnlock::sole()->expires_at->format('Y-m-d H:i:s')));
+        $this->assertSame('2027-06-30 23:59:59', Tenancy::as($i, fn () => QbStudentUnlock::sole()->expires_at->setTimezone('Asia/Dhaka')->format('Y-m-d H:i:s')));
 
         Carbon::setTestNow(Carbon::parse('2027-07-01 00:00:00', 'UTC'));        // after the exam: locked, and it can be bought again
         $this->assertFalse($this->api('GET', $host, "student/qb/questions/{$q->id}", $u)->json('data.unlocked'));
