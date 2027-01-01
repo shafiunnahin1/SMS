@@ -35,6 +35,20 @@ class StudentImportTest extends TestCase
         return [$i, $this->makeUser($i, 'admin'), $this->hostOf($i), $batch];
     }
 
+    public function test_a_roll_that_is_no_whole_number_is_told_before_anything_is_saved(): void
+    {
+        [$i, $admin, $host] = $this->school();
+        $rows = [['name', 'guardian_phone', 'batch', 'roll_no']];
+        foreach (['7', '', 'seven', '0', '-3', '2.5'] as $n => $roll) $rows[] = ["Student {$n}", "0171000000{$n}", 'Class 6 - A', $roll];
+        $job = $this->api('POST', $host, 'imports', $admin, ['kind' => 'students', 'file' => $this->xlsx($rows)])->assertCreated()->json('data');
+        $this->api('PUT', $host, "imports/{$job['id']}/mapping", $admin, ['mapping' => ['name' => 'name', 'guardian_phone' => 'guardian_phone', 'batch' => 'batch', 'roll_no' => 'roll_no']])->assertOk();
+        $dry = $this->api('POST', $host, "imports/{$job['id']}/dry-run", $admin)->assertOk()->json('data.summary');
+        $this->assertSame([2, 4], [$dry['ok'], $dry['error']]);
+        $this->assertSame([4, 5, 6, 7], array_column($this->api('GET', $host, "imports/{$job['id']}?status=error", $admin)->json('data.rows'), 'row_no'));
+        $this->api('POST', $host, "imports/{$job['id']}/run", $admin)->assertOk();
+        $this->assertSame(2, Tenancy::as($i, fn () => Student::count()));
+    }
+
     public function test_three_hundred_students_with_five_bad_rows_then_a_rerun_skips_everything(): void
     {
         [$i, $admin, $host] = $this->school();
