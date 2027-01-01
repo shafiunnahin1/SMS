@@ -12,12 +12,13 @@ export function useInstitutionName() {
 }
 
 // The browser tab carries the institution's name on every page of its address. The title the server wrote into a public page (its own
-// search title, or the name with the page's name) stays; only the app's own built-in title, or the name set here before, is replaced.
+// search title, or the name with the page's name) stays; only the app's own built-in title, or the name set here before, is replaced
+// ('Education Management' is the built-in title of a page the browser kept from before).
 export function useTabTitle() {
   const name = useInstitutionName()
   const last = useRef(null)
   useEffect(() => {
-    if (!name || !['Education Management', '', last.current].includes(document.title)) return
+    if (!name || !['SN-LMS', 'Education Management', '', last.current].includes(document.title)) return
     document.title = name
     last.current = name
   }, [name])
