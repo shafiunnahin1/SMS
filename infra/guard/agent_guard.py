@@ -211,6 +211,10 @@ R21_TABLES.update({'LVF.2': {'leave_applications': 'D393'}})
 # D394: one upload area for every file, links, files shared from other apps
 R21_APPROVED.update({'UPL.1': ('D394', ['LVF.3']), 'UPL.2': ('D394', ['UPL.1']), 'UPL.3': ('D394', ['UPL.2']), 'UPL.4': ('D394', ['UPL.3'])})
 R21_CONTROLLERS.update({'UPL.3': {'LinkFileController': 'D394'}})
+# D395: the moving school bus on a map
+R21_APPROVED.update({'BUS.1': ('D395', ['UPL.4']), 'BUS.2': ('D395', ['BUS.1']), 'BUS.3': ('D395', ['BUS.2']), 'BUS.4': ('D395', ['BUS.3'])})
+R21_TABLES.update({'BUS.1': {t: 'D395' for t in ('vehicles', 'route_stops', 'transport_trips', 'vehicle_locations', 'transport_boardings')}})
+R21_CONTROLLERS.update({t: {'BusController': 'D395'} for t in ('BUS.1', 'BUS.2', 'BUS.3', 'BUS.4')})
 # D390: cash recharge, gift balance and coupons, opening balances, self-registered teachers
 R21_APPROVED.update({'GIFT.1': ('D390', ['QBUP.2']), 'GIFT.2': ('D390', ['GIFT.1']), 'GIFT.3': ('D390', ['GIFT.2']), 'TCH.1': ('D390', ['GIFT.3']), 'TCH.2': ('D390', ['TCH.1'])})
 R21_TABLES.update({'GIFT.2': {t: 'D390' for t in ('wallet_gift_transactions', 'wallet_gift_coupons', 'wallet_gift_redemptions', 'institutions', 'user_wallets', 'payments')}, 'GIFT.3': {'wallet_welcome_offers': 'D390'},
