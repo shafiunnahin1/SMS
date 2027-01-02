@@ -4,7 +4,7 @@ namespace App\Services\Routines;
 
 use App\Exceptions\BusinessException;
 use App\Models\{Institution, Routine, RoutineBlock};
-use App\Support\Tenancy;
+use App\Support\{Tenancy, WholeClass};
 use Illuminate\Support\Facades\DB;
 
 // D193 RTN.1 (routine.md "Conflict Detection Logic", corrected by the D96 rules in the same file): every routine writer takes the
@@ -60,7 +60,11 @@ class RoutineService
         $out = [];
         if ($base()->where('teacher_id', $d['teacher_id'])->exists()) $out[] = 'teacher';
         $batch = $d['batch_id'] ?? null;
-        if ($base()->where('program_id', $d['program_id'])->when($batch, fn ($q) => $q->where(fn ($w) => $w->whereNull('batch_id')->orWhere('batch_id', $batch)))->exists()) $out[] = 'class';
+        // D397 BRD.3: the whole class and a section of an earlier year (the examinees) are different students, so they do not clash
+        $class = $base()->where('program_id', $d['program_id']);
+        if (!$batch) WholeClass::only($class);
+        else $class->where(fn ($w) => $w->where('batch_id', $batch)->when(!in_array((int) $batch, WholeClass::earlier(), true), fn ($x) => $x->orWhereNull('batch_id')));
+        if ($class->exists()) $out[] = 'class';
         if (!empty($d['room_no']) && $base()->where('room_no', $d['room_no'])->exists()) $out[] = 'room';
         if (RoutineBlock::for((int) $d['program_id'], $d['day_of_week'])->where('start_time', '<', $d['end_time'])->where('end_time', '>', $d['start_time'])->exists()) $out[] = 'block';
         return $out;

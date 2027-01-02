@@ -155,9 +155,7 @@ class OfflineContentController extends Controller
             if ($teacher) return Homework::where('teacher_id', $teacher->id);                                     // HomeworkController::index
             $e = $student->activeEnrollments()->get(['program_id', 'batch_id']);                                  // HomeworkController::mine
             if ($e->isEmpty()) return null;
-            return Homework::where(function ($q) use ($e) {
-                foreach ($e as $en) $q->orWhere(fn ($w) => $w->where('program_id', $en->program_id)->where(fn ($b) => $b->whereNull('batch_id')->orWhere('batch_id', $en->batch_id)));
-            });
+            return Homework::where(fn ($q) => \App\Support\WholeClass::readable($q, $e, 'created_at'));
         }
         if ($kind !== 'syllabus') return null;                                                                  // class_material: not on the web yet
         $ids = [];

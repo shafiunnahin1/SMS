@@ -4,11 +4,11 @@ namespace App\Services;
 
 use App\Exceptions\BusinessException;
 use App\Models\{Attendance, Enrollment, PeriodAttendance, Routine, StudentLeaveRequest, Teacher, User};
-use App\Support\{Tenancy, TenantBulk};
+use App\Support\{Tenancy, TenantBulk, WholeClass};
 use Carbon\Carbon;
 
 // D197 AAD.4 (academics-advanced.md section 3): a teacher's periods of the day (from the routine), the class list of a period
-// (active enrollments of its batch, or of the whole program), saving it, and - only when settings.attendance.daily_from_periods
+// (active enrollments of its batch, or of the whole program: this year's, D397 BRD.3), saving it, and - only when settings.attendance.daily_from_periods
 // is on - the daily status derived from the periods (taken_by NULL, note 'derived'; a hand-taken daily row always wins).
 // No absent SMS from periods (a flood of messages); the daily sheet's own rule stays the only SMS path.
 class PeriodAttendanceService
@@ -42,7 +42,7 @@ class PeriodAttendanceService
     public function roster(Routine $r, string $date): array
     {
         $enr = Enrollment::with('student.user:id,name')->where('status', 'active')->where('program_id', $r->program_id)
-            ->when($r->batch_id, fn ($q) => $q->where('batch_id', $r->batch_id))->orderBy('roll_no')->orderBy('id')->get();
+            ->when($r->batch_id, fn ($q) => $q->where('batch_id', $r->batch_id), fn ($q) => WholeClass::only($q, Carbon::parse($date)))->orderBy('roll_no')->orderBy('id')->get();
         $ids = $enr->pluck('student_id')->all();
         $saved = PeriodAttendance::where('routine_id', $r->id)->whereDate('date', $date)->pluck('status', 'student_id');
         $leave = StudentLeaveRequest::onLeave($ids, $date);

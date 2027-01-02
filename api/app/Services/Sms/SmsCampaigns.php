@@ -30,7 +30,7 @@ class SmsCampaigns
     {
         $loc = $this->locale();
         return ['locale' => $loc, 'confirm_from' => self::CONFIRM_FROM,
-            'audiences' => collect(SmsAudience::TYPES)->map(fn ($t) => ['type' => $t, 'label' => $this->audience->name($t),
+            'audiences' => collect(SmsAudience::offered())->map(fn ($t) => ['type' => $t, 'label' => $this->audience->name($t),
                 'words' => array_map(fn ($w) => ['word' => $w, 'label' => __("sms_templates.words.{$w}")], SmsAudience::words($t))])->all(),
             'templates' => SmsTemplate::where('is_system', false)->where('is_active', true)->where('category', 'promotional')->orderBy('name')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'text' => $r->body[$loc] ?? null])->filter(fn ($r) => $r['text'])->values()->all()];

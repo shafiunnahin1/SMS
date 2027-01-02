@@ -7,6 +7,7 @@ use App\Http\Requests\Routines\RoutineRequest;
 use App\Models\{Batch, Enrollment, Program, Routine, Student, Teacher};
 use App\Services\PdfService;
 use App\Services\Routines\RoutineService;
+use App\Support\WholeClass;
 use Illuminate\Http\Request;
 
 // D193 RTN.1 (routine.md "API Endpoints"): the admin builds the weekly routine; a teacher reads it, their own and today's; a
@@ -24,12 +25,10 @@ class RoutineController extends Controller
             $student = Student::where('user_id', $request->user()->id)->first();
             $enr = $student ? Enrollment::where('student_id', $student->id)->where('status', 'active')->get(['program_id', 'batch_id']) : collect();
             if ($enr->isEmpty()) return response()->json(['success' => true, 'data' => []]);
-            $q->where(function ($w) use ($enr) {
-                foreach ($enr as $e) $w->orWhere(fn ($x) => $x->where('program_id', $e->program_id)->where(fn ($b) => $b->whereNull('batch_id')->when($e->batch_id, fn ($y) => $y->orWhere('batch_id', $e->batch_id))));
-            });
+            $q->where(fn ($w) => WholeClass::readable($w, $enr));
         } else {
             $q->when($f['program_id'] ?? null, fn ($x, $v) => $x->where('program_id', $v))
-              ->when($f['batch_id'] ?? null, fn ($x, $v) => $x->where(fn ($b) => $b->whereNull('batch_id')->orWhere('batch_id', $v)))
+              ->when($f['batch_id'] ?? null, fn ($x, $v) => $this->ofSection($x, (int) $v))
               ->when($f['teacher_id'] ?? null, fn ($x, $v) => $x->where('teacher_id', $v));
         }
         return response()->json(['success' => true, 'data' => $q->get()->map(fn ($r) => $this->row($r))->values()]);
@@ -77,7 +76,7 @@ class RoutineController extends Controller
         $program = Program::findOrFail($id);
         $batchId = $request->validate(['batch_id' => 'nullable|integer'])['batch_id'] ?? null;
         $batch = $batchId ? Batch::where('program_id', $program->id)->findOrFail($batchId) : null;
-        $rows = $this->query()->where('program_id', $program->id)->when($batch, fn ($q) => $q->where(fn ($b) => $b->whereNull('batch_id')->orWhere('batch_id', $batch->id)))->get();
+        $rows = $this->query()->where('program_id', $program->id)->when($batch, fn ($q) => $this->ofSection($q, $batch->id), fn ($q) => WholeClass::only($q))->get();   // D397 BRD.3: the class's own = this year's
         $slot = fn ($x) => substr((string) $x->start_time, 0, 5) . '–' . substr((string) $x->end_time, 0, 5);
         // D197 AAD.5: the fixed blocks of this program are their own grey columns (a block of one day greys only that day)
         $blocks = \App\Models\RoutineBlock::for($program->id)->orderBy('sort_order')->orderBy('start_time')->get();
@@ -87,6 +86,12 @@ class RoutineController extends Controller
         foreach ($blocks as $b) foreach ($b->day_of_week ? [$b->day_of_week] : Routine::DAYS as $d) $greyed[$d][$slot($b)] = $b->label ?: __('pdf.routine.kinds.' . $b->kind);
         $pdf = app(PdfService::class)->render('pdf.routine', ['program' => $program->name, 'batch' => \App\Support\SectionName::short($batch), 'days' => Routine::DAYS, 'times' => $times, 'grid' => $grid, 'blocks' => $greyed], 'a4', 'landscape');
         return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="routine-' . $program->id . '.pdf"']);
+    }
+
+    /** a section's slots and, unless it is an earlier year's (D397 BRD.3), the whole class's */
+    private function ofSection($q, int $batchId)
+    {
+        return $q->where(fn ($b) => $b->where('batch_id', $batchId)->when(!in_array($batchId, WholeClass::earlier(), true), fn ($w) => $w->orWhereNull('batch_id')));
     }
 
     private function query()

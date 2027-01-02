@@ -24,6 +24,6 @@ class Homework extends Model
     /** the active students it is for */
     public function audience()
     {
-        return Student::active()->when($this->batch_id, fn ($q) => $q->inBatch($this->batch_id), fn ($q) => $q->inProgram($this->program_id));
+        return Student::active()->when($this->batch_id, fn ($q) => $q->inBatch($this->batch_id), fn ($q) => $q->inWholeClass($this->program_id, $this->created_at ?? now()));
     }
 }

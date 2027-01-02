@@ -43,6 +43,11 @@ class Student extends Model
     public function scopeActive(Builder $q)                    { return $q->where('status', 'active'); }
     public function scopeInBatch(Builder $q, int $batchId)     { return $q->whereHas('enrollments', fn ($e) => $e->where('batch_id', $batchId)->where('status', 'active')); }
     public function scopeInProgram(Builder $q, int $programId) { return $q->whereHas('enrollments', fn ($e) => $e->where('program_id', $programId)->where('status', 'active')); }
+    /** D397 BRD.3: who "the whole class" is: this year's students; $at = the moment it was said */
+    public function scopeInWholeClass(Builder $q, int $programId, ?\Carbon\CarbonInterface $at = null)
+    {
+        return $q->whereHas('enrollments', fn ($e) => \App\Support\WholeClass::only($e->where('program_id', $programId)->where('status', 'active'), $at));
+    }
     /** D296 (4): every section of one group */
     public function scopeInGroup(Builder $q, int $groupId)     { return $q->whereHas('enrollments', fn ($e) => $e->where('status', 'active')->whereHas('batch', fn ($b) => $b->where('group_id', $groupId))); }
 

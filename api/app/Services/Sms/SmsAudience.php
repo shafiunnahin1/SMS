@@ -4,7 +4,7 @@ namespace App\Services\Sms;
 
 use App\Models\{Batch, Consent, Enrollment, Institution, Program, StaffMember, Student, Teacher, User};
 use App\Services\FeeService;
-use App\Support\{Money, SmsTextCatalog};
+use App\Support\{Examinees, Money, SmsTextCatalog, WholeClass};
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -14,7 +14,10 @@ use Illuminate\Support\Str;
  */
 class SmsAudience
 {
-    public const TYPES = ['all_parents', 'program', 'batch', 'dues', 'staff'];
+    public const TYPES = ['all_parents', 'program', 'batch', 'dues', 'staff', 'examinees'];
+
+    /** what the forms offer: the SSC / HSC examinees (D397 BRD.3) only while there are any @return string[] */
+    public static function offered(): array { return array_values(array_filter(self::TYPES, fn ($t) => $t !== 'examinees' || Examinees::all()->isNotEmpty())); }
 
     private const STAFF_WORDS = ['date', 'institution', 'short_name'];
 
@@ -97,7 +100,8 @@ class SmsAudience
     private function guardians(array $a): Collection
     {
         $rows = Enrollment::where('status', 'active')->when($a['type'] === 'batch', fn ($q) => $q->whereIn('batch_id', $a['ids']))
-            ->when($a['type'] === 'program', fn ($q) => $q->whereIn('program_id', $a['ids']))
+            ->when($a['type'] === 'program', fn ($q) => WholeClass::only($q->whereIn('program_id', $a['ids'])))            // D397 BRD.3: this year's students
+            ->when($a['type'] === 'examinees', fn ($q) => $q->whereKey(Examinees::all()->modelKeys()))
             ->when($a['type'] === 'students', fn ($q) => $q->whereIn('student_id', $a['ids']))      // D377: chosen ones, with their dues already worked out
             ->whereHas('student', fn ($q) => $q->where('status', 'active'))
             ->with(['student', 'student.user:id,name', 'batch:id,name', 'program:id,name'])->orderByDesc('is_primary')->orderBy('id')->get();

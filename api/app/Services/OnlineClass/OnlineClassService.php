@@ -64,18 +64,17 @@ class OnlineClassService
         return $c;
     }
 
-    /** the students of the class: its batch, or every active student of its program */
+    /** the students of the class: its batch, or this year's students of its program (D397 BRD.3) */
     public function students(OnlineClass $c): Collection
     {
-        return ($c->batch_id ? Student::inBatch($c->batch_id) : Student::inProgram($c->program_id))->active()->get();
+        return ($c->batch_id ? Student::inBatch($c->batch_id) : Student::inWholeClass($c->program_id, $c->scheduled_at))->active()->get();
     }
 
     /** the classes a student may see (their active batches, or a whole-program class of their active programs) */
     public function forStudent(Student $s)
     {
         $e = $s->activeEnrollments()->get(['batch_id', 'program_id']);
-        return OnlineClass::query()->where(fn ($q) => $q->whereIn('batch_id', $e->pluck('batch_id')->all() ?: [0])
-            ->orWhere(fn ($w) => $w->whereNull('batch_id')->whereIn('program_id', $e->pluck('program_id')->all() ?: [0])));
+        return OnlineClass::query()->where(fn ($q) => \App\Support\WholeClass::readable($q, $e, 'scheduled_at'));
     }
 
     private function notify(OnlineClass $c, string $type, string $title, string $body): void

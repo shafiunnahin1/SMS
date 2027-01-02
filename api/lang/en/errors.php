@@ -381,6 +381,7 @@ return [
     'last_admin'           => 'You are the last active admin; create the new admin first.',   // D287 ADH.1
     'exam_batch_marks_outside' => '":exam" has marks of :students students who are not in this batch. The batch was not changed, so that no mark is left out.',   // D398 BRD.2
     'exam_batch_not_offered' => 'This batch cannot be chosen for ":exam".',   // D397 BRD.2
+    'no_examinees' => 'There are no SSC / HSC examinees now.',
     'exam_group_in_use'    => 'This exam group has exams, so it cannot be deleted.',   // D297 EXG.1
     'exam_class_in_use'    => 'This class has exams in this group, so it cannot be removed.',   // D297 EXG.1
     'not_in_exam_group'    => 'This class is not in the exam group.',   // D297 EXG.1

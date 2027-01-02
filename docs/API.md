@@ -137,7 +137,7 @@ D81: manual expenses require a positive decimal amount. Correction/cancellation 
 ## Notices & SMS (role: admin)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET/POST/PUT/DELETE | /notices | নোটিশ CRUD |
+| GET/POST/PUT/DELETE | /notices | নোটিশ CRUD; POST-এ `examinees: true` = সব SSC/HSC পরীক্ষার্থী, প্রতিটি শাখায় একটি নোটিশ (BRD.3, D397) |
 | POST | /sms/send | SMS পাঠানো |
 | GET | /messages | D374 MSG.1 (parent, teacher): এখন যাঁকে লেখা যায় ও পুরোনো কথোপকথনের তালিকা `{user_id, name, children, can_write, unread, last_at}` |
 | GET | /messages/{id}?before= | একটি কথোপকথন (৫০টি করে) `{person, can_write, messages, more, opened_by_admin: [তারিখ]}`; খুললে অন্য পক্ষের বার্তা পড়া হয়েছে ধরা হয় |
@@ -767,7 +767,7 @@ Public:  GET /public/admission/status?application_no=&phone=   GET /public/admis
 GET|POST /imports   GET /imports/{id}   PUT /imports/{id}/mapping   POST /imports/{id}/dry-run|run|rollback   GET /imports/{id}/errors.xlsx   GET /imports/templates/{kind}.xlsx
 # communication-plus  (module sms / notices)
 GET|POST /sms/templates   PUT /sms/templates/{code}   POST /sms/templates/preview { code?, locale, text }   [admin বা টিক দেওয়া ব্যক্তি; CPL.1, D374 (4)]
-GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
+GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff|examinees, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
 POST /sms/campaigns/{id}/estimate|send { confirm? }|schedule { scheduled_at: Y-m-dTH:i (Asia/Dhaka), confirm? }|cancel   GET /sms/campaigns/{id}/report?status=sent|failed&page=
 GET /sms/emergency   POST /sms/emergency/estimate { body, audience }   POST /sms/emergency { body, template_id?, audience, confirm_word }   POST /sms/emergency/{id}/all-clear   GET /sms/emergency/{id}/report?status=sent|failed&page=   [admin বা টিক দেওয়া ব্যক্তি; CPL.3, D374 (6)]
 POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)

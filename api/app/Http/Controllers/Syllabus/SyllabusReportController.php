@@ -19,7 +19,7 @@ class SyllabusReportController extends Controller
     public function overview(Request $request)
     {
         $f = $request->validate(['program_id' => 'required|integer', 'term' => 'nullable|string|max:20']);
-        $batches = Batch::where('program_id', $f['program_id'])->orderBy('id')->get();
+        $batches = Batch::where('program_id', $f['program_id'])->whereNotIn('id', \App\Support\WholeClass::earlier())->orderBy('id')->get();   // D397 BRD.3: an examinees' section has its own coverage page
         $subjects = Subject::where('program_id', $f['program_id'])->orderBy('id')->get(['id', 'name']);
         $teachers = BatchTeacher::with('teacher.user:id,name')->whereIn('batch_id', $batches->pluck('id'))->get()->groupBy('batch_id');
         $rows = [];

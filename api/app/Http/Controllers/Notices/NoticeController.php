@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Notices;
 
+use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Notices\NoticeRequest;
 use App\Models\{AuditLog, Notice, NoticeReceipt, User};
 use App\Services\Notices\{NoticeAnnouncer, NoticeAudience};
+use App\Support\Examinees;
 use Illuminate\Http\Request;
 
 // D193 NTC.1 (docs/API.md "Notices", communication-plus.md §৫): the admin writes notices (CRUD, scheduled publish, ask for
@@ -47,15 +49,26 @@ class NoticeController extends Controller
     public function store(NoticeRequest $request)
     {
         $f = $this->fields($request);
+        $all = !empty($f['examinees']) && $f['target'] !== 'staff';
+        unset($f['examinees']);
+        // D397 BRD.3: one notice for each section the SSC / HSC examinees are in; the public website gets it once
+        $places = $all ? Examinees::all()->whereNotNull('batch_id')->unique('batch_id')->map(fn ($e) => ['program_id' => $e->program_id, 'batch_id' => $e->batch_id])->values()->all() : [[]];
+        if (!$places) throw new BusinessException('no examinees', 'no_examinees', 422);
         // D210 LTR.1: every new notice takes the next memo number (kind `notice`) in the same transaction
-        $notice = \Illuminate\Support\Facades\DB::transaction(function () use ($f, $request) {
-            $n = Notice::create($f + ['created_by' => $request->user()->id, 'published_at' => $f['published_at'] ?? now()]);
-            app(\App\Services\Documents\LetterService::class)->numberNotice($n, $request->user()->id);
-            return $n;
+        $made = \Illuminate\Support\Facades\DB::transaction(function () use ($f, $request, $places) {
+            $made = [];
+            foreach ($places as $k => $place) {
+                $n = Notice::create($place + ($k ? ['is_public' => false] : []) + $f + ['created_by' => $request->user()->id, 'published_at' => $f['published_at'] ?? now()]);
+                app(\App\Services\Documents\LetterService::class)->numberNotice($n, $request->user()->id);
+                $made[] = $n;
+            }
+            return $made;
         });
-        AuditLog::record('notice.created', $notice);
-        $this->announcer->saved($notice);
-        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($notice->fresh(), null, $request->user())], 201);
+        foreach ($made as $n) {
+            AuditLog::record('notice.created', $n);
+            $this->announcer->saved($n);
+        }
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => $this->row($made[0]->fresh(), null, $request->user())], 201);
     }
 
     public function update(NoticeRequest $request, int $id)

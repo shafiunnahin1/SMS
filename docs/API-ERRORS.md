@@ -201,6 +201,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 422 | যে শিক্ষাবর্ষ শুরু হয়নি তা কার্যকর করা (D399) | `year_not_started` |
 | 422 | পরীক্ষার ব্যাচ বদলালে নম্বর দেওয়া কেউ বাইরে পড়ে যায় (`/exams/batches`, D398) | `exam_batch_marks_outside` |
 | 422 | ওই শ্রেণির বা শাখার জন্য এই শিক্ষাবর্ষ বাছা যায় না (D397) | `exam_batch_not_offered` |
+| 422 | এখন কোনো SSC/HSC পরীক্ষার্থী নেই (D397 BRD.3) | `no_examinees` |
 | 422 | শাখার ধারণক্ষমতার চেয়ে বেশি শিক্ষার্থী নেওয়া (`/academic/years/{id}/sections/*`, D399) | `section_full` |
 | 422 | বিভাগের সব শাখার রোল এক ক্রমে থাকলে শাখার রোল ১ থেকে দেওয়া (`/academic/years/{id}/sections/rolls`, D399) | `section_rolls_one_sequence` |
 

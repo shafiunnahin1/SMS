@@ -32,7 +32,7 @@ class SmsEmergency
         $loc = $this->campaigns->locale();
         $fits = fn (string $text) => !preg_match_all('/\{([^{}]*)\}/u', $text, $m) || !array_diff($m[1], self::words());
         return ['locale' => $loc, 'words' => array_map(fn ($w) => ['word' => $w, 'label' => __("sms_templates.words.{$w}")], self::words()),
-            'audiences' => array_map(fn ($t) => ['type' => $t, 'label' => $this->audience->name($t)], SmsAudience::TYPES),
+            'audiences' => array_map(fn ($t) => ['type' => $t, 'label' => $this->audience->name($t)], SmsAudience::offered()),
             'templates' => SmsTemplate::where('is_system', false)->where('is_active', true)->where('category', 'emergency')->orderBy('name')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'name' => $r->name, 'text' => $r->body[$loc] ?? ''])->filter(fn ($r) => $r['text'] !== '' && $fits($r['text']))->values()->all()];
     }

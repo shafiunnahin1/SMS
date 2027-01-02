@@ -94,10 +94,7 @@ class HomeworkController extends Controller
     private function forStudent(Student $s)
     {
         $e = $s->activeEnrollments()->get(['program_id', 'batch_id']);
-        return Homework::with(['subject:id,name', 'program:id,name', 'batch:id,name'])->where(function ($q) use ($e) {
-            foreach ($e as $en) $q->orWhere(fn ($w) => $w->where('program_id', $en->program_id)->where(fn ($b) => $b->whereNull('batch_id')->orWhere('batch_id', $en->batch_id)));
-            if ($e->isEmpty()) $q->whereRaw('1 = 0');
-        })->orderByDesc('id');
+        return Homework::with(['subject:id,name', 'program:id,name', 'batch:id,name'])->where(fn ($q) => \App\Support\WholeClass::readable($q, $e, 'created_at'))->orderByDesc('id');
     }
 
     /** the teacher of the homework or the admin */
