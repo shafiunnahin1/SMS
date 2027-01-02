@@ -14,8 +14,9 @@ const open = async (page, path) => {
   await page.waitForLoadState('networkidle')
   await expect(page).toHaveURL(new RegExp(`${path}$`))        // a refused page leads back to the first allowed one
 }
-// the tabs of a menu group (D360) are left out: they lead to other pages, each with its own tick; a select counts with its choices, in any order
-const controls = (page) => page.locator('main').evaluate(main => [...main.querySelectorAll('button, a[href], select, input, textarea')].filter(e => e.getClientRects().length && !e.closest('[data-testid="page-tabs"]'))
+// the tabs of a menu group (D360) are left out: they lead to other pages, each with its own tick; a select counts with its choices, in any order; the rules of the pay
+// are changed by the admin alone (D400 (3)), so that one button is left out too
+const controls = (page) => page.locator('main').evaluate(main => [...main.querySelectorAll('button, a[href], select, input, textarea')].filter(e => e.getClientRects().length && !e.closest('[data-testid="page-tabs"]') && e.getAttribute('data-action') !== 'edit-rules')
   .map(e => [e.tagName, e.getAttribute('data-action') ?? e.getAttribute('name') ?? '', e.getAttribute('aria-label') ?? '', e.options ? [...e.options].map(o => o.text).sort().join(' ') : e.innerText.trim(), e.disabled ? 'off' : ''].join(' ').replace(/\s+/g, ' ').trim()))
 const look = async (page) => {
   const seen = {}
