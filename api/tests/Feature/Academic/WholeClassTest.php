@@ -189,6 +189,36 @@ class WholeClassTest extends TestCase
         $this->assertSame([1, 2, 3, 4], Tenancy::as($this->i, fn () => YearStudent::orderBy('id')->pluck('roll_no')->all()));
     }
 
+    public function test_a_deleted_student_gets_no_place_and_is_not_listed_and_deleting_ends_the_waiting_ones(): void
+    {
+        $this->school(3);
+        $this->move();
+        ['ক' => $a] = $this->sections('ক');
+        [$old, $new, $next] = Tenancy::as($this->i, function () use ($a) {
+            // a row from before deleting ended a waiting admission: the student is gone, the enrollment still waits
+            $old = Student::create(['student_id' => 'D-1', 'guardian_phone' => '01711111181']);
+            app(EnrollmentService::class)->enroll($old, Batch::find($a))->forceFill(['status' => 'pending', 'is_primary' => false])->save();
+            $old->delete();
+            $new = Student::create(['student_id' => 'D-2', 'guardian_phone' => '01711111182']);
+            app(EnrollmentService::class)->enroll($new, Batch::find($a))->forceFill(['status' => 'pending', 'is_primary' => false])->save();
+            $y28 = AcademicYear::create(['name' => '2028', 'start_date' => '2028-01-01', 'end_date' => '2028-12-31']);
+            foreach ([$old, $new] as $k => $s) $next[] = YearStudent::create(['academic_year_id' => $y28->id, 'program_id' => $this->s['six']->id, 'student_id' => $s->id, 'source' => 'admission', 'admitted_at' => '2027-01-05', 'status' => 'confirmed', 'roll_no' => $k + 1]);
+            return [$old, $new, $next];
+        });
+        $this->assertSame([$this->s['st'][1]->id, $this->s['st'][2]->id, $this->s['st'][3]->id, $new->id], array_column($this->members(), 'student_id'));
+        $listed = $this->api('GET', $this->host, "academic/years/{$next[0]->academic_year_id}/sections?program_id={$this->s['six']->id}", $this->admin)->assertOk()->json('data.members');
+        $this->assertSame([$new->id], array_column($listed, 'student_id'));
+        $this->bindTenant($this->i);
+        $this->assertSame(0, YearStudent::where('student_id', $old->id)->where('academic_year_id', $this->s['y']->id)->count());
+        $this->assertSame('pending', Enrollment::where('student_id', $old->id)->value('status'), 'the old row itself is left alone');
+
+        $this->api('DELETE', $this->host, "students/{$new->id}", $this->admin)->assertSuccessful();
+        $this->bindTenant($this->i);
+        $this->assertSame(['dropped', 'cancelled'], [Enrollment::where('student_id', $new->id)->value('status'), $next[1]->fresh()->status]);
+        $this->assertSame(1, AuditLog::where('action', 'year_student.cancelled')->count());
+        $this->assertCount(3, $this->members());
+    }
+
     public function test_boy_or_girl_is_filled_only_where_it_is_missing(): void
     {
         $this->school(4);

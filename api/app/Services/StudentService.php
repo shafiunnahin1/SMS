@@ -62,6 +62,9 @@ class StudentService
             // an admission that waits for its fee ends too: nobody could finish or cancel it afterwards
             Enrollment::where('student_id', $student->id)->whereIn('status', ['active', 'pending'])->get()
                 ->each(fn (Enrollment $e) => $this->enrollments->end($e, 'dropped', 'student deleted'));
+            // D399 YR.2: and a place in the coming year, which would keep its roll
+            \App\Models\YearStudent::where('student_id', $student->id)->whereIn('status', \App\Models\YearStudent::OPEN)->get()
+                ->each(fn ($y) => app(\App\Services\Academic\YearStudentService::class)->cancel($y));
             $student->user?->forceFill(['is_active' => false])->save();
             $student->forceFill(['photo' => null, 'status' => 'inactive'])->save();
             $student->delete();

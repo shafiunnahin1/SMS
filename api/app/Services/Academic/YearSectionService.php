@@ -206,7 +206,7 @@ class YearSectionService
     {
         if ($year->end_date->lt(today()) || !in_array(Tenancy::current()->institution_type, YearService::YEAR_TYPES, true)) return;
         $find = function () use ($year, $program) {
-            $es = Enrollment::with('batch')->whereIn('status', ['active', 'pending'])->where('program_id', $program->id)->where(fn ($q) => YearSwitchService::ofYear($q, $year))
+            $es = Enrollment::with('batch')->whereHas('student')->whereIn('status', ['active', 'pending'])->where('program_id', $program->id)->where(fn ($q) => YearSwitchService::ofYear($q, $year))
                 ->orderBy('batch_id')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
             $places = YearStudent::where('academic_year_id', $year->id)->whereIn('student_id', $es->pluck('student_id'))->get()->keyBy('student_id');
             return [$es->filter(function ($e) use ($places, $program) {
@@ -271,6 +271,7 @@ class YearSectionService
     private function places(AcademicYear $year, int $programId, ?int $groupId): Collection
     {
         $all = YearStudent::where('academic_year_id', $year->id)->where('program_id', $programId)->where('status', '!=', 'cancelled')
+            ->whereHas('student')   // a deleted student is not in the class
             ->when($groupId, fn ($q) => $q->where('group_id', $groupId))->with('student:id,gender')->orderByRaw('roll_no IS NULL')->orderBy('roll_no')->orderBy('id')->get();
         $here = Enrollment::whereIn('id', $all->where('status', 'active')->pluck('enrollment_id')->filter())->whereIn('status', ['active', 'pending'])->pluck('id')->flip();
         return $all->filter(fn ($p) => $p->status !== 'active' || isset($here[$p->enrollment_id]))->values();
