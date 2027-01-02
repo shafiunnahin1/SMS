@@ -231,6 +231,9 @@ R21_CONTROLLERS.update({'PRL.1': {'SalarySetupController': 'D400'}, 'PRL.2': {'S
 R21_APPROVED.update({'NAM.1': ('D401', ['YR.3']), 'NAM.2': ('D401', ['NAM.1'])})
 # D402: the fee switches of the SSC and of the HSC examinees are apart
 R21_APPROVED.update({'BRD.5': ('D402', ['BRD.3'])})
+# D403: monthly attendance sheet, month report of a whole class, attendance pages
+R21_APPROVED.update({'ATS.1': ('D403', ['BRD.5']), 'ATS.2': ('D403', ['ATS.1']), 'ATS.3': ('D403', ['ATS.2'])})
+R21_CONTROLLERS.update({t: {'AttendanceSheetController': 'D403'} for t in ('ATS.1', 'ATS.2', 'ATS.3')})
 # D390: cash recharge, gift balance and coupons, opening balances, self-registered teachers
 R21_APPROVED.update({'GIFT.1': ('D390', ['QBUP.2']), 'GIFT.2': ('D390', ['GIFT.1']), 'GIFT.3': ('D390', ['GIFT.2']), 'TCH.1': ('D390', ['GIFT.3']), 'TCH.2': ('D390', ['TCH.1'])})
 R21_TABLES.update({'GIFT.2': {t: 'D390' for t in ('wallet_gift_transactions', 'wallet_gift_coupons', 'wallet_gift_redemptions', 'institutions', 'user_wallets', 'payments')}, 'GIFT.3': {'wallet_welcome_offers': 'D390'},
