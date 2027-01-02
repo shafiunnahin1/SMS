@@ -26,6 +26,7 @@ class LedgerAnnouncer
         'salary.rules' => 'hr-payroll',   // D400 PRL.3
         'holiday.weekly' => 'calendar', 'hours.updated' => 'calendar',   // D386 HRS.1, HRS.2
         'examinee_fees.head' => 'categories', 'examinee_fees.first_stage' => 'categories',   // D397 BRD.1
+        'past_year_dues.set' => 'categories',   // D399 YR.3
         'fee_structure.class_amounts' => 'categories', 'leave_type.created' => 'leave', 'leave_type.updated' => 'leave',
     ];
 

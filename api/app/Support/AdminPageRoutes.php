@@ -99,6 +99,7 @@ final class AdminPageRoutes
         // fees and accounts
         ['* fees/categories*', ['categories']], ['* fees/report', ['collect', 'dues']],
         ['* fees/examinees*', ['categories']],   // D397 BRD.1
+        ['* fees/past-years*', ['categories']],   // D399 YR.3
         ['* fees/reminders*', ['fee-reminders']],   // D377 DUE.1
         ['* fees/installments*', ['installments']], ['* fees/waivers*', ['waivers']],
         ['GET fees/payments', ['collect', 'receipts']], ['POST fees/receipts/cancel', ['receipts']], ['GET fees/receipt/{id}', ['collect', 'receipts']],   // D325 RCT.2: the receipts page

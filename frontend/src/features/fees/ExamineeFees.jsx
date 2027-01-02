@@ -4,14 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
-import { fmtDate, fmtMoney, fmtNumber } from '../../i18n/format'
+import { fmtDate, fmtNumber } from '../../i18n/format'
 import Card from '../../components/Card'
 import Button from '../../components/Button'
-import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
-import Ltr from '../../components/bidi/Ltr'
 import Modal from '../../ui/variants/Modal'
 import { useIsAdmin } from './AutoReminders'
+import DueNames from './DueNames'
 
 const KEY = ['fees', 'examinees']
 
@@ -67,40 +66,8 @@ export default function ExamineeFees() {
         {error && !seeing && <p className="text-sm text-red-600" role="alert">{error}</p>}
       </section>
       <Modal open={seeing} onClose={() => setSeeing(false)} title={t('examinee_fees.first')}>
-        {seeing && <FirstStage busy={busy} error={error} save={async (body) => { if (await put('/fees/examinees/first-stage', body)) setSeeing(false) }} />}
+        {seeing && <DueNames url="/fees/examinees/first-stage" none={t('examinee_fees.first_none')} busy={busy} error={error} save={async (body) => { if (await put('/fees/examinees/first-stage', body)) setSeeing(false) }} />}
       </Modal>
     </Card>
-  )
-}
-
-function FirstStage({ save, busy, error }) {
-  const { t } = useTranslation()
-  const { locale } = useLocale()
-  const q = useQuery({ queryKey: [...KEY, 'first-stage'], queryFn: () => api.get('/fees/examinees/first-stage').then(r => r.data.data), gcTime: 0, staleTime: 0 })
-  const n = (v) => fmtNumber(v, locale)
-  if (q.isError) return <ErrorState onRetry={q.refetch} />
-  if (!q.data) return <Loader type="skeleton" rows={3} />
-  const d = q.data
-  return (
-    <div className="flex flex-col gap-3 text-sm" data-testid="first-stage">
-      {d.students === 0 ? <p>{t('examinee_fees.first_none')}</p> : <>
-        <p className="font-medium">{t('examinee_fees.first_total', { n: n(d.students), total: fmtMoney(d.total, locale) })}</p>
-        <ul className="flex max-h-80 flex-col divide-y divide-line overflow-y-auto">
-          {d.rows.map(r => (
-            <li key={r.id} className="flex items-start justify-between gap-3 py-2">
-              <span><span dir="auto">{r.name ?? '—'}</span> <span className="text-content-muted"><Ltr>{r.student_id}</Ltr></span>
-                <span className="block text-xs text-content-muted" dir="auto">{[r.batch, ...r.items.map(i => t('examinee_fees.item', { name: i.name, n: n(i.count) }))].filter(Boolean).join(' · ')}</span></span>
-              <Ltr>{fmtMoney(r.amount, locale)}</Ltr>
-            </li>
-          ))}
-        </ul>
-      </>}
-      <p className="text-content-muted">{t(d.on ? 'examinee_fees.turn_off_hint' : 'examinee_fees.turn_on_hint')}</p>
-      {error && <p className="text-red-600" role="alert">{error}</p>}
-      <div className="flex flex-wrap gap-2">
-        {d.on ? <Button write loading={busy} onClick={() => save({ on: false })} data-action="first-off">{t('examinee_fees.turn_off')}</Button>
-          : <Button write loading={busy || q.isFetching} disabled={d.students === 0} onClick={async () => { await save({ on: true, students: d.students, total: d.total }); q.refetch() }} data-action="first-on">{t('examinee_fees.turn_on')}</Button>}
-      </div>
-    </div>
   )
 }

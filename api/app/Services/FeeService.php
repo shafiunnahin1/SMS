@@ -70,12 +70,12 @@ class FeeService
 
     /** D236 SCH.1: a percentage scholarship lowers one month of the tuition. D275 ADF.3: plus every approved, running discount of
      *  that due (amount or percent of the gross); the total never exceeds the gross, so a due never goes negative. */
-    public function discountFor(Student $s, FeeCategory $c, string $gross, ?string $period = null): string
+    public function discountFor(Student $s, FeeCategory $c, string $gross, ?string $period = null, ?Collection $approved = null): string
     {
         if ($period === null) return '0.00';
         $this->scholarships ??= app(\App\Services\Scholarship\ScholarshipService::class);
         $g = Money::toPaisa($gross);
-        $total = $this->scholarships->tuitionDiscount($s, $c, $g, $period) + app(\App\Services\Fees\FeeWaiverService::class)->discountPaisa($s, $c, $g, $period);
+        $total = $this->scholarships->tuitionDiscount($s, $c, $g, $period) + app(\App\Services\Fees\FeeWaiverService::class)->discountPaisa($s, $c, $g, $period, $approved);
         return Money::format(max(0, min($total, $g)));
     }
 
@@ -126,6 +126,7 @@ class FeeService
             }
             $lines = $lines->concat($this->enrollmentLines($s, $e, $isPending ? $categories->where('completes_admission', true) : $categories, $periods));
         }
+        $lines = $lines->concat($this->pastYearLines($s)['lines']);   // D399 YR.3
         $lines = $lines->concat($this->placeDueLines($s, $categories->where('completes_admission', true)));
         $months = fn (FeeCategory $c) => $examinee ? $exam->serviceMonths($c, $examinee, $ended[$examinee->id]) : null;
         if ($transport) $lines = $lines->concat(app(\App\Services\Transport\TransportService::class)->dueLines($s, $enrollments->first(), $transport, $months($transport)))->values();
@@ -142,6 +143,34 @@ class FeeService
         return $this->enrollmentLines($s, $first['enrollment'], FeeCategory::orderBy('id')->get(), fn ($c) => app(\App\Services\Fees\ExamineeFees::class)->ownPeriods($c, $first['enrollment'], $first['year']));
     }
 
+    /**
+     * D399 YR.3: the unpaid dues of the classes the student has left, for the ended years the admin switched on ($years null) or for those asked:
+     * ['left' => the classes, 'lines' => the dues that no other part of dueLines lists]
+     */
+    public function pastYearLines(Student $s, ?array $years = null): array
+    {
+        $past = app(\App\Services\Fees\PastYearDues::class);
+        $exam = app(\App\Services\Fees\ExamineeFees::class);
+        $active = $s->activeEnrollments()->with(['batch', 'program'])->orderBy('id')->get();
+        $examinee = $active->first(fn ($e) => \App\Support\Examinees::year($e) !== null);
+        $left = $past->enrollments($s, $examinee, $years);
+        $lines = collect();
+        if ($left->isEmpty()) return compact('left', 'lines');
+        $categories = FeeCategory::orderBy('id')->get();
+        foreach ($left as $r) $lines = $lines->concat($this->enrollmentLines($s, $r['enrollment'], $categories, fn ($c) => $past->periods($c, $r)));
+        // transport, hostel and mess follow the student and are listed for twelve months anyway: here only the older months of those years
+        $services = [\App\Services\Transport\TransportService::class, \App\Services\Hostel\HostelService::class, \App\Services\Hostel\MessService::class];
+        $recent = array_map(fn ($back) => now()->subMonthsNoOverflow($back)->startOfMonth()->format('Y-m'), range(0, 11));
+        foreach ($services as $service) {
+            $c = $categories->firstWhere('name', $service::FEE_CATEGORY);
+            if (!$c) continue;
+            $listed = $examinee ? $exam->serviceMonths($c, $examinee, \App\Support\Examinees::year($examinee)) : $recent;
+            $months = array_values(array_diff($past->months($left), $listed));
+            if ($months) $lines = $lines->concat(app($service)->dueLines($s, $active->first(), $c, $months));
+        }
+        return ['left' => $left, 'lines' => $lines->values()];
+    }
+
     /** the unpaid dues of ONE enrollment; $periods = fn (FeeCategory): the periods a head is asked for. Transport, hostel and mess are student wide. */
     private function enrollmentLines(Student $s, Enrollment $e, Collection $categories, callable $periods): Collection
     {
@@ -153,12 +182,14 @@ class FeeService
             if ($place) $placed = collect([$e->id => $place]);
         }
         $lines = collect();
+        $waivers = app(\App\Services\Fees\FeeWaiverService::class)->approvedOf($s);
+        $own = FeePayment::where('enrollment_id', $e->id)->orderBy('id')->get()->groupBy(fn ($p) => "{$p->fee_category_id}:{$p->month}");
         foreach ($categories as $c) {
             if (in_array($c->name, [\App\Services\Transport\TransportService::FEE_CATEGORY, \App\Services\Hostel\HostelService::FEE_CATEGORY, \App\Services\Hostel\MessService::FEE_CATEGORY], true)) continue;
             $gross = $this->resolveAmount($e, $c);
             if ($gross === null) continue;
             foreach ($periods($c) as $period) {
-                $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
+                $paid = $own["{$c->id}:{$period}"] ?? collect();
                 // D305 (5): admission fees paid for the place in this year (before it became this enrollment) settle the same due
                 if ($c->completes_admission && ($ys = $placed[$e->id] ?? null)) {
                     $paid = $paid->concat($this->placePayments($s, $c, $period, $ys));
@@ -175,7 +206,7 @@ class FeeService
                 if ($prorate && $c->frequency === 'monthly' && $period === $e->enrolled_at->format('Y-m') && $e->enrolled_at->day > 15) {
                     $g = Money::ratio($g, 1, 2);
                 }
-                $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
+                $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period, $waivers));
                 $payable = $g - $disc - $paid->sum(fn ($p) => Money::toPaisa($p->paid_amount));
                 if ($payable <= 0) continue;
 

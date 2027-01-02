@@ -58,6 +58,9 @@ class ExamineeFees
         return array_values(array_unique([...$this->span($c, $year->start_date, $year->end_date), ...$this->laterPeriods($c, $year)]));
     }
 
+    /** every period of an academic year up to today */
+    public function yearPeriods(FeeCategory $c, AcademicYear $year): array { return $this->span($c, $year->start_date, $year->end_date); }
+
     /** after the academic year: while the head is switched on, or from when an amount was set for the examinees' own section */
     private function laterPeriods(FeeCategory $c, AcademicYear $year, ?Enrollment $e = null): array
     {

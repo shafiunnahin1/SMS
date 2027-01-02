@@ -944,6 +944,10 @@ Route::prefix('v1')->group(function () {
                 Route::put('/fees/examinees/heads/{id}', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'head'])->whereNumber('id')->middleware('throttle:60,1');
                 Route::get('/fees/examinees/first-stage', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'firstStage'])->middleware('throttle:30,1');
                 Route::put('/fees/examinees/first-stage', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'saveFirstStage'])->middleware('throttle:30,1');
+                // D399 YR.3: the unpaid dues of an ended academic year
+                Route::get('/fees/past-years', [\App\Http\Controllers\Fees\PastYearDuesController::class, 'index']);
+                Route::get('/fees/past-years/{id}', [\App\Http\Controllers\Fees\PastYearDuesController::class, 'show'])->whereNumber('id')->middleware('throttle:30,1');
+                Route::put('/fees/past-years/{id}', [\App\Http\Controllers\Fees\PastYearDuesController::class, 'save'])->whereNumber('id')->middleware('throttle:30,1');
                 Route::get('/fees/categories',            [FeeController::class, 'categories']);
                 Route::post('/fees/categories',           [FeeController::class, 'storeCategory']);
                 Route::put('/fees/categories/{id}',       [FeeController::class, 'updateCategory'])->whereNumber('id');

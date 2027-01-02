@@ -363,6 +363,8 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/parent/children/{id}/results'      => null,       // parent-only route (the admin is 403); ParentResultAccessTest: foreign child 404
             'PUT api/v1/fees/examinees/heads/{id}'         => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')   // D397 BRD.1
                 ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
+            'GET api/v1/fees/past-years/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AcademicYear::create(['name' => 'Ended', 'start_date' => today()->subMonths(13), 'end_date' => today()->subDay()])->id),   // D399 YR.3
+            'PUT api/v1/fees/past-years/{id}' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AcademicYear::create(['name' => 'Ended', 'start_date' => today()->subMonths(13), 'end_date' => today()->subDay()])->id),   // D399 YR.3
             'PUT api/v1/fees/categories/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')
                 ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
             'GET api/v1/fees/categories/{id}/class-amounts' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')

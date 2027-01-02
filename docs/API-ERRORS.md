@@ -196,7 +196,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
 | 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
 | 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
-| 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397) | `examinee_dues_changed` |
+| 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397), আর আগের শিক্ষাবর্ষের বাকি ফি চালু করার সময় (`/fees/past-years/{id}`, D399) | `examinee_dues_changed` |
 | 409 | "এখন কার্যকর করুন" চাপার সময় দেখা সংখ্যা আর মেলে না (`/academic/years/{id}/moves`, D399) | `year_moves_changed` |
 | 422 | যে শিক্ষাবর্ষ শুরু হয়নি তা কার্যকর করা (D399) | `year_not_started` |
 | 422 | শাখার ধারণক্ষমতার চেয়ে বেশি শিক্ষার্থী নেওয়া (`/academic/years/{id}/sections/*`, D399) | `section_full` |

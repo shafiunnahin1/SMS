@@ -594,6 +594,9 @@ return [
     'PUT api/v1/fees/examinees/heads/{id}' => ['admin'],   // D397 BRD.1
     'GET api/v1/fees/examinees/first-stage' => ['admin'],   // D397 BRD.1
     'PUT api/v1/fees/examinees/first-stage' => ['admin'],   // D397 BRD.1
+    'GET api/v1/fees/past-years' => ['admin'],   // D399 YR.3
+    'GET api/v1/fees/past-years/{id}' => ['admin'],   // D399 YR.3
+    'PUT api/v1/fees/past-years/{id}' => ['admin'],   // D399 YR.3
     'GET api/v1/fees/reminders/settings' => ['admin'],   // D377 DUE.2
     'PUT api/v1/fees/reminders/settings' => ['admin'],   // D377 DUE.2
     'PUT api/v1/fees/reminders/choice' => ['admin'],   // D377 DUE.2

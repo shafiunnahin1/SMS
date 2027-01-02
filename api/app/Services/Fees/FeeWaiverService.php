@@ -104,16 +104,14 @@ class FeeWaiverService
     }
 
     /** The approved, running discounts of one due, in paisa (not yet capped: FeeService::discountFor caps at the gross) */
-    public function discountPaisa(Student $s, FeeCategory $c, int $grossPaisa, string $period): int
+    public function discountPaisa(Student $s, FeeCategory $c, int $grossPaisa, string $period, ?\Illuminate\Support\Collection $approved = null): int   // $approved: approvedOf($s), when many dues of one student are worked out
     {
         if ($grossPaisa <= 0) return 0;
         $monthStart = preg_match('/^\d{4}-\d{2}$/', $period) ? Carbon::parse($period . '-01') : null;
-        $rows = FeeWaiver::where('student_id', $s->id)->where('fee_category_id', $c->id)->where('status', 'approved')
-            ->where(fn ($q) => $q->where(fn ($p) => $p->where('period', $period)->whereNull('closed_at'))
-                ->when($monthStart, fn ($q) => $q->orWhere(fn ($m) => $m->whereNull('period')
-                    ->where('valid_from', '<=', $monthStart->copy()->endOfMonth()->toDateString())
-                    ->where(fn ($u) => $u->whereNull('valid_until')->orWhere('valid_until', '>=', $monthStart->toDateString())))))
-            ->get();
+        $rows = ($approved ?? $this->approvedOf($s))->filter(fn ($w) => (int) $w->fee_category_id === (int) $c->id && ($w->period !== null
+            ? (string) $w->period === $period && $w->closed_at === null
+            : $monthStart && $w->valid_from && $w->valid_from->toDateString() <= $monthStart->copy()->endOfMonth()->toDateString()
+                && ($w->valid_until === null || $w->valid_until->toDateString() >= $monthStart->toDateString())));
         $total = 0;
         foreach ($rows as $w) {
             $total += $w->waiver_percentage !== null
@@ -122,6 +120,8 @@ class FeeWaiverService
         }
         return $total;
     }
+
+    public function approvedOf(Student $s): \Illuminate\Support\Collection { return FeeWaiver::where('student_id', $s->id)->where('status', 'approved')->orderBy('id')->get(); }
 
     private function value(string $basis, string $value): array
     {

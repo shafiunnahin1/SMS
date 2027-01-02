@@ -30,7 +30,7 @@ class Examinees
     }
 
     /** its last day has passed, or the institution has already switched to a later year */
-    private static function over(AcademicYear $year): bool
+    public static function over(AcademicYear $year): bool
     {
         return $year->end_date->lt(today()) || (!$year->is_current && AcademicYear::where('is_current', true)->where('start_date', '>', $year->start_date)->exists());
     }
