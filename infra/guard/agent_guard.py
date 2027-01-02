@@ -220,6 +220,9 @@ R21_APPROVED.update({'LBTN.1': ('D396', ['UPL.4'])})
 # D397: the SSC / HSC examinee batch kept apart
 R21_APPROVED.update({'BRD.1': ('D397', ['UPL.4']), 'BRD.2': ('D397', ['BRD.1']), 'BRD.3': ('D397', ['BRD.2']), 'BRD.4': ('D397', ['BRD.3'])})
 R21_TABLES.update({'BRD.1': {'programs': 'D397', 'enrollments': 'D397'}, 'BRD.2': {'exams': 'D397'}})
+# D399: the whole class moves into the new academic year
+R21_APPROVED.update({'YR.1': ('D399', ['BRD.1']), 'YR.2': ('D399', ['YR.1']), 'YR.3': ('D399', ['YR.2'])})
+R21_TABLES.update({t: {'batches': 'D399', 'year_students': 'D399', 'enrollments': 'D399', 'academic_years': 'D399'} for t in ('YR.1', 'YR.2')})
 # D390: cash recharge, gift balance and coupons, opening balances, self-registered teachers
 R21_APPROVED.update({'GIFT.1': ('D390', ['QBUP.2']), 'GIFT.2': ('D390', ['GIFT.1']), 'GIFT.3': ('D390', ['GIFT.2']), 'TCH.1': ('D390', ['GIFT.3']), 'TCH.2': ('D390', ['TCH.1'])})
 R21_TABLES.update({'GIFT.2': {t: 'D390' for t in ('wallet_gift_transactions', 'wallet_gift_coupons', 'wallet_gift_redemptions', 'institutions', 'user_wallets', 'payments')}, 'GIFT.3': {'wallet_welcome_offers': 'D390'},
