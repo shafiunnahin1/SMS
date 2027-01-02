@@ -485,6 +485,7 @@
    "rejected": "Rejected"
   },
   "attendance": {
+   "sheet": {"title": "Attendance sheet", "intro": "A monthly sheet to take attendance on paper. Write by hand in the classroom and enter it in the office later.", "marks": "What the sheet holds", "blank": "Empty sheet", "blank_hint": "Every cell of the month is empty", "filled": "With saved attendance", "filled_hint": "Saved days are printed, the other cells stay empty", "whose": "Whose sheet", "one": "Only this {{batch}}", "whole": "The whole {{program}}", "whole_hint": "Each {{batch}} on its own page", "holidays": "Weekly and other holidays of the academic calendar get no column. Enter the holidays before you print.", "months": "Choose the last, this or the next month.", "print": "Download sheet (PDF)"},
     "grants": {"title": "Attendance grants (staff)", "hint": "A staff member listed here may take and correct this {{unit}}'s attendance while the grant lasts; they also need the attendance duty in their department.", "none": "No staff member has a grant yet.", "staff": "Staff member", "pick": "Choose a staff member", "give": "Give access", "revoke": "Revoke", "revoke_name": "Revoke {{name}}'s access"},
    "title": "Take attendance",
    "date": "Date",

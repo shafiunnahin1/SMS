@@ -81,6 +81,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | POST | /attendance | বাল্ক উপস্থিতি এন্ট্রি |
 | PUT | /attendance/{id} | উপস্থিতি সংশোধন |
 | GET | /attendance/report | মাসিক রিপোর্ট |
+| GET | /attendance/sheet | মাসিক হাজিরা শিট, PDF (D403 ATS.1): `batch_id`, `month` (আগের, চলতি বা পরের মাস), `filled=1` = তোলা দিনসহ, `whole=1` = শ্রেণির সব শাখা |
 | GET | /attendance/summary/{studentId} | ছাত্রের সারসংক্ষেপ |
 
 ## Exam & Result (role: admin, teacher)

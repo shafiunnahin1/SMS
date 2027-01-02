@@ -794,6 +794,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/attendance',                    [AttendanceController::class, 'store']);    // { batch_id, date, records[] }
             Route::put('/attendance/{id}',                [AttendanceController::class, 'update'])->whereNumber('id');
             Route::get('/attendance/report',              [AttendanceController::class, 'report']);   // ?batch_id=&month=
+            Route::get('/attendance/sheet',               [\App\Http\Controllers\Academic\AttendanceSheetController::class, 'show']);   // D403 ATS.1 PDF ?batch_id=&month=&filled=&whole=
             Route::get('/attendance/summary/{id}',        [AttendanceController::class, 'summary'])->whereNumber('id');
         });
         // D169 (4) STW.5: attendance grants - the head / admin or the batch's teacher in charge (checked in the service); staff see their own

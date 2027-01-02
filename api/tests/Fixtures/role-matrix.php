@@ -112,6 +112,7 @@ return [
     'GET api/v1/attendance' => ['admin', 'institution_staff', 'teacher'],
     'POST api/v1/attendance' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/attendance/report' => ['admin', 'institution_staff', 'teacher'],
+    'GET api/v1/attendance/sheet' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/attendance/summary/{id}' => ['admin', 'institution_staff', 'teacher'],
     'PUT api/v1/attendance/{id}' => ['admin', 'institution_staff', 'teacher'],
     'GET api/v1/audit-logs' => ['admin'],

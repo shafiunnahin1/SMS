@@ -114,6 +114,7 @@ return [
     'institution_delete_refused' => 'Institutions cannot be deleted - suspend it instead.',
     'sms_balance_negative'  => 'The SMS wallet cannot go below zero.',
     'module_not_available'  => 'This module is not in this release.',
+    'no_class_days'         => 'Every day of this month is a holiday. Please check the academic calendar.',
     'holiday_date'          => 'Attendance cannot be taken on a holiday (:date).',
     'not_enrolled'          => 'Student #:student is not enrolled in this :batch.',
     'theme_not_allowed'     => 'This theme is not for this type of institution.',

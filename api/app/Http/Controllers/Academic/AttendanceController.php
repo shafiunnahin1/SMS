@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 // summary and the parent's view. A teacher works only on the batches they are in charge of or teach in (AttendanceService::canTake).
 class AttendanceController extends Controller
 {
+    use ReachesAttendanceBatches;
+
     public function __construct(private AttendanceService $attendance) {}
 
     /** GET /attendance?batch_id=&date= - the sheet: every active student of the batch with the status saved for that date (or null) */
@@ -112,38 +114,9 @@ class AttendanceController extends Controller
         return ['student' => ['id' => $student->id, 'name' => $student->user?->name, 'code' => $student->student_id]] + $sum;
     }
 
-    private function authorizeBatch(Request $request, Batch $batch, bool $take = true): ?array
-    {
-        if ($request->user()?->role === 'institution_staff') {
-            if ($take) {
-                // D169 (4) STW.5 + D101 (owner 2026-10-27: both): the selected department's key (D91), then either the staff member's own
-                // batch as its class / subject teacher (D101) or an active grant for this batch (D169)
-                $department = app(\App\Services\DepartmentRequestContextService::class)->forRoute($request);
-                try { $own = $this->staffBatches($request)->whereKey($batch->id)->exists(); }
-                catch (BusinessException) { $own = false; }   // a staff member who teaches nothing has no D101 batches - only grants
-                if ($own) return ['department_id' => $department, 'grant_id' => null];
-                $grant = app(\App\Services\StaffAttendanceGrantService::class)->activeGrant($request->user(), $batch->id);
-                if (!$grant) throw new BusinessException('no attendance grant for this batch', 'forbidden', 403);
-                return ['department_id' => $department, 'grant_id' => $grant->id];
-            }
-            if (!$this->staffBatches($request)->whereKey($batch->id)->exists()) throw new BusinessException('not your batch', 'forbidden', 403);
-            return null;
-        }
-        if (!$this->attendance->canTake($request->user(), $batch)) throw new BusinessException('not your batch', 'forbidden', 403);
-        return null;
-    }
-
     /** D169 (4): the audit names the staff member, the department and the grant (no student data) */
     private function auditStaff(?array $context, string $action, Batch $batch, array $extra = []): void
     {
         if ($context) \App\Models\AuditLog::record($action, $batch, $context + ['batch_id' => $batch->id] + $extra);
-    }
-
-    /** D101: department staff reach only their own (class or subject teacher) upcoming/running batches, via D91 context + the route's exact key */
-    private function staffBatches(Request $request): \Illuminate\Database\Eloquent\Builder
-    {
-        $department = app(\App\Services\DepartmentRequestContextService::class)->forRoute($request);
-        $permission = app(\App\Services\DepartmentRoutePermissionResolver::class)->resolve($request)['permission'];
-        return app(\App\Services\DepartmentAcademicReadService::class)->ownBatchQuery($request->user(), $department, $permission);
     }
 }

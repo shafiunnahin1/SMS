@@ -114,6 +114,7 @@ return [
     'institution_delete_refused' => 'প্রতিষ্ঠান মোছা যায় না — স্থগিত করুন।',
     'sms_balance_negative'  => 'SMS ব্যালেন্স শূন্যের নিচে যেতে পারে না।',
     'module_not_available'  => 'এই মডিউল এই সংস্করণে নেই।',
+    'no_class_days'         => 'এই মাসের সব দিনই ছুটি। একাডেমিক ক্যালেন্ডার দেখে নিন।',
     'holiday_date'          => 'ছুটির দিনে উপস্থিতি নেওয়া যায় না (:date)।',
     'not_enrolled'          => 'Student #:student এই :batch-এ ভর্তি নন।',
     'theme_not_allowed'     => 'এই থিম এই ধরনের প্রতিষ্ঠানের জন্য নয়।',

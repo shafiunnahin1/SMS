@@ -46,4 +46,10 @@ return [
     'inventory' => ['receipt_title' => 'Store sale receipt', 'item' => 'Item', 'qty' => 'Qty', 'price' => 'Unit price (BDT)', 'amount' => 'Amount (BDT)', 'total' => 'Total', 'stock' => 'Stock report', 'movements' => 'Stock movements', 'sales' => 'Store sales', 'valuation' => 'Stock valuation', 'code' => 'Code', 'type' => 'Type', 'date' => 'Date', 'avg_cost' => 'Average cost (BDT)', 'value' => 'Value (BDT)', 'receipt' => 'Receipt'],
     'merit' => ['title' => 'Merit list', 'full' => 'Full marks', 'rank' => 'Rank', 'student' => 'Student', 'id' => 'ID', 'roll' => 'Roll', 'batch' => 'Batch', 'total' => 'Total'],   // D161 (1)
     'roll_list' => ['title' => 'Roll list', 'roll' => 'Roll', 'student' => 'Student', 'id' => 'ID', 'group' => 'Group', 'section' => 'Section'],   // D307
+    // D403 ATS.1
+    'attendance_sheet' => ['title' => 'Monthly attendance sheet', 'month' => 'Month', 'teacher' => 'Class teacher', 'students' => 'Students', 'page' => 'Page', 'holidays' => 'Holidays', 'class_days' => 'Class days',
+        'weekly' => 'Weekly (:day)', 'roll' => 'Roll', 'name' => 'Name', 'total' => 'Total', 'status' => ['present' => 'Present', 'absent' => 'Absent', 'late' => 'Late', 'leave' => 'Leave'],
+        'sign_teacher' => 'Class teacher', 'sign_office' => 'Entered in the office (date, signature)', 'sign_head' => 'Head of institution',
+        'days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'weekdays' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        'months' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']],
 ];

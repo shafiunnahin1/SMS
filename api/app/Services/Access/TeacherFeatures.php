@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 class TeacherFeatures
 {
     public const FEATURES = [
-        'attendance' => ['GET attendance', 'POST attendance', 'PUT attendance/{id}', 'GET attendance/report', 'GET attendance/summary/{id}',
+        'attendance' => ['GET attendance', 'POST attendance', 'PUT attendance/{id}', 'GET attendance/report', 'GET attendance/sheet', 'GET attendance/summary/{id}',
             'GET batches/{id}/attendance-grants', 'POST batches/{id}/attendance-grants', 'DELETE attendance-grants/{id}'],
         'period_attendance' => ['POST period-attendance', 'GET period-attendance/report', 'GET teacher/periods/today'],
         'marks' => ['GET exams/{id}/subjects/{subjectId}/entry', 'POST exams/{id}/subjects/{subjectId}/mcq-import', 'POST exams/{id}/subjects/{subjectId}/submission',

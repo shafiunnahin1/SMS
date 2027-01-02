@@ -151,7 +151,8 @@ class StaffIdentityBoundary
             && str_starts_with(ltrim($request->route()->getActionName(), '\\'), 'App\\Http\\Controllers\\Inventory\\');
         $attendance = str_starts_with(ltrim($request->route()->getActionName(), '\\'), \App\Http\Controllers\Academic\AttendanceController::class.'@')
             && in_array($request->method().' '.$request->route()->uri(), ['GET api/v1/attendance', 'HEAD api/v1/attendance', 'POST api/v1/attendance', 'PUT api/v1/attendance/{id}',
-                'GET api/v1/attendance/report', 'HEAD api/v1/attendance/report', 'GET api/v1/attendance/summary/{id}', 'HEAD api/v1/attendance/summary/{id}'], true);
+                'GET api/v1/attendance/report', 'HEAD api/v1/attendance/report', 'GET api/v1/attendance/summary/{id}', 'HEAD api/v1/attendance/summary/{id}'], true)
+            || $request->route()->uri() === 'api/v1/attendance/sheet' && ltrim($request->route()->getActionName(), '\\') === \App\Http\Controllers\Academic\AttendanceSheetController::class.'@show';   // D403 ATS.1
         // D169 STW.2: the read-only student view - exactly these three reads; every other student route stays closed to staff
         $studentView = in_array($request->method().' '.$request->route()->uri(), ['GET api/v1/students', 'HEAD api/v1/students', 'GET api/v1/students/{id}', 'HEAD api/v1/students/{id}',
                 'GET api/v1/students/{id}/enrollments', 'HEAD api/v1/students/{id}/enrollments', 'POST api/v1/students', 'PUT api/v1/students/{id}',

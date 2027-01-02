@@ -6,6 +6,7 @@ import { useTerms } from '../../hooks/useTerms'
 import { usePageAccess, usePageRole } from '../../features/admin-panel/usePageRole'
 import { useAttendanceSheet } from '../../features/attendance/useAttendanceSheet'
 import AttendanceReport from '../../features/attendance/AttendanceReport'
+import AttendanceSheetPrint from '../../features/attendance/AttendanceSheetPrint'
 import PageSlot from '../../ui/PageSlot'
 import Tabs from '../../ui/variants/Tabs'
 import PageHeader from '../../components/PageHeader'
@@ -34,6 +35,7 @@ export default function AttendanceTakePage() {
   const role = usePageRole()   // D353 (3): at /admin/attendance a ticked teacher or staff member has every class, as the admin
   const source = role === 'teacher' ? '/teacher/batches' : role === 'institution_staff' ? 'staff' : '/batches'
   const batches = useQuery({ queryKey: ['batches', source], queryFn: () => role === 'institution_staff' ? staffBatches() : api.get(source).then(r => r.data.data) })
+  const mayTake = usePageAccess() !== 'view'   // D403: the sheet is for whoever takes the attendance
   const [tab, setTab] = useState('take')
   const [batchId, setBatchId] = useState('')
   const [date, setDate] = useState(today)
@@ -43,12 +45,14 @@ export default function AttendanceTakePage() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('attendance.title')}
-        tabs={batches.data?.length > 0 && <Tabs items={[{ key: 'take', label: t('attendance.take') }, { key: 'report', label: t('attendance.report.title') }]} value={tab} onChange={setTab} label={t('attendance.title')} />} />
+        tabs={batches.data?.length > 0 && <Tabs items={[{ key: 'take', label: t('attendance.take') }, { key: 'report', label: t('attendance.report.title') }, ...(mayTake ? [{ key: 'sheet', label: t('attendance.sheet.title') }] : [])]} value={tab} onChange={setTab} label={t('attendance.title')} />} />
       {batches.isPending ? <Card><Loader type="form" fields={2} /></Card> : batches.isError ? <ErrorState onRetry={batches.refetch} /> : !batches.data.length ? <EmptyState /> : (
         <>
           {tab === 'take'
             ? <TakeSheet batchSelect={<Select label={term('batch')} value={chosen} onChange={e => setBatchId(e.target.value)} options={options} />}
                 batchId={chosen} date={date} setDate={setDate} />
+            : tab === 'sheet'
+            ? <AttendanceSheetPrint batchSelect={<Select label={term('batch')} value={chosen} onChange={e => setBatchId(e.target.value)} options={options} />} batchId={chosen} />
             : <AttendanceReport batchSelect={<Select label={term('batch')} value={chosen} onChange={e => setBatchId(e.target.value)} options={options} />} batchId={chosen} />}
         </>
       )}
