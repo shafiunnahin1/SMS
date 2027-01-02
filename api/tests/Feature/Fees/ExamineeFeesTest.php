@@ -89,6 +89,26 @@ class ExamineeFeesTest extends TestCase
         $this->assertContains('2027-03', $this->dues($c)['Tuition']);
     }
 
+    public function test_a_school_that_has_not_started_the_new_year_keeps_its_dues(): void
+    {
+        $s = $this->open();
+        $late = $this->in($s, function () use ($s) {
+            $s['y'][2027]->update(['is_current' => false]); $s['y'][2026]->update(['is_current' => true]);
+            $st = Student::create(['student_id' => 'S-3', 'guardian_phone' => '01711111133']);
+            app(EnrollmentService::class)->enroll($st, $s['old'], ['enrolled_at' => '2027-02-09']);
+            return $st;
+        });
+        $who = fn () => $this->in($s, fn () => Examinees::all()->pluck('student_id')->all());
+        // 2026 is still the current year: whoever was enrolled after its last day is an ordinary student and pays on
+        $this->assertSame(['Tuition' => $this->months(2027, 2, 3)], $this->dues($s, $late));
+        $this->assertSame([$s['st']->id], $who());
+        $this->assertSame(['Tuition' => $this->months(2026)], $this->dues($s));
+        // 2027 has started: everybody left in the section of 2026 is an examinee, also one entered late
+        $this->in($s, function () use ($s) { $s['y'][2026]->update(['is_current' => false]); $s['y'][2027]->update(['is_current' => true]); });
+        $this->assertSame([$s['st']->id, $late->id], $who());
+        $this->assertSame([], $this->dues($s, $late));
+    }
+
     public function test_other_fees_only_while_switched_on(): void
     {
         $s = $this->open();

@@ -18,6 +18,9 @@ class Examinees
         if ($e->status !== 'active' || !self::applies() || !in_array($e->program?->board_stage, self::FINAL, true)) return null;
         $year = self::yearOf($e);
         if (!$year || !self::over($year)) return null;
+        // enrolled after the last day of a year that is still the current one: the school has not started the new year yet, so this is
+        // an ordinary student whose dues go on, not an examinee
+        if ($year->is_current && $e->enrolled_at->gt($year->end_date)) return null;
         $later = fn ($q) => $q->where('start_date', '>', $year->start_date);
         if (YearStudent::where('student_id', $e->student_id)->where('status', '!=', 'cancelled')->whereHas('year', $later)->exists()) return null;
         // moved to a section of a later year without a place row
