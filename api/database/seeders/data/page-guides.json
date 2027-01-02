@@ -1557,6 +1557,7 @@
    "নাম, অঙ্ক, কত দিন পরপর (মাসিক, বাৎসরিক, একবার) ও কোন শ্রেণিতে প্রযোজ্য তা দিন।",
    "ভর্তি এই ফি দিলে সম্পূর্ণ হবে এমন খাতে \"ভর্তি সম্পূর্ণ করে\" টিক দিন।",
    "অঙ্ক বদলালে শুধু বাকি বকেয়ায় নতুন অঙ্ক বসে; আগের রসিদ বদলায় না।",
+   "SSC/HSC পরীক্ষার্থীর মাসিক বেতন তাদের শিক্ষাবর্ষের পরে আর জমে না। বছরের ফি, পরিবহন, হোস্টেল বা মেসের ফি নিতে চাইলে নিচের \"SSC/HSC পরীক্ষার্থীদের কাছ থেকে নেওয়া হবে\" অংশে সেটি চালু করুন (শুধু অ্যাডমিন)।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
@@ -1565,6 +1566,7 @@
    "Give the name, amount, how often (monthly, yearly, once) and the classes it applies to.",
    "Tick \"Completes admission\" for a fee that completes the admission.",
    "A new amount applies only to unpaid dues; earlier receipts stay.",
+   "The monthly fee of SSC / HSC examinees stops after their academic year. To charge them the yearly, transport, hostel or mess fee, switch it on under \"Taken from SSC / HSC examinees\" below (admin only).",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [

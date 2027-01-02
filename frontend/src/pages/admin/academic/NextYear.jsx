@@ -20,6 +20,7 @@ import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePageEdit, usePageRole } from '../../../features/admin-panel/usePageRole'
 import { dhakaDay } from '../../../i18n/format'
+import { batchName } from '../../../lib/batchLabel'
 
 // D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
 // (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
@@ -237,7 +238,7 @@ function Promote({ yearId, program, onDone }) {
       <p className="text-sm" dir="auto">{t('next_year.promote_into', { name: program?.name })}</p>
       <GroupPick program={program} value={groupId} onChange={setGroupId} />
       <Select label={t('next_year.from_section', { unit: term('batch') })} placeholder={t('academic.pick')} value={batchId} onChange={e => { setBatchId(e.target.value); setPicked({}); setSheetId('') }}
-        options={(batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} · ${b.name}` }))} />
+        options={(batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} · ${batchName(b)}` }))} />
       {batchId && sheets.isSuccess && (sheets.data.length ? (
         <Select label={t('next_year.from_sheet')} placeholder={t('next_year.sheet_none')} value={sheetId} onChange={e => pickSheet(e.target.value)}
           options={sheets.data.map(x => ({ value: String(x.id), label: `${x.name} v${x.version}` }))} />

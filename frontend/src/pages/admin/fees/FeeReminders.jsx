@@ -16,6 +16,7 @@ import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import AutoReminders, { ChooseFor, useAuto, useIsAdmin } from '../../../features/fees/AutoReminders'
 import { Fact, firstError, Pager } from '../../../features/sms/CampaignParts'
+import { batchName } from '../../../lib/batchLabel'
 
 const KEY = ['fees', 'reminders']
 const digits = (v) => v.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim()
@@ -84,7 +85,7 @@ function Owing({ options, edit, done }) {
     <Card>
       <form onSubmit={show} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end" data-testid="due-filter">
         <Select label={terms('program')} name="program" placeholder={t('common.all')} value={f.program} onChange={e => setF({ ...f, program: e.target.value, batch: '' })} options={(programs.data ?? []).map(p => ({ value: p.id, label: p.name }))} />
-        {f.program && <Select label={terms('batch')} name="batch" placeholder={t('common.all')} value={f.batch} onChange={e => setF({ ...f, batch: e.target.value })} options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(f.program)).map(b => ({ value: b.id, label: b.name }))} />}
+        {f.program && <Select label={terms('batch')} name="batch" placeholder={t('common.all')} value={f.batch} onChange={e => setF({ ...f, batch: e.target.value })} options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(f.program)).map(b => ({ value: b.id, label: batchName(b) }))} />}
         <Input label={t('duer.min')} name="min" inputMode="decimal" ltr value={f.min} onChange={e => setF({ ...f, min: e.target.value })} />
         <div><Button type="button" onClick={show} loading={list.isFetching} disabled={!programs.data} data-action="show-dues">{t('duer.show')}</Button></div>
       </form>

@@ -17,6 +17,7 @@ import { Input, Select } from '../../components/FormField'
 import { useCrud, clean } from '../../features/academic/useCrud'
 import WeekView, { DAYS } from './WeekView'
 import RoutineBlocks from '../../features/routine/RoutineBlocks'
+import { batchName } from '../../lib/batchLabel'
 
 // D193 RTN.1 /admin/academic/routine: pick a class (and batch), see the week, add / edit / remove slots; the server refuses a
 // teacher, class or room clash (the message names it). Print = A4 landscape PDF.
@@ -63,7 +64,7 @@ export default function RoutineBuilder() {
           <Select label={term('program')} placeholder={t('routine.choose')} value={programId} onChange={e => { setProgramId(e.target.value); setBatchId('') }}
             options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
           <Select label={term('batch')} placeholder={t('routine.all_batches')} value={batchId} disabled={!programId} onChange={e => setBatchId(e.target.value)}
-            options={progBatches.map(b => ({ value: String(b.id), label: b.name }))} />
+            options={progBatches.map(b => ({ value: String(b.id), label: batchName(b) }))} />
         </div>
       </Card>
       <div className="mt-3">
@@ -79,7 +80,7 @@ export default function RoutineBuilder() {
       </div>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={t(editing?.id ? 'routine.edit' : 'routine.add')}>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
-          <Select label={term('batch')} placeholder={t('routine.all_batches')} error={errors.batch_id?.message} options={progBatches.map(b => ({ value: String(b.id), label: b.name }))} {...register('batch_id')} />
+          <Select label={term('batch')} placeholder={t('routine.all_batches')} error={errors.batch_id?.message} options={progBatches.map(b => ({ value: String(b.id), label: batchName(b) }))} {...register('batch_id')} />
           <Select label={t('routine.day')} error={errors.day_of_week?.message} options={DAYS.map(d => ({ value: d, label: t(`routine.days.${d}`) }))} {...register('day_of_week')} />
           <Select label={t('routine.subject')} placeholder={t('routine.choose')} error={errors.subject_id?.message} options={(subjects.data ?? []).map(x => ({ value: String(x.id), label: x.name }))} {...register('subject_id', { required: t('routine.subject') })} />
           <Select label={t('routine.teacher')} placeholder={t('routine.choose')} error={errors.teacher_id?.message} options={(teachers.data ?? []).map(x => ({ value: String(x.id), label: x.name ?? x.user?.name ?? x.employee_id }))} {...register('teacher_id', { required: t('routine.teacher') })} />

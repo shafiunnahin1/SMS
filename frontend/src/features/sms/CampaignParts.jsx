@@ -10,6 +10,7 @@ import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
+import { batchName } from '../../lib/batchLabel'
 
 // D374 CPL.2, CPL.3: what the campaigns page and the emergency page share
 export const firstError = (err, key) => err?.response?.data?.errors?.[key]?.[0]
@@ -54,7 +55,7 @@ export function AudiencePlaces({ value, onChange, errors }) {
         <div className="flex flex-wrap gap-2">
           {list.map(x => (
             <label key={x.id} className="flex items-center gap-2 rounded-token border border-line px-2 py-1 text-sm">
-              <input type="checkbox" name={`place-${x.id}`} checked={ids.includes(x.id)} onChange={() => toggle(x.id)} />{type === 'batch' ? `${x.program?.name ?? ''} ${x.name}`.trim() : x.name}
+              <input type="checkbox" name={`place-${x.id}`} checked={ids.includes(x.id)} onChange={() => toggle(x.id)} />{type === 'batch' ? `${x.program?.name ?? ''} ${batchName(x)}`.trim() : x.name}
             </label>
           ))}
         </div>

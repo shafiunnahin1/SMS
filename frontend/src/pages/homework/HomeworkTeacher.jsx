@@ -21,6 +21,7 @@ import StatusBadge from '../../components/StatusBadge'
 import Modal from '../../ui/variants/Modal'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
+import { batchName } from '../../lib/batchLabel'
 
 const blank = { subject_id: '', batch_id: '', teacher_id: '', title: '', description: '', due_date: '', file: null }
 
@@ -85,7 +86,7 @@ export default function HomeworkTeacher() {
               onChange={e => setForm(f => ({ ...f, subject_id: e.target.value, batch_id: '' }))}
               options={(opts.data?.subjects ?? []).map(s => ({ value: String(s.id), label: `${s.program.name} · ${s.name}` }))} />
             <Select label={term('batch')} placeholder={subject?.batch_ids ? '—' : t('hw.all_batches')} value={form.batch_id} name="batch_id" error={errors.batch_id}
-              onChange={e => setForm(f => ({ ...f, batch_id: e.target.value }))} options={batchOpts.map(b => ({ value: String(b.id), label: b.name }))} />
+              onChange={e => setForm(f => ({ ...f, batch_id: e.target.value }))} options={batchOpts.map(b => ({ value: String(b.id), label: batchName(b) }))} />
             {isAdmin && <Select label={t('hw.teacher')} placeholder="—" value={form.teacher_id} name="teacher_id" error={errors.teacher_id}
               onChange={e => setForm(f => ({ ...f, teacher_id: e.target.value }))} options={(opts.data?.teachers ?? []).map(x => ({ value: String(x.id), label: x.name }))} />}
             <Input className="sm:col-span-2" label={t('hw.title_field')} value={form.title} onChange={e => setForm(f => ({ ...f, title: e.target.value }))} name="title" maxLength={150} error={errors.title} />

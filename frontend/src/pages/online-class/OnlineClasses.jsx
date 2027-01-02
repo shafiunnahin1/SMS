@@ -14,6 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import { batchName } from '../../lib/batchLabel'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const PLATFORMS = ['google_meet', 'zoom', 'jitsi', 'custom']
@@ -100,7 +101,7 @@ export default function OnlineClasses() {
             <Select name="program_id" label={terms('program')} placeholder={t('ocl.pick')} value={f.program_id} onChange={set('program_id')} error={errors.program_id} required
               options={(o?.programs ?? []).map(p => ({ value: String(p.id), label: p.name }))} />
             <Select name="batch_id" label={terms('batch')} placeholder={t('ocl.whole', { program: terms('program') })} value={f.batch_id} onChange={set('batch_id')} error={errors.batch_id}
-              options={batches.map(b => ({ value: String(b.id), label: b.name }))} />
+              options={batches.map(b => ({ value: String(b.id), label: batchName(b) }))} />
             <Select name="subject_id" label={t('ocl.f.subject')} placeholder={t('ocl.none')} value={f.subject_id} onChange={set('subject_id')} error={errors.subject_id}
               options={subjects.map(s => ({ value: String(s.id), label: s.name }))} />
             {role !== 'teacher' && <Select name="teacher_id" label={t('ocl.f.teacher')} placeholder={t('ocl.pick')} value={f.teacher_id} onChange={set('teacher_id')} error={errors.teacher_id}

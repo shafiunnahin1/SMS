@@ -190,11 +190,11 @@ class MessService
     }
 
     /** the mess dues of a student, in FeeService::dueLines shape: the sum of the closed bills of each month, less what was paid */
-    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c): Collection
+    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c, ?array $months = null): Collection   // D397: $months = an examinee's months, else the last 12
     {
         if (!$first) return collect();
         $since = now()->subMonthsNoOverflow(11)->format('Y-m');
-        $byMonth = HostelMessBill::with('month:id,month')->where('student_id', $s->id)->get()->groupBy(fn ($b) => $b->month->month)->filter(fn ($rows, $m) => $m >= $since)->sortKeys();
+        $byMonth = HostelMessBill::with('month:id,month')->where('student_id', $s->id)->get()->groupBy(fn ($b) => $b->month->month)->filter(fn ($rows, $m) => $months === null ? $m >= $since : in_array((string) $m, $months, true))->sortKeys();
         $lines = collect();
         foreach ($byMonth as $period => $rows) {
             $g = $rows->sum(fn ($b) => Money::toPaisa((string) $b->amount));

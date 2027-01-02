@@ -91,14 +91,13 @@ class HostelService
     }
 
     /** the room-fee dues of a student, in FeeService::dueLines shape */
-    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c): Collection
+    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c, ?array $months = null): Collection   // D397: $months = an examinee's months, else the last 12
     {
         if (!$first) return collect();
         $rows = HostelAllocation::with('room')->where('student_id', $s->id)->orderBy('check_in_date')->orderBy('id')->get();
         if ($rows->isEmpty()) return collect();
         $lines = collect();
-        foreach (range(11, 0) as $back) {
-            $period = now()->subMonthsNoOverflow($back)->startOfMonth()->format('Y-m');
+        foreach ($months ?? array_map(fn ($back) => now()->subMonthsNoOverflow($back)->startOfMonth()->format('Y-m'), range(11, 0)) as $period) {
             // the allocation that stayed latest in the month (a change inside a month: the new room's fee)
             $row = $rows->filter(fn ($r) => $r->check_in_date->format('Y-m') <= $period && (!$r->check_out_date || $r->check_out_date->format('Y-m') >= $period))->last();
             if (!$row || !$row->room || Money::toPaisa((string) ($row->room->monthly_fee ?? '0')) <= 0) continue;

@@ -10,6 +10,7 @@ import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
 import { useCrud } from '../../features/academic/useCrud'
+import { batchName } from '../../lib/batchLabel'
 
 // D193 ADM.1 /admin/students/id-cards: ID cards of a whole class/course or one batch, 6 per A4 page.
 export default function IdCards() {
@@ -32,7 +33,7 @@ export default function IdCards() {
             <Select label={term('program')} placeholder={t('cards.choose')} value={programId} onChange={e => { setProgramId(e.target.value); setBatchId('') }}
               options={programs.data.map(p => ({ value: String(p.id), label: p.name }))} />
             <Select label={term('batch')} placeholder={t('cards.all_batches')} value={batchId} disabled={!programId} onChange={e => setBatchId(e.target.value)}
-              options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === programId).map(b => ({ value: String(b.id), label: b.name }))} />
+              options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === programId).map(b => ({ value: String(b.id), label: batchName(b) }))} />
           </div>
           <p className="mt-3 text-sm text-content-muted">{t('cards.id_hint')}</p>
           <div className="mt-3 flex justify-end">

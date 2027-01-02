@@ -7,6 +7,7 @@ import { Select } from '../../components/FormField'
 import StudentForm from '../students/StudentForm'
 import Check from '../academic/Check'
 import { toFormData, multipart } from '../students/formData'
+import { batchName } from '../../lib/batchLabel'
 
 // D335 FAF.2: admitting from an application opens the full admission form, started with the application's details; saving creates
 // the student (POST `url`: /leads/{id}/convert or /admission/leads/{id}/admit) - a tap alone creates nothing
@@ -26,7 +27,7 @@ export default function LeadAdmitForm({ lead, url, batches, onDone, onCancel }) 
   }
   const extra = () => <>
     <Select label={term('batch')} placeholder={t('leads.no_batch')} value={batchId} onChange={e => setBatchId(e.target.value)} name="lead_batch"
-      options={batches.map(b => ({ value: String(b.id), label: b.name }))} />
+      options={batches.map(b => ({ value: String(b.id), label: batchName(b) }))} />
     <fieldset className="sm:col-span-2 flex flex-col gap-1">
       <legend className="text-sm font-medium mb-1">{t('students.consent_title')}</legend>
       <Check label={t('students.consent_data')} checked={consent.consent_data} onChange={e => setConsent(c => ({ ...c, consent_data: e.target.checked }))} />

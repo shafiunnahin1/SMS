@@ -32,8 +32,9 @@ class BatchController extends Controller
             ->when($request->input('group_id'), fn ($q, $g) => $q->where('group_id', $g))   // D296 (4): class -> group -> section
             ->when($year, fn ($q) => $year === 'none' ? $q->whereNull('academic_year_id') : $q->where('academic_year_id', (int) $year))   // D300 (1)
             ->when($status !== 'all', fn ($q) => $status ? $q->where('status', $status) : $q->whereIn('status', ['upcoming', 'running']))
-            ->orderBy('program_id')->orderBy('name')->get()
-            ->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
+            ->orderBy('program_id')->orderBy('name')->get();
+        $marks = \App\Support\Examinees::marks($batches);   // D397: a section of an earlier year says so in every picker
+        $batches = $batches->map(fn ($b) => ['mark' => $marks[$b->id] ?? null, 'id' => $b->id, 'name' => $b->name, 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
                 'monthly_fee' => $b->monthly_fee, 'max_capacity' => $b->max_capacity, 'status' => $b->status, 'shift' => $b->shift,
                 'teacher' => $b->teacher ? ['id' => $b->teacher->id, 'name' => $b->teacher->user?->name] : null,
                 'students_count' => $b->active_enrollments_count,
@@ -91,7 +92,8 @@ class BatchController extends Controller
         $batches = $request->user()->role === 'institution_staff'
             ? $this->staffAcademic->ownBatches($request->user(), $this->contexts->forRoute($request))
             : ($teacher ? $this->academic->batchesOf($teacher) : collect());
-        return response()->json(['success' => true, 'data' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name,
+        $marks = \App\Support\Examinees::marks($batches);
+        return response()->json(['success' => true, 'data' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...(isset($marks[$b->id]) ? ['mark' => $marks[$b->id]] : []),
             'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
             'is_class_teacher' => $teacher && (int) $b->teacher_id === $teacher->id])->values()]);
     }

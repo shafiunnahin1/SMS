@@ -64,12 +64,13 @@ class HomeworkSubmissionController extends Controller
         $teacherId = $u->role === 'teacher' ? Teacher::where('user_id', $u->id)->value('id') : null;
         $bt = \App\Models\BatchTeacher::when($teacherId, fn ($q) => $q->where('teacher_id', $teacherId))->get(['batch_id', 'subject_id']);
         if ($teacherId) $subjects = $subjects->filter(fn ($s) => (int) $s->teacher_id === $teacherId || $bt->contains('subject_id', $s->id))->values();
-        $batches = \App\Models\Batch::whereIn('program_id', $subjects->pluck('program_id')->unique())->orderBy('name')->get(['id', 'name', 'program_id']);
+        $batches = \App\Models\Batch::whereIn('program_id', $subjects->pluck('program_id')->unique())->orderBy('name')->get(['id', 'name', 'program_id', 'academic_year_id']);
+        $marks = \App\Support\Examinees::marks($batches);   // D397
         return response()->json(['success' => true, 'data' => [
             'subjects' => $subjects->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'program' => ['id' => $s->program_id, 'name' => $s->program?->name],
                 // a teacher who teaches the subject only in some batches may give it only there; null = every batch of the program
                 'batch_ids' => $teacherId && (int) $s->teacher_id !== $teacherId ? $bt->where('subject_id', $s->id)->pluck('batch_id')->values() : null])->values(),
-            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program_id' => $b->program_id])->values(),
+            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values(),
             'teachers' => $u->role === 'admin' ? Teacher::with('user:id,name')->get()->map(fn ($t) => ['id' => $t->id, 'name' => $t->user?->name])->values() : [],
         ]]);
     }

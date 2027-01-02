@@ -15,6 +15,7 @@ import { useStaffCan } from '../../features/staff/StaffDepartment'
 import { useAuthStore } from '../../store/authStore'
 import { usePageRole } from '../../features/admin-panel/usePageRole'
 import Tabs from '../../ui/variants/Tabs'
+import { batchName } from '../../lib/batchLabel'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const TOGGLES = ['shuffle_questions', 'show_result_instantly', 'timed_scoring', 'auto_advance', 'no_back', 'require_fullscreen']
@@ -104,7 +105,7 @@ export default function OnlineExams() {
           <Select name="program_id" label={terms('program')} placeholder={t('oqz.pick')} value={f.program_id} onChange={(e) => setF({ ...f, program_id: e.target.value, batch_id: '', subject_id: '' })} error={errors.program_id} required
             options={o.programs.map(p => ({ value: p.id, label: p.name }))} />
           <Select name="batch_id" label={terms('batch')} placeholder={t('oqz.whole', { program: terms('program') })} value={f.batch_id} onChange={set('batch_id')} error={errors.batch_id}
-            options={o.batches.filter(b => String(b.program_id) === String(f.program_id)).map(b => ({ value: b.id, label: b.name }))} />
+            options={o.batches.filter(b => String(b.program_id) === String(f.program_id)).map(b => ({ value: b.id, label: batchName(b) }))} />
           <Select name="subject_id" label={t('oqz.f.subject')} placeholder={t('oqz.pick')} value={f.subject_id} onChange={set('subject_id')} error={errors.subject_id} required
             options={o.subjects.filter(s => !s.program_id || String(s.program_id) === String(f.program_id)).map(s => ({ value: s.id, label: s.name }))} />
           <Input name="duration_minutes" type="number" ltr label={t('oqz.f.duration_minutes')} value={f.duration_minutes} onChange={set('duration_minutes')} error={errors.duration_minutes} required />

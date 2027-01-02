@@ -33,6 +33,7 @@ final class NoticeCatalog
         'presence.settings' => self::SETTINGS, 'presence.phone_registered' => ['now', 'the admins, when it waits for them'],   // D383 WIFI.1
         'presence.phone_approved' => ['now', 'the owner of the phone'], 'presence.phone_refused' => ['now', 'the owner of the phone'], 'presence.phone_revoked' => ['now', 'the owner of the phone'],
         'fee_reminder.settings' => self::SETTINGS, 'fee_reminder.choice' => self::SETTINGS,   // D377 DUE.2
+        'examinee_fees.head' => self::SETTINGS, 'examinee_fees.first_stage' => self::SETTINGS,   // D397 BRD.1
         'fee_reminder.sent' => ['now', 'the parents of the students, by bell and push; by SMS as chosen'], 'fee_reminder.sms_now' => ['now', 'the families that have not seen it, by SMS'],   // D377 DUE.1
         'sms_emergency.sent' => ['now', 'the parents or the staff it is for, by SMS, bell and push'], 'sms_emergency.all_clear' => ['now', 'the same people'],   // D374 CPL.3
         // the first ten events (D365 (4))

@@ -96,7 +96,6 @@ class FeeService
     public function dueLines(Student $s): Collection
     {
         $categories = FeeCategory::orderBy('id')->get();
-        $prorate = ((Tenancy::current()->settings ?? [])['fee_proration'] ?? 'none') === 'half_after_15';
         $lines = collect();
 
         $enrollments = $s->activeEnrollments()->with(['batch', 'program'])->orderBy('id')->get();
@@ -106,45 +105,70 @@ class FeeService
         $transport = $categories->firstWhere('name', \App\Services\Transport\TransportService::FEE_CATEGORY);
         $hostel = $categories->firstWhere('name', \App\Services\Hostel\HostelService::FEE_CATEGORY);   // D233 HST.1: the same rule for the room fee
         $mess = $categories->firstWhere('name', \App\Services\Hostel\MessService::FEE_CATEGORY);   // D233 HST.3: closed mess bills
-        $placed = \App\Models\YearStudent::where('student_id', $s->id)->whereNotNull('enrollment_id')->get()->keyBy('enrollment_id');
+        // D397 BRD.1: an SSC / HSC examinee owes the own academic year; after it only what the institution switched on
+        $exam = app(\App\Services\Fees\ExamineeFees::class);
+        $ended = $enrollments->mapWithKeys(fn ($e) => [$e->id => \App\Support\Examinees::year($e)])->filter();
+        $examinee = $enrollments->first(fn ($e) => $ended->has($e->id));
+        if ($examinee && $exam->firstStageOn()) $lines = $lines->concat($this->firstStageLines($s, $examinee));
         foreach ($enrollments->concat($pending) as $e) {
             $isPending = $e->status === 'pending';
-            foreach ($categories as $c) {
-                if ($isPending && !$c->completes_admission) continue;
-                if ($transport && $c->id === $transport->id) continue;
-                if ($hostel && $c->id === $hostel->id) continue;
-                if ($mess && $c->id === $mess->id) continue;
-                $gross = $this->resolveAmount($e, $c);
-                if ($gross === null) continue;
-                foreach (($isPending && $c->frequency === 'yearly' ? [$e->enrolled_at->format('Y')] : $this->periodsFor($c, $e)) as $period) {
-                    $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
-                    // D305 (5): admission fees paid for the place in this year (before it became this enrollment) settle the same due
-                    if ($c->completes_admission && ($ys = $placed[$e->id] ?? null)) {
-                        $paid = $paid->concat($this->placePayments($s, $c, $period, $ys));
-                    }
-                    if ($paid->where('status', 'waived')->isNotEmpty()) continue;
-                    // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
-                    $g = Money::toPaisa($gross);
-                    if ($prorate && $c->frequency === 'monthly' && $period === $e->enrolled_at->format('Y-m') && $e->enrolled_at->day > 15) {
-                        $g = Money::ratio($g, 1, 2);
-                    }
-                    $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
-                    $payable = $g - $disc - $paid->sum(fn ($p) => Money::toPaisa($p->paid_amount));
-                    if ($payable <= 0) continue;
-
-                    $lines->push([
-                        'key' => "{$e->id}:{$c->id}:{$period}", 'enrollment_id' => $e->id, 'batch_id' => $e->batch_id,
-                        'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'frequency' => $c->frequency,
-                        'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($payable),
-                        'receipt_no' => self::lastReceipt($paid),   // D324 FEE.2: the balance of this earlier receipt
-                    ]);
-                }
-            }
+            $periods = match (true) {
+                $isPending => fn ($c) => $c->frequency === 'yearly' ? [$e->enrolled_at->format('Y')] : $this->periodsFor($c, $e),
+                $ended->has($e->id) => fn ($c) => $exam->periods($c, $e, $ended[$e->id], $categories),
+                default => fn ($c) => $this->periodsFor($c, $e),
+            };
+            $lines = $lines->concat($this->enrollmentLines($s, $e, $isPending ? $categories->where('completes_admission', true) : $categories, $periods));
         }
         $lines = $lines->concat($this->placeDueLines($s, $categories->where('completes_admission', true)));
-        if ($transport) $lines = $lines->concat(app(\App\Services\Transport\TransportService::class)->dueLines($s, $enrollments->first(), $transport))->values();
-        if ($hostel) $lines = $lines->concat(app(\App\Services\Hostel\HostelService::class)->dueLines($s, $enrollments->first(), $hostel))->values();
-        if ($mess) $lines = $lines->concat(app(\App\Services\Hostel\MessService::class)->dueLines($s, $enrollments->first(), $mess))->values();
+        $months = fn (FeeCategory $c) => $examinee ? $exam->serviceMonths($c, $examinee, $ended[$examinee->id]) : null;
+        if ($transport) $lines = $lines->concat(app(\App\Services\Transport\TransportService::class)->dueLines($s, $enrollments->first(), $transport, $months($transport)))->values();
+        if ($hostel) $lines = $lines->concat(app(\App\Services\Hostel\HostelService::class)->dueLines($s, $enrollments->first(), $hostel, $months($hostel)))->values();
+        if ($mess) $lines = $lines->concat(app(\App\Services\Hostel\MessService::class)->dueLines($s, $enrollments->first(), $mess, $months($mess)))->values();
+        return $lines;
+    }
+
+    /** D397 BRD.1: the unpaid dues of an examinee's class 9 / 11, whether they are listed or not */
+    public function firstStageLines(Student $s, Enrollment $examinee): Collection
+    {
+        $first = \App\Support\Examinees::firstStage($examinee);
+        if (!$first) return collect();
+        return $this->enrollmentLines($s, $first['enrollment'], FeeCategory::orderBy('id')->get(), fn ($c) => app(\App\Services\Fees\ExamineeFees::class)->ownPeriods($c, $first['enrollment'], $first['year']));
+    }
+
+    /** the unpaid dues of ONE enrollment; $periods = fn (FeeCategory): the periods a head is asked for. Transport, hostel and mess are student wide. */
+    private function enrollmentLines(Student $s, Enrollment $e, Collection $categories, callable $periods): Collection
+    {
+        $prorate = ((Tenancy::current()->settings ?? [])['fee_proration'] ?? 'none') === 'half_after_15';
+        $placed = \App\Models\YearStudent::where('student_id', $s->id)->where('enrollment_id', $e->id)->get()->keyBy('enrollment_id');
+        $lines = collect();
+        foreach ($categories as $c) {
+            if (in_array($c->name, [\App\Services\Transport\TransportService::FEE_CATEGORY, \App\Services\Hostel\HostelService::FEE_CATEGORY, \App\Services\Hostel\MessService::FEE_CATEGORY], true)) continue;
+            $gross = $this->resolveAmount($e, $c);
+            if ($gross === null) continue;
+            foreach ($periods($c) as $period) {
+                $paid = FeePayment::where('enrollment_id', $e->id)->where('fee_category_id', $c->id)->where('month', $period)->get();
+                // D305 (5): admission fees paid for the place in this year (before it became this enrollment) settle the same due
+                if ($c->completes_admission && ($ys = $placed[$e->id] ?? null)) {
+                    $paid = $paid->concat($this->placePayments($s, $c, $period, $ys));
+                }
+                if ($paid->where('status', 'waived')->isNotEmpty()) continue;
+                // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
+                $g = Money::toPaisa($gross);
+                if ($prorate && $c->frequency === 'monthly' && $period === $e->enrolled_at->format('Y-m') && $e->enrolled_at->day > 15) {
+                    $g = Money::ratio($g, 1, 2);
+                }
+                $disc = Money::toPaisa($this->discountFor($s, $c, Money::format($g), $period));
+                $payable = $g - $disc - $paid->sum(fn ($p) => Money::toPaisa($p->paid_amount));
+                if ($payable <= 0) continue;
+
+                $lines->push([
+                    'key' => "{$e->id}:{$c->id}:{$period}", 'enrollment_id' => $e->id, 'batch_id' => $e->batch_id,
+                    'fee_category_id' => $c->id, 'category' => $c->name, 'period' => $period, 'frequency' => $c->frequency,
+                    'gross' => Money::format($g), 'discount' => Money::format($disc), 'amount' => Money::format($payable),
+                    'receipt_no' => self::lastReceipt($paid),   // D324 FEE.2: the balance of this earlier receipt
+                ]);
+            }
+        }
         return $lines;
     }
 

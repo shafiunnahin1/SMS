@@ -196,6 +196,7 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
 | 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
 | 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
+| 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397) | `examinee_dues_changed` |
 
 **রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
 

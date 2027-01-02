@@ -13,6 +13,7 @@ import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
+import { batchName } from '../../lib/batchLabel'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 export const BLOOD = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
@@ -51,7 +52,7 @@ export default function Health() {
         <Card className="lg:col-span-2 flex flex-col gap-3">
           {!program ? <EmptyState title={t('hlt.pick_class')} /> : report.isPending ? <Loader type="skeleton" rows={4} /> : report.isError ? <ErrorState onRetry={report.refetch} /> : <>
             {current?.batches.length > 1 && <Select name="batch" label={term('batch')} placeholder={t('hlt.all')} value={batch} onChange={(e) => { setBatch(e.target.value); setStudent(null) }} className="sm:w-56"
-              options={current.batches.map(b => ({ value: String(b.id), label: b.name }))} />}
+              options={current.batches.map(b => ({ value: String(b.id), label: batchName(b) }))} />}
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm" data-testid="health-summary">
               <div><dt className="text-content-muted">{t('hlt.students')}</dt><dd className="text-lg font-semibold">{report.data.students}</dd></div>
               <div><dt className="text-content-muted">{t('hlt.missing')}</dt><dd className="text-lg font-semibold">{report.data.missing}</dd></div>

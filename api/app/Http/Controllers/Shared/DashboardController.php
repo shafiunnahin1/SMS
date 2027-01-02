@@ -108,12 +108,13 @@ class DashboardController extends Controller
             $teacher = Teacher::where('user_id', $request->user()->id)->first();
         }
         $batches = $teacher ? $academic->batchesOf($teacher) : collect();
+        $marks = \App\Support\Examinees::marks($batches);   // D397
         $taken = Attendance::where('date', now()->toDateString())->whereIn('batch_id', $batches->pluck('id'))->distinct()->pluck('batch_id')->map(fn ($v) => (int) $v)->all();
         $pending = Exam::where('status', '!=', 'published')->orderByDesc('id')->get()->flatMap(fn ($exam) => ExamSubject::where('exam_id', $exam->id)->with('subject:id,name')->get()
             ->filter(fn ($es) => $exams->batchesFor($request->user(), $exam, $es->subject_id) !== [])
             ->map(fn ($es) => ['exam_id' => $exam->id, 'exam' => $exam->name, 'subject_id' => $es->subject_id, 'subject' => $es->subject?->name]))->values();
         return response()->json(['success' => true, 'data' => [
-            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program' => $b->program?->name,
+            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'mark' => $marks[$b->id] ?? null, 'program' => $b->program?->name,
                 'is_class_teacher' => $teacher && (int) $b->teacher_id === $teacher->id, 'attendance_taken' => in_array($b->id, $taken, true)])->values(),
             'marks_pending' => $pending->take(10),
         ]]);

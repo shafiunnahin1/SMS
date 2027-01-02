@@ -59,15 +59,13 @@ class TransportService
     }
 
     /** The transport dues of a student, in FeeService::dueLines shape; none when the student has no transport or no enrollment */
-    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c): Collection
+    public function dueLines(Student $s, ?Enrollment $first, FeeCategory $c, ?array $months = null): Collection   // D397: $months = an examinee's months, else the last 12
     {
         if (!$first) return collect();
         $rows = StudentTransport::with('route')->where('student_id', $s->id)->orderBy('started_on')->orderBy('id')->get();
         if ($rows->isEmpty()) return collect();
         $lines = collect();
-        foreach (range(11, 0) as $back) {
-            $m = now()->subMonthsNoOverflow($back)->startOfMonth();
-            $period = $m->format('Y-m');
+        foreach ($months ?? array_map(fn ($back) => now()->subMonthsNoOverflow($back)->startOfMonth()->format('Y-m'), range(11, 0)) as $period) {
             // the row riding latest in the month (a change inside a month: the new route's fee for that month)
             $row = $rows->filter(fn ($r) => $r->started_on->format('Y-m') <= $period && (!$r->ended_on || $r->ended_on->format('Y-m') >= $period))->last();
             if (!$row || !$row->route || Money::toPaisa((string) ($row->route->monthly_fee ?? '0')) <= 0) continue;

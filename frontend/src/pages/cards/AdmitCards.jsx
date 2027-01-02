@@ -15,6 +15,7 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import { useCrud } from '../../features/academic/useCrud'
 import { useUiStore } from '../../store/uiStore'
 import Ltr from '../../components/bidi/Ltr'
+import { batchName } from '../../lib/batchLabel'
 
 // D193 ADM.1 /admin/exams/admit-cards: per exam the admit-card settings (centre, instructions, open to students from a date)
 // and the bulk PDF (optionally one batch). The server refuses (422) until every exam subject has its date.
@@ -55,7 +56,7 @@ export default function AdmitCards() {
             <Select label={t('cards.exam')} placeholder={t('cards.choose_exam')} value={examId} onChange={e => { setExamId(e.target.value); setBatchId('') }}
               options={list.data.map(e => ({ value: String(e.id), label: `${e.name} (${e.academic_year}) — ${e.program?.name ?? ''}` }))} />
             {exam && !exam.batch && <Select label={term('batch')} placeholder={t('cards.all_batches')} value={batchId} onChange={e => setBatchId(e.target.value)}
-              options={examBatches.map(b => ({ value: String(b.id), label: b.name }))} />}
+              options={examBatches.map(b => ({ value: String(b.id), label: batchName(b) }))} />}
           </div>
           {exam && (
             <form onSubmit={handleSubmit(onSave)} className="mt-4 grid gap-3 sm:grid-cols-2" noValidate>

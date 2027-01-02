@@ -38,7 +38,7 @@ class OnlineClassController extends Controller
         $teacher = $this->classes->teacherOf($request->user());
         return response()->json(['success' => true, 'data' => [
             'programs' => Program::classOrder()->get(['id', 'name']),
-            'batches' => Batch::orderBy('name')->get(['id', 'name', 'program_id']),
+            'batches' => \App\Support\Examinees::withMarks(Batch::orderBy('name')->get(['id', 'name', 'program_id', 'academic_year_id'])),
             'subjects' => Subject::orderBy('name')->get(['id', 'name', 'program_id']),
             'teachers' => $teacher ? [] : Teacher::with('user:id,name')->where('status', 'active')->get()->map(fn ($t) => ['id' => $t->id, 'name' => $t->user?->name])->sortBy('name')->values(),
         ]]);

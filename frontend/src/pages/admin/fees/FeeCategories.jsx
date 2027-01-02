@@ -15,6 +15,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import { useCrud, clean } from '../../../features/academic/useCrud'
 import Check from '../../../features/academic/Check'
 import ClassAmounts from '../../../features/fees/ClassAmounts'
+import ExamineeFees from '../../../features/fees/ExamineeFees'
 
 const FREQUENCIES = ['monthly', 'yearly', 'once']
 
@@ -52,6 +53,7 @@ export default function FeeCategories() {
     <div>
       <PageHeader title={t('fees.categories_title')} actions={<Button onClick={() => open()}><Plus aria-hidden="true" className="h-4 w-4" />{t('fees.add_category')}</Button>} />
       <Card><List columns={columns} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} /></Card>
+      <ExamineeFees />
       <Modal open={editing !== null} onClose={() => setEditing(null)} title={t(editing?.id ? 'fees.edit_category' : 'fees.add_category')}>
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate>
           <Input label={t('fees.category')} error={errors.name?.message} {...register('name', { required: t('fees.category') })} />

@@ -167,6 +167,16 @@ class InstitutionSettings
             'syllabus' => ['show_parents' => (bool) (($i->settings ?? [])['syllabus']['show_parents'] ?? false)]];   // D246: the menu hides the parent / student syllabus while off
     }
 
+    /** D397: change one key under a row lock, from what is stored now (two admins at once never lose a change) */
+    public function change(Institution $i, string $key, callable $fn): void
+    {
+        \Illuminate\Support\Facades\DB::transaction(function () use ($i, $key, $fn) {
+            $now = Institution::whereKey($i->id)->lockForUpdate()->first();
+            $i->setRawAttributes(['settings' => $now->getRawOriginal('settings')] + $i->getAttributes());
+            $this->merge($i, [$key => $fn((array) (($now->settings ?? [])[$key] ?? []))]);
+        });
+    }
+
     public function merge(Institution $i, array $values): void
     {
         $i->forceFill(['settings' => array_merge($i->settings ?? [], $values)])->save();

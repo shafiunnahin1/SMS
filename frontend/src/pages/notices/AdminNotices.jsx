@@ -16,6 +16,7 @@ import List from '../../ui/variants/List'
 import Modal from '../../ui/variants/Modal'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useCrud, clean } from '../../features/academic/useCrud'
+import { batchName } from '../../lib/batchLabel'
 
 const TARGETS = ['all', 'students', 'parents', 'teachers', 'staff']
 
@@ -71,7 +72,7 @@ export default function AdminNotices() {
           {!forStaff && <Select label={term('program')} placeholder={t('notices.everyone')} error={errors.program_id?.message}
             options={(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name }))} {...register('program_id')} />}
           {!forStaff && <Select label={term('batch')} placeholder={t('notices.whole_program')} disabled={!programId} error={errors.batch_id?.message}
-            options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(programId)).map(b => ({ value: String(b.id), label: b.name }))} {...register('batch_id')} />}
+            options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(programId)).map(b => ({ value: String(b.id), label: batchName(b) }))} {...register('batch_id')} />}
           <Input type="datetime-local" ltr label={t('notices.published_at')} hint={t('notices.publish_hint')} error={errors.published_at?.message} {...register('published_at')} />
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...register('require_ack')} />{t('notices.require_ack')}</label>
           {siteOn && <div className="flex flex-col gap-1 text-sm"><label className="flex items-center gap-2"><input type="checkbox" className="h-4 w-4 accent-[var(--color-primary)]" {...register('is_public')} />{t('notices.is_public')}</label><span className="text-xs text-content-muted">{t('notices.is_public_hint')}</span></div>}

@@ -356,6 +356,8 @@ class TenantIsolationTest extends TestCase
             'GET api/v1/ai/conversations/{id}'             => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\AiConversation::create(['user_id' => $other['admin']->id, 'title' => 'x'])->id),   // D164   // D162: two ids - CrossTenantRouteTest plans it
             'GET api/v1/results/marksheet/{studentId}'     => null,       // MarksheetAccessTest: a foreign student is a 404
             'GET api/v1/parent/children/{id}/results'      => null,       // parent-only route (the admin is 403); ParentResultAccessTest: foreign child 404
+            'PUT api/v1/fees/examinees/heads/{id}'         => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')   // D397 BRD.1
+                ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
             'PUT api/v1/fees/categories/{id}'              => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')
                 ?? \App\Models\FeeCategory::create(['name' => 'Tuition', 'amount' => 500, 'frequency' => 'monthly'])->id),
             'GET api/v1/fees/categories/{id}/class-amounts' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\FeeCategory::value('id')

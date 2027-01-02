@@ -914,6 +914,11 @@ Route::prefix('v1')->group(function () {
                 Route::patch('/fees/waivers/{id}/end',     [\App\Http\Controllers\Fees\FeeWaiverController::class, 'end'])->whereNumber('id');
             });
             Route::middleware('role:admin')->group(function () {
+                // D397 BRD.1: what the SSC / HSC examinees pay after their academic year
+                Route::get('/fees/examinees', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'index']);
+                Route::put('/fees/examinees/heads/{id}', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'head'])->whereNumber('id')->middleware('throttle:60,1');
+                Route::get('/fees/examinees/first-stage', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'firstStage'])->middleware('throttle:30,1');
+                Route::put('/fees/examinees/first-stage', [\App\Http\Controllers\Fees\ExamineeFeeController::class, 'saveFirstStage'])->middleware('throttle:30,1');
                 Route::get('/fees/categories',            [FeeController::class, 'categories']);
                 Route::post('/fees/categories',           [FeeController::class, 'storeCategory']);
                 Route::put('/fees/categories/{id}',       [FeeController::class, 'updateCategory'])->whereNumber('id');

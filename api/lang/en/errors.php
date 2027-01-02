@@ -123,6 +123,7 @@ return [
     'bn_required'           => 'Bengali (bn) cannot be switched off.',
     'locale_not_enabled'    => 'This language is not enabled for your institution.',
     'due_not_applicable'    => 'This due no longer applies.',
+    'examinee_dues_changed' => 'The dues changed meanwhile. Look at the list again, then switch it on.',   // D397 BRD.1
     'amount_positive'       => 'The amount must be more than zero.',
     'in_use'                => 'This is in use and cannot be deleted - archive it instead.',
     'qb_in_use'             => 'Questions, chapters, topics or an institution\'s class still use this, so it cannot be deleted - switch it off instead.',   // QB.1 (D65)

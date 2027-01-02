@@ -21,6 +21,7 @@ import StatCard from '../../ui/variants/StatCard'
 import { PhoneAttendanceNote } from '../../features/presence/PhoneAttendance'   // D383 WIFI.2
 import HijriToday from '../../features/hijri/HijriToday'   // D214 MAD.2
 import UpcomingSiblings from '../../features/students/UpcomingSiblings'   // D318 UPC.1
+import { batchName } from '../../lib/batchLabel'
 
 // Step 4.7: one dashboard per role (docs/modules/panels-and-features.md "6 Panels"), fed by GET /{role}/dashboard
 // (Super Admin: GET /super/dashboard on the central host). Numbers only come from the server.
@@ -144,7 +145,7 @@ function TeacherView({ d }) {
           <ul className="flex flex-col divide-y divide-line" data-testid="teacher-batches">
             {d.batches.map(b => (
               <li key={b.id} className="flex items-center justify-between h-row gap-2 text-sm">
-                <span dir="auto">{b.program ? `${b.program} — ` : ''}{b.name}</span>
+                <span dir="auto">{b.program ? `${b.program} — ` : ''}{batchName(b)}</span>
                 {b.attendance_taken ? <StatusBadge status="completed" /> : !attendance || !on('attendance') ? null : <Link to="/admin/attendance" className="text-primary-fg underline">{t('attendance.take')}</Link>}
               </li>
             ))}
