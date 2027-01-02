@@ -79,7 +79,7 @@ class SubstitutionSmsTest extends TestCase
         // the job sends it once - the same text as the notice, never the reason, as an ordinary (not transactional) SMS
         $run($job); $run($job);
         $this->assertCount(1, $cover());
-        $this->assertSame(['01811111111', $offer->data['body']], [$cover()[0][0], $cover()[0][1]]);
+        $this->assertSame(['01811111111', str_replace('Class 10 — A', 'Class 10 A', $offer->data['body'])], [$cover()[0][0], $cover()[0][1]]);
         $this->assertStringNotContainsString('SECRET-REASON', $cover()[0][1]);
         $this->assertSame('sent', $this->notice($freeUser, 'offered')->data['data']['sms']);
         $ask()->assertOk();                                                        // a replay queues nothing more

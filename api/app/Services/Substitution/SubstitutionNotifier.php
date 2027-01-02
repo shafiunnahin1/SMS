@@ -2,10 +2,10 @@
 
 namespace App\Services\Substitution;
 
-use App\Models\{Batch, LeaveApplication, LeaveSubstitutionEvent, Program, Subject, Teacher, User};
+use App\Models\{LeaveApplication, LeaveSubstitutionEvent, Program, Subject, Teacher, User};
 use App\Notifications\GeneralNotification;
 use App\Services\SmsService;
-use App\Support\Tenancy;
+use App\Support\{SectionName, Tenancy};
 use Carbon\Carbon;
 
 // D200 SUBL.4 (docs/API.md D199 notifications): in-app only, written in the SAME transaction as the event (so both commit or
@@ -39,11 +39,12 @@ class SubstitutionNotifier
         if ($asking) unset($told[(int) $e->user_id]);   // nobody is told what they have just done
         if (!$told) return;
         $institution = Tenancy::current();
-        $names = ['program' => Program::whereKey($e->source_program_id)->value('name'), 'batch' => $e->source_batch_id ? Batch::whereKey($e->source_batch_id)->value('name') : null,
+        $names = ['program' => Program::whereKey($e->source_program_id)->value('name'), 'batch' => $e->source_batch_id,
             'subject' => Subject::whereKey($e->source_subject_id)->value('name')];
         $teacher = fn (?int $id) => $id ? User::inTenant()->whereKey($userOf($id))->value('name') : null;
+        $short = SectionName::sms($names['batch']) ?? (string) $names['program'];   // D401 (3): an SMS has no session
         $vars = ['date' => Carbon::parse($e->occurrence_date)->format('d/m/Y'), 'time' => substr((string) $e->source_start_time, 0, 5) . '-' . substr((string) $e->source_end_time, 0, 5),
-            'class' => trim(($names['program'] ?? '') . ($names['batch'] ? ' ' . $names['batch'] : '')), 'subject' => (string) $names['subject'],
+            'class' => $names['batch'] && SectionName::applies() ? SectionName::title($names['batch']) : $short, 'subject' => (string) $names['subject'],
             'original' => (string) $teacher($e->original_teacher_id), 'substitute' => (string) $teacher($e->substitute_teacher_id ?? $oldTarget)];
         $phones = app(\App\Services\Push\Push::class)->reachable(array_keys($told), 'leave_substitution');   // D365 PUSH.1
         foreach (User::inTenant()->whereIn('id', array_keys($told))->where('is_active', true)->get() as $u) {
@@ -60,7 +61,7 @@ class SubstitutionNotifier
             if ($sms === 'pending' && $mode === 'off') $sms = 'skipped';
             if ($sms === 'pending' && $mode === 'manual') $sms = 'manual';
             $body = __('substitution.' . $text, $vars, $loc);
-            $words = app(\App\Services\Sms\SmsTemplates::class)->text('cover_' . preg_replace('/^cover_/', '', $text), $vars, $loc);   // D374 CPL.1
+            $words = app(\App\Services\Sms\SmsTemplates::class)->text('cover_' . preg_replace('/^cover_/', '', $text), ['class' => $short] + $vars, $loc);   // D374 CPL.1
             $notice = (new GeneralNotification(__('substitution.title', [], $loc), $body, 'leave_substitution',
                 ['delivery_key' => $key, 'leave_id' => $e->leave_application_id, 'slot_id' => $e->leave_substitution_slot_id, 'version' => $e->version, 'status' => $text === $type ? $e->result_status : 'unassigned', 'sms' => $sms] + ($words !== $body ? ['sms_text' => $words] : [])))->pushedBySender();
             $notice->id = (string) \Illuminate\Support\Str::uuid();   // set here: the sender only fills the id on its own clone

@@ -17,7 +17,14 @@ final class Lookup
 
     public function batch(Program $p, string $v): ?Batch
     {
-        return $this->cache['b'][$p->id][$v] ??= $this->one(Batch::where('program_id', $p->id), $v);
+        return $this->cache['b'][$p->id][$v] ??= $this->one(Batch::where('program_id', $p->id), $v) ?? $this->shown($p, $v);
+    }
+
+    /** D401 (3): the name as a school sees it on the lists and sheets */
+    private function shown(Program $p, string $v): ?Batch
+    {
+        $rows = Batch::where('program_id', $p->id)->get()->filter(fn ($b) => \App\Support\SectionName::matches($b, $v));
+        return $rows->count() === 1 ? $rows->first() : null;
     }
 
     /** D224: a subject of the class, by id or exact name */

@@ -89,7 +89,7 @@ class WholeClassTest extends TestCase
             $this->assertSame($dues, $this->dues());
             $this->assertCount(6, app(ExamService::class)->sitters($exam, $es), 'an exam of the whole-class list still has everybody');
             $sheet = app(ExamService::class)->sheet($exam, $this->s['st'][2], false);
-            $this->assertSame([77.0, 2, 'খ'], [$sheet['total']['obtained'], (int) $sheet['student']['roll_no'], $sheet['student']['batch']]);
+            $this->assertSame([77.0, 2, 'খ — ২০২৭'], [$sheet['total']['obtained'], (int) $sheet['student']['roll_no'], $sheet['student']['batch']]);
             $this->assertSame('archived', Batch::where('whole_class', true)->value('status'), 'an empty whole-class list is put away');
             $this->assertSame(6, AuditLog::where('action', 'enrollment.section_changed')->count());
         });

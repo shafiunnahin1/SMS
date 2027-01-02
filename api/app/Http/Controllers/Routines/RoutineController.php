@@ -83,9 +83,9 @@ class RoutineController extends Controller
         $blocks = \App\Models\RoutineBlock::for($program->id)->orderBy('sort_order')->orderBy('start_time')->get();
         $times = $rows->map($slot)->merge($blocks->map($slot))->unique()->sort()->values()->all();
         $grid = []; $greyed = [];
-        foreach ($rows as $r) $grid[$r->day_of_week][$slot($r)][] = ['batch' => $r->batch?->name] + $this->row($r);
+        foreach ($rows as $r) $grid[$r->day_of_week][$slot($r)][] = ['batch' => \App\Support\SectionName::short($r->batch)] + $this->row($r);
         foreach ($blocks as $b) foreach ($b->day_of_week ? [$b->day_of_week] : Routine::DAYS as $d) $greyed[$d][$slot($b)] = $b->label ?: __('pdf.routine.kinds.' . $b->kind);
-        $pdf = app(PdfService::class)->render('pdf.routine', ['program' => $program->name, 'batch' => $batch?->name, 'days' => Routine::DAYS, 'times' => $times, 'grid' => $grid, 'blocks' => $greyed], 'a4', 'landscape');
+        $pdf = app(PdfService::class)->render('pdf.routine', ['program' => $program->name, 'batch' => \App\Support\SectionName::short($batch), 'days' => Routine::DAYS, 'times' => $times, 'grid' => $grid, 'blocks' => $greyed], 'a4', 'landscape');
         return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="routine-' . $program->id . '.pdf"']);
     }
 

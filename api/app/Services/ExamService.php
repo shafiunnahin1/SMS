@@ -221,7 +221,7 @@ class ExamService
         return [
             'exam' => ['id' => $exam->id, 'name' => $exam->name, 'exam_type' => $exam->exam_type, 'academic_year' => (int) $exam->academic_year, 'status' => $exam->status],
             'student' => ['id' => $student->id, 'student_id' => $student->student_id, 'name' => $student->user?->name, 'name_alt' => \App\Support\AltName::of($student->user),
-                'batch' => $enrollment?->batch?->name, 'program' => $exam->program?->name, 'roll_no' => $enrollment?->roll_no],
+                'batch' => \App\Support\SectionName::short($enrollment?->batch, \App\Support\SectionName::sessionOf($enrollment)), 'program' => $exam->program?->name, 'roll_no' => $enrollment?->roll_no],
             'subjects' => $rows,
             'total' => ['full_marks' => round($full, 2), 'obtained' => round($got, 2), 'percentage' => $full > 0 ? round($got / $full * 100, 2) : null,
                 'is_pass' => $failed ? false : ($complete ? true : null),

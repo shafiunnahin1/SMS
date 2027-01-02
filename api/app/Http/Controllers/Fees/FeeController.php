@@ -330,6 +330,8 @@ class FeeController extends Controller
             'total' => $total,
             ...$this->receiptBalance($first->student_id, $receiptNo, $lines),
             'class' => $enr?->batch?->program?->name ?? $place?->program?->name, 'section' => $enr?->batch?->name ?? $place?->batch?->name,
+            // D401 (3): a school's class — group — section — session, with the student's own board session
+            'place' => \App\Support\SectionName::applies() ? \App\Support\SectionName::title($enr?->batch ?? $place?->batch, \App\Support\SectionName::sessionOf($enr)) : null,
             // owner 2026-12-19: the group (science / humanities / business, classes 9-12) when there is one; D296 Class - Group - Section
             'group' => $enr?->batch?->group?->name ?? $place?->group?->name ?? $place?->batch?->group?->name,
             'roll' => $enr?->roll_no ?? $place?->roll_no,

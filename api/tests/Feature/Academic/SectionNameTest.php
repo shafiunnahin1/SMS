@@ -115,4 +115,85 @@ class SectionNameTest extends TestCase
         $this->assertSame('ক — ২০২৬-২৭', $this->api('GET', $this->host, 'students', $this->admin)->assertOk()->json('data.0.batch.short'));
         $this->assertSame('ক', $b->fresh()->name);
     }
+
+    /** NAM.2: reports, papers and the register show the same name; an SMS has the class and the section, never the session */
+    public function test_papers_reports_and_messages_use_the_same_name(): void
+    {
+        $this->open();
+        app()->setLocale('bn');
+        $ten = tap(Program::create(['name' => 'দশম', 'numeric_name' => 10, 'has_groups' => false]), fn ($p) => $p->forceFill(['board_stage' => 'ssc_final'])->save());
+        $b = $this->section($ten, 'ক');
+        $whole = $this->section(Program::create(['name' => 'প্রথম', 'numeric_name' => 1]), 'পুরো শ্রেণি', null, true, ['whole_class' => true]);
+        $s = Student::create(['student_id' => 'PP-1', 'user_id' => $this->makeUser($this->i, 'student')->id, 'guardian_phone' => '01711111111']);
+        app(EnrollmentService::class)->enroll($s, $b, ['roll_no' => 1]);
+        Enrollment::where('student_id', $s->id)->update(['session_label' => '2025-26']);
+
+        $this->assertSame(['দশম ক', 'ক', 'প্রথম', null], [SectionName::sms($b), SectionName::sms($b, false), SectionName::sms($whole), SectionName::sms($whole, false)]);
+        $this->assertSame(['ক', null], [SectionName::own($b), SectionName::own($whole)]);
+
+        $report = app(\App\Services\ReportService::class);
+        $this->assertSame('দশম — ক — ২০২৬-২৭', $report->build('students', ['batch_id' => $b->id])['rows'][0][0]);
+        $byClass = $report->build('students', ['program_id' => $ten->id]);
+        $this->assertSame('ক — ২০২৬-২৭', $byClass['rows'][0][0]);   // the class is in the line above
+        $this->assertStringContainsString('দশম — ক — ২০২৬-২৭', $report->build('attendance', ['batch_id' => $b->id, 'month' => '2027-01'])['filters']);
+
+        // a student's own paper: the own board session
+        $pdf = new class extends \App\Services\PdfService {
+            public array $seen = [];
+            public function __construct() {}
+            public function render(string $view, array $data = [], string $paper = 'a4', string $orientation = 'portrait', bool $qbankFigures = false): string { $this->seen = $data; return '%PDF'; }
+        };
+        $this->app->instance(\App\Services\PdfService::class, $pdf);
+        $this->api('GET', $this->host, "students/{$s->id}/card", $this->admin)->assertOk();
+        $this->assertSame('দশম — ক — ২০২৫-২৬', $pdf->seen['cards'][0]['class']);
+        $this->bindTenant($this->i);
+        $sub = \App\Models\Subject::create(['program_id' => $ten->id, 'name' => 'বাংলা']);
+        \App\Models\Routine::create(['program_id' => $ten->id, 'batch_id' => $b->id, 'subject_id' => $sub->id, 'teacher_id' => \App\Models\Teacher::create(['user_id' => $this->makeUser($this->i, 'teacher')->id, 'employee_id' => 'T-1'])->id, 'day_of_week' => 'sun', 'start_time' => '09:00', 'end_time' => '09:45']);
+        $this->api('GET', $this->host, "routines/{$ten->id}/print", $this->admin)->assertOk();
+        $this->assertSame('ক — ২০২৬-২৭', $pdf->seen['grid']['sun']['09:00–09:45'][0]['batch']);
+
+        $this->bindTenant($this->i);
+        $head = \App\Models\FeeCategory::create(['name' => 'বেতন', 'amount' => '500.00', 'frequency' => 'monthly']);
+        $pay = \App\Models\FeePayment::create(['student_id' => $s->id, 'enrollment_id' => Enrollment::where('student_id', $s->id)->value('id'), 'batch_id' => $b->id, 'fee_category_id' => $head->id, 'month' => '2027-01',
+            'amount' => '500.00', 'discount' => '0.00', 'paid_amount' => '500.00', 'status' => 'paid', 'receipt_no' => 'RCP-2027-00001', 'line_no' => 1, 'paid_at' => now(), 'payment_method' => 'cash']);
+        app()->setLocale('bn');
+        $receipt = app(\App\Http\Controllers\Fees\FeeController::class)->receiptData($pay->receipt_no);
+        $this->assertSame(['দশম — ক — ২০২৫-২৬', 'দশম', 'ক'], [$receipt['place'], $receipt['class'], $receipt['section']]);
+        $html = view('pdf.receipt', ['receipt' => $receipt, 'copies' => ['single'], 'issued' => null, 'qr' => '', 'qrUrl' => '', 'bw' => false] + ['institution' => $this->i, 'theme' => app(\App\Services\ThemeService::class)->getTheme($this->i), 'logo' => null, 'locale' => 'bn', 'dir' => 'ltr'])->render();
+        $this->assertSame(1, substr_count($html, 'দশম'), 'the class stands once on a receipt');
+    }
+
+    public function test_the_absence_message_names_the_class_in_the_bell_and_without_the_session_in_the_sms(): void
+    {
+        $this->open();
+        $b = $this->section(Program::create(['name' => 'ষষ্ঠ', 'numeric_name' => 6]), 'ক');
+        $mom = $this->makeUser($this->i, 'parent', ['phone' => '01711111111']);
+        $s = Student::create(['student_id' => 'AB-1', 'user_id' => $this->makeUser($this->i, 'student')->id, 'guardian_phone' => '01711111111']);
+        $s->parents()->attach($mom->id, ['institution_id' => $this->i->id, 'is_primary' => true]);
+        app(EnrollmentService::class)->enroll($s, $b, ['roll_no' => 1]);
+        $sent = [];
+        $this->mock(\App\Services\Sms\SmsEventPolicy::class)->shouldIgnoreMissing()->shouldReceive('dispatch')->andReturnUsing(function ($e, $p, $text) use (&$sent) { $sent[] = $text; return 'auto'; });
+        \App\Models\Attendance::create(['student_id' => $s->id, 'batch_id' => $b->id, 'program_id' => $b->program_id, 'date' => '2027-01-10', 'status' => 'absent']);
+        app(\App\Services\AttendanceService::class)->notifyAbsentParents([$s->id], '2027-01-10', $b);
+        $this->assertCount(1, $sent);
+        $this->assertStringContainsString('ষষ্ঠ ক', $sent[0]);
+        $this->assertStringNotContainsString('২০২৭-', $sent[0]);
+        $this->assertStringNotContainsString('— ২০২৭', $sent[0]);
+        $this->assertStringContainsString('ষষ্ঠ — ক — ২০২৭', $mom->notifications()->where('data->type', 'attendance_absent')->firstOrFail()->data['body']);
+    }
+
+    public function test_an_import_file_may_name_the_section_as_it_is_shown(): void
+    {
+        $this->open();
+        app()->setLocale('bn');
+        $p = Program::create(['name' => 'Six', 'numeric_name' => 6]);
+        [$a, $none] = [$this->section($p, 'A'), $this->section($p, '')];
+        $this->assertSame([[$a->id, 'Six — A — ২০২৭'], [$none->id, 'Six — ২০২৭']], collect((new \App\Exports\StudentImportTemplate())->sheets()[1]->array())->sortBy(0)->values()->all());
+        $find = new \App\Imports\Lookup();
+        foreach (['A', 'A — ২০২৭', 'Six — A — 2027', 'six - a - 2027'] as $v) $this->assertSame($a->id, $find->batch($p, $v)?->id, $v);
+        $this->assertSame($none->id, $find->batch($p, 'Six — ২০২৭')?->id);
+        $this->assertNull($find->batch($p, 'B'));
+        $row = ['name' => 'Kid', 'guardian_phone' => '01711111111', 'batch' => 'Six — ২০২৭'];
+        $this->assertSame('ok', app(\App\Imports\StudentRowImporter::class)->check($row)['status']);
+    }
 }

@@ -38,7 +38,7 @@ class IdCardController extends Controller
     private function card(Student $s, ?Enrollment $e): array
     {
         return ['name' => $s->user?->name, 'name_alt' => \App\Support\AltName::of($s->user), 'code' => $s->student_id, 'roll' => $e?->roll_no, 'blood_group' => $s->blood_group,
-            'class' => trim(($e?->program?->name ?? '') . ($e?->batch ? ' — ' . $e->batch->name : '')),
+            'class' => $e?->batch ? \App\Support\SectionName::label($e->batch, \App\Support\SectionName::sessionOf($e)) : (string) $e?->program?->name,
             'photo' => AdmitCardService::photo($s), 'qr' => AdmitCardService::qr((string) $s->student_id)];
     }
 }

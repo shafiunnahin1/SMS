@@ -15,7 +15,7 @@
   <tbody>
   @foreach ($rows as $r)
     <tr><td class="num">{{ $r['roll_no'] ?? '—' }}</td><td>{{ $r['student']['name'] }}</td><td>{{ $r['student']['student_id'] }}</td>
-      <td>{{ $r['group']['name'] ?? '' }}</td><td>{{ $r['batch']['name'] ?? '' }}</td></tr>
+      <td>{{ $r['group']['name'] ?? '' }}</td><td>{{ \App\Support\SectionName::own($r['batch']['id'] ?? null) }}</td></tr>
   @endforeach
   </tbody>
 </table>

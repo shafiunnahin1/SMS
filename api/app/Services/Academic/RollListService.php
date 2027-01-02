@@ -36,7 +36,7 @@ class RollListService
         foreach ($places as $p) {
             $s = $p->student;
             $vars = ['name' => $s?->user?->name ?? $s?->student_id, 'year' => $year->name, 'class' => $program->name, 'roll' => $p->roll_no,
-                'section' => $p->batch ? __('years.section', ['name' => $p->batch->name]) : ''];
+                'section' => ($own = \App\Support\SectionName::own($p->batch)) ? __('years.section', ['name' => $own]) : ''];
             $body = __('years.roll_body', $vars);
             foreach (array_filter([$s?->user, ...($s?->parents ?? [])]) as $u) {
                 if (!$u->is_active) continue;   // D365 BELL.1

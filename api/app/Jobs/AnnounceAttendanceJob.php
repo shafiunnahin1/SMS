@@ -33,7 +33,7 @@ class AnnounceAttendanceJob implements ShouldQueue
         foreach (Student::with(['user:id,name', 'parents:id'])->whereIn('id', array_keys($this->statuses))->get() as $s) {
             $status = $this->statuses[$s->id];
             if ($now->get($s->id) !== $status) continue;
-            $bell->tell($s->parents->modelKeys(), "attendance_{$status}", "bell.{$status}", ['name' => $s->user?->name ?? $s->student_id, 'date' => $when, 'batch' => $batch->name],
+            $bell->tell($s->parents->modelKeys(), "attendance_{$status}", "bell.{$status}", ['name' => $s->user?->name ?? $s->student_id, 'date' => $when, 'batch' => \App\Support\SectionName::title($batch)],
                 ['student_id' => $s->id, 'date' => $this->date], "{$status}:{$batch->id}:{$this->date}:{$s->id}:{$this->moment}");
         }
     }

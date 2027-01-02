@@ -146,7 +146,7 @@ class ExamController extends Controller
         $groupId = isset($f['group_id']) ? (int) $f['group_id'] : null;   // D296 GRP.4: class + group
         $merit = $this->exams->meritList($exam, $batchId, $groupId);
         if (($f['format'] ?? null) !== 'pdf') return response()->json(['success' => true, 'data' => $merit]);
-        $batchName = $batchId ? \App\Models\Batch::whereKey($batchId)->value('name') : ($groupId ? \App\Models\AcademicGroup::whereKey($groupId)->value('name') : $exam->batch?->name);
+        $batchName = $batchId ? \App\Support\SectionName::short($batchId) : ($groupId ? \App\Models\AcademicGroup::whereKey($groupId)->value('name') : \App\Support\SectionName::short($exam->batch));
         return response($pdf->render('pdf.merit-list', ['issued' => app(\App\Services\InstitutionNames::class)->onExam(\App\Support\Tenancy::current(), $exam, 'results'), 'exam' => $exam, 'merit' => $merit, 'batchName' => $batchName]), 200, [
             'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="merit-list-' . $exam->id . '.pdf"',
         ]);

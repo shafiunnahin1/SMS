@@ -28,7 +28,8 @@ export function printLayout(students) {
   const groups = new Map()
   for (const s of list) {
     const parts = []
-    if (byClass) parts.push([s.program?.name, s.batch?.group, s.batch?.name].map(txt).filter(Boolean).join(' - '))
+    if (byClass) parts.push(s.batch?.title && s.batch.title !== s.batch.name ? s.batch.title   // D401 (3): a school's own whole name
+      : [s.program?.name, s.batch?.group, s.batch?.name].map(txt).filter(Boolean).join(' - '))
     if (byVillage) parts.push(txt(s.present_address?.village))
     const key = parts.join(' | ')
     if (!groups.has(key)) groups.set(key, { caption: parts.filter(Boolean).join(', '), rows: [] })

@@ -197,7 +197,7 @@ class Announcer
         $people = fn ($p) => array_filter([$p->student->user_id, ...$p->student->parents->modelKeys()]);
         $told = \App\Support\Notified::users($moved->flatMap($people)->unique()->values()->all(), 'roll_published', 'academic_year_id', (int) $year);
         foreach ($moved as $p) {
-            $this->bell->later(array_values(array_intersect($people($p), $told)), 'section_changed', 'bell.section_changed', ['name' => $this->name($p->student), 'section' => $p->batch->name],
+            $this->bell->later(array_values(array_intersect($people($p), $told)), 'section_changed', 'bell.section_changed', ['name' => $this->name($p->student), 'section' => \App\Support\SectionName::title($p->batch)],
                 ['student_id' => $p->student_id], "year-section:{$p->id}:{$p->batch_id}:" . now()->getTimestamp());
         }
     }

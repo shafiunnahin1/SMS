@@ -48,7 +48,7 @@ class LeaveApplicationPdf
             $who = $state === 'open' ? null : $s->substitute_teacher_id;
             $rows["{$who}|{$state}"] ??= ['name' => $who ? $s->substituteTeacher?->user?->name : null, 'state' => $state, 'periods' => []];
             $rows["{$who}|{$state}"]['periods'][] = $this->digits($s->occurrence_date->format('d/m/Y') . ' ' . substr((string) $s->source_start_time, 0, 5) . '–' . substr((string) $s->source_end_time, 0, 5))
-                . collect([$s->routine?->subject?->name, $s->routine?->batch?->name])->filter()->map(fn ($x) => " · {$x}")->implode('');
+                . collect([$s->routine?->subject?->name, \App\Support\SectionName::title($s->routine?->batch)])->filter()->map(fn ($x) => " · {$x}")->implode('');
         }
         usort($rows, fn ($a, $b) => ($a['name'] === null) <=> ($b['name'] === null));
         return $rows;

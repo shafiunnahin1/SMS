@@ -14,7 +14,7 @@
   .signs { margin-top: 36px; display: flex; justify-content: space-between; font-size: 11px; }
   .signs span { border-top: 1px solid #555555; padding-top: 4px; min-width: 160px; text-align: center; }
 </style>
-<h2>{{ __('pdf.tabulation.title') }} — {{ $sheet->name }} (v{{ $sheet->version }}) — {{ $sheet->program?->name }}@if ($sheet->batch) — {{ $sheet->batch->name }}@endif</h2>
+<h2>{{ __('pdf.tabulation.title') }} — {{ $sheet->name }} (v{{ $sheet->version }}) — {{ $sheet->program?->name }}@if ($sheet->batch) — {{ \App\Support\SectionName::short($sheet->batch) }}@endif</h2>
 <table class="tb">
   <thead>
     <tr><th rowspan="2">{{ __('pdf.tabulation.roll') }}</th><th rowspan="2">{{ __('pdf.tabulation.name') }}</th>

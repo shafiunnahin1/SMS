@@ -16,7 +16,7 @@ const join = (parts, sep = ', ') => parts.filter(p => p !== null && p !== undefi
 /** the description of one row, composed in the chosen language from the parts the server returns */
 export function describe(row, t, locale) {
   const s = row.student
-  const who = s ? join([s.name, join([s.class, s.section], ' '), s.group, s.roll ? `${t('r3.cash.reg.roll')} ${digits(s.roll, locale)}` : null]) : null
+  const who = s ? join([s.name, ...(s.place ? [s.place] : [join([s.class, s.section], ' '), s.group]), s.roll ? `${t('r3.cash.reg.roll')} ${digits(s.roll, locale)}` : null]) : null
   switch (row.kind) {
     case 'fee': return join([row.head, who], ': ')
     case 'cancelled': return join([t('r3.cash.reg.kind.cancelled'), row.head, who], ': ')

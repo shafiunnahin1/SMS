@@ -63,3 +63,18 @@ it('has no name to type for the list without sections and keeps the stored one',
   await waitFor(() => expect(api.put).toHaveBeenCalled())
   expect(api.put.mock.calls[0][1].name).toBe('পুরো শ্রেণি')
 })
+
+describe('papers and the cash book (D401 (3) NAM.2)', () => {
+  it('captions the printed student list with the whole name of the section, a coaching centre as before', async () => {
+    const { printLayout } = await import('../features/students/studentPrint')
+    const cap = (batch) => printLayout([{ id: 1, name: 'S', program: { name: 'দশম' }, batch }]).tables[0].caption
+    expect(cap({ name: 'ক', group: 'বিজ্ঞান', title: 'দশম — বিজ্ঞান — ক — ২০২৬-২৭' })).toBe('দশম — বিজ্ঞান — ক — ২০২৬-২৭')
+    expect(cap({ name: 'Morning', title: 'Morning' })).toBe('দশম - Morning')
+  })
+  it('writes it once in the register of the cash book', async () => {
+    const { describe: line } = await import('../features/cashbook/register')
+    const row = (student) => line({ kind: 'fee', head: 'বেতন', student }, k => k, 'en')
+    expect(row({ name: 'S', class: 'দশম', section: 'ক', group: 'বিজ্ঞান', place: 'দশম — বিজ্ঞান — ক — ২০২৬-২৭', roll: '3' })).toBe('বেতন: S, দশম — বিজ্ঞান — ক — ২০২৬-২৭, r3.cash.reg.roll 3')
+    expect(row({ name: 'S', class: 'HSC', section: 'Morning', place: null, roll: null })).toBe('বেতন: S, HSC Morning')
+  })
+})

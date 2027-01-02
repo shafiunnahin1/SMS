@@ -758,3 +758,8 @@ R3.3 draft checkpoint focused evidence: py -3.14 %TEMP%/school-r33-contract-prob
 - 2027-01-02 · NAM.1 (D401) · The mark of an earlier year (D397)? · The examinee mark stays; for other classes the bare year is not repeated after the session · batchLabel.js, StaffBatchResource
 - 2027-01-02 · NAM.1 (D401) · Office staff read sections only, with fixed fields? · No new field for them: `name` is the one to show · StaffBatchResource
 - 2027-01-02 · NAM.1 (D401) · Bell messages and the merit list PDF that already took their name from the same place? · They show the session from now on; the other papers and messages follow in NAM.2 · SectionName
+- 2027-01-02 · NAM.2 (D401) · Whose session stands on a student's own papers (ID card, admit card, mark sheet, receipt)? · The student's own board session, as on the student's own page; lists, tabulation sheets and reports have the section's · SectionName::sessionOf
+- 2027-01-02 · NAM.2 (D401) · How is the name written in an SMS? · Class, group and section with plain spaces: a long dash would turn an English SMS into a longer, dearer one · SectionName::sms
+- 2027-01-02 · NAM.2 (D401) · The published roll list and its message, which name the class and the year already? · Only the section's own name; nothing where there are no sections · SectionName::own
+- 2027-01-02 · NAM.2 (D401) · An Excel file filled from a list with the new names? · The import also takes the names as shown, and the student template lists them so; the former names still work · SectionName::matches
+- 2027-01-02 · NAM.2 (D401) · Data copies (backup, a person's data on request)? · They keep the written section name: they are stored data, not a display · StudentErasureService, Services/Export

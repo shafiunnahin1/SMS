@@ -16,7 +16,7 @@
 <h2>{{ __('pdf.analytics.title_' . $kind) }} — {{ __('pdf.analytics.' . $p['type']) }} {{ $p['label'] }}</h2>
 <p>
   @if ($kind === 'student'){{ $data['student']['name'] }} ({{ $data['student']['student_id'] }}){{ $data['student']['batch'] ? ' · ' . $data['student']['batch'] : '' }} · @endif
-  @if ($kind === 'batch'){{ $data['batch']['program'] ? $data['batch']['program'] . ' — ' : '' }}{{ $data['batch']['name'] }} · @endif
+  @if ($kind === 'batch'){{ \App\Support\SectionName::label((int) $data['batch']['id']) }} · @endif
   <span dir="ltr">{{ $p['from'] }} – {{ $p['to'] }}</span>
   @if ($p['previous']) · {{ __('pdf.analytics.compared', ['label' => $p['previous']['label'] ?? ($p['previous']['from'] . ' – ' . $p['previous']['to'])]) }}@endif
 </p>

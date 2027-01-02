@@ -55,7 +55,8 @@ class SmsTemplateTest extends TestCase
         $s = $this->school('tplchange');
         $absent = fn () => Tenancy::as($s['i'], fn () => app(AttendanceService::class)->notifyAbsentParents([$s['mine']->id], '2030-01-05', $s['a']));
         $name = Tenancy::as($s['i'], fn () => $s['mine']->user->name);
-        $before = __('sms.absent', ['name' => $name, 'date' => '05/01/2030', 'batch' => $s['a']->name], 'bn');
+        $class = Tenancy::as($s['i'], fn () => \App\Support\SectionName::sms($s['a']->id));   // D401 (3)
+        $before = __('sms.absent', ['name' => $name, 'date' => '05/01/2030', 'batch' => $class], 'bn');
         $absent();
         Queue::assertPushed(SendSmsJob::class, fn ($j) => $j->message === $before);
 
@@ -72,7 +73,7 @@ class SmsTemplateTest extends TestCase
 
         // another institution is not touched
         $o = $this->school('tplother');
-        $this->assertSame($before, Tenancy::as($o['i'], fn () => app(SmsTemplates::class)->text('absent_alert', ['name' => $name, 'date' => '05/01/2030', 'batch' => $s['a']->name], 'bn')));
+        $this->assertSame($before, Tenancy::as($o['i'], fn () => app(SmsTemplates::class)->text('absent_alert', ['name' => $name, 'date' => '05/01/2030', 'batch' => $class], 'bn')));
 
         // an emptied language is the text of before again; without any change no row is left
         $this->save($s, 'absent_alert', ['body' => ['bn' => '', 'en' => null]])->assertOk()->assertJsonPath('data.body.bn.changed', false)->assertJsonPath('data.body.bn.text', SmsTextCatalog::original('absent_alert', 'bn'));

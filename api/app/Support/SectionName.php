@@ -34,6 +34,23 @@ class SectionName
         return self::write($b, $session, self::applies() ? ['program', 'group', 'name', 'session'] : ['program', 'group', 'name']);
     }
 
+    /** the section alone, where class, group and year stand beside it already; the list without sections has none */
+    public static function own(Batch|int|null $b): ?string { return self::write($b, null, ['name']); }
+
+    /** D401 (3) NAM.2: in an SMS, with plain spaces and without the session, so that it does not grow */
+    public static function sms(Batch|int|null $b, bool $class = true): ?string
+    {
+        $keys = self::applies() ? ['group', 'name'] : ['name'];
+        return self::write($b, null, $class ? ['program', ...$keys] : $keys, ' ');
+    }
+
+    /** the section an import file names: its own name or any name shown (in Bangla or English digits), with or without the class */
+    public static function matches(Batch $b, string $v): bool
+    {
+        $plain = fn (?string $x) => mb_strtolower(trim(str_replace(' - ', ' — ', strtr((string) $x, array_combine(['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'], range(0, 9))))));
+        return self::applies() && in_array($plain($v), array_map($plain, [self::short($b), self::label($b)]), true);
+    }
+
     /** what a screen needs of a section: `name` = as written (forms, matching), `short` / `title` = to show */
     public static function of(Batch|int|null $b, ?string $session = null): ?array
     {
@@ -57,7 +74,7 @@ class SectionName
     public static function applies(): bool { return in_array(Tenancy::current()?->institution_type, YearService::YEAR_TYPES, true); }
 
     /** null = no section, or a section of which nothing is known to write */
-    private static function write(Batch|int|null $b, ?string $session, array $keys): ?string
+    private static function write(Batch|int|null $b, ?string $session, array $keys, string $glue = ' — '): ?string
     {
         if (!$b) return null;
         $p = app(self::class)->find($b instanceof Batch ? (int) $b->id : $b) ?? ['name' => $b instanceof Batch ? $b->name : null];
@@ -65,7 +82,7 @@ class SectionName
         if ($session !== null && str_contains((string) ($p['session'] ?? ''), '-')) $p['session'] = $session;
         if (isset($p['session']) && app()->getLocale() === 'bn') $p['session'] = BanglaFormat::digits($p['session']);
         $out = array_filter(array_map(fn ($k) => trim((string) ($p[$k] ?? '')), $keys), fn ($v) => $v !== '');
-        return $out ? implode(' — ', $out) : null;
+        return $out ? implode($glue, $out) : null;
     }
 
     private function find(int $id): ?array

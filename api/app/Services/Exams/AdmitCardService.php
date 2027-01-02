@@ -34,7 +34,7 @@ class AdmitCardService
             'subjects' => $subjects->map(fn ($s) => ['subject' => $s->subject?->name, 'date' => $s->exam_date?->format('d/m/Y'),
                 'start' => $s->start_time ? substr((string) $s->start_time, 0, 5) : null, 'end' => $s->end_time ? substr((string) $s->end_time, 0, 5) : null, 'room' => $s->room])->values()->all(),
             'cards' => $enr->map(fn ($e) => ['name' => $e->student?->user?->name, 'name_alt' => \App\Support\AltName::of($e->student?->user), 'code' => $e->student?->student_id, 'roll' => $e->roll_no,
-                'class' => trim($program . ($e->batch ? ' — ' . $e->batch->name : '')), 'photo' => self::photo($e->student),
+                'class' => $e->batch ? \App\Support\SectionName::label($e->batch, \App\Support\SectionName::sessionOf($e)) : (string) $program, 'photo' => self::photo($e->student),
                 'qr' => self::qr($e->student?->student_id . '|' . $exam->id)])->values()->all(),
             'blocked_count' => $blocked->count(),
         ];

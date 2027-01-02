@@ -86,7 +86,7 @@ final class StudentRowImporter extends RowImporter
         foreach (array_filter(array_map('trim', explode(',', $value))) as $part) {
             $match = is_numeric($part) ? $this->batches->where('id', (int) $part)
                 : $this->batches->filter(fn ($b) => in_array(mb_strtolower($part), [mb_strtolower($b->name),
-                    mb_strtolower(($b->program?->name ?? '') . ' - ' . $b->name), mb_strtolower(($b->program?->name ?? '') . ' — ' . $b->name)], true));
+                    mb_strtolower(($b->program?->name ?? '') . ' - ' . $b->name), mb_strtolower(($b->program?->name ?? '') . ' — ' . $b->name)], true) || \App\Support\SectionName::matches($b, $part));
             if ($match->count() !== 1) return null;                 // unknown, or a name two batches share (ambiguous)
             $ids[] = $match->first()->id;
         }

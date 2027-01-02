@@ -108,7 +108,7 @@ class CashBookLedger
     {
         $e = $p->enrollment;
         return ['date' => $p->paid_at->format('Y-m-d'), 'kind' => $kind, 'head' => $p->feeCategory?->name, 'ref' => $p->receipt_no, 'amount' => $amount,
-            'student' => ['name' => $p->student?->name, 'class' => $e?->program?->name, 'section' => $e?->batch?->name,
+            'student' => ['name' => $p->student?->name, 'class' => $e?->program?->name, 'section' => $e?->batch?->name, 'place' => \App\Support\SectionName::applies() ? \App\Support\SectionName::title($e?->batch) : null,
                 'group' => $e?->batch?->group?->name, 'roll' => $e?->roll_no === null ? null : (string) $e->roll_no]];
     }
 

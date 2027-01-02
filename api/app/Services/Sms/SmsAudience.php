@@ -106,7 +106,7 @@ class SmsAudience
             $due = $a['type'] === 'dues' ? $this->fees->dueLines($s)->sum(fn ($l) => Money::toPaisa($l['amount'])) : ($a['due'][$s->id] ?? 0);
             if ($a['type'] === 'dues' && $due <= 0) return null;
             return ['student_id' => $s->id, 'phone' => $s->guardian_phone, 'student_name' => $s->user?->name, 'guardian_name' => $s->guardian_name ?: $s->father_name ?: $s->mother_name, 'due' => $due,
-                'program' => $places->pluck('program.name')->filter()->unique()->implode(', '), 'batch' => $places->pluck('batch.name')->filter()->unique()->implode(', ')];
+                'program' => $places->pluck('program.name')->filter()->unique()->implode(', '), 'batch' => $places->map(fn ($e) => \App\Support\SectionName::sms($e->batch, false))->filter()->unique()->implode(', ')];
         })->filter()->values();
     }
 
