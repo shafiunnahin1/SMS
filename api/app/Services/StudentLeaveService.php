@@ -37,9 +37,7 @@ class StudentLeaveService
     /** the exams of the student's program whose dates fall in the leave */
     public function examClash(StudentLeaveRequest $l): array
     {
-        $program = Enrollment::where('student_id', $l->student_id)->where('status', 'active')->value('program_id');
-        if (!$program) return [];
-        return ExamSubject::with('exam:id,name', 'subject:id,name')->whereHas('exam', fn ($q) => $q->where('program_id', $program))
+        return ExamSubject::with('exam:id,name', 'subject:id,name')->whereHas('exam', fn ($q) => $q->forStudents([$l->student_id]))
             ->whereBetween('exam_date', [$l->from_date->toDateString(), $l->to_date->toDateString()])->get()
             ->map(fn ($e) => ['exam' => $e->exam?->name, 'subject' => $e->subject?->name, 'date' => Carbon::parse($e->exam_date)->toDateString()])->values()->all();
     }

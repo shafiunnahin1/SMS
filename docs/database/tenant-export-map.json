@@ -709,6 +709,7 @@
   },
   "exams": {
    "refs": {
+    "academic_year_id": "academic_years",
     "batch_id": "batches",
     "exam_group_id": "exam_groups",
     "program_id": "programs"

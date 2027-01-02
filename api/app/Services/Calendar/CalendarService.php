@@ -12,12 +12,17 @@ class CalendarService
     /** programs of a student user or of a parent's children (active enrollments) */
     public function programsOf(User $u): array
     {
-        $students = match ($u->role) {
+        $students = $this->studentsOf($u);
+        return $students->isEmpty() ? [] : Enrollment::whereIn('student_id', $students)->where('status', 'active')->distinct()->pluck('program_id')->map(fn ($p) => (int) $p)->all();
+    }
+
+    private function studentsOf(User $u): \Illuminate\Support\Collection
+    {
+        return match ($u->role) {
             'student' => Student::where('user_id', $u->id)->pluck('id'),
             'parent' => Student::whereHas('parents', fn ($q) => $q->whereKey($u->id))->pluck('id'),
             default => collect(),
         };
-        return $students->isEmpty() ? [] : Enrollment::whereIn('student_id', $students)->where('status', 'active')->distinct()->pluck('program_id')->map(fn ($p) => (int) $p)->all();
     }
 
     /** D386 (2): whose hours the reader sees; the classes of a student or of a parent's children by name */
@@ -40,7 +45,7 @@ class CalendarService
         $holidays = Holiday::whereBetween('date', [$from, $to])->orderBy('date')->get()
             ->map(fn ($h) => ['date' => $h->date->toDateString(), 'title' => $h->title, 'type' => $h->type])->values();
         $exams = Exam::with('program:id,name')->whereNotNull('start_date')->where('start_date', '<=', $to)->where(fn ($q) => $q->where('end_date', '>=', $from)->orWhere(fn ($w) => $w->whereNull('end_date')->where('start_date', '>=', $from)))
-            ->when($own, fn ($q) => $q->whereIn('program_id', $programs ?: [0]))->orderBy('start_date')->get()
+            ->when($own, fn ($q) => $q->forStudents($this->studentsOf($u)))->orderBy('start_date')->get()
             ->map(fn ($e) => ['id' => $e->id, 'name' => $e->name, 'program' => $e->program?->name, 'start_date' => $e->start_date?->toDateString(), 'end_date' => ($e->end_date ?? $e->start_date)?->toDateString()])->values();
         $events = InstitutionEvent::whereBetween('event_date', [$from, $to])
             ->when($u, fn ($q) => $q->for($role, $programs), fn ($q) => $q->where('target_audience', 'all')->where('is_public', true))

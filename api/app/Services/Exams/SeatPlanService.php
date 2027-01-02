@@ -3,7 +3,7 @@
 namespace App\Services\Exams;
 
 use App\Exceptions\BusinessException;
-use App\Models\{AuditLog, Enrollment, Exam, ExamSeatPlan};
+use App\Models\{AuditLog, Exam, ExamSeatPlan};
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -14,8 +14,7 @@ class SeatPlanService
 {
     public function students(Exam $exam): Collection
     {
-        return Enrollment::with(['student.user:id,name', 'batch:id,name'])->where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))
+        return $exam->enrollments()->with(['student.user:id,name', 'batch:id,name'])
             ->orderBy('batch_id')->orderBy('roll_no')->orderBy('student_id')->get()->unique('student_id')->values();
     }
 

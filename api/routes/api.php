@@ -1192,6 +1192,7 @@ Route::prefix('v1')->group(function () {
             Route::middleware('role:admin,teacher')->group(function () {
                 Route::get('/exams',                      [ExamController::class, 'index']);
                 Route::post('/exams',                     [ExamController::class, 'store']);
+                Route::get('/exams/batch-options',        [ExamController::class, 'batchOptions']);   // D397 BRD.2
                 Route::get('/exams/{id}',                 [ExamController::class, 'show'])->whereNumber('id');
                 Route::put('/exams/{id}',                 [ExamController::class, 'update'])->whereNumber('id');
                 Route::get('/exams/{id}/subjects',        [ExamController::class, 'subjects'])->whereNumber('id');
@@ -1201,6 +1202,11 @@ Route::prefix('v1')->group(function () {
                 Route::get('/exam-groups',                [\App\Http\Controllers\Exams\ExamGroupController::class, 'index']);
                 Route::post('/exam-groups',               [\App\Http\Controllers\Exams\ExamGroupController::class, 'store']);
                 Route::get('/exam-groups/{id}',           [\App\Http\Controllers\Exams\ExamGroupController::class, 'show'])->whereNumber('id');
+            });
+            // D398 (2) BRD.2: the batch of the exams already there - admin only
+            Route::middleware('role:admin')->group(function () {
+                Route::get('/exams/batches',              [ExamController::class, 'batches']);
+                Route::put('/exams/batches',              [ExamController::class, 'setBatches'])->middleware('throttle:60,1');
             });
             // D299 EXG.5: deleting / publishing, group edit, papers, merit list and result SMS - teachers too
             Route::middleware('role:admin,teacher')->group(function () {

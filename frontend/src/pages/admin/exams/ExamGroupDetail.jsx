@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2, Users } from 'lucide-react'
 import api from '../../../api/axios'
 import { useUiStore } from '../../../store/uiStore'
 import { useTerms } from '../../../hooks/useTerms'
@@ -14,9 +14,11 @@ import StatusBadge from '../../../components/StatusBadge'
 import Loader from '../../../components/Loader'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import Modal from '../../../ui/variants/Modal'
-import { Input } from '../../../components/FormField'
+import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useExamBase } from '../../../features/exams/examBase'
+import ExamBatches from '../../../features/exams/ExamBatches'
+import { studentsYear } from '../../../features/exams/studentsYear'
 import { GroupForm } from './ExamGroups'
 
 // D297 EXG.3 /admin/exams/groups/:id: one exam group - each class with its exam routine (name, date, time, subjects); a new
@@ -24,11 +26,12 @@ import { GroupForm } from './ExamGroups'
 export default function ExamGroupDetail() {
   const { id } = useParams()
   const { t } = useTranslation()
-  const { base } = useExamBase()   // D299: a teacher edits and deletes groups too
+  const { base, isAdmin } = useExamBase()   // D299: a teacher edits and deletes groups too
   const term = useTerms()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const [editing, setEditing] = useState(false)
+  const [batches, setBatches] = useState(false)     // D398 BRD.2
   const [adding, setAdding] = useState(null)        // the class (program) a new exam goes into
   const group = useQuery({ queryKey: ['exam-groups', id], queryFn: () => api.get(`/exam-groups/${id}`).then(r => r.data.data) })
 
@@ -70,7 +73,8 @@ export default function ExamGroupDetail() {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={<span dir="auto">{g.name}</span>} actions={(
-        <span className="flex gap-2">
+        <span className="flex flex-wrap gap-2">
+          {isAdmin && g.exams.some(e => e.students_year) && <Button variant="secondary" onClick={() => setBatches(true)} data-action="group-batches"><Users aria-hidden="true" className="h-4 w-4" />{t('exam_students.title')}</Button>}
           <Button variant="secondary" onClick={() => setEditing(true)} data-action="edit-group"><Pencil aria-hidden="true" className="h-4 w-4" />{t('exam_groups.edit')}</Button>
           {g.exams_count === 0 && <Button variant="ghost" onClick={remove} aria-label={`${t('common.delete')} ${g.name}`}><Trash2 aria-hidden="true" className="h-4 w-4" /></Button>}
         </span>)} />
@@ -92,7 +96,8 @@ export default function ExamGroupDetail() {
                 {exams.map(e => (
                   <li key={e.id}>
                     <Link to={`${base}/${e.id}`} className="flex flex-wrap items-center gap-3 py-2 hover:bg-primary-soft">
-                      <span className="min-w-40 flex-1 font-semibold" dir="auto">{e.name}</span>
+                      <span className="min-w-40 flex-1"><span className="block font-semibold" dir="auto">{e.name}</span>
+                        {e.students_year && !e.students_year.current && <span className="block text-xs text-content-muted">{studentsYear(e.students_year)}</span>}</span>
                       <span className="text-sm text-content-muted"><Ltr>{e.start_date ?? '—'}</Ltr>{e.start_time ? <> · <Ltr>{e.start_time}{e.end_time ? `–${e.end_time}` : ''}</Ltr></> : null}</span>
                       <span className="text-sm">{t('exam_groups.subjects_n', { n: e.subjects_count ?? 0 })}</span>
                       <StatusBadge status={e.status} />
@@ -104,6 +109,7 @@ export default function ExamGroupDetail() {
           </Card>
         )
       })}
+      <ExamBatches open={batches} onClose={() => setBatches(false)} params={{ exam_group_id: g.id }} />
       <GroupForm open={editing} onClose={() => setEditing(false)} group={g} onSaved={() => qc.invalidateQueries({ queryKey: ['exam-groups', id] })} />
       <NewExam group={g} program={adding} onClose={() => setAdding(null)} onSaved={e => navigate(`${base}/${e.id}`)} />
     </div>
@@ -119,18 +125,24 @@ function NewExam({ group, program, onClose, onSaved }) {
   const open = Boolean(program)
   const subjects = useQuery({ queryKey: ['subjects', { program_id: program?.id }], enabled: open && !isTeacher,   // a teacher gets their own subjects (server)
     queryFn: () => api.get('/subjects', { params: { program_id: program.id } }).then(r => r.data.data) })
+  // D397 (2) BRD.2: this year's students or the examinees; asked only where the class has both
+  const who = useQuery({ queryKey: ['exams', 'batch-options', program?.id, group.id], enabled: open,
+    queryFn: () => api.get('/exams/batch-options', { params: { program_id: program.id, exam_group_id: group.id } }).then(r => r.data.data) })
+  const years = who.data?.options ?? []
+  const [picked, setPicked] = useState(null)        // { program, year }: a choice belongs to the class it was made for
+  const year = picked && picked.program === program?.id ? picked.year : who.data?.first
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
     values: open ? { name: '', start_date: '', start_time: '', end_time: '', subject_ids: [] } : undefined,
   })
   const onSubmit = async (v) => {
     const ids = (v.subject_ids || []).map(Number)
     const body = { name: v.name, program_id: program.id, academic_year: group.academic_year, exam_group_id: group.id, start_date: v.start_date || null,
-      start_time: v.start_time || null, end_time: v.end_time || null, ...(ids.length ? { subject_ids: ids } : {}) }
+      start_time: v.start_time || null, end_time: v.end_time || null, ...(years.length > 1 && year ? { academic_year_id: Number(year) } : {}), ...(ids.length ? { subject_ids: ids } : {}) }
     try {
       const { data } = await api.post('/exams', body)
       useUiStore.getState().addToast(t('common.saved'))
-      qc.invalidateQueries({ queryKey: ['exam-groups'] })
-      onClose(); onSaved(data.data)
+      qc.invalidateQueries({ queryKey: ['exam-groups'] }); qc.invalidateQueries({ queryKey: ['exams'] })
+      setPicked(null); onClose(); onSaved(data.data)
     } catch (e) {
       Object.entries(e.response?.data?.errors ?? {}).forEach(([f, m]) => setError(f.startsWith('subject_ids') ? 'subject_ids' : f, { message: m[0] }))
       if ([403, 422].includes(e.response?.status) && e.response.data?.error) useUiStore.getState().addToast(e.response.data.message, 'error')
@@ -140,6 +152,8 @@ function NewExam({ group, program, onClose, onSaved }) {
     <Modal open={open} onClose={onClose} title={program ? `${t('exam_groups.add_exam')} — ${program.name}` : ''}>
       <form onSubmit={handleSubmit(onSubmit)} className="grid gap-3 sm:grid-cols-2" noValidate data-testid="exam-form">
         <Input className="sm:col-span-2" label={t('exam_groups.exam_name')} hint={t('exam_groups.exam_name_hint')} error={errors.name?.message} {...register('name', { required: t('exam_groups.exam_name') })} />
+        {years.length > 1 && <Select className="sm:col-span-2" label={t('exam_students.of')} value={year ?? ''} error={errors.academic_year_id?.message} data-testid="exam-students"
+          options={years.map(y => ({ value: y.id, label: studentsYear(y) }))} onChange={e => setPicked({ program: program.id, year: e.target.value })} />}
         <Input label={t('exams.date')} type="date" ltr error={errors.start_date?.message} {...register('start_date')} />
         <span />
         <Input label={t('exams.start_time')} type="time" ltr error={errors.start_time?.message} {...register('start_time')} />

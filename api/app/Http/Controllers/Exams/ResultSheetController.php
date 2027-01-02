@@ -104,7 +104,7 @@ class ResultSheetController extends Controller
         foreach ($s->rule['components'] as $c) {
             if (!isset($c['exam_group_id']) && !isset($c['groups'])) throw new BusinessException('exam parts', 'result_sheet_copy_exam_parts', 422);
             foreach (isset($c['groups']) ? $c['groups'] : [$c['exam_group_id']] as $g) {
-                if (FinalResultService::groupExam((int) $g, $program, null) === null) throw new BusinessException('no class exam', 'result_sheet_group_exam', 422);
+                if (FinalResultService::groupExam((int) $g, $program, null, $s->academic_year_id) === null) throw new BusinessException('no class exam', 'result_sheet_group_exam', 422);
             }
         }
         if (ResultSheet::where('program_id', $program)->where('status', 'draft')->where('academic_year_id', $s->academic_year_id)->exists()) {

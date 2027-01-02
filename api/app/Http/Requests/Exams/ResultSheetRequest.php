@@ -66,7 +66,7 @@ class ResultSheetRequest extends FormRequest
                     $groups = isset($c['groups']) ? array_map('intval', $c['groups']) : [(int) $c['exam_group_id']];
                     if (isset($c['groups']) && ($c['best_of'] ?? 0) > count($groups)) $v->errors()->add("rule.components.$i.best_of", __('errors.result_sheet_best_of'));
                     foreach ($groups as $g) {
-                        $e = \App\Services\Exams\FinalResultService::groupExam($g, $program, $batchId);
+                        $e = \App\Services\Exams\FinalResultService::groupExam($g, $program, $batchId, $this->input('academic_year_id') ? (int) $this->input('academic_year_id') : null);
                         if ($e === null) $v->errors()->add("rule.components.$i", __('errors.result_sheet_group_exam'));
                         else $ids[] = $e;
                     }

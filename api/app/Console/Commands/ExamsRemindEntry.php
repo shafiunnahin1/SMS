@@ -21,7 +21,7 @@ class ExamsRemindEntry extends Command
         $days = [now()->toDateString(), now()->addDays(2)->toDateString()];
         Tenancy::each(function ($institution) use ($notify, $modules, $sms, $days, &$sent) {
             if (!$modules->allows($institution, 'exams')) return;
-            $due = ExamSubject::with(['exam:id,name,status,batch_id', 'subject:id,name,teacher_id'])
+            $due = ExamSubject::with(['exam:id,name,status,program_id,batch_id,academic_year_id', 'subject:id,name,teacher_id'])
                 ->where(fn ($q) => $q->whereDate('entry_deadline', $days[0])->orWhereDate('entry_deadline', $days[1]))
                 ->whereHas('exam', fn ($q) => $q->where('status', '!=', 'published'))->get();
             $submitted = ExamMarkSubmission::whereIn('exam_subject_id', $due->pluck('id'))->where('status', '!=', 'draft')->pluck('exam_subject_id')->flip();

@@ -27,6 +27,8 @@ class ExamRequest extends FormRequest
             'subject_ids.*' => ['integer', 'distinct', Rule::exists('subjects', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))],
             'program_id'    => $creating ? ['required', 'integer', Rule::exists('programs', 'id')->where('institution_id', $tenant)] : 'prohibited',
             'batch_id'      => $creating ? ['nullable', 'integer', Rule::exists('batches', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))] : 'prohibited',
+            // D397 (2) BRD.2: whose students sit it (school and college); ExamYears checks that the class has it. Changed later with PUT /exams/batches
+            'academic_year_id' => $creating ? ['sometimes', 'integer', Rule::exists('academic_years', 'id')->where('institution_id', $tenant)] : 'prohibited',
             'exam_type'     => 'sometimes|in:term,class_test,weekly,model_test,admission',
             'academic_year' => ($creating ? '' : 'sometimes|') . 'required|integer|min:2000|max:2100',
             'start_date'    => 'nullable|date',

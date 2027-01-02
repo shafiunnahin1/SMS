@@ -6,6 +6,7 @@ import { ArrowUp, FileText, Folder, Plus } from 'lucide-react'
 import api from '../../../api/axios'
 import { useCrud } from '../../../features/academic/useCrud'
 import { useExamBase } from '../../../features/exams/examBase'
+import ExamBatches from '../../../features/exams/ExamBatches'
 import PageHeader from '../../../components/PageHeader'
 import Card from '../../../components/Card'
 import Button from '../../../components/Button'
@@ -24,10 +25,11 @@ const className = (e) => `${e.program?.name ?? ''}${e.batch ? ` — ${batchName(
 
 export default function ExamFolders() {
   const { t } = useTranslation()
-  const { base } = useExamBase()
+  const { base, isAdmin } = useExamBase()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(false)
+  const [fixing, setFixing] = useState(false)   // D398 BRD.2: the exams whose batch is not known
   const groups = useQuery({ queryKey: ['exam-groups'], queryFn: () => api.get('/exam-groups').then(r => r.data) })
   const hasOld = (groups.data?.old_exams ?? 0) > 0
   const { list: exams } = useCrud('exams', { params: { exam_group_id: 'none' }, enabled: hasOld })
@@ -69,6 +71,12 @@ export default function ExamFolders() {
     <div className="flex flex-col gap-4" data-testid="exam-folders">
       <PageHeader title={t('exam_groups.title_merged')} actions={<Button onClick={() => setAdding(true)} data-action="add-group"><Plus aria-hidden="true" className="h-4 w-4" />{t('exam_groups.add')}</Button>} />
       <p className="text-sm text-content-muted">{t('exam_groups.hint')}</p>
+      {isAdmin && groups.data?.unset_batches > 0 && (
+        <Card className="flex flex-wrap items-center justify-between gap-2" data-testid="unset-batches">
+          <p className="min-w-0 flex-1 text-sm">{t('exam_students.unset_n', { n: groups.data.unset_batches })}</p>
+          <Button variant="secondary" onClick={() => setFixing(true)} data-action="fix-batches">{t('exam_students.title')}</Button>
+        </Card>
+      )}
       <Card className="flex flex-wrap items-center gap-2" aria-label={t('results_ws.breadcrumb')} data-testid="exam-breadcrumb">
         <button type="button" className={crumb} onClick={() => go({})}>{t('exam_groups.title_merged')}</button>
         {year && <span className="inline-flex items-center gap-2"><DirIcon icon="next" className="h-4 w-4 text-content-muted" />
@@ -106,6 +114,7 @@ export default function ExamFolders() {
           ))}
         </div>
       )}
+      <ExamBatches open={fixing} onClose={() => setFixing(false)} />
       <GroupForm open={adding} onClose={() => setAdding(false)} suggestions={groups.data?.suggestions ?? []} onSaved={g => navigate(`${base}/groups/${g.id}`)} />
     </div>
   )

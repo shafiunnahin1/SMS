@@ -160,6 +160,9 @@ return [
     'POST api/v1/enrollments/{id}/transfer' => ['admin'],
     'GET api/v1/exams' => ['admin', 'teacher'],
     'POST api/v1/exams' => ['admin', 'teacher'],
+    'GET api/v1/exams/batch-options' => ['admin', 'teacher'],   // D397 BRD.2
+    'GET api/v1/exams/batches' => ['admin'],   // D398 BRD.2
+    'PUT api/v1/exams/batches' => ['admin'],   // D398 BRD.2
     'GET api/v1/exams/{id}' => ['admin', 'teacher'],
     'PUT api/v1/exams/{id}' => ['admin', 'teacher'],
     'DELETE api/v1/exams/{id}' => ['admin', 'teacher'],

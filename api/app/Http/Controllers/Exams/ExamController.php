@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Exams;
 
-use App\Services\Exams\ExamPaperService;
+use App\Services\Exams\{ExamPaperService, ExamYears};
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Exams\{ExamRequest, ExamSubjectsRequest};
 use App\Http\Resources\ExamResource;
@@ -26,7 +26,7 @@ class ExamController extends Controller
     {
         $f = $request->validate(['program_id' => 'nullable|integer', 'academic_year' => 'nullable|integer', 'status' => 'nullable|in:upcoming,ongoing,completed,published']);
         $f += $request->validate(['exam_group_id' => 'nullable|string']);   // D297: a group's id, or 'none' for the old exams
-        $exams = Exam::with(['program:id,name', 'batch:id,name', 'group:id,name'])->withCount('subjects')->withExists('results')
+        $exams = Exam::with(['program:id,name', 'batch:id,name', 'group:id,name', 'studentsYear'])->withCount('subjects')->withExists('results')
             ->when($f['program_id'] ?? null, fn ($q, $v) => $q->where('program_id', $v))
             ->when($f['academic_year'] ?? null, fn ($q, $v) => $q->where('academic_year', $v))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
@@ -44,8 +44,32 @@ class ExamController extends Controller
             if (isset($data['subject_ids'])) $this->scope->assertSubjects($sc, $data['subject_ids']);
             else $data['subject_ids'] = \App\Models\Subject::where('program_id', $data['program_id'])->whereIn('id', $sc['subjects'])->pluck('id')->all();
         }
+        if (isset($data['academic_year_id'])) app(ExamYears::class)->assertOffered((int) $data['program_id'], $data['batch_id'] ?? null, (int) $data['academic_year_id']);   // D397 BRD.2
         $exam = $this->exams->create($data);
         return (new ExamResource($this->load($exam)))->additional(['success' => true, 'message' => __('messages.saved')])->response()->setStatusCode(201);
+    }
+
+    /** D397 BRD.2: GET /exams/batch-options?program_id=&exam_group_id= - whose students a new exam may be for, and the first choice */
+    public function batchOptions(Request $request, ExamYears $years)
+    {
+        $f = $request->validate(['program_id' => 'required|integer', 'exam_group_id' => 'nullable|integer']);
+        $p = \App\Models\Program::findOrFail($f['program_id']);
+        return response()->json(['success' => true, 'data' => ['options' => $years->offered($p->id), 'first' => $years->forNew($p->id, $f['exam_group_id'] ?? null)]]);
+    }
+
+    /** D398 (2) BRD.2: GET /exams/batches - the exams whose batch is not known; ?exam_group_id= every exam of one group; ?exam_id= one exam */
+    public function batches(Request $request, ExamYears $years)
+    {
+        $f = $request->validate(['exam_group_id' => 'nullable|integer', 'exam_id' => 'nullable|integer']);
+        return response()->json(['success' => true, 'data' => $years->listed($f['exam_group_id'] ?? null, $f['exam_id'] ?? null)]);
+    }
+
+    /** D398 (2)(3) BRD.2: PUT /exams/batches {exam_ids, academic_year_id} - all of them or none */
+    public function setBatches(Request $request, ExamYears $years)
+    {
+        $f = $request->validate(['exam_ids' => 'required|array|min:1|max:200', 'exam_ids.*' => 'integer|distinct', 'academic_year_id' => 'required|integer']);
+        $years->set($f['exam_ids'], (int) $f['academic_year_id']);
+        return response()->json(['success' => true, 'message' => __('messages.saved')]);
     }
 
     public function show(Request $request, int $id)
@@ -166,7 +190,7 @@ class ExamController extends Controller
 
     private function load(Exam $exam): Exam
     {
-        return $exam->load(['program:id,name', 'batch:id,name', 'group:id,name'])->loadCount('subjects')->loadExists('results');
+        return $exam->load(['program:id,name', 'batch:id,name', 'group:id,name', 'studentsYear'])->loadCount('subjects')->loadExists('results');
     }
 
     private function subjectRow($es): array

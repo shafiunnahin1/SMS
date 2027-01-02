@@ -52,7 +52,7 @@ class ExamSeatPlanController extends Controller
     private function plan(Exam $exam): array
     {
         $rows = ExamSeatPlan::with(['student.user:id,name'])->where('exam_id', $exam->id)->get();
-        $rolls = \App\Models\Enrollment::with('batch:id,name')->where('program_id', $exam->program_id)->where('status', 'active')->whereIn('student_id', $rows->pluck('student_id'))
+        $rolls = $exam->enrollments()->with('batch:id,name')->whereIn('student_id', $rows->pluck('student_id'))
             ->get()->keyBy('student_id');
         $rooms = [];
         foreach ($rows as $r) {

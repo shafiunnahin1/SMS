@@ -23,7 +23,7 @@ class FinalResultService
         $rule = $sheet->rule;
         $comps = $this->components($sheet);
         $examIds = array_merge(...array_column($comps, 'exams'));
-        $students = $this->students($sheet);
+        $students = $this->students($sheet, $examIds);
         $subjectsOf = ExamSubject::whereIn('exam_id', $examIds)->get(['exam_id', 'subject_id'])->groupBy('exam_id')->map(fn ($r) => $r->pluck('subject_id')->all());
         $subjectIds = array_values(array_unique(array_merge(...array_values($subjectsOf->all() ?: [[]]))));
         $subjects = Subject::with('groupLinks')->whereIn('id', $subjectIds)->orderBy('id')->get(['id', 'name', 'full_marks', 'group_id', 'is_optional', 'religion'])->keyBy('id');
@@ -43,6 +43,7 @@ class FinalResultService
         $tieComp = $byTie ? $this->lastMain($rule['components']) : null;
         $tieNum = [];
         $rolls = $byTie ? Enrollment::where('program_id', $sheet->program_id)->whereIn('student_id', array_keys($students))->whereNotNull('roll_no')
+            ->when($this->yearOf($examIds), fn ($q) => $q->whereIn('batch_id', array_values(array_filter($students))))   // D397 BRD.2: a repeater's roll of that year
             ->orderBy('id')->pluck('roll_no', 'student_id')->map(fn ($r) => (int) $r)->all() : [];
         foreach ($students as $sid => $batchId) {
             $details = [];
@@ -114,12 +115,24 @@ class FinalResultService
         return ['computed' => count($rows), 'missing' => []];
     }
 
-    /** student id => batch id: active enrollments of the program (and batch), plus completed / promoted ones of the sheet's year */
-    public function students(ResultSheet $sheet): array
+    /** student id => batch id: active enrollments of the program (and batch), plus completed / promoted ones of the sheet's year;
+     *  D397 BRD.2: exams of one academic year's students = only those students */
+    public function students(ResultSheet $sheet, array $examIds = []): array
     {
+        if ($year = $this->yearOf($examIds)) {
+            $exam = new Exam(['program_id' => $sheet->program_id, 'batch_id' => $sheet->batch_id, 'academic_year_id' => $year]);
+            return $exam->enrollments()->orderBy('id')->get(['student_id', 'batch_id'])->unique('student_id')->mapWithKeys(fn ($e) => [$e->student_id => $e->batch_id])->all();
+        }
         return Enrollment::where('program_id', $sheet->program_id)->when($sheet->batch_id, fn ($q) => $q->where('batch_id', $sheet->batch_id))
             ->where(fn ($q) => $q->where('status', 'active')->when($sheet->academic_year_id, fn ($w) => $w->orWhere(fn ($y) => $y->whereIn('status', ['completed', 'promoted'])->where('academic_year_id', $sheet->academic_year_id))))
             ->orderBy('id')->get(['student_id', 'batch_id'])->unique('student_id')->mapWithKeys(fn ($e) => [$e->student_id => $e->batch_id])->all();
+    }
+
+    /** the one academic year of the exams' students; null = not set, or of more than one */
+    private function yearOf(array $examIds): ?int
+    {
+        $years = Exam::whereIn('id', $examIds)->whereNotNull('academic_year_id')->distinct()->pluck('academic_year_id');
+        return $years->count() === 1 ? (int) $years[0] : null;
     }
 
     /** D314: does student s take subject b (group D308, religion D314, an optional subject only for who chose it) */
@@ -149,7 +162,7 @@ class FinalResultService
             $w = (float) $c['weight'];
             if (isset($c['exam_group_id']) || isset($c['groups'])) {
                 $groups = isset($c['groups']) ? array_map('intval', $c['groups']) : [(int) $c['exam_group_id']];
-                $exams = array_map(fn ($g) => self::groupExam($g, (int) $sheet->program_id, $sheet->batch_id ? (int) $sheet->batch_id : null)
+                $exams = array_map(fn ($g) => self::groupExam($g, (int) $sheet->program_id, $sheet->batch_id ? (int) $sheet->batch_id : null, $sheet->academic_year_id ? (int) $sheet->academic_year_id : null)
                     ?? throw new BusinessException('no class exam in the group', 'result_sheet_group_exam', 422), $groups);
                 $avg = isset($c['groups']) && empty($c['best_of']);
                 $item = ['exams' => $exams, 'k' => isset($c['groups']) && !$avg ? (int) $c['best_of'] : null, 'avg' => $avg, 'w' => $w];
@@ -161,11 +174,12 @@ class FinalResultService
         return $out;
     }
 
-    /** D343 FRR.1: the class's exam in an exam group (the batch's own, else the whole class's) */
-    public static function groupExam(int $group, int $program, ?int $batch): ?int
+    /** D343 FRR.1: the class's exam in an exam group (the batch's own, else the whole class's); D397 BRD.2: of the result's academic year first */
+    public static function groupExam(int $group, int $program, ?int $batch, ?int $year = null): ?int
     {
         $id = Exam::where('exam_group_id', $group)->where('program_id', $program)
-            ->where(fn ($q) => $q->whereNull('batch_id')->when($batch, fn ($w) => $w->orWhere('batch_id', $batch)))->orderBy('id')->value('id');
+            ->where(fn ($q) => $q->whereNull('batch_id')->when($batch, fn ($w) => $w->orWhere('batch_id', $batch)))
+            ->when($year, fn ($q) => $q->orderByRaw('CASE WHEN academic_year_id = ? THEN 0 WHEN academic_year_id IS NULL THEN 1 ELSE 2 END', [$year]))->orderBy('id')->value('id');
         return $id === null ? null : (int) $id;
     }
 

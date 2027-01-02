@@ -202,7 +202,7 @@ final class NoticeCatalog
             'alumni.directory', 'alumni.unverified', 'alumni.updated', 'alumni.verified', 'attendance_device.created', 'attendance_device.disabled', 'attendance_device.secret_rotated',
             'attendance_device.updated', 'consent.presence.acknowledged', 'presence.network_saved', 'presence.network_revoked', 'presence.gap_decided', 'attendance_request.withdrawn', 'consent.granted', 'consent.revoked', 'cpd.completed', 'cpd.program_created', 'cpd.program_updated', 'department.archived', 'department.created',
             'department.updated', 'department_duty.created', 'department_duty.updated', 'device_punch.assigned', 'domain.added', 'domain.primary', 'domain.removed', 'donation.donor.created',
-            'donation.donor.deleted', 'donation.donor.statement', 'donation.fund.created', 'donation.receipt', 'donation.received', 'donation.reversed', 'exam.mcq_imported', 'exam.paper_linked',
+            'donation.donor.deleted', 'donation.donor.statement', 'donation.fund.created', 'donation.receipt', 'donation.received', 'donation.reversed', 'exam.batch_set', 'exam.mcq_imported', 'exam.paper_linked',
             'exam.paper_unlinked', 'exam.subject_removed', 'hostel.bazar_added', 'hostel.bazar_reversed', 'hostel.created', 'hostel.meals_marked', 'hostel.mess_member', 'hostel.removed',
             'hostel.room_added', 'hostel.room_removed', 'hostel.room_updated', 'hostel.updated', 'hostel.visitor_in', 'hostel.visitor_updated', 'import.rolled_back', 'import.uploaded',
             'inventory.adjust', 'inventory.item_created', 'inventory.item_removed', 'inventory.item_updated', 'inventory.receive', 'inventory.return', 'lesson_plan.skipped', 'lesson_plan.taught',

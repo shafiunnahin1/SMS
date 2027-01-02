@@ -52,6 +52,7 @@ class Announcer
 
     public function examStudents(Exam $exam): Collection
     {
+        if ($exam->academic_year_id) return $this->students(fn ($q) => $q->whereIn('id', $exam->enrollments()->select('student_id')));   // D397 BRD.2
         return ($ids = $exam->batchIds()) ? $this->students(fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->whereIn('batch_id', $ids)->where('status', 'active'))) : $this->students(fn ($q) => $q->inProgram($exam->program_id));
     }
 

@@ -15,6 +15,7 @@ class YearEndService
         foreach (Program::classOrder()->get(['id', 'name', 'board_stage']) as $p) {
             $students = $cur ? Enrollment::where('program_id', $p->id)->where('academic_year_id', $cur->id)->where('status', 'active')->distinct()->pluck('student_id') : collect();
             $exams = $cur ? Exam::where(fn ($q) => $q->where('program_id', $p->id)->orWhereIn('batch_id', \App\Models\Batch::where('program_id', $p->id)->select('id')))
+                ->where(fn ($q) => $q->whereNull('academic_year_id')->orWhere('academic_year_id', $cur->id))   // D397 BRD.2: not the examinees' exams
                 ->where(fn ($q) => $q->where('academic_year', $cur->name)->orWhereBetween('start_date', [$cur->start_date->toDateString(), $cur->end_date->toDateString()]))
                 ->pluck('id') : collect();
             $subjects = ExamSubject::whereIn('exam_id', $exams)->pluck('id');

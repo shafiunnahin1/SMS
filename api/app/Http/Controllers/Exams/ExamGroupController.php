@@ -21,7 +21,7 @@ class ExamGroupController extends Controller
             ->when($f['academic_year'] ?? null, fn ($q, $v) => $q->where('academic_year', $v))
             ->orderByDesc('academic_year')->orderByDesc('id')->get();
         return response()->json(['success' => true, 'data' => $groups->map(fn ($g) => $this->row($g))->values(),
-            'old_exams' => Exam::whereNull('exam_group_id')->count(), 'suggestions' => ExamGroup::SUGGESTIONS]);
+            'old_exams' => Exam::whereNull('exam_group_id')->count(), 'unset_batches' => app(\App\Services\Exams\ExamYears::class)->unsetCount(), 'suggestions' => ExamGroup::SUGGESTIONS]);
     }
 
     public function store(ExamGroupRequest $request)
@@ -36,7 +36,7 @@ class ExamGroupController extends Controller
     {
         $g = ExamGroup::with('programs:id,name')->withCount('exams')->findOrFail($id);
         $sc = $this->scope->of($request->user());                                // D297 EXG.2: a teacher sees the group's exams of own classes
-        $exams = Exam::where('exam_group_id', $g->id)->when($sc, fn ($q) => $q->whereIn('program_id', $sc['programs']))->with(['program:id,name', 'batch:id,name'])->withCount('subjects')->withExists('results')
+        $exams = Exam::where('exam_group_id', $g->id)->when($sc, fn ($q) => $q->whereIn('program_id', $sc['programs']))->with(['program:id,name', 'batch:id,name', 'studentsYear'])->withCount('subjects')->withExists('results')
             ->orderBy('start_date')->orderBy('start_time')->orderBy('id')->get();
         return response()->json(['success' => true, 'data' => $this->row($g) + ['exams' => ExamResource::collection($exams)->resolve()]]);
     }

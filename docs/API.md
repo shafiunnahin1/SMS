@@ -649,6 +649,9 @@ GET  /admin/theme               → …, available_packs:[{key,label,layouts}]
 
 ### Revision 6.3 — Exam Subjects (schedule & marks)
 ```
+GET  /exams/batch-options?program_id=&exam_group_id= → { options: [{id, year, current, exam: ssc|hsc|null}], first }   [BRD.2, D397: নতুন পরীক্ষা কাদের; POST /exams-এ academic_year_id?]
+GET  /exams/batches?exam_group_id=|exam_id=     → [{id, name, program, section, group, start_date, end_date, marks, academic_year_id, options}]   [BRD.2, D398: শুধু অ্যাডমিন; শর্ত ছাড়া যাদের ব্যাচ ঠিক হয়নি]
+PUT  /exams/batches { exam_ids, academic_year_id }   [সব কটি বা একটিও নয়; 422 exam_batch_marks_outside | exam_batch_not_offered]
 GET  /exams/{id}/subjects                      → [{subject_id, name, full_marks, pass_marks, exam_date, start_time, end_time, room, components}]
 PUT  /exams/{id}/subjects                      → edit schedule / full & pass marks / components (only while exam.status = upcoming|ongoing)
 GET  /exams/{id}/subjects/{subjectId}/entry    → students (via active enrollments in the exam's program/batch) + existing marks + limits

@@ -299,6 +299,7 @@ CREATE TABLE exams (
     name VARCHAR(100) NOT NULL,
     program_id BIGINT UNSIGNED NOT NULL,
     batch_id BIGINT UNSIGNED NULL,               -- R6: NULL = whole program; set = single batch test
+    academic_year_id BIGINT UNSIGNED NULL,       -- D397 BRD.2: whose students sit it; NULL = the whole class as it is now
     exam_type ENUM('term','class_test','weekly','model_test','admission') DEFAULT 'term',
     academic_year YEAR NOT NULL,
     start_date DATE,

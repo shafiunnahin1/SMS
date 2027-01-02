@@ -47,7 +47,7 @@ final class ResultRowImporter extends RowImporter
     {
         $r = $data['_r'];
         $exam = Exam::where('name', $r['name'])->where('program_id', $r['program_id'])->where('academic_year', $r['year'])->first()
-            ?? tap($this->examService->create(['name' => $r['name'], 'program_id' => $r['program_id'], 'exam_type' => 'term', 'academic_year' => $r['year']]),
+            ?? tap($this->examService->create(['name' => $r['name'], 'program_id' => $r['program_id'], 'exam_type' => 'term', 'academic_year' => $r['year'], 'academic_year_id' => null]),
                 fn ($e) => $e->update(['status' => 'published']));
         $es = ExamSubject::where('exam_id', $exam->id)->where('subject_id', $r['subject_id'])->firstOrFail();   // the exam copies every subject of the class
         $row = Result::create(['exam_id' => $exam->id, 'student_id' => $r['student_id'], 'subject_id' => $r['subject_id']]
