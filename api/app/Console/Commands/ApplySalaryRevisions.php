@@ -15,7 +15,7 @@ class ApplySalaryRevisions extends Command
         Tenancy::each(function($institution)use($structures,&$applied,&$blocked){
             foreach(SalaryRevision::where('status','approved')->where('effective_from','<=',now()->toDateString())->orderBy('effective_from')->orderBy('id')->cursor() as $revision){
                 $actor=User::where('institution_id',$institution->id)->whereKey($revision->approved_by)->first();
-                if(!AdminPanel::standing($actor,'hr-revisions')){$blocked++;continue;}   // D359 PGR.1: or a person who still has the page to edit
+                if(!AdminPanel::standing($actor,...($revision->kind==='initial'?['hr-revisions','hr-salaries']:['hr-revisions']))){$blocked++;continue;}   // D359 PGR.1: or a person who still has the page to edit
                 try{AdminPanel::during($actor,fn($by)=>$structures->apply($revision->id,$by));$applied++;}
                 catch(\App\Exceptions\BusinessException|\Illuminate\Auth\Access\AuthorizationException|\Illuminate\Validation\ValidationException $error){$blocked++;}
             }

@@ -16,7 +16,7 @@ export const ITEM_ICONS = {
   scholarships: 'Medal', expenses: 'Wallet', cashbook: 'BookText', teacher_payouts: 'Banknote', payouts: 'Banknote', 'acc-vouchers': 'Receipt',
   'acc-accounts': 'ListTree', 'acc-budgets': 'PiggyBank', 'acc-bank': 'Landmark', 'acc-reports': 'LineChart',
   notices: 'Megaphone', letters: 'Mail', sms: 'MessageSquare', 'sms-templates': 'FileText', 'sms-campaigns': 'Send', emergency: 'Siren', meetings: 'Handshake', events: 'PartyPopper',
-  departments: 'Building2', 'people-access': 'ShieldCheck', handover: 'KeyRound', 'staff-mode': 'ToggleLeft', 'hr-components': 'SlidersHorizontal', 'hr-revisions': 'FilePen',
+  departments: 'Building2', 'people-access': 'ShieldCheck', handover: 'KeyRound', 'staff-mode': 'ToggleLeft', 'hr-salaries': 'Sheet', 'hr-components': 'SlidersHorizontal', 'hr-revisions': 'FilePen',
   'hr-increments': 'TrendingUp', 'hr-bonus': 'Gift', 'hr-adjustments': 'Scale', 'hr-advances': 'HandCoins', 'hr-payroll': 'Banknote', 'hr-pf': 'PiggyBank',
   leave: 'Plane', 't-att': 'Clock', 'hr-reports': 'BarChart3', cpd: 'Presentation',
   library: 'Library', transport: 'Bus', gps: 'MapPin', hostel: 'BedDouble', inventory: 'Package', visitors: 'DoorOpen',

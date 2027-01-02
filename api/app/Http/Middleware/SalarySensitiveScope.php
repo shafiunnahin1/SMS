@@ -6,7 +6,7 @@ class SalarySensitiveScope
 {
     public function handle(Request $request,Closure $next)
     {
-        if($request->is('api/v1/hr/salary-components*','api/v1/hr/revisions*','api/v1/hr/increment-batches*','api/v1/hr/bonus-schemes*',
+        if($request->is('api/v1/hr/salary-components*','api/v1/hr/revisions*','api/v1/hr/salary-setup*','api/v1/hr/increment-batches*','api/v1/hr/bonus-schemes*',
             'api/v1/hr/people/*/*/salary','api/v1/hr/people/*/*/pay-accounts')){
             return app(SessionBearer::class)->handle($request,function($request)use($next){
             $user=auth('sanctum')->user();

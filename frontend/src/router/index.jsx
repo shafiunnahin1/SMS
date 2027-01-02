@@ -18,7 +18,7 @@ const r3 = (file, name) => lazy(() => import(`../pages/r3/${file}.jsx`).then(m =
 const AccVouchers = r3('Accounting', 'Vouchers'), AccAccounts = r3('Accounting', 'Accounts'), AccBudgets = r3('Accounting', 'Budgets'), AccBank = r3('Accounting', 'Bank'), AccReports = r3('Accounting', 'Reports')
 const DonDonors = r3('Donations', 'Donors'), DonFunds = r3('Donations', 'Funds'), DonCampaigns = r3('Donations', 'Campaigns'), DonList = r3('Donations', 'DonationList')
 const hr = (name) => r3('Hr', name)
-const HrStaff = hr('Staff'), HrComponents = hr('Components'), HrRevisions = hr('Revisions'), HrIncrements = hr('Increments'), HrBonus = hr('Bonus'), HrAdjustments = hr('Adjustments')
+const HrSetup = hr('SalarySetup'), HrStaff = hr('Staff'), HrComponents = hr('Components'), HrRevisions = hr('Revisions'), HrIncrements = hr('Increments'), HrBonus = hr('Bonus'), HrAdjustments = hr('Adjustments')
 const MyAttendance = lazy(() => import('../pages/r3/MyAttendance'))   // D383 WIFI.6
 const PresenceSettings = lazy(() => import('../pages/admin/settings/PresenceSettings'))   // D383 WIFI.2
 const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrReports = hr('HrReports'), MySalary = hr('MySalary'), MyLeave = hr('MyLeave')
@@ -379,7 +379,7 @@ export const tenantRoutes = [
     { path: 'fees/cashbook', element: S(CashBook) }, { path: 'fees/refunds', element: S(Refunds) }, { path: 'expenses', element: S(Expenses) }, { path: 'inventory', element: S(Inventory) },
     { path: 'accounting/vouchers', element: S(AccVouchers) }, { path: 'accounting/accounts', element: S(AccAccounts) }, { path: 'accounting/budgets', element: S(AccBudgets) },
     { path: 'accounting/bank', element: S(AccBank) }, { path: 'accounting/reports', element: S(AccReports) },
-    { path: 'hr/staff', element: S(HrStaff) }, { path: 'hr/salary-components', element: S(HrComponents) }, { path: 'hr/revisions', element: S(HrRevisions) },
+    { path: 'hr/staff', element: S(HrStaff) }, { path: 'hr/salary-setup', element: S(HrSetup) }, { path: 'hr/salary-components', element: S(HrComponents) }, { path: 'hr/revisions', element: S(HrRevisions) },
     { path: 'hr/increments', element: S(HrIncrements) }, { path: 'hr/bonus', element: S(HrBonus) }, { path: 'hr/adjustments', element: S(HrAdjustments) }, { path: 'hr/advances', element: S(HrAdvances) },
     { path: 'hr/payroll', element: S(HrPayroll) }, { path: 'hr/pf', element: S(HrPf) }, { path: 'hr/leave', element: S(HrLeave) }, { path: 'hr/attendance', element: S(HrAttendance) }, { path: 'hr/reports', element: S(HrReports) }, { path: 'hr/training', element: S(Training) },
     { path: 'staff', element: S(StaffAccounts) },   // D322 ACC.9: departments left the site

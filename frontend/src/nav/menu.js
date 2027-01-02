@@ -95,6 +95,7 @@ export const MENU = {
     { key: 'hr', label: 'কর্মচারী ও বেতন', icon: 'Briefcase', children: [
       it('people-access', '/admin/access', 'ব্যক্তির দায়িত্ব', { since: 'R3', tab: 'duty' }),   // D205 PERM.3
       it('handover', '/admin/handover', 'অ্যাডমিন হস্তান্তর', { since: 'R3', tab: 'duty' }),   // D287 ADH.1
+      it('hr-salaries',   '/admin/hr/salary-setup',      'বেতন বসানো', { module: 'hr_payroll', tab: 'salary-setup' }),   // D400 PRL.1
       it('hr-components', '/admin/hr/salary-components', 'বেতন-উপাদান', { module: 'hr_payroll', tab: 'salary-setup' }),
       it('hr-revisions',  '/admin/hr/revisions',         'ইনক্রিমেন্ট ও পরিবর্তন', { module: 'hr_payroll', tab: 'salary-setup' }),
       it('hr-increments', '/admin/hr/increments',        'বাৎসরিক ইনক্রিমেন্ট', { module: 'hr_payroll', tab: 'salary-setup' }),

@@ -2105,7 +2105,7 @@
   "title_en": "Annual increments",
   "steps_bn": [
    "কী কাজে: বছরে একবার সবার বেতন একসাথে বাড়ানো।",
-   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "এই পাতার ওপরের ট্যাবে বেতন বসানো, বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"একসাথে ইনক্রিমেন্ট\" চাপুন; শিক্ষক, কর্মচারী নাকি দুই দলই, তা বেছে নিন।",
    "শতাংশ অথবা পরিমাণ, যেকোনো একটি দিন। কার্যকর তারিখ দিন।",
    "আগের মাসের বকেয়া লাগলে \"স্বয়ংক্রিয়\" বাছুন ও সংরক্ষণ করুন। প্রত্যেকের নামে একটি প্রস্তাব তৈরি হয়; যাঁর বেতন এখনো ঠিক করা হয়নি বা ১২ মাসের মধ্যে বদলেছে, তিনি বাদ থাকেন।",
@@ -2114,7 +2114,7 @@
   ],
   "steps_en": [
    "What for: raising everyone's salary together once a year.",
-   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
+   "The tabs on top hold setting salaries, salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
    "Press \"Batch increment\" and choose teachers, staff or both.",
    "Give either the percent or the amount, not both, and the effective date.",
    "Choose \"Automatic\" for arrears if needed, and save. A proposal is made for each person; anyone with no salary set yet, or whose salary changed within 12 months, is left out.",
@@ -2272,8 +2272,8 @@
   "title_bn": "ইনক্রিমেন্ট ও পরিবর্তন",
   "title_en": "Increments and changes",
   "steps_bn": [
-   "কী কাজে: একজনের বেতন প্রথমবার ঠিক করা, বাড়ানো, কমানো, পদোন্নতি বা ভুল সংশোধন।",
-   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "কী কাজে: একজনের বেতন বাড়ানো, কমানো, পদোন্নতি বা ভুল সংশোধন। প্রথমবার বেতন বসাতে \"বেতন বসানো\" ট্যাবে যান।",
+   "এই পাতার ওপরের ট্যাবে বেতন বসানো, বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"পরিবর্তন প্রস্তাব\" চাপুন এবং শিক্ষক বা কর্মচারী বেছে নিন।",
    "ধরন ও \"কীভাবে বদল\" বেছে নিন: নতুন পরিমাণ, পরিমাণ যোগ, নাকি শতাংশ। তারপর মান ও কার্যকর তারিখ দিন।",
    "আগের মাসের বকেয়া দিতে হলে \"স্বয়ংক্রিয়\" বাছুন; কারণ লিখে সংরক্ষণ করুন।",
@@ -2282,8 +2282,8 @@
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
-   "What for: setting one person's first salary, a raise, a cut, a promotion or a correction.",
-   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
+   "What for: one person's raise, cut, promotion or a correction. A first salary is set on the tab \"Set salaries\".",
+   "The tabs on top hold setting salaries, salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
    "Press \"Propose a change\" and pick the teacher or staff member.",
    "Choose the type and how it changes: a new amount, an added amount or a percent. Then give the value and the effective date.",
    "Choose \"Automatic\" to pay arrears for past months; write the reason and save.",
@@ -2302,12 +2302,44 @@
    "Changing the wrong person's salary."
   ]
  },
+ "admin/hr/salary-setup": {
+  "title_bn": "বেতন বসানো",
+  "title_en": "Set salaries",
+  "steps_bn": [
+   "কী কাজে: যেসব শিক্ষক ও কর্মচারীর বেতন এখনো বসানো হয়নি, তাদের প্রথম বেতন একসঙ্গে বসানো।",
+   "এই পাতার ওপরের ট্যাবে বেতন বসানো, বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "ওপরে সবার জন্য কার্যকর তারিখ দিন। কারও তারিখ আলাদা হলে তার সারিতে বদলান।",
+   "প্রতিজনের মূল বেতন ও ভাতার মাসিক অঙ্ক লিখুন; ভাতা না থাকলে ঘর ফাঁকা রাখুন। বাড়িভাড়া টাকায় লিখবেন নাকি মূল বেতনের শতাংশে, তা ওপরে বাছুন। মোট বেতন পাশে দেখা যায়।",
+   "\"সংরক্ষণ\" চাপুন। যাদের ঘর ফাঁকা, তাদের কিছু হয় না। কোনো সারি না হলে কারণ নামের পাশে লেখা থাকে, বাকিগুলো সংরক্ষিত হয়।",
+   "অ্যাডমিন \"অনুমোদনের অপেক্ষায়\" অংশে অঙ্ক মিলিয়ে একসঙ্গে অনুমোদন দেন। যিনি বসিয়েছেন, তিনি নিজে অনুমোদন দিতে পারেন শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন।",
+   "ভুল হলে অনুমোদনের আগে ফিরিয়ে নিয়ে আবার বসান। অনুমোদনের পর বদলাতে \"ইনক্রিমেন্ট ও পরিবর্তন\" ট্যাব লাগবে।",
+   "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
+  ],
+  "steps_en": [
+   "What for: setting the first salary of all teachers and staff who have none yet, together.",
+   "The tabs on top hold setting salaries, salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
+   "Give the effective date for everybody on top. Change it in a row if it differs for that person.",
+   "Write each person's basic salary and monthly allowances; leave an allowance empty if there is none. Choose on top whether house rent is written in taka or as a percent of the basic. The gross salary shows beside the row.",
+   "Press \"Save\". Nothing happens for a person whose fields are empty. If a row is not accepted, the reason is beside the name and the others are saved.",
+   "The admin checks the amounts under \"Waiting for approval\" and approves them together. Who set a salary can approve it only when they are the only admin of the institution.",
+   "If something is wrong, take it back before the approval and set it again. After the approval it is changed on the tab \"Increments and changes\".",
+   "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
+  ],
+  "mistakes_bn": [
+   "ভুল করে বছরের মোট বেতন লেখা; মাসের বেতন লিখতে হবে।",
+   "অনুমোদন দিতে ভুলে যাওয়া; অনুমোদন ছাড়া বেতন তৈরি হয় না।"
+  ],
+  "mistakes_en": [
+   "Writing the yearly total; write the monthly salary.",
+   "Forgetting the approval; no salary is made without it."
+  ]
+ },
  "admin/hr/salary-components": {
   "title_bn": "বেতন-উপাদান",
   "title_en": "Salary components",
   "steps_bn": [
    "কী কাজে: বেতন কোন কোন অংশে ভাগ হবে তা ঠিক করা, যেমন বাড়িভাড়া, চিকিৎসা ভাতা বা কোনো কর্তন।",
-   "এই পাতার ওপরের ট্যাবে বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
+   "এই পাতার ওপরের ট্যাবে বেতন বসানো, বেতন-উপাদান, ইনক্রিমেন্ট ও পরিবর্তন আর বাৎসরিক ইনক্রিমেন্ট পাশাপাশি আছে; যে ট্যাবের অনুমতি আছে, শুধু সেটাই দেখা যায়।",
    "\"নতুন উপাদান\" চাপুন।",
    "কোড আর বাংলা ও ইংরেজি নাম দিন।",
    "ধরন দিন: বেতনে যোগ হলে \"আয়\", কাটা হলে \"কর্তন\"।",
@@ -2317,7 +2349,7 @@
   ],
   "steps_en": [
    "What for: setting the parts a salary is made of, such as house rent, medical allowance or a deduction.",
-   "The tabs on top hold salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
+   "The tabs on top hold setting salaries, salary components, increments and changes, and annual increments side by side; only the tabs you are allowed show.",
    "Press \"New component\".",
    "Give the code and the name in Bangla and English.",
    "Choose the type: \"Earning\" if it adds to the salary, \"Deduction\" if it is cut.",

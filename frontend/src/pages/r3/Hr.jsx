@@ -1,4 +1,5 @@
 import { useState } from 'react'
+export { default as SalarySetup } from '../../features/hr/SalarySetup'
 export { default as StaffAttendance } from '../../features/r3/StaffAttendanceSheet'
 import MyLeavePlans from '../../features/substitution/MyLeavePlans'
 import { useModules } from '../../hooks/useModules'
@@ -56,7 +57,7 @@ export function Revisions() {
     columns={[...PAYEE, { key: 'kind', label: 'r3.type', kind: 'enum' }, { key: 'effective_from', label: 'r3.hr.effective_from', kind: 'date' },
       { key: 'new_basic', label: 'r3.hr.new_basic', kind: 'money' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
     create={{ label: 'r3.hr.propose', defaults: { kind: 'increment', change_mode: 'amount', arrears_policy: 'none' }, fields: [{ name: 'payee', label: 'r3.hr.payee', kind: 'payee', wide: true },
-      { name: 'kind', label: 'r3.type', kind: 'select', options: ['initial', 'increment', 'decrement', 'promotion', 'correction'] },
+      { name: 'kind', label: 'r3.type', kind: 'select', options: ['increment', 'decrement', 'promotion', 'correction'] },
       { name: 'change_mode', label: 'r3.hr.change_mode', kind: 'select', options: ['set', 'amount', 'percent'] }, { name: 'change_value', label: 'r3.hr.change_value', kind: 'money', required: true },
       { name: 'effective_from', label: 'r3.hr.effective_from', kind: 'date', required: true }, { name: 'arrears_policy', label: 'r3.hr.arrears', kind: 'select', options: ['none', 'auto'] },
       { name: 'reason', label: 'r3.reason', wide: true }] }}

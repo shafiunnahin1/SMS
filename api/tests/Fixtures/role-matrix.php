@@ -1080,6 +1080,11 @@ return [
     'GET api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
     'POST api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
     'DELETE api/v1/super/wallet/channels/{method}/qr' => ['super_admin'],
+    // D400 PRL.1
+    'GET api/v1/hr/salary-setup' => ['admin', 'accountant'],
+    'POST api/v1/hr/salary-setup' => ['admin', 'accountant'],
+    'POST api/v1/hr/salary-setup/approve' => ['admin', 'accountant'],
+    'POST api/v1/hr/salary-setup/cancel' => ['admin', 'accountant'],
     // D383 WIFI.6
     'POST api/v1/teacher-attendance/cancel' => ['admin', 'institution_staff'],
     'POST api/v1/hr/staff-attendance/cancel' => ['admin', 'accountant', 'institution_staff'],
