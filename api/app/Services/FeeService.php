@@ -110,7 +110,7 @@ class FeeService
         $open = \App\Models\YearStudent::where('student_id', $s->id)->whereIn('status', \App\Models\YearStudent::OPEN)->whereNull('enrollment_id')->with('year')->get();
         $ended = $enrollments->mapWithKeys(fn ($e) => [$e->id => \App\Support\Examinees::year($e)])->filter();
         $examinee = $enrollments->first(fn ($e) => $ended->has($e->id));
-        if ($examinee && $exam->firstStageOn()) $lines = $lines->concat($this->firstStageLines($s, $examinee));
+        if ($examinee && $exam->firstStageOn($examinee)) $lines = $lines->concat($this->firstStageLines($s, $examinee));
         foreach ($enrollments->concat($pending) as $e) {
             $isPending = $e->status === 'pending';
             $periods = match (true) {

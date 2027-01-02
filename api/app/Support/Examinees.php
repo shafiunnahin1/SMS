@@ -54,7 +54,7 @@ class Examinees
     /** the latest class 9 / 11 enrollment of the same exam, with its ended year; null = none */
     public static function firstStage(Enrollment $e): ?array
     {
-        $exam = explode('_', (string) $e->program?->board_stage)[0];
+        $exam = self::exam($e);
         $first = Enrollment::where('student_id', $e->student_id)->where('id', '!=', $e->id)->whereIn('status', ['promoted', 'completed'])
             ->whereIn('program_id', Program::where('board_stage', "{$exam}_first")->select('id'))->with(['batch', 'program', 'student'])->orderByDesc('enrolled_at')->orderByDesc('id')->first();
         $year = $first ? self::yearOf($first) : null;
@@ -87,8 +87,11 @@ class Examinees
         return $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...SectionName::shown($b), 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values()->all();
     }
 
+    /** the exam of an examinee's enrollment: 'ssc' or 'hsc' */
+    public static function exam(Enrollment $e): string { return explode('_', (string) $e->program?->board_stage)[0]; }
+
     /** the exams there are examinees of now @return string[] 'ssc', 'hsc' */
-    public static function exams(): array { return self::all()->map(fn ($e) => explode('_', $e->program->board_stage)[0])->unique()->values()->all(); }
+    public static function exams(): array { return self::all()->map(fn ($e) => self::exam($e))->unique()->values()->all(); }
 
     private static function applies(): bool { return in_array(Tenancy::current()?->institution_type, YearService::YEAR_TYPES, true); }
 }

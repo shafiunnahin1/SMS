@@ -779,3 +779,5 @@ R3.3 draft checkpoint focused evidence: py -3.14 %TEMP%/school-r33-contract-prob
 - 2027-01-02 · BRD.3 (D397) · Syllabus? · The overview of a class counts this year's sections; an examinees' section is opened on the coverage page by choosing it · SyllabusReportController
 - 2027-01-02 · BRD.3 (D397) · Online exams, calendar events and health entries for a whole class? · Not named in D397 (3), so unchanged · for the owner to decide
 - 2027-01-02 · BRD.3 (D397) follow-up · The owner: form fill-up and everything else of SSC and HSC examinees is not at the same time. One choice for both? · The SSC and the HSC examinees are two choices in notices, campaigns and the emergency message; the one choice for all of D397 (3) stays, last, only while there are both · Examinees::all($exam), SmsAudience::offered
+- 2027-01-03 · BRD.5 (D402) · How is a switch of before D402 read? · It counts for both exams from its own date; the first change saves both apart, so no migration · ExamineeFees::apart
+- 2027-01-03 · BRD.5 (D402) · A request without `exam` (a page left open during the update)? · Both exams, as before · ExamineeFeeController
