@@ -100,6 +100,7 @@ class GiftMoneyTest extends TestCase
 
     public function test_wrong_codes_one_after_another_make_the_person_wait(): void
     {
+        $this->travelTo(today()->setTime(10, 0));      // the coupon's last day is today: 16 minutes later must still be today
         $i = $this->makeInstitution('giftc');
         $host = $this->hostOf($i);
         $s = $this->student($i, 'g1');
