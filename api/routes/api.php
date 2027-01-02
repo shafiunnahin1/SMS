@@ -629,6 +629,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/',[\App\Http\Controllers\Hr\SalarySetupController::class,'index']);
             Route::post('/',[\App\Http\Controllers\Hr\SalarySetupController::class,'store']);
             Route::post('/approve',[\App\Http\Controllers\Hr\SalarySetupController::class,'approve']);
+            Route::post('/pay-methods',[\App\Http\Controllers\Hr\SalarySetupController::class,'payMethods']);   // D400 (2) PRL.2
             Route::post('/cancel',[\App\Http\Controllers\Hr\SalarySetupController::class,'cancel']);
         });
         Route::middleware(['role:admin,accountant,teacher,institution_staff','module:hr_payroll'])->get('/hr/people/{type}/{id}/salary',[SalaryStructureController::class,'history'])->whereNumber('id');

@@ -6,7 +6,7 @@ import i18n from '../i18n'
 import api from '../api/axios'
 import { useAuthStore } from '../store/authStore'
 import { useUiStore } from '../store/uiStore'
-import { Revisions, SalarySetup } from '../pages/r3/Hr'
+import { Payroll, Revisions, SalarySetup } from '../pages/r3/Hr'
 
 // D400 (1) PRL.1: the first salary of many people on one page
 vi.mock('../api/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), patch: vi.fn(), delete: vi.fn() }, bindAuthStore: () => {} }))
@@ -78,5 +78,48 @@ describe('the page that sets the first salaries (D400)', () => {
     const kinds = [...(await screen.findByLabelText('Type')).options].map(o => o.value)
     expect(kinds).toEqual(expect.arrayContaining(['increment', 'decrement', 'promotion', 'correction']))
     expect(kinds).not.toContain('initial')
+  })
+
+  it('sets the pay methods that changed, reads Bangla digits and keeps a refused one', async () => {
+    const bank = { method: 'bank', masked_number: '****2222', bank_name: 'First Bank', is_default: true }
+    answer([row({ payee_id: 7, name: 'Karim', state: 'set', accounts: [bank] }), row({ payee_id: 8, name: 'Salam', state: 'set', accounts: [] }), row({ payee_id: 9, name: 'Me', own: true, state: 'set', accounts: [] }), row({ payee_id: 10, name: 'Rahim', state: 'set', accounts: [] })])
+    api.post.mockResolvedValue({ data: { data: { saved: 1, failed: [{ payee_type: 'staff', payee_id: 8, message: 'Number is wrong' }] } } })
+    wrap(<SalarySetup />)
+    await screen.findByText('No pay method: 3')
+    const save = () => screen.getByRole('button', { name: /Save the pay method/ })
+    expect(save().disabled).toBe(true)
+    expect(screen.getByText('****2222')).toBeTruthy()
+    expect(screen.getByLabelText('Karim Account number').placeholder).toContain('****2222')
+    expect(screen.getByLabelText('Me Pay method').disabled).toBe(true)
+    type('Karim Bank', 'Second Bank')
+    fireEvent.change(screen.getByLabelText('Salam Pay method'), { target: { value: 'bkash' } })
+    type('Salam Mobile number', '+88 ০১৭০০-০০০০০০')
+    fireEvent.click(save())
+    await screen.findByText('Number is wrong')
+    expect(api.post.mock.calls).toEqual([['/hr/salary-setup/pay-methods', { rows: [{ payee_type: 'staff', payee_id: 7, method: 'bank', bank_name: 'Second Bank' }, { payee_type: 'staff', payee_id: 8, method: 'bkash', account_number: '01700000000' }] }]])
+    expect(screen.getByLabelText('Karim Bank').value).toBe('')
+    expect(screen.getByLabelText('Salam Mobile number').value).toBe('+88 ০১৭০০-০০০০০০')
+  })
+
+  it('gives cash at once to everybody without a method, but not to oneself', async () => {
+    answer([row({ payee_id: 7, name: 'Karim', accounts: [{ method: 'bkash', masked_number: '****0000', is_default: true }] }), row({ payee_id: 8, name: 'Salam', accounts: [] }), row({ payee_id: 9, name: 'Me', own: true, accounts: [] })])
+    api.post.mockResolvedValue({ data: { data: { saved: 1, failed: [] } } })
+    wrap(<SalarySetup />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Cash for all 1 without one' }))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/hr/salary-setup/pay-methods', { rows: [{ payee_type: 'staff', payee_id: 8, method: 'cash' }] }))
+  })
+
+  it('lets go the pay that waited for a method, and tells how many still wait', async () => {
+    const item = (id, o) => ({ id, payee_type: 'staff', payee_id: id, payee_name: `P${id}`, status: 'held', hold_reason: 'no_pay_account', net: '1.00', gross: '1.00', total_deductions: '0.00', paid_days: '1', days_in_month: 30, ...o })
+    api.get.mockImplementation(u => Promise.resolve({ data: { data: u === '/hr/payroll-runs/5' ? { items: [item(1), item(2), item(3, { hold_reason: 'asked by the head' }), item(4, { status: 'ready', hold_reason: null })] } : [{ id: 5, month: '2026-12', status: 'approved' }] } }))
+    api.patch.mockImplementation(u => (u.endsWith('/2') ? Promise.reject({ response: { status: 409 } }) : Promise.resolve({ data: {} })))
+    const addToast = vi.fn(); useUiStore.setState({ addToast })
+    wrap(<Payroll />)
+    fireEvent.click(first(await screen.findAllByRole('button', { name: 'Who gets what' })))
+    fireEvent.click(await screen.findByRole('button', { name: 'Release the pay held for a missing method' }))
+    await waitFor(() => expect(addToast).toHaveBeenCalledTimes(2))
+    expect(api.patch.mock.calls).toEqual([['/hr/payroll-items/1', { action: 'release' }], ['/hr/payroll-items/2', { action: 'release' }]])
+    expect(addToast.mock.calls[0][0]).toBe('Pay of 1 released')
+    expect(addToast.mock.calls[1][0]).toMatch(/^Pay of 1 is still held/)
   })
 })

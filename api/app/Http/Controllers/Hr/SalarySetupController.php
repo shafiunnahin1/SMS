@@ -22,6 +22,11 @@ class SalarySetupController extends Controller
         return response()->json(['success' => true, 'data' => $this->setup->propose($request->user(), $request->validated('rows'))]);
     }
 
+    public function payMethods(SalarySetupRequest $request): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => $this->setup->payMethods($request->user(), $request->validated('rows'))]);
+    }
+
     public function approve(SalarySetupRequest $request): JsonResponse
     {
         return response()->json(['success' => true, 'data' => $this->setup->decide($request->user(), 'approve', $request->validated('ids'))]);

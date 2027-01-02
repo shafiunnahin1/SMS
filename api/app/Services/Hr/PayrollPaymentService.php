@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
  */
 class PayrollPaymentService
 {
-    private const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other'];
+    private const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'cheque', 'other'];   // D400 (2): cheque is one of the pay methods too
 
     public function __construct(private SalaryAccess $access, private PayrollApproval $approval, private ExpenseService $expenses) {}
 

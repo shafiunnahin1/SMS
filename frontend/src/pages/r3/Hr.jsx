@@ -9,7 +9,7 @@ import { BalanceTable, LeaveBalanceModal } from '../../features/hr/LeaveBalance'
 import LeaveEntry from '../../features/substitution/LeaveEntry'
 import LeavePeriods from '../../features/substitution/LeavePeriods'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
 import { useAuthStore } from '../../store/authStore'
 import { useLocale } from '../../ui/I18nProvider'
@@ -17,6 +17,8 @@ import { dayOf, fmtDate, fmtMoney, dhakaMonth } from '../../i18n/format'
 import ResourcePage from '../../features/r3/ResourcePage'
 import PageHeader from '../../components/PageHeader'
 import Card from '../../components/Card'
+import Button from '../../components/Button'
+import { useUiStore } from '../../store/uiStore'
 import List from '../../ui/variants/List'
 import Modal from '../../ui/variants/Modal'
 import StatusBadge from '../../components/StatusBadge'
@@ -108,11 +110,26 @@ function RunItems({ run, onClose }) {
   const { locale } = useLocale()
   const q = useQuery({ queryKey: ['hr/payroll-runs', run.id, 'items'], queryFn: () => api.get(`/hr/payroll-runs/${run.id}`).then(r => (r.data.data.items ?? []).map(i => ({ ...i, unmarked: r.data.unmarked_days?.[i.id] ?? [] }))) })
   const money = (key, label) => ({ key, label: t(label), numeric: true, render: r => <Ltr>{fmtMoney(r[key], locale)}</Ltr> })
+  // D400 (2) PRL.2: once the pay method is set, the pay that waited for it is let go; the server refuses where it is still missing
+  const qc = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const waiting = ['draft', 'reviewed', 'approved'].includes(run.status) ? (q.data ?? []).filter(i => i.status === 'held' && i.hold_reason === 'no_pay_account') : []
+  const release = async () => {
+    setBusy(true)
+    let done = 0
+    for (const i of waiting) try { await api.patch(`/hr/payroll-items/${i.id}`, { action: 'release' }); done++ } catch { /* counted below */ }
+    const toast = useUiStore.getState().addToast
+    if (done) toast(t('r3.hr.released', { n: done }))
+    if (done < waiting.length) toast(t('r3.hr.release_left', { n: waiting.length - done }), 'error')
+    await qc.invalidateQueries({ queryKey: ['hr/payroll-runs'] })
+    setBusy(false)
+  }
   return (
     <Modal open onClose={onClose} title={`${t('r3.hr.run_items')} · ${run.month}`} size="wide">
       {/* D383 (13): the days nobody entered anything for, apart from the days marked absent; the pay is the server's as before */}
       {q.data?.some(i => i.unmarked.length > 0) && <div className="mb-3 flex flex-col gap-1 text-sm" data-testid="unmarked-days"><p className="font-medium">{t('r3.hr.unmarked')}</p>
         <ul>{q.data.filter(i => i.unmarked.length > 0).map(i => <li key={i.id}><span dir="auto">{i.payee_name || i.payee_id}</span>: {i.unmarked.map(d => fmtDate(d, locale)).join(', ')}</li>)}</ul></div>}
+      {waiting.length > 0 && <div className="mb-3 print:hidden" data-write><Button write variant="secondary" loading={busy} onClick={release} data-action="release-held">{t('r3.hr.release')}</Button></div>}
       <List rows={q.data} loading={q.isPending} error={q.isError} onRetry={q.refetch} columns={[
         { key: 'payee_name', label: t('r3.name'), primary: true, render: r => <span dir="auto">{r.payee_name || r.payee_id}</span> },
         money('net', 'r3.hr.net'), { key: 'status', label: t('r3.status'), render: r => <><StatusBadge status={r.status} />{r.status === 'held' && r.hold_reason && <span className="ms-1 text-xs text-content-muted">{holdReason(t, r.hold_reason)}</span>}</> },

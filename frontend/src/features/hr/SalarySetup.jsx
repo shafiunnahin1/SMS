@@ -20,6 +20,9 @@ import { problem } from '../r3/problem'
 const keyOf = (r) => `${r.payee_type}:${r.payee_id}`
 /** an amount as typed (Bangla digits, commas) in the form the server takes */
 const amount = (v) => (v ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[,\s]/g, '')
+/** an account number as typed: Bangla digits read, and a mobile number without spaces, dashes or the country code */
+const latin = (v) => (v ?? '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim()
+const mobile = (v) => latin(v).replace(/[\s-]/g, '').replace(/^\+?88(?=01)/, '')
 const paisa = (v) => Math.round(Number(amount(v) || 0) * 100)
 const filled = (d) => Boolean(d && (amount(d.basic) || Object.values(d.lines ?? {}).some(v => amount(v))))
 
@@ -39,6 +42,7 @@ export default function SalarySetup() {
             {of('none').length ? <Entry rows={of('none')} components={q.data.components} /> : <p className="text-sm text-content-muted">{t('r3.hr.setup.all_set')}</p>}
           </Card>
           {of('approved', 'set').length > 0 && <Card className="flex flex-col gap-3"><h2 className="font-semibold">{t('r3.hr.setup.set', { n: of('approved', 'set').length })}</h2><Done rows={of('approved', 'set')} /></Card>}
+          {rows.length > 0 && <PayMethods rows={rows} />}
         </>
       )}
     </div>
@@ -182,4 +186,64 @@ function Done({ rows }) {
   const { locale } = useLocale()
   return <ul className="flex flex-col divide-y divide-line">{rows.map(r => <li key={keyOf(r)} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2"><div className="min-w-0 flex-1 basis-48"><Who r={r} /></div>
     <Sums r={r} locale={locale} />{r.state === 'approved' && <StatusBadge status="approved" />}</li>)}</ul>
+}
+
+const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'cheque']
+const BANK = ['bank_name', 'branch_name', 'routing_number', 'account_name']
+const BANK_LABEL = { bank_name: 'bank', branch_name: 'branch', routing_number: 'routing', account_name: 'name' }
+
+/** D400 (2) PRL.2: how each person is paid. A stored number comes only as its last four digits; an empty field keeps it. */
+function PayMethods({ rows }) {
+  const { t } = useTranslation()
+  const [draft, setDraft] = useState({})
+  const { send, busy, failed } = useSend()
+  const used = (r) => r.accounts?.find(a => a.is_default) ?? r.accounts?.[0]
+  const set = (r, v) => setDraft(d => ({ ...d, [keyOf(r)]: { ...d[keyOf(r)], ...v } }))
+  const methodOf = (r) => draft[keyOf(r)]?.method ?? used(r)?.method ?? ''
+  const changed = (r) => {
+    const { method, ...text } = draft[keyOf(r)] ?? {}
+    return !r.own && Boolean(methodOf(r)) && ((method && method !== used(r)?.method) || Object.values(text).some(v => v?.trim()))
+  }
+  const ready = rows.filter(changed)
+  const missing = rows.filter(r => !used(r))
+  const easy = missing.filter(r => !r.own && !draft[keyOf(r)]?.method)
+  const post = async (list) => {
+    const bad = await send('/hr/salary-setup/pay-methods', { rows: list }, keyOf, 'r3.hr.setup.pay.saved')
+    if (bad) setDraft(d => Object.fromEntries(Object.entries(d).filter(([k]) => bad[k] || !list.some(r => keyOf(r) === k))))
+  }
+  const save = () => post(ready.map(r => {
+    const d = draft[keyOf(r)], method = methodOf(r), out = { payee_type: r.payee_type, payee_id: r.payee_id, method }
+    if (method === 'bank') for (const f of BANK) if (d[f]?.trim()) out[f] = f === 'routing_number' ? latin(d[f]) : d[f].trim()
+    if (!['cash', 'cheque'].includes(method) && d.number?.trim()) out.account_number = method === 'bank' ? latin(d.number) : mobile(d.number)
+    return out
+  }))
+  const cashAll = () => useUiStore.getState().openConfirm({ title: t('r3.hr.setup.pay.cash_all', { n: easy.length }), description: t('r3.hr.setup.pay.cash_all_hint'), confirmLabel: t('r3.hr.setup.pay.cash_all', { n: easy.length }),
+    onConfirm: () => post(easy.map(r => ({ payee_type: r.payee_type, payee_id: r.payee_id, method: 'cash' }))) })
+  return (
+    <Card className="flex flex-col gap-3">
+      <h2 className="font-semibold">{t('r3.hr.setup.pay.title')}</h2>
+      <p className="text-sm text-content-muted">{t('r3.hr.setup.pay.hint')}</p>
+      <p className="text-sm font-medium">{missing.length ? t('r3.hr.setup.pay.missing', { n: missing.length }) : t('r3.hr.setup.pay.done')}</p>
+      {easy.length > 0 && <div className="print:hidden" data-write><Button write variant="secondary" disabled={Boolean(busy)} onClick={cashAll} data-action="cash-for-all">{t('r3.hr.setup.pay.cash_all', { n: easy.length })}</Button></div>}
+      <ul className="flex flex-col divide-y divide-line">
+        {rows.map(r => {
+          const method = methodOf(r), now = used(r), stored = r.accounts?.find(a => a.method === method), d = draft[keyOf(r)] ?? {}
+          const text = (f, label, extra) => <div key={f} data-write><Input label={label} aria-label={`${r.name} ${label}`} autoComplete="off" disabled={r.own} value={d[f] ?? ''} onChange={e => set(r, { [f]: e.target.value })} {...extra} /></div>
+          const label = (f) => t(`r3.hr.setup.pay.${BANK_LABEL[f]}`)
+          return <li key={keyOf(r)} className="flex flex-col gap-2 py-3 lg:flex-row lg:gap-4">
+            <div className="lg:w-56 lg:shrink-0"><Who r={r}>
+              <span className="block text-sm">{now ? <>{t(`r3.values.${now.method}`)}{now.masked_number && <> · <Ltr>{now.masked_number}</Ltr></>}{now.method === 'bank' && now.bank_name && <> · {now.bank_name}</>}</> : '—'}</span>
+              {r.own ? <span className="block text-xs text-content-muted">{t('r3.hr.setup.pay.own')}</span> : failed[keyOf(r)] && <span role="alert" className="block text-xs text-red-600">{failed[keyOf(r)]}</span>}</Who></div>
+            <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div data-write><Select label={t('r3.hr.setup.pay.method')} aria-label={`${r.name} ${t('r3.hr.setup.pay.method')}`} disabled={r.own} value={method} onChange={e => set(r, { method: e.target.value, number: '' })}
+                options={[...(now ? [] : [{ value: '', label: t('r3.hr.setup.pay.choose') }]), ...METHODS.map(m => ({ value: m, label: t(`r3.values.${m}`) }))]} /></div>
+              {method && !['cash', 'cheque'].includes(method) && text('number', t(`r3.hr.setup.pay.${method === 'bank' ? 'number' : 'mobile'}`), { ltr: true, inputMode: method === 'bank' ? undefined : 'numeric',
+                placeholder: stored?.masked_number ? t('r3.hr.setup.pay.keep', { n: stored.masked_number }) : undefined })}
+              {method === 'bank' && BANK.map(f => text(f, label(f), { placeholder: stored?.[f] ?? undefined, ltr: f === 'routing_number' }))}
+            </div></li>
+        })}
+      </ul>
+      <div className="print:hidden" data-write><Button write loading={Boolean(busy)} disabled={!ready.length} onClick={save} data-action="save-pay-methods">{t('r3.hr.setup.pay.save', { n: ready.length })}</Button></div>
+    </Card>
+  )
 }

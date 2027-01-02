@@ -3,7 +3,7 @@
 namespace App\Services\Hr;
 
 use App\Exceptions\BusinessException;
-use App\Models\{SalaryComponent, SalaryRevision, SalaryStructure, SalaryStructureLine, StaffMember, Teacher, User};
+use App\Models\{PayrollItem, PayrollRun, SalaryComponent, SalaryPayAccount, SalaryRevision, SalaryStructure, SalaryStructureLine, StaffMember, Teacher, User};
 use App\Support\{AdminPanel, DepartmentMode, Tenancy};
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -20,7 +20,9 @@ class SalarySetupService
     private const PEOPLE = ['teacher' => Teacher::class, 'staff' => StaffMember::class];
     private const WAITING = ['proposed', 'approved'];   // approved = agreed, its date has not come yet
 
-    public function __construct(private SalaryAccess $access, private SalaryRevisionService $revisions, private SalaryComponentService $components) {}
+    private const NUMBERED = ['bank', 'bkash', 'nagad', 'rocket'];   // D400 (2): without a number the money cannot be sent
+
+    public function __construct(private SalaryAccess $access, private SalaryRevisionService $revisions, private SalaryComponentService $components, private PayAccountService $accounts) {}
 
     public function index(User $actor): array
     {
@@ -30,18 +32,25 @@ class SalarySetupService
         $structures = SalaryStructure::orderBy('effective_from')->get()->keyBy(fn ($s) => $s->payee_type.':'.$s->payee_id);   // the latest wins
         $lines = SalaryStructureLine::whereIn('structure_id', $structures->pluck('id'))->get()->groupBy('structure_id');
         $self = $this->self($actor);
+        $accounts = SalaryPayAccount::orderByDesc('is_default')->orderBy('id')->get()->groupBy(fn ($a) => $a->payee_type.':'.$a->payee_id);
+        $held = PayrollItem::where('status', 'held')->whereIn('run_id', PayrollRun::whereIn('status', ['draft', 'reviewed', 'approved'])->select('id'))->get(['payee_type', 'payee_id'])->groupBy('payee_type');
         $rows = [];
         foreach (self::PEOPLE as $type => $model) {
-            foreach ($model::when($type === 'teacher', fn ($q) => $q->with('user:id,name'))->whereIn('status', ['active', 'on_leave'])->orderBy('id')->get() as $p) {
+            foreach ($model::when($type === 'teacher', fn ($q) => $q->with('user:id,name'))->where(fn ($q) => $q->whereIn('status', ['active', 'on_leave'])
+                ->orWhereIn('id', ($held[$type] ?? collect())->pluck('payee_id')))->orderBy('id')->get() as $p) {   // who left can still have a last pay held
                 $has = $structures[$type.':'.$p->id] ?? null;
                 $asked = $has ? null : ($waiting[$type.':'.$p->id] ?? null);
+                $here = in_array($p->status, ['active', 'on_leave'], true);
+                if (!$here && !$has) continue;
                 $rows[] = ['payee_type' => $type, 'payee_id' => $p->id, 'name' => $type === 'teacher' ? $p->user?->name : $p->name, 'designation' => $p->designation,
                     'joining_date' => $p->joining_date?->toDateString(), 'own' => $self !== null && (int) $p->user_id === $self,
                     'state' => $has ? 'set' : ($asked?->status ?? 'none'), 'revision_id' => $asked?->id, 'mine' => $asked !== null && (int) $asked->proposed_by === (int) $actor->id,
                     'basic' => $has?->basic ?? $asked?->new_basic, 'gross' => $has?->gross ?? $asked?->new_gross,
                     'effective_from' => ($has ?? $asked)?->effective_from->toDateString(),
                     'lines' => $has ? ($lines[$has->id] ?? collect())->map(fn ($l) => $l->only(['component_id', 'mode', 'value']))->values()->all()
-                        : array_map(fn ($l) => array_intersect_key($l, array_flip(['component_id', 'mode', 'value'])), $asked?->calculation_snapshot['result']['lines'] ?? [])];
+                        : array_map(fn ($l) => array_intersect_key($l, array_flip(['component_id', 'mode', 'value'])), $asked?->calculation_snapshot['result']['lines'] ?? []),
+                    // D400 (2): the one used for the pay first; a number only as its last four digits
+                    'accounts' => ($accounts[$type.':'.$p->id] ?? collect())->map(fn ($a) => $a->only(['method', 'account_name', 'bank_name', 'branch_name', 'routing_number', 'is_default']) + ['masked_number' => $a->maskedNumber()])->values()->all()];
             }
         }
         $order = ['none' => 0, 'proposed' => 1, 'approved' => 2, 'set' => 3];
@@ -86,6 +95,27 @@ class SalarySetupService
         }, fn ($id) => ['revision_id' => (int) $id]);
     }
 
+    /** D400 (2) PRL.2: how each person is paid. A number left empty keeps the one stored for that method. */
+    public function payMethods(User $actor, array $rows): array
+    {
+        $this->access->actor($actor);
+        $self = $this->self($actor);
+
+        return $this->each($rows, function ($row) use ($actor, $self) {
+            $payee = $this->access->payee($actor, $row['payee_type'], (int) $row['payee_id']);
+            if ($self !== null && (int) $payee->user_id === $self) throw new BusinessException(__('salary.setup_own'), 'own_matter', 403);
+            $method = $row['method'];
+            $data = array_filter(array_intersect_key($row, array_flip(['account_name', 'account_number', 'bank_name', 'branch_name', 'routing_number'])), fn ($v) => $v !== null && $v !== '');
+            if (!in_array($method, self::NUMBERED, true)) $data = [];
+            elseif (!isset($data['account_number']) && SalaryPayAccount::where('payee_type', $row['payee_type'])->where('payee_id', $payee->id)->where('method', $method)->first()?->account_number === null) {
+                throw ValidationException::withMessages(['account_number' => __('salary.setup_number')]);
+            } elseif ($method !== 'bank' && isset($data['account_number']) && !preg_match($method === 'rocket' ? '/^01\d{9,10}$/D' : '/^01\d{9}$/D', $data['account_number'])) {
+                throw ValidationException::withMessages(['mobile' => __('salary.setup_mobile')]);
+            }
+            $this->accounts->update($actor, $row['payee_type'], (int) $payee->id, [['method' => $method] + $data], $method);
+        }, fn ($row) => ['payee_type' => $row['payee_type'], 'payee_id' => (int) $row['payee_id']]);
+    }
+
     private function each(array $rows, \Closure $step, \Closure $name): array
     {
         $saved = 0; $failed = [];
@@ -109,8 +139,11 @@ class SalarySetupService
 
     private function reason(ValidationException $e): string
     {
-        return match (explode('.', (string) array_key_first($e->errors()))[0]) {
-            'basic' => __('salary.setup_basic'), 'lines' => __('salary.setup_lines'), 'effective_from' => __('salary.setup_date'), default => __('salary.invalid'),
+        $field = (string) array_key_first($e->errors());
+
+        return match (str_ends_with($field, 'account_number') ? 'number' : explode('.', $field)[0]) {
+            'basic' => __('salary.setup_basic'), 'lines' => __('salary.setup_lines'), 'effective_from' => __('salary.setup_date'),
+            'number' => __('salary.setup_number'), 'mobile' => __('salary.setup_mobile'), default => __('salary.invalid'),
         };
     }
 

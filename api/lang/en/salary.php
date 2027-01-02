@@ -7,4 +7,6 @@ return ['immutable'=>'Salary history cannot be changed.', 'invalid'=>'Invalid sa
     'setup_basic' => 'The basic salary is not valid. Write only the amount, for example 15000.',
     'setup_lines' => 'An allowance amount is not valid.',
     'setup_date' => 'The effective date is not valid.',
+    'setup_number' => 'The account number is missing or not valid. Bank and mobile need one.',   // D400 PRL.2
+    'setup_mobile' => 'The mobile number is not valid. Write 11 digits starting with 01.',
 ];

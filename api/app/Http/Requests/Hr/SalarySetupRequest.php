@@ -16,6 +16,13 @@ class SalarySetupRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->route()->getActionMethod() === 'payMethods') {
+            $text = fn (int $max) => 'sometimes|nullable|string|max:'.$max;
+
+            return ['rows' => 'required|array|list|min:1|max:300', 'rows.*' => 'array:payee_type,payee_id,method,account_name,account_number,bank_name,branch_name,routing_number',
+                'rows.*.payee_type' => 'required|in:teacher,staff', 'rows.*.payee_id' => 'required|integer|min:1', 'rows.*.method' => 'required|in:cash,bank,bkash,nagad,rocket,cheque',
+                'rows.*.account_name' => $text(120), 'rows.*.account_number' => $text(64), 'rows.*.bank_name' => $text(100), 'rows.*.branch_name' => $text(100), 'rows.*.routing_number' => $text(20)];
+        }
         if ($this->route()->getActionMethod() !== 'store') return ['ids' => 'required|array|list|min:1|max:300', 'ids.*' => 'required|integer|min:1|distinct'];
 
         return ['rows' => 'required|array|list|min:1|max:300', 'rows.*' => 'array:payee_type,payee_id,basic,lines,effective_from',

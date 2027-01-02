@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Hr;
 
-use App\Models\{SalaryAdjustment, SalaryComponent, SalaryRevision, SalaryStructure, StaffMember, Teacher};
+use App\Models\{AuditLog, PayrollItem, PayrollRun, SalaryAdjustment, SalaryComponent, SalaryPayAccount, SalaryRevision, SalaryStructure, StaffMember, Teacher};
 use App\Support\Tenancy;
 use Tests\Feature\Access\PanelRequests;
 
@@ -136,5 +136,67 @@ class SalarySetupTest extends RevisionTestCase
         $this->api('POST', $h, 'hr/salary-setup', $admin, ['rows' => [$this->row('staff', $person->id)]])->assertOk()->assertJsonPath('data.saved', 0);
         $this->api('POST', $h, 'hr/salary-setup', $admin, ['rows' => [$this->row('staff', $person->id) + ['status' => 'approved']]])->assertUnprocessable();
         Tenancy::as($other, fn () => $this->assertSame($foreign->status, $foreign->fresh()->status));
+    }
+
+    public function test_pay_methods_are_set_for_many_and_a_number_is_stored_encrypted_and_shown_masked(): void
+    {
+        [$i, $admin, $staff] = $this->setupHr(); [$user, $teacher] = $this->teacher($i); $h = $this->hostOf($i);
+        $accountant = $this->makeUser($i, 'accountant');
+        [$none, $short, $late] = [StaffMember::factory()->create(), StaffMember::factory()->create(), StaffMember::factory()->create()];
+        $pay = fn ($id, $method, $extra = [], $type = 'staff') => ['payee_type' => $type, 'payee_id' => $id, 'method' => $method] + $extra;
+        $send = fn ($who, $rows) => $this->api('POST', $h, 'hr/salary-setup/pay-methods', $who, ['rows' => $rows]);
+        $shown = fn ($id, $type = 'staff') => collect($this->api('GET', $h, 'hr/salary-setup', $admin)->assertOk()->json('data.rows'))->first(fn ($r) => $r['payee_type'] === $type && $r['payee_id'] === $id)['accounts'];
+
+        $out = $send($accountant, [$pay($staff->id, 'bank', ['account_number' => '0000-1111-2222', 'bank_name' => 'Example Bank']), $pay($teacher->id, 'cash', [], 'teacher'),
+            $pay($none->id, 'bank', ['bank_name' => 'Example Bank']), $pay($short->id, 'bkash', ['account_number' => '0170000']), $pay($late->id, 'rocket', ['account_number' => '017000000001'])])->assertOk();
+        $out->assertJsonPath('data.saved', 3)->assertJsonPath('data.failed', [['payee_type' => 'staff', 'payee_id' => $none->id, 'message' => __('salary.setup_number')],
+            ['payee_type' => 'staff', 'payee_id' => $short->id, 'message' => __('salary.setup_mobile')]]);
+        $send($admin, [$pay($none->id, 'bank', ['account_number' => 'নম্বর!'])])->assertJsonPath('data.failed.0.message', __('salary.setup_number'));
+        $this->assertSame([['bank', '****2222', true]], array_map(fn ($a) => [$a['method'], $a['masked_number'], $a['is_default']], $shown($staff->id)));
+        $this->assertSame([], $shown($none->id));
+
+        // another method becomes the one used; going back needs no number, and a changed bank name keeps it
+        $send($admin, [$pay($staff->id, 'cash', ['account_number' => '999999'])])->assertJsonPath('data.saved', 1);
+        $this->assertSame(['cash', 'bank'], array_column($shown($staff->id), 'method'));
+        $this->assertNull($shown($staff->id)[0]['masked_number']);
+        $send($admin, [$pay($staff->id, 'bank', ['bank_name' => 'Second Bank', 'account_number' => ''])])->assertJsonPath('data.saved', 1);
+        $this->assertEqualsCanonicalizing(['bank', '****2222', 'Second Bank'], array_values(array_intersect_key($shown($staff->id)[0], array_flip(['method', 'masked_number', 'bank_name']))));
+        $this->bindTenant($i);
+        $raw = SalaryPayAccount::where('method', 'bank')->first();
+        $this->assertSame('0000-1111-2222', $raw->account_number);
+        $this->assertStringNotContainsString('0000-1111-2222', $raw->getRawOriginal('account_number'));
+        $audit = AuditLog::where('action', 'salary.account.updated')->get();
+        $this->assertGreaterThanOrEqual(5, $audit->count());
+        $this->assertStringNotContainsString('2222', $audit->makeHidden(['id', 'created_at'])->toJson());
+        $this->assertStringNotContainsString('0000-1111-2222', $this->api('GET', $h, 'hr/salary-setup', $admin)->content());
+
+        $send($admin, [$pay($staff->id, 'gold')])->assertUnprocessable();
+        $send($admin, [$pay($staff->id, 'cash', ['is_default' => false])])->assertUnprocessable();
+        $foreign = Tenancy::as($this->makeInstitution('pay-other'), fn () => StaffMember::factory()->create());
+        $send($admin, [$pay($foreign->id, 'cash')])->assertOk()->assertJsonPath('data.saved', 0);
+        // a ticked teacher sets others', never their own
+        $this->tick($user, ['hr-salaries' => 'edit']);
+        $this->panel('POST', $h, 'hr/salary-setup/pay-methods', $user, ['rows' => [$pay($teacher->id, 'bkash', ['account_number' => '01700000000'], 'teacher'), $pay($none->id, 'cash')]])
+            ->assertOk()->assertJsonPath('data.saved', 1)->assertJsonPath('data.failed.0.message', __('salary.setup_own'));
+        $this->tick($user, ['hr-salaries' => 'view']);
+        $this->panel('POST', $h, 'hr/salary-setup/pay-methods', $user, ['rows' => [$pay($none->id, 'cash')]])->assertForbidden();
+    }
+
+    public function test_pay_held_for_a_missing_method_is_let_go_after_it_is_set_also_for_who_left(): void
+    {
+        [$i, $admin, $staff] = $this->setupHr(); $h = $this->hostOf($i);
+        $this->revisionService()->transition($admin, $this->initial($admin, 'staff', $staff->id)->id, 'approve');
+        $run = PayrollRun::factory()->create(['status' => 'approved']);
+        $item = PayrollItem::factory()->create(['run_id' => $run->id, 'payee_type' => 'staff', 'payee_id' => $staff->id, 'status' => 'held', 'hold_reason' => 'no_pay_account']);
+        $staff->forceFill(['status' => 'inactive'])->save();
+        $this->assertContains($staff->id, array_column($this->api('GET', $h, 'hr/salary-setup', $admin)->assertOk()->json('data.rows'), 'payee_id'));
+        $this->api('PATCH', $h, "hr/payroll-items/{$item->id}", $admin, ['action' => 'release'])->assertStatus(409);
+        $this->api('POST', $h, 'hr/salary-setup/pay-methods', $admin, ['rows' => [['payee_type' => 'staff', 'payee_id' => $staff->id, 'method' => 'cheque']]])->assertOk()->assertJsonPath('data.saved', 1);
+        $this->api('PATCH', $h, "hr/payroll-items/{$item->id}", $admin, ['action' => 'release'])->assertOk();
+        // a cheque is one of the methods, so it no longer stops the payment of the whole month
+        $this->api('POST', $h, "hr/payroll-runs/{$run->id}/pay", $admin, [])->assertOk();
+        $this->bindTenant($i);
+        $this->assertSame(['paid', 'cheque'], [$item->fresh()->status, $item->fresh()->payment_method]);
+        $this->assertNotContains($staff->id, array_column($this->api('GET', $h, 'hr/salary-setup', $admin)->json('data.rows'), 'payee_id'));
     }
 }
