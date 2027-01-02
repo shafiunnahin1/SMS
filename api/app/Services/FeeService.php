@@ -151,6 +151,12 @@ class FeeService
                 if ($c->completes_admission && ($ys = $placed[$e->id] ?? null)) {
                     $paid = $paid->concat($this->placePayments($s, $c, $period, $ys));
                 }
+                // D399 YR.1: promoted after the year started - a month of this year already paid in the earlier class counts here
+                if ($c->frequency === 'monthly' && isset($placed[$e->id]) && $period >= $e->enrolled_at->format('Y-m')) {
+                    $paid = $paid->concat(FeePayment::where('student_id', $s->id)->where('fee_category_id', $c->id)->where('month', $period)
+                        ->whereIn('enrollment_id', Enrollment::where('student_id', $s->id)->where('id', '!=', $e->id)->where('status', 'promoted')
+                            ->where(fn ($q) => $q->where('academic_year_id', '!=', $e->academic_year_id)->orWhereNull('academic_year_id'))->select('id'))->get());
+                }
                 if ($paid->where('status', 'waived')->isNotEmpty()) continue;
                 // settled by the NET paid amount: reversal lines carry a negative paid_amount (D32)
                 $g = Money::toPaisa($gross);

@@ -37,6 +37,7 @@ class YearService
     public function row(AcademicYear $y): array
     {
         return ['id' => $y->id, 'name' => $y->name, 'start_date' => $y->start_date->toDateString(), 'end_date' => $y->end_date->toDateString(),
-            'is_current' => (bool) $y->is_current, 'sections_count' => Batch::where('academic_year_id', $y->id)->count()];
+            'is_current' => (bool) $y->is_current, 'sections_count' => Batch::where('academic_year_id', $y->id)->where('whole_class', false)->count(),
+            'promotions_due' => $y->is_current && in_array(\App\Support\Tenancy::current()->institution_type, self::YEAR_TYPES, true) && YearSwitchService::unpromoted($y)->exists()];   // D399 YR.1
     }
 }

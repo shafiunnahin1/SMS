@@ -81,7 +81,7 @@ class PlaceStatesTest extends TestCase
         $this->assertSame(['900.00', '700.00', '950.00'], [$rows[$s['st'][2]->id]['due'], $rows[$s['st'][1]->id]['due'], $rows[$s['st'][3]->id]['due']]);   // NYA.3 (E)
     }
 
-    public function test_the_year_switch_takes_confirmed_places_only(): void
+    public function test_the_year_switch_takes_promoted_places_paid_or_not(): void
     {
         [$i, $admin, $host, $s] = $this->school();
         $y = $s['y27']->id;
@@ -92,11 +92,11 @@ class PlaceStatesTest extends TestCase
             YearStudent::query()->update(['batch_id' => $new->id]);
         });
         $this->travelTo('2027-01-01 00:25:00');
-        $this->artisan('academic:switch-years')->assertSuccessful()->expectsOutputToContain('switched=1 enrolled=1 waiting=1 failed=0');
+        $this->artisan('academic:switch-years')->assertSuccessful()->expectsOutputToContain('switched=1 enrolled=2 waiting=0 failed=0');
         Tenancy::as($i, function () use ($s) {
             $this->assertSame('active', YearStudent::where('student_id', $s['st'][1]->id)->value('status'));
-            $this->assertSame('promoted_awaiting_admission', YearStudent::where('student_id', $s['st'][2]->id)->value('status'), 'unpaid: not taken');
-            $this->assertSame(0, Enrollment::where('student_id', $s['st'][2]->id)->where('academic_year_id', $s['y27']->id)->count());
+            $this->assertSame('active', YearStudent::where('student_id', $s['st'][2]->id)->value('status'), 'unpaid: taken too, the fee stays a due (D399)');
+            $this->assertSame(1, Enrollment::where('student_id', $s['st'][2]->id)->where('academic_year_id', $s['y27']->id)->count());
         });
     }
 

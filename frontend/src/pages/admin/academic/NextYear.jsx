@@ -33,7 +33,7 @@ export default function NextYear() {
   const today = dhakaDay()
   const open = (years.data ?? []).filter(y => y.end_date >= today)
   const [pickedYear, setYear] = useState(null)
-  const yearId = pickedYear ?? String((open.find(y => !y.is_current) ?? open[0])?.id ?? '')
+  const yearId = pickedYear ?? String((open.find(y => y.is_current && y.promotions_due) ?? open.find(y => !y.is_current) ?? open[0])?.id ?? '')   // D399 YR.1: this year first while promotions into it are due
   const [programId, setProgramId] = useState('')
   const [state, setState] = useState('')   // D317 (E) filters
   const [onlyDue, setOnlyDue] = useState(false)
@@ -200,7 +200,9 @@ function Promote({ yearId, program, onDone }) {
   const { t } = useTranslation()
   const term = useTerms()
   const years = useYears()
-  const current = (years.data ?? []).find(y => y.is_current)
+  // D399 YR.1: into the year that has started the students come from the year before it
+  const target = (years.data ?? []).find(y => String(y.id) === String(yearId))
+  const current = target?.is_current ? (years.data ?? []).filter(y => y.start_date < target.start_date).sort((a, b) => (a.start_date < b.start_date ? 1 : -1))[0] : (years.data ?? []).find(y => y.is_current)
   const [batchId, setBatchId] = useState('')
   const [groupId, setGroupId] = useState('')
   const [picked, setPicked] = useState({})

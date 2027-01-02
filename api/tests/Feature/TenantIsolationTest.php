@@ -387,6 +387,8 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/academic/years/{id}/new-student'  => fn (array $other) => $this->foreignYear($other),   // D332 NYA.4
             'PUT api/v1/students/{id}/referrer'            => fn (array $other) => $this->seedStudent($other),
             'POST api/v1/academic/years/{id}/promote'      => fn (array $other) => $this->foreignYear($other),
+            'GET api/v1/academic/years/{id}/moves'         => fn (array $other) => $this->foreignYear($other),   // D399 YR.1
+            'POST api/v1/academic/years/{id}/moves'        => fn (array $other) => $this->foreignYear($other),   // D399 YR.1
             'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => null,   // D317: two ids - CrossTenantRouteTest checks a foreign year is a 404
             'GET api/v1/academic/years/{id}/roll-setup'    => fn (array $other) => $this->foreignYear($other),   // D300 AY.3
             'GET api/v1/academic/years/{id}/result-sheets' => fn (array $other) => $this->foreignYear($other),   // D345 FRR.2

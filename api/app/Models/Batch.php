@@ -27,6 +27,7 @@ class Batch extends Model
         'status',
         'name_alt',
         'shift',
+        'whole_class',   // D399 YR.1: the list of a whole class without sections
     ];
 
     protected $casts = [
@@ -34,6 +35,7 @@ class Batch extends Model
         'end_date' => 'date',
         'schedule' => 'array',
         'monthly_fee' => 'decimal:2',
+        'whole_class' => 'boolean',
     ];
 
     public function program() { return $this->belongsTo(Program::class); }

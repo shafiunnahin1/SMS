@@ -48,7 +48,7 @@ export default function BatchDetail() {
   const facts = [
     [term('program'), b.program?.name], [t('academic.class_teacher'), b.teacher?.name ?? t('academic.no_teacher')],
     [t('academic.shift'), b.shift ? t(`academic.shifts.${b.shift}`) : '—'], [t('academic.room'), b.room ?? '—'],
-    [t('academic.capacity'), <Ltr key="c">{b.students_count} / {b.max_capacity}</Ltr>],
+    [t('academic.capacity'), <Ltr key="c">{b.students_count}{b.max_capacity ? ` / ${b.max_capacity}` : ''}</Ltr>],
     [t('academic.monthly_fee'), b.monthly_fee ? <Ltr key="f">{fmtMoney(b.monthly_fee, locale)}</Ltr> : '—'],
   ]
   return (

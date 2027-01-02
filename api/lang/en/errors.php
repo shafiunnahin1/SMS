@@ -390,6 +390,9 @@ return [
     'roll_taken' => 'This roll is already taken in this class and group.',   // D332 NYA.4
     'year_student_not_waiting' => 'Only a waiting place can be cancelled.',   // D300 AY.2
     'academic_year_over' => 'This academic year is over.',   // D300 AY.2
+    'year_not_started' => 'The academic year has not started yet.',   // D399 YR.1
+    'year_moves_changed' => 'The numbers changed meanwhile. Look at the list again, then apply.',   // D399 YR.1
+    'year_places_moved' => 'The students of this class are in the new year already. Dividing them here comes soon.',   // D399 YR.1
     'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',
     'roll_sheet_invalid' => 'Pick a published result sheet of last year that has this class\'s students.',   // D345 FRR.2
     'next_year_past_date' => 'A next-year admission is saved only on a receipt dated today.',   // D347 YE.1

@@ -84,6 +84,7 @@ class YearStudentService
                 $skipped[] = ['student_id' => (int) $id, 'error' => $e instanceof BusinessException ? $e->errorCode : 'not_found'];
             }
         }
+        if ($done) app(YearSwitchService::class)->afterPromotion($year, YearStudent::whereIn('id', $done)->pluck('student_id')->all());   // D399 YR.1
         return ['promoted' => count($done), 'skipped' => $skipped];
     }
 
@@ -118,9 +119,24 @@ class YearStudentService
     public function needsPromotion(YearStudent $y): bool
     {
         if ($y->source === 'repeat') return false;
+        $prev = $this->previousClass($y);
+        return $prev !== null && $prev !== (int) $y->program_id;
+    }
+
+    /** D399 YR.1: why a place does not move when its year has started; null = it moves. An unpaid admission fee holds only a newcomer. */
+    public function notReady(YearStudent $y): ?string
+    {
+        if ($y->promoted_at || $y->source === 'repeat' || $y->admitted_direct) return null;
+        $prev = $this->previousClass($y);
+        if ($prev !== null) return $prev === (int) $y->program_id ? null : 'not_promoted';
+        return $y->status === 'confirmed' || app(\App\Services\FeeService::class)->placeAdmission($y)['paid'] ? null : 'admission_fee';
+    }
+
+    private function previousClass(YearStudent $y): ?int
+    {
         $prev = Enrollment::where('student_id', $y->student_id)->whereIn('status', ['active', 'pending', 'completed', 'promoted'])
             ->where(fn ($q) => $q->where('academic_year_id', '!=', $y->academic_year_id)->orWhereNull('academic_year_id'))->orderByDesc('id')->value('program_id');
-        return $prev !== null && (int) $prev !== (int) $y->program_id;
+        return $prev === null ? null : (int) $prev;
     }
 
     /** D317 (C)(a): a place that waits for its promotion is promoted on a written reason; it is marked special */
@@ -131,7 +147,9 @@ class YearStudentService
         $y->update(['promoted_at' => now(), 'promoted_by' => $actorId, 'promotion_kind' => 'special', 'special_reason' => $reason]);
         AuditLog::record('year_student.special_promotion', $y, ['promotion_kind' => 'special']);   // the reason stays on the row, not in the log
         app(\App\Services\Notifications\StudentAnnouncer::class)->promotedToYear($y);   // D365 PUSH.3
-        return $this->sync($y->refresh());
+        $y = $this->sync($y->refresh());
+        app(YearSwitchService::class)->afterPromotion($y->year, [$y->student_id]);   // D399 YR.1
+        return $y->refresh();
     }
 
     /** D317 (C)(b): the receipts paid for a place (to refund them through the refund page after a cancel) */

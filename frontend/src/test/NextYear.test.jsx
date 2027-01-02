@@ -48,6 +48,19 @@ describe('next academic year (D300)', () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/academic/years/8/students/5/special-promote', { reason: 'Ill on exam day' }))
   })
 
+  // D399 YR.1: promotions into the year that has started take the students of the year before it
+  it('opens the current year while its promotions are due and offers the sections of the year before', async () => {
+    const ys = [{ id: 9, name: '2028', is_current: false, start_date: '2098-01-01', end_date: '2098-12-31' }, { id: 8, name: '2027', is_current: true, promotions_due: true, start_date: '2097-01-01', end_date: '2097-12-31' },
+      { id: 7, name: '2026', is_current: false, start_date: '2026-01-01', end_date: '2026-12-31' }, { id: 6, name: '2025', is_current: false, start_date: '2025-01-01', end_date: '2025-12-31' }]
+    api.get.mockImplementation((u) => Promise.resolve({ data: { data: u === '/academic/years' ? ys : u === '/programs' ? [{ id: 2, name: 'Seven' }] : [] } }))
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><NextYear /></MemoryRouter></QueryClientProvider>)
+    expect(await screen.findByLabelText('Academic year')).toHaveValue('8')
+    await screen.findByRole('option', { name: 'Seven' })
+    fireEvent.change(screen.getAllByRole('combobox')[1], { target: { value: '2' } })
+    fireEvent.click(await screen.findByRole('button', { name: /Promote$/ }))
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/batches', { params: { academic_year_id: 7 } }))
+  })
+
   // D317 (E): each row's state and due, with filters
   it('shows states and dues and filters them', async () => {
     const list = [{ ...rows[0], status: 'confirmed', due: '900.00' }, { ...rows[0], id: 2, student: { id: 6, student_id: 'S-6', name: 'Karim' }, status: 'promoted_awaiting_admission', due: '0.00' },

@@ -197,6 +197,9 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
 | 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
 | 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397) | `examinee_dues_changed` |
+| 409 | "এখন কার্যকর করুন" চাপার সময় দেখা সংখ্যা আর মেলে না (`/academic/years/{id}/moves`, D399) | `year_moves_changed` |
+| 422 | যে শিক্ষাবর্ষ শুরু হয়নি তা কার্যকর করা (D399) | `year_not_started` |
+| 422 | নতুন বছরে চলে যাওয়া শিক্ষার্থীকে "শাখায় ভাগ" পাতা থেকে ভাগ করা (D399 YR.1; YR.2-এ খুলবে) | `year_places_moved` |
 
 **রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
 

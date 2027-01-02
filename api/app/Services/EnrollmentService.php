@@ -192,9 +192,11 @@ class EnrollmentService
      */
     private function rollBatchIds(int $batchId): array
     {
-        $b = Batch::find($batchId, ['id', 'program_id', 'group_id']);
+        $b = Batch::find($batchId, ['id', 'program_id', 'group_id', 'academic_year_id']);
         if (!$b?->group_id || app(\App\Services\InstitutionSettings::class)->rollScope(Tenancy::current()) !== 'group') return [$batchId];
-        return Batch::where('program_id', $b->program_id)->where('group_id', $b->group_id)->pluck('id')->map(fn ($v) => (int) $v)->all();
+        return Batch::where('program_id', $b->program_id)->where('group_id', $b->group_id)
+            ->where('academic_year_id', $b->academic_year_id)->pluck('id')   // D399: last year's examinees still hold theirs
+            ->map(fn ($v) => (int) $v)->all();
     }
 
     /** D295 (2): two active/pending enrollments of one batch (or group, GRP.5) never share a roll; the error names who holds it */

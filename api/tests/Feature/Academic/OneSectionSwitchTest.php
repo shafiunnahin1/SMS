@@ -36,12 +36,12 @@ class OneSectionSwitchTest extends TestCase
         });
 
         $this->travelTo('2027-01-01 00:25:00');
-        $this->artisan('academic:switch-years')->assertSuccessful()->expectsOutputToContain('switched=1 enrolled=1 waiting=2 failed=0');
+        $this->artisan('academic:switch-years')->assertSuccessful()->expectsOutputToContain('switched=1 enrolled=2 waiting=1 failed=0');
         Tenancy::as($i, function () use ($s) {
             $e = Enrollment::where('student_id', $s['st'][1]->id)->where('status', 'active')->firstOrFail();
             $this->assertSame([$s['only']->id, 4], [$e->batch_id, (int) $e->roll_no]);
             $this->assertSame(0, Enrollment::where('student_id', $s['st'][2]->id)->count(), 'not confirmed: not moved');
-            $this->assertSame(0, Enrollment::where('student_id', $s['st'][3]->id)->count(), 'two sections: waits');
+            $this->assertTrue(Enrollment::with('batch')->where('student_id', $s['st'][3]->id)->where('status', 'active')->firstOrFail()->batch->whole_class, 'two sections: the whole-class list (D399)');
             $this->assertNull(YearStudent::where('student_id', $s['st'][3]->id)->value('batch_id'));
         });
     }

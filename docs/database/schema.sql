@@ -150,6 +150,7 @@ CREATE TABLE batches (
     room VARCHAR(30) NULL,
     max_capacity INT DEFAULT 40,
     status ENUM('upcoming','running','completed','archived') DEFAULT 'running',
+    whole_class TINYINT(1) NOT NULL DEFAULT 0,   -- D399 YR.1: the list of a whole class (and group) of a year without sections; no capacity limit
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_batches_sync (institution_id, updated_at),
     INDEX idx_batches_group (institution_id, program_id, group_id),
@@ -508,6 +509,7 @@ CREATE TABLE academic_years (
     start_date DATE NOT NULL,
     end_date DATE NOT NULL,
     is_current TINYINT(1) DEFAULT 0,
+    needs_move_confirm TINYINT(1) NOT NULL DEFAULT 0,   -- D399 YR.1: current before that release: nobody moves until the admin confirmed once
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (institution_id) REFERENCES institutions(id)
 );
@@ -1469,6 +1471,7 @@ CREATE TABLE year_students (
     batch_id BIGINT UNSIGNED NULL,
     enrollment_id BIGINT UNSIGNED NULL,
     status ENUM('waiting','pending_paid','promoted_awaiting_admission','confirmed','active','cancelled') NOT NULL DEFAULT 'waiting',   -- D317 NYA.1
+    move_error VARCHAR(40) NULL,                 -- D399 YR.1: why the place could not become the enrollment (a code)
     admitted_direct TINYINT(1) NOT NULL DEFAULT 0,   -- D333 NYA.4: made by the new admission form; stays confirmed while unpaid
     admitted_at DATE NOT NULL,
     promoted_at TIMESTAMP NULL,                  -- D317: when the place was promoted (regular or special)

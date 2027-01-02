@@ -254,6 +254,8 @@ return [
     'GET api/v1/academic/referrers' => ['admin', 'teacher'],
     'PUT api/v1/students/{id}/referrer' => ['admin'],
     'POST api/v1/academic/years/{id}/promote' => ['admin'],
+    'GET api/v1/academic/years/{id}/moves' => ['admin'],   // D399 YR.1
+    'POST api/v1/academic/years/{id}/moves' => ['admin'],   // D399 YR.1
     'POST api/v1/academic/years/{id}/students/{studentId}/special-promote' => ['admin'],   // D317
     'DELETE api/v1/academic/years/{id}/students/{studentId}' => ['admin'],
     'GET api/v1/academic/years/{id}/roll-setup' => ['admin', 'teacher'],

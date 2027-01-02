@@ -50,6 +50,7 @@ class YearSectionService
         if ($program->has_groups && !$groupId) throw new BusinessException('group required', 'group_required', 422);
         $places = $this->places($year, $programId, $groupId);
         $this->assertRolls($places);
+        $this->assertNotMoved($places);
         $own = $this->batches($year, $programId, $groupId)->keyBy('id');
         $pick = function ($id) use ($own) {
             if (!$own->has((int) $id)) throw new BusinessException('section of another class or year', 'section_not_of_class', 422);
@@ -84,6 +85,7 @@ class YearSectionService
     {
         $batch = Batch::where('academic_year_id', $year->id)->findOrFail($batchId);
         $places = YearStudent::where('academic_year_id', $year->id)->whereIn('student_id', $studentIds)->where('status', '!=', 'cancelled')->get();
+        $this->assertNotMoved($places);
         foreach ($places as $p) {
             if ($p->program_id !== $batch->program_id || ($batch->group_id && (int) $p->group_id !== (int) $batch->group_id)) {
                 throw new BusinessException('section of another class', 'section_not_of_class', 422);
@@ -104,8 +106,14 @@ class YearSectionService
 
     private function batches(AcademicYear $year, int $programId, ?int $groupId)
     {
-        return Batch::where('academic_year_id', $year->id)->where('program_id', $programId)
+        return Batch::where('academic_year_id', $year->id)->where('program_id', $programId)->where('whole_class', false)   // D399
             ->when($groupId, fn ($q) => $q->where('group_id', $groupId))->orderBy('name')->orderBy('id')->get();
+    }
+
+    /** D399 YR.1: who is in the new year already is not divided here (this would change only the place, not the enrollment); YR.2 opens it */
+    private function assertNotMoved($places): void
+    {
+        if ($places->contains(fn ($p) => $p->status === 'active')) throw new BusinessException('the year has started for them', 'year_places_moved', 422);
     }
 
     private function assertRolls($places): void

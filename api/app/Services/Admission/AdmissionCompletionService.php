@@ -40,7 +40,7 @@ class AdmissionCompletionService
         $student = $e->student;
         $e->update(['status' => 'active', 'is_primary' => !$student->primaryEnrollment()->exists()]);   // enrolled_at unchanged
         app(EnrollmentService::class)->syncCache($student);
-        AuditLog::record('admission.completed', $e);   // ids only, no names or amounts (G9)
+        if (auth()->id()) AuditLog::record('admission.completed', $e);   // the hourly year switch has no user (D399); ids only, no names or amounts (G9)
     }
 
     /** A student waiting only on pending enrollments (no active one) */

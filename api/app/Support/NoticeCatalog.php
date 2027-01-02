@@ -194,7 +194,7 @@ final class NoticeCatalog
             'admission_cycle.opened', 'admission_cycle.recommitted', 'admission_cycle.updated', 'lead.converted', 'lead.referrer_changed', 'person_credential.created', 'person_credential.imported',
         ],
         'set-up and record keeping: whoever did it sees the result at once' => [
-            'academic_year.created', 'academic_year.set_current', 'accounting.bank.matched', 'accounting.bank.unmatched', 'accounting.budget.approved', 'accounting.budget.created',
+            'academic_year.created', 'academic_year.moves_confirmed', 'academic_year.set_current', 'accounting.bank.matched', 'accounting.bank.unmatched', 'accounting.budget.approved', 'accounting.budget.created',
             'accounting.budget.lines', 'accounting.repost', 'accounting.voucher.posted', 'ai.help.approved', 'ai.help.created', 'ai.help.edited', 'alumni.added', 'alumni.deleted',
             'alumni.directory', 'alumni.unverified', 'alumni.updated', 'alumni.verified', 'attendance_device.created', 'attendance_device.disabled', 'attendance_device.secret_rotated',
             'attendance_device.updated', 'consent.presence.acknowledged', 'presence.network_saved', 'presence.network_revoked', 'presence.gap_decided', 'attendance_request.withdrawn', 'consent.granted', 'consent.revoked', 'cpd.completed', 'cpd.program_created', 'cpd.program_updated', 'department.archived', 'department.created',

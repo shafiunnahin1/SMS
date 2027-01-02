@@ -37,7 +37,7 @@ export default function BatchList() {
     { key: 'name', label: t('academic.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
     ...(usePrograms ? [{ key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}</span> }] : []),
     { key: 'teacher', label: t('academic.class_teacher'), render: r => <span dir="auto">{r.teacher?.name ?? '—'}</span> },
-    { key: 'students', label: t('academic.students_count'), render: r => <Ltr>{r.students_count} / {r.max_capacity}</Ltr> },
+    { key: 'students', label: t('academic.students_count'), render: r => <Ltr>{r.students_count}{r.max_capacity ? ` / ${r.max_capacity}` : ''}</Ltr> },
     { key: 'status', label: t('academic.status'), render: r => <StatusBadge status={r.status} /> },
   ]
   return (

@@ -370,6 +370,8 @@ POST /fees/reminders { ids, sms: none|unseen|now, days?: 1-7, confirm? } → ব
 GET  /fees/reminders/{id}/report?status=&page=   GET /fees/reminders/{id}/people?seen=yes|no&page=
 POST /fees/reminders/{id}/estimate   POST /fees/reminders/{id}/sms { confirm? } → না-দেখাদের SMS এখনই
 POST /fees/reminders/{id}/cancel       → যে SMS এখনো যায়নি তা বাতিল
+GET  /academic/years/{id}/moves        → { started, needs_confirm, moved, ready, stuck, not_promoted_count, classes: [{program, group, moved, ready, stuck: [{id, name, roll, reason}]}], not_promoted: [{program, students}] }   [YR.1, D399: শুরু হওয়া বছরে কে গেছে, কে যায়নি ও কেন; অ্যাডমিন]
+POST /academic/years/{id}/moves { ready }   [202; প্রথমবার সদ্য দেখা সংখ্যা লাগে, না মিললে 409 year_moves_changed; কাজ queue-তে শ্রেণি ধরে]
 GET  /fees/examinees                   → { students, first_stage, heads: [{id, name, frequency, on, since}] }   [BRD.1, D397: শিক্ষাবর্ষের পরে SSC/HSC পরীক্ষার্থীদের ফি; মাসিক বেতন কখনো নয়]
 PUT  /fees/examinees/heads/{id} { on }   [শুধু অ্যাডমিন নিজে; মাসিক ফি চলতি মাস থেকে]
 GET  /fees/examinees/first-stage       → { on, students, total, rows: [{id, student_id, name, roll, batch, items: [{name, count}], amount}] }   [নবম/একাদশের বাকি; শুধু অ্যাডমিন নিজে]
