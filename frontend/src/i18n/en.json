@@ -508,7 +508,7 @@
    },
    "take": "Take attendance",
    "month": "Month",
-   "report": {
+   "report": {"one": "Only this {{batch}}", "whole": "The whole {{program}}", "print": "Print", "pdf": "Download PDF", "roll": "Roll", "taken": "Attendance taken on {{count}} days", "students": "{{count}} students", "teacher": "Class teacher: {{name}}", "holidays": "Holidays", "empty": "No student here.", 
     "title": "Monthly report",
     "percentage": "Attendance rate",
     "days": "Days"
@@ -978,7 +978,7 @@
    },
    "hints": {
     "students": "Active students of the chosen {{unit}}, by roll.",
-    "attendance": "Daily attendance of one {{unit}} for the month (P/A/L/V, H = holiday) and the rate.",
+    "attendance": "Daily attendance of one {{unit}} for the month (P/A/Lt/Lv, H = holiday) and the rate.",
     "dues": "Every unpaid due per student - the same numbers as the counter.",
     "fees": "Every receipt line of the month and the total."
    },

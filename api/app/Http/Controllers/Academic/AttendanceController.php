@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\StoreAttendanceRequest;
 use App\Exceptions\BusinessException;
 use App\Models\{Attendance, Batch, Enrollment, Holiday, Student, User};
-use App\Services\AttendanceService;
+use App\Services\{AttendanceService, PdfService};
+use App\Services\Attendance\MonthSheet;
 use Illuminate\Http\Request;
 
 // Step 4.3 (laravel-core-files.md "Admin + Teacher"): the sheet, saving, one-record correction, the monthly report, a student's
@@ -64,15 +65,24 @@ class AttendanceController extends Controller
             'message' => __('messages.saved')]);
     }
 
-    /** GET /attendance/report?batch_id=&month=YYYY-MM - every active student's month in one grouped query */
-    public function report(Request $request)
+    /** GET /attendance/report?batch_id=&month=YYYY-MM&whole=0|1&format=pdf - every active student's month; `grid` (D403 ATS.2) = each day of
+     *  the section or, with whole=1, of every section of the class that the person may see; format=pdf prints it */
+    public function report(Request $request, MonthSheet $sheets, PdfService $pdf)
     {
-        $data = $request->validate(['batch_id' => 'required|integer', 'month' => 'required|date_format:Y-m']);
+        $data = $request->validate(['batch_id' => 'required|integer', 'month' => 'required|date_format:Y-m', 'whole' => 'nullable|boolean', 'format' => 'nullable|in:pdf']);
         $batch = Batch::findOrFail($data['batch_id']);
         $this->authorizeBatch($request, $batch, false);   // a report is not taking attendance: staff keep D101's own-batch reach
+        $batches = $request->boolean('whole') ? $this->reachable($request, $batch, $sheets->sections($batch), false) : collect([$batch]);
+        $grid = $sheets->report($batches, $data['month']);
+        if (isset($data['format'])) {
+            return response($pdf->render('pdf.attendance-sheet', ['bare' => true, 'sheets' => $sheets->reportPages($grid)], 'a4', 'landscape'), 200, [
+                'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="attendance-report-' . $batch->id . '-' . $data['month'] . '.pdf"',
+            ]);
+        }
         $rows = $this->attendance->getBatchReport($batch->id, $data['month'])->map(fn ($r) => ['student_id' => $r['student']->id,
             'code' => $r['student']->student_id, 'name' => $r['student']->user?->name] + $r['summary'])->sortBy('name')->values();
-        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch)], 'month' => $data['month'], 'rows' => $rows]]);
+        foreach ($grid['sections'] as &$s) foreach ($s['rows'] as &$r) $r['marks'] = (object) $r['marks'];   // {} rather than [] without a mark
+        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch)], 'month' => $data['month'], 'rows' => $rows, 'grid' => $grid]]);
     }
 
     /** GET /attendance/summary/{studentId}?month=&batch_id= (admin, teacher) */

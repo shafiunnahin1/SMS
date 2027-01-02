@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Academic;
 use App\Exceptions\BusinessException;
 use App\Models\Batch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 // Step 4.3, D101, D169: whose attendance a person may take or see - one rule for the daily sheet, the report and the printed sheet (D403)
 trait ReachesAttendanceBatches
@@ -28,6 +29,16 @@ trait ReachesAttendanceBatches
         }
         if (!$this->attendance->canTake($request->user(), $batch)) throw new BusinessException('not your batch', 'forbidden', 403);
         return null;
+    }
+
+    /** D403: of the sections of a class, the chosen one and those the person may take (or see) too */
+    private function reachable(Request $request, Batch $chosen, Collection $sections, bool $take = true): Collection
+    {
+        return $sections->filter(function (Batch $b) use ($request, $chosen, $take) {
+            if ($b->is($chosen)) return true;
+            try { $this->authorizeBatch($request, $b, $take); return true; }
+            catch (BusinessException) { return false; }
+        })->values();
     }
 
     /** D101: department staff reach only their own (class or subject teacher) upcoming/running batches, via D91 context + the route's exact key */

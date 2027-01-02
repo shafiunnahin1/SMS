@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Academic;
 
-use App\Exceptions\BusinessException;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Services\AttendanceService;
@@ -26,17 +25,10 @@ class AttendanceSheetController extends Controller
         $d = $request->validate(['batch_id' => 'required|integer', 'month' => ['required', 'date_format:Y-m', Rule::in($months)], 'filled' => 'nullable|boolean', 'whole' => 'nullable|boolean']);
         $batch = Batch::findOrFail($d['batch_id']);
         $this->authorizeBatch($request, $batch);
-        $batches = collect([$batch]);
-        if ($request->boolean('whole')) $batches = $this->sheets->sections($batch)->filter(fn (Batch $b) => $b->is($batch) || $this->reaches($request, $b))->values();
+        $batches = $request->boolean('whole') ? $this->reachable($request, $batch, $this->sheets->sections($batch)) : collect([$batch]);
         $sheets = $this->sheets->sheets($batches, $d['month'], $request->boolean('filled'));
         return response($pdf->render('pdf.attendance-sheet', ['bare' => true, 'sheets' => $sheets], 'a4', 'landscape'), 200, [
             'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="attendance-sheet-' . $batch->id . '-' . $d['month'] . '.pdf"',
         ]);
-    }
-
-    private function reaches(Request $request, Batch $batch): bool
-    {
-        try { $this->authorizeBatch($request, $batch); return true; }
-        catch (BusinessException) { return false; }
     }
 }

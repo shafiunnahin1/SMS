@@ -80,7 +80,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /attendance | উপস্থিতি লিস্ট |
 | POST | /attendance | বাল্ক উপস্থিতি এন্ট্রি |
 | PUT | /attendance/{id} | উপস্থিতি সংশোধন |
-| GET | /attendance/report | মাসিক রিপোর্ট |
+| GET | /attendance/report | মাসিক রিপোর্ট: `batch_id`, `month`; `grid` = প্রতিদিনের ছক, `whole=1` = শ্রেণির সব শাখা, `format=pdf` = PDF (D403 ATS.2) |
 | GET | /attendance/sheet | মাসিক হাজিরা শিট, PDF (D403 ATS.1): `batch_id`, `month` (আগের, চলতি বা পরের মাস), `filled=1` = তোলা দিনসহ, `whole=1` = শ্রেণির সব শাখা |
 | GET | /attendance/summary/{studentId} | ছাত্রের সারসংক্ষেপ |
 

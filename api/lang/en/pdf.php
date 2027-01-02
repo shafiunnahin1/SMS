@@ -26,7 +26,7 @@ return [
         'students' => 'Class list', 'attendance' => 'Monthly attendance', 'dues' => 'Due list', 'fees' => 'Fee collection',
         'roll' => 'Roll', 'id' => 'ID', 'name' => 'Name', 'guardian_phone' => 'Guardian phone', 'items' => 'Unpaid items', 'amount' => 'Amount',
         'total' => 'Total', 'count' => ':count student(s)', 'all' => 'All', 'empty' => 'No data', 'printed' => 'Printed',
-        'legend' => 'P present, A absent, L late, V leave, H holiday',
+        'legend' => 'P present, A absent, Lt late, Lv leave, H holiday',
     ],
     'consent_form' => [
         'title' => 'Guardian consent form', 'student' => 'Student', 'guardian_phone' => 'Guardian phone',
@@ -47,7 +47,7 @@ return [
     'merit' => ['title' => 'Merit list', 'full' => 'Full marks', 'rank' => 'Rank', 'student' => 'Student', 'id' => 'ID', 'roll' => 'Roll', 'batch' => 'Batch', 'total' => 'Total'],   // D161 (1)
     'roll_list' => ['title' => 'Roll list', 'roll' => 'Roll', 'student' => 'Student', 'id' => 'ID', 'group' => 'Group', 'section' => 'Section'],   // D307
     // D403 ATS.1
-    'attendance_sheet' => ['title' => 'Monthly attendance sheet', 'month' => 'Month', 'teacher' => 'Class teacher', 'students' => 'Students', 'page' => 'Page', 'holidays' => 'Holidays', 'class_days' => 'Class days',
+    'attendance_sheet' => ['report' => 'Monthly attendance report', 'taken' => 'Days taken', 'title' => 'Monthly attendance sheet', 'month' => 'Month', 'teacher' => 'Class teacher', 'students' => 'Students', 'page' => 'Page', 'holidays' => 'Holidays', 'class_days' => 'Class days',
         'weekly' => 'Weekly (:day)', 'roll' => 'Roll', 'name' => 'Name', 'total' => 'Total', 'status' => ['present' => 'Present', 'absent' => 'Absent', 'late' => 'Late', 'leave' => 'Leave'],
         'sign_teacher' => 'Class teacher', 'sign_office' => 'Entered in the office (date, signature)', 'sign_head' => 'Head of institution',
         'days' => ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'weekdays' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],

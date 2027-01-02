@@ -34,7 +34,7 @@ class ReportService
             'rows' => $rows->values()->all(), 'total' => [__('pdf.reports.count', ['count' => $rows->count()])]];
     }
 
-    /** Month sheet of one batch: a column per day (P/A/L/V, H = holiday), then the month's percentage */
+    /** Month sheet of one batch: a column per day (P/A/Lt/Lv, H = holiday), then the month's percentage */
     private function attendance(array $f): array
     {
         $batch = Batch::findOrFail($f['batch_id']);
@@ -45,7 +45,7 @@ class ReportService
         $holidays = Holiday::whereBetween('date', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])->pluck('date')
             ->map(fn ($d) => (int) Carbon::parse($d)->day)->all();
         for ($d = 1; $d <= $days; $d++) if (\App\Support\WeeklyHoliday::on($start->format('Y-m-') . sprintf('%02d', $d))) $holidays[] = $d;   // D386 (1)
-        $letter = ['present' => 'P', 'absent' => 'A', 'late' => 'L', 'leave' => 'V'];
+        $letter = \App\Services\Attendance\MonthSheet::LETTERS;   // D403: the same letters on every paper
         $rows = $this->enrollments(['batch_id' => $batch->id])->map(function ($e) use ($marks, $days, $holidays, $letter) {
             $byDay = ($marks[$e->student_id] ?? collect())->mapWithKeys(fn ($a) => [(int) $a->date->day => $a->status]);
             $cells = [];

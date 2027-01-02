@@ -70,7 +70,8 @@ const omr = { id: 1, code: 'ABC', layout_version: 1, locked_at: null, set_codes:
   info_boxes: { class: { visible: true, digits: 2 }, roll: { visible: true, digits: 6 }, subject: { visible: true, digits: 3 }, set: { visible: true, digits: 1 } }, marking: { question_mark: '1.00', negative_mark_enabled: false, negative_mark: '0.00', multiple_answer_policy: 'wrong' } } }
 const scan = { id: 6, status: 'needs_review', roll: '12', set_code: 'A', matched_student_id: null, image_available: false, reasons: [], review_reasons: [], answers: [{ status: 'marked', selected: [0] }, { status: 'marked', selected: [1] }] }
 const PAGES = [
-  { key: 'attendance', path: '/admin/attendance', el: Take, data: { '/attendance': d({ batch: { id: 3, name: 'A', program: 'Class 10' }, holiday: null, rows: [{ student_id: 7, name: 'Rafi', roll_no: 1, status: null }], saved: { count: 0 } }) } },
+  { key: 'attendance', path: '/admin/attendance', el: Take, data: { '/attendance': d({ batch: { id: 3, name: 'A', program: 'Class 10' }, holiday: null, rows: [{ student_id: 7, name: 'Rafi', roll_no: 1, status: null }], saved: { count: 0 } }),
+    '/attendance/report': d({ rows: [], grid: { days: [], holidays: [], sections: [] } }) } },   // D403 ATS.2
   { key: 'leads', path: '/admin/leads', el: Leads, data: { '/leads': d([{ id: 5, name: 'Mitu', phone: '01711000001', status: 'new', source: 'walk_in' }], { meta: { follow_up_today: 1 } }), '/leads/referral-summary': d([], { meta: { applications: 0, admitted: 0 } }) } },
   { key: 'admission', path: '/admin/admission', el: AdmissionCycles, data: { '/admission/cycles': d([cycle(), cycle({ id: 8, name: 'Open one', status: 'open', applications: 2 })]), '/admission/fee-cycles': d([cycle({ status: 'open' })]), '/admission/fee-methods': d({ methods: ['cash'], online_available: false }) } },
   { key: 'admission', name: 'admission: the applications of an open cycle', path: '/admin/admission', el: AdmissionCycles, open: ['applications'], data: { '/admission/cycles': d([cycle({ id: 8, status: 'open', applications: 2 })]), '/admission/cycles/8/applications': d([applicant({ paid: false, paid_amount: '0.00' }), applicant({ id: 32, application_no: 'A-2', paid: true, paid_amount: '200.00' })], { meta: { status: 'open', application_fee: '200.00', methods: ['cash'] } }) } },
@@ -122,7 +123,7 @@ const PAGES = [
 ]
 
 const READS = {
-  attendance: ['field Date', 'field Month', 'field batch', 'field setStatus (off)', 'field st-7 (off)'],
+  attendance: ['button Download PDF', 'button Print', 'field Date', 'field Month', 'field batch', 'field report-whole', 'field setStatus (off)', 'field st-7 (off)'],
   leads: ['field From', 'field Referrer', 'field Status', 'field To'],
   admission: ['button applications', 'link Public record /admission?transparency=8'],
   'admission: the applications of an open cycle': ['button Close', 'button JPG', 'button PDF', 'button Print', 'button Share', 'button applications', 'link Public record /admission?transparency=8'],
