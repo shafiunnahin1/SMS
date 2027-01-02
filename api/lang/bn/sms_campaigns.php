@@ -2,7 +2,7 @@
 
 // D374 (5) CPL.2: SMS campaigns
 return [
-    'audiences' => ['all_parents' => 'সব অভিভাবক', 'program' => ':program অনুযায়ী অভিভাবক', 'batch' => ':batch অনুযায়ী অভিভাবক', 'dues' => 'বকেয়া আছে এমন অভিভাবক', 'staff' => 'শিক্ষক ও কর্মী', 'examinees' => 'সব SSC/HSC পরীক্ষার্থীর অভিভাবক'],
+    'audiences' => ['all_parents' => 'সব অভিভাবক', 'program' => ':program অনুযায়ী অভিভাবক', 'batch' => ':batch অনুযায়ী অভিভাবক', 'dues' => 'বকেয়া আছে এমন অভিভাবক', 'staff' => 'শিক্ষক ও কর্মী', 'examinees_ssc' => 'SSC পরীক্ষার্থীদের অভিভাবক', 'examinees_hsc' => 'HSC পরীক্ষার্থীদের অভিভাবক', 'examinees' => 'সব SSC/HSC পরীক্ষার্থীর অভিভাবক'],
     'guardian' => 'অভিভাবক',
     'choose' => 'তালিকা থেকে অন্তত একটি বাছুন।',
     'word_not_here' => '":word" শব্দটি এই প্রাপকদের জন্য ব্যবহার করা যায় না।',

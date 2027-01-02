@@ -30,7 +30,7 @@
 
 ### ২.১ যা বানানো হয়েছে (D374 (5), CPL.2)
 - পাতা `/admin/sms/campaigns`: লেখা → খসড়া → প্রাপক, অংশ, খরচ ও ব্যালেন্স → এখনই বা নির্দিষ্ট সময়ে পাঠানো → রিপোর্ট। খসড়া থেকে কিছু যায় না।
-- দর্শক `all_parents | program | batch | dues | staff | examinees` (`program` = এ বছরের শিক্ষার্থী, `examinees` = সব SSC/HSC পরীক্ষার্থী; D397 BRD.3) (`App\Services\Sms\SmsAudience`)। একই নম্বরে একটিই SMS: `{student_name}`-এ সব সন্তানের নাম, `{due_amount}`-এ তাদের মোট বকেয়া। `{due_amount}` শুধু `dues`-এ চলে; `staff`-এ শুধু `{date} {institution} {short_name}`।
+- দর্শক `all_parents | program | batch | dues | staff | examinees_ssc | examinees_hsc | examinees` (`program` = এ বছরের শিক্ষার্থী, `examinees_ssc`, `examinees_hsc` = শুধু সেই পরীক্ষার্থী, `examinees` = দুটিই থাকলে সবাই; D397 BRD.3) (`App\Services\Sms\SmsAudience`)। একই নম্বরে একটিই SMS: `{student_name}`-এ সব সন্তানের নাম, `{due_amount}`-এ তাদের মোট বকেয়া। `{due_amount}` শুধু `dues`-এ চলে; `staff`-এ শুধু `{date} {institution} {short_name}`।
 - এক ক্যাম্পেইন এক ভাষায় (প্রতিষ্ঠানের SMS-এর ভাষা)। টেমপ্লেট নিলে তার লেখা কপি হয়; পরে টেমপ্লেট বদলালে ক্যাম্পেইন বদলায় না।
 - ৫০০ বা বেশি প্রাপকে `confirm` = প্রাপকের সংখ্যা (বাংলা বা ইংরেজি অঙ্ক)।
 - নিজের API-তে ওয়ালেট লাগে না। সময় এলে ওয়ালেট কম থাকলে একটিও যায় না, ক্যাম্পেইন বাতিল হয় ও কারণ তালিকায় দেখা যায়। চলার মাঝে টাকা ফুরালে বাকিগুলো "যায়নি" হিসেবে রিপোর্টে থাকে।

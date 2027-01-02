@@ -21,21 +21,29 @@ const show = async (batches) => {
 describe('a notice for all examinees', () => {
   beforeEach(() => { vi.clearAllMocks(); i18n.changeLanguage('en'); useInstitutionStore.setState({ modules: ['notices'] }) })
 
-  it('is offered beside the classes and sends no class', async () => {
+  it('offers the SSC examinees beside the classes and sends no class', async () => {
     api.post.mockResolvedValue({ data: { data: { id: 1 } } })
     await show([{ id: 3, name: 'A', program, mark: { year: '2026', exam: 'ssc' } }])
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Form fill-up' } })
     fireEvent.change(screen.getByLabelText('Notice'), { target: { value: 'Today' } })
-    const pick = await screen.findByRole('option', { name: 'All SSC / HSC examinees' })
-    fireEvent.change(pick.closest('select'), { target: { value: 'examinees' } })
+    const pick = await screen.findByRole('option', { name: 'SSC examinees' })
+    expect(screen.queryByRole('option', { name: 'HSC examinees' })).toBeNull()
+    expect(screen.queryByRole('option', { name: 'All SSC / HSC examinees' })).toBeNull()
+    fireEvent.change(pick.closest('select'), { target: { value: 'ssc' } })
     expect(await screen.findByText('One notice is made for each section the examinees are in.')).toBeInTheDocument()
     fireEvent.click(screen.getByText('Save'))
-    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/notices', expect.objectContaining({ examinees: true })))
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/notices', expect.objectContaining({ examinees: 'ssc' })))
     expect(api.post.mock.calls[0][1]).not.toHaveProperty('program_id')
+  })
+
+  it('keeps SSC and HSC apart, with both together last', async () => {
+    await show([{ id: 3, name: 'A', program, mark: { year: '2026', exam: 'ssc' } }, { id: 5, name: 'H', program, mark: { year: '2026', exam: 'hsc' } }])
+    const pick = await screen.findByRole('option', { name: 'HSC examinees' })
+    expect([...pick.closest('select').options].map(o => o.value).slice(-3)).toEqual(['ssc', 'hsc', 'all'])
   })
 
   it('is not offered without examinees', async () => {
     await show([{ id: 4, name: 'B', program }])
-    expect(screen.queryByRole('option', { name: 'All SSC / HSC examinees' })).toBeNull()
+    expect(screen.queryByRole('option', { name: /examinees/ })).toBeNull()
   })
 })

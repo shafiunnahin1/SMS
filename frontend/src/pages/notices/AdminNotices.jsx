@@ -37,14 +37,14 @@ export default function AdminNotices() {
   const programId = watch('program_id')
   const forStaff = watch('target') === 'staff'      // D365 BELL.1: always the whole institution
   const requireAck = watch('require_ack')
-  const examinees = programId === 'examinees'       // D397 BRD.3: all SSC / HSC examinees, one notice for each of their sections
-  const hasExaminees = (batches.data ?? []).some(b => b.mark?.exam)
+  const examinees = ['ssc', 'hsc', 'all'].includes(programId)       // D397 BRD.3: one notice for each section of these examinees
+  const exams = ['ssc', 'hsc'].filter(x => (batches.data ?? []).some(b => b.mark?.exam === x))       // their forms and exams are at different times
   const open = (row) => {
     reset(row?.id ? { ...row, program_id: row.program_id ?? '', batch_id: row.batch_id ?? '', published_at: row.published_at?.slice(0, 16) ?? '' } : { target: 'all', require_ack: false, is_public: false })
     setEditing(row ?? {})
   }
   const onSubmit = async (v) => {
-    const body = clean({ title: v.title, content: v.content, target: v.target, ...(examinees && !forStaff ? { examinees: true } : { program_id: (!forStaff && v.program_id) || null, batch_id: (!forStaff && v.batch_id) || null }),
+    const body = clean({ title: v.title, content: v.content, target: v.target, ...(examinees && !forStaff ? { examinees: v.program_id } : { program_id: (!forStaff && v.program_id) || null, batch_id: (!forStaff && v.batch_id) || null }),
       published_at: v.published_at || null, require_ack: Boolean(v.require_ack), ...(siteOn ? { is_public: Boolean(v.is_public) } : {}), ack_deadline: v.require_ack ? (v.ack_deadline || null) : null })
     if (await save(body, editing?.id, setError)) setEditing(null)
   }
@@ -72,7 +72,7 @@ export default function AdminNotices() {
           <Textarea className="sm:col-span-2" label={t('notices.content')} error={errors.content?.message} {...register('content', { required: t('notices.content') })} />
           <Select label={t('notices.target')} error={errors.target?.message} options={TARGETS.map(x => ({ value: x, label: t(`notices.targets.${x}`) }))} {...register('target')} />
           {!forStaff && <Select label={term('program')} placeholder={t('notices.everyone')} error={errors.program_id?.message}
-            options={[...(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name })), ...(hasExaminees && !editing?.id ? [{ value: 'examinees', label: t('notices.examinees') }] : [])]} {...register('program_id')} />}
+            options={[...(programs.data ?? []).map(p => ({ value: String(p.id), label: p.name })), ...(editing?.id ? [] : [...exams.map(x => ({ value: x, label: t(`examinee_fees.${x}`) })), ...(exams.length > 1 ? [{ value: 'all', label: t('notices.examinees') }] : [])])]} {...register('program_id')} />}
           {!forStaff && <Select label={term('batch')} placeholder={t('notices.whole_program')} disabled={!programId || examinees} error={errors.batch_id?.message}
             options={(batches.data ?? []).filter(b => String(b.program_id ?? b.program?.id) === String(programId)).map(b => ({ value: String(b.id), label: batchName(b) }))} {...register('batch_id')} />}
           {examinees && !forStaff && <p className="text-sm text-content-muted sm:col-span-2">{t('notices.examinees_hint')}</p>}

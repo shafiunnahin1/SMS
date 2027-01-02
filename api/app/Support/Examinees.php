@@ -41,11 +41,11 @@ class Examinees
         return $id ? AcademicYear::find($id) : null;
     }
 
-    /** every examinee's enrollment, in section and roll order */
-    public static function all(): Collection
+    /** every examinee's enrollment, in section and roll order; $exam 'ssc' or 'hsc' = of that exam only */
+    public static function all(?string $exam = null): Collection
     {
         if (!self::applies()) return collect();
-        return Enrollment::where('status', 'active')->whereIn('program_id', Program::whereIn('board_stage', self::FINAL)->select('id'))
+        return Enrollment::where('status', 'active')->whereIn('program_id', Program::whereIn('board_stage', $exam ? ["{$exam}_final"] : self::FINAL)->select('id'))
             ->whereHas('student', fn ($q) => $q->where('status', 'active'))
             ->with(['program', 'batch', 'student.user:id,name'])->orderBy('program_id')->orderBy('batch_id')->orderBy('roll_no')->orderBy('id')->get()
             ->filter(fn ($e) => self::year($e) !== null)->values();
@@ -86,6 +86,9 @@ class Examinees
         $marks = self::marks($batches);
         return $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...SectionName::shown($b), 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values()->all();
     }
+
+    /** the exams there are examinees of now @return string[] 'ssc', 'hsc' */
+    public static function exams(): array { return self::all()->map(fn ($e) => explode('_', $e->program->board_stage)[0])->unique()->values()->all(); }
 
     private static function applies(): bool { return in_array(Tenancy::current()?->institution_type, YearService::YEAR_TYPES, true); }
 }

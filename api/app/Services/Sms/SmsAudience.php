@@ -14,10 +14,18 @@ use Illuminate\Support\Str;
  */
 class SmsAudience
 {
-    public const TYPES = ['all_parents', 'program', 'batch', 'dues', 'staff', 'examinees'];
+    public const TYPES = ['all_parents', 'program', 'batch', 'dues', 'staff', 'examinees_ssc', 'examinees_hsc', 'examinees'];
 
-    /** what the forms offer: the SSC / HSC examinees (D397 BRD.3) only while there are any @return string[] */
-    public static function offered(): array { return array_values(array_filter(self::TYPES, fn ($t) => $t !== 'examinees' || Examinees::all()->isNotEmpty())); }
+    /** what the forms offer: the SSC and the HSC examinees (D397 BRD.3) each while there are any, and both together while there are both @return string[] */
+    public static function offered(): array
+    {
+        $exams = Examinees::exams();
+        return array_values(array_filter(self::TYPES, fn ($t) => match ($t) {
+            'examinees' => count($exams) > 1,
+            'examinees_ssc', 'examinees_hsc' => in_array(substr($t, 10), $exams, true),
+            default => true,
+        }));
+    }
 
     private const STAFF_WORDS = ['date', 'institution', 'short_name'];
 
@@ -101,7 +109,7 @@ class SmsAudience
     {
         $rows = Enrollment::where('status', 'active')->when($a['type'] === 'batch', fn ($q) => $q->whereIn('batch_id', $a['ids']))
             ->when($a['type'] === 'program', fn ($q) => WholeClass::only($q->whereIn('program_id', $a['ids'])))            // D397 BRD.3: this year's students
-            ->when($a['type'] === 'examinees', fn ($q) => $q->whereKey(Examinees::all()->modelKeys()))
+            ->when(str_starts_with($a['type'], 'examinees'), fn ($q) => $q->whereKey(Examinees::all(substr($a['type'], 10) ?: null)->modelKeys()))
             ->when($a['type'] === 'students', fn ($q) => $q->whereIn('student_id', $a['ids']))      // D377: chosen ones, with their dues already worked out
             ->whereHas('student', fn ($q) => $q->where('status', 'active'))
             ->with(['student', 'student.user:id,name', 'batch:id,name', 'program:id,name'])->orderByDesc('is_primary')->orderBy('id')->get();

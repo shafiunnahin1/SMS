@@ -22,7 +22,7 @@ class NoticeRequest extends FormRequest
             'target'       => [$req, Rule::in(['all', 'students', 'teachers', 'parents', 'staff'])],
             'program_id'   => ['nullable', 'integer', Rule::exists('programs', 'id')->where('institution_id', $tenant)],
             'batch_id'     => ['nullable', 'integer', Rule::exists('batches', 'id')->where('institution_id', $tenant)->where('program_id', (int) $this->input('program_id'))],
-            'examinees'    => $creating ? ['sometimes', 'boolean'] : ['prohibited'],   // D397 BRD.3: all SSC / HSC examinees, in place of a program
+            'examinees'    => $creating ? ['sometimes', 'nullable', 'in:ssc,hsc,all'] : ['prohibited'],   // D397 BRD.3: the SSC, the HSC or all examinees, in place of a program
             'published_at' => ['nullable', 'date'],
             'require_ack'  => ['sometimes', 'boolean'],
             'is_public'    => ['sometimes', 'boolean'],                 // D202 PUB.2: also shown on the public website

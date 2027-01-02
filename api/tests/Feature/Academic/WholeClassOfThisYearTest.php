@@ -84,7 +84,7 @@ class WholeClassOfThisYearTest extends TestCase
         $send = fn (array $b) => $this->api('POST', $s['host'], 'notices', $s['admin'], $b + ['title' => 'N', 'content' => 'Text', 'target' => 'all']);
         $class = $send(['program_id' => $s['c10']->id])->assertCreated()->json('data.id');
         $all = $send([])->assertCreated()->json('data.id');
-        $ex = $send(['examinees' => true])->assertCreated()->assertJsonPath('data.batch_id', $s['old']->id)->json('data.id');
+        $ex = $send(['examinees' => 'all'])->assertCreated()->assertJsonPath('data.batch_id', $s['old']->id)->json('data.id');
         $was = $this->in($s, fn () => Notice::create(['title' => 'Last year', 'content' => 'x', 'target' => 'all', 'program_id' => $s['c10']->id, 'published_at' => '2026-06-01 10:00:00'])->id);
         $sees = fn ($who) => array_column($this->get_($s, $who, 'notices'), 'id');
         foreach (['E1', 'pE1', 'tu2'] as $who) $this->assertEqualsCanonicalizing([$all, $ex, $was], $sees($who), $who);
@@ -98,10 +98,16 @@ class WholeClassOfThisYearTest extends TestCase
             $b = Batch::create(['program_id' => Program::create(['name' => 'Class 12', 'numeric_name' => 12])->id, 'name' => 'H', 'academic_year_id' => $s['y'][2026]->id]);
             app(EnrollmentService::class)->enroll(Student::create(['student_id' => 'E3', 'guardian_phone' => '01711111159']), $b, ['enrolled_at' => '2026-01-01']);
         });
-        $before = $this->in($s, fn () => Notice::max('id'));
-        $send(['examinees' => true, 'is_public' => true])->assertCreated();
+        $ids = fn ($exam) => $send(['examinees' => $exam])->assertCreated()->json('data.batch_id');
+        $last = fn () => $this->in($s, fn () => Notice::max('id'));
+        $n = $last();
+        $this->assertSame($s['old']->id, $ids('ssc'));
+        $this->assertNotSame($s['old']->id, $ids('hsc'));
+        $this->assertSame($n + 2, $last());      // one each: SSC and HSC are not mixed
+        $before = $last();
+        $send(['examinees' => 'all', 'is_public' => true])->assertCreated();
         $this->assertSame([true, false], $this->in($s, fn () => Notice::where('id', '>', $before)->orderBy('id')->get()->map(fn ($n) => $n->is_public)->all()));
-        $this->api('PUT', $s['host'], "notices/$ex", $s['admin'], ['examinees' => true])->assertStatus(422);
+        $this->api('PUT', $s['host'], "notices/$ex", $s['admin'], ['examinees' => 'all'])->assertStatus(422);
     }
 
     public function test_an_sms_to_the_class_is_this_years_and_one_choice_reaches_all_examinees(): void
@@ -114,8 +120,14 @@ class WholeClassOfThisYearTest extends TestCase
         $this->assertEqualsCanonicalizing(['01711111150', '01711111151'], $to(['type' => 'all_parents']));
         $this->in($s, function () use ($s) {
             $this->assertSame([$s['pE1']->id], app(SmsAudience::class)->accounts(['type' => 'examinees']));
-            $this->assertContains('examinees', SmsAudience::offered());
+            $this->assertSame(['examinees_ssc'], array_values(array_filter(SmsAudience::offered(), fn ($t) => str_starts_with($t, 'examinees'))));
+            $b = Batch::create(['program_id' => Program::create(['name' => 'Class 12', 'numeric_name' => 12])->id, 'name' => 'H', 'academic_year_id' => $s['y'][2026]->id]);
+            app(EnrollmentService::class)->enroll(Student::create(['student_id' => 'E3', 'guardian_phone' => '01711111159']), $b, ['enrolled_at' => '2026-01-01']);
+            $this->assertSame(['examinees_ssc', 'examinees_hsc', 'examinees'], array_values(array_filter(SmsAudience::offered(), fn ($t) => str_starts_with($t, 'examinees'))));
         });
+        $this->assertSame(['01711111150'], $to(['type' => 'examinees_ssc']));
+        $this->assertSame(['01711111159'], $to(['type' => 'examinees_hsc']));
+        $this->assertEqualsCanonicalizing(['01711111150', '01711111159'], $to(['type' => 'examinees']));
         $this->in($this->open('wcc', 'coaching'), fn () => $this->assertNotContains('examinees', SmsAudience::offered()));
     }
 
@@ -155,6 +167,6 @@ class WholeClassOfThisYearTest extends TestCase
         $this->slot($s, ['teacher_id' => $s['t2']->id, 'batch_id' => $s['old']->id])->assertStatus(422);
         $id = $this->api('POST', $s['host'], 'notices', $s['admin'], ['title' => 'N', 'content' => 'T', 'target' => 'students', 'program_id' => $s['c10']->id])->assertCreated()->json('data.id');
         $this->in($s, fn () => $this->assertEqualsCanonicalizing([$s['E1']->id, $s['N1']->id], app(NoticeAudience::class)->recipients(Notice::find($id))));
-        $this->api('POST', $s['host'], 'notices', $s['admin'], ['title' => 'N', 'content' => 'T', 'target' => 'all', 'examinees' => true])->assertStatus(422)->assertJsonPath('error', 'no_examinees');
+        $this->api('POST', $s['host'], 'notices', $s['admin'], ['title' => 'N', 'content' => 'T', 'target' => 'all', 'examinees' => 'all'])->assertStatus(422)->assertJsonPath('error', 'no_examinees');
     }
 }

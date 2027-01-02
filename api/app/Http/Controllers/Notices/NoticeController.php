@@ -49,10 +49,10 @@ class NoticeController extends Controller
     public function store(NoticeRequest $request)
     {
         $f = $this->fields($request);
-        $all = !empty($f['examinees']) && $f['target'] !== 'staff';
+        $exam = $f['target'] !== 'staff' ? ($f['examinees'] ?? null) : null;      // 'ssc', 'hsc' or 'all'
         unset($f['examinees']);
         // D397 BRD.3: one notice for each section the SSC / HSC examinees are in; the public website gets it once
-        $places = $all ? Examinees::all()->whereNotNull('batch_id')->unique('batch_id')->map(fn ($e) => ['program_id' => $e->program_id, 'batch_id' => $e->batch_id])->values()->all() : [[]];
+        $places = $exam ? Examinees::all($exam === 'all' ? null : $exam)->whereNotNull('batch_id')->unique('batch_id')->map(fn ($e) => ['program_id' => $e->program_id, 'batch_id' => $e->batch_id])->values()->all() : [[]];
         if (!$places) throw new BusinessException('no examinees', 'no_examinees', 422);
         // D210 LTR.1: every new notice takes the next memo number (kind `notice`) in the same transaction
         $made = \Illuminate\Support\Facades\DB::transaction(function () use ($f, $request, $places) {

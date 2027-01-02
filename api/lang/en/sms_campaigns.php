@@ -2,7 +2,7 @@
 
 // D374 (5) CPL.2: SMS campaigns
 return [
-    'audiences' => ['all_parents' => 'All guardians', 'program' => 'Guardians by :program', 'batch' => 'Guardians by :batch', 'dues' => 'Guardians with dues', 'staff' => 'Teachers and staff', 'examinees' => 'Guardians of all SSC / HSC examinees'],
+    'audiences' => ['all_parents' => 'All guardians', 'program' => 'Guardians by :program', 'batch' => 'Guardians by :batch', 'dues' => 'Guardians with dues', 'staff' => 'Teachers and staff', 'examinees_ssc' => 'Guardians of SSC examinees', 'examinees_hsc' => 'Guardians of HSC examinees', 'examinees' => 'Guardians of all SSC / HSC examinees'],
     'guardian' => 'Guardian',
     'choose' => 'Choose at least one from the list.',
     'word_not_here' => 'The word ":word" cannot be used for these recipients.',
