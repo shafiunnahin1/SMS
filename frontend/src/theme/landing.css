@@ -1,0 +1,76 @@
+/* D396 LBTN.1: the buttons of the SN-LMS landing page (central host only; not a theme). Blue and gold of the platform mark.
+   Only transform and opacity move. */
+.lnd-btn {
+  --top: #2f78c4; --mid: #1f69b3; --low: #154f8b; --lip: #0a2f58; --ink: #fff;
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
+  border-radius: 13px; color: var(--ink); font-weight: 700; line-height: 1.3; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.lnd-btn::before { content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit; background: var(--lip); transform: translateY(5px); box-shadow: 0 6px 12px -3px rgb(8 30 58 / .35), 0 16px 28px -14px rgb(8 30 58 / .5); }
+.lnd-face { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: linear-gradient(180deg, var(--top), var(--mid) 52%, var(--low)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .62), inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 -1px 0 rgb(0 0 0 / .18); }
+.lnd-in { display: inline-flex; font-weight: inherit; align-items: center; justify-content: center; gap: 10px; }
+.lnd-face, .lnd-in { transition: transform .22s cubic-bezier(.22, 1, .36, 1); }
+.lnd-btn:hover .lnd-face { filter: brightness(1.06); }
+.lnd-btn:active .lnd-face, .lnd-btn:active .lnd-in { transform: translateY(4px) scale(.985); transition-duration: .05s; }
+.lnd-btn:focus-visible { outline: 3px solid var(--color-primary-fg, #185fa5); outline-offset: 4px; }
+.lnd-dark .lnd-btn:focus-visible, .lnd-dark a:focus-visible, .lnd-dark summary:focus-visible { outline: 3px solid #ffd84d; outline-offset: 4px; }
+.lnd-btn:disabled { cursor: default; }
+.lnd-sm { min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: .9375rem; }
+.lnd-lg { min-height: 58px; padding: 0 30px; border-radius: 16px; font-size: 1.125rem; }
+.lnd-pale { --top: #fff; --mid: #f6f9fd; --low: #e6edf6; --lip: #b3c3d6; --ink: #134a82; }
+.lnd-pale .lnd-face { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px #cfdbe8; }
+.lnd-gold { --top: #ffe58a; --mid: #ffd243; --low: #f2ad0c; --lip: #9a6500; --ink: #2b1c00; }
+.lnd-glass::before { background: rgb(4 18 38 / .5); }
+.lnd-glass .lnd-face { background: linear-gradient(180deg, rgb(255 255 255 / .22), rgb(255 255 255 / .08)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 0 0 1px rgb(255 255 255 / .2); }
+.lnd-hero .lnd-glass .lnd-face { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+.lnd-arrow { transition: transform .38s cubic-bezier(.34, 1.56, .64, 1); }
+.lnd-btn:hover .lnd-arrow { transform: translateX(6px); }
+[dir='rtl'] .lnd-btn:hover .lnd-arrow { transform: translateX(-6px); }
+.lnd-sweep .lnd-face::after { content: ''; position: absolute; inset-block: -20%; left: 0; width: 34%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .45), transparent); transform: translateX(-160%) skewX(-24deg); animation: lnd-sweep 6s cubic-bezier(.22, 1, .36, 1) 1.2s 3; }
+.lnd-sweep:hover .lnd-face::after { animation: lnd-sweep-once 1s cubic-bezier(.22, 1, .36, 1) 1; }
+@keyframes lnd-sweep { 0% { transform: translateX(-160%) skewX(-24deg); } 22%, 100% { transform: translateX(420%) skewX(-24deg); } }
+@keyframes lnd-sweep-once { from { transform: translateX(-160%) skewX(-24deg); } to { transform: translateX(420%) skewX(-24deg); } }
+
+/* the light turning round the edge, and the pull towards the mouse (the shift is set by LandingButton) */
+.lnd-beam { position: relative; isolation: isolate; display: inline-flex; padding: 2.5px 2.5px 7.5px; margin-bottom: -5px; border-radius: 15px; transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+.lnd-beam.lnd-beam-lg { border-radius: 18.5px; }
+.lnd-beam > .lnd-btn { flex: 1 1 auto; }
+.lnd-beam > .lnd-btn::before { box-shadow: none; }
+.lnd-ring { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: rgb(255 255 255 / .16); }
+.lnd-ring::before { content: ''; position: absolute; left: 50%; top: 50%; width: 140%; aspect-ratio: 1; margin: -70% 0 0 -70%; background: conic-gradient(transparent 0 62%, rgb(255 216 77 / .25) 72%, #fff3c0 84%, #ffd84d 90%, transparent 96%); animation: lnd-turn 5s linear infinite; }
+.lnd-beam-lg::after { content: ''; position: absolute; inset-inline: 8%; bottom: -20px; height: 42px; z-index: -2; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 190 40 / .45), transparent); }
+@keyframes lnd-turn { to { transform: rotate(1turn); } }
+
+/* waiting, then done (only after the server accepted it) */
+.lnd-morph .lnd-in { display: grid; }
+.lnd-morph .lnd-in > span { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: opacity .25s, transform .4s cubic-bezier(.22, 1, .36, 1); }
+.lnd-morph .lnd-in > [aria-hidden='true'] { opacity: 0; transform: translateY(12px); }
+.lnd-morph .lnd-face::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #12845a, #0d7a53 52%, #08613f); opacity: 0; transition: opacity .3s; }
+.lnd-morph[data-state='done'] .lnd-face::before { opacity: 1; }
+.lnd-morph[data-state='done']::before { background: #043d28; }
+.lnd-spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgb(255 255 255 / .35); border-top-color: #fff; animation: lnd-turn .8s linear infinite; }
+
+/* the chosen institution type slides: two columns on phones, four on wide screens */
+.lnd-tabs { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); padding: 6px; border-radius: 18px; background: color-mix(in srgb, var(--line) 75%, var(--surface)); box-shadow: inset 0 2px 5px rgb(16 35 60 / .18); --flip: 1; }
+[dir='rtl'] .lnd-tabs { --flip: -1; }
+.lnd-tabs > button { position: relative; z-index: 1; min-height: 52px; padding: 0 8px; border-radius: 13px; font-weight: 700; color: var(--text); }
+.lnd-tabs > button[aria-selected='true'] { color: #fff; }
+.lnd-tabs > button:focus-visible { outline: 3px solid var(--color-primary-fg, #185fa5); outline-offset: 2px; }
+.lnd-pill { position: absolute; top: 6px; inset-inline-start: 6px; width: calc((100% - 12px) / 2); height: 52px; border-radius: 13px; background: linear-gradient(180deg, #2f78c4, #1f69b3 52%, #154f8b); box-shadow: inset 0 1px 0 rgb(255 255 255 / .62), 0 4px 10px -2px rgb(8 30 58 / .45); transform: translate(calc(var(--x2) * var(--flip) * 100%), calc(var(--y2) * 100%)); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+@media (min-width: 1024px) {
+  .lnd-tabs { grid-template-columns: repeat(4, 1fr); }
+  .lnd-pill { width: calc((100% - 12px) / 4); transform: translate(calc(var(--x4) * var(--flip) * 100%), calc(var(--y4) * 100%)); }
+}
+
+.lnd-top { background: rgb(11 42 82 / .9); color: #fff; border-bottom: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.lnd-hero { background: radial-gradient(900px 520px at 82% 30%, #2870b8 0, transparent 70%), linear-gradient(180deg, #0b2a52, #0f3a6e); color: #fff; }
+.lnd-soft { color: #d3e1f3; }
+.lnd-dock { position: fixed; z-index: 30; inset-inline: 0; margin-inline: auto; bottom: calc(16px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 16px; padding: 10px 12px 15px; border-radius: 22px; color: #fff; background: rgb(11 42 82 / .86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 0 0 1px rgb(255 255 255 / .14), 0 20px 40px -14px rgb(4 18 38 / .6); transform: translateY(160px); visibility: hidden; transition: transform .55s cubic-bezier(.22, 1, .36, 1), visibility 0s .55s; }
+.lnd-dock[data-on='true'] { transform: none; visibility: visible; transition-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='lnd-'], [class*='lnd-']::before, [class*='lnd-']::after { animation: none !important; transition: none !important; }
+  .lnd-beam { transform: none !important; }
+  .lnd-btn:active .lnd-face, .lnd-btn:active .lnd-in, .lnd-btn:hover .lnd-arrow { transform: none !important; }
+}
+@media (forced-colors: active) { .lnd-btn, .lnd-tabs > button { border: 1px solid; } .lnd-tabs > button[aria-selected='true'] { border-width: 3px; } }

@@ -1,5 +1,6 @@
 @import './theme/tokens.css';
 @import './theme/soft.css';
+@import './theme/landing.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

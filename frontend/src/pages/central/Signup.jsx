@@ -8,6 +8,7 @@ import { ensureCsrf } from '../../store/authStore'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
 import Button from '../../components/Button'
+import { LandingSubmit } from '../../features/landing/LandingButton'
 import { Input, PasswordInput, Select } from '../../components/FormField'
 import Loader from '../../components/Loader'
 import { ErrorState } from '../../components/StateViews'
@@ -32,6 +33,8 @@ function passwordProblem(v, name, phone, t) {
   return null
 }
 
+const SENT_MS = 600
+
 export default function Signup() {
   const { t } = useTranslation()
   const { locale } = useLocale()
@@ -39,6 +42,7 @@ export default function Signup() {
   const [pending, setPending] = useState(null)   // { institution_id, public_id, phone, slug }
   const [done, setDone] = useState(null)         // { status, slug }
   const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm({ defaultValues: { institution_type: 'school' } })
+  const [sent, setSent] = useState(false)        // D396: the server took the form; the button says so for a moment
   const code = useForm()
   // owner (2026-12-10): the server checks the password policy and the mobile number again under short keys (`password`, `value`);
   // those are shown under the matching field, and an error no field shows becomes a message, so a refusal is never silent
@@ -66,6 +70,8 @@ export default function Signup() {
       await ensureCsrf()
       const body = { ...v, principal: { ...v.principal, contact: { channel: 'phone', value: v.principal.contact.value } } }
       const { data } = await api.post('/public/institutions', body)
+      setSent(true)
+      await new Promise(r => setTimeout(r, SENT_MS))
       setPending({ ...data.data, phone: v.principal.contact.value, slug: v.slug })
     } catch (e) { fieldErrors(e, setError) }
   }
@@ -128,7 +134,7 @@ export default function Signup() {
           <PasswordInput label={t('learner.password_again')} autoComplete="new-password" error={err('principal.password_confirmation')}
             {...register('principal.password_confirmation', { required: t('auth.required'), validate: v => v === watch('principal.password') || t('learner.password_mismatch') })} />
           <p className="text-xs text-content-muted">{t('lnd.core_hint')}</p>
-          <Button type="submit" loading={isSubmitting} className="w-full">{t('lnd.register')}</Button>
+          <LandingSubmit state={sent ? 'done' : isSubmitting ? 'busy' : 'idle'} idle={t('lnd.register')} busy={t('lnd.sending')} done={t('lnd.sent')} className="w-full mb-1" />
           <Link to="/" className="text-sm text-primary-fg text-center">{t('common.back')}</Link>
         </form>
       )}

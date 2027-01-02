@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { Users, CalendarCheck, Wallet, FileCheck2, MoreVertical, GraduationCap, MessageSquare, LifeBuoy } from 'lucide-react'
-import PlatformMark from '../../features/brand/PlatformMark'
+import PlatformMark, { DEFAULT_MARK, usePlatformLogo } from '../../features/brand/PlatformMark'
+import LandingButton from '../../features/landing/LandingButton'
+import DirIcon from '../../components/DirIcon'
 import api from '../../api/axios'
 import { useLocale } from '../../ui/I18nProvider'
 import { fmtMoney } from '../../i18n/format'
@@ -36,8 +38,6 @@ const orderIn = (key) => { const g = GROUPS.find(([, , keys]) => keys.includes(k
 const BENEFITS = [['f1', Users], ['f2', CalendarCheck], ['f3', Wallet], ['f4', FileCheck2]]
 const wrap = 'w-full max-w-[1200px] mx-auto px-4 sm:px-6'
 const btn = 'inline-flex items-center justify-center min-h-10 px-4 rounded-token text-sm font-medium motion-safe:transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
-const primaryBtn = `${btn} bg-primary text-on-primary hover:opacity-90`
-const secondaryBtn = `${btn} bg-surface text-primary-fg border border-line hover:bg-primary-soft`
 const card = 'bg-surface border border-line rounded-token shadow-card'
 
 // an abstract window of the product: shapes only - no names, numbers or made-up figures
@@ -70,6 +70,50 @@ function ProductPreview({ label }) {
   )
 }
 
+// the institution types: the chosen one is a pill that slides; arrow keys move it too (D396 LBTN.1)
+function TypeTabs({ types, current, label, title, onPick }) {
+  const at = types.findIndex(x => x.key === current)
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]   // theme-lint-ignore (names of keys, not icons)
+    if (!step) return
+    e.preventDefault()
+    const next = (at + step * (document.dir === 'rtl' ? -1 : 1) + types.length) % types.length
+    onPick(types[next].key)
+    e.currentTarget.querySelectorAll('[role="tab"]')[next].focus()
+  }
+  return (
+    <div className="lnd-tabs" role="tablist" aria-label={title} onKeyDown={onKeyDown}>
+      <span className="lnd-pill" aria-hidden="true" style={{ '--x2': at % 2, '--y2': Math.floor(at / 2), '--x4': at % 4, '--y4': Math.floor(at / 4) }} />
+      {types.map((x, i) => (
+        <button key={x.key} type="button" role="tab" aria-selected={i === at} tabIndex={i === at ? 0 : -1} aria-controls="lnd-modules" onClick={() => onPick(x.key)} data-type={x.key}>{label(x)}</button>
+      ))}
+    </div>
+  )
+}
+
+// login and registration stay in reach below the hero, and leave again at the registration part (D396 LBTN.1)
+function Dock({ hero, join, signupOpen, t }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!window.IntersectionObserver || !hero.current || !join.current) return
+    const seen = new Map([[hero.current, true], [join.current, false]])
+    const io = new IntersectionObserver((list) => {
+      // what lies above the screen counts as passed: the bar does not come back over the footer
+      list.forEach(x => seen.set(x.target, x.isIntersecting || (x.target === join.current && x.boundingClientRect.top < 0)))
+      setOn(![...seen.values()].some(Boolean))
+    })
+    seen.forEach((_, el) => io.observe(el))
+    return () => io.disconnect()
+  }, [hero, join])
+  return (
+    <div className="lnd-dock lnd-dark" data-on={on} data-testid="landing-dock">
+      {signupOpen && <span className="hidden sm:inline ps-2">{t('lnd.v2.start_today')}</span>}
+      <LandingButton as={Link} to="/login" kind="glass" size="sm">{t('central.login')}</LandingButton>
+      {signupOpen && <LandingButton as={Link} to="/signup" kind="gold" size="sm">{t('lnd.register')}</LandingButton>}
+    </div>
+  )
+}
+
 // D289 PUBDOC.1: static file built by docs/pricing/brochure/build_brochure.py
 const BROCHURE = '/downloads/snlms-brochure-bn.pdf'
 
@@ -86,6 +130,8 @@ export default function Landing() {
   const toPlain = (why) => { if (why === 'user') window.sessionStorage?.setItem(PLAIN_KEY, '1'); setThree(false) }
   const to3d = () => { window.sessionStorage?.removeItem(PLAIN_KEY); setThree(true) }
   const d = q.data
+  const ownLogo = usePlatformLogo() !== DEFAULT_MARK   // an uploaded logo may be dark: it gets a light plate on the blue bar
+  const hero = useRef(null), join = useRef(null)
   const current = d?.types.find(x => x.key === type) ?? d?.types[0]
   const label = (x) => x.label[locale] ?? x.label.en
   // one price format: a free module (subscriptions.free_modules, D272) is free, a module with a price row shows its monthly price;
@@ -102,20 +148,20 @@ export default function Landing() {
     <>
     {show3d && <Suspense fallback={null}><Campus3D data={d} onPlain={toPlain} /></Suspense>}
     {/* the plain page stays in the DOM under the 3D campus, for screen readers and search engines (D259) */}
-    <div className={show3d ? 'sr-only' : 'min-h-screen bg-surface-muted text-content overflow-x-hidden'} data-testid="landing">
-      <header className="sticky top-0 z-20 bg-surface border-b border-line shadow-card">
+    <div className={show3d ? 'sr-only' : 'min-h-screen bg-surface-muted text-content overflow-x-clip'} data-testid="landing">
+      <header className="lnd-top lnd-dark sticky top-0 z-20">
         <div className={`${wrap} flex items-center justify-between gap-2 py-3`}>
-          <Link to="/" className="min-w-0 rounded-token focus-visible:outline focus-visible:outline-2"><PlatformMark size="h-10 w-10" wordClass="text-xl font-bold text-content" /></Link>
-          <nav className="flex items-center gap-2" aria-label={t('lnd.v2.footer_nav')}>
+          <Link to="/" className="min-w-0 rounded-token focus-visible:outline focus-visible:outline-2"><PlatformMark size="h-10 w-10" className={ownLogo ? '[&>img]:bg-surface [&>img]:p-0.5' : ''} wordClass="text-xl font-bold" /></Link>
+          <nav className="flex items-center gap-2 sm:gap-3" aria-label={t('lnd.v2.footer_nav')}>
             <LanguageSwitcher />
             {/* D289 PUBDOC.1: the brochure PDF for head teachers and committees (central host only); no room on a phone header */}
-            <a href={BROCHURE} download className={`${secondaryBtn} hidden lg:inline-flex`} data-action="brochure-header">{t('lnd.v2.brochure_nav')}</a>
+            <LandingButton as="a" kind="glass" size="sm" href={BROCHURE} download wrapClass="max-lg:hidden" data-action="brochure-header">{t('lnd.v2.brochure_nav')}</LandingButton>
             {!three && device3d && (
               <>
-                <button type="button" className={`${secondaryBtn} hidden sm:inline-flex`} onClick={to3d} data-action="campus">{t('lnd3d.view_3d')}</button>
+                <LandingButton kind="glass" size="sm" wrapClass="max-sm:hidden" onClick={to3d} data-action="campus">{t('lnd3d.view_3d')}</LandingButton>
                 {/* below 640px the 3D link moves into a small menu, so the login button keeps its room */}
                 <details className="relative sm:hidden">
-                  <summary className="list-none inline-flex items-center justify-center h-10 w-10 rounded-token border border-line cursor-pointer" aria-label={t('lnd.v2.menu')}>
+                  <summary className="list-none inline-flex items-center justify-center h-11 w-11 rounded-token border border-line cursor-pointer" aria-label={t('lnd.v2.menu')}>
                     <MoreVertical aria-hidden="true" className="h-4 w-4" />
                   </summary>
                   <div className={`${card} absolute end-0 mt-2 p-1 w-44`}>
@@ -124,29 +170,30 @@ export default function Landing() {
                 </details>
               </>
             )}
-            <Link to="/login" className={primaryBtn}>{t('central.login')}</Link>
+            <LandingButton as={Link} to="/login" kind="glass" size="sm">{t('central.login')}</LandingButton>
+            {d?.signup_open && <LandingButton as={Link} to="/signup" kind="gold" size="sm" beam wrapClass="max-lg:hidden">{t('lnd.register')}</LandingButton>}
           </nav>
         </div>
       </header>
 
-      <main className="flex flex-col gap-16 sm:gap-24 py-10 sm:py-16">
+      <main className="flex flex-col gap-16 sm:gap-24 pb-10 sm:pb-16">
         {/* 2. hero */}
-        <section className={`${wrap} grid gap-10 lg:grid-cols-[11fr_9fr] lg:items-center`} aria-labelledby="lnd-h1">
+        <section className="lnd-hero lnd-dark" aria-labelledby="lnd-h1"><div className={`${wrap} grid gap-12 py-14 sm:py-24 lg:grid-cols-[11fr_9fr] lg:items-center`}>
           <div className="flex flex-col gap-5">
-            <p className="text-sm font-medium text-primary-fg">{t('lnd.v2.eyebrow')}</p>
+            <p className="lnd-soft text-sm font-medium">{t('lnd.v2.eyebrow')}</p>
             <h1 id="lnd-h1" className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">{t('lnd.v2.h1')}</h1>
-            <p className="text-lg leading-relaxed text-content-muted">{t('lnd.v2.lead')}</p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              {device3d
-                ? <button type="button" className={`${primaryBtn} min-h-12 px-6`} onClick={to3d} data-action="hero-view">{t('lnd.v2.cta_view')}</button>
-                : <a href="#lnd-modules" className={`${primaryBtn} min-h-12 px-6`} data-action="hero-view">{t('lnd.v2.cta_view')}</a>}
-              <a href="#lnd-modules" className={`${secondaryBtn} min-h-12 px-6`}>{t('lnd.v2.cta_features')}</a>
+            <p className="lnd-soft text-lg leading-relaxed">{t('lnd.v2.lead')}</p>
+            <div ref={hero} className="flex flex-col sm:flex-row sm:items-center gap-5 py-3">
+              <LandingButton {...(device3d ? { onClick: to3d } : { as: 'a', href: '#lnd-modules' })} kind="gold" size="lg" beam sweep data-action="hero-view">
+                {t('lnd.v2.cta_view')}<DirIcon icon="next" className="lnd-arrow h-5 w-5 shrink-0" />
+              </LandingButton>
+              <LandingButton as="a" href="#lnd-modules" kind="glass" size="lg">{t('lnd.v2.cta_features')}</LandingButton>
             </div>
-            <p className="text-sm text-content-muted">{t('lnd.v2.for_whom')}</p>
+            <p className="lnd-soft text-sm">{t('lnd.v2.for_whom')}</p>
           </div>
           {/* the hero always shows the abstract product window; the Super Admin's video, if any, sits small further down */}
           <div className="min-w-0"><ProductPreview label={t('lnd.v2.preview')} /></div>
-        </section>
+        </div></section>
 
         {/* 3. the four things the platform does */}
         <section id="lnd-features" className={`${wrap} scroll-mt-24`} aria-labelledby="lnd-benefits">
@@ -170,15 +217,7 @@ export default function Landing() {
                 <h2 id="lnd-types" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.types_title')}</h2>
                 <p className="leading-relaxed text-content-muted">{t('lnd.v2.types_hint')}</p>
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3" role="tablist" aria-label={t('lnd.v2.types_title')}>
-                {d.types.map(x => {
-                  const on = x.key === current.key
-                  return (
-                    <button key={x.key} type="button" role="tab" aria-selected={on} aria-controls="lnd-modules" onClick={() => { setType(x.key); setAllModules(false) }} data-type={x.key}
-                      className={`${btn} min-h-12 text-base ${on ? 'bg-primary text-on-primary shadow-card' : 'bg-surface text-content border border-line hover:bg-primary-soft'}`}>{label(x)}</button>
-                  )
-                })}
-              </div>
+              <TypeTabs types={d.types} current={current.key} label={label} title={t('lnd.v2.types_title')} onPick={k => { setType(k); setAllModules(false) }} />
             </section>
 
             {/* 5. modules and prices of the chosen type */}
@@ -215,15 +254,15 @@ export default function Landing() {
               </div>
               {(hidden > 0 || allModules) && (
                 <div>
-                  <button type="button" className={secondaryBtn} aria-expanded={allModules} aria-controls="lnd-modules" onClick={() => setAllModules(v => !v)}>
+                  <LandingButton kind="pale" aria-expanded={allModules} aria-controls="lnd-modules" onClick={() => setAllModules(v => !v)}>
                     {allModules ? t('lnd.v2.show_less') : t('lnd.v2.show_all', { count: current.modules.length })}
-                  </button>
+                  </LandingButton>
                 </div>
               )}
             </section>
 
             {/* 6. registration: the truth as it is - the steps and the button only while registration is open */}
-            <section className={wrap} aria-labelledby="lnd-signup">
+            <section ref={join} className={wrap} aria-labelledby="lnd-signup">
               <div className={`${card} flex flex-col gap-5 p-6 sm:p-8`}>
                 <h2 id="lnd-signup" className="text-2xl sm:text-3xl font-bold">{t('lnd.v2.signup_status')}</h2>
                 {d.signup_open ? (
@@ -236,11 +275,11 @@ export default function Landing() {
                     ))}
                   </ol>
                 ) : <p className="text-lg leading-relaxed" data-testid="landing-signup-soon">{t('lnd.v2.signup_soon')}</p>}
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3">
-                  {d.signup_open && <Link to="/signup" className={primaryBtn} data-action="signup">{t('lnd.register')}</Link>}
-                  <Link to="/login" className={d.signup_open ? secondaryBtn : primaryBtn}>{t('central.login')}</Link>
-                  <Link to="/learner-signup" className={secondaryBtn}>{t('learner.signup_link')}</Link>
-                  <Link to="/teacher-signup" className={secondaryBtn} data-action="teacher-signup">{t('learner.teacher_link')}</Link>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-4 pb-1">
+                  {d.signup_open && <LandingButton as={Link} to="/signup" sweep data-action="signup">{t('lnd.register')}</LandingButton>}
+                  <LandingButton as={Link} to="/login" kind={d.signup_open ? 'pale' : ''}>{t('central.login')}</LandingButton>
+                  <LandingButton as={Link} to="/learner-signup" kind="pale">{t('learner.signup_link')}</LandingButton>
+                  <LandingButton as={Link} to="/teacher-signup" kind="pale" data-action="teacher-signup">{t('learner.teacher_link')}</LandingButton>
                 </div>
               </div>
             </section>
@@ -258,6 +297,7 @@ export default function Landing() {
           </>
         )}
       </main>
+      {d && !show3d && <Dock hero={hero} join={join} signupOpen={d.signup_open} t={t} />}
 
       <footer className="bg-surface border-t border-line">
         <div className={`${wrap} flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-8`}>

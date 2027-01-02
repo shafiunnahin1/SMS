@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import LandingButton from './LandingButton'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { LayoutList, LogIn, UserPlus } from 'lucide-react'
@@ -123,24 +124,23 @@ export default function Campus3D({ data, onPlain }) {
   useEffect(() => { if (ready) campus.current?.showVideo(screenUrl, t('lnd.video')) }, [ready, screenUrl, t])
 
   const places = content.rooms
-  const btn = 'inline-flex items-center justify-center h-10 px-4 rounded-token text-sm font-medium'
-  const ico = 'inline-flex items-center justify-center h-10 w-10 sm:w-auto sm:px-4 rounded-token text-sm font-medium'   // a square icon button on phones
+  const ico = 'max-sm:w-11 max-sm:!px-0'   // a square icon button on phones
   return (
     <div className="fixed inset-0 bg-surface-muted text-content" data-testid="campus-3d">
       <div ref={host} className="absolute inset-0 touch-none" role="img" aria-label={t('lnd3d.scene')} />
       <LoadingScreen target={progress} done={ready} logo={logo} />
 
-      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+      <header className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-3">
         <PlatformMark className="px-2 py-1 rounded-token bg-surface" size="h-8 w-8" />
-        <div className="flex items-center gap-2">
-          <LanguageSwitcher className="bg-surface text-content px-2 h-10 rounded-token" />
+        <div className="flex items-center gap-1.5 sm:gap-3">
+          <LanguageSwitcher className="bg-surface text-content px-2 !h-11 max-sm:!w-11 rounded-token" />
           {/* owner 2026-12-11: on phones these show only their icon (the name stays as the accessible label), so the bar keeps one row */}
-          <button type="button" className={`${ico} bg-surface text-content`} onClick={() => onPlain('user')} data-action="plain" aria-label={t('lnd3d.normal_view')} title={t('lnd3d.normal_view')}>
-            <LayoutList aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd3d.normal_view')}</span></button>
-          <Link to="/login" className={`${ico} bg-surface text-primary-fg`} aria-label={t('central.login')} title={t('central.login')}>
-            <DirIcon icon={LogIn} className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('central.login')}</span></Link>
-          {data.signup_open && <Link to="/signup" className={`${ico} bg-primary text-on-primary`} aria-label={t('lnd.register')} title={t('lnd.register')}>
-            <UserPlus aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd.register')}</span></Link>}
+          <LandingButton kind="pale" size="sm" className={ico} onClick={() => onPlain('user')} data-action="plain" aria-label={t('lnd3d.normal_view')} title={t('lnd3d.normal_view')}>
+            <LayoutList aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd3d.normal_view')}</span></LandingButton>
+          <LandingButton as={Link} to="/login" kind="pale" size="sm" className={ico} aria-label={t('central.login')} title={t('central.login')}>
+            <DirIcon icon={LogIn} className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('central.login')}</span></LandingButton>
+          {data.signup_open && <LandingButton as={Link} to="/signup" kind="gold" size="sm" beam className={ico} aria-label={t('lnd.register')} title={t('lnd.register')}>
+            <UserPlus aria-hidden="true" className="h-5 w-5 shrink-0 sm:hidden" /><span className="hidden sm:inline">{t('lnd.register')}</span></LandingButton>}
         </div>
       </header>
 
@@ -156,14 +156,15 @@ export default function Campus3D({ data, onPlain }) {
       </div>
 
       <nav className="absolute inset-x-0 bottom-0 flex items-center justify-between sm:justify-center gap-3 p-4 bg-surface sm:bg-transparent" aria-label={t('lnd3d.next')}>
-        <button type="button" className={`${btn} bg-surface text-content border border-border`} onClick={() => campus.current?.prev()}>{t('lnd3d.prev')}</button>
-        <div className="hidden sm:flex gap-1.5 px-2.5 py-2 rounded-full bg-surface-muted">
+        <LandingButton kind="pale" size="sm" onClick={() => campus.current?.prev()}>{t('lnd3d.prev')}</LandingButton>
+        <div className="hidden sm:flex px-1 rounded-full bg-surface-muted">
           {places.map((p, i) => (
             <button key={i} type="button" aria-label={t('lnd3d.go_to', { name: p.name })} aria-current={i === objective}
-              className={`w-7 h-7 rounded-full border-2 border-border ${i === objective ? 'bg-primary' : 'bg-surface'}`} onClick={() => campus.current?.goTo(i)} />
+              className="grid h-11 w-11 place-items-center rounded-full" onClick={() => campus.current?.goTo(i)}>
+              <span className={`h-7 w-7 rounded-full border-2 border-border ${i === objective ? 'bg-primary' : 'bg-surface'}`} /></button>
           ))}
         </div>
-        <button type="button" className={`${btn} bg-primary text-on-primary`} onClick={() => campus.current?.next()} data-action="next">{t('lnd3d.next')}</button>
+        <LandingButton size="sm" onClick={() => campus.current?.next()} data-action="next">{t('lnd3d.next')}</LandingButton>
       </nav>
     </div>
   )
