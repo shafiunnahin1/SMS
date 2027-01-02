@@ -24,7 +24,6 @@
   table.at .sum { width: 7.5mm; background: #f1f5fb; }
   table.at .absent { font-weight: bold; color: #b00020; }
   table.at .off-day { background: #d5d9df; }
-  table.at .pct { width: 11mm; }
   .signs { margin-top: auto; display: flex; justify-content: space-between; font-size: 9pt; }
   .signs span { border-top: 0.25mm solid #333333; padding-top: 1mm; min-width: 55mm; text-align: center; }
 </style>
@@ -46,9 +45,10 @@
       <thead>
         <tr><th rowspan="2" class="roll">{{ __('pdf.attendance_sheet.roll') }}</th><th rowspan="2" class="name">{{ __('pdf.attendance_sheet.name') }}</th>
           <th class="key" colspan="{{ count($s['days']) }}">@foreach ($L as $status => $letter)<bdi>{{ $letter }} = {{ __('pdf.attendance_sheet.status.' . $status) }}</bdi>&emsp;@endforeach</th>
-          <th class="key" colspan="5" style="width: {{ $report ? 41 : 37.5 }}mm">{{ __('pdf.attendance_sheet.total') }}</th></tr>
+          <th class="key" colspan="{{ $report ? 4 : 5 }}" style="width: {{ $report ? 30 : 37.5 }}mm">{{ __('pdf.attendance_sheet.total') }}</th>
+          @if ($report)<th rowspan="2" class="sum" style="width: 12.5mm">%</th>@endif</tr>
         <tr>@foreach ($s['days'] as $d => $iso)<th @class(['off-day' => isset($s['off'][$d])])><small>{{ __('pdf.attendance_sheet.days')[$iso - 1] }}</small>{{ $n($d) }}</th>@endforeach
-          @foreach ($L as $letter)<th class="sum">{{ $letter }}</th>@endforeach<th @class(['sum', 'pct' => $report])>%</th></tr>
+          @foreach ($L as $letter)<th class="sum">{{ $letter }}</th>@endforeach @if (!$report)<th class="sum">%</th>@endif</tr>
       </thead>
       <tbody>
       @php($h = min(7, round(138 / max(1, count($rows)), 2)))
