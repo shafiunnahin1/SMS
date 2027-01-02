@@ -107,6 +107,7 @@ class FeeService
         $mess = $categories->firstWhere('name', \App\Services\Hostel\MessService::FEE_CATEGORY);   // D233 HST.3: closed mess bills
         // D397 BRD.1: an SSC / HSC examinee owes the own academic year; after it only what the institution switched on
         $exam = app(\App\Services\Fees\ExamineeFees::class);
+        $open = \App\Models\YearStudent::where('student_id', $s->id)->whereIn('status', \App\Models\YearStudent::OPEN)->whereNull('enrollment_id')->with('year')->get();
         $ended = $enrollments->mapWithKeys(fn ($e) => [$e->id => \App\Support\Examinees::year($e)])->filter();
         $examinee = $enrollments->first(fn ($e) => $ended->has($e->id));
         if ($examinee && $exam->firstStageOn()) $lines = $lines->concat($this->firstStageLines($s, $examinee));
@@ -117,6 +118,12 @@ class FeeService
                 $ended->has($e->id) => fn ($c) => $exam->periods($c, $e, $ended[$e->id], $categories),
                 default => fn ($c) => $this->periodsFor($c, $e),
             };
+            // D399 YR.1 (follow-up): the new year's admission fee is asked once - for the place, not for the class of the year before too
+            if (!$isPending && $open->isNotEmpty()) {
+                $asked = $periods;
+                $periods = fn ($c) => !$c->completes_admission || $c->frequency !== 'yearly' ? $asked($c)
+                    : array_values(array_filter($asked($c), fn ($p) => !$open->contains(fn ($y) => $this->isNextYears($e, $y->year, (string) $p))));
+            }
             $lines = $lines->concat($this->enrollmentLines($s, $e, $isPending ? $categories->where('completes_admission', true) : $categories, $periods));
         }
         $lines = $lines->concat($this->placeDueLines($s, $categories->where('completes_admission', true)));
@@ -140,6 +147,11 @@ class FeeService
     {
         $prorate = ((Tenancy::current()->settings ?? [])['fee_proration'] ?? 'none') === 'half_after_15';
         $placed = \App\Models\YearStudent::where('student_id', $s->id)->where('enrollment_id', $e->id)->get()->keyBy('enrollment_id');
+        // D399 YR.1 (follow-up): moved by hand while the place is still open - the same admission, so its payments count here already
+        if ($placed->isEmpty() && $e->status === 'active' && $e->academic_year_id) {
+            $place = \App\Models\YearStudent::where('student_id', $s->id)->where('academic_year_id', $e->academic_year_id)->whereIn('status', \App\Models\YearStudent::OPEN)->whereNull('enrollment_id')->first();
+            if ($place) $placed = collect([$e->id => $place]);
+        }
         $lines = collect();
         foreach ($categories as $c) {
             if (in_array($c->name, [\App\Services\Transport\TransportService::FEE_CATEGORY, \App\Services\Hostel\HostelService::FEE_CATEGORY, \App\Services\Hostel\MessService::FEE_CATEGORY], true)) continue;
@@ -187,6 +199,7 @@ class FeeService
             ->with('year')->orderBy('id')->get();
         foreach ($places as $ys) {
             if (!$ys->year || $ys->year->end_date->lt(today())) continue;
+            if (Enrollment::where('student_id', $s->id)->where('academic_year_id', $ys->academic_year_id)->where('status', 'active')->exists()) continue;   // asked with that enrollment
             foreach ($categories as $c) {
                 $gross = $this->placeAmount($ys, $c);
                 if ($gross === null) continue;
@@ -266,11 +279,33 @@ class FeeService
         return Money::toPaisa($amount) > 0 ? Money::format(Money::toPaisa($amount)) : null;
     }
 
-    /** Payments made for a place (no enrollment) since it was given */
+    /**
+     * What settles the admission fee of a place: the payments made for the place, and a payment for that same year taken in the class of the
+     * year before (D399 YR.1 follow-up), both on any date.
+     */
     private function placePayments(Student $s, FeeCategory $c, string $period, \App\Models\YearStudent $ys): Collection
     {
+        $paid = $this->paymentsWithoutClass($s, $c, $period, $ys);
+        if ($c->frequency !== 'yearly' || !$ys->year) return $paid;
+        $before = Enrollment::where('student_id', $s->id)->whereIn('status', ['active', 'promoted', 'completed'])->with('batch')->get()
+            ->filter(fn ($e) => $e->id !== $ys->enrollment_id && $this->isNextYears($e, $ys->year, $period))->pluck('id');
+        return $before->isEmpty() ? $paid : $paid->concat(FeePayment::where('student_id', $s->id)->whereIn('enrollment_id', $before)->where('fee_category_id', $c->id)->where('month', $period)->get());
+    }
+
+    /** The payments of a place that have no class. A yearly fee names its year; `once` does not, so beside a place in another year only what was paid since this one was given. */
+    public function paymentsWithoutClass(Student $s, FeeCategory $c, string $period, \App\Models\YearStudent $ys): Collection
+    {
+        $since = $c->frequency !== 'yearly' && \App\Models\YearStudent::where('student_id', $s->id)->where('id', '!=', $ys->id)->exists();
         return FeePayment::where('student_id', $s->id)->whereNull('enrollment_id')->where('fee_category_id', $c->id)->where('month', $period)
-            ->where('paid_at', '>=', $ys->admitted_at->copy()->startOfDay())->get();
+            ->when($since, fn ($q) => $q->where('paid_at', '>=', $ys->admitted_at->copy()->startOfDay()))->get();
+    }
+
+    /** the yearly period belongs to $year, and the class $e is of a year that ended before that period began */
+    private function isNextYears(Enrollment $e, ?\App\Models\AcademicYear $year, string $period): bool
+    {
+        if (!$year || $period !== $year->start_date->format('Y')) return false;
+        $own = \App\Support\Examinees::yearOf($e);
+        return $own ? $own->end_date->format('Y') < $period : $year->start_date->lte(today());
     }
 
     /** Counter collection: several dues -> ONE receipt. $lines = [['key' => ..., 'paid_amount' => ? (<= due)], ...] */

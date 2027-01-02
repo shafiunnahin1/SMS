@@ -155,9 +155,10 @@ class YearStudentService
     /** D317 (C)(b): the receipts paid for a place (to refund them through the refund page after a cancel) */
     public function receipts(YearStudent $y): array
     {
-        return \App\Models\FeePayment::where('student_id', $y->student_id)->whereNull('enrollment_id')->where('paid_at', '>=', $y->admitted_at->copy()->startOfDay())
-            ->whereIn('fee_category_id', \App\Models\FeeCategory::where('completes_admission', true)->pluck('id'))->where('paid_amount', '>', 0)
-            ->whereNotNull('receipt_no')->distinct()->orderBy('receipt_no')->pluck('receipt_no')->all();
+        $fees = app(\App\Services\FeeService::class);
+        return \App\Models\FeeCategory::where('completes_admission', true)->get()
+            ->flatMap(fn ($c) => $fees->paymentsWithoutClass($y->student, $c, $c->frequency === 'once' ? 'once' : $y->year->start_date->format('Y'), $y))
+            ->filter(fn ($p) => \App\Support\Money::toPaisa($p->paid_amount) > 0 && $p->receipt_no !== null)->pluck('receipt_no')->unique()->sort()->values()->all();
     }
 
     /** A place not yet in the new year can be taken back (the record stays, as cancelled) */

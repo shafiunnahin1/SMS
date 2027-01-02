@@ -83,7 +83,7 @@ class YearMoveTest extends TestCase
             $wrong = Batch::create(['program_id' => $s['five']->id, 'name' => 'Repeat', 'academic_year_id' => $s['y27']->id]);
             app(\App\Services\Documents\PromotionService::class)->promote([$other->id], $wrong->id);
             $e = $this->active($hand);
-            $this->assertCount(2, app(FeeService::class)->dueLines($hand->fresh())->where('fee_category_id', $s['fee']->id), 'twice before');
+            $this->assertCount(1, app(FeeService::class)->dueLines($hand->fresh())->where('fee_category_id', $s['fee']->id), 'asked once before the join too');
 
             $this->assertSame(['enrolled' => 1, 'waiting' => 0, 'failed' => 1], app(YearSwitchService::class)->take($s['y27']->fresh()));
             $p = YearStudent::where('student_id', $hand->id)->first();
@@ -195,6 +195,49 @@ class YearMoveTest extends TestCase
             $this->assertSame([1, true], [(int) $this->active($up)->roll_no, $this->active($up)->batch->whole_class]);
             $this->assertSame($old->id, $this->active($exam)->batch_id, 'the examinee stays');
             $this->assertSame(0, app(YearSwitchService::class)->report($s['y27']->fresh())['not_promoted_count']);
+        });
+    }
+
+    public function test_the_admission_fee_of_the_new_year_is_asked_once_whatever_day_or_class_it_was_paid_in(): void
+    {
+        [$i, $s] = $this->school('ymonce');
+        $this->actingAs($this->makeUser($i, 'admin'), 'sanctum');
+        Tenancy::as($i, function () use ($s) {
+            $fees = app(FeeService::class);
+            $lines = fn (Student $st) => $fees->dueLines($st->fresh())->where('fee_category_id', $s['fee']->id)->map(fn ($l) => $l['period'] . '=' . $l['amount'])->sort()->values()->all();
+            $pay = function (Student $st, string $period, string $amount, ?string $on = null) use ($fees) {
+                $fees->collect($st->fresh(), [['key' => $fees->dueLines($st->fresh())->firstWhere('period', $period)['key'], 'paid_amount' => $amount]], 'cash', $on ? ['paid_on' => $on] : []);
+            };
+            [$dated, $late, $part, $old, $none, $hand, $handPaid] = array_map(fn ($n) => $this->student($s, $n), [1, 2, 3, 4, 5, 6, 7]);
+            $new = Batch::create(['program_id' => $s['six']->id, 'name' => 'A', 'academic_year_id' => $s['y27']->id]);
+            foreach ([$dated, $none, $hand, $handPaid] as $st) $this->place($s, $st, ['admitted_at' => '2026-12-10']);
+            $this->assertSame(['2026=1000.00', '2027=1000.00'], $lines($dated), 'in December both years are their own');
+            $pay($dated, '2027', '1000', '2026-12-05');   // an offline receipt from before the promotion was written
+            $this->assertSame(['2026=1000.00'], $lines($dated));
+            $pay($handPaid, '2027', '1000');
+            $pay($old, '2026', '1000');   // the year before's fee never settles the new one
+
+            $this->travelTo('2027-01-02 10:00:00');
+            $s['y26']->update(['is_current' => false]); $s['y27']->update(['is_current' => true, 'needs_move_confirm' => true]);
+            $this->assertSame([], $lines($dated));
+            $this->assertSame(['2027=1000.00'], $lines($none), 'once, not for the old class too');
+            $pay($late, '2027', '1000'); $pay($part, '2027', '400');   // taken in the old class, before the promotion
+            foreach ([$late, $part, $old] as $st) $this->place($s, $st, ['admitted_at' => '2027-01-03']);
+            foreach ([$hand, $handPaid] as $st) {   // moved by hand, the place still open
+                $this->active($st)->update(['status' => 'promoted']);
+                app(EnrollmentService::class)->enroll($st, $new, ['academic_year_id' => $s['y27']->id, 'enrolled_at' => '2027-01-02']);
+            }
+            $want = [[$hand, ['2027=1000.00']], [$handPaid, []], [$dated, []], [$late, []], [$part, ['2027=600.00']], [$old, ['2027=1000.00']], [$none, ['2027=1000.00']]];
+            foreach ($want as [$st, $due]) $this->assertSame($due, $lines($st), "{$st->student_id} before the move");
+
+            $s['y27']->update(['needs_move_confirm' => false]);
+            $this->travelTo('2027-01-04 10:00:00');
+            app(\App\Services\Academic\YearSwitchService::class)->run();
+            foreach ($want as [$st, $due]) {
+                $this->assertSame($s['six']->id, $this->active($st)->program_id);
+                $this->assertSame($due, $lines($st), "{$st->student_id} after the move");
+            }
+            $this->assertSame('3400.00', number_format((float) \App\Models\FeePayment::where('month', '2027')->sum('paid_amount'), 2, '.', ''), 'no payment row changed');
         });
     }
 }
