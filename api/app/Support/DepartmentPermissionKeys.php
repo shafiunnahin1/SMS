@@ -171,9 +171,118 @@ final class DepartmentPermissionKeys
         'staff.inventory.stock',
     ];
 
+    /** D204 GAP.3: department staff working admission leads - one key each, none implies another; delete and convert are never duties */
+    public const D204 = [
+        'staff.lead.create',
+        'staff.lead.read',
+        'staff.lead.update',
+    ];
+
+    /** D201 SUBM.3: department staff as cover reviewers - no key implies another; nominate / accept / decline are never duties */
+    public const D201 = [
+        'staff.leave_substitution.clear_offer',
+        'staff.leave_substitution.offer',
+        'staff.leave_substitution.read',
+        'staff.leave_substitution.refresh_source',
+    ];
+
+    /** D225: department staff working lesson plans - one key each, none implies another */
+    public const D225 = [
+        'staff.lesson_plan.create',
+        'staff.lesson_plan.delete',
+        'staff.lesson_plan.mark',
+        'staff.lesson_plan.read',
+        'staff.lesson_plan.update',
+    ];
+
+    /** D235: department staff keeping the behaviour log - read does not imply manage */
+    /** D247: department staff keeping online exams - read does not imply manage */
+    public const D247_ONLINE_QUIZ = [
+        'staff.online_quiz.manage',
+        'staff.online_quiz.read',
+    ];
+
+    /** D244: department staff keeping teacher training (CPD) - read does not imply manage */
+    public const D244_CPD = [
+        'staff.cpd.manage',
+        'staff.cpd.read',
+    ];
+
+    /** D243: department staff keeping alumni - read does not imply manage */
+    public const D243_ALUMNI = [
+        'staff.alumni.manage',
+        'staff.alumni.read',
+    ];
+
+    /** D242: department staff running event competitions - read does not imply manage */
+    public const D242_EVENT = [
+        'staff.event.manage',
+        'staff.event.read',
+    ];
+
+    /** D240: department staff keeping the visitor log - read does not imply manage */
+    public const D240_VISITOR = [
+        'staff.visitor.manage',
+        'staff.visitor.read',
+    ];
+
+    /** D275 ADF.3: fee discounts - staff list them and only request one; the principal (admin) decides */
+    public const D275_FEE_WAIVER = [
+        'staff.fee_waiver.index',
+        'staff.fee_waiver.request',
+    ];
+
+    /** D236: department staff keeping scholarships - read does not imply manage */
+    public const D236_SCHOLARSHIP = [
+        'staff.scholarship.manage',
+        'staff.scholarship.read',
+    ];
+
+    public const D235_BEHAVIOR = [
+        'staff.behavior.manage',
+        'staff.behavior.read',
+    ];
+
+    /** D235: department staff keeping health records - read does not imply manage */
+    public const D235_HEALTH = [
+        'staff.health.manage',
+        'staff.health.read',
+    ];
+
+    /** D235: department staff running parent meetings - read does not imply manage */
+    public const D235_MEETING = [
+        'staff.meeting.manage',
+        'staff.meeting.read',
+    ];
+
+    /** D233: department staff running the hostel - read does not imply manage */
+    public const D233 = [
+        'staff.hostel.manage',
+        'staff.hostel.read',
+    ];
+
+    /** D231: department staff running online classes - read does not imply manage */
+    public const D231 = [
+        'staff.online_class.manage',
+        'staff.online_class.read',
+    ];
+
+    /** D229: department staff running transport - read does not imply manage */
+    public const D229 = [
+        'staff.transport.manage',
+        'staff.transport.read',
+    ];
+
+    /** D227: department staff running the library - one key each, none implies another */
+    public const D227 = [
+        'staff.library.circulate',
+        'staff.library.manage',
+        'staff.library.read',
+    ];
+
     /** every key a duty may hold: the D90 contract plus owner-approved later additions */
     public static function known(): array
     {
-        return [...self::ALL, ...self::D102];
+        return [...self::ALL, ...self::D102, ...self::D201, ...self::D204, ...self::D225, ...self::D227, ...self::D229, ...self::D231, ...self::D233, ...self::D235_MEETING, ...self::D235_HEALTH, ...self::D235_BEHAVIOR, ...self::D236_SCHOLARSHIP, ...self::D240_VISITOR, ...self::D242_EVENT, ...self::D243_ALUMNI, ...self::D244_CPD, ...self::D247_ONLINE_QUIZ, ...self::D275_FEE_WAIVER];
     }
 }

@@ -13,6 +13,7 @@ class QbImportExamples
         $subject = ['name' => 'Mathematics'];
         return ['schema_version' => QbImportService::SCHEMA_V5, 'document' => ['title' => 'Example', 'language' => 'bn'], 'questions' => [
             ['question_type' => 'mcq', 'question_text' => '\(x^2 = 9\) হলে \(x\) এর মান কত?', 'marks' => 1, 'difficulty' => 2,
+                'curriculum_node_ids' => [],
                 'options' => [['label' => 'ক', 'text' => '\(\pm 3\)', 'is_correct' => true], ['label' => 'খ', 'text' => '\(3\)', 'is_correct' => false],
                     ['label' => 'গ', 'text' => '\(9\)', 'is_correct' => false], ['label' => 'ঘ', 'text' => '\(-9\)', 'is_correct' => false]],
                 'explanation_text' => '\(x = \pm\sqrt{9}\)', 'settings' => ['subject' => $subject, 'class_levels' => [['name' => 'Class 9']], 'chapter' => ['name' => 'Algebra']]],
@@ -32,12 +33,49 @@ class QbImportExamples
         ]];
     }
 
+    /** D373: a ready ZIP - questions.json and images/ - one question with the picture at its place, one with the list `images` */
+    public static function zip(): string
+    {
+        $subject = ['name' => 'Mathematics'];
+        $questions = ['schema_version' => QbImportService::SCHEMA_V5, 'document' => ['title' => 'Example with pictures', 'language' => 'bn'], 'questions' => [
+            ['question_type' => 'mcq', 'question_text' => "চিত্রটি দেখো।\n[[image:triangle.png]]\nএটি কোন ধরনের ত্রিভুজ?", 'marks' => 1,
+                'options' => [['label' => 'ক', 'text' => 'সমকোণী', 'is_correct' => true], ['label' => 'খ', 'text' => 'সমবাহু', 'is_correct' => false],
+                    ['label' => 'গ', 'text' => 'স্থূলকোণী', 'is_correct' => false], ['label' => 'ঘ', 'text' => 'সমদ্বিবাহু সূক্ষ্মকোণী', 'is_correct' => false]],
+                'explanation_text' => 'একটি কোণ এক সমকোণ।', 'settings' => ['subject' => $subject]],
+            ['question_type' => 'short', 'question_text' => 'চিত্রের আয়তক্ষেত্রটির ক্ষেত্রফল নির্ণয় করো।', 'answer_text' => '\(4 \times 2 = 8\) বর্গ একক', 'images' => ['rectangle.png'],
+                'settings' => ['subject' => $subject]],
+        ]];
+        $draw = function (array $points, array $words): string {
+            $im = imagecreatetruecolor(480, 300);
+            imagefill($im, 0, 0, imagecolorallocate($im, 255, 255, 255));
+            $ink = imagecolorallocate($im, 20, 20, 20);
+            imagesetthickness($im, 3);
+            imagepolygon($im, $points, $ink);
+            foreach ($words as [$x, $y, $w]) imagestring($im, 5, $x, $y, $w, $ink);
+            ob_start();
+            imagepng($im);
+            return (string) ob_get_clean();
+        };
+        $path = tempnam(sys_get_temp_dir(), 'qbz');
+        try {
+            $zip = new \ZipArchive;
+            $zip->open($path, \ZipArchive::OVERWRITE);
+            $zip->addFromString('questions.json', json_encode($questions, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            $zip->addFromString('images/triangle.png', $draw([90, 40, 90, 250, 390, 250], [[70, 20, 'A'], [70, 255, 'B'], [395, 255, 'C']]));
+            $zip->addFromString('images/rectangle.png', $draw([60, 60, 420, 60, 420, 240, 60, 240], [[235, 250, '4'], [430, 140, '2']]));
+            $zip->close();
+            return (string) file_get_contents($path);
+        } finally {
+            @unlink($path);
+        }
+    }
+
     public static function schema(): array
     {
         $ref = ['oneOf' => [['type' => 'string'], ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string']]]]];
         return [
             '$schema' => 'https://json-schema.org/draft/2020-12/schema', 'title' => 'SMS question import (JSON or TOON, same fields)',
-            'description' => 'qbank universal-content JSON v5 keys. Any question type of the question bank by slug, Bangla or English name. Text is kept exactly (LaTeX as \\( ... \\)). Unknown types or parts a type cannot hold stay in staging with an error.',
+            'description' => 'qbank universal-content JSON v5 keys. Any question type of the question bank by slug, Bangla or English name. Text is kept exactly (LaTeX as \\( ... \\)). In a ZIP upload a picture of its images/ folder is named [[image:name.png]] at its place in any text, or in the list images (then it goes to the end of the question). Language-paper questions may include curriculum_node_ids, an optional list of existing curriculum node IDs belonging to the selected subject. Unknown IDs or IDs from another subject stay in staging with an error.',
             'type' => ['object', 'array'],
             'properties' => [
                 'schema_version' => ['const' => QbImportService::SCHEMA_V5],
@@ -47,6 +85,8 @@ class QbImportExamples
             '$defs' => ['question' => ['type' => 'object', 'required' => ['question_type'], 'properties' => [
                 'question_type' => ['enum' => QbQuestionType::where('is_active', true)->orderBy('id')->pluck('slug')->all()],
                 'question_text' => ['type' => 'string'], 'stimulus_text' => ['type' => 'string'], 'answer_text' => ['type' => 'string'], 'explanation_text' => ['type' => 'string'],
+                'images' => ['type' => 'array', 'maxItems' => 10, 'items' => ['type' => 'string'], 'description' => 'file names of pictures in the ZIP'],
+                'curriculum_node_ids' => ['type' => 'array', 'maxItems' => 30, 'uniqueItems' => true, 'items' => ['type' => 'integer', 'minimum' => 1]],
                 'language' => ['enum' => ['bn', 'en', 'mixed']], 'marks' => ['type' => 'number'], 'difficulty' => ['oneOf' => [['type' => 'integer', 'minimum' => 1, 'maximum' => 5], ['enum' => ['easy', 'medium', 'hard']]]],
                 'options' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['label' => ['type' => 'string'], 'text' => ['type' => 'string'], 'is_correct' => ['type' => 'boolean']]]],
                 'creative_parts' => ['type' => 'array', 'maxItems' => 4, 'items' => ['type' => 'object', 'properties' => ['label' => ['type' => 'string'],

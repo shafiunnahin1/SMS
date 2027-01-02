@@ -75,7 +75,7 @@ class InventoryService
                 $cost = Money::toPaisa((string) ($input['unit_amount'] ?? '0'));
                 // moving average: (old stock x old avg + new qty x unit cost) / new stock, half up
                 $avg = self::divideHalfUp($stock * $avg + $qty * $cost, $after);
-                $row += ['unit_amount' => Money::format($cost), 'total_amount' => Money::format(self::times($qty, $cost)), 'supplier' => $input['supplier'] ?? null];
+                $row += ['unit_amount' => Money::format($cost), 'total_amount' => Money::format(self::times($qty, $cost)), 'supplier' => $input['supplier'] ?? null, 'payment_method' => ($input['payment_method'] ?? null) ?: null];
             } elseif ($type === 'sale') {
                 if (!$item->is_sellable) throw new BusinessException(__('errors.inventory_not_sellable'), 'inventory_not_sellable');
                 $price = Money::toPaisa((string) ($input['unit_amount'] ?? $item->sale_price));
@@ -94,9 +94,22 @@ class InventoryService
             // created_at is the cash moment the cashbook reads, so it is the app clock, not the database default
             $movement = InventoryMovement::forceCreate($row + ['created_at' => now()]);
             $item->forceFill(['stock' => Money::format($after), 'avg_cost' => Money::format($avg)])->save();
+            if ($type === 'receive' && $movement->payment_method) $this->payPurchase($item, $movement, $actor);
             AuditLog::record('inventory.' . $type, $movement);
+            app(\App\Services\Notifications\OfficeAnnouncer::class)->stock($item, $stock, $after, Money::toPaisa((string) $item->reorder_level));   // D365 PUSH.3
             return $movement->fresh();
         });
+    }
+
+    /** Bought and paid now: the price is an ordinary expense of today, so the cash book has it and a mistake is cancelled on the
+     *  expenses page (D32). No payment method = not paid yet, or already written as an expense: nothing is recorded. */
+    private function payPurchase(InventoryItem $item, InventoryMovement $m, User $actor): void
+    {
+        $paisa = Money::toPaisa($m->total_amount);
+        if ($paisa === 0) return;
+        if ($paisa > 9999999999) throw ValidationException::withMessages(['unit_amount' => __('validation.max.numeric', ['attribute' => 'unit_amount', 'max' => '99999999.99'])]);
+        app(ExpenseService::class)->create(['category' => ExpenseService::STORE_CATEGORY, 'title' => mb_substr($item->name, 0, 120) . ' × ' . $m->qty, 'amount' => $m->total_amount,
+            'expense_date' => now()->toDateString(), 'payment_method' => $m->payment_method, 'note' => implode(' · ', array_filter([$m->supplier, $m->reference, 'store:' . $m->id]))], $actor->id);
     }
 
     /** A return names the sale receipt; quantity may not exceed what that receipt sold minus earlier returns. */
@@ -124,7 +137,7 @@ class InventoryService
 
     public function nextReceiptNo(): string
     {
-        $prefix = 'STR-' . date('Y') . '-';
+        $prefix = 'STR-' . now()->format('Y') . '-';
         $last = InventoryMovement::where('receipt_no', 'like', $prefix . '%')->orderByDesc('receipt_no')->value('receipt_no');
         return $prefix . str_pad((string) ($last ? ((int) substr($last, -5)) + 1 : 1), 5, '0', STR_PAD_LEFT);
     }

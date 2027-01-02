@@ -105,10 +105,9 @@ class QbQuizTest extends TestCase
         $this->api('POST', $host, "student/qb/quizzes/{$id}/attempts", $s)->assertForbidden()->assertJsonPath('error', 'qb_package_needed');
         $this->assertSame('20.00', collect($this->api('GET', $host, 'student/qb/quiz-packages', $s)->json('data'))->firstWhere('id', $package->id)['price']);
 
-        $buy = $this->api('POST', $host, "student/qb/quiz-packages/{$package->id}/buy", $s)->assertOk()->json('data');
-        $this->assertSame(['20.00', false], [$buy['amount'], $buy['paid']]);
-        $this->get("http://{$this->central}/api/v1/qb/student-orders/bkash/callback?ref={$buy['ref']}&paymentID=PAY-{$buy['ref']}&status=success")
-            ->assertRedirect('http://' . $host . "/student/quizzes?payment=success&ref={$buy['ref']}");
+        Tenancy::as($i, fn () => app(\App\Services\Wallet\StudentWalletService::class)->move($s, 'recharge', 2000, null, null));   // D221 (2): the price in the wallet
+        $buy = $this->api('POST', $host, "student/qb/quiz-packages/{$package->id}/wallet-buy", $s)->assertOk()->json('data');
+        $this->assertSame(['20.00', true], [$buy['amount'], $buy['paid']]);
         $access = Tenancy::as($i, fn () => QbStudentPackageAccess::firstOrFail());
         $this->assertSame(now()->addDays(30)->toDateString(), $access->expires_at->toDateString());
 
@@ -144,6 +143,14 @@ class QbQuizTest extends TestCase
         $row = Tenancy::as($i, fn () => QbQuizAttempt::findOrFail($two));
         $this->assertNotNull($row->submitted_at);
         $this->assertSame('2.00', (string) $row->score, 'the saved answer was marked');
+    }
+
+    public function test_a_whole_class_behind_one_address_can_take_a_public_quiz(): void
+    {
+        $public = $this->quiz(['access' => 'public']);
+        for ($n = 0; $n < 40; $n++) $this->api('GET', $this->central, "public/qb/quizzes/{$public}")->assertOk();   // 30 a minute before
+        foreach (range(41, 300) as $n) \Illuminate\Support\Facades\RateLimiter::hit(md5('public-quiz' . 'public-quiz|127.0.0.1'));
+        $this->api('GET', $this->central, "public/qb/quizzes/{$public}")->assertStatus(429);
     }
 
     public function test_public_quizzes_work_without_login_and_never_give_the_answers(): void

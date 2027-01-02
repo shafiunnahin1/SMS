@@ -12,6 +12,28 @@ use Laravel\Sanctum\HasApiTokens;
 // and inTenant() fails closed without a bound tenant. Never User::where('email', …) alone (docs/templates/laravel-core-files.md).
 class User extends Authenticatable
 {
+    /** D206 TDM.2: true while a teacher acts as department staff in this request (the role is changed in memory only) */
+    public bool $departmentMode = false;
+
+    /** D312 DLG.3: set while a granted teacher / accountant / staff member works in the admin panel (role admin in memory only) */
+    public bool $adminPanel = false;
+
+    /** D250 MB.2: set while a head office admin works in a branch (institution_id is the branch's in memory only) */
+    public ?int $headOfficeId = null;
+
+    protected static function booted(): void
+    {
+        // D206 TDM.2: the department-mode role is never written - whatever else is saved, the stored role stays the teacher's
+        static::saving(function (User $u) {
+            if ($u->departmentMode && $u->isDirty('role')) $u->role = $u->getOriginal('role');
+            if ($u->adminPanel && $u->isDirty('role')) $u->role = $u->getOriginal('role');   // D312 DLG.3
+            // D250 MB.2: the head office person's own row is never written from a branch
+            if ($u->headOfficeId !== null) throw new \App\Exceptions\BusinessException(__('errors.branch_session_own_record'), 'branch_session_own_record', 403);
+            // D381 (3): any other new password (the student's own change, a reset, an erased account) empties the kept one
+            if ($u->exists && $u->isDirty('password') && !$u->isDirty('issued_password')) $u->issued_password = null;
+        });
+    }
+
     use HasApiTokens, Notifiable, SoftDeletes;
 
     const UPDATED_AT = null;
@@ -38,15 +60,18 @@ class User extends Authenticatable
         'whatsapp_enabled',
         'name_alt',
         'ui_preferences',
+        'address', 'qualification', 'bio',   // D292 PRF.1
     ];   // NOT failed_login_attempts / locked_until / last_login_at - written only by the login flow
 
     protected $hidden = [
         'password',
+        'issued_password',
         'fcm_token',
     ];
 
     protected $casts = [
         'password' => 'hashed',
+        'issued_password' => 'encrypted',   // D381 STPW.1: the password the system made for a student, while the student has not changed it
         'is_active' => 'boolean',
         'last_login_at' => 'datetime',
         'locked_until' => 'datetime',

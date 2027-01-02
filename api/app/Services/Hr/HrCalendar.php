@@ -25,7 +25,7 @@ class HrCalendar
         $holidays = Holiday::whereBetween('date', [$start->toDateString(), $end->toDateString()])->pluck('date')
             ->map(fn ($date) => substr((string) $date, 0, 10))->flip();
         $dates = [];
-        for ($date = $start; $date->lte($end); $date = $date->addDay()) {
+        for ($date = $start; $date->lte($end); $date = $date->modify('+1 day')) {   // not addDay(): CI's PHP 8.2 multi-worker dev server threw a Carbon TypeError there
             if (!in_array($date->isoWeekday(), $weekly, true) && !$holidays->has($date->toDateString())) $dates[] = $date->toDateString();
         }
         return $dates;

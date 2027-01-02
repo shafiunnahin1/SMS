@@ -17,11 +17,13 @@ class AcademicYear extends Model
         'start_date',
         'end_date',
         'is_current',
+        'needs_move_confirm',   // D399 YR.1
     ];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
         'is_current' => 'boolean',
+        'needs_move_confirm' => 'boolean',
     ];
 }

@@ -39,6 +39,7 @@ class LoginService
                 // lock (UserObserver revokes every token) and start counting afresh after the lock ends
                 $user->forceFill(['failed_login_attempts' => 0, 'locked_until' => now()->addMinutes(config('auth_policy.lockout.minutes'))])->save();
                 AuditLog::record('auth.locked', $user);
+                app(\App\Services\Notifications\OfficeAnnouncer::class)->account($user, 'locked');   // D365 PUSH.3
             } else {
                 $user->forceFill(['failed_login_attempts' => $attempts])->save();
             }

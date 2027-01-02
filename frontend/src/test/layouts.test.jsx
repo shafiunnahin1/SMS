@@ -1,5 +1,5 @@
 import { vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '../i18n'
@@ -40,6 +40,18 @@ describe.each([['sidebar-classic', SidebarClassicLayout], ['sidebar-mini', Sideb
     EXPECTED[key].forEach(p => expect(hrefs).toContain(p))
   })
 
+  if (key === 'sidebar-classic') it('collapses the desktop menu while keeping the topbar and page viewport fixed', async () => {
+    render(wrap(<SidebarClassicLayout {...props}><p>PAGE BODY</p></SidebarClassicLayout>))
+    const shell = document.querySelector('[data-layout="sidebar-classic"]')
+    const topbar = screen.getByTestId('app-topbar')
+    const nav = screen.getByTestId('app-nav')
+    expect(shell).toHaveClass('h-dvh', 'overflow-hidden')
+    expect(topbar).toHaveClass('shrink-0')
+    expect(nav).toHaveClass('min-h-0', 'flex-1', 'overflow-y-auto')
+    fireEvent.click(screen.getByRole('button', { name: 'ম্যানুবার সংকুচিত করুন' }))
+    expect(shell).toHaveAttribute('data-sidebar-collapsed', 'true')
+  })
+
   it('shows the suspended banner only for a suspended institution', () => {
     const { unmount } = render(wrap(<Layout {...props}><p>x</p></Layout>))
     expect(screen.queryByRole('alert')).toBeNull()
@@ -47,4 +59,11 @@ describe.each([['sidebar-classic', SidebarClassicLayout], ['sidebar-mini', Sideb
     render(wrap(<Layout {...props} institution={{ name: 'Demo School', status: 'suspended' }}><p>x</p></Layout>))
     expect(screen.getByRole('alert')).toBeInTheDocument()
   })
+})
+
+// what a page keeps at the bottom of the screen ("create paper", the marks' save bar) stands above the tab bar, never behind it
+it('only the layout with a bottom tab bar gives its height to the pages', () => {
+  const root = (Layout) => { const { container, unmount } = render(wrap(<Layout {...props}><p>BODY</p></Layout>)); const c = container.querySelector('[data-layout]').className; unmount(); return c }
+  expect(root(MobileCompactLayout)).toContain('[--tab-bar:4rem]')
+  for (const L of [SidebarClassicLayout, SidebarMiniLayout, TopNavLayout]) expect(root(L)).not.toContain('--tab-bar')
 })

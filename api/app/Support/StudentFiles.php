@@ -19,7 +19,8 @@ final class StudentFiles
     /** Replaces the photo; returns the stored relative path */
     public static function storePhoto(Student $s, UploadedFile $file): string
     {
-        $path = $file->storeAs(self::dir($s), 'photo-' . Str::uuid() . '.' . $file->extension(), 'private');
+        $path = self::dir($s) . '/photo-' . Str::uuid() . '.jpg';   // D355: re-encoded JPEG, <= 300 KB
+        if (!Storage::disk('private')->put($path, ProfilePhoto::jpeg($file, 'photo'))) throw new \RuntimeException('private storage unavailable');
         if ($s->photo && $s->photo !== $path) Storage::disk('private')->delete($s->photo);
         return $path;
     }

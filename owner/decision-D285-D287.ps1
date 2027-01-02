@@ -1,0 +1,41 @@
+$ErrorActionPreference = "Stop"
+if (-not (Test-Path docs\LOCKED-DECISIONS.md)) { throw "Open PowerShell in the SMS repository folder first: cd ""E:\Projects\School Management""" }
+git pull --ff-only origin claude/r216-omr-d127
+if (-not (Select-String -Quiet -Path docs\LOCKED-DECISIONS.md -Pattern "\| D284 \|")) { throw "Run owner\decision-D284.ps1 first" }
+$py = @'
+import io, sys
+def rw(p, f):
+    s = io.open(p, encoding='utf-8', newline='').read(); t = f(s)
+    assert t != s, p; io.open(p, 'w', encoding='utf-8', newline='').write(t)
+step = sys.argv[1]
+ROWS = {'D285': '| D285 | New module split for pricing: registration is billed, paper/list modules are free; menus grouped by module (owner, 2026-12-12; amends D187 (1)) | Owner approved (2026-12-12). Policy: pages where data is entered and stored are billed; pages that only print or list already-entered data, need little storage or are less important are free. (1) New billed modules `student_reg` (Student registration, 500/month; replaces `students` + `enrollments`, which stop being free foundation; D187 (1) is amended accordingly) and `staff_reg` (Teacher and staff registration, 200/month; split from `hr_payroll`). `hr_payroll` stays 1,000/month (class C), renamed "Salary and leave", and requires `staff_reg`. (2) Free for every institution, always on: admit_card, merit_list, certificates, id_cards, academic_calendar, notices, events, reports, support, data_migration, quiz (question_bank stays 0). (3) Core package 7,800/month (yearly prepaid 10% off 84,240; one-time licence monthly x 30 = 234,000): student_reg 500, staff_reg 200, attendance 500, teacher_attendance 200, student_leave 200, routine 500, homework 200, exams 1,000, result_sheets 500, promotion_tc 200, question_bank 0, fees 1,000, fee_installment 200, online_payment 500, expenses 200, cashbook 500, scholarships 200, sms 200, hr_payroll 1,000. All other modules are optional add-ons at the existing class prices (A 200, B 500, C 1,000); everything together 20,200/month. Self-hosted rules unchanged (licence monthly x 30, AMC 20%, priority +8%, 90-day warranty). (4) Names: `online_quiz` = "Online quiz and short exam", `quiz` = "Student online quiz packages". (5) The agent may edit docs/pricing/** (modules.csv, settings.json with a core-package bundle whose `approved` the owner sets, the calculators and PDF builders) and infra/spec-verify/verify.py so `--check` passes, and docs/AUTHORIZATION.md\'s menu to regroup every role\'s menu in this order: Registration, Attendance, Class and teaching, Exams and results, Fees and accounts, Communication, Staff and salary, Campus, Specialised. (6) Code: ModuleGate, the price/plan seeders and `enabled_modules` gain `student_reg` and `staff_reg` (existing institutions get them switched on, no data change); free modules are always on; a module an institution has not bought is hidden from every role\'s menu and closed on the API by `module:` middleware (403/402 as today), never only in the UI. Super Admin\'s per-institution module page shows the new split. (7) Tasks: PRC.1 (pricing docs and checks), PRC.2 (module keys, gates, seeders), MNU.1 (menus by group for all roles, role x module x page table), MNU.2 (tests per role: an unbought module is not shown and its API answers 403). No new package. Commits carry `Change-Request: D285`. |\n', 'D286': '| D286 | Public website: teacher cards, former staff, founders, managing committee, successful students and parent comments (owner, 2026-12-12; extends public-website-plus) | Owner approved (2026-12-12). (1) Current teachers\' cards on the public site (public-website-plus section 3): name, designation, subjects, short bio and photo, only for a teacher who agreed (`teachers.show_public`, default off); never phone, email, salary, address or ID. New column `teachers.gender` (male/female/other, nullable): without a photo the card shows a blank picture for that gender (a neutral one when unknown). (2) New tenant table `site_people` (kind founder | committee | former_staff, name, position, years from/to, photo, short text, sort order, consent confirmed by the admin, is_public): the admin enters founders, the managing committee and former teachers and staff; the site gets a separate menu "Former teachers and staff". (3) New tenant table `site_achievers` (successful students): off by default, entered by hand by the admin (never pulled from results), saved only when the admin confirms the guardian\'s written photo and publishing consent (`consents.type = photo`); shows only name, achievement and year, never roll, marks, phone or address; removable at any time. This is the one exception to public-website.md\'s "no student data on public pages"; every other public endpoint stays student-free. (4) New tenant table `site_testimonials`: a parent sends a comment from the parent login, the admin approves before it shows; shown as "Guardian, class N", never the child\'s name. (5) Admin pages under /admin/settings/website; bn/en; public images re-encoded like the gallery. Tasks WEB.1 (tables, APIs, tests), WEB.2 (public pages), WEB.3 (admin pages). Commits carry `Change-Request: D286`. |\n', 'D287': "| D287 | Teachers see all students; own-profile editing; admin handover (owner, 2026-12-12) | Owner approved (2026-12-12). (1) A teacher can list and view every student of the institution and every class and section; the list opens on the teacher's own classes/sections by default and the filter can be changed to any. (2) A teacher may edit students of their own classes/sections only, and only: name, photo, address, date of birth and guardian phone; class change, admission cancel, deletion and anything about fees stay with the admin; a teacher cannot admit or delete a student; every change is in the audit log. (3) Teachers, staff and the admin can edit their own profile: photo, phone, email, address, qualification and bio; designation, salary, joining date and employee ID are admin-only; a changed phone or email is confirmed by OTP. (4) Admin handover: the old admin creates a new admin account (must change password at first login), then deactivates (never deletes) their own; two admins may exist during the handover; the last active admin can never be deactivated; the handover is audit-logged and visible to the Super Admin. (5) Tasks TSA.1 (teacher student access), PRF.1 (own profile), ADH.1 (admin handover); docs/AUTHORIZATION.md's role matrix is updated in the same tasks. Commits carry `Change-Request: D287`. |\n"}
+if step == 'decision':
+    def f(s):
+        prev = '| D284 |'
+        for d, row in ROWS.items():
+            assert '| %s |' % d not in s, d + ' exists already'
+            i = s.index(prev); j = s.index('\n', i) + 1
+            s = s[:j] + row + s[j:]; prev = '| %s |' % d
+        return s
+    rw('docs/LOCKED-DECISIONS.md', f)
+elif step == 'guard':
+    def f(s):
+        anchor = "R21_APPROVED.update({'UIX.1':"
+        i = s.index(anchor); j = s.index('\n', i) + 1
+        return s[:j] + ("# D285 pricing split and menus, D286 public site people, D287 teacher student access / profiles / admin handover\n"
+            "R21_APPROVED.update({'PRC.1': ('D285', ['IPS.1']), 'PRC.2': ('D285', ['PRC.1']), 'MNU.1': ('D285', ['PRC.2']), 'MNU.2': ('D285', ['MNU.1']),\n"
+            "    'WEB.1': ('D286', ['IPS.1']), 'WEB.2': ('D286', ['WEB.1']), 'WEB.3': ('D286', ['WEB.2']),\n"
+            "    'TSA.1': ('D287', ['IPS.1']), 'PRF.1': ('D287', ['IPS.1']), 'ADH.1': ('D287', ['IPS.1'])})\n"
+            "R21_TABLES.update({'WEB.1': {'site_people': 'D286', 'site_achievers': 'D286', 'site_testimonials': 'D286', 'teachers': 'D286'}})\n") + s[j:]
+    rw('infra/guard/agent_guard.py', f)
+'@
+$f = Join-Path $env:TEMP "d285.py"
+[IO.File]::WriteAllText($f, $py, (New-Object Text.UTF8Encoding $false))
+python $f decision; if ($LASTEXITCODE) { throw "decision" }
+git add docs/LOCKED-DECISIONS.md
+git commit -m "decision: D285 pricing split, D286 public site people, D287 teacher access and handover" -m "Change-Request: D285" -m "Change-Request: D286" -m "Change-Request: D287"
+python $f guard; if ($LASTEXITCODE) { throw "guard" }
+git add infra/guard/agent_guard.py
+git commit -m "guard: D285 D286 D287 tasks" -m "Change-Request: D285" -m "Change-Request: D286" -m "Change-Request: D287"
+git push origin claude/r216-omr-d127
+git log --oneline -3

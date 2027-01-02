@@ -59,7 +59,10 @@ class FeeCollectionTest extends TestCase
         $html = $this->receiptHtml($i, $receipt['id']);
         $this->assertStringContainsString('src="data:image/png;base64,', $html, 'logo');
         $this->assertStringContainsString('src="data:image/svg+xml;base64,', $html, 'QR');
-        $this->assertStringContainsString('https://feecoach.' . config('tenancy.base_domain') . '/parent/fees?receipt=' . $receipt['receipt_no'], $html);
+        // D324 FEE.4: the QR opens this receipt's own view-only page (a long random code, never the receipt no)
+        $code = Tenancy::as($i, fn () => \App\Models\FeeReceiptLink::where('receipt_no', $receipt['receipt_no'])->value('code'));
+        $this->assertMatchesRegularExpression('/^[A-Za-z0-9]{48}$/', (string) $code);
+        $this->assertStringContainsString('https://feecoach.' . config('tenancy.base_domain') . '/r/' . $code, $html);
         $this->assertStringContainsString((string) Tenancy::as($i, fn () => app(\App\Services\ThemeService::class)->getTheme($i)['primary_color']), $html, 'colour');
     }
 

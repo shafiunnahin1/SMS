@@ -43,8 +43,7 @@ export default function QbQuizzes() {
     title: t('qbz.buy_confirm', { title: p.title }), description: t('qbz.buy_hint', { price: p.price, days: p.validity_days }), confirmLabel: t('qbz.buy'),
     onConfirm: async () => {
       try {
-        const d = (await api.post(`/student/qb/quiz-packages/${p.id}/buy`)).data.data
-        if (d.bkash_url) { window.location.assign(d.bkash_url); return }
+        await api.post(`/student/qb/quiz-packages/${p.id}/wallet-buy`)   // D218 (6): paid from the student's wallet
         useUiStore.getState().addToast(t('qbst.opened'))
         qc.invalidateQueries({ queryKey: ['qbz'] })
       } catch (e) { fail(e) }
@@ -75,8 +74,8 @@ export default function QbQuizzes() {
   ]
   return (
     <div className="flex flex-col gap-4" data-testid="qb-quizzes">
-      <PageHeader title={t('qbz.title')} />
-      <Tabs label={t('qbz.title')} value={tab} onChange={setTab} items={[{ key: 'quizzes', label: t('qbz.quizzes') }, { key: 'packages', label: t('qbz.packages') }, { key: 'results', label: t('qbz.results') }]} />
+      <PageHeader title={t('qbz.title')}
+        tabs={<Tabs label={t('qbz.title')} value={tab} onChange={setTab} items={[{ key: 'quizzes', label: t('qbz.quizzes') }, { key: 'packages', label: t('qbz.packages') }, { key: 'results', label: t('qbz.results') }]} />} />
       <Card>
         {tab === 'quizzes' && <div data-testid="qb-quiz-list"><List columns={quizCols} rows={quizzes.data ?? []} loading={quizzes.isPending} error={quizzes.isError} onRetry={quizzes.refetch} empty={<EmptyState title={t('qbz.no_quizzes')} />} /></div>}
         {tab === 'packages' && <div data-testid="qb-package-list"><List columns={packCols} rows={packages.data ?? []} loading={packages.isPending} error={packages.isError} onRetry={packages.refetch} empty={<EmptyState title={t('qbz.no_packages')} />} /></div>}

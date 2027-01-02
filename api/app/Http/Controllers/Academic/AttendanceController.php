@@ -6,13 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Attendance\StoreAttendanceRequest;
 use App\Exceptions\BusinessException;
 use App\Models\{Attendance, Batch, Enrollment, Holiday, Student, User};
-use App\Services\AttendanceService;
+use App\Services\{AttendanceService, PdfService};
+use App\Services\Attendance\MonthSheet;
 use Illuminate\Http\Request;
 
 // Step 4.3 (laravel-core-files.md "Admin + Teacher"): the sheet, saving, one-record correction, the monthly report, a student's
 // summary and the parent's view. A teacher works only on the batches they are in charge of or teach in (AttendanceService::canTake).
 class AttendanceController extends Controller
 {
+    use ReachesAttendanceBatches;
+
     public function __construct(private AttendanceService $attendance) {}
 
     /** GET /attendance?batch_id=&date= - the sheet: every active student of the batch with the status saved for that date (or null) */
@@ -24,13 +27,16 @@ class AttendanceController extends Controller
         $records = Attendance::where('batch_id', $batch->id)->whereDate('date', $data['date'])->get(['student_id', 'status', 'taken_by', 'created_at']);
         $saved = $records->pluck('status', 'student_id');
         $last = $records->sortByDesc('created_at')->first();
-        $rows = Enrollment::where('batch_id', $batch->id)->where('status', 'active')->with('student.user:id,name')->orderBy('roll_no')->orderBy('id')->get()
-            ->map(fn ($e) => ['student_id' => $e->student_id, 'name' => $e->student?->user?->name, 'code' => $e->student?->student_id,
-                'roll_no' => $e->roll_no, 'status' => $saved[$e->student_id] ?? null]);
+        $enrolled = Enrollment::where('batch_id', $batch->id)->where('status', 'active')->with('student.user:id,name')->orderBy('roll_no')->orderBy('id')->get();
+        // D197 AAD.3: approved leave makes `leave` the default of an unsaved row (the teacher may still change it)
+        $leave = \App\Models\StudentLeaveRequest::onLeave($enrolled->pluck('student_id')->all(), $data['date']);
+        $rows = $enrolled->map(fn ($e) => ['student_id' => $e->student_id, 'name' => $e->student?->user?->name, 'code' => $e->student?->student_id,
+                'roll_no' => $e->roll_no, 'status' => $saved[$e->student_id] ?? (isset($leave[$e->student_id]) ? 'leave' : null), 'on_leave' => isset($leave[$e->student_id])]);
 
         return response()->json(['success' => true, 'data' => [
-            'batch' => ['id' => $batch->id, 'name' => $batch->name, 'program' => $batch->program?->name],
-            'date' => $data['date'], 'holiday' => Holiday::whereDate('date', $data['date'])->value('title'), 'rows' => $rows,
+            'batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch), 'program' => $batch->program?->name],
+            'date' => $data['date'], 'holiday' => Holiday::whereDate('date', $data['date'])->value('title'),
+            'weekly_holiday' => \App\Support\WeeklyHoliday::on($data['date']) /* D386 (1): a warning, nothing is blocked */, 'rows' => $rows,
             // was this sheet saved before? (the table keeps the first save time only - it has no updated_at)
             'saved' => ['count' => $records->count(), 'first_saved_at' => $last?->created_at?->toIso8601String(),
                 'taken_by' => $last?->taken_by ? User::inTenant()->whereKey($last->taken_by)->value('name') : null],
@@ -39,30 +45,44 @@ class AttendanceController extends Controller
 
     public function store(StoreAttendanceRequest $request)
     {
-        $this->authorizeBatch($request, Batch::findOrFail($request->input('batch_id')));
-        return response()->json(['success' => true, 'data' => $this->attendance->saveBulk($request->validated())], 201);
+        $batch = Batch::findOrFail($request->input('batch_id'));
+        $context = $this->authorizeBatch($request, $batch);
+        $saved = $this->attendance->saveBulk($request->validated());
+        $this->auditStaff($context, 'attendance.staff_saved', $batch, ['date' => $request->input('date')]);
+        return response()->json(['success' => true, 'data' => $saved], 201);
     }
 
     /** PUT /attendance/{id} { status, note? } - correct one record (no new SMS for a correction) */
     public function update(Request $request, int $id)
     {
         $record = Attendance::findOrFail($id);
-        $this->authorizeBatch($request, Batch::findOrFail($record->batch_id));
+        $batch = Batch::findOrFail($record->batch_id);
+        $context = $this->authorizeBatch($request, $batch);
         $data = $request->validate(['status' => 'required|in:present,absent,late,leave', 'note' => 'nullable|string|max:255']);
         $record->update($data + ['taken_by' => $request->user()->id]);
+        $this->auditStaff($context, 'attendance.staff_corrected', $batch, ['record_id' => $record->id]);
         return response()->json(['success' => true, 'data' => $record->only(['id', 'student_id', 'batch_id', 'status', 'note']) + ['date' => $record->date->toDateString()],
             'message' => __('messages.saved')]);
     }
 
-    /** GET /attendance/report?batch_id=&month=YYYY-MM - every active student's month in one grouped query */
-    public function report(Request $request)
+    /** GET /attendance/report?batch_id=&month=YYYY-MM&whole=0|1&format=pdf - every active student's month; `grid` (D403 ATS.2) = each day of
+     *  the section or, with whole=1, of every section of the class that the person may see; format=pdf prints it */
+    public function report(Request $request, MonthSheet $sheets, PdfService $pdf)
     {
-        $data = $request->validate(['batch_id' => 'required|integer', 'month' => 'required|date_format:Y-m']);
+        $data = $request->validate(['batch_id' => 'required|integer', 'month' => 'required|date_format:Y-m', 'whole' => 'nullable|boolean', 'format' => 'nullable|in:pdf']);
         $batch = Batch::findOrFail($data['batch_id']);
-        $this->authorizeBatch($request, $batch);
+        $this->authorizeBatch($request, $batch, false);   // a report is not taking attendance: staff keep D101's own-batch reach
+        $batches = $request->boolean('whole') ? $this->reachable($request, $batch, $sheets->sections($batch), false) : collect([$batch]);
+        $grid = $sheets->report($batches, $data['month']);
+        if (isset($data['format'])) {
+            return response($pdf->render('pdf.attendance-sheet', ['bare' => true, 'sheets' => $sheets->reportPages($grid)], 'a4', 'landscape'), 200, [
+                'Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="attendance-report-' . $batch->id . '-' . $data['month'] . '.pdf"',
+            ]);
+        }
         $rows = $this->attendance->getBatchReport($batch->id, $data['month'])->map(fn ($r) => ['student_id' => $r['student']->id,
             'code' => $r['student']->student_id, 'name' => $r['student']->user?->name] + $r['summary'])->sortBy('name')->values();
-        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'month' => $data['month'], 'rows' => $rows]]);
+        foreach ($grid['sections'] as &$s) foreach ($s['rows'] as &$r) $r['marks'] = (object) $r['marks'];   // {} rather than [] without a mark
+        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch)], 'month' => $data['month'], 'rows' => $rows, 'grid' => $grid]]);
     }
 
     /** GET /attendance/summary/{studentId}?month=&batch_id= (admin, teacher) */
@@ -89,6 +109,14 @@ class AttendanceController extends Controller
         return response()->json(['success' => true, 'data' => $this->summaryData($student, $month, null)]);
     }
 
+    /** D195 STP.1 GET /student/attendance?month=: the signed-in student's own month */
+    public function forStudent(Request $request)
+    {
+        $student = Student::with('user:id,name')->where('user_id', $request->user()->id)->firstOrFail();
+        $month = $request->validate(['month' => 'nullable|date_format:Y-m'])['month'] ?? now()->format('Y-m');
+        return response()->json(['success' => true, 'data' => $this->summaryData($student, $month, null)]);
+    }
+
     private function summaryData(Student $student, string $month, ?int $batchId): array
     {
         $sum = $this->attendance->getStudentSummary($student->id, $month, $batchId);
@@ -96,20 +124,9 @@ class AttendanceController extends Controller
         return ['student' => ['id' => $student->id, 'name' => $student->user?->name, 'code' => $student->student_id]] + $sum;
     }
 
-    private function authorizeBatch(Request $request, Batch $batch): void
+    /** D169 (4): the audit names the staff member, the department and the grant (no student data) */
+    private function auditStaff(?array $context, string $action, Batch $batch, array $extra = []): void
     {
-        if ($request->user()?->role === 'institution_staff') {
-            if (!$this->staffBatches($request)->whereKey($batch->id)->exists()) throw new BusinessException('not your batch', 'forbidden', 403);
-            return;
-        }
-        if (!$this->attendance->canTake($request->user(), $batch)) throw new BusinessException('not your batch', 'forbidden', 403);
-    }
-
-    /** D101: department staff reach only their own (class or subject teacher) upcoming/running batches, via D91 context + the route's exact key */
-    private function staffBatches(Request $request): \Illuminate\Database\Eloquent\Builder
-    {
-        $department = app(\App\Services\DepartmentRequestContextService::class)->forRoute($request);
-        $permission = app(\App\Services\DepartmentRoutePermissionResolver::class)->resolve($request)['permission'];
-        return app(\App\Services\DepartmentAcademicReadService::class)->ownBatchQuery($request->user(), $department, $permission);
+        if ($context) \App\Models\AuditLog::record($action, $batch, $context + ['batch_id' => $batch->id] + $extra);
     }
 }

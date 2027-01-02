@@ -13,7 +13,7 @@ class NotificationController extends Controller
         $page = $request->user()->notifications()->latest()->paginate(min((int) $request->input('per_page', 20), 100));
         return response()->json([
             'success' => true,
-            'data' => collect($page->items())->map(fn ($n) => ['id' => $n->id, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at]),
+            'data' => collect($page->items())->map(fn ($n) => $this->row($n)),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'per_page' => $page->perPage(),
                        'total' => $page->total(), 'unread' => $request->user()->unreadNotifications()->count()],
         ]);
@@ -21,8 +21,14 @@ class NotificationController extends Controller
 
     public function markRead(Request $request, string $id)
     {
-        $request->user()->notifications()->whereKey($id)->firstOrFail()->markAsRead();
-        return response()->json(['success' => true, 'message' => __('messages.marked_read')]);
+        $n = $request->user()->notifications()->whereKey($id)->firstOrFail();
+        $n->markAsRead();
+        return response()->json(['success' => true, 'message' => __('messages.marked_read'), 'data' => $this->row($n)]);   // D365 BELL.2: its type decides the page it opens
+    }
+
+    private function row($n): array
+    {
+        return ['id' => $n->id, 'data' => $n->data, 'read_at' => $n->read_at, 'created_at' => $n->created_at];
     }
 
     public function markAllRead(Request $request)

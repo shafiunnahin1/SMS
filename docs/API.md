@@ -9,9 +9,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 |--------|----------|-------------|
 | POST | /auth/login | লগিন — সব রোল |
 | POST | /auth/logout | লগআউট |
-| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট ইমেইল |
+| POST | /auth/forgot-password | পাসওয়ার্ড রিসেট: ইমেইলে লিংক, ফোনে কোড; শিক্ষার্থীর আইডি দিলে কোড অভিভাবকের ফোনে (D381). উত্তর সবসময় একই |
 | POST | /auth/reset-password | নতুন পাসওয়ার্ড সেট |
 | GET | /auth/me | লগইন ইউজারের তথ্য |
+| POST | /uploads/from-link | লিংকের ফাইল এনে সরাসরি ফেরত দেয় (D394 UPL.3); যেকোনো লগইন করা ব্যক্তি, মিনিটে ১০ বার। body: `url` (https), `types[]` (jpg, png, webp, gif, heic, pdf, xlsx, zip, json, csv, txt, toon), `max_mb` (২০-এর বেশি ধরা হয় না)। উত্তর: ফাইল (`Content-Disposition`-এ নাম) বা 422 `link_*`। কিছু জমা রাখে না, ঠিকানা log-এ যায় না |
 
 ## Super Admin (role: super_admin)
 | Method | Endpoint | Description |
@@ -27,6 +28,29 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | PUT | /super/plans/{id} | প্ল্যান আপডেট |
 | GET | /super/payments | পেমেন্ট লিস্ট |
 | GET | /super/reports/revenue | রেভিনিউ রিপোর্ট |
+| GET | /super/qb/student-sources | D382/D384: শিক্ষার্থী কোন উৎসের প্রশ্ন দেখবে: `types[]` (`type`, `whole`, `questions`, `names[]` = `name`, `label`, `questions`, `open`, `is_new`), `published`, `open_to_students`, `without_source` |
+| PUT | /super/qb/student-sources | পুরো পাতা একসাথে: `{whole: [type], open: [{type, name}]}` (`name` খালি = নামহীন সারি); অডিট `qb.student_sources` |
+| POST | /public/teacher-accounts | D390 TCH.1 (মূল সাইট, লগইন ছাড়া): `{name, phone, password, password_confirmation, accept_terms}` → `{id, phone}` (আড়াল করা); নম্বরে চালু অ্যাকাউন্ট থাকলে 422 `learner_phone_taken` |
+| POST | /public/teacher-accounts/{id}/verify, …/resend | `{code}` → অ্যাকাউন্ট ও ওয়ালেট চালু, `{login_host, login}`; `resend` নতুন কোড পাঠায় |
+| GET, POST | /teacher/wallet, …/recharge-requests, …/bkash, …/gift-coupon | নিজে অ্যাকাউন্ট খোলা শিক্ষকের ওয়ালেট, `/student/wallet`-এর মতোই; আসল প্রতিষ্ঠানে 404। তাঁদের জন্য নিজের প্রোফাইল, নোটিফিকেশন ও নিচের প্রশ্নব্যাংক ছাড়া আর কোনো tenant route খোলা নয় (404) |
+| - | /question-bank/… (নিজে অ্যাকাউন্ট খোলা শিক্ষক, D390 TCH.2) | একই ঠিকানা ও উত্তর: `curriculum`, `questions`, `quote`, `buy`, `buy-many`, `papers…`, `paper-folders…`, `blueprints…`। কেনা যায় শুধু প্রশ্ন, প্রতিষ্ঠানের দামে, নিজের ওয়ালেট থেকে (কম হলে 422 `wallet_insufficient`); কেনা প্রশ্ন ও প্রশ্নপত্র শুধু তাঁর। মন্তব্য, OMR, কনসেপ্ট ও রিসোর্স 404 |
+| GET | /super/wallet/welcome-offers | D390 GIFT.3: শুরুর ব্যালেন্সের অফার: `audience`, `amount`, `first_day`, `last_day`, `budget`, `spent`, `given_count`, `most`, `state` |
+| POST | /super/wallet/welcome-offers | `{audience: institution, teacher বা student, amount, first_day, last_day, budget}`; একই ধরনের অ্যাকাউন্টের চালু অফারের তারিখ মিলে গেলে 422 `welcome_offer_overlap` |
+| PATCH | /super/wallet/welcome-offers/{id} | `{on}`; বাজেট শেষ হলে আর চালু হয় না (422 `welcome_offer_finished`) |
+| GET | /super/wallet/gift-coupons | D390 GIFT.2: `coupons[]` (`code`, `amount`, `max_redemptions`, `redeemed_count`, `last_day`, `audience`, `given`, `most`, `state`), `totals` (গিফট `given`, `spent`, `held`; মডিউল-বিলের `bills_real`, `bills_gift`) |
+| POST | /super/wallet/gift-coupons | `{code?, amount, max_redemptions, last_day, audience: institution, teacher, student বা all, note?}`; `code` না দিলে সার্ভার ৮ অক্ষরের একটি বানায় ও উত্তরে ফেরত দেয় |
+| POST | /super/wallet/gift-coupons/{id}/stop | নতুন ব্যবহার বন্ধ; দেওয়া টাকা থাকে |
+| GET | /wallet/gift | প্রতিষ্ঠানের `gift_balance` ও গিফটের শেষ ১০০টি লেনদেন (admin বা ওয়ালেট পাতার অনুমতি) |
+| POST | /wallet/gift-coupon, /student/wallet/gift-coupon, /parent/children/{id}/gift-coupon | `{code}` → প্রতিষ্ঠান, নিজের বা নিজের সন্তানের ওয়ালেটের গিফট ব্যালেন্সে; এক ওয়ালেটে এক কুপন একবার; পরপর ৫টি ভুল কোডে ১৫ মিনিট বন্ধ (`gift_coupon_*`) |
+| GET | /super/wallet/cash | D390 GIFT.1: ক্যাশ নিয়ে দেওয়া শেষ ৫০টি রিচার্জ: `wallet`, `id`, `name`, `student_id`, `institution`, `amount`, `balance`, `reversed`, `note`, `by` |
+| GET | /super/wallet/cash/find?q= | শিক্ষার্থীর আইডি, নাম বা মোবাইল, অথবা প্রতিষ্ঠানের নাম; সব প্রতিষ্ঠান মিলিয়ে সব মিল (সর্বোচ্চ ৩০, `more`) |
+| POST | /super/wallet/cash | `{key (uuid), wallet: student বা institution, id, amount, note?}` → আসল ব্যালেন্সে সঙ্গে সঙ্গে, এক `key`-তে একবার; অন্য অঙ্কে একই `key` → 409 `cash_already_written`; প্রতিষ্ঠানের নগদ দিন বন্ধ → 409 `day_closed` |
+| POST | /super/wallet/cash/{wallet}/{id}/reverse | `{amount, reason}` → একটি উল্টো সারি; দেওয়া টাকা বা ওয়ালেটের ব্যালেন্সের বেশি নয় (`cash_reverse_range`, `cash_reverse_balance`), একবারই (409 `cash_reversed`) |
+| GET | /super/qb/updates/imports/{id}/questions.json | D391 QBUP.1: একটি আমদানির সব প্রশ্ন JSON ফাইলে: `id`, `file`, `file_index`, `record_index`, `type`, `status`, `question_text`, `labels[]`, `sources[]` |
+| POST | /super/qb/updates | D391 QBUP.2: `file` = JSON, বা `images/` সহ ZIP → `id`; কোনো প্রশ্ন বদলায় না, ফাইল ৭ দিন থাকে। প্রতি প্রশ্নে `id` আর যা বদলাবে: `stimulus`, `answers{ক: …}`, `correct`, `explanation`, `sources[{type}]` |
+| GET | /super/qb/updates/{id} | ফাইলের প্রতিটি প্রশ্ন, ব্যাংকের এখনকার অবস্থার সাথে মিলিয়ে: `row`, `id`, `status`, `state` (`change`, `same`, `error`), `fields[]`, `filled` (ভরা ঘর বদলাবে), `other_text`, `errors[]`, `seen` |
+| GET | /super/qb/updates/{id}/questions?rows[]= | সর্বোচ্চ ৫০টির আগের ও নতুন মান |
+| POST | /super/qb/updates/{id}/apply | `{rows: [{row, seen}], published}` (সর্বোচ্চ ৫০) → প্রতিটির `result`: `done`, `same`, `changed` (দেখার পরে বদলেছে), `published` (টিক নেই), `error`; revision ও অডিট `qb.question.updated_from_file` |
 
 ## Students (role: admin)
 | Method | Endpoint | Description |
@@ -36,6 +60,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /students/{id} | ছাত্রের প্রোফাইল |
 | PUT | /students/{id} | ছাত্র তথ্য আপডেট |
 | DELETE | /students/{id} | ছাত্র নিষ্ক্রিয় করা |
+| POST | /students/{id}/password/show | সিস্টেমের বানানো পাসওয়ার্ড দেখা; শিক্ষার্থী নিজে বদলালে `null` (D381) |
+| POST | /students/{id}/password | নতুন ৮ অঙ্কের পাসওয়ার্ড; সব ডিভাইস থেকে সাইন আউট (D381) |
 | POST | /students/{id}/transfer | TC ইস্যু |
 | POST | /students/promote | বাল্ক প্রমোশন |
 | GET | /students/{id}/card | আইডি কার্ড PDF |
@@ -54,7 +80,8 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /attendance | উপস্থিতি লিস্ট |
 | POST | /attendance | বাল্ক উপস্থিতি এন্ট্রি |
 | PUT | /attendance/{id} | উপস্থিতি সংশোধন |
-| GET | /attendance/report | মাসিক রিপোর্ট |
+| GET | /attendance/report | মাসিক রিপোর্ট: `batch_id`, `month`; `grid` = প্রতিদিনের ছক, `whole=1` = শ্রেণির সব শাখা, `format=pdf` = PDF (D403 ATS.2) |
+| GET | /attendance/sheet | মাসিক হাজিরা শিট, PDF (D403 ATS.1): `batch_id`, `month` (আগের, চলতি বা পরের মাস), `filled=1` = তোলা দিনসহ, `whole=1` = শ্রেণির সব শাখা |
 | GET | /attendance/summary/{studentId} | ছাত্রের সারসংক্ষেপ |
 
 ## Exam & Result (role: admin, teacher)
@@ -77,6 +104,10 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | GET | /fees/dues | বকেয়া লিস্ট |
 | GET | /fees/receipt/{paymentId} | রসিদ PDF |
 | GET | /fees/report | ফি রিপোর্ট |
+| GET/POST | /fees/waivers | ছাড় ও ছাড়ের অনুরোধ (D275; admin দিলে অনুমোদিত, অন্যরা অনুরোধ) |
+| PATCH | /fees/waivers/{id}/approve · /reject · /end | ছাড় অনুমোদন / প্রত্যাখ্যান / শেষ (শুধু admin, D275) |
+
+D275 (ভর্তি ফি, ছাড়, বিনামূল্যে ভর্তি): `fee_categories.completes_admission`, ভর্তি অসম্পূর্ণ (`enrollments.status = pending`, 403 `admission_incomplete`), `POST /students`-এ `waivers`, `POST /fees/collect`-এ লাইনের `discount` (শুধু admin), `GET /students?admission=incomplete` — বিস্তারিত `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
 
 ## Expenses (role: admin, accountant)
 | Method | Endpoint | Description |
@@ -107,9 +138,13 @@ D81: manual expenses require a positive decimal amount. Correction/cancellation 
 ## Notices & SMS (role: admin)
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET/POST/PUT/DELETE | /notices | নোটিশ CRUD |
+| GET/POST/PUT/DELETE | /notices | নোটিশ CRUD; POST-এ `examinees: ssc|hsc|all` = SSC, HSC বা সব পরীক্ষার্থী, প্রতিটি শাখায় একটি নোটিশ (BRD.3, D397) |
 | POST | /sms/send | SMS পাঠানো |
-| GET/POST | /messages | মেসেজিং |
+| GET | /messages | D374 MSG.1 (parent, teacher): এখন যাঁকে লেখা যায় ও পুরোনো কথোপকথনের তালিকা `{user_id, name, children, can_write, unread, last_at}` |
+| GET | /messages/{id}?before= | একটি কথোপকথন (৫০টি করে) `{person, can_write, messages, more, opened_by_admin: [তারিখ]}`; খুললে অন্য পক্ষের বার্তা পড়া হয়েছে ধরা হয় |
+| POST | /messages | `{to_user_id, body (≤ 1000)}`; সন্তানকে এখন না পড়ালে 403 `message_not_allowed` |
+| GET | /admin/messages/people?search= | D375 (শুধু প্রতিষ্ঠানের অ্যাডমিন): বাছার জন্য অভিভাবক ও শিক্ষক; কে কাকে লিখেছেন তা বলে না |
+| POST | /admin/messages/open | D375: `{parent_user_id, teacher_user_id, reason (≤ 255)}`; একটি কথোপকথন, শুধু পড়ার জন্য; প্রতিবার অডিট লগে `messages.opened` |
 
 ## Payment Gateway
 | Method | Endpoint | Description |
@@ -329,9 +364,26 @@ PATCH /user/whatsapp                   → WhatsApp number & enable
 
 ### Bulk Operations
 ```
-POST /fees/reminder/preview            → Due students preview
-POST /fees/reminder/send               → Bulk SMS dispatch
-GET  /fees/reminder/history            → SMS reminder log
+GET  /fees/reminders?page=             → আগের রিমাইন্ডার ও পাতার অপশন   [admin বা টিক দেওয়া ব্যক্তি; module:fees; DUE.1, D377]
+GET  /fees/reminders/students?program_id=&batch_id=&min= → যাদের বকেয়া আছে, অঙ্ক ও শেষ রিমাইন্ডারসহ (একবারে এক শ্রেণি বা শাখা)
+POST /fees/reminders/estimate { ids }  → কত জন পাবেন, SMS-এর সর্বোচ্চ খরচ ও ওয়ালেট; কিছু সংরক্ষণ হয় না
+POST /fees/reminders { ids, sms: none|unseen|now, days?: 1-7, confirm? } → বেল ও পুশ এখনই; SMS বাছাইমতো
+GET  /fees/reminders/{id}/report?status=&page=   GET /fees/reminders/{id}/people?seen=yes|no&page=
+POST /fees/reminders/{id}/estimate   POST /fees/reminders/{id}/sms { confirm? } → না-দেখাদের SMS এখনই
+POST /fees/reminders/{id}/cancel       → যে SMS এখনো যায়নি তা বাতিল
+GET  /academic/years/{id}/moves        → { started, needs_confirm, moved, ready, stuck, not_promoted_count, classes: [{program, group, moved, ready, stuck: [{id, name, roll, reason}]}], not_promoted: [{program, students}] }   [YR.1, D399: শুরু হওয়া বছরে কে গেছে, কে যায়নি ও কেন; অ্যাডমিন]
+POST /academic/years/{id}/moves { ready }   [202; প্রথমবার সদ্য দেখা সংখ্যা লাগে, না মিললে 409 year_moves_changed; কাজ queue-তে শ্রেণি ধরে]
+GET  /fees/examinees                   → { students, first_stage, exams: [{exam: ssc|hsc, students, first_stage}], heads: [{id, name, frequency, on, since: {ssc, hsc}}] }   [BRD.1, D397; BRD.5, D402: SSC ও HSC আলাদা; শিক্ষাবর্ষের পরে SSC/HSC পরীক্ষার্থীদের ফি; মাসিক বেতন কখনো নয়]
+PUT  /fees/examinees/heads/{id} { on, exam?: ssc|hsc }   [exam না দিলে দুই দল; শুধু অ্যাডমিন নিজে; মাসিক ফি চলতি মাস থেকে]
+GET  /fees/examinees/first-stage?exam= → { on, students, total, rows: [{id, student_id, name, roll, batch, items: [{name, count}], amount}] }   [নবম/একাদশের বাকি; শুধু অ্যাডমিন নিজে]
+PUT  /fees/examinees/first-stage { on, exam?, students, total }   [চালু করতে সদ্য দেখা সংখ্যা ও মোট লাগে; না মিললে 409 examinee_dues_changed]
+GET  /fees/past-years                 → { years: [{id, name, on}] }   [YR.3, D399: শেষ হওয়া শিক্ষাবর্ষের বাকি ফি; গত ১২ মাসে শেষ হয়েছে বা আগে ঠিক করা হয়েছে এমন বছর; শুধু স্কুল-কলেজ]
+GET  /fees/past-years/{id}            → { id, name, on, students, total, rows: [{id, student_id, name, roll, batch, items: [{name, count}], amount}] }   [শুধু অ্যাডমিন নিজে]
+PUT  /fees/past-years/{id} { on, students, total }   [চালু করতে সদ্য দেখা সংখ্যা ও মোট লাগে; না মিললে 409 examinee_dues_changed]
+GET  /fees/reminders/settings          → { settings: {on, days, hour, who: all|ticked, sms, sms_days}, next_at, chosen: [{id, name, choice}] }   [DUE.2, D377 (3)]
+PUT  /fees/reminders/settings { on, days: [1-28], hour: 7-21, who, sms, sms_days: 1-7 }   [শুধু অ্যাডমিন নিজে; পাতায় টিক পাওয়া কেউ নন]
+PUT  /fees/reminders/choice { ids, choice: include|exclude|null }   [শুধু অ্যাডমিন নিজে]
+GET  /fees/reminders/next              → আজ গেলে কত জন পেতেন ও SMS-এর সর্বোচ্চ খরচ; কিছু সংরক্ষণ হয় না
 POST /students/import/sync   [SUPERSEDED R16 -> /imports kind=students] → Excel student import (sync)
 GET  /students/import/template   [SUPERSEDED R16 -> /imports kind=students] → Import template download
 GET  /students/import/logs   [SUPERSEDED R16 -> /imports kind=students] → Import history
@@ -414,7 +466,7 @@ POST  /super/institutions/{id}/theme/favicon → Super Admin: upload institution
 GET   /super/institutions/{id}/theme/history → Theme change audit log
 POST  /super/institutions/{id}/theme/reset   → Reset to default theme
 GET   /admin/theme                      → Institution Admin: view own theme
-PUT   /admin/theme                      → Institution Admin: update own theme (Pro+ only)
+PUT   /admin/theme                      → Institution Admin: update own theme (every institution, D374)
 GET   /theme/public                     → Public: unauthenticated, used by Login page
 ```
 
@@ -455,8 +507,8 @@ POST     /subscription/sms-credits       → buy prepaid SMS credits
 
 ### Theme & Layout — docs/THEMING.md
 ```
-GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout
-POST     /admin/theme/preset             POST /admin/theme/logo | /favicon
+GET|PUT  /admin/theme                    PUT  /admin/theme/tokens     PUT /admin/theme/layout | /pack
+POST     /admin/theme/preset             POST /admin/theme/logo
 GET|POST /super/theme-presets            PUT|DELETE /super/theme-presets/{id}
 ```
 
@@ -467,13 +519,22 @@ POST     /admin/domains/{id}/verify      POST /admin/domains/{id}/primary
 PUT      /admin/slug
 GET      /super/domains                  POST /super/domains/{id}/approve | /reject | /disable | /recheck
 POST     /super/institutions/{id}/domains
-GET      /api/internal/tls-check?domain= (loopback only, outside /v1)
+GET      /api/internal/tls-check?domain= (D270 — superseded, not built)
+```
+D270 (CDM.1): `verify` reads the Cloudflare for SaaS custom hostname (no DNS lookup); ready only when its `status` and `ssl.status` are both `active`. `GET /admin/domains` returns each row with `dns: {type: CNAME, name, value: cname_target}` and `meta: {default_url, primary_url, cname_target, max_domains, require_approval}`; `cloudflare_hostname_id` is never returned. `POST /admin/domains` and `.../verify` are throttled 6/min. Removal deletes the Cloudflare hostname first. Errors: `docs/API-ERRORS.md` "Custom domain".
+
+D281 (CDM.3): buying a domain here — `GET /admin/domain-purchases`, `POST /admin/domain-purchases/check {domain}` (20/min), `POST /admin/domain-purchases {domain, amount}` (6/min; `feature:custom_domain`, admin); Super Admin `GET|PUT /super/domain-purchase-settings {enabled, usd_rate, fee}` and `GET /super/domain-purchases`. Rules: `docs/modules/custom-domain.md` Part H.
+```
 ```
 
 ### Settings & Super Admin Additions
 ```
 GET|PUT  /admin/settings/terminology     → institutions.terminology
 GET|PUT  /admin/settings/general         → institutions.settings (fee_proration, use_programs, student_portal, use_gpa)
+GET      /admin/settings/legal            → D379 LGL.1: the drafts of the privacy policy and the terms (bn, en), when and by whom published; real admin only
+PUT      /admin/settings/legal/{doc}      → {bn, en}: keep a draft; doc = privacy | terms
+POST     /admin/settings/legal/{doc}/publish → {bn, en}: save and publish (bn required)
+GET      /public/legal/{doc}?locale=      → no login, the institution's host: {text, locale, published_at} or null before the first publish
 PUT      /super/institutions/{id}        → now also: institution_type, enabled_modules
 POST     /super/institutions/{id}/sms-credits
 GET      /super/institutions?institution_type=&plan=&status=
@@ -507,7 +568,59 @@ Fee collection (`docs/templates/laravel-core-files.md` → "Revision 6.2 FeeServ
 ### SMS Sender ID — docs/modules/notifications.md
 ```
 GET|PUT|DELETE /admin/settings/sms-sender
+GET|PUT /admin/settings/push                   admin; {enabled?, events?: {<event>: bool}} -> {enabled, ready, events}; ready = Firebase is set on the server (D365 PUSH.1)
+PUT  /push-device                              every signed-in person of an institution, own phone or browser; {device_uuid, platform: android|ios|web, app_version, push_token|null} -> {registered}; 409 device_revoked; never returns the token (D365 PUSH.1, D378 WPUSH.1)
+                                               in the web session of an app phone it also makes the login lasting: HttpOnly cookie lasting_login (host only, path /api, 400 days); so do POST /auth/login, GET /auth/me and POST /presence/browser in an approved attendance browser (D383 (7) WIFI.4; docs/AUTHORIZATION.md)
+DELETE /push-device                            {device_uuid} -> {registered: false}
+# The weekly holiday of everybody (D386 HRS.1; module academic_calendar)
+GET|PUT /holidays/weekly                       admin; {days: [5]} ISO days, 1 = Monday, [] = none; 422 on days for [] while attendance by the router is on
+GET|PUT /institution-hours                     admin (D386 HRS.2); {regular: {teacher_start, teacher_end, staff_start, staff_end, student_start, student_end, programs: [{program_id, start, end}]}, special: [{name, from, to, + the same}]}; PUT replaces all; 422 on the field for overlapping dates, an end before its start, a class twice or an empty special set; the regular start of teachers and staff is the one of /presence/settings
+GET  /calendar                                 signed in also: hours: [{class, name, from, to, start, end}], the reader's own (teacher, student, a parent's children)
+GET  /attendance                               the sheet also says weekly_holiday: bool; a warning only, saving is not blocked
+
+# Attendance by the institution's Wi-Fi router (D383 WIFI.1; module teacher_attendance). A phone needs a teacher or staff record, else 403 presence_not_staff
+POST /presence/phone                           own phone, from the site inside the app; {device_uuid, app_version, agreed?} -> {status: approved|pending|refused|revoked|replaced, path, and when approved: key, salt, away_minutes, routers: [{id, hash}]}. The key is shown once; first phone approved, a further one waits for the admin
+DELETE /presence/phone                         {device_uuid}: ends the key; the approval stays
+POST /presence/browser                         WIFI.3 (D383 (5)), this browser as the own attendance device; {agreed} -> {status} and the HttpOnly cookie presence_browser (host only, path /api, 400 days); 409 presence_browser_off | presence_phone_taken, 422 presence_consent_needed. One device per person, phone or browser: the first approved, a further one waits for the admin
+POST /presence/browser/mark                    {event: in|out}, now; 409 presence_browser_off | presence_browser_unknown, 422 presence_not_school (the public address is not the one an approved phone on a saved router showed in the last 15 minutes; IPv6: the same /64) | presence_day_off | presence_not_in_yet
+GET  /presence/me?date=                        own day: row, gaps, phones, browser ({status} or null = off), by_hand, start and end of that date (D386 HRS.2); null without a teacher or staff record
+PUT  /presence/by-hand                         WIFI.2, own choice "I give attendance by hand"; {on}: no reminder about the phone; the admin sees it in /presence/days
+POST /presence/events                          no login: Authorization: Bearer <attendance key>, 60 a minute per key; {sent_at, events: [{id (uuid), event: in|out|seen, source: wifi|button, router_id, occurred_at, age_seconds|null}]} (1-200) -> {results: [{id, status: saved|duplicate|review|seen|too_old|unknown_router|not_working_day|off}], mode, away_minutes, routers}. `bssid`/`ssid` anywhere = 422; 401 only for a key that is void for good
+POST /presence/status                          same key; {permission: always|foreground|denied|default, location: bool}
+GET|PUT /presence/settings                     admin; {mode: off|trial|on, teacher_start, staff_start, late_minutes, away_minutes, browser, weekly_holidays}; the site sends weekly_holidays only without the module academic_calendar, else it is entered by PUT /holidays/weekly (D386 HRS.1), and the start times by PUT /institution-hours (HRS.2); GET also gives today: {name, teacher_start, staff_start}, the times that count today; `on` = 422 while a start time, the weekly holidays or a router is missing; and browser_check: {here, known_at} (WIFI.3): does the asking browser match a router now, and when the school's address was last heard; never the address
+GET|POST /presence/networks                    admin; {bssid, ssid?, label?}
+POST /presence/networks/{id}/revoke            admin
+GET  /presence/phones                          admin; those waiting first
+POST /presence/phones/{id}/decision            admin; {decision: approve|refuse|revoke}
+GET  /presence/gaps?date=&status=              admin
+POST /presence/gaps/{id}/decision              admin; {decision: approve|reject, note?} -> a new row over the old one; 409 when decided already
+GET|POST /presence/requests                    WIFI.6, own requests; {date (today or 3 days before), check_in?, check_out?, reason?}; 409 attendance_request_waiting when one waits for that day
+POST /presence/requests/{id}/cancel            own, while it waits
+GET  /teacher-attendance/requests/{teacher|staff}?status=   WIFI.6; admin, page tick t-att, or the key staff.{teacher|staff}_attendance.store; with the row the day has by now
+POST /teacher-attendance/requests/{teacher|staff}/{id}/decision   same; {decision: approve|reject, status?: present|late, check_in?, check_out?, note?}; the first decision holds (409); 403 own_matter
+POST /teacher-attendance/cancel, /hr/staff-attendance/cancel   WIFI.6; {teacher_id|staff_id, date, note?}: the entry goes, its values stay in the audit log, no router or device fills the day again
+GET  /presence/days?date=                      admin; what the phones say for a day beside the attendance rows, also in the trial; each person with by_hand and phone: none|unknown|off|on (WIFI.2)
+GET  /presence/review                          admin; {clock, payroll, silent, together}
+GET|PUT /alarm                                 every signed-in person of an institution, own choice (D386 WAKE.1); {on?, minutes? 5-180} -> {institution_on, applies, on, minutes, min, max, missing: null|weekly|hours, times: [the moments of the next 14 days]}
+GET|PUT /admin/settings/alarm                  admin; {enabled} -> {enabled, weekly_set}
+GET|PUT /push-preference                       every signed-in person of an institution, own choice; {on} -> {offered, on, web}; offered = the institution's push switch is on (D365 PUSH.2); web = the public Firebase values for a browser {project_id, api_key, app_id, sender_id, vapid_key}, or null when one is not set (D378 WPUSH.2)
+PUT|DELETE /writer/push-device                 content_writer, content_moderator, super_admin on the central host, own browser; as /push-device, platform: web only, kept in platform_push_devices (D378 WPUSH.3)
+GET|PUT /writer/push-preference                the same people, own choice; {on} -> {offered, on, web}; offered = the server has the public Firebase values (D378 WPUSH.3)
 GET  /super/sms-senders?status=pending        POST /super/institutions/{id}/sms-sender/approve | /reject
+GET|POST /student/qb/lists                     D387 QBL.1, the student's own; the favourites first (name null); total and read count only questions the student may see; POST {name}: 422 qb_lists_full (50)
+PUT|DELETE /student/qb/lists/{id}              422 qb_list_fixed on the favourites
+PUT|DELETE /student/qb/lists/{id}/questions/{questionId}   a question the student may see, bought or not; 422 qb_list_full (500)
+PUT|DELETE /student/qb/lists/{id}/reminder     D387 QBL.2, Bangladesh time: {at: 'YYYY-MM-DDTHH:MM'} once (to come, within a year) or {days: [1..7], time: 'HH:MM'}; `reminder` {at, days} on each list
+POST /student/qb/lists/{id}/read               marks the whole list read; {marked: [ids]} = those not read before
+PUT|DELETE /student/qb/reads/{questionId}, POST /student/qb/reads/undo {question_ids}
+GET  /student/qb/questions                     also ?list_id=&read=0|1; each row has read, list_ids and comments (their number; null while the answer is not open, or comments are off)
+GET|POST /student/qb/questions/{id}/comments   D387 QBL.3; ?page=; POST {body, parent_id?} (1000 characters, 30 a day; no phone number, email or link). A comment: id, body, role, class, name (own institution only), mine, reported, hidden, removed, created_at, replies
+DELETE /student/qb/comments/{id}               an own comment            POST /student/qb/comments/{id}/report   once a person; 3 reports hide it
+the same four under /question-bank             admin, teacher; for a question the institution has bought
+GET /question-bank/comment-reviews             admin (page qb-comments): reported or hidden comments written in the institution; PUT /{id} {hidden}; PUT /question-bank/comment-settings {enabled}
+GET  /writer/comments                          D389 QBL.4: central host; super_admin, content_moderator, content_writer (only comments on the own questions); ?waiting=1&page=; a comment with question and replies, role and class only; meta.waiting
+POST /writer/comments/{id}/reply {body}        the answer of the question bank team; every reader sees it with role platform, without a name; the commenter gets the bell and a push        DELETE /writer/comments/{id}   an own answer
+GET /super/qb/comment-reviews                  super_admin: of every institution, with its name, without the writer's; PUT /{id} {hidden}
 ```
 
 ### Public Website & Admission — docs/modules/public-website.md
@@ -530,13 +643,16 @@ Request header: Accept-Language (sent by the SPA); response header: Content-Lang
 
 ### Revision 8 — UI Pack
 ```
-PUT  /admin/theme/pack          { ui_pack }      [admin, feature custom_branding]   - must be compatible with the effective layout_key (422 otherwise)
+PUT  /admin/theme/pack          { ui_pack }      [admin, every institution: D374]   - must be compatible with the effective layout_key (422 otherwise)
 GET  /admin/theme               → …, available_packs:[{key,label,layouts}]
 (Super Admin: PUT /super/institutions/{id}/theme also accepts ui_pack)
 ```
 
 ### Revision 6.3 — Exam Subjects (schedule & marks)
 ```
+GET  /exams/batch-options?program_id=&exam_group_id= → { options: [{id, year, current, exam: ssc|hsc|null}], first }   [BRD.2, D397: নতুন পরীক্ষা কাদের; POST /exams-এ academic_year_id?]
+GET  /exams/batches?exam_group_id=|exam_id=     → [{id, name, program, section, group, start_date, end_date, marks, academic_year_id, options}]   [BRD.2, D398: শুধু অ্যাডমিন; শর্ত ছাড়া যাদের ব্যাচ ঠিক হয়নি]
+PUT  /exams/batches { exam_ids, academic_year_id }   [সব কটি বা একটিও নয়; 422 exam_batch_marks_outside | exam_batch_not_offered]
 GET  /exams/{id}/subjects                      → [{subject_id, name, full_marks, pass_marks, exam_date, start_time, end_time, room, components}]
 PUT  /exams/{id}/subjects                      → edit schedule / full & pass marks / components (only while exam.status = upcoming|ongoing)
 GET  /exams/{id}/subjects/{subjectId}/entry    → students (via active enrollments in the exam's program/batch) + existing marks + limits
@@ -651,8 +767,11 @@ Public:  GET /public/admission/status?application_no=&phone=   GET /public/admis
 # data-migration
 GET|POST /imports   GET /imports/{id}   PUT /imports/{id}/mapping   POST /imports/{id}/dry-run|run|rollback   GET /imports/{id}/errors.xlsx   GET /imports/templates/{kind}.xlsx
 # communication-plus  (module sms / notices)
-GET|POST|PUT /sms/templates   POST /sms/templates/{id}/preview   GET|POST /sms/campaigns   POST /sms/campaigns/{id}/estimate|schedule|send|cancel   GET /sms/campaigns/{id}/report
-GET  /sms/emergency/estimate   POST /sms/emergency { template_id|body, audience, confirm_word }   [admin]      POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
+GET|POST /sms/templates   PUT /sms/templates/{code}   POST /sms/templates/preview { code?, locale, text }   [admin বা টিক দেওয়া ব্যক্তি; CPL.1, D374 (4)]
+GET|POST /sms/campaigns { id? (একটি খসড়া), title, template_id?, body, audience: { type: all_parents|program|batch|dues|staff|examinees_ssc|examinees_hsc|examinees, ids? } }   [admin বা টিক দেওয়া ব্যক্তি; CPL.2, D374 (5)]
+POST /sms/campaigns/{id}/estimate|send { confirm? }|schedule { scheduled_at: Y-m-dTH:i (Asia/Dhaka), confirm? }|cancel   GET /sms/campaigns/{id}/report?status=sent|failed&page=
+GET /sms/emergency   POST /sms/emergency/estimate { body, audience }   POST /sms/emergency { body, template_id?, audience, confirm_word }   POST /sms/emergency/{id}/all-clear   GET /sms/emergency/{id}/report?status=sent|failed&page=   [admin বা টিক দেওয়া ব্যক্তি; CPL.3, D374 (6)]
+POST /webhooks/sms/{provider}   (central; inactive until a provider adapter exists)
 POST /notices/{id}/ack   GET /notices/{id}/receipts   POST /notices/{id}/remind-missing
 # quick-wins
 GET  /public/verify/{code}   (certificate / TC verification, throttled)      PUT /auth/ui-preferences { font_scale, high_contrast, dyslexia_font, reduce_motion, wide_spacing }
@@ -679,7 +798,13 @@ GET /results/marksheet/{studentId}?exam_id=             [admin, teacher, parent(
 GET  /hr/leave-types                     POST /hr/leave-types      PUT /hr/leave-types/{id}
 GET  /hr/leaves?status=&type=&id=        POST /hr/leaves           GET /hr/leaves/balance?type=&id=
 PATCH /hr/leaves/{id}/approve | reject | cancel
-GET  /teacher/leave                      POST /teacher/leave
+GET  /teacher/leave                      POST /teacher/leave       # D366: `draft: true` keeps it as the applicant's own draft
+                                         # D366: POST /hr/leaves with `approve: true` (and `cover_choices`) enters and approves in one step
+GET  /hr/leaves/cover-plan?user_id=&from_date=&to_date=                      GET /hr/leaves/cover-plan/candidates?user_id=&routine_id=&occurrence_date=   # D366, module substitution
+                                         # D393: both POSTs take the optional `leave_address` (255), refused on PATCH; it is in the leave rows only, never in the substitution answers
+                                         # D393: balance rows = leave_type_id, name, year, allowed, used, remaining, pending; GET /teacher/leave adds the teacher's own as `balance`
+GET  /hr/leaves/{id}/application.pdf     GET /teacher/leave/{id}/application.pdf   # D393: the application on paper; a draft (thrown away or not) -> 404; the teacher's rows carry `printable`
+PATCH /teacher/leave/{id}/submit         # D366: hands the own draft in; not a draft any more -> 409 leave_conflict
 
 ### R3.1 expense request/report details (D81)
 
@@ -751,12 +876,12 @@ This section refines only existing/materialized slot mutations. It does not defi
 
 | Action | Method and future path | Body besides expected_versions | Allowed leave / slot state | Result state / event |
 |---|---|---|---|---|
-| nominate | PUT /hr/leaves/{leave}/substitution-slots/{slot}/nomination | substitute_teacher_id | own pending / unassigned,nominated | nominated / nomination_set |
-| clear_nomination | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/nomination | none | own pending / nominated | unassigned / nomination_cleared |
-| offer | PUT /hr/leaves/{leave}/substitution-slots/{slot}/offer | substitute_teacher_id; reason when replacing confirmed | approved / unassigned,offered,confirmed | offered / offer_created, or cover_replaced from confirmed |
-| clear_offer | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/offer | reason when clearing confirmed | approved / offered,confirmed | unassigned / cover_cleared |
-| accept | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/accept | none | approved / offered, own current target | confirmed / offer_accepted |
-| decline | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/decline | optional reason | approved / offered, own current target | unassigned / offer_declined |
+| nominate | PUT /hr/leaves/{leave}/substitution-slots/{slot}/nomination | substitute_teacher_id | own draft or pending / unassigned (D366: a request, no silent proposal; an open request to another teacher is taken back first) | offered / offer_created |
+| clear_nomination | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/nomination | none | own draft or pending / offered,confirmed (D366; `nominated`: rows from before) | unassigned / cover_cleared (nomination_cleared from nominated) |
+| offer | PUT /hr/leaves/{leave}/substitution-slots/{slot}/offer | substitute_teacher_id; reason when replacing confirmed | approver (D366: the admin, or `edit` on the `leave` page): pending or approved / unassigned,nominated,offered,confirmed; others with the right: approved / unassigned,nominated,offered,confirmed | approver: confirmed / cover_assigned, or cover_replaced from confirmed; others: offered / offer_created, or cover_replaced from confirmed |
+| clear_offer | DELETE /hr/leaves/{leave}/substitution-slots/{slot}/offer | reason when clearing confirmed | approver: pending or approved; others: approved / offered,confirmed | unassigned / cover_cleared |
+| accept | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/accept | none | draft, pending or approved (D366) / offered, own current target | confirmed / offer_accepted |
+| decline | PATCH /hr/leaves/{leave}/substitution-slots/{slot}/decline | optional reason | draft, pending or approved (D366) / offered, own current target | unassigned / offer_declined |
 
 Only `expected_versions`, the specified target and bounded reason are accepted fields. Expected versions is exactly `{ "slot": "positive-decimal-version", "source": "lowercase-sha256" }`; target IDs are positive decimal strings. Reason is trimmed, nonempty when required, maximum255 Unicode code points; it is sensitive audit/history data, never routine request logging. Canonical action names are the table's action column. Resource is `{type:"leave_substitution_slot",leave_id:routeLeaveId,id:routeSlotId}`; context has institution_id, user_id and selected department_id or explicit null for a nonstaff branch. Payload includes only the action's validated fields, with absent optional reason normalized to null. All IDs/versions are strings. Unknown fields, numeric identifiers, missing key/version/digest and malformed data are422 validation_failed. GET/list response design must expose these preconditions safely before any route can become executable.
 
@@ -806,3 +931,81 @@ This section supersedes the earlier missing source_refreshed enum/source-context
 On initialization, capture program/batch/subject from the validated server-bound source routine. Subsequent nomination/offer/accept/decline/clear/cancel events copy the slot version's accepted source snapshot, not arbitrary body values. A source-changing writer must capture the previous snapshot before mutating the routine; source_invalidated history records that old context even if the routine row now points elsewhere. Successful explicit reviewer refresh captures newly validated current source context and interval/room into a new source_refreshed/result_status unassigned event, clears target, increments version and retains all old accepted/invalidated events. Slot/leave/routine/date/original-Teacher identity is unchanged; no silent revival or automatic offer/confirmation. Later ordinary events copy this new source snapshot until another invalidation.
 
 These fields preserve source identity, not immutable display names. Parent renames do not rewrite event IDs; joining current names must not be presented as historical labels. Do not enforce old snapshot program/batch relationships by joining today's potentially moved parent rows; validate the source tuple when writing it, while composite FKs enforce tenant identity over retained history. Ordinary hard deletion of referenced program/batch/subject is blocked by history FKs; use existing archive/in-use behavior. Future authorized tenant purge must remove events before slots/operations and all referenced parents. Current operational export still excludes all three design-only tables; portable remapping/replay safety remains gated. No repair of historical app data is performed here.
+
+
+## D199 leave-linked substitution: read surfaces (design; no route registered yet)
+
+D199 (owner, 2026-11-09) chooses this leave-linked design over the simple `substitutions` table and closes the read/picker gate. All paths are relative to `/api/v1`, require the `substitution` module (and `hr_payroll` for `/hr/*`), and bind tenant -> leave -> slot from the route; foreign or mismatched nesting is 404. No read writes anything, takes no Idempotency-Key and grants no mutation. The first implementation exposes only the tenant principal (admin) as reviewer, the applicant Teacher for their own leave and the target Teacher for their own offers; the `institution_staff` duty branch stays closed (403) until a department resource-binding rule is approved (see `docs/AUTHORIZATION.md` D199).
+
+| Read | Path | Who | Returns |
+|---|---|---|---|
+| slots of one leave | `GET /hr/leaves/{leave}/substitution-slots` | admin; the applicant (own leave only) | `occurrence_scope` digest for the leave-wide actions, then per slot: `id`, `version`, `status`, `occurrence_date`, `source_start_time`, `source_end_time`, `source_room_no`, `routine_id`, current `program`/`batch`/`subject` names (labelled current, never historical), `substitute` `{id,name}` or null, `source` digest, latest event `type` and `reason_code` |
+| slots needing cover | `GET /hr/substitution-slots?from=&to=&status=` | admin | future slots of approved leaves, `status` in `unassigned` (default) or `offered`, range at most 31 days (default today .. +7), ordered by date, start time, id; 50 per page; same per-slot fields plus `leave_id` and the applicant's name |
+| my offers | `GET /teacher/substitution-offers` | the target Teacher | own `offered` slots and own `confirmed` future slots: `leave_id`, slot `id`, `version`, `status`, date, start/end, room, current program/batch/subject names, original Teacher name, `source` digest, `leave_approved` (D366: false = asked before approval, no class yet) |
+| candidate picker | `GET /hr/leaves/{leave}/substitution-slots/{slot}/candidates` | admin (approved leave); the applicant (own draft or pending leave, to send a request, D366) | at most 100 `{id,name}` of active, real, uniquely user-linked Teachers of the tenant, excluding the original Teacher and the applicant, who on that date have no overlapping routine period that weekday (strict `start < end AND end > start`), no pending or approved leave covering the date, and no `offered` or `confirmed` slot at an overlapping time |
+
+Never returned: leave reason, leave type, medical or contact data, payroll, other Teachers' leave or calendar details. A candidate list is advisory; every mutation rechecks availability under the institution lock (P3). The `occurrence_scope` and `source` digests are exactly the D96/D99 values the mutation contract requires in `expected_versions`, computed by the server under no lock; a later write rejects a stale digest with 409 `substitution_version_conflict`.
+
+
+## D366 leave drafts and requests before approval (LCR.1)
+
+A Teacher's own leave may be a `draft` (`leave_applications.status`). It is its applicant's alone: every reviewer read and write answers 404, the list leaves it out, no approver is told; it uses no balance, does not make the applicant unavailable and its slots never stand in the way of a leave that was handed in. One draft per day per person. On a draft or pending leave the applicant sends a request (`nomination`), the asked Teacher accepts or declines, and after accepting only the applicant (or later an approver) clears it. An agreement on a leave that is not approved gives no period and no attendance right. `submit` checks the overlap and the yearly limit again, keeps every slot and its answer, and only then tells the approvers. `PATCH /hr/leaves/{id}/cancel` by the applicant throws a draft away without a reason: the asked Teachers are told, the reviewers never see it. Requests, answers and withdrawals before approval go to the bell and push, and by SMS only as the event `cover_request` says (`GET/PUT /admin/settings/sms-events`; off at first); whoever did the step is not told of it.
+
+## D366 the approver's side (LCR.2)
+
+This amends "offered, never confirmed" of the materialization contract above. On approval, a period without a choice, or whose choice is the Teacher already there, keeps its answer: `confirmed` stays confirmed when that Teacher is still available (otherwise `unassigned` / `cover_cleared` and a `cover_gaps` row with the reason), `offered` keeps waiting. A choice of null empties the period. Any other choice is `confirmed` at once (`cover_assigned`, or `cover_replaced` from confirmed). A period whose routine changed since the hand-in (its slot was cancelled) is reopened with its present time and is a gap unless chosen; it is not required in `cover_choices`. The Teacher of every confirmed cover is told at the approval (text `cover_assigned`).
+
+Approvers are the admin and every active user with `edit` on the `leave` page; the cover routes are open to that page. The `substitution` page alone, or the department duty key, asks as before (`offered`). Nobody approves a leave of their own, or enters one with `approve`: 403.
+
+`POST /hr/leaves` with `approve: true` creates and approves one leave in one transaction, with `override`, `override_reason` and, for a Teacher, `cover_choices`; the approvers get no "new request", the person gets "approved"; the audit has `leave.requested` and `leave.approved`, both with `entered`. One `Idempotency-Key` covers the whole step. `cover-plan` lists a Teacher's not-started periods on the working days of the dates (at most 93 days), before there is a leave; `candidates` is the picker for one of them.
+
+
+## D199 leave-linked substitution: notifications (in-app only)
+
+Every notified transition writes one in-app database notification (`App\Notifications\GeneralNotification`, type `leave_substitution`) **inside the same transaction** as its event, not afterCommit, so the event and its notice commit or roll back together; there is no SMS and no separate outbox or delivery table (SMS for covers needs a later decision). The notification data carries `delivery_key` = `leave-substitution:{institution_id}:{event_id}:{recipient_user_id}:database`; before inserting, the writer skips a recipient whose `delivery_key` already exists, so a D99 replay or a retried transaction never adds a second notice. Recipients per event: `offer_created` and `cover_replaced` -> the new target only; `offer_accepted`, `offer_declined` -> the reviewer who made the offer and the applicant; `cover_cleared`, `source_invalidated`, `substitute_leave_invalidated`, `leave_cancelled`, `leave_rejected` -> the affected old target (if any) and the applicant; `source_refreshed` -> the active admins; `nomination_set` / `nomination_cleared` / `slot_created` / `leave_approved` -> nobody. Body: date, time, class/subject names, the other Teacher's name and the status - never the leave reason. Opening the notice rechecks live access; an obsolete offer notice cannot be accepted (the slot version check refuses it).
+
+
+## D199 leave-linked substitution: source refresh exposure and retries
+
+`PATCH /hr/leaves/{leave}/substitution-slots/{slot}/refresh-source` (the D96 contract above) becomes exposable in the same release as the other cover actions, for the admin only, once the read surface above shows the latest event type and reason code it needs. Deadlock retry: MySQL error 1213 (deadlock) and 1205 (lock wait timeout) are the only recognized transactional concurrency failures; the whole transaction reruns at most 3 times with the same operation identity, then 409 `substitution_retry_required`. Every other error is final.
+
+
+## D199 leave-linked substitution: export, import and purge
+
+Tenant purge order (`TenantPurgeService::ORDER`): `leave_substitution_events`, then `leave_substitution_slots`, then `leave_substitution_operations`, all before `leave_applications`, `routines`, `teachers`, `programs`, `batches`, `subjects`, `institution_departments` and `users`. The institution export (D38, EXP.1) does **not** carry the three tables: cover history and request receipts are not portable (their digests bind tenant, actor and resource IDs), so an import into a new institution starts with no slots; the export manifest lists them as `not_exported` with this reason. This keeps D99's fail-closed rule and needs no ID remapping.
+
+
+## RM mobile API (D268, D269; spec only, no route registered)
+
+Paths are relative to `/api/mobile/v1` (a separate versioned prefix; the web API `/api/v1` is unchanged). The app calls each institution on its own host - `{slug}` subdomain or active custom domain - and the tenant is resolved from the Host exactly as on the web (`docs/architecture/tenancy.md`); there is no mobile API on the central host. Bearer token issued per phone (`mobile_devices`; owner answer 2026-10-07), tenant and role from the token, never from the body. Built only by an owner-approved RM plan task. Behaviour and the sync envelope: `docs/modules/mobile-app.md` sections 3-9 and 16; bus GPS: `docs/modules/advanced-features.md` section 3; push: `docs/modules/notifications.md`; consent: `docs/legal/privacy-and-consent.md` section 3.1. Error codes: `docs/API-ERRORS.md` "RM mobile".
+
+| কাজ | পথ | কে | নোট |
+|---|---|---|---|
+| লগইন | `POST /auth/login` | প্রতিষ্ঠানের সব ভূমিকা (শুধু-ওয়েব ভূমিকা ছাড়া, §১) | body: লগইন-পরিচয়, পাসওয়ার্ড, `device_uuid`, `app_version`, `platform`; উত্তর: token, `mobile_device` id; শুধু-ওয়েব ভূমিকা `403 role_not_available_on_mobile` |
+| লগআউট | `POST /auth/logout` | নিজে | এই ফোনের token বাতিল, push-token মোছা |
+| প্রতিষ্ঠান চেনা (লগইনের আগে) | `GET /bootstrap/public` | যে কেউ, প্রতিষ্ঠানের host-এ | শুধু নাম, লোগো, ভাষা, ন্যূনতম অ্যাপ-সংস্করণ, `canonical_host` (§২ক); কোনো ব্যক্তিগত তথ্য নয়; হার-সীমিত |
+| bootstrap | `GET /bootstrap` | সবাই | §৮; `canonical_host`-সহ |
+| নিজের ফোন | `GET /devices` | নিজে; admin `?user_id=` (নিজ প্রতিষ্ঠান) | token বা push-token কখনো ফেরে না |
+| ফোন বাতিল | `POST /devices/{id}/revoke` | নিজে; admin (নিজ প্রতিষ্ঠান) | সারি মোছে না, `revoked_at`; সেই ফোনের পরের অনুরোধ `401 device_revoked` → অ্যাপ স্থানীয় ডেটা মোছে |
+| push-token | `PUT /devices/current/push-token` | নিজে | `{push_token}` বা `null` (`notifications.md` P.1) |
+| প্রথম লোড | `GET /sync/snapshot?page=` | সবাই | §৪ |
+| পরিবর্তন | `GET /sync/changes?cursor=` | সবাই | §৪; পুরনো cursor `410 cursor_expired` |
+| এক ছাত্রের বকেয়া (D279) | `GET /students/{id}/dues` | admin, accountant; `institution_staff` শুধু ওয়েবের `/fees/dues`-এর একই `staff.fee.*` অনুমতিতে | শুধু পড়া; ওয়েবের `/fees/dues`-এর রূপ + `as_of`, `hash`; parent/student/teacher `403`, অন্য প্রতিষ্ঠান `404` (mobile-app.md §৪) |
+| অফলাইন তালিকা (D278, D280) | `GET /offline/catalog?kind=&qb_subject_id=&qb_chapter_id=&qb_topic_id=&cursor=` / `?kind=&ids=` | শিক্ষক, শিক্ষার্থী | প্রশ্নব্যাংকের জিনিস শুধু নিজের শ্রেণির, পাতায় পাতায়; `ids=` (সর্বোচ্চ ৫০০) → কোনগুলো এখনো অনুমোদিত; প্রতিষ্ঠানের নিজের জিনিসে পুরো অনুমোদিত id-তালিকা (`mobile-app.md` §১৭) |
+| অফলাইন ডাউনলোড-লিংক (D280) | `POST /offline/items/{kind}/{id}/link` | শিক্ষক, শিক্ষার্থী | `{url, expires_at}`; এক-বারের token, ৫ মিনিট, ব্যবহারকারী ও ফোনে বাঁধা, শুধু application cache-এ; অধিকার নেই `403`, অন্য প্রতিষ্ঠানের id `404` |
+| অফলাইন ডাউনলোড (D280) | `GET /offline/download/{token}` | লিংকের মালিক, একই ফোনে | প্রথম ব্যবহারেই token শেষ; আবার, মেয়াদ-শেষ বা অজানা `410 link_expired`; অন্য ব্যবহারকারী বা ফোন `403` (token শেষ); অধিকার আবার যাচাই; মডিউল বন্ধ `403 module_disabled`; লেখা-জিনিস ছবি-সহ এক JSON, ফাইল stream; `Cache-Control: no-store`; ভিডিও নয় |
+| অফলাইন কাজ পাঠানো | `POST /sync/operations` | লেখক নিজে | §৫; অপারেশন-ভিত্তিক ফল; পুনঃব্যবহৃত `client_uuid` `409 client_uuid_reused`; সময়সীমা-পেরোনো `payload_version` `426 app_update_required` |
+| দ্বন্দ্ব-তালিকা | `GET /sync/conflicts?status=` | §৬-এর যাচাইকারী; লেখক নিজের | `client_payload` শুধু যাচাইকারী দেখেন |
+| দ্বন্দ্ব নিষ্পত্তি | `POST /sync/conflicts/{id}/resolve` | §৬-এর যাচাইকারী | `{decision: kept_server / applied_client / resolved_other / dismissed, note}`; `applied_client` বিদ্যমান সেবা দিয়ে নতুন লেখা; আগেই নিষ্পত্তি হলে `409 conflict_already_resolved` |
+| WiFi নিবন্ধন | `GET`/`POST /presence/networks`, `POST /presence/networks/{id}/revoke` | admin | `{bssid, ssid, label}`; একই BSSID দুবার `422 validation_failed` |
+| নিজের দিন | `GET /presence/me?date=` | শিক্ষক/কর্মচারী নিজে | check-in/out, ফাঁক ও তাদের অবস্থা |
+| ফাঁকের তালিকা | `GET /presence/gaps?date=&status=` | প্রধান শিক্ষক/admin (§৯-৬) | নিজ প্রতিষ্ঠান |
+| ফাঁকের সিদ্ধান্ত | `POST /presence/gaps/{id}/decision` | প্রধান শিক্ষক/admin | `{decision: approve / reject, note}` → নতুন সারি (`supersedes_id`), audit; পুরনো সিদ্ধান্তের উপর আবার চাইলে নতুন সারি, আগেরটি বদলায় না |
+| হাতে সংশোধন | `POST /presence/corrections` | প্রধান শিক্ষক/admin | নতুন `presence_events` (`source=correction`), কারণ বাধ্যতামূলক |
+| ড্রাইভারের বাস | `GET /transport/my-vehicles` | `driver` | `advanced-features.md` §3.8 |
+| চলমান যাত্রা | `GET /transport/live?student_id=` / `GET /transport/live` | parent (নিজের সন্তান) / admin | §3.8 |
+| যাত্রার পথ | `GET /transport/trips/{id}/track` | admin | সংরক্ষণ-সীমার ভেতরে |
+| বাসের QR | `GET /transport/vehicles/{id}/qr` | admin | ছাপানোর জন্য স্থির কোড (§3.4); বাস চেনায় মাত্র |
+| সম্মতি | `GET /parent/consents`, `PUT /parent/consents/{type}` | parent | ওয়েবের বিদ্যমান চুক্তি (`privacy-and-consent.md` §3), `type=location` সহ |
+
+Operation result codes (per operation inside a `POST /sync/operations` response, not HTTP statuses): `permission_denied`, `validation_failed`, `payload_version_expired`, `value_differs`, `cash_day_closed`, `dues_changed`, `possible_duplicate`, `marks_locked`, `trip_not_active`, `trip_conflict`, `not_on_route`, `consent_missing`, `clock_suspect` (a flag, not a rejection).

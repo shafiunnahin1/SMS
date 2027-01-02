@@ -1,18 +1,18 @@
 # R2.1 — generated planning plan (D83)
 
-> PLANNING ONLY except for the explicit R2.1.2 D114-D117 dataset-lifecycle slice below. Runtime remains R3; no runtime switch is authorized.
+> PLANNING ONLY except for the explicit owner-approved scoped slices below. Runtime remains R3; no runtime switch is authorized.
 > Generate: `py -3.14 infra/spec-verify/gen_r21_plan.py .`; check: append `--check`.
 > Do not edit generated files. Source: `docs/release/r21-scope.json` and `docs/release/r21-gap-map.json`.
 
 Placement: after R3.A, before R4/later; retain existing R1.1/R2 prerequisites.
-R2.1.0 requires R3.A. Executable task/schema/API scope and the runtime-switch task require owner refinement.
+R2.1.0 requires R3.A. Only explicitly listed owner-approved execution slices are executable; every other task and the runtime switch remain blocked.
 R2.1.9 is proposed acceptance, not an authorized release switch. R3.A and R2.1.9 alone do not authorize switching.
-Source access is read-only files: no DB, application commands, tests or benchmarks.
+The upstream qbank repository remains read-only under D109. Target-repository commands/tests are limited to an executable slice and its acceptance checks.
 
 Existing route anchors name source declarations in the destination route file, not proposed new URLs.
 The imported root proposal, including its complete feature inventory, remains the requirements catalogue.
 
-## Approved scoped implementation slice
+## Approved scoped implementation slice — R2.1.2-dataset-lifecycle
 
 Task: R2.1.2-dataset-lifecycle (parent R2.1.2); decisions: D114, D115, D116, D117.
 Depends on: R2.1.1; status: executable slice, not accepted.
@@ -23,6 +23,117 @@ Roles: content_writer, content_moderator, super_admin.
 Done when: Dataset CRUD is central-host-only. Writers manage only their own datasets; moderators can read but never write; Super Admin can manage all. Enforce 50,000 rows, 80 columns, 1,000,000 cells, 2,048 characters per cell, server checksum/version, stale-version conflicts and refusal to delete a dataset referenced by a published question. Parent R2.1.2 remains unchecked; visuals, full format parity and finder are deferred.
 Deferred from the parent task: full authoring-format and visual-mode parity matrix; graph/diagram editor and paper-renderer integration; question finder and calibrated ranking fixtures.
 The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.2-language-curriculum
+
+Task: R2.1.2-language-curriculum (parent R2.1.2); decisions: D138, D139, D144, D145, D149.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: Versioned arbitrary-depth curriculum for Bangla 1st/2nd and English 1st/2nd papers; separate syllabus locations from question type/exam part; preserve legacy chapter/topic APIs; allow zero or multiple node links; add optional source question number, set and page/reference; Super Admin tree management and searchable writer breadcrumbs across authoring, preview, list and finder. D144/D145 add Super Admin mapping of existing versions to existing class levels, class-specific writer version lookup, legacy unmapped-version fallback, and no automatic changes to existing question/source links. D149 links the existing English 1st Paper subject to Play, Nursery, KG and Classes 1–12 so its version mapping checkboxes cover Play–12; it does not expand existing version mappings or remap questions.
+Authorized table: qb_curriculum_versions, qb_curriculum_nodes, qb_question_curriculum_nodes, qb_curriculum_version_class_level.
+Routes: GET /super/qb/curriculum (super_admin); POST /super/qb/{kind} (super_admin); PUT|DELETE /super/qb/{kind}/{id} (super_admin); GET /writer/curriculum (content_writer, content_moderator, super_admin); POST|PUT /writer/questions[/{id}] (content_writer, super_admin); GET /writer/questions[/{id}] (content_writer, content_moderator, super_admin).
+Roles: content_writer, content_moderator, super_admin.
+Done when: Additive migrations and canonical schema parity; authorized version/node management with same-subject parent validation, arbitrary depth, cycle prevention, bilingual labels and stable ordering; searchable localized writer breadcrumbs; question create/edit/reopen/preview/list/finder round trips for zero, one and multiple curriculum links; optional source occurrence metadata round trip; version-to-class mapping validates subject/class links and rejects overlaps; writer lookup is class-specific with the approved legacy fallback; English 1st Paper is linked to Play, Nursery, KG and Classes 1–12, with selectable version mappings for Play–12 and distinct mappings for classes 6–8, 9–10 and 11–12; existing version mappings and question/source links remain unchanged unless explicitly edited; old chapter/topic endpoints and records remain compatible; bn/en, role/module/tenant, no-answer-leak, data migration rollback and focused regression checks pass. Do not seed unverified textbook content. Record exact evidence in docs/PROGRESS.md.
+Deferred from the parent task: textbook content seeding; R2.1 runtime switch; all unrelated R2.1 tasks.
+The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.2-gap-fill-authoring
+
+Task: R2.1.2-gap-fill-authoring (parent R2.1.2); decisions: D142.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: Inline structured gap authoring: one continuous question passage, cursor insertion of labeled blanks, and stable per-gap answer, hint and marks mapping through save, reopen and writer preview. Reuse question_text, qb_question_items and existing answer JSON; preserve existing question permissions, student answer isolation and all non-gap behavior.
+Authorized table: .
+Routes: .
+Roles: content_writer, super_admin.
+Done when: Supported structured gap questions create, save, reopen, edit and preview inline blanks in stable passage order; existing gap questions remain readable and editable; answer-leak, bilingual/RTL, persistence and focused editor regression checks pass. Record exact evidence in docs/PROGRESS.md.
+Deferred from the parent task: R2.1 runtime switch; all unrelated R2.1 tasks.
+The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.2-graph-tool-viewport
+
+Task: R2.1.2-graph-tool-viewport (parent R2.1.2); decisions: D146.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: CSS-only graph-builder viewport layout: keep the builder shell visible, scroll long controls independently, bound the preview height, and tune those bounds for narrow viewports. Preserve graph logic, controls, data, APIs, rendering and qbank assets.
+Authorized table: .
+Routes: .
+Roles: content_writer, super_admin.
+Done when: The generated plan is fresh; the pinned vendor manifest exactly matches the graph tool; desktop and narrow viewports show the preview while long controls scroll independently. Record exact evidence in docs/PROGRESS.md.
+Deferred from the parent task: graph behavior or API changes; R2.1 runtime switch; all unrelated R2.1 tasks.
+The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.2-ai-prompt-library
+
+Task: R2.1.2-ai-prompt-library (parent R2.1.2); decisions: D151.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: On /writer/imports, add one এআই প্রম্পট entry button opening a modal with class and linked-subject selectors. Fetch the latest existing curriculum data from /writer/curriculum on open/selection; include all applicable chapters and current topics. Generate a copyable prompt and identical UTF-8 .txt download for universal-content-json.v5 question imports, per-question class/subject/chapter/topic/type, answer/explanation/options/creative parts and source occurrences. Existing topic IDs/names only; unknown topics stay unset and are disclosed in informational root topic_proposals (chapter, proposed name, reason, affected question numbers). Do not persist prompts/curriculum snapshots or call an AI provider. Preserve all existing JSON/TOON/PDF import controls and routes.
+Authorized table: .
+Routes: .
+Roles: content_writer, content_moderator, super_admin.
+Done when: Current class-subject-chapter-topic data appears in the modal; copy and UTF-8 .txt contain identical prompts; prompt specifies universal-content-json.v5 and existing per-question metadata; topic proposals remain informational and visible without fabricated mappings; existing import controls and behavior are unchanged; empty/error, role, Bangla/English and theme checks pass. Record evidence in docs/PROGRESS.md.
+Deferred from the parent task: AI provider integration; persistent prompt or curriculum cache; R2.1 runtime switch; all unrelated R2.1 tasks.
+The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.2-json-v5-language-curriculum-import
+
+Task: R2.1.2-json-v5-language-curriculum-import (parent R2.1.2); decisions: D152.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: Add optional per-question curriculum_node_ids to the existing universal-content-json.v5 importer. Validate each ID exists and belongs to the selected subject; preserve it through staged review/edit and final draft creation into the existing question curriculum-node pivot. Update the downloadable JSON schema/example and AI prompt. Missing IDs preserve the existing chapter/topic path; use existing tables/routes only.
+Authorized table: .
+Routes: .
+Roles: content_writer, super_admin.
+Done when: JSON and TOON language-paper records with Bengali and English content preserve curriculum_node_ids through staging, review/edit and draft finalization; unknown and cross-subject IDs remain field-path errors; saved questions reopen with the same node links; records without IDs retain chapter/topic behavior; schema/example/prompt describe the optional field; focused importer, editor round-trip, answer/privacy, role and no-publish checks pass. Record exact evidence in docs/PROGRESS.md.
+Deferred from the parent task: new curriculum tables/routes/packages; R2.1 runtime switch; all unrelated importer behavior.
+The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.
+
+## Approved scoped implementation slice — R2.1.3-json-toon-import
+
+Task: R2.1.3-json-toon-import (parent R2.1.3); decisions: D123, D150.
+Depends on: R2.1.2; status: executable slice, not accepted.
+Scope: Extend the existing JSON/TOON staging review Bulk Settings with additive source attribution for selected, valid, not-yet-imported records only. Map source type to note, full source/institution name to institution_name, and short board/source name to board; preserve exam_type, year, question_number, set_label and page_reference. Keep every pre-existing occurrence and all other question content unchanged; an identical normalized occurrence is a no-op. Validate source type against SOURCE_TYPES and all fields against the existing QbQuestionRequest occurrence limits. Invalid values remain visible as field-path errors. Use existing qb_import_records.payload.occurrences and qb_question_occurrences; no new table, column, route, package or external service.
+Authorized table: .
+Routes: .
+Roles: content_writer, super_admin.
+Done when: Bulk source attribution is available in Bangla and English. Existing occurrences and question content remain unchanged; repeated application is idempotent; all occurrence fields round-trip through JSON/TOON staging, quick edit, bulk settings, draft finalization and the full question editor. Invalid values remain visible and do not alter unrelated rows. Rejected, invalid, unselected and imported rows cannot be changed or made importable. Existing role, duplicate, selected-only, audit, answer/privacy and no-publish contracts pass focused checks. Record exact evidence in docs/PROGRESS.md.
+Deferred from the parent task: all unrelated D123 acceptance scope; R2.1 runtime switch.
+This task remains unchecked until its own Done When is passed; downstream QBO tasks remain dependency-gated.
+
+## Approved scoped implementation slice — QBO.1
+
+Task: QBO.1 (parent R2.1); decisions: D179.
+Authorization decision: D182.
+Depends on: QBS.1; status: executable slice, not accepted.
+Scope: Paper preview option columns (1/2/4/auto) for all MCQs and per-question overrides, including D171 stimulus children; selected print-only text/formula sizing from 5 pt up to the selected paper's long-edge point size; A4/A5/Letter/Legal portrait and landscape page guides; question-boundary print/PDF/JPG output; no change to the question bank, route, table, column, package or role.
+Authorized table: .
+Routes: .
+Roles: admin, teacher.
+Done when: Auto option-column thresholds are recorded in evidence; long formulas/options are not clipped and shrink only to 5 pt before breaking at a relation/operator; repeated selected-text resizing updates rather than nests its override and reset restores source text; settings are isolated to the current paper/set in this browser; page guides, print, PDF and JPG use the chosen paper dimensions and keep each question with its options unless taller than one page; the source question and answer key remain unchanged. Focused preview/PDF/stimulus/rich-text, full frontend, theme and build checks pass.
+Deferred from the parent task: final-paper settings revisions (QBO.2/D180); embedded image/table/graph/diagram layout controls (QBO.3/D181).
+This task remains unchecked until its own Done When is passed; downstream QBO tasks remain dependency-gated.
+
+## Approved scoped implementation slice — QBO.2
+
+Task: QBO.2 (parent R2.1); decisions: D180.
+Authorization decision: D182.
+Depends on: QBO.1; status: executable slice, not accepted.
+Scope: Allow only the D180 final-paper settings block to change through immutable revisions of the same logical paper. Add qb_paper_revisions and revision links/uniqueness changes for existing variants and OMR forms; retain old variants, answer keys, print output and scan/form layout history. Existing paper PUT accepts only the approved settings on a final paper; section, item, marks and answer content stay frozen. Add the revision list and optional revision selection to existing preview/print/OMR flows. No package.
+Authorized table: qb_paper_revisions.
+Routes: GET /question-bank/papers/{id}/revisions (admin, teacher).
+Roles: admin, teacher.
+Done when: Backfill every existing paper and variant/form to revision 1 without changing existing variants, OMR forms or scans; changed final-settings save creates exactly one immutable final revision, no-op creates none, and retry is safe; variants and forms are revision-scoped; old print output and scans remain bound to their original revision/form/layout; new revision OMR form is created only on request; tenant, admin/teacher ownership and audit changed-key rules hold; attempts to alter questions, sections, items, marks or answers are rejected; focused revision, variant, OMR, tenant, API and full required gates pass. Task cannot start until QBO.1 is accepted.
+Deferred from the parent task: QBO.3 embedded-object layout controls; R2.1 runtime switch.
+This task remains unchecked until its own Done When is passed; downstream QBO tasks remain dependency-gated.
+
+## Approved scoped implementation slice — QBO.3
+
+Task: QBO.3 (parent R2.1); decisions: D181.
+Authorization decision: D182.
+Depends on: QBO.1; status: executable slice, not accepted.
+Scope: Add paper/set-local browser controls to select and position/align, resize within the printable content area, and set a 1-3 pt current-text-color border on embedded images, tables, graphs and diagrams. Preserve image/diagram aspect ratio and table content; persist only in the current paper/set's browser preview settings. Apply to D171 stimulus children and D118/D115 renderers without changing source question/media/payload/answers or authorization. No route, API, table, column or package.
+Authorized table: .
+Routes: .
+Roles: admin, teacher.
+Done when: Object selection, bounded sizing, alignment/wrap, border, reset and per-paper/set isolation work in preview; preview, browser print, PDF and JPG match; screen handles never print; question plus objects stay together unless taller than a page; D171 stimulus children and graph/diagram rendering retain payload, answer and media privacy; focused UI/export/RTL and full required gates pass. Task cannot start until QBO.1 is accepted.
+Deferred from the parent task: any server-side persistence or question/media mutation; R2.1 runtime switch.
+This task remains unchecked until its own Done When is passed; downstream QBO tasks remain dependency-gated.
 
 ## R2.1.0 — Source/target inventory, fixtures and measured baseline
 

@@ -18,8 +18,8 @@ use Illuminate\Validation\ValidationException;
  */
 class PayrollRunService
 {
-    // final settlement is R3.8; 'supplementary' (13 chars) does not fit schema.sql kind VARCHAR(12) - closed until the owner decides (docs/BLOCKED.md)
-    private const KINDS = ['regular', 'bonus'];
+    // final settlement is its own route (startFinal); D283: supplementary = a correction run after the month's regular run is approved or paid
+    private const KINDS = ['regular', 'bonus', 'supplementary'];
 
     public function __construct(private SalaryAccess $access, private PayrollApproval $approval, private PayrollCalculator $calculator,
         private AttendanceSummary $attendance, private SalaryAdvanceService $advances) {}
@@ -35,6 +35,7 @@ class PayrollRunService
         return DB::transaction(function () use ($actor, $data, $kind, $settings) {
             $this->approval->lock($actor);
             $label = (string) ($data['label'] ?? '');
+            if ($kind === 'supplementary' && !PayrollRun::where('month', $data['month'])->where('kind', 'regular')->whereIn('status', ['approved', 'paid'])->exists()) $this->invalid('kind');
             if (PayrollRun::where('month', $data['month'])->where('kind', $kind)->where('label', $label)->exists()) $this->conflict();
             $run = PayrollRun::create(['month' => $data['month'], 'kind' => $kind, 'label' => $label, 'status' => 'draft',
                 'settings_snapshot' => $settings, 'prepared_by' => $actor->id]);
@@ -101,6 +102,7 @@ class PayrollRunService
         if ($run->status !== $from) $this->conflict();
         $run->fill(['status' => $to] + $extra)->save();
         $this->approval->audit($actor, $run, 'payroll.'.$to);
+        if ($to === 'reviewed') app(\App\Services\Notifications\Announcer::class)->payrollWaiting($run, $actor);   // D365 PUSH.3
         return $run->load('items');
     }
 
@@ -193,21 +195,30 @@ class PayrollRunService
             ->where('status', 'approved')->whereNull('payroll_item_id')
             ->when($run->kind !== 'final', fn ($q) => $q->where('kind', $run->kind === 'bonus' ? '=' : '!=', 'bonus'))->orderBy('id')->get();
         $regular = in_array($run->kind, ['regular', 'final'], true);   // salary, attendance, PF, tax and advances
+        $extra = in_array($run->kind, ['bonus', 'supplementary'], true);   // adjustments only (D86, D283)
+        if ($run->kind === 'supplementary') {
+            // D283: an adjustment already carried by another live run of the month (approved, not yet paid) is not taken twice
+            $taken = PayrollItem::where('payee_type', $type)->where('payee_id', $payee->id)->where('run_id', '!=', $run->id)
+                ->whereIn('run_id', PayrollRun::where('month', $run->month)->where('status', '!=', 'cancelled')->select('id'))->get()
+                ->flatMap(fn ($i) => collect($i->breakdown)->where('source', 'adjustment')->pluck('ref_id'))->all();
+            $adjustments = $adjustments->reject(fn ($a) => in_array($a->id, $taken, true))->values();
+            if ($adjustments->isEmpty()) return null;
+        }
         if ($structures->isEmpty() && ($regular || $adjustments->isEmpty())) return null;
 
         $lines = SalaryStructureLine::whereIn('structure_id', $structures->pluck('id'))->orderBy('id')->get()->groupBy('structure_id');
         $components = SalaryComponent::whereIn('id', $lines->flatten()->pluck('component_id')->unique())->get()->keyBy('id');
         $input = ['month' => $run->month, 'deduction_base' => $settings['deduction_base'], 'basis' => $settings['basis_days'],
             'join' => $payee->joining_date?->toDateString(), 'leave' => $payee->leaving_date?->toDateString(),
-            'structures' => $run->kind === 'bonus' ? [] : $structures->map(fn ($s) => ['effective_from' => $s->effective_from->toDateString(),
+            'structures' => $extra ? [] : $structures->map(fn ($s) => ['effective_from' => $s->effective_from->toDateString(),
                 'effective_to' => $s->effective_to?->toDateString(), 'basic' => (string) $s->basic,
                 'lines' => ($lines[$s->id] ?? collect())->map(fn ($l) => ['code' => $components[$l->component_id]->code, 'mode' => $l->mode, 'value' => (string) $l->value,
                     'type' => $components[$l->component_id]->type])->all()])->all(),
             'adjustments' => $adjustments->map(fn ($a) => ['code' => 'adjustment_'.$a->id, 'direction' => $a->direction, 'amount' => (string) $a->amount])->all()];
         $summary = ['working_days' => 0, 'absent_days' => 0, 'lwp_days' => 0, 'late_count' => 0];
         if ($regular) {
-            $summary = $this->attendance->forPayee($type, $payee->id, $run->month);
-            $input += ['absent_days' => (string) $summary['absent_days'], 'lwp_days' => (string) $summary['lwp_days'], 'late_count' => $summary['late_count'],
+            $summary = $this->attendance->days($type, $payee->id, $run->month, $settings['attendance_from'] ?? null);
+            $input += ['absent_days' => (string) $summary['absent_days'], 'unmarked_days' => (string) count($summary['unmarked']), 'lwp_days' => (string) $summary['lwp_days'], 'late_count' => $summary['late_count'],
                 'lates_per_day' => (int) $settings['late_policy']['lates_per_day'], 'working_days' => max(1, $summary['working_days'])];
         }
         $result = $this->calculator->compute($input);
@@ -219,13 +230,14 @@ class PayrollRunService
             $component = $components->firstWhere('code', $code);
             $breakdown[] = ['code' => $code, 'name' => $code === 'basic' ? ['bn' => 'মূল বেতন', 'en' => 'Basic', 'ar' => 'الراتب الأساسي'] : ($code === 'absence'
                 ? ['bn' => 'অনুপস্থিতি-কর্তন', 'en' => 'Absence deduction', 'ar' => 'خصم الغياب'] : $component?->name),
-                'type' => $deduction ? 'deduction' : 'earning', 'amount' => $amount, 'source' => $code === 'absence' ? 'attendance' : 'structure', 'ref_id' => $code === 'absence' ? null : $component?->id];
+                'type' => $deduction ? 'deduction' : 'earning', 'amount' => $amount, 'source' => $code === 'absence' ? 'attendance' : 'structure', 'ref_id' => $code === 'absence' ? null : $component?->id]
+                + ($code === 'absence' ? ['parts' => $result['absence_parts']] : []);   // D400 (3)
         }
         foreach ($adjustments as $a) $breakdown[] = ['code' => $a->kind, 'name' => ['bn' => $a->description, 'en' => $a->description, 'ar' => $a->description],
             'type' => $a->direction, 'amount' => Money::format(Money::toPaisa((string) $a->amount)), 'source' => 'adjustment', 'ref_id' => $a->id];
 
         $net = Money::toPaisa($result['net']); $deductions = Money::toPaisa($result['total_deductions']); $tax = 0;
-        if ($run->kind !== 'bonus') {
+        if (!$extra) {
             // §10 PF: only the employee share is deducted; the employer share is ledger-only (written at payment)
             if ($settings['pf']['enabled'] && ($pf = $this->percentOf(Money::toPaisa($settings['pf']['base'] === 'gross' ? $result['gross'] : $result['basic']), $settings['pf']['employee_percent'])) > 0) {
                 $net -= $pf; $deductions += $pf;
@@ -249,7 +261,7 @@ class PayrollRunService
             $take = $run->kind === 'final'
                 ? Money::toPaisa(app(AdvanceRecoveryCalculator::class)->calculate((string) $advance->amount, (string) $advance->recovered, (string) $advance->installment_amount,
                     Money::format($net), (string) $settings['min_net_after_recovery'], false, true)['recovery'])
-                : Money::toPaisa($this->advances->recovery($this->actor($run), $advance->id, $run->month, Money::format($net))['recovery']);
+                : Money::toPaisa(\App\Support\AdminPanel::during($this->actor($run), fn ($by) => $this->advances->recovery($by, $advance->id, $run->month, Money::format($net)))['recovery']);   // D359: also when a person with the page ticked prepared the run
             if ($take <= 0) continue;
             $net -= $take; $deductions += $take;
             $breakdown[] = ['code' => 'advance_recovery', 'name' => ['bn' => 'অগ্রিম-কিস্তি', 'en' => 'Advance installment', 'ar' => 'قسط السلفة'],
@@ -297,14 +309,14 @@ class PayrollRunService
     }
 
     /** §13 settings with conservative defaults; PF and tax are off unless the institution configures them (R3.8) */
-    private function settings(): array
+    public function settings(): array
     {
         $all = data_get(Tenancy::current()->settings ?? [], 'payroll', []);
         if (!is_array($all)) $this->invalid('payroll');
-        $s = array_replace(['basis_days' => 'calendar', 'deduction_base' => 'gross', 'late_policy' => ['lates_per_day' => 0], 'rounding' => 'none',
-            'pf' => ['enabled' => false], 'tax' => ['mode' => 'none']], array_intersect_key($all, array_flip(['basis_days', 'deduction_base', 'late_policy', 'rounding', 'pf', 'tax'])));
+        $s = array_replace(['basis_days' => 'calendar', 'deduction_base' => 'gross', 'late_policy' => ['lates_per_day' => 0], 'attendance_from' => null, 'rounding' => 'none',
+            'pf' => ['enabled' => false], 'tax' => ['mode' => 'none']], array_intersect_key($all, array_flip(['basis_days', 'deduction_base', 'late_policy', 'attendance_from', 'rounding', 'pf', 'tax'])));
         Validator::make($s, ['basis_days' => 'required|in:calendar,fixed_30,working', 'deduction_base' => 'required|in:gross,basic',
-            'late_policy.lates_per_day' => 'required|integer|min:0|max:31', 'rounding' => 'required|in:none,nearest_1'])->validate();
+            'late_policy.lates_per_day' => 'required|integer|min:0|max:31', 'attendance_from' => 'nullable|date_format:Y-m-d', 'rounding' => 'required|in:none,nearest_1'])->validate();
         $s['pf'] = $this->pfSettings($s['pf']); $s['tax'] = $this->taxSettings($s['tax']);
         return $s + ['min_net_after_recovery' => (string) $this->approval->policy()['min_net_after_recovery']];
     }

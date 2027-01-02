@@ -42,6 +42,32 @@ def quote(S, mods, keys, students=None):
     annual = int((Decimal(monthly) * 12 * (Decimal(100) - Decimal(str(S['annual_discount_percent']))) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
     return dict(lines=lines, monthly=monthly, annual=annual, annual_if_monthly=monthly * 12, companions=sorted(added))
 
+# ---- D290 purchase plan: modules bought once (monthly price x months) plus storage rent --------------------------------------------------------------------------------
+def purchase_price(S, row): return module_price(S, row) * int(S['purchase_plan']['months'])
+def purchase_total(S, mods, keys): return quote(S, mods, keys)['monthly'] * int(S['purchase_plan']['months'])
+def storage_rent(S, gb, yearly=False):
+    """first GB + each further GB at one flat price; yearly = monthly x yearly_months. gb >= 1"""
+    st = S['purchase_plan']['storage']; m = int(st['first_gb_monthly']) + (int(gb) - 1) * int(st['extra_gb_monthly'])
+    return m * int(st['yearly_months']) if yearly else m
+
+def plan_compare(S, monthly, gb=2, years=(1, 3, 5, 10)):
+    """D290 comparison for a monthly price: rows (years, monthly plan paid yearly in advance, purchase + monthly storage rent) and the
+    months after which buying is cheaper (paid month by month / paid yearly in advance); None = buying never pays off"""
+    once = monthly * int(S['purchase_plan']['months']); rent = storage_rent(S, gb)
+    yearly = int((Decimal(monthly) * 12 * (Decimal(100) - Decimal(str(S['annual_discount_percent']))) / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+    rows = [(y, yearly * y, once + rent * 12 * y) for y in years]
+    def even(per_month):
+        gain = Fraction(per_month) - rent
+        return None if gain <= 0 else int(-(-Fraction(once) // gain))
+    return dict(rows=rows, rent=rent, gb=gb, once=once, even_monthly=even(monthly), even_yearly=even(Fraction(yearly, 12)))
+
+_BN = str.maketrans('0123456789', '০১২৩৪৫৬৭৮৯')
+def months_bn(m):
+    if m is None: return 'কখনো নয়'
+    y, r = divmod(m, 12); t = f'{m}'.translate(_BN) + ' মাস'
+    if y: t += ' (প্রায় ' + f'{y}'.translate(_BN) + ' বছর' + (' ' + f'{r}'.translate(_BN) + ' মাস' if r else '') + ')'
+    return t
+
 # ---- independent recomputation (exact fractions, its own closure) ------------------------------------------------------------------------------------------------------
 def _fr(s): return Fraction(str(s))
 def _rhu(fr, step): return int((fr / step + Fraction(1, 2)).__floor__()) * step
@@ -89,6 +115,16 @@ def structure_problems(S, mods, it=None):
 
 def selftest():
     S, mods = load(); bad = []
+    pp = S.get('purchase_plan')
+    if not pp: bad.append('D290: settings.json needs "purchase_plan"')
+    else:
+        st = pp['storage']
+        for gb in (1, 2, 3, 10):   # independent: first GB, then a flat price per further GB
+            exp = Fraction(st['first_gb_monthly']) + (gb - 1) * Fraction(st['extra_gb_monthly'])
+            if Fraction(storage_rent(S, gb)) != exp or Fraction(storage_rent(S, gb, True)) != exp * int(st['yearly_months']): bad.append(f'storage rent for {gb} GB differs')
+        for b in S['bundles']:
+            m, _ = indep_quote(S, mods, b['modules'])
+            if purchase_total(S, mods, b['modules']) != m * int(pp['months']): bad.append(f"bundle {b['name']}: purchase price differs")
     for k, r in mods.items():
         if module_price(S, r) != indep_module_price(S, r): bad.append(f'{k}: module price differs')
     for b in S['bundles']:

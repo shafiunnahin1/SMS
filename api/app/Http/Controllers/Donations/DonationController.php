@@ -19,7 +19,8 @@ class DonationController extends Controller
         $rows = Donation::query()->when($f['from'] ?? null, fn ($q, $d) => $q->where('received_on', '>=', $d))->when($f['to'] ?? null, fn ($q, $d) => $q->where('received_on', '<=', $d))
             ->when($f['fund_id'] ?? null, fn ($q, $id) => $q->where('fund_id', $id))->when($f['donor_id'] ?? null, fn ($q, $id) => $q->where('donor_id', $id))
             ->orderByDesc('received_on')->orderByDesc('id')->paginate($f['per_page'] ?? 25);
-        return response()->json(['success' => true, 'data' => collect($rows->items())->map(fn ($d) => $this->row($d)), 'meta' => ['total' => $rows->total(), 'current_page' => $rows->currentPage()]]);
+        $names = Donor::withTrashed()->whereIn('id', collect($rows->items())->pluck('donor_id')->filter()->unique())->pluck('name', 'id');   // a removed donor's gifts keep the name, as on the receipt
+        return response()->json(['success' => true, 'data' => collect($rows->items())->map(fn ($d) => $this->row($d, $names)), 'meta' => ['total' => $rows->total(), 'current_page' => $rows->currentPage()]]);
     }
 
     public function store(Request $request, DonationService $donations)
@@ -50,8 +51,10 @@ class DonationController extends Controller
         return response($pdf->render('pdf.report', ['report' => $report]), 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="'.$d->receipt_no.'.pdf"']);
     }
 
-    private function row(Donation $d): array
+    /** donor_name: null = anonymous */
+    private function row(Donation $d, ?\Illuminate\Support\Collection $names = null): array
     {
-        return array_merge($d->only(self::FIELDS), ['received_on' => $d->received_on->toDateString(), 'amount' => (string) $d->amount]);
+        $name = $d->donor_id === null ? null : ($names ? $names->get($d->donor_id) : Donor::withTrashed()->whereKey($d->donor_id)->value('name'));
+        return array_merge($d->only(self::FIELDS), ['donor_name' => $name, 'received_on' => $d->received_on->toDateString(), 'amount' => (string) $d->amount]);
     }
 }

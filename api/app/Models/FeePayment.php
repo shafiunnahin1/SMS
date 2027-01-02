@@ -29,6 +29,7 @@ class FeePayment extends Model
         'collected_by',
         'status',
         'reverses_id',
+        'next_due_date',   // D325 RCT.4
     ];
 
     protected $casts = [

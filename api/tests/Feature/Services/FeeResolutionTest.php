@@ -155,7 +155,7 @@ class FeeResolutionTest extends TestCase
         $this->assertSame([1, 2], $rows->pluck('line_no')->all());
         $this->assertCount(1, $rows->pluck('receipt_no')->unique());
         $this->assertSame('0.30', Money::format(FeePayment::all()->sum(fn ($p) => Money::toPaisa($p->paid_amount))));
-        $this->assertSame('RCP-' . date('Y') . '-00002', \Illuminate\Support\Facades\DB::transaction(fn () => $this->fees->nextReceiptNo()));
+        $this->assertSame('RCP-' . now()->format('Y') . '-00002', \Illuminate\Support\Facades\DB::transaction(fn () => $this->fees->nextReceiptNo()));
         $this->assertTrue($this->fees->dueLines($s)->isEmpty());
     }
 

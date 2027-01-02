@@ -25,4 +25,11 @@ class StaffAttendanceController extends Controller
     {
         return response()->json(['success'=>true,'data'=>['saved'=>$service->save('staff',$request->validated())]]);
     }
+    /** D383 (12) WIFI.6: a wrong entry is cancelled; no router or device fills the day again */
+    public function cancel(\Illuminate\Http\Request $request,\App\Services\Hr\AttendanceRequestService $service)
+    {
+        $f=$request->validate(['staff_id'=>'required|integer|min:1','date'=>'required|date_format:Y-m-d','note'=>'nullable|string|max:255']);
+        $service->cancelEntry($request->user(),'staff',(int)$f['staff_id'],$f['date'],$f['note']??null);
+        return response()->json(['success'=>true,'message'=>__('messages.saved')]);
+    }
 }

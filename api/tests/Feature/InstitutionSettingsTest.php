@@ -63,19 +63,16 @@ class InstitutionSettingsTest extends TestCase
         $this->api('GET', $this->hostOf($this->school), 'bootstrap')->assertJsonPath('data.locales.default', 'en');
     }
 
-    public function test_brand_colours_need_custom_branding_but_the_logo_does_not(): void
+    public function test_every_institution_changes_its_brand_colours_and_logo(): void
     {
         Storage::fake('public');
-        $this->as('PUT', 'admin/theme', ['primary_color' => '#0F766E'])->assertForbidden()->assertJson(['error' => 'feature_not_available']);
-        $this->as('GET', 'admin/theme')->assertOk()->assertJsonPath('data.can_customize', false);
-
         $logo = $this->as('POST', 'admin/theme/logo', ['logo' => UploadedFile::fake()->image('logo.png', 200, 200)])->assertOk()->json('data.logo_url');
         $path = $this->school->fresh()->logo_path;
         $this->assertStringStartsWith("institutions/{$this->school->id}/branding/", $path);
         Storage::disk('public')->assertExists($path);
         $this->assertNotNull($logo);
 
-        $this->school->forceFill(['enabled_modules' => ['custom_branding' => true]])->save();
+        // D374 (2): no plan gate (it needed `custom_branding` before)
         $this->as('PUT', 'admin/theme', ['primary_color' => '#0F766E', 'theme_mode' => 'dark'])->assertOk()
             ->assertJsonPath('data.theme.primary_color', '#0F766E')->assertJsonPath('data.theme.theme_mode', 'dark');
         $this->assertTrue($this->asTenant($this->school, fn () => AuditLog::where('action', 'theme.updated')->exists()));

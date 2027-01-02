@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d5fa8"/><stop offset="1" stop-color="#0f3a6e"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#f2a900"/></linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- open book -->
+  <path d="M128 196 C104 180 76 176 48 180 L48 104 C76 100 104 104 128 120 Z" fill="#ffffff"/>
+  <path d="M128 196 C152 180 180 176 208 180 L208 104 C180 100 152 104 128 120 Z" fill="#e6eefa"/>
+  <path d="M128 120 L128 196" stroke="#0f3a6e" stroke-width="4"/>
+  <!-- rising sun / path of learning -->
+  <circle cx="128" cy="98" r="22" fill="url(#gold)"/>
+  <!-- graduation cap -->
+  <path d="M128 40 L196 66 L128 92 L60 66 Z" fill="#0b2a52"/>
+  <path d="M92 78 L92 96 C108 106 148 106 164 96 L164 78 L128 92 Z" fill="#0b2a52"/>
+  <path d="M196 66 L196 98" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="196" cy="102" r="7" fill="url(#gold)"/>
+  <!-- three lines on the pages: students, attendance, fees -->
+  <g stroke="#1d5fa8" stroke-width="5" stroke-linecap="round" opacity=".55">
+    <path d="M64 130 L108 134"/><path d="M64 148 L108 152"/><path d="M64 166 L100 169"/>
+    <path d="M148 134 L192 130"/><path d="M148 152 L192 148"/><path d="M156 169 L192 166"/>
+  </g>
+</svg>

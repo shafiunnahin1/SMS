@@ -7,7 +7,7 @@
 <style>
   .meta { width: 100%; margin-bottom: 8px; } .meta td { padding: 2px 8px 2px 0; }
   table.marks { width: 100%; border-collapse: collapse; }
-  table.marks th, table.marks td { border: 1px solid #cccccc; padding: 4px 6px; text-align: start; }
+  table.marks th, table.marks td { border: 1px solid #000000; padding: 4px 6px; text-align: start; }
   table.marks th { background: {{ $theme['primary_color'] }}; color: #ffffff; }
   table.marks td.num, table.marks th.num { text-align: end; }
   .parts { font-size: 10px; color: #555555; }
@@ -18,7 +18,7 @@
 </style>
 <h2>{{ __('pdf.marksheet.title') }} — {{ $sheet['exam']['name'] }} ({{ $sheet['exam']['academic_year'] }})</h2>
 <table class="meta">
-  <tr><td>{{ __('pdf.marksheet.student') }}</td><td><strong>{{ $sheet['student']['name'] }}</strong> ({{ $sheet['student']['student_id'] }})</td>
+  <tr><td>{{ __('pdf.marksheet.student') }}</td><td><strong>{{ $sheet['student']['name'] }}</strong>@if (!empty($sheet['student']['name_alt'])) / <span dir="{{ \App\Support\AltName::dir() }}">{{ $sheet['student']['name_alt'] }}</span>@endif ({{ $sheet['student']['student_id'] }})</td>
       <td>{{ __('pdf.marksheet.class') }}</td><td>{{ $sheet['student']['program'] }}@if ($sheet['student']['batch']) — {{ $sheet['student']['batch'] }}@endif</td></tr>
   <tr><td>{{ __('pdf.marksheet.roll') }}</td><td>{{ $sheet['student']['roll_no'] ?? '—' }}</td>
       <td>{{ __('pdf.marksheet.issued') }}</td><td>{{ now()->format('d/m/Y') }}</td></tr>
@@ -36,7 +36,7 @@
       </td>
       <td class="num">{{ $n($s['full_marks']) }}</td>
       <td class="num">{{ $s['is_absent'] ? __('pdf.marksheet.absent') : $n($s['marks_obtained']) }}</td>
-      @if ($sheet['use_gpa'])<td>{{ $s['grade'] ?? '—' }}</td><td class="num">{{ $s['grade_point'] === null ? '—' : number_format((float) $s['grade_point'], 2) }}</td>
+      @if ($sheet['use_gpa'])<td>{{ \App\Support\GradingScale::label($s['grade'] ?? null) ?? '—' }}</td><td class="num">{{ $s['grade_point'] === null ? '—' : number_format((float) $s['grade_point'], 2) }}</td>
       @else<td class="num">{{ $n($s['percentage']) }}</td>@endif
     </tr>
   @endforeach

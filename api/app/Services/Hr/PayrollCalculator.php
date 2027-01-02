@@ -15,7 +15,7 @@ class PayrollCalculator
 {
     /**
      * @param array $in month 'YYYY-MM'; structures [{effective_from, effective_to|null, basic, lines:[{code, mode fixed|percent_basic, value, type earning|deduction}]}];
-     *                  optional join/leave dates, absent_days/lwp_days (decimal strings), late_count, lates_per_day, deduction_base gross|basic,
+     *                  optional join/leave dates, absent_days/lwp_days (decimal strings), unmarked_days (those of absent_days nobody entered anything for), late_count, lates_per_day, deduction_base gross|basic,
      *                  basis calendar|fixed_30|working, working_days, adjustments [{code, direction earning|deduction, amount}], advance_installment,
      *                  min_net, pf_percent
      */
@@ -54,6 +54,14 @@ class PayrollCalculator
         $unpaidHundredths = $this->hundredths($in['absent_days'] ?? '0') + $this->hundredths($in['lwp_days'] ?? '0') + $lateDays * 100;
         $absence = Money::ratio($base, $unpaidHundredths, $basisDays * 100);
         if ($absence) $ded['absence'] = $absence;
+        // D400 (3): the same amount told by reason; each share is the step of the running total, so the shares always add up to the line
+        $unmarked = $this->hundredths($in['unmarked_days'] ?? '0'); $parts = []; $sum = 0; $told = 0;
+        foreach (['absent' => $this->hundredths($in['absent_days'] ?? '0') - $unmarked, 'unmarked' => $unmarked, 'lwp' => $this->hundredths($in['lwp_days'] ?? '0'), 'late' => $lateDays * 100] as $reason => $part) {
+            if ($part <= 0) continue;
+            $sum += $part; $upTo = Money::ratio($base, $sum, $basisDays * 100);
+            $parts[] = ['reason' => $reason, 'days' => Money::format($part), 'amount' => Money::format($upTo - $told)];
+            $told = $upTo;
+        }
 
         // step 5: approved adjustments as lines
         foreach ($in['adjustments'] ?? [] as $a) {
@@ -76,7 +84,7 @@ class PayrollCalculator
             'total_earnings' => Money::format($totalEarnings), 'total_deductions' => Money::format($totalDeductions),
             'net' => Money::format($totalEarnings - $totalDeductions), 'days_in_month' => $days,
             'unpaid_days' => Money::format($unpaidHundredths), 'per_day' => Money::format(Money::ratio($base, 1, $basisDays)),
-            'recovered' => Money::format($recovered)];
+            'recovered' => Money::format($recovered), 'absence_parts' => $parts];
     }
 
     /** §3.3 arrears: per already-paid month (new - old) x days at the new structure / month days, rounded per month */

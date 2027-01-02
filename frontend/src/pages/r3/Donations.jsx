@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import ResourcePage from '../../features/r3/ResourcePage'
 
 // R3.11 / D107 pages (docs/modules/donations.md §4). The restricted-fund guard and receipt numbers are the server's.
@@ -33,8 +34,10 @@ export function Campaigns() {
 }
 
 export function DonationList() {
+  const { t } = useTranslation()
   return <ResourcePage title="r3.don.donations" endpoint="donations"
-    columns={[{ key: 'receipt_no', label: 'r3.receipt_no' }, { key: 'received_on', label: 'r3.date', kind: 'date' }, { key: 'amount', label: 'r3.amount', kind: 'money' },
+    columns={[{ key: 'receipt_no', label: 'r3.receipt_no' }, { key: 'received_on', label: 'r3.date', kind: 'date' },
+      { key: 'donor_name', label: 'r3.don.donor', value: r => r.donor_name ?? t('r3.don.anonymous') }, { key: 'amount', label: 'r3.amount', kind: 'money' },
       { key: 'method', label: 'r3.method', kind: 'enum' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
     create={{ label: 'r3.don.record', defaults: { method: 'cash' }, fields: [{ name: 'fund_id', label: 'r3.don.fund', kind: 'select', optionsFrom: 'donation-funds', required: true },
       { name: 'donor_id', label: 'r3.don.donor_optional', kind: 'select', optionsFrom: 'donors' }, { name: 'amount', label: 'r3.amount', kind: 'money', required: true },

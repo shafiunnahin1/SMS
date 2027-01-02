@@ -10,7 +10,7 @@ on:
 jobs:
   api-image:
     name: Build the api image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: docker build api/Dockerfile.prod

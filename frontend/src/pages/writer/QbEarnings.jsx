@@ -55,7 +55,7 @@ export default function QbEarnings() {
         {[['balance', s.balance], ['held', s.held], ['available', s.available], ['total_earned', s.total_earned]].map(([k, v]) => (
           <div key={k} className="flex flex-col"><span className="text-xs text-content-muted">{t(`qbe.${k}`)}</span><Ltr><strong data-testid={`earnings-${k}`}>৳{v}</strong></Ltr></div>
         ))}
-        <p className="sm:col-span-3 text-xs text-content-muted">{t('qbe.share_hint', { percent: s.share_percent, min: s.min_withdrawal })}</p>
+        <p className="sm:col-span-3 text-xs text-content-muted">{t('qbe.share_hint', { percent: s.share_percent, min: s.min_withdrawal })} {t('wallet.gift.writer')}</p>
         <div><Button onClick={() => setOpen(true)} disabled={Number(s.available) <= 0} data-action="withdraw"><Wallet aria-hidden="true" className="h-4 w-4" />{t('qbe.withdraw')}</Button></div>
       </Card>
       <Card className="flex flex-col gap-3">

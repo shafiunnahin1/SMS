@@ -134,3 +134,94 @@ class BusinessException extends \Exception {
 throw new BusinessException('বইটি বর্তমানে পাওয়া যাচ্ছে না', 'book_unavailable');
 throw new BusinessException('ছাত্রের সংখ্যা সীমা পৌঁছে গেছে', 'student_limit_reached', 403);
 ```
+
+## Admission fee and discounts (D275)
+একই error-আকার; `message` অনুরোধের ভাষায় (`errors.{code}`)। বিস্তারিত: `docs/modules/fees-advanced.md` "Admission fee and discounts (D275)"।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | বার্তা (D374): অন্য পক্ষ এখন সন্তানের শিক্ষক / শিক্ষার্থীর অভিভাবক নন | `message_not_allowed` |
+| 403 | ভর্তি অসম্পূর্ণ ছাত্র বা তার অভিভাবকের login / portal-এর অনুরোধ (ভর্তি ফি পরিশোধ বা মওকুফ হয়নি) | `admission_incomplete` |
+| 403 | admin ছাড়া কেউ `POST /fees/collect`-এ লাইনে `discount` পাঠাল (অনুরোধ করতে হবে) | `discount_needs_approval` |
+| 422 | `monthly` category-কে "ভর্তি চূড়ান্ত করতে লাগে" চিহ্ন | `completes_admission_frequency` |
+| 422 | `once`/`yearly` category-তে `period` ছাড়া ছাড় | `waiver_period_required` |
+| 422 | `pending` নয় এমন ছাড়ের অনুমোদন বা প্রত্যাখ্যান | `waiver_not_pending` |
+| 422 | অনুমোদনের অঙ্ক অনুরোধের চেয়ে বেশি | `waiver_exceeds_request` |
+| 422 | চালু নয় (অনুমোদিত নয় বা আগেই শেষ) এমন ছাড় শেষ করা (`PATCH /fees/waivers/{id}/end`) | `waiver_not_active` |
+
+## RM mobile (`/api/mobile/v1`; D268, D269 — spec only)
+একই error-আকার (`success`, `error`, `message`, `errors`, `meta`); `message` অনুরোধের ভাষায় (`errors.{code}`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | বাতিল-করা ফোনের token (`mobile_devices.revoked_at`); অ্যাপ স্থানীয় ডেটা মোছে | `device_revoked` |
+| 403 | শুধু-ওয়েব ভূমিকা অ্যাপে লগইন (Super Admin, `content_writer`, `content_moderator`) | `role_not_available_on_mobile` |
+| 403 | শুধু-অ্যাপ ভূমিকা (`driver`) ওয়েবে লগইন | `role_not_available_on_web` |
+| 409 | একই `client_uuid`, ভিন্ন payload | `client_uuid_reused` |
+| 409 | আগেই নিষ্পত্তি হওয়া দ্বন্দ্বে আবার সিদ্ধান্ত | `conflict_already_resolved` |
+| 410 | `sync/changes`-এর cursor খুব পুরনো; আবার snapshot | `cursor_expired` |
+| 426 | অ্যাপ ন্যূনতম সংস্করণের নিচে, বা `payload_version` গ্রহণ-সময়সীমার বাইরে | `app_update_required` |
+
+`POST /sync/operations` নিজে সফল হলে (`200`) প্রতিটি অপারেশনের আলাদা ফল আসে (`accepted` / `duplicate` / `rejected` / `needs_review`) আর `result_code`; তালিকা `docs/API.md` "RM mobile API"। এগুলো HTTP error নয় — একটি খারাপ অপারেশন বাকিগুলোকে আটকায় না।
+
+## Custom domain (`/admin/domains`; D270, CDM.1)
+`message` অনুরোধের ভাষায় (`errors.{code}`)। ফিল্ড-ভুল (`domain`) সাধারণ `422` validation আকারে আসে (`errors.domain`)।
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 403 | প্রতিষ্ঠানে `custom_domain` মডিউল চালু নেই | `feature_not_available` |
+| 422 | ঠিকানা ডোমেইন নয় / প্ল্যাটফর্মের নিজের বা সংরক্ষিত নাম / অন্য কোথাও আছে / সীমা পূর্ণ (`errors.domain`) | `domain_invalid` · `domain_platform` · `domain_taken` · `domain_limit` (বার্তা) |
+| 422 | Super Admin অনুমোদন: ডোমেইন এখনো `dns_verified` নয় | `domain_not_verified` |
+| 422 | Primary করা: ডোমেইন `active` নয় | `domain_not_active` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; কিছুই সংরক্ষিত/মোছা হয়নি, পরে আবার চেষ্টা | `domain_provider_unavailable` |
+
+**ডোমেইন কেনা (`/admin/domain-purchases`; D281, CDM.3):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | কেনা বন্ধ, বা ডলারের রেট বসানো নেই | `domain_purchase_off` |
+| 422 | ডোমেইন কেনা যায় না (`.bd`, API-তে নেই, premium, অন্যের) — `reason` সহ | `domain_not_available` |
+| 422 | ওয়ালেটে যথেষ্ট টাকা নেই; কিছু কাটা হয়নি | `wallet_balance_too_low` |
+| 409 | দেখানো দাম আর এখনকার দাম আলাদা; কিছু কাটা হয়নি | `domain_price_changed` |
+| 503 | Cloudflare পাওয়া যাচ্ছে না; টাকা কাটা হলে পুরোটা ফেরত | `domain_provider_unavailable` |
+
+`failure_reason`-এ (error নয়) বাংলা কারণ: `domain_dns_pending` (CNAME এখনো দেখা যায়নি), `domain_ssl_pending` (certificate তৈরি হচ্ছে), `domain_feature_off` (মডিউল বন্ধ বা প্রতিষ্ঠান স্থগিত — ডোমেইন `disabled`), সাথে Cloudflare-এর নিজের `verification_errors`।
+
+**SMS ক্যাম্পেইন ও জরুরি বার্তা (`/sms/campaigns`, `/sms/emergency`; D374 (5), (6)):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 422 | তালিকায় পাঠানোর মতো কেউ নেই | `sms_campaign_empty` |
+| 409 | খসড়া আর খসড়া নেই, বা শেষ হওয়া ক্যাম্পেইন বাতিল করা যায় না, বা "সব ঠিক আছে" আগেই গেছে | `sms_campaign_state` |
+| 402 / 409 | ওয়ালেটে টাকা কম / SMS বন্ধ | `sms_quota_exceeded` / `sms_disabled` |
+| 409 | একই জরুরি বার্তা ২ মিনিটের মধ্যে আবার | `sms_emergency_repeated` |
+| 409 | একই শিক্ষার্থীদের বকেয়ার রিমাইন্ডার ২ মিনিটের মধ্যে আবার (`/fees/reminders`, D377) | `fee_reminder_repeated` |
+| 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397), আর আগের শিক্ষাবর্ষের বাকি ফি চালু করার সময় (`/fees/past-years/{id}`, D399) | `examinee_dues_changed` |
+| 409 | "এখন কার্যকর করুন" চাপার সময় দেখা সংখ্যা আর মেলে না (`/academic/years/{id}/moves`, D399) | `year_moves_changed` |
+| 422 | যে শিক্ষাবর্ষ শুরু হয়নি তা কার্যকর করা (D399) | `year_not_started` |
+| 422 | পরীক্ষার ব্যাচ বদলালে নম্বর দেওয়া কেউ বাইরে পড়ে যায় (`/exams/batches`, D398) | `exam_batch_marks_outside` |
+| 422 | ওই শ্রেণির বা শাখার জন্য এই শিক্ষাবর্ষ বাছা যায় না (D397) | `exam_batch_not_offered` |
+| 422 | এখন কোনো SSC/HSC পরীক্ষার্থী নেই (D397 BRD.3) | `no_examinees` |
+| 422 | মাসের সব দিন ছুটি, হাজিরা শিটের কোনো দিন নেই (D403 ATS.1) | `no_class_days` |
+| 422 | শাখার ধারণক্ষমতার চেয়ে বেশি শিক্ষার্থী নেওয়া (`/academic/years/{id}/sections/*`, D399) | `section_full` |
+| 422 | বিভাগের সব শাখার রোল এক ক্রমে থাকলে শাখার রোল ১ থেকে দেওয়া (`/academic/years/{id}/sections/rolls`, D399) | `section_rolls_one_sequence` |
+
+**রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
+
+| Code | কখন | Error Code |
+|------|-----|-----------|
+| 401 | হাজিরার চাবি আর চলে না; অ্যাপ চাবিটি মুছে ফেলে | `unauthenticated` |
+| 403 | শিক্ষক বা কর্মচারীর রেকর্ড নেই | `presence_not_staff` |
+| 422 | নিয়ম পড়ে রাজি জানানো হয়নি | `presence_consent_needed` |
+| 409 | ফোনটি অন্য একজনের হাজিরার ফোন | `presence_phone_taken` |
+| 409 | ফাঁকটির সিদ্ধান্ত আগেই হয়েছে | `presence_already_decided` |
+| 409 | এই দিনের একটি অনুরোধ আগেই অপেক্ষায় (`/presence/requests`, WIFI.6) | `attendance_request_waiting` |
+| 422 | শিক্ষার্থীর তালিকার সীমা ৫০টি, এক তালিকায় ৫০০ প্রশ্ন, পছন্দের তালিকা বদলায় না (`/student/qb/lists`, QBL.1) | `qb_lists_full`, `qb_list_full`, `qb_list_fixed` |
+| 403 | প্রতিষ্ঠানে মন্তব্য বন্ধ; বা প্রশ্নের উত্তর এই ব্যক্তির কাছে খোলা নয় (`…/questions/{id}/comments`, QBL.3) | `qb_comments_off`, `qb_comments_locked` |
+| 429 | এক দিনে ৩০টির বেশি মন্তব্য | `qb_comments_day` |
+| 422 | নিজের মন্তব্যে রিপোর্ট | `qb_comment_own` |
+| 422 | গিফট কুপন নেওয়া হয়নি (`…/gift-coupon`, D390 GIFT.2) | `gift_coupon_unknown`, `gift_coupon_stopped`, `gift_coupon_expired`, `gift_coupon_not_for_you`, `gift_coupon_used`, `gift_coupon_finished` |
+| 422 | শুরুর ব্যালেন্সের অফার (`/super/wallet/welcome-offers`, D390 GIFT.3) | `welcome_offer_overlap`, `welcome_offer_finished` |
+| 429 | পরপর ৫টি ভুল কুপন, ১৫ মিনিট বন্ধ | `gift_coupon_wait` |
+| 422 | লিংক থেকে ফাইল আনা যায়নি (`/uploads/from-link`, D394 UPL.3) | `link_https`, `link_not_allowed`, `link_unreachable`, `link_login`, `link_not_file`, `link_type`, `link_too_big`, `link_slow` |
+| 429 | এক মিনিটে ১০টির বেশি লিংক | - |

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             QbCurriculumSeeder::class,     // D65: the platform curriculum (platform data, before any institution)
             QbQuestionTypeSeeder::class,   // D65 QB.2: the core question types
+            PageGuideSeeder::class,        // D350 GDE.2: the first page guide texts (fills empty pages only)
             DemoInstitutionSeeder::class,
             DemoDataSeeder::class,
             DemoCoachingSeeder::class,

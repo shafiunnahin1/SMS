@@ -14,6 +14,8 @@ class ExpenseService
 {
     private array $newReceiptPaths = [];
     private const INPUT_FIELDS = ['category', 'title', 'amount', 'expense_date', 'note', 'payment_method', 'receipt', 'fund_id'];
+    /** the category of a store purchase paid when the goods were received (InventoryService); its ledger account is 1500, not an expense */
+    public const STORE_CATEGORY = 'মালামাল কেনা';
     private const FIELDS = ['category', 'title', 'amount', 'expense_date', 'note', 'receipt_path', 'payment_method', 'source', 'payroll_run_id', 'fund_id'];
 
     public function listing(array $filters)
@@ -87,6 +89,56 @@ class ExpenseService
         app(CashBookService::class)->assertCashWrite($date, $method);
         return $this->append(['category' => 'salary', 'title' => $title, 'amount' => Money::format($paisa), 'expense_date' => $date,
             'payment_method' => $method, 'source' => 'payroll', 'payroll_run_id' => $run->id], $actor->id);
+    }
+
+    /** D380 (1) WEX.1 internal operation: the institution's wallet recharge is its expense. Called inside the transaction that credits the wallet, which
+     *  already refuses a second credit for the same recharge; the money never came from the cash box, so a closed day is no hindrance. */
+    public const WALLET_CATEGORY = 'SN-LMS Software Bill';
+
+    public function recordWalletRecharge(string $method, string $amount, string $reference, ?int $by): Expense
+    {
+        $locale = app(\App\Services\SmsService::class)->localeFor(null, \App\Support\Tenancy::current());
+        return Expense::create(['category' => self::WALLET_CATEGORY, 'title' => __('wallet.expense_title', [], $locale), 'amount' => Money::format(Money::toPaisa($amount)),
+            'expense_date' => now()->toDateString(), 'payment_method' => in_array($method, ['bkash', 'nagad', 'rocket', 'bank'], true) ? $method : 'other',
+            'source' => 'wallet', 'note' => $reference, 'added_by' => $by]);
+    }
+
+    /** D390 (1) GIFT.1 internal operation: cash handed over for the institution's own wallet is its cash expense (amends D380 "never cash"), and what is
+     *  taken back reverses it. The caller holds the institution row; a cash day that is closed takes no cash row, as everywhere else. */
+    public function recordWalletCash(int $paisa, string $reference, int $by, ?Expense $reversalOf = null): Expense
+    {
+        $today = now()->toDateString();
+        app(CashBookService::class)->assertCashWrite($today, 'cash');
+        $locale = app(\App\Services\SmsService::class)->localeFor(null, \App\Support\Tenancy::current());
+        return Expense::create(['category' => self::WALLET_CATEGORY, 'title' => __('wallet.expense_title', [], $locale), 'amount' => Money::format($paisa), 'expense_date' => $today,
+            'payment_method' => 'cash', 'source' => 'wallet', 'note' => $reference, 'added_by' => $by, 'reversal_of_id' => $reversalOf?->id]);
+    }
+
+    /** D223 TPO.1 internal operation: one row for a paid teacher payout; the caller holds the cashbook lock */
+    public function recordTeacherPayout(\App\Models\TeacherPayout $payout, string $method, string $date, \App\Models\User $actor): Expense
+    {
+        \Illuminate\Support\Facades\Validator::make(['date' => $date, 'method' => $method], ['date' => 'required|date_format:Y-m-d|before_or_equal:today', 'method' => 'required|in:cash,bank,bkash,nagad,rocket,other'])->validate();
+        app(CashBookService::class)->assertCashWrite($date, $method);
+        return $this->append(['category' => 'teacher_payout', 'title' => 'Teacher payout #' . $payout->id . ' (' . $payout->month . ')', 'amount' => Money::format(Money::toPaisa((string) $payout->amount)),
+            'expense_date' => $date, 'payment_method' => $method, 'source' => 'teacher_payout'], $actor->id);
+    }
+
+    /** D233 HST.3: a hostel bazar entry as an expense (source hostel_mess); corrected only through reverseHostelBazar */
+    public function recordHostelBazar(\App\Models\HostelMessBazar $bazar, string $hostelName, string $method, \App\Models\User $actor): Expense
+    {
+        \Illuminate\Support\Facades\Validator::make(['method' => $method], ['method' => 'required|in:cash,bank,bkash,nagad,rocket,other'])->validate();
+        app(CashBookService::class)->assertCashWrite($bazar->date->format('Y-m-d'), $method);
+        return $this->append(['category' => 'hostel_mess', 'title' => 'Hostel mess bazar - ' . $hostelName, 'amount' => Money::format(Money::toPaisa((string) $bazar->amount)),
+            'expense_date' => $bazar->date->format('Y-m-d'), 'note' => $bazar->note, 'payment_method' => $method, 'source' => 'hostel_mess'], $actor->id);
+    }
+
+    /** D233 HST.3: the expense of a reversed bazar entry is reversed the same day, never deleted (D32) */
+    public function reverseHostelBazar(Expense $original, \App\Models\User $actor): Expense
+    {
+        $values = $original->only(self::FIELDS);
+        $values['expense_date'] = $original->expense_date->format('Y-m-d');
+        app(CashBookService::class)->assertCashWrite($values['expense_date'], $values['payment_method']);
+        return $this->append(array_replace($values, ['amount' => Money::format(-Money::toPaisa((string) $original->amount)), 'reversal_of_id' => $original->id]), $actor->id);
     }
 
     public function correct(int $id, ?array $replacement, int $by): Expense

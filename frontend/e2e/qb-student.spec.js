@@ -18,6 +18,14 @@ test('QB.9 a student reads a question free and sees the answer priced', async ({
   await form.locator('select[name="qb_subject_id"]').selectOption({ index: 1 })
   await form.locator('textarea[name="question_text"]').fill(`ত্বরণের একক কী? ${tag}`)
   await form.locator('textarea[name="answer_text"]').fill(`মিটার/সেকেন্ড² ${tag}`)
+  const sources = page.locator('details', { hasText: 'উৎসের ইতিহাস' })                     // D382: students get board questions, not one without a source
+  const addSource = sources.getByRole('button', { name: 'যোগ করুন' })
+  await expect(async () => {                                                                // a click while the page still loads its lists closes it again
+    if (!await addSource.isVisible()) await sources.locator('summary').click()
+    await expect(addSource).toBeVisible({ timeout: 500 })
+  }).toPass()
+  await addSource.click()
+  await page.locator('select[name="occurrences.0.type"]').selectOption('board')
   await page.locator('[data-action="save"]').click()
   await expect(page).toHaveURL(/\/writer\/questions\/\d+$/)
   await page.locator('[data-action="submit"]').click()
@@ -34,17 +42,18 @@ test('QB.9 a student reads a question free and sees the answer priced', async ({
   await expect(price).toHaveCount(0)
 
   const student = await (await browser.newContext({ baseURL: `http://${TENANTS.school.slug}.${BASE}` })).newPage()
-  await login(student, 'DHA-2025-0010', 'DHA-2025-0010')
+  await login(student, '2501010010', '2501010010')
   await expect(student).toHaveURL(/\/change-password/)
   const pw = student.locator('form input[type="password"]')
-  await pw.nth(0).fill('DHA-2025-0010')
+  await pw.nth(0).fill('2501010010')
   await pw.nth(1).fill('Student-pass-2026')
   await pw.nth(2).fill('Student-pass-2026')
   await student.locator('form button[type="submit"]').click()
   await expect(student).toHaveURL(/\/student\/question-bank/)
 
-  await student.locator('[data-testid="qb-study-list"]').getByText(tag).first().click()
-  const item = student.locator('[data-testid="qb-study-item"]')
+  const item = student.locator('[data-testid="qb-study-list"] [data-question]', { hasText: tag })   // owner 2026-12-29: a card like the teacher's; not bought = no answer button
+  await expect(item.locator('[data-action="toggle-answer"]')).toHaveCount(0)
+  await expect(item).toContainText('বোর্ড')                                          // D382 QBSRC.2
   await expect(item).toContainText(`ত্বরণের একক কী? ${tag}`)
   await expect(item.locator('[data-testid="qb-answer"]')).toHaveCount(0)
   await expect(item.locator('[data-action="buy"]')).toContainText('1.25')

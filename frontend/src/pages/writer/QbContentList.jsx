@@ -39,9 +39,9 @@ export default function QbContentList({ kind }) {
   return (
     <div className="flex flex-col gap-4" data-testid={`qb-${kind}`}>
       <PageHeader title={t(`qb.${kind}`)} actions={role !== 'content_moderator' &&
-        <Button onClick={() => navigate(`/writer/${kind}/new`)} data-action="new"><Plus aria-hidden="true" className="h-4 w-4" />{t(`qb.new_${kind}`)}</Button>} />
-      <Tabs label={t('qb.state')} value={status} onChange={(s) => { setPage(1); setParams({ status: s }) }}
-        items={STATUSES.map(s => ({ key: s, label: s === 'all' ? t('qb.all') : t(`qb.status.${s}`) }))} />
+        <Button onClick={() => navigate(`/writer/${kind}/new`)} data-action="new"><Plus aria-hidden="true" className="h-4 w-4" />{t(`qb.new_${kind}`)}</Button>}
+        tabs={<Tabs label={t('qb.state')} value={status} onChange={(s) => { setPage(1); setParams({ status: s }) }}
+        items={STATUSES.map(s => ({ key: s, label: s === 'all' ? t('qb.all') : t(`qb.status.${s}`) }))} />} />
       <Input label={t('qb.search')} value={search} onChange={e => { setPage(1); setSearch(e.target.value) }} name="q" />
       <Card>
         <List columns={columns} rows={q.data?.data ?? []} loading={q.isPending} error={q.isError} onRetry={q.refetch}

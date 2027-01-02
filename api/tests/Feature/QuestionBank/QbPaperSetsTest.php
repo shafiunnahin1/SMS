@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\QuestionBank;
 
-use App\Models\{QbPaperVariant, QbQuestion, QbQuestionOption, QbQuestionType, QbSubject, QbUnlock, User};
+use App\Models\{QbOmrForm, QbOmrScan, QbPaperVariant, QbQuestion, QbQuestionOption, QbQuestionType, QbSubject, QbUnlock, User};
 use App\Support\Tenancy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -81,6 +81,38 @@ class QbPaperSetsTest extends TestCase
         $this->api('GET', $host, "question-bank/papers/{$id}/pdf?set=F&format=json", $admin)->assertStatus(422)->assertJsonPath('error', 'qb_no_such_set');
     }
 
+    public function test_the_print_accepts_qbo1_layout_settings(): void
+    {
+        [$host, $admin, $id, $i] = $this->paper(1);
+        $this->bindTenant($i);
+        $this->actingAs($admin);
+        $fake = new class extends \App\Services\PdfService {
+            public ?string $html = null;
+            public function render(string $view, array $data = [], string $paper = 'a4', string $orientation = 'portrait', bool $qbankFigures = false): string
+            {
+                $this->html = view($view, $data + ['institution' => Tenancy::current(), 'theme' => app(\App\Services\ThemeService::class)->getTheme(Tenancy::current()),
+                    'locale' => 'bn', 'dir' => 'ltr', 'logo' => null])->render();
+                return '%PDF';
+            }
+        };
+        $print = function (array $q) use ($fake, $admin, $id) {
+            $request = \Illuminate\Http\Request::create('/', 'GET', $q);
+            $request->setUserResolver(fn () => $admin);
+            app(\App\Http\Controllers\QuestionBank\QbPaperController::class)->pdf($request, $id, $fake);
+            return $fake->html;
+        };
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin)->assertOk();
+        $layout = $print(['set' => 'A', 'columns' => '4', 'paper' => 'a5', 'orientation' => 'landscape']);
+        $this->assertStringContainsString('class="cols-4"', $layout);
+        $this->assertStringContainsString('data-paper="a5"', $layout);
+        $this->assertStringContainsString('data-orientation="landscape"', $layout);
+        $this->assertStringContainsString('page-break', $layout);
+
+        $auto = $print(['set' => 'A', 'columns' => 'auto', 'paper' => 'letter', 'orientation' => 'portrait']);
+        $this->assertStringContainsString('class="cols-auto"', $auto);
+        $this->assertStringContainsString('font-size: clamp', $auto);
+    }
+
     public function test_qbanks_capacity_check_limits_the_sets(): void
     {
         [$host, $admin, $id] = $this->paper(3, [$this->mcqs[0]]);         // one question: serial has 1 order, options has 4! = 24
@@ -88,7 +120,8 @@ class QbPaperSetsTest extends TestCase
             ->assertJsonPath('error', 'qb_sets_capacity');
         $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['strategy' => 'options'])->assertOk();
         [$host2, $admin2] = $this->paper(1);
-        $this->api('POST', $host2, 'question-bank/papers', $admin2, ['title' => 'x', 'sets_count' => 27,
+        $this->api('POST', $host2, 'question-bank/papers', $admin2, ['title' => 'x', 'sets_count' => 256,   // D173 (owner-approved 2026-10-28): the cap is now 255
+           
             'sections' => [['title' => 'ক', 'items' => [['qb_question_id' => $this->mcqs[0]->id, 'marks' => '1']]]]])->assertStatus(422);
     }
 
@@ -135,5 +168,83 @@ class QbPaperSetsTest extends TestCase
         $withKey = $print(['set' => 'B', 'answers' => '1']);
         $this->assertStringContainsString('উত্তরমালা — সেট খ', $withKey);
         $this->assertStringNotContainsString('class="cols-2"', $withKey);
+    }
+
+    // qbank's "create subsets" on a final paper (QuestionSetController::storeSubsets): more sets after the frozen ones
+    public function test_more_sets_are_added_to_a_final_paper_without_changing_the_printed_ones(): void
+    {
+        [$host, $admin, $id, $i] = $this->paper(1);
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['strategy' => 'both'])->assertOk();
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['strategy' => 'both'])->assertStatus(422)->assertJsonPath('error', 'qb_paper_final');   // without a count it is still "already final"
+        $a = $this->printed($host, $admin, $id, 'A', true);
+
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 2, 'strategy' => 'both'])->assertOk()->assertJsonPath('data.sets_count', 3);
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 1, 'strategy' => 'options'])->assertOk()->assertJsonPath('data.sets_count', 4);
+        $variants = Tenancy::as($i, fn () => QbPaperVariant::where('qb_paper_id', $id)->orderBy('variant_number')->get());
+        $this->assertSame(['A', 'B', 'C', 'D'], $variants->pluck('code')->all());
+        $this->assertSame(['both', 'both', 'both', 'options'], $variants->pluck('strategy')->all());
+        $again = $this->printed($host, $admin, $id, 'A', true);
+        $this->assertSame([$a['sections'], $a['answer_key'], $a['set_code']], [$again['sections'], $again['answer_key'], $again['set_code']], 'set A prints exactly as before');
+
+        $orders = [];
+        foreach (['A', 'B', 'C', 'D'] as $set) {
+            $d = $this->printed($host, $admin, $id, $set, true);
+            $items = $d['sections'][0]['items'];
+            $orders[] = json_encode(array_map(fn ($it) => [$it['question']['question_text'], array_column($it['question']['options'], 'content_text')], $items));
+            foreach ($items as $it) {
+                $right = collect($it['question']['options'])->firstWhere('content_text', self::RIGHT[$it['question']['question_text']]);
+                $this->assertSame([$right['label']], collect($d['answer_key'])->firstWhere('no', $it['no'])['correct'], "set {$set}");
+            }
+        }
+        $this->assertCount(4, array_unique($orders), 'an added set never repeats an earlier order');
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 300, 'strategy' => 'both'])->assertStatus(422);   // D173 (owner-approved 2026-10-28): past the 255 cap
+    }
+
+    public function test_sets_are_not_added_once_an_omr_sheet_is_scanned_and_not_on_another_institutions_paper(): void
+    {
+        [$host, $admin, $id, $i] = $this->paper(1);
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['strategy' => 'both'])->assertOk();
+        [$otherHost, $otherAdmin] = $this->paper(2);
+        $this->api('POST', $otherHost, "question-bank/papers/{$id}/finalize", $otherAdmin, ['count' => 1, 'strategy' => 'both'])->assertNotFound();
+
+        $form = Tenancy::as($i, fn () => QbOmrForm::create(['qb_paper_id' => $id, 'code' => 'F1', 'settings_json' => ['is_generated' => true], 'locked_at' => now()]));
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 1, 'strategy' => 'both'])->assertOk();
+        $this->assertNull(Tenancy::as($i, fn () => $form->fresh()->locked_at), 'a generated OMR layout is unlocked to be rebuilt with the new set');
+
+        Tenancy::as($i, fn () => QbOmrScan::create(['qb_omr_form_id' => $form->id, 'layout_version' => 1, 'status' => 'pending_review', 'source' => 'upload']));
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 1, 'strategy' => 'both'])->assertStatus(422)->assertJsonPath('error', 'qb_paper_scanned');
+        $this->assertSame(2, Tenancy::as($i, fn () => QbPaperVariant::where('qb_paper_id', $id)->count()));
+    }
+
+    // D157: one or more sets deleted together; the main set stays; the rest are renamed in order and keep their own order and key
+    public function test_sets_are_deleted_together_and_the_rest_renamed_in_order(): void
+    {
+        [$host, $admin, $id, $i] = $this->paper(5);
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['strategy' => 'both', 'set_names' => 'bangla'])->assertOk();
+        $before = [];
+        foreach (['A', 'B', 'C', 'D', 'E'] as $set) $before[$set] = $this->printed($host, $admin, $id, $set, true);
+
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['remove' => [1]])->assertStatus(422)->assertJsonPath('error', 'qb_set_main');
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['remove' => [9]])->assertStatus(422)->assertJsonPath('error', 'qb_no_such_set');
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['remove' => [2, 4]])->assertOk()
+            ->assertJsonPath('data.sets_count', 3)->assertJsonPath('data.sets.1.code', 'খ')->assertJsonPath('data.sets.2.code', 'গ');
+
+        // old গ (C) is now খ (B), old ঙ (E) is now গ (C): the same questions, options and key, only the name moved
+        foreach (['B' => 'C', 'C' => 'E'] as $now => $was) {
+            $after = $this->printed($host, $admin, $id, $now, true);
+            $this->assertSame([$before[$was]['sections'], $before[$was]['answer_key']], [$after['sections'], $after['answer_key']], "old {$was} is new {$now}");
+        }
+        $this->assertSame($before['A']['sections'], $this->printed($host, $admin, $id, 'A', true)['sections']);
+        $this->assertSame(['ক', 'খ', 'গ'], Tenancy::as($i, fn () => QbPaperVariant::where('qb_paper_id', $id)->orderBy('variant_number')->pluck('code')->all()));
+        $this->api('GET', $host, "question-bank/papers/{$id}/pdf?set=D&format=json", $admin)->assertStatus(422)->assertJsonPath('error', 'qb_no_such_set');
+
+        // a new set after a deletion takes the next name and never repeats a kept order
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['count' => 1, 'strategy' => 'both'])->assertOk()->assertJsonPath('data.sets.3.code', 'ঘ');
+
+        [$otherHost, $otherAdmin] = $this->paper(2);
+        $this->api('POST', $otherHost, "question-bank/papers/{$id}/finalize", $otherAdmin, ['remove' => [2]])->assertNotFound();
+        $form = Tenancy::as($i, fn () => QbOmrForm::create(['qb_paper_id' => $id, 'code' => 'F2', 'settings_json' => ['is_generated' => true], 'locked_at' => now()]));
+        Tenancy::as($i, fn () => QbOmrScan::create(['qb_omr_form_id' => $form->id, 'layout_version' => 1, 'status' => 'pending_review', 'source' => 'upload']));
+        $this->api('POST', $host, "question-bank/papers/{$id}/finalize", $admin, ['remove' => [2]])->assertStatus(422)->assertJsonPath('error', 'qb_paper_scanned');
     }
 }

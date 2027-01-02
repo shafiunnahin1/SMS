@@ -25,6 +25,8 @@ class Teacher extends Model
         'show_public',
         'public_bio',
         'mpo_index_no',
+        'public_fields',   // D292 PRF.1
+        'gender',          // D286 WEB.1
     ];
 
     protected $casts = [
@@ -35,6 +37,7 @@ class Teacher extends Model
         'transport_allowance' => 'decimal:2',
         'leaving_date' => 'date',
         'show_public' => 'boolean',
+        'public_fields' => 'array',
     ];
 
     public function user() { return $this->belongsTo(User::class); }

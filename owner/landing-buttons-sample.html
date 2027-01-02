@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>নমুনা: SN-LMS-এর নতুন বোতাম</title>
+<style>
+@font-face{font-family:SL;src:url(../frontend/public/fonts/SolaimanLipi.ttf);font-weight:100 500}
+@font-face{font-family:SL;src:url(../frontend/public/fonts/SolaimanLipi-Bold.ttf);font-weight:600 900}
+:root{--ink:#10233c;--mute:#51617a;--line:#d9e1ec;--paper:#f5f8fc;--navy:#0b2a52;--blue:#185fa5;--gold:#ffd84d;--ease:cubic-bezier(.22,1,.36,1);--over:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;font:17px/1.65 SL,"Nirmala UI",sans-serif;color:var(--ink);background:var(--paper);padding-bottom:0;overflow-x:hidden}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}a{color:inherit}
+.wrap{max-width:1160px;margin:auto;padding:0 20px}
+button,a.btn{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+main section:not(.hero) :focus-visible,.note :focus-visible{outline-color:var(--blue)}
+
+/* comparison strip: belongs to the sample, not to the design */
+.note{background:#fff;border-bottom:1px solid var(--line);font-size:15px}
+.note .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+.note label{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}.note input{width:20px;height:20px;accent-color:var(--blue)}
+
+/* ---------- the button ---------- */
+.btn{--top:#3f8ad6;--mid:#1f69b3;--low:#154f8b;--lip:#0a2f58;--fg:#fff;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border:0;border-radius:13px;color:var(--fg);font-weight:700;text-decoration:none;background:none;isolation:isolate;white-space:nowrap;touch-action:manipulation}
+.btn::before{content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;background:var(--lip);transform:translateY(5px);box-shadow:0 6px 12px -3px rgb(8 30 58/.35),0 16px 28px -14px rgb(8 30 58/.5)}
+.face{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,var(--top),var(--mid) 52%,var(--low));box-shadow:inset 0 1px 0 rgb(255 255 255/.62),inset 0 0 0 1px rgb(255 255 255/.1),inset 0 -1px 0 rgb(0 0 0/.18);transition:filter .2s}
+.in{display:inline-flex;align-items:center;gap:10px}
+.face,.in{transform:translateY(0);transition:transform .22s var(--ease)}
+.btn:hover .face{filter:brightness(1.07)}
+.btn:active .face,.btn:active .in{transform:translateY(4px) scale(.985);transition-duration:.05s}
+.btn.sm{min-height:44px;padding:0 18px;border-radius:12px;font-size:16px}
+.btn.lg{min-height:58px;padding:0 32px;font-size:19px;border-radius:16px}
+.btn.pale{--top:#fff;--mid:#f6f9fd;--low:#e6edf6;--lip:#b9c8da;--fg:#134a82}
+.btn.pale .face{box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px #cfdbe8}
+.btn.gold{--top:#ffe58a;--mid:#ffd243;--low:#f2ad0c;--lip:#9a6500;--fg:#2b1c00}
+.arrow{display:inline-block;transition:transform .38s var(--over)}.btn:hover .arrow{transform:translateX(6px)}
+/* light sweep: only a few times, then it rests */
+.sweep .face::after{content:"";position:absolute;inset:-20% auto -20% 0;width:34%;background:linear-gradient(90deg,transparent,rgb(255 255 255/.5),transparent);transform:translateX(-160%) skewX(-24deg);animation:sweep 6s var(--ease) 1.2s 3}
+.sweep:hover .face::after{animation:sweep 1s var(--ease) 1}
+@keyframes sweep{0%{transform:translateX(-160%) skewX(-24deg)}22%,100%{transform:translateX(420%) skewX(-24deg)}}
+.sweep:hover .face::after{animation-name:once}@keyframes once{from{transform:translateX(-160%) skewX(-24deg)}to{transform:translateX(420%) skewX(-24deg)}}
+/* turning light on the edge */
+.beam{position:relative;display:inline-flex;padding:2.5px 2.5px 7.5px;border-radius:18.5px;isolation:isolate;will-change:transform;transition:transform .5s var(--ease)}
+.beam.s{border-radius:15px}
+.beam>.ring{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;background:rgb(255 255 255/.16)}
+.beam>.ring::before{content:"";position:absolute;left:50%;top:50%;width:140%;aspect-ratio:1;margin:-70% 0 0 -70%;background:conic-gradient(transparent 0 62%,rgb(255 216 77/.25) 72%,#fff3c0 84%,var(--gold) 90%,transparent 96%);animation:turn 5s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.beam.glow::after{content:"";position:absolute;left:8%;right:8%;bottom:-20px;height:42px;z-index:-2;border-radius:50%;background:radial-gradient(closest-side,rgb(255 190 40/.6),transparent);filter:blur(10px)}
+.beam>.btn::before{box-shadow:none}
+/* glass */
+.glass{--fg:#fff}.glass::before{background:rgb(4 18 38/.5)}
+.glass .face{background:linear-gradient(180deg,rgb(255 255 255/.24),rgb(255 255 255/.09));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.2)}
+/* busy -> done */
+.morph .in{display:grid;justify-items:center;align-items:center}.morph .in>span{grid-area:1/1;display:inline-flex;align-items:center;gap:10px;transition:opacity .25s,transform .4s var(--ease)}
+.morph .busy,.morph .ok{opacity:0;transform:translateY(12px)}
+.morph[data-s=busy] .idle,.morph[data-s=ok] .idle,.morph[data-s=ok] .busy{opacity:0;transform:translateY(-12px)}
+.morph[data-s=busy] .busy,.morph[data-s=ok] .ok{opacity:1;transform:none}
+.morph .face::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#25a877,#0d7a53 52%,#08613f);opacity:0;transition:opacity .35s}
+.morph[data-s=ok] .face::before{opacity:1}.morph[data-s=ok]::before{background:#043d28}.morph[data-s]{--fg:#fff}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgb(255 255 255/.35);border-top-color:#fff;animation:turn .8s linear infinite}
+.bit{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;pointer-events:none}
+
+/* ---------- page ---------- */
+header{position:sticky;top:0;z-index:20;height:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;height:72px;color:#fff}
+header::before{content:"";position:absolute;inset:0 0 auto;height:72px;z-index:-1;background:rgb(11 42 82/.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgb(255 255 255/.14)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;text-decoration:none}.brand svg{width:40px;height:40px}
+.bar nav{display:flex;gap:12px;align-items:center}
+.hero{background:radial-gradient(900px 520px at 82% 30%,#2870b8 0,transparent 70%),linear-gradient(180deg,#0b2a52,#0f3a6e);color:#fff;padding:152px 0 112px}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.22;text-wrap:balance;letter-spacing:-.01em}
+.hero p{font-size:20px;color:#d3e1f3;margin:20px 0 36px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.shot{border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 40px 80px -30px rgb(2 12 28/.8);overflow:hidden;display:grid;grid-template-columns:96px 1fr;min-height:320px}
+.shot i{display:block;border-radius:99px;background:var(--line);height:10px}.shot .a{background:#eef3f9;padding:20px 14px;display:grid;gap:16px;align-content:start}.shot .b{padding:22px;display:grid;gap:18px;align-content:start}
+.shot .t{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.shot .t i{height:58px;border-radius:12px;background:#dbe8f6}.shot .a i:first-child{background:var(--blue)}
+section.part{padding:88px 0 0}h2{font-size:clamp(26px,3.4vw,38px);line-height:1.3;text-wrap:balance}.sub{color:var(--mute);margin:8px 0 28px;max-width:60ch}
+.tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:18px;background:linear-gradient(180deg,#d5dfeb,#e6edf5);box-shadow:inset 0 2px 5px rgb(16 35 60/.18),0 1px 0 #fff}
+.tabs button{position:relative;z-index:1;border:0;background:none;min-height:52px;border-radius:13px;font-weight:700;color:#38506c;transition:color .3s;padding:0 8px}
+.tabs button[aria-selected=true]{color:#fff}.tabs button:active{transform:scale(.97)}
+.pill{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:13px;background:linear-gradient(180deg,#3f8ad6,#1f69b3 52%,#154f8b);box-shadow:inset 0 1px 0 rgb(255 255 255/.62),0 4px 10px -2px rgb(8 30 58/.45);transition:transform .5s var(--ease)}
+.groups{display:grid;grid-template-columns:1fr 1fr;gap:0 56px;margin:36px 0 32px}.groups h3{font-size:21px;padding:20px 0 6px}.groups li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);min-height:54px}.groups small{font-size:15px;color:var(--mute)}
+.join{margin-top:96px;background:#e4edf7;padding:72px 0}
+.join form{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;margin-bottom:36px}.join label{display:grid;gap:6px;font-weight:700;flex:1 1 300px;max-width:440px}
+.join input{font:inherit;font-weight:400;height:58px;border-radius:14px;border:1px solid #9fb2c8;padding:0 16px;background:#fff;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:16px}
+.hint{font-size:15px;color:var(--mute);flex-basis:100%}
+footer{background:var(--navy);color:#c9d8ea;padding:36px 0 120px;font-size:15px}
+.dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;translate:-50% 0;display:flex;gap:16px;align-items:center;padding:10px 12px 14px 20px;border-radius:22px;color:#fff;background:linear-gradient(180deg,rgb(24 62 108/.78),rgb(9 34 68/.82));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgb(255 255 255/.45),inset 0 0 0 1px rgb(255 255 255/.14),0 20px 40px -14px rgb(4 18 38/.6);transform:translateY(140px);visibility:hidden;transition:transform .55s var(--ease),visibility 0s .55s;white-space:nowrap}
+.dock.on{transform:none;visibility:visible;transition-delay:0s}
+
+/* the buttons as they are today */
+.old .btn{min-height:44px;border-radius:8px;font-weight:500;font-size:16px;padding:0 20px;background:var(--blue);color:#fff}.old .btn::before,.old .face,.old .ring,.old .beam::after{display:none}.old .btn.pale,.old .btn.glass{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}.old .beam{padding:0;transform:none!important}.old .btn .in,.old .arrow{transform:none!important}
+.old .btn[data-s=ok]{background:#0d7a53}
+.old .tabs{background:none;box-shadow:none;gap:12px;padding:0}.old .pill{display:none}.old .tabs button{background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-radius:8px;font-weight:500}.old .tabs button[aria-selected=true]{background:var(--blue)}.old .dock{display:none}
+
+@media(max-width:820px){.hero{padding:120px 0 80px}.hero .wrap{grid-template-columns:1fr;gap:48px}.groups{grid-template-columns:1fr}.tabs{grid-template-columns:1fr 1fr}.pill{width:calc((100% - 12px)/2);bottom:auto;height:52px}.part{padding-top:64px!important}}
+@media(max-width:560px){.bar .reg{display:none}.cta{flex-direction:column;align-items:stretch}.cta .beam{width:100%}.cta .btn{width:100%}.dock span.say{display:none}.dock{padding:10px 12px 14px}.join form .beam,.join form .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}html{scroll-behavior:auto}}
+@media(forced-colors:active){.btn,.tabs button{border:1px solid}}
+</style></head><body>
+<div class="note"><div class="wrap"><span>এটি শুধু নমুনা। সাইটে কিছু বদলায়নি।</span><label><input type="checkbox" id="old"> এখনকার বোতাম দেখান</label></div></div>
+<header><div class="wrap bar"><a class="brand" href="#top"><img src="../frontend/public/brand/snlms-mark.svg" alt="" width="40" height="40">SN-LMS</a>
+<nav aria-label="প্রধান মেনু"><a class="btn sm glass" href="#join"><span class="face"></span><span class="in">লগইন</span></a>
+<span class="beam s reg" data-pull="6"><span class="ring"></span><a class="btn sm gold" href="#join"><span class="face"></span><span class="in">প্রতিষ্ঠান রেজিস্ট্রেশন</span></a></span></nav></div></header>
+<main id="top">
+<section class="hero"><div class="wrap"><div><h1>প্রতিষ্ঠানের কাজ গুছিয়ে নিন, সময় দিন শিক্ষায়</h1><p>শিক্ষার্থী, ভর্তি, উপস্থিতি, ফি ও ফলাফলের কাজ এক প্ল্যাটফর্মে পরিচালনা করুন।</p>
+<div class="cta"><span class="beam glow" data-pull="10"><span class="ring"></span><a id="main" class="btn lg gold sweep" href="#mods"><span class="face"></span><span class="in">প্ল্যাটফর্মটি দেখুন <span class="arrow" aria-hidden="true">→</span></span></a></span>
+<a class="btn lg glass" href="#mods"><span class="face"></span><span class="in">সুবিধাগুলো দেখুন</span></a></div></div>
+<div class="shot" role="img" aria-label="প্ল্যাটফর্মের নমুনা ছবি"><div class="a"><i></i><i></i><i></i><i></i><i></i></div><div class="b"><i style="width:50%"></i><div class="t"><i></i><i></i><i></i></div><i></i><i style="width:86%"></i><i></i><i style="width:72%"></i></div></div></div></section>
+<section class="part" id="mods"><div class="wrap"><h2 id="tt">প্রতিটি প্রতিষ্ঠানের প্রয়োজন আলাদা</h2><p class="sub">আপনার প্রতিষ্ঠানের ধরন বেছে নিয়ে প্রাসঙ্গিক সুবিধাগুলো দেখুন।</p>
+<div class="tabs" role="tablist" aria-labelledby="tt"><span class="pill"></span></div>
+<div class="groups" role="tabpanel" id="panel" aria-live="polite"></div>
+<button class="btn pale" id="all" aria-expanded="false"><span class="face"></span><span class="in"><span id="allt">সব সুবিধা দেখুন</span></span></button></div></section>
+<section class="join" id="join"><div class="wrap"><h2>প্রতিষ্ঠান নিবন্ধন</h2><p class="sub">বোতামটি চাপলে অপেক্ষা ও শেষ হওয়ার অবস্থা দেখা যাবে। নমুনায় কিছু জমা হয় না।</p>
+<form id="f"><label>প্রতিষ্ঠানের নাম<input name="n" autocomplete="off" placeholder="যেমন: আদর্শ বিদ্যালয়"></label>
+<button class="btn lg morph sweep" id="send"><span class="face"></span><span class="in"><span class="idle">নিবন্ধন করুন <span class="arrow" aria-hidden="true">→</span></span><span class="busy" aria-hidden="true"><span class="spin"></span>জমা হচ্ছে…</span><span class="ok" aria-hidden="true">✓ জমা হয়েছে</span></span></button><span class="hint" role="status" id="st"></span></form>
+<div class="row"><a class="btn pale" href="#join"><span class="face"></span><span class="in">লগইন</span></a><a class="btn pale" href="#join"><span class="face"></span><span class="in">শিক্ষার্থী হিসেবে নিবন্ধন</span></a><a class="btn pale" href="#join"><span class="face"></span><span class="in">শিক্ষক হিসেবে নিবন্ধন</span></a></div></div></section>
+</main><footer><div class="wrap">স্কুল · কলেজ · কোচিং সেন্টার · প্রাইভেট ব্যাচ</div></footer>
+<div class="dock" id="dock"><span class="say">আজই শুরু করুন</span><a class="btn sm glass" href="#join"><span class="face"></span><span class="in">লগইন</span></a><a class="btn sm gold" href="#join"><span class="face"></span><span class="in">রেজিস্ট্রেশন</span></a></div>
+<script>
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches
+$('#old').onchange=e=>document.body.classList.toggle('old',e.target.checked)
+// tabs
+const T=['স্কুল','কলেজ','কোচিং সেন্টার','প্রাইভেট ব্যাচ']
+const G={'শিক্ষার্থী ও একাডেমিক':[['শিক্ষার্থী'],['রুটিন',3],['সিলেবাস',3],['বাড়ির কাজ'],['আইডি কার্ড'],['ভর্তি-চক্র',3]],'উপস্থিতি ও যোগাযোগ':[['উপস্থিতি'],['SMS'],['নোটিশ'],['পিরিয়ড হাজিরা',3],['ছাত্রের ছুটি',3]],'ফি ও হিসাব':[['ফি'],['খরচ'],['ক্যাশ বই'],['কিস্তি'],['বেতন',3]],'প্রশাসন ও সহায়তা':[['রিপোর্ট'],['ডেটা আমদানি'],['সাপোর্ট'],['পরিবহন',3],['হোস্টেল',3]]}
+let cur=0,all=false;const tabs=$('.tabs'),pill=$('.pill')
+T.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.role='tab';b.textContent=n;b.setAttribute('aria-controls','panel');b.onclick=()=>{cur=i;draw()};tabs.append(b)})
+tabs.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;cur=(cur+d+4)%4;draw();tabs.querySelectorAll('button')[cur].focus()}
+function draw(){const two=matchMedia('(max-width:820px)').matches,c=two?cur%2:cur,r=two?Math.floor(cur/2):0
+pill.style.transform=`translate(${c*100}%,${r*100}%)`
+tabs.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-selected',i===cur);b.tabIndex=i===cur?0:-1})
+const p=$('#panel');p.replaceChildren();for(const[h,l]of Object.entries(G)){const d=document.createElement('div'),t=document.createElement('h3'),u=document.createElement('ul');t.textContent=h
+l.filter(m=>!m[1]||cur<2).slice(0,all?99:3).forEach(m=>{const li=document.createElement('li');li.textContent=m[0];u.append(li)});d.append(t,u);p.append(d)}
+$('#allt').textContent=all?'কম দেখুন':'সব সুবিধা দেখুন';$('#all').setAttribute('aria-expanded',all)}
+$('#all').onclick=()=>{all=!all;draw()};addEventListener('resize',draw);draw()
+// pull towards the mouse: only with a real mouse
+if(!calm&&matchMedia('(pointer:fine)').matches)document.querySelectorAll('[data-pull]').forEach(el=>{const m=+el.dataset.pull;let box
+el.onpointerenter=()=>box=el.getBoundingClientRect()
+el.onpointermove=e=>{if(!box)return;const x=(e.clientX-box.x)/box.width*2-1,y=(e.clientY-box.y)/box.height*2-1;el.style.transform=`translate(${Math.max(-1,Math.min(1,x))*m}px,${Math.max(-1,Math.min(1,y))*m*.6}px)`}
+el.onpointerleave=()=>el.style.transform=''})
+// idle -> busy -> done
+const send=$('#send'),idle=send.querySelector('.idle'),wait=ms=>new Promise(r=>setTimeout(r,ms))
+$('#f').onsubmit=async e=>{e.preventDefault();if(send.dataset.s)return;send.dataset.s='busy';send.setAttribute('aria-busy','true');$('#st').textContent='জমা হচ্ছে…';await wait(1600)
+send.dataset.s='ok';send.removeAttribute('aria-busy');$('#st').textContent='নমুনা শেষ হয়েছে। আসল সাইটে এটি আসবে শুধু সার্ভার সেভ করলে।'
+if(!calm&&!document.body.classList.contains('old'))for(let i=0;i<14;i++){const b=document.createElement('span');b.className='bit';b.style.background=['#ffd84d','#25a877','#3f8ad6'][i%3];send.append(b);const a=i/14*6.283,d=70+i%3*26
+b.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d*1.5}px,${Math.sin(a)*d*.7}px) scale(.2)`,opacity:0}],{duration:750,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>b.remove()}
+await wait(2400);delete send.dataset.s}
+// the dock comes after the hero and leaves at the registration part
+const seen={};const io=new IntersectionObserver(l=>{l.forEach(x=>seen[x.target.id]=x.isIntersecting);$('#dock').classList.toggle('on',!seen.main&&!seen.join)});io.observe($('#main'));io.observe($('#join'))
+</script></body></html>

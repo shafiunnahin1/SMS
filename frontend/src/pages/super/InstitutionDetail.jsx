@@ -16,6 +16,7 @@ import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 import StatCard from '../../ui/variants/StatCard'
 import { TYPES } from './Institutions'
+import { OneTimePasswordCard, takeCredentials } from '../../features/super/OneTimePassword'
 
 // Step 5.3 /super-admin/institutions/:id: numbers, suspend / activate, type, module overrides (default / on / off - the tenant's
 // menu follows at once), and the SMS wallet: add or correct money by hand (D58) with its ledger.
@@ -29,7 +30,7 @@ export default function InstitutionDetail() {
   if (q.isPending) return <Loader type="page" />
   if (q.isError) return <ErrorState onRetry={q.refetch} />
   const d = q.data
-  const apply = (r) => { qc.setQueryData(['super', 'institution', id], r.data.data); qc.invalidateQueries({ queryKey: ['super', 'institutions'] }); useUiStore.getState().addToast(t('common.saved')) }
+  const apply = (r) => { qc.setQueryData(['super', 'institution', id], takeCredentials(r.data.data)); qc.invalidateQueries({ queryKey: ['super', 'institutions'] }); useUiStore.getState().addToast(t('common.saved')) }
   const call = async (fn) => {
     setBusy(true)
     try { apply(await fn()) } catch (e) { const m = e.response?.data?.message; if (m) useUiStore.getState().addToast(m, 'error') } finally { setBusy(false) }
@@ -38,12 +39,35 @@ export default function InstitutionDetail() {
     title: t(d.status === 'suspended' ? 'super.activate' : 'super.suspend'), description: t(d.status === 'suspended' ? 'super.activate_hint' : 'super.suspend_hint'),
     type: d.status === 'suspended' ? undefined : 'danger', onConfirm: () => call(() => api.patch(`/super/institutions/${id}/toggle`)),
   })
+  // D170 (3): only for an eligible pending Super Admin-created first admin; the server rechecks and refuses a repeat
+  const activateDirectly = () => useUiStore.getState().openConfirm({
+    title: t('super.direct_activate'), description: t('super.direct_activate_hint'),
+    onConfirm: () => call(() => api.post(`/super/institutions/${id}/direct-activation`)),
+  })
+  // D266 follow-up: a public self-registration waits here for "approve" / "reject" (D90); the server rechecks everything
+  const review = async (decision, reason) => {
+    setBusy(true)
+    try {
+      await api.post(`/super/institutions/${id}/approve-registration`, decision === 'reject' ? { decision, reason } : { decision })
+      await qc.invalidateQueries({ queryKey: ['super', 'institution', id] }); qc.invalidateQueries({ queryKey: ['super', 'institutions'] })
+      useUiStore.getState().addToast(t(decision === 'approve' ? 'super.review.approved' : 'super.review.rejected'))
+    } catch (e) { const m = e.response?.data?.message; if (m) useUiStore.getState().addToast(m, 'error') } finally { setBusy(false) }
+  }
+  const approve = () => useUiStore.getState().openConfirm({
+    title: t('super.review.approve'), description: t('super.review.approve_hint'), onConfirm: () => review('approve'),
+  })
   const setModule = (key, value) => call(() => api.put(`/super/institutions/${id}`, { modules: { [key]: value === '' ? null : value === 'on' } }))
 
   return (
     <div className="flex flex-col gap-4" data-testid="institution-detail">
       <PageHeader title={<span dir="auto">{d.name}</span>} actions={
-        <Button variant={d.status === 'suspended' ? 'primary' : 'danger'} onClick={toggle} loading={busy} data-action="toggle">{t(d.status === 'suspended' ? 'super.activate' : 'super.suspend')}</Button>} />
+        <div className="flex flex-wrap gap-2">
+          {d.direct_activation?.eligible && <Button onClick={activateDirectly} loading={busy} data-action="direct-activate">{t('super.direct_activate')}</Button>}
+          {d.status !== 'inactive' && <Button variant={d.status === 'suspended' ? 'primary' : 'danger'} onClick={toggle} loading={busy} data-action="toggle">{t(d.status === 'suspended' ? 'super.activate' : 'super.suspend')}</Button>}
+        </div>} />
+      <OneTimePasswordCard institutionId={d.id} />
+      {d.registration?.review_status === 'pending' && <RegistrationReview verified={d.registration.contact_verified} busy={busy} onApprove={approve} onReject={reason => review('reject', reason)} />}
+      {d.registration?.review_status === 'rejected' && <p className="text-sm text-content-muted" data-testid="registration-rejected">{t('super.review.was_rejected')}</p>}
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <StatusBadge status={d.status} /><Ltr>{d.host}</Ltr><span>{t(`dashboard.types.${d.institution_type}`)}</span>
       </div>
@@ -80,6 +104,7 @@ export default function InstitutionDetail() {
           </ul>
         </Card>
       </div>
+      <Handovers id={id} />   {/* D287 ADH.1 */}
       <Wallet d={d} onDone={apply} />
       {['suspended', 'expired'].includes(d.status) && <Purge d={d} />}
     </div>
@@ -170,6 +195,51 @@ function Purge({ d }) {
           </label>
           <div><Button variant="danger" onClick={execute} loading={busy} disabled={slug !== d.slug || !handed} data-action="purge">{t('super.purge.execute')}</Button></div>
         </>
+      )}
+    </Card>
+  )
+}
+
+// D266 follow-up: approve only after the applicant verified their mobile; a rejection needs a short reason (kept on the registration)
+function RegistrationReview({ verified, busy, onApprove, onReject }) {
+  const { t } = useTranslation()
+  const [reason, setReason] = useState('')
+  return (
+    <Card className="flex flex-col gap-3" data-testid="registration-review">
+      <h2 className="font-semibold">{t('super.review.title')}</h2>
+      <p className="text-sm text-content-muted">{t(verified ? 'super.review.verified' : 'super.review.not_verified')}</p>
+      <div><Button onClick={onApprove} loading={busy} disabled={!verified} data-action="approve-registration">{t('super.review.approve')}</Button></div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="flex-1"><Input label={t('super.review.reason')} value={reason} maxLength={255} onChange={e => setReason(e.target.value)} name="reason" /></div>
+        <Button variant="danger" onClick={() => onReject(reason.trim())} loading={busy} disabled={!reason.trim()} data-action="reject-registration">{t('super.review.reject')}</Button>
+      </div>
+    </Card>
+  )
+}
+
+/** D287 (4) ADH.1: who handed the institution to whom, and when */
+function Handovers({ id }) {
+  const { t } = useTranslation()
+  const { locale } = useLocale()
+  const [open, setOpen] = useState(false)
+  // Loaded only on request, so opening an institution makes no extra call.
+  const q = useQuery({ queryKey: ['super', 'handovers', id], enabled: open, queryFn: () => api.get(`/super/institutions/${id}/admin-handovers`).then(r => r.data.data) })
+  return (
+    <Card className="flex flex-col gap-2" data-testid="admin-handovers">
+      <h2 className="font-semibold">{t('adh.super_title')}</h2>
+      {!open && <Button variant="secondary" onClick={() => setOpen(true)}>{t('adh.super_show')}</Button>}
+      {open && q.isPending && <p className="text-sm text-muted">{t('common.loading')}</p>}
+      {open && q.isError && <p className="text-sm text-danger">{t('common.error')}</p>}
+      {open && q.isSuccess && !q.data.length && <p className="text-sm text-muted">{t('adh.super_empty')}</p>}
+      {q.isSuccess && q.data.length > 0 && (
+      <ul className="flex flex-col divide-y divide-line text-sm">
+        {q.data.map(r => (
+          <li key={r.id} className="h-row flex items-center justify-between gap-2">
+            <span dir="auto">{t(r.action === 'admin.handover.created' ? 'adh.super_created' : 'adh.super_stepped_down')} · {r.user?.name}</span>
+            <span>{fmtDate(r.created_at, locale)}</span>
+          </li>
+        ))}
+      </ul>
       )}
     </Card>
   )

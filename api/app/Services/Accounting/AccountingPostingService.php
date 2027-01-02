@@ -3,7 +3,7 @@
 namespace App\Services\Accounting;
 
 use App\Exceptions\BusinessException;
-use App\Models\{Donation, DonationFund, Expense, FeeCategory, FeePayment, FeeRefund, InventoryItem, InventoryMovement, PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdvance, Voucher};
+use App\Models\{CashBookPeriod, Donation, DonationFund, Expense, FeeCategory, FeePayment, FeeRefund, InventoryItem, InventoryMovement, PayrollItem, PayrollRun, ProvidentFundEntry, SalaryAdvance, Voucher};
 use App\Services\ModuleGate;
 use App\Support\{Money, Tenancy};
 use Illuminate\Support\Collection;
@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
  */
 class AccountingPostingService
 {
-    public const SOURCES = ['fee', 'refund', 'expense', 'payroll', 'advance', 'store', 'donation'];
+    public const SOURCES = ['fee', 'refund', 'expense', 'payroll', 'advance', 'store', 'donation', 'cashbook'];
     private const OWN_EXPENSE_SOURCES = ['refund', 'payroll', 'advance', 'store'];
 
     public function __construct(private AccountingService $accounting) {}
@@ -73,6 +73,7 @@ class AccountingPostingService
         foreach (SalaryAdvance::whereNotNull('expense_id')->where('disbursed_at', '>=', $start)->get(['id', 'disbursed_at']) as $r) $rows[] = ['advance', $r->id, $r->disbursed_at->toDateString()];
         foreach (InventoryMovement::whereIn('type', ['sale', 'return'])->where('created_at', '>=', $start)->get(['id', 'created_at']) as $r) $rows[] = ['store', $r->id, $r->created_at->toDateString()];
         foreach (Donation::where('received_on', '>=', $start)->get(['id', 'received_on']) as $r) $rows[] = ['donation', $r->id, $r->received_on->toDateString()];
+        foreach (CashBookPeriod::active()->where('settlement', '>', 0)->where('closed_on', '>=', $start)->get(['id', 'closed_on']) as $r) $rows[] = ['cashbook', $r->id, $r->closed_on->toDateString()];
         return $rows;
     }
 
@@ -81,7 +82,7 @@ class AccountingPostingService
     {
         return match ($source) {
             'fee' => $this->fee($id), 'refund' => $this->refund($id), 'expense' => $this->expense($id),
-            'payroll' => $this->payroll($id), 'advance' => $this->advance($id), 'store' => $this->store($id), 'donation' => $this->donation($id),
+            'payroll' => $this->payroll($id), 'advance' => $this->advance($id), 'store' => $this->store($id), 'donation' => $this->donation($id), 'cashbook' => $this->cashbook($id),
         };
     }
 
@@ -113,14 +114,14 @@ class AccountingPostingService
             'lines' => [...$debits, $this->line($this->accounting->moneyAccount($r->method)->code, 0, $total)]];
     }
 
-    /** expense: Dr mapped expense account (expense_map, else 5900) · Cr money; a negative (correction) row swaps the sides */
+    /** expense: Dr mapped expense account (expense_map, else 5900; a store purchase is stock, 1500) · Cr money; a negative (correction) row swaps the sides */
     private function expense(int $id): ?array
     {
         $e = Expense::find($id);
         if (!$e || in_array($e->source, self::OWN_EXPENSE_SOURCES, true)) return null;
         $p = Money::toPaisa((string) $e->amount); if ($p === 0) return null;
         $map = $this->accounting->settings()['expense_map'];
-        $code = is_array($map) && isset($map[$e->category]) ? (string) $map[$e->category] : '5900';
+        $code = is_array($map) && isset($map[$e->category]) ? (string) $map[$e->category] : ($e->category === \App\Services\ExpenseService::STORE_CATEGORY ? '1500' : '5900');
         $money = $this->accounting->moneyAccount($e->payment_method)->code;
         $lines = $p > 0 ? [$this->line($code, $p, 0), $this->line($money, 0, $p)] : [$this->line($money, -$p, 0), $this->line($code, 0, -$p)];
         return ['type' => 'payment', 'date' => $e->expense_date->toDateString(), 'narration' => mb_substr('Expense: '.$e->title, 0, 255), 'lines' => $lines];
@@ -164,7 +165,7 @@ class AccountingPostingService
 
     /**
      * store sale: Dr money · Cr 4400, and Dr 5700 · Cr 1500 at the item's moving-average cost; a money-back return reverses both.
-     * Receipts of stock (`receive`) carry no payment, so the supplier payment is an expense (map its category to 1500).
+     * A receipt of stock (`receive`) posts nothing here: when paid, its price is an expense row (category STORE_CATEGORY, account 1500).
      */
     private function store(int $id): ?array
     {
@@ -193,6 +194,23 @@ class AccountingPostingService
         $received = $d->status === 'received';
         return ['type' => $received ? 'receipt' : 'payment', 'date' => $d->received_on->toDateString(), 'narration' => 'Donation '.$d->receipt_no,
             'lines' => $received ? [$this->line($money, $p, 0), $this->line($fund, 0, $p)] : [$this->line($fund, $p, 0), $this->line($money, 0, $p)]];
+    }
+
+    /**
+     * D357 CASHC.1 period close: a surplus deposited into a bank is a contra Dr bank · Cr 1100; a shortfall drawn from a bank is a
+     * contra Dr 1100 · Cr bank; money brought in from another source is a journal Dr 1100 · Cr that account. An undone close posts nothing.
+     */
+    private function cashbook(int $id): ?array
+    {
+        $p = CashBookPeriod::active()->whereKey($id)->first();
+        if (!$p || $p->direction === 'none') return null;
+        $amount = Money::toPaisa((string) $p->settlement); if ($amount <= 0) return null;
+        if (!$p->account_code) throw new BusinessException(__('accounting.conflict'), 'cashbook_account_unmapped', 422);
+        $account = $this->accounting->account($p->account_code)->code; $cash = $this->accounting->account('1100')->code;
+        $deposit = $p->direction === 'deposit';
+        return ['type' => $p->source === 'bank' ? 'contra' : 'journal', 'date' => $p->closed_on->toDateString(),
+            'narration' => 'Cash book close '.$p->closed_on->toDateString(),
+            'lines' => $deposit ? [$this->line($account, $amount, 0), $this->line($cash, 0, $amount)] : [$this->line($cash, $amount, 0), $this->line($account, 0, $amount)]];
     }
 
     private function income(?int $categoryId): string

@@ -20,6 +20,7 @@ class FeeCategoryRequest extends FormRequest
             'amount'        => ['required', 'decimal:0,2', 'min:0', 'max:9999999'],
             'frequency'     => 'required|in:monthly,yearly,once',
             'applicable_to' => 'nullable|in:all,program_specific',
+            'completes_admission' => 'sometimes|boolean',   // D275: once / yearly only (FeeService::saveCategory)
         ];
     }
 }

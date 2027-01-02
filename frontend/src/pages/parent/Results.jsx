@@ -10,6 +10,7 @@ import Button from '../../components/Button'
 import Loader from '../../components/Loader'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import Ltr from '../../components/bidi/Ltr'
+import FinalResults from '../../features/exams/FinalResults'
 
 // Step 4.5 /parent/results: the chosen child's PUBLISHED exams (GET /parent/children/{id}/results) and the marksheet PDF
 export default function ParentResults() {
@@ -39,7 +40,9 @@ export default function ParentResults() {
           ))}
         </div>
       )}
+      {child && <FinalResults key={child} url={`/parent/children/${child}/final-results`} />}   {/* D197 AAD.2 */}
       {results.isPending ? <Loader type="cards" count={2} /> : results.isError ? <ErrorState onRetry={results.refetch} />
+        : results.data.blocked ? <Card data-testid="result-blocked"><h2 className="font-semibold">{t('due_block.blocked_title')}</h2><p className="text-sm" dir="auto">{results.data.blocked.reason}</p></Card>   /* D197 AAD.1 */
         : !results.data.exams.length ? <EmptyState title={t('exams.none_published')} /> : results.data.exams.map(sheet => (
           <Card key={sheet.exam.id} className="flex flex-col gap-3" data-testid="parent-exam">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -52,7 +55,7 @@ export default function ParentResults() {
               {sheet.subjects.map(s => (
                 <li key={s.subject_id} className="flex items-center justify-between h-row gap-2">
                   <span dir="auto">{s.subject}</span>
-                  <span className="text-sm"><Ltr>{s.is_absent ? t('status.absent') : `${num(s.marks_obtained)}/${num(s.full_marks)}`}</Ltr>{s.grade && <strong className="ms-2">{s.grade}</strong>}</span>
+                  <span className="text-sm"><Ltr>{s.is_absent ? t('status.absent') : `${num(s.marks_obtained)}/${num(s.full_marks)}`}</Ltr>{s.grade && <strong className="ms-2">{s.grade_label ?? s.grade}</strong>}</span>
                 </li>
               ))}
             </ul>

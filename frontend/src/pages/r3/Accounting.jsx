@@ -14,17 +14,20 @@ import { Input, Select, Textarea } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
 
 // R3.10 / D106 pages (docs/modules/accounting.md §6). Amounts, balances and rules all come from the API.
-const TYPES = ['journal', 'receipt', 'payment', 'contra']
+const TYPES = ['payment', 'receipt', 'journal', 'contra']   // debit voucher, credit voucher, journal, contra
+const accountLabel = a => `${a.name} (${a.code})`
 
 export function Vouchers() {
   return <ResourcePage title="r3.acc.vouchers" endpoint="accounting/vouchers"
     columns={[{ key: 'voucher_no', label: 'r3.acc.voucher_no' }, { key: 'date', label: 'r3.date', kind: 'date' }, { key: 'type', label: 'r3.type', kind: 'enum' },
       { key: 'narration', label: 'r3.narration' }, { key: 'source', label: 'r3.acc.source', kind: 'enum' }, { key: 'status', label: 'r3.status', kind: 'status' }]}
-    create={{ label: 'r3.acc.new_voucher', defaults: { type: 'journal' },
+    create={{ label: 'r3.acc.new_voucher', defaults: { type: 'payment' },
       fields: [{ name: 'type', label: 'r3.type', kind: 'select', options: TYPES, required: true }, { name: 'date', label: 'r3.date', kind: 'date', required: true },
-        { name: 'debit_code', label: 'r3.acc.debit_account', required: true }, { name: 'credit_code', label: 'r3.acc.credit_account', required: true },
+        // pick the account by its name; the code is only shown beside it (owner, 2026-12-24)
+        { name: 'debit_id', label: 'r3.acc.debit_account', kind: 'select', optionsFrom: 'accounting/accounts?active=1', optionLabel: accountLabel, required: true },
+        { name: 'credit_id', label: 'r3.acc.credit_account', kind: 'select', optionsFrom: 'accounting/accounts?active=1', optionLabel: accountLabel, required: true },
         { name: 'amount', label: 'r3.amount', kind: 'money', required: true }, { name: 'narration', label: 'r3.narration', wide: true }],
-      transform: v => ({ type: v.type, date: v.date, narration: v.narration, lines: [{ account_code: v.debit_code, debit: v.amount }, { account_code: v.credit_code, credit: v.amount }] }) }}
+      transform: v => ({ type: v.type, date: v.date, narration: v.narration, lines: [{ account_id: Number(v.debit_id), debit: v.amount }, { account_id: Number(v.credit_id), credit: v.amount }] }) }}
     actions={[{ key: 'post', label: 'r3.acc.post', when: r => r.status === 'draft', path: r => `/accounting/vouchers/${r.id}/post` },
       { key: 'reverse', label: 'r3.acc.reverse', danger: true, when: r => r.status === 'posted', path: r => `/accounting/vouchers/${r.id}/reverse`,
         fields: [{ name: 'reason', label: 'r3.reason', required: true, wide: true }] }]} />
@@ -114,13 +117,13 @@ export function Bank() {
     { key: 'debit', label: t('r3.cols.debit'), numeric: true, render: r => <Ltr>{fmtMoney(r.debit, locale)}</Ltr> },
     { key: 'credit', label: t('r3.cols.credit'), numeric: true, render: r => <Ltr>{fmtMoney(r.credit, locale)}</Ltr> },
     { key: 'actions', label: t('common.actions'), action: true, render: r => withMatch
-      ? <Button variant="ghost" onClick={() => act('unmatch', { line_id: r.id })}>{t('r3.acc.unmatch')}</Button> : null },
+      ? <Button write variant="ghost" onClick={() => act('unmatch', { line_id: r.id })}>{t('r3.acc.unmatch')}</Button> : null },
   ]
   return (
     <div>
       <PageHeader title={t('r3.acc.bank')} subtitle={t('r3.acc.bank_hint')} />
       <Card><Select label={t('r3.acc.account')} placeholder="—" value={account} onChange={e => { setAccount(e.target.value); setSuggest(null) }} options={accounts} /></Card>
-      {account && <Card>
+      {account && <Card data-write="1">
         <Textarea label={t('r3.acc.statement_csv')} hint="date,description,debit,credit,reference" value={csv} onChange={e => setCsv(e.target.value)} />
         <div className="mt-2 flex justify-end"><Button onClick={async () => setSuggest(await act('import', { csv }))} disabled={!csv.trim()}>{t('r3.acc.suggest')}</Button></div>
         {suggest && <List rows={suggest.matches} columns={[{ key: 'reference', label: t('r3.reference'), primary: true },

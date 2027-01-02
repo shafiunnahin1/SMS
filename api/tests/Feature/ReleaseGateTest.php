@@ -25,20 +25,19 @@ class ReleaseGateTest extends TestCase
     {
         $gate = app(ModuleGate::class);
         $school = Institution::create(['name' => 'S', 'slug' => 'school', 'institution_type' => 'school', 'status' => 'active',
-            'enabled_modules' => ['hostel' => true, 'library' => true]]);
+            'enabled_modules' => ['gps' => true]]);   // D250: multi_branch ships, gps does not; D244: cpd ships, multi_branch does not; D243: alumni ships, gps does not; D242: events ships, cpd does not; D236: scholarships ships; D228: library ships with D227; D229: transport ships; D231: online_class ships, scholarships does not; D233: hostel ships, alumni does not
 
-        $this->assertFalse($gate->allows($school, 'hostel'));
-        $this->assertFalse($gate->allows($school, 'library'));
+        $this->assertFalse($gate->allows($school, 'gps'));
         $this->assertTrue($gate->allows($school, 'students'));
     }
 
     public function test_an_unshipped_modules_route_is_403_module_disabled(): void
     {
         $school = Institution::create(['name' => 'S', 'slug' => 'school', 'institution_type' => 'school', 'status' => 'active',
-            'enabled_modules' => ['hostel' => true]]);
-        Route::middleware(['tenant', 'module:hostel'])->get('api/v1/test/hostel', fn () => response()->json(['ok' => true]));
+            'enabled_modules' => ['gps' => true]]);   // D243: alumni ships, gps does not
+        Route::middleware(['tenant', 'module:gps'])->get('api/v1/test/gps', fn () => response()->json(['ok' => true]));
 
-        $this->api('GET', $this->hostOf($school), 'test/hostel')->assertForbidden()->assertJson(['error' => 'module_disabled']);
+        $this->api('GET', $this->hostOf($school), 'test/gps')->assertForbidden()->assertJson(['error' => 'module_disabled']);
     }
 
     public function test_enabled_modules_never_lists_an_unshipped_module(): void
@@ -46,7 +45,7 @@ class ReleaseGateTest extends TestCase
         $gate = app(ModuleGate::class);
         foreach (['school', 'college', 'coaching', 'private_batch'] as $type) {
             $i = Institution::create(['name' => $type, 'slug' => "r-{$type}", 'institution_type' => $type, 'status' => 'active',
-                'enabled_modules' => ['hostel' => true, 'transport' => true]]);
+                'enabled_modules' => ['alumni' => true, 'transport' => true]]);
             $this->assertSame([], array_values(array_diff($gate->enabledModules($i), config('release.modules'))), "{$type} lists unshipped modules");
         }
     }

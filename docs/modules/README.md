@@ -10,8 +10,8 @@
 | `fees` | ফি-র খাত, due গণনা, এক রসিদে একাধিক লাইন, waiver/late fee | [`fees-advanced.md`](fees-advanced.md), [`online-fee-payment.md`](online-fee-payment.md) | Phase 4 · 4.4 | core | ✓✓✓✓ |
 | `exams` | exam_subjects, শতকরা-ভিত্তিক গ্রেড, merit list, marksheet | [`grading.md`](grading.md), [`report-cards.md`](report-cards.md) | Phase 4 · 4.5 | core | ✓✓✓✓ |
 | `result_sheets` | ওজনযুক্ত ফাইনাল ফলাফল, Tabulation Sheet | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓✓– |
-| `period_attendance` | Period/বিষয়-ভিত্তিক হাজিরা | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓–– |
-| `substitution` | বদলি শিক্ষক, রুটিন-সংঘর্ষ, স্থির ব্লক | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓–– |
+| `period_attendance` | Period/বিষয়-ভিত্তিক হাজিরা | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓✓– |
+| `substitution` | বদলি শিক্ষক, রুটিন-সংঘর্ষ, স্থির ব্লক | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓✓– |
 | `student_leave` | ছাত্র/অভিভাবকের ছুটির আবেদন | [`academics-advanced.md`](academics-advanced.md) | Phase 6 · 6.6 | core | ✓✓✓✓ |
 | `support` | প্রতিষ্ঠান→প্ল্যাটফর্ম সাপোর্ট টিকিট (grant-সহ impersonation) | [`platform-ops.md`](platform-ops.md) | Phase 5 · 5.6 | core | ✓✓✓✓ |
 | `cashbook` | দৈনিক ক্যাশবুক ও day-end close | [`finance-advanced.md`](finance-advanced.md) | Phase 6 · 6.7 | core | ✓✓✓✓ |
@@ -40,12 +40,12 @@
 | `homework` | হোমওয়ার্ক ও জমা | [`extended-features.md`](extended-features.md) | Phase 7 · #3 | core | ✓✓✓– |
 | `academic_calendar` | একাডেমিক ক্যালেন্ডার, ছুটি, seat plan | [`academic-calendar.md`](academic-calendar.md) | Phase 7 · #1 | core | ✓✓–– |
 | `promotion_tc` | প্রমোশন, TC, সেশন | [`promotion-tc.md`](promotion-tc.md), [`academic-sessions.md`](academic-sessions.md) | Phase 7 · #4 | core | ✓✓–– |
-| `admit_card` | প্রবেশপত্র (exam_subjects-এর সময়সূচি থেকে) | [`advanced-features.md`](advanced-features.md) | Phase 7 · #5 | core | ✓✓–– |
+| `admit_card` | প্রবেশপত্র (exam_subjects-এর সময়সূচি থেকে) | [`advanced-features.md`](advanced-features.md) | Phase 7 · #5 | core | ✓✓✓– |
 | `teacher_attendance` | শিক্ষকের উপস্থিতি | [`hr-payroll.md`](hr-payroll.md) | Phase 7 · #6 | core | ✓✓✓– |
 | `hr_payroll` | স্টাফ, বেতন-কাঠামো, ইনক্রিমেন্ট/ডিক্রিমেন্ট, বোনাস, অগ্রিম, payroll, payslip, PF | [`staff-payroll.md`](staff-payroll.md), [`hr-payroll.md`](hr-payroll.md) (শুধু ছুটি) | Phase 7 · #6 | plan | ✓✓✓– |
 | `fee_installment` | ফি কিস্তি | [`extended-features.md`](extended-features.md) | Phase 7 · #7 | plan | ✓✓✓– |
 | `online_quiz` | অনলাইন পরীক্ষা/কুইজ | [`extended-features.md`](extended-features.md) | Phase 7 · #8 | plan | ✓✓✓– |
-| `online_class` | অনলাইন ক্লাস (Zoom/Meet লিংক) | [`online-class.md`](online-class.md) | Phase 7 · #9 | plan | ✓✓✓– |
+| `online_class` | অনলাইন ক্লাস (Zoom/Meet লিংক) | [`online-class.md`](online-class.md) | Phase 7 · #9 | plan | ✓✓✓✓ |
 | `library` | লাইব্রেরি | [`library.md`](library.md) | Phase 7 · #10 | plan | ✓✓–– |
 | `transport` | পরিবহন, রুট, ভাড়া | [`transport.md`](transport.md) | Phase 7 · #10 | plan | ✓✓–– |
 | `hostel` | হোস্টেল | [`hostel.md`](hostel.md) | Phase 7 · #10 | plan | ✓✓–– |

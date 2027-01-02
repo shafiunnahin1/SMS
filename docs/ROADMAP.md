@@ -20,10 +20,11 @@
 | **R2 Institution depth** (+ R1 থেকে সরানো: অনলাইন ফি-পেমেন্ট, UI-Pack B/C, থিম-এডিটর, custom domain, পাবলিক সাইট) | কোচিং/প্রাইভেট ব্যাচ/কলেজ ধরন, পাবলিক সাইট (+ প্লাস), **একাডেমিক-অ্যাডভান্সড**, UI-Pack পাতার সাজ (C), আরবি ও মাদ্রাসা | Phase 6 + 6.5–6.6 |
 | **R3 Money & People** | ক্যাশবুক, refund/reversal, **কর্মচারী ও বেতন/payroll**, স্টোর/ইনভেন্টরি — **পূর্ণ স্কোপ ও ১৬-ধাপ পরিকল্পনা: `docs/RELEASE-3.md`, `docs/AGENT-PLAN-R3.md`** | Phase 7 (#6 ইত্যাদি) |
 | **R2.1 Exam Management Parity, Import/OMR (D83)** | `docs/RELEASE-2.1.md`; planning/intake reconciliation only before R3.A acceptance; runtime remains R3 | After R3.A, before R4/later; preserve existing R1.1/R2 prerequisites |
+| **RM Mobile app (D268)** | Android অ্যাপ (React Native/Expo, অফলাইন-প্রথম): অফলাইন সিঙ্ক, অস্থায়ী রসিদ, ভর্তির খসড়া, মানুষের-যাচাই দ্বন্দ্ব, FCM HTTP v1 push, WiFi-উপস্থিতি, ড্রাইভারের ফোনে বাস GPS — `docs/modules/mobile-app.md`, `advanced-features.md` §3, `notifications.md`, `docs/legal/privacy-and-consent.md` §3.1 | পরিকল্পনা এখন (R3.A গৃহীত); build-টাস্ক মালিক-অনুমোদিত RM প্ল্যান না হওয়া পর্যন্ত বন্ধ; কাজের ক্রম মালিক ঠিক করবেন (R2.1/R1.1-এর সাথে); runtime বদলায় না |
 | **R4 Campus & devices** | লাইব্রেরি, পরিবহন, হোস্টেল, অনলাইন ক্লাস/কুইজ ইত্যাদি + উপস্থিতি-device | Phase 7 |
 | **R5 Platform business** | Support Ticket, কুপন, কর/VAT, impersonation, tenant export/backup/restore, `saas-metrics` | নতুন Phase |
 | **R6 Integrations** | বাংলা QR, সরাসরি Nagad, gateway refund API, ব্যাংক disbursement | তৃতীয়-পক্ষের ডকুমেন্ট এলে |
-| **R7 Later** | মোবাইল অ্যাপ, PWA, AI সহকারী, বাস GPS | Phase 10 |
+| **R7 Later** | PWA, AI সহকারী (মোবাইল অ্যাপ ও বাস GPS → RM, D268) | Phase 10 |
 আপনি যে ফিচার আগে চান জানান — আমি তার নির্ভরতা (§১) দেখিয়ে কী পিছাবে তা বলব। নিজে থেকে কিছু বাদ দেব না।
 
 D83 generated planning artifacts (all tasks blocked/non-executable): `docs/release/r21-scope.json`, `docs/release/r21-plan.json`, `docs/AGENT-PLAN-R2.1.md`. Current evidence: `docs/release/r21-gap-map.json`. These planning artifacts do not activate executable tasks; R2.1.0 requires R3.A acceptance and refined approved scope. D83 planning remains incomplete.
@@ -74,7 +75,8 @@ D83 generated planning artifacts (all tasks blocked/non-executable): `docs/relea
 | 35 | SMS Unicode ফ্ল্যাগ (gateway) | 🔌 | `I18N.md` §৭ | Spike S5d | SSL Wireless ডকুমেন্ট |
 | 36 | আরবি UI অনুবাদ (কয়েকশ' key) | 🧑‍⚖️ | `I18N.md` §১৩ | R2 | মাতৃভাষী যাচাইকারী |
 | 37 | `saas-metrics.md` নতুন করে (৫ প্ল্যান, SMS-খরচ, ইউনিট-অর্থনীতি) | 🧑‍⚖️ | — | R5 | মালিকের ইনপুট (আসল SMS/gateway ফি) |
-| 38 | মোবাইল অ্যাপ · PWA · AI সহকারী · বাস GPS | ✅ (পুরনো spec) | `mobile-app.md`, `advanced-features.md` | R7 | মূল প্ল্যাটফর্ম স্থির |
+| 38 | মোবাইল অ্যাপ (অফলাইন-প্রথম) · বাস GPS (ড্রাইভারের ফোন) · WiFi-উপস্থিতি | ✅ (RM-1 spec, D268) 🔌 | `mobile-app.md`, `advanced-features.md` §3, `notifications.md`, `privacy-and-consent.md` §3.1 | RM | বাস GPS: পরিবহন-টেবিল (`vehicles`, `transport_routes`, `route_stops`, `student_transport` — তৈরি আছে); মালিকের Firebase/Play Console/Expo অ্যাকাউন্ট, package-তালিকা (G7), সংরক্ষণ-দিন, মানচিত্র-সেবা |
+| 38a | PWA · AI সহকারী | ✅ (পুরনো spec) | `advanced-features.md` §1, §4 | R7 | মূল প্ল্যাটফর্ম স্থির |
 | 39 | প্রতিষ্ঠানের ডোমেইন-ইমেইল (mailcow + webmail; D67) | 🔌 | `docs/modules/email.md` | R2 | custom-domain (Release 2); official mailcow API/IMAP/SMTP docs required per D67 |
 
 ### গ. এই খতিয়ানের বাইরে থাকা কিছু চিহ্নিত হলে
@@ -125,7 +127,7 @@ D83 generated planning artifacts (all tasks blocked/non-executable): `docs/relea
 | P28 | ভয়েস কল/IVR | C 🔌 | ~১ | প্রদানকারী |
 | P29 | কর্মদক্ষতা মূল্যায়ন → ইনক্রিমেন্ট প্রস্তাব | B | ~৩ | payroll |
 | P30 | নিয়োগ-প্রবাহ | C | ~৪ | — |
-| P31 | মোবাইল চেক-ইন/geofence | C | ~১ | গোপনীয়তা |
+| P31 | মোবাইল চেক-ইন/geofence → **WiFi-উপস্থিতি হিসেবে RM-এ** (D268 (9), `mobile-app.md` §৯) | C → RM ✅ | ~৩ | গোপনীয়তা (সম্মতি §3.1) |
 | P32 | **ডেটা-মাইগ্রেশন উইজার্ড** (ফি-ইতিহাস, ফলাফল, হাজিরা) | **A** ✅ (`data-migration.md`) | ~২ | — |
 | P33 | Public API + webhook + API-key | B | ~৩ | — |
 | P34 | রিসেলার/পার্টনার প্রোগ্রাম | B | ~৪ | কুপন |

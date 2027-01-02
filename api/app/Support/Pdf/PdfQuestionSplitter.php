@@ -35,8 +35,11 @@ class PdfQuestionSplitter
         $blocks = [];
         $current = [];
         $numbered = false;
+        $number = null;                                              // a question number the PDF put on its own line ("১.")
         foreach (preg_split('/\R/u', $text) ?: [] as $line) {
             $line = trim($line);
+            if (preg_match('/^(?:(?:প্রশ্ন|Question|Q)\s*[:\-–—]?\s*)?[০-৯0-9]{1,4}\s*[\.\)\]:\-–—]$/iu', $line) === 1) { $number = $line; continue; }
+            if ($number !== null) { if ($line === '') continue; $line = $number . ' ' . $line; $number = null; }
             if ($this->isSectionHeading($line)) {
                 if ($numbered && $current) { $blocks[] = trim(implode("\n", $current)); $current = []; }
                 continue;
@@ -79,7 +82,9 @@ class PdfQuestionSplitter
 
     private function parse(string $block): ?array
     {
-        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $block) ?: []), fn ($l) => $l !== ''));
+        // D245 PDFS.1: some PDF text extractors put a space before ? ! । , ; : after Bangla text ("কোনটি ?") - the texts drop it;
+        // raw_text keeps the block as read
+        $lines = array_values(array_filter(array_map(fn ($l) => trim(self::tightPunctuation($l)), preg_split('/\R/u', $block) ?: []), fn ($l) => $l !== ''));
         if (!$lines) return null;
         $first = trim((string) preg_replace('/^(?:(?:প্রশ্ন|Question|Q)\s*[:\-–—]?\s*)?[০-৯0-9]{1,4}\s*(?:[\.\)\]:\-–—]\s*|\s+)/iu', '', $lines[0]));
         $question = $first !== '' ? [$first] : [];
@@ -162,5 +167,11 @@ class PdfQuestionSplitter
     {
         $t = preg_replace('/[\x{E000}-\x{F8FF}]+/u', '', $text) ?? $text;
         return trim(preg_replace('/^[=\s]+/u', '', $t) ?? $t);
+    }
+
+    /** D245: no horizontal white space directly before ? ! । , ; : */
+    public static function tightPunctuation(string $text): string
+    {
+        return (string) preg_replace('/[\h]+([?!।,;:])/u', '$1', $text);
     }
 }

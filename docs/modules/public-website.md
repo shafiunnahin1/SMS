@@ -42,13 +42,14 @@
   "show_notices": true,
   "admission_open": true,
   "admission_message": "আবেদন জমা দিলে আমরা ২ কর্মদিবসের মধ্যে যোগাযোগ করব।",
-  "contact": { "phone": "01XXXXXXXXX", "email": "", "address": "", "map_url": "", "facebook_url": "", "whatsapp": "" },
+  "contact": { "phone": "01XXXXXXXXX", "email": "", "address": "", "map_url": "", "map_place": "", "facebook_url": "", "whatsapp": "" },
   "seo": { "title": "", "description": "" },
   "alert_sms": false
 }
 ```
 - সব text plain text — HTML/Markdown গ্রহণ ও render করা হয় না (XSS এড়াতে frontend `{text}` হিসেবেই দেখায়, `dangerouslySetInnerHTML` কখনো নয়)।
 - URL field (`map_url`, `facebook_url`): `https://` দিয়ে শুরু হতে হবে; অন্যথায় বাতিল।
+- `map_place` (D371, WEBD.9): গ্লসি হোমপেজের ম্যাপে কোন জায়গা দেখাবে — Google Maps-এ প্রতিষ্ঠানের নাম (উপজেলাসহ) অথবা স্থানাঙ্ক; ≤ ২০০ অক্ষর, ওয়েব লিংক বাতিল, বাংলা অঙ্কের স্থানাঙ্ক ইংরেজি অঙ্কে রাখা হয়। ফাঁকা হলে ম্যাপ ঠিকানা দিয়ে খোঁজে। সাইটে দেখানো ঠিকানার লেখা ও `map_url` এতে বদলায় না।
 - `hero_image_path`: JPG/PNG/WebP, ≤ ২ MB; theme logo upload-এর মতোই (`POST /admin/settings/website/hero`)।
 - `seo.title/description` ফাঁকা হলে `headline`/`about`-এর শুরু থেকে স্বয়ংক্রিয়।
 - `alert_sms = true` হলে নতুন আবেদনে প্রতিষ্ঠানের `phone`-এ একটি SMS (১ credit)। Default বন্ধ; in-app notification সবসময়।

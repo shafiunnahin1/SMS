@@ -1,6 +1,13 @@
-// Layout Contract: the institution's logo + name; without a logo, its initial on bg-primary
+import { useTranslation } from 'react-i18next'
+import { nameIn } from '../../features/brand/institutionName'
+import PlatformMark from '../../features/brand/PlatformMark'
+
+// Layout Contract: the institution's logo + name; without a logo, its initial on bg-primary.
+// D262: with no institution (the central host: Super Admin, central login) the platform's own logo shows instead
 export default function BrandLogo({ institution, theme, compact = false }) {
-  const name = institution?.name ?? ''
+  const { i18n } = useTranslation()
+  if (!institution) return <PlatformMark compact={compact} wordClass="font-semibold truncate" />
+  const name = nameIn(institution, i18n.language)
   return (
     <div className="flex items-center gap-2 min-w-0">
       {theme?.logo_url

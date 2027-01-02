@@ -68,14 +68,22 @@ openConfirm({
 
 ### FileUpload.jsx
 ```jsx
-// Props: accept, maxSize(MB), multiple, onUpload, preview
-<FileUpload
-  accept=".jpg,.png"
-  maxSize={2}
-  preview  // → ছবি preview দেখায়
-  onUpload={(files) => handlePhoto(files[0])}
-/>
-// Drag-and-drop supported. Used for student photo and document upload.
+// D394 UPL.1: one area to choose, drop or paste a file. A drop or a paste anywhere on the page goes to it (features/upload/dropArea.js);
+// with several areas the page asks which; an open window takes it alone. A drop or a paste never sends anything by itself.
+// Props: accept, maxSize (MB), multiple, preview, label, name, required, error
+// UPL.2 (every upload place uses it): compact (one line), hint (instead of the line of types and size), area (its name in "where should the
+// file go?"), camera="user|environment" (a button that opens a phone's camera), working (a text while the page reads the file), maxSize={null} /
+// checkType={false} (the page checks), onWrong(text), inputProps. `multiple` takes and gives a list.
+// UPL.3: a pasted https link, or one typed in the area, brings the file through POST /uploads/from-link and waits like a dropped file;
+// link={false} where a link may not bring it (.edux and other types the route does not know are off by themselves)
+// UPL.4: files shared from another app (/share, features/share/): hold(files, field, used) carries them to the chosen page, whose area takes them
+// when it opens; a new upload place that should be offered there gets a row in features/share/places.js
+// 1. a field of a form: the form sends the file
+const { sent, done, track } = useUploadProgress()   // features/upload/useUploadProgress.js: the true percentage
+<FileUpload label={t('hw.file')} accept=".pdf,.jpg" maxSize={5} value={file} onChange={setFile} sent={sent} done={done} />
+track(file, config => api.post(url, formData, config))
+// 2. sent at once when chosen; a dropped or pasted file is shown first and waits for "Upload". Returns false when it was not taken.
+<FileUpload accept=".xlsx,.csv" maxSize={5} onUpload={async (files, config) => { ...; return true }} />
 ```
 
 ### DateRangePicker.jsx

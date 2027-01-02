@@ -32,6 +32,97 @@ APPROVED_EXECUTION_SLICES = [{
     'deferred': ['full authoring-format and visual-mode parity matrix',
                  'graph/diagram editor and paper-renderer integration',
                  'question finder and calibrated ranking fixtures'],
+}, {
+    'id': 'R2.1.2-language-curriculum', 'parent_task': 'R2.1.2',
+    'decisions': ['D138', 'D139', 'D144', 'D145', 'D149'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'Versioned arbitrary-depth curriculum for Bangla 1st/2nd and English 1st/2nd papers; separate syllabus locations from question type/exam part; preserve legacy chapter/topic APIs; allow zero or multiple node links; add optional source question number, set and page/reference; Super Admin tree management and searchable writer breadcrumbs across authoring, preview, list and finder. D144/D145 add Super Admin mapping of existing versions to existing class levels, class-specific writer version lookup, legacy unmapped-version fallback, and no automatic changes to existing question/source links. D149 links the existing English 1st Paper subject to Play, Nursery, KG and Classes 1–12 so its version mapping checkboxes cover Play–12; it does not expand existing version mappings or remap questions.',
+    'tables': ['qb_curriculum_versions', 'qb_curriculum_nodes', 'qb_question_curriculum_nodes', 'qb_curriculum_version_class_level'],
+    'routes': [
+        {'method': 'GET', 'uri': '/super/qb/curriculum', 'roles': ['super_admin']},
+        {'method': 'POST', 'uri': '/super/qb/{kind}', 'roles': ['super_admin']},
+        {'method': 'PUT|DELETE', 'uri': '/super/qb/{kind}/{id}', 'roles': ['super_admin']},
+        {'method': 'GET', 'uri': '/writer/curriculum', 'roles': ['content_writer', 'content_moderator', 'super_admin']},
+        {'method': 'POST|PUT', 'uri': '/writer/questions[/{id}]', 'roles': ['content_writer', 'super_admin']},
+        {'method': 'GET', 'uri': '/writer/questions[/{id}]', 'roles': ['content_writer', 'content_moderator', 'super_admin']},
+    ],
+    'roles': ['content_writer', 'content_moderator', 'super_admin'],
+    'done_when': 'Additive migrations and canonical schema parity; authorized version/node management with same-subject parent validation, arbitrary depth, cycle prevention, bilingual labels and stable ordering; searchable localized writer breadcrumbs; question create/edit/reopen/preview/list/finder round trips for zero, one and multiple curriculum links; optional source occurrence metadata round trip; version-to-class mapping validates subject/class links and rejects overlaps; writer lookup is class-specific with the approved legacy fallback; English 1st Paper is linked to Play, Nursery, KG and Classes 1–12, with selectable version mappings for Play–12 and distinct mappings for classes 6–8, 9–10 and 11–12; existing version mappings and question/source links remain unchanged unless explicitly edited; old chapter/topic endpoints and records remain compatible; bn/en, role/module/tenant, no-answer-leak, data migration rollback and focused regression checks pass. Do not seed unverified textbook content. Record exact evidence in docs/PROGRESS.md.',
+    'deferred': ['textbook content seeding', 'R2.1 runtime switch', 'all unrelated R2.1 tasks'],
+}, {
+    'id': 'R2.1.2-gap-fill-authoring', 'parent_task': 'R2.1.2',
+    'decisions': ['D142'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'Inline structured gap authoring: one continuous question passage, cursor insertion of labeled blanks, and stable per-gap answer, hint and marks mapping through save, reopen and writer preview. Reuse question_text, qb_question_items and existing answer JSON; preserve existing question permissions, student answer isolation and all non-gap behavior.',
+    'tables': [], 'routes': [],
+    'roles': ['content_writer', 'super_admin'],
+    'done_when': 'Supported structured gap questions create, save, reopen, edit and preview inline blanks in stable passage order; existing gap questions remain readable and editable; answer-leak, bilingual/RTL, persistence and focused editor regression checks pass. Record exact evidence in docs/PROGRESS.md.',
+    'deferred': ['R2.1 runtime switch', 'all unrelated R2.1 tasks'],
+}, {
+    'id': 'R2.1.2-graph-tool-viewport', 'parent_task': 'R2.1.2',
+    'decisions': ['D146'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'CSS-only graph-builder viewport layout: keep the builder shell visible, scroll long controls independently, bound the preview height, and tune those bounds for narrow viewports. Preserve graph logic, controls, data, APIs, rendering and qbank assets.',
+    'tables': [], 'routes': [],
+    'roles': ['content_writer', 'super_admin'],
+    'done_when': 'The generated plan is fresh; the pinned vendor manifest exactly matches the graph tool; desktop and narrow viewports show the preview while long controls scroll independently. Record exact evidence in docs/PROGRESS.md.',
+    'deferred': ['graph behavior or API changes', 'R2.1 runtime switch', 'all unrelated R2.1 tasks'],
+}, {
+    'id': 'R2.1.2-ai-prompt-library', 'parent_task': 'R2.1.2',
+    'decisions': ['D151'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'On /writer/imports, add one এআই প্রম্পট entry button opening a modal with class and linked-subject selectors. Fetch the latest existing curriculum data from /writer/curriculum on open/selection; include all applicable chapters and current topics. Generate a copyable prompt and identical UTF-8 .txt download for universal-content-json.v5 question imports, per-question class/subject/chapter/topic/type, answer/explanation/options/creative parts and source occurrences. Existing topic IDs/names only; unknown topics stay unset and are disclosed in informational root topic_proposals (chapter, proposed name, reason, affected question numbers). Do not persist prompts/curriculum snapshots or call an AI provider. Preserve all existing JSON/TOON/PDF import controls and routes.',
+    'tables': [], 'routes': [],
+    'roles': ['content_writer', 'content_moderator', 'super_admin'],
+    'done_when': 'Current class-subject-chapter-topic data appears in the modal; copy and UTF-8 .txt contain identical prompts; prompt specifies universal-content-json.v5 and existing per-question metadata; topic proposals remain informational and visible without fabricated mappings; existing import controls and behavior are unchanged; empty/error, role, Bangla/English and theme checks pass. Record evidence in docs/PROGRESS.md.',
+    'deferred': ['AI provider integration', 'persistent prompt or curriculum cache', 'R2.1 runtime switch', 'all unrelated R2.1 tasks'],
+}, {
+    'id': 'R2.1.2-json-v5-language-curriculum-import', 'parent_task': 'R2.1.2',
+    'decisions': ['D152'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'Add optional per-question curriculum_node_ids to the existing universal-content-json.v5 importer. Validate each ID exists and belongs to the selected subject; preserve it through staged review/edit and final draft creation into the existing question curriculum-node pivot. Update the downloadable JSON schema/example and AI prompt. Missing IDs preserve the existing chapter/topic path; use existing tables/routes only.',
+    'tables': [], 'routes': [],
+    'roles': ['content_writer', 'super_admin'],
+    'done_when': 'JSON and TOON language-paper records with Bengali and English content preserve curriculum_node_ids through staging, review/edit and draft finalization; unknown and cross-subject IDs remain field-path errors; saved questions reopen with the same node links; records without IDs retain chapter/topic behavior; schema/example/prompt describe the optional field; focused importer, editor round-trip, answer/privacy, role and no-publish checks pass. Record exact evidence in docs/PROGRESS.md.',
+    'deferred': ['new curriculum tables/routes/packages', 'R2.1 runtime switch', 'all unrelated importer behavior'],
+}, {
+    'id': 'R2.1.3-json-toon-import', 'parent_task': 'R2.1.3',
+    'decisions': ['D123', 'D150'], 'depends_on': ['R2.1.2'],
+    'executable': True, 'accepted': False,
+    'scope': 'Extend the existing JSON/TOON staging review Bulk Settings with additive source attribution for selected, valid, not-yet-imported records only. Map source type to note, full source/institution name to institution_name, and short board/source name to board; preserve exam_type, year, question_number, set_label and page_reference. Keep every pre-existing occurrence and all other question content unchanged; an identical normalized occurrence is a no-op. Validate source type against SOURCE_TYPES and all fields against the existing QbQuestionRequest occurrence limits. Invalid values remain visible as field-path errors. Use existing qb_import_records.payload.occurrences and qb_question_occurrences; no new table, column, route, package or external service.',
+    'tables': [], 'routes': [],
+    'roles': ['content_writer', 'super_admin'],
+    'done_when': 'Bulk source attribution is available in Bangla and English. Existing occurrences and question content remain unchanged; repeated application is idempotent; all occurrence fields round-trip through JSON/TOON staging, quick edit, bulk settings, draft finalization and the full question editor. Invalid values remain visible and do not alter unrelated rows. Rejected, invalid, unselected and imported rows cannot be changed or made importable. Existing role, duplicate, selected-only, audit, answer/privacy and no-publish contracts pass focused checks. Record exact evidence in docs/PROGRESS.md.',
+    'deferred': ['all unrelated D123 acceptance scope', 'R2.1 runtime switch'],
+}, {
+    'id': 'QBO.1', 'parent_task': 'R2.1', 'authorization_decision': 'D182',
+    'decisions': ['D179'], 'depends_on': ['QBS.1'],
+    'executable': True, 'accepted': False,
+    'scope': 'Paper preview option columns (1/2/4/auto) for all MCQs and per-question overrides, including D171 stimulus children; selected print-only text/formula sizing from 5 pt up to the selected paper\'s long-edge point size; A4/A5/Letter/Legal portrait and landscape page guides; question-boundary print/PDF/JPG output; no change to the question bank, route, table, column, package or role.',
+    'tables': [], 'routes': [], 'roles': ['admin', 'teacher'],
+    'done_when': 'Auto option-column thresholds are recorded in evidence; long formulas/options are not clipped and shrink only to 5 pt before breaking at a relation/operator; repeated selected-text resizing updates rather than nests its override and reset restores source text; settings are isolated to the current paper/set in this browser; page guides, print, PDF and JPG use the chosen paper dimensions and keep each question with its options unless taller than one page; the source question and answer key remain unchanged. Focused preview/PDF/stimulus/rich-text, full frontend, theme and build checks pass.',
+    'deferred': ['final-paper settings revisions (QBO.2/D180)',
+                 'embedded image/table/graph/diagram layout controls (QBO.3/D181)'],
+}, {
+    'id': 'QBO.2', 'parent_task': 'R2.1', 'authorization_decision': 'D182',
+    'decisions': ['D180'], 'depends_on': ['QBO.1'],
+    'executable': True, 'accepted': False,
+    'scope': 'Allow only the D180 final-paper settings block to change through immutable revisions of the same logical paper. Add qb_paper_revisions and revision links/uniqueness changes for existing variants and OMR forms; retain old variants, answer keys, print output and scan/form layout history. Existing paper PUT accepts only the approved settings on a final paper; section, item, marks and answer content stay frozen. Add the revision list and optional revision selection to existing preview/print/OMR flows. No package.',
+    'tables': ['qb_paper_revisions'],
+    'routes': [{'method': 'GET', 'uri': '/question-bank/papers/{id}/revisions',
+                'roles': ['admin', 'teacher']}],
+    'roles': ['admin', 'teacher'],
+    'done_when': 'Backfill every existing paper and variant/form to revision 1 without changing existing variants, OMR forms or scans; changed final-settings save creates exactly one immutable final revision, no-op creates none, and retry is safe; variants and forms are revision-scoped; old print output and scans remain bound to their original revision/form/layout; new revision OMR form is created only on request; tenant, admin/teacher ownership and audit changed-key rules hold; attempts to alter questions, sections, items, marks or answers are rejected; focused revision, variant, OMR, tenant, API and full required gates pass. Task cannot start until QBO.1 is accepted.',
+    'deferred': ['QBO.3 embedded-object layout controls', 'R2.1 runtime switch'],
+}, {
+    'id': 'QBO.3', 'parent_task': 'R2.1', 'authorization_decision': 'D182',
+    'decisions': ['D181'], 'depends_on': ['QBO.1'],
+    'executable': True, 'accepted': False,
+    'scope': 'Add paper/set-local browser controls to select and position/align, resize within the printable content area, and set a 1-3 pt current-text-color border on embedded images, tables, graphs and diagrams. Preserve image/diagram aspect ratio and table content; persist only in the current paper/set\'s browser preview settings. Apply to D171 stimulus children and D118/D115 renderers without changing source question/media/payload/answers or authorization. No route, API, table, column or package.',
+    'tables': [], 'routes': [], 'roles': ['admin', 'teacher'],
+    'done_when': 'Object selection, bounded sizing, alignment/wrap, border, reset and per-paper/set isolation work in preview; preview, browser print, PDF and JPG match; screen handles never print; question plus objects stay together unless taller than a page; D171 stimulus children and graph/diagram rendering retain payload, answer and media privacy; focused UI/export/RTL and full required gates pass. Task cannot start until QBO.1 is accepted.',
+    'deferred': ['any server-side persistence or question/media mutation',
+                 'R2.1 runtime switch'],
 }]
 
 
@@ -56,6 +147,9 @@ def validate(root, scope, gaps):
             errors.append(message)
 
     require(scope.get('release') == 'R2.1' and scope.get('decision') == 'D83', 'identity/decision')
+    require(scope.get('scoped_execution_decision') == 'D182', 'D182 QBO planning authorization')
+    decisions = (root / 'docs/LOCKED-DECISIONS.md').read_text(encoding='utf-8')
+    require('| D182 |' in decisions, 'D182 locked decision must precede QBO plan generation')
     require(scope.get('phase') == 'planning_only', 'planning-only phase')
     require(scope.get('implementation_authorized') is False, 'implementation authorization')
     require(scope.get('runtime_switch') == {
@@ -64,17 +158,43 @@ def validate(root, scope, gaps):
     require(scope.get('placement') == gaps.get('placement'), 'placement differs from D83 gap map')
     require(scope.get('placement') == {'after': 'R3.A', 'before': 'R4',
             'first_executable_task': 'R2.1.0', 'runtime_switch_authorized': False}, 'placement/prerequisites')
-    require(scope.get('authorized_new_objects') == {'tables': [], 'routes': [], 'modules': [], 'packages': []},
-            'planning must not authorize application objects')
+    language_slice = next((s for s in APPROVED_EXECUTION_SLICES
+                           if s['id'] == 'R2.1.2-language-curriculum'), None)
+    gap_slice = next((s for s in APPROVED_EXECUTION_SLICES
+                      if s['id'] == 'R2.1.2-gap-fill-authoring'), None)
+    qbo_revision_slice = next((s for s in APPROVED_EXECUTION_SLICES
+                               if s['id'] == 'QBO.2'), None)
+    expected_objects = {
+        'tables': (language_slice['tables'] if language_slice else []) +
+                  (gap_slice['tables'] if gap_slice else []) +
+                  (qbo_revision_slice['tables'] if qbo_revision_slice else []),
+        'routes': ['GET /question-bank/papers/{id}/revisions'],
+        'modules': [], 'packages': [],
+    }
+    require(scope.get('authorized_new_objects') == expected_objects,
+            'only D139/D145 curriculum and D180 paper-revision objects may be authorized')
     require(scope.get('source_policy') == 'read_only_files_no_db_no_execution', 'source access policy')
     require(scope.get('approved_execution_slices') == APPROVED_EXECUTION_SLICES,
-            'approved execution slice must stay within D114-D117 dataset lifecycle')
-    decisions = (root / 'docs/LOCKED-DECISIONS.md').read_text(encoding='utf-8')
-    require(all(f'| D{number} |' in decisions for number in (114, 115, 116, 117)),
+            'approved execution slices must match their owner-approved contracts')
+    require(all((f'| {decision} |' in decisions or re.search(rf'^{decision}\s*\|', decisions, re.M)) for active in APPROVED_EXECUTION_SLICES
+                for decision in active['decisions']),
             'approved slice decisions must precede execution')
+    qbo_slices = [s for s in APPROVED_EXECUTION_SLICES
+                  if s['id'] in {'QBO.1', 'QBO.2', 'QBO.3'}]
+    require([s['id'] for s in qbo_slices] == ['QBO.1', 'QBO.2', 'QBO.3'],
+            'D182 may authorize only the ordered QBO task set')
+    require(all(s.get('authorization_decision') == 'D182' and s['executable'] is True and
+                s['accepted'] is False for s in qbo_slices),
+            'QBO tasks require D182 and remain unaccepted')
+    require([s['depends_on'] for s in qbo_slices] == [['QBS.1'], ['QBO.1'], ['QBO.1']],
+            'QBO dependencies must follow D179-D181')
+    require(all(f'| {decision} |' in decisions for s in qbo_slices for decision in s['decisions']),
+            'QBO task decisions must be locked')
     progress = (root / 'docs/PROGRESS.md').read_text(encoding='utf-8')
     require(re.search(r'^- \[x\] R2\.1\.1\b', progress, re.M) is not None,
-            'approved slice prerequisite R2.1.1 must be accepted')
+            'D114-D117 slice prerequisite R2.1.1 must be accepted')
+    require(re.search(r'^- \[x\] R2\.1\.2\b', progress, re.M) is not None,
+            'D139 language-curriculum prerequisite R2.1.2 must be accepted')
     for entry in ENTRY_POINTS:
         text = (root / entry).read_text(encoding='utf-8')
         require(all(token in text for token in ('D83', 'R2.1', 'R3.A', 'R4', 'AGENT-PLAN-R2.1.md')),
@@ -86,7 +206,7 @@ def validate(root, scope, gaps):
     require(current is not None and current.group(1) == 'R3', 'runtime remains R3')
     require(modules is not None and re.findall(r"'(\w+)'", modules.group(1)) == r3['release_php']['modules'],
             'exact R3 module list remains unchanged')
-    require(hashlib.sha256((root / 'RELEASE-2.1.md').read_bytes()).hexdigest()
+    require(hashlib.sha256((root / 'RELEASE-2.1.md').read_bytes().replace(b'\r\n', b'\n')).hexdigest()   # D186: same hash on any OS
             == gaps.get('imported_draft_sha256'), 'imported draft provenance')
     gate_ids = {g['id'] for g in gaps['gates']}
     caps = {c['id']: c for c in gaps['capabilities']}
@@ -140,21 +260,24 @@ def build(root):
     acceptance = requirements(root)
     plan = {**scope, 'generated_from': [SCOPE, GAPS, 'RELEASE-2.1.md'],
             'acceptance_catalogue': acceptance,
-            'evidence_note': 'Only the explicit D114-D117 dataset-lifecycle slice is executable; the full R2.1.2 task and runtime switch remain blocked.'}
+            'evidence_note': 'Only explicitly approved scoped slices are executable; the full imported task scope and runtime switch remain governed by their existing acceptance gates.'}
     lines = ['# R2.1 — generated planning plan (D83)', '',
-             '> PLANNING ONLY except for the explicit R2.1.2 D114-D117 dataset-lifecycle slice below. Runtime remains R3; no runtime switch is authorized.',
+             '> PLANNING ONLY except for the explicit owner-approved scoped slices below. Runtime remains R3; no runtime switch is authorized.',
              '> Generate: `py -3.14 infra/spec-verify/gen_r21_plan.py .`; check: append `--check`.',
              '> Do not edit generated files. Source: `docs/release/r21-scope.json` and `docs/release/r21-gap-map.json`.',
              '', 'Placement: after R3.A, before R4/later; retain existing R1.1/R2 prerequisites.',
-             'R2.1.0 requires R3.A. Executable task/schema/API scope and the runtime-switch task require owner refinement.',
+             'R2.1.0 requires R3.A. Only explicitly listed owner-approved execution slices are executable; every other task and the runtime switch remain blocked.',
              'R2.1.9 is proposed acceptance, not an authorized release switch. R3.A and R2.1.9 alone do not authorize switching.',
-             'Source access is read-only files: no DB, application commands, tests or benchmarks.', '',
+             'The upstream qbank repository remains read-only under D109. Target-repository commands/tests are limited to an executable slice and its acceptance checks.', '',
              'Existing route anchors name source declarations in the destination route file, not proposed new URLs.',
              'The imported root proposal, including its complete feature inventory, remains the requirements catalogue.', '']
     for active in scope.get('approved_execution_slices', []):
         routes = '; '.join(f"{r['method']} {r['uri']} ({', '.join(r['roles'])})" for r in active['routes'])
-        lines.extend(['## Approved scoped implementation slice', '',
-                      f"Task: {active['id']} (parent {active['parent_task']}); decisions: {', '.join(active['decisions'])}.",
+        slice_lines = [f"## Approved scoped implementation slice — {active['id']}", '',
+                      f"Task: {active['id']} (parent {active['parent_task']}); decisions: {', '.join(active['decisions'])}."]
+        if active.get('authorization_decision'):
+            slice_lines.append(f"Authorization decision: {active['authorization_decision']}.")
+        slice_lines.extend([
                       f"Depends on: {', '.join(active['depends_on'])}; status: executable slice, not accepted.",
                       f"Scope: {active['scope']}",
                       f"Authorized table: {', '.join(active['tables'])}.",
@@ -162,7 +285,10 @@ def build(root):
                       f"Roles: {', '.join(active['roles'])}.",
                       f"Done when: {active['done_when']}",
                       f"Deferred from the parent task: {'; '.join(active['deferred'])}.",
-                      'The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.', ''])
+                      ('The parent R2.1.2 task remains unchecked until its complete D114 acceptance scope is passed.'
+                       if active['id'].startswith('R2.1.2') else
+                       'This task remains unchecked until its own Done When is passed; downstream QBO tasks remain dependency-gated.'), ''])
+        lines.extend(slice_lines)
     for t in scope['tasks']:
         lines.extend([f"## {t['id']} — {t['title']}", '',
                       f"Depends on: {', '.join(t['depends_on'])}. Status: BLOCKED / unaccepted / non-executable.",
@@ -206,7 +332,7 @@ def main():
         if stale:
             print('FAIL stale R2.1 planning artifacts: ' + ', '.join(stale))
             return 1
-        print('PASS R2.1 planning: 10 blocked parent tasks plus the explicit D114-D117 dataset slice, all capability/acceptance mappings; ' +
+        print(f"PASS R2.1 planning: 10 blocked parent tasks plus {len(load(args.root)[0]['approved_execution_slices'])} owner-approved scoped slices, all capability/acceptance mappings; " +
               ('generated artifacts fresh' if args.check else 'generated artifacts written'))
         return 0
     except (ValueError, KeyError, TypeError, OSError, IndexError) as exc:

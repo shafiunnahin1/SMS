@@ -1,0 +1,9 @@
+# খসড়া সিদ্ধান্ত D262 — প্ল্যাটফর্মের লোগো: Super Admin সেটিংসে আপলোড, SN-LMS-এর ডিফল্ট লোগো
+
+> এজেন্টের খসড়া (2026-12-09)। `owner/approve-D262.ps1` মালিক চালাবেন (এজেন্ট নয়): (১) `docs/LOCKED-DECISIONS.md`-এ সারি, (২) guard-এ task LOGO.1 (SAP.6-এর পরে), trailer D262। দুই commit; পুশ নয়।
+
+## কেন
+মালিক চেয়েছেন (2026-12-09, চ্যাটে): "সুপার এডমিন এর সেটিং মেন্যুতে লগো আপলোড করার ফিচার যুক্ত করো। এবং SN-LMS এর জন্য সুন্দর লগো বানাও।" কোনো spec-এ প্ল্যাটফর্মের নিজের লোগো নেই (প্রতিষ্ঠানের লোগো আলাদা, THEMING.md); নতুন endpoint ও setting লাগে, তাই লিখিত সিদ্ধান্ত (G16)। এজেন্টের বানানো লোগো-নকশা: নীল গোল-কোণা বর্গে খোলা বই, গ্র্যাজুয়েশন টুপি ও সোনালি সূর্য; পাশে "SN-LMS" (Tinos, মাঝের হাইফেন সোনালি)।
+
+## প্রস্তাবিত সারি
+| D262 | Platform logo: Super Admin uploads it in Settings; the agent's SN-LMS mark is the default (owner, 2026-12-09) | Owner approved (2026-12-09). Task LOGO.1. (1) Default: the SN-LMS mark the agent designed (blue rounded square, open book, graduation cap, golden sun; wordmark "SN-LMS" in Tinos with a golden hyphen) ships as `frontend/public/brand/snlms-mark.svg` and is used wherever the platform shows its brand: the central landing top bar (plain and 3D), the central login/registration pages, the Super Admin sidebar, and the browser tab icon on the central host. Institutions keep their own logos (THEMING.md); this never replaces an institution's logo. (2) Upload: Super Admin -> Settings gets a "Platform logo" card: `POST /super/settings/logo` (multipart, role super_admin, throttled) accepts PNG, JPEG or WebP only (no SVG upload: script risk), at most 1 MB and 2000x2000 px, re-encoded server-side; stored on the configured public disk (never a hard-coded disk name) with its path in platform setting `platform_logo_path`; `DELETE /super/settings/logo` returns to the default. Each change writes one audit row. (3) `GET /public/platform` adds `logo_url` (null = use the default). No new table; no new package. |

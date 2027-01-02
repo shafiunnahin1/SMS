@@ -1,3 +1,4 @@
+import FileUpload from '../../components/FileUpload'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -53,20 +54,18 @@ export default function QbResourceEdit() {
   const name = (n) => (locale === 'bn' ? n.name_bn : n.name_en) || n.name_en
   const v = watch()
 
-  const pickPdf = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    const m = file && await uploadQbFile('/writer/resource-files', file)
-    if (!m) return
+  const pickPdf = async ([file], config) => {
+    const m = await uploadQbFile('/writer/resource-files', file, config)
+    if (!m) return false
     setValue('file', m, { shouldDirty: true })
     if (m.page_count) setValue('page_count', String(m.page_count))
     if (m.previews?.length && !getValues('previews').length) setValue('previews', m.previews)   // D68: the server's own pictures of the first pages
+    return true
   }
-  const addPreview = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ''
-    const m = file && await uploadQbFile('/writer/media', file)
+  const addPreview = async ([file], config) => {
+    const m = await uploadQbFile('/writer/media', file, config)
     if (m) setValue('previews', [...getValues('previews'), m], { shouldDirty: true })
+    return Boolean(m)
   }
   const save = async (f) => {
     if (!f.file) { setError('qb_media_id', { message: t('qb.pdf_needed') }); return }
@@ -96,8 +95,7 @@ export default function QbResourceEdit() {
             <CurriculumSelects tree={tree.data} register={register} watch={watch} setValue={setValue} errors={errors} name={name} />
             <p className="sm:col-span-2 text-xs text-content-muted">{t('qb.place_hint')}</p>
             <div className="sm:col-span-2 flex flex-col gap-2" data-testid="qb-pdf">
-              <label className="text-sm"><span className="block mb-1 font-medium">{t('qb.pdf_file')}</span>
-                <input type="file" accept="application/pdf" onChange={pickPdf} name="pdf" className="text-sm" /></label>
+              <FileUpload name="pdf" accept="application/pdf" maxSize={50} label={t('qb.pdf_file')} onUpload={pickPdf} />
               {v.file && <a href={v.file.url} target="_blank" rel="noopener noreferrer" className="text-sm underline self-start" data-testid="qb-pdf-link">{t('qb.open_pdf')}</a>}
               {errors.qb_media_id && <p role="alert" className="text-xs font-medium text-content">{errors.qb_media_id.message}</p>}
             </div>
@@ -114,8 +112,7 @@ export default function QbResourceEdit() {
                   </li>
                 ))}
               </ol>
-              {v.previews.length < 10 && <label className="text-sm"><span className="block mb-1">{t('qb.add_preview_page')}</span>
-                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={addPreview} name="preview" className="text-sm" /></label>}
+              {v.previews.length < 10 && <FileUpload name="preview" accept="image/png,image/jpeg,image/webp" maxSize={2} label={t('qb.add_preview_page')} onUpload={addPreview} />}
               {errors.preview_media_ids && <p role="alert" className="text-xs font-medium text-content">{errors.preview_media_ids.message}</p>}
             </fieldset>
           </fieldset>

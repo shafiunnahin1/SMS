@@ -6,7 +6,7 @@ Module key: `hr_payroll` (ছুটি-অংশ শিক্ষক ও কর�
 
 ## ছুটির ধরন ও আবেদন
 - `leave_types` (প্রতিষ্ঠানের নিজস্ব): নাম, `max_days_per_year`, `is_paid`। উদাহরণ: অসুস্থতা, নৈমিত্তিক, বার্ষিক। `is_paid = false` ছুটি payroll-এ **বিনা-বেতনের দিন (`lwp_days`)** হয় (`staff-payroll.md` §৭.৩)।
-- `leave_applications`: আবেদনকারী হয় শিক্ষক (`user_id`) অথবা অশিক্ষক কর্মচারী (`staff_id`) — **ঠিক একটি** (service-এ যাচাই)। `from_date`, `to_date`, `total_days` (সার্ভার গণনা করে, ছুটির দিন/সাপ্তাহিক ছুটি বাদ দিয়ে), `reason`, `status` (`pending|approved|rejected`), `approved_by`।
+- `leave_applications`: আবেদনকারী হয় শিক্ষক (`user_id`) অথবা অশিক্ষক কর্মচারী (`staff_id`) — **ঠিক একটি** (service-এ যাচাই)। `from_date`, `to_date`, `total_days` (সার্ভার গণনা করে, ছুটির দিন/সাপ্তাহিক ছুটি বাদ দিয়ে), `reason`, `leave_address` (ঐচ্ছিক, ২৫৫ অক্ষর; শুধু আবেদনকারী ও ছুটির পাতার দর্শক দেখেন, জমার পর বদলায় না; D393), `status` (`pending|approved|rejected`), `approved_by`।
 
 ## নিয়ম
 1. **ওভারল্যাপ নিষিদ্ধ:** একই জনের দুটি `approved/pending` ছুটির সময় ছুঁতে পারে না।
@@ -23,10 +23,10 @@ Module key: `hr_payroll` (ছুটি-অংশ শিক্ষক ও কর�
 | GET | `/hr/leaves` | ছুটির তালিকা (Admin; ফিল্টার: ধরন, স্থিতি, মাস, ব্যক্তি) |
 | POST | `/hr/leaves` | ছুটির আবেদন (Admin কারো হয়ে; শিক্ষক নিজের) |
 | PATCH | `/hr/leaves/{id}/approve` · `/reject` · `/cancel` | সিদ্ধান্ত |
-| GET | `/hr/leaves/balance?type=&id=` | চলতি বছরের অবশিষ্ট |
+| GET | `/hr/leaves/balance?type=&id=` | প্রতিটি ধরনের `allowed`, `used`, `remaining`, `pending` (চলতি বছর, বা `year=`); শিক্ষকের নিজেরটি `GET /teacher/leave`-এর `balance` (D393 LVF.1) |
 
 ## পাতা
-`/admin/hr/leave` (তালিকা ও অনুমোদন), `/teacher/leave` (নিজের আবেদন ও অবশিষ্ট)।
+`/admin/hr/leave` (তালিকা ও অনুমোদন), `/teacher/leave` (নিজের আবেদন ও অবশিষ্ট)। দুই পাতার তালিকা থেকেই A4 আবেদনপত্র (PDF) ছাপা যায় (D393 LVF.3): `/hr/leaves/{id}/application.pdf`, `/teacher/leave/{id}/application.pdf`; খসড়ার কাগজ হয় না।
 
 ## পরীক্ষা
 `LeaveOverlapTest`, `LeaveBalanceTest` (সীমা, override, ক্যালেন্ডার-বছর সীমানা), `LeavePayrollLinkTest` (unpaid → `lwp_days`, paid → কর্তন নেই), `LeaveActorTest` (`user_id` অথবা `staff_id` ঠিক একটি)।
@@ -49,3 +49,8 @@ Cover offer/clear keys defined in `docs/AUTHORIZATION.md` apply only to an alrea
 ## D96/D99 materialization and approval reconciliation boundary
 
 D85 remains authoritative for leave creation, overlap/balance checks, approved working-date/is_paid snapshots and pre-start approved cancellation. The design in `docs/API.md` now defines atomic cover materialization/reconciliation without widening existing leave-action authorization. Preserve owner-finalized P2 valid leave despite invalid separate nomination, and P3 approval with explicit gaps when reviewed nominees are newly conflicting. Approved dates remain the accepted snapshot; later calendar changes do not reinterpret them. No automatic payroll adjustment or financial row change. No source refresh, historical cover correction, outbox or runtime implementation is authorized by this design refinement.
+
+
+## D199 leave-linked substitution boundary
+
+D199 completes the cover design (`docs/API.md` D199) without touching leave approval: D90 principal-only approve/reject and D85 snapshots stay as they are; `LeaveService` gains the D96/D99 materialization only in the later SUBL.3 task. No payroll, extra-class pay or adjustment effect is designed or authorized.

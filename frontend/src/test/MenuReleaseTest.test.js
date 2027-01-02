@@ -31,17 +31,24 @@ describe('MenuReleaseTest', () => {
     expect(keys('R1')).not.toContain('exports')       // since R1.1
     expect(keys('R1.1')).toContain('exports')
   })
+
+  it('routes admin and teacher study materials separately from Question Bank', () => {
+    expect(routePaths).toContain('/admin/study-materials')
+    expect(routePaths).toContain('/teacher/materials')
+    expect(routePaths).toContain('/admin/question-bank')
+  })
 })
 
 // R3.12 (docs/AGENT-PLAN-R3.md): every R3 page of the plan's list is in the R3 menu and has a built page (not the NotBuilt placeholder);
 // a module that is off hides its items; salary items appear only for the roles that may use them.
 const R3_MODULES = [...R1_MODULES, 'question_bank', 'quiz', 'expenses', 'cashbook', 'hr_payroll', 'teacher_attendance', 'inventory', 'accounting', 'donations']
 const R3_PAGES = {
-  admin: ['/admin/fees/cashbook', '/admin/expenses', '/admin/inventory', '/admin/staff', '/admin/departments', '/admin/hr/staff', '/admin/hr/salary-components',
+  // D312 (6) DLG.5: /admin/departments (and the department mode page) left the admin menu; their routes and code stay
+  admin: ['/admin/fees/cashbook', '/admin/expenses', '/admin/inventory', '/admin/staff', '/admin/hr/staff', '/admin/hr/salary-components',
     '/admin/hr/revisions', '/admin/hr/increments', '/admin/hr/bonus', '/admin/hr/adjustments', '/admin/hr/advances', '/admin/hr/payroll', '/admin/hr/pf', '/admin/hr/leave',
     '/admin/hr/attendance', '/admin/hr/reports', '/admin/accounting/vouchers', '/admin/accounting/accounts', '/admin/accounting/budgets', '/admin/accounting/bank',
     '/admin/accounting/reports', '/admin/donations/donors', '/admin/donations/funds', '/admin/donations/campaigns', '/admin/donations'],
-  institution_staff: ['/staff/departments', '/staff/profile'],
+  institution_staff: ['/staff/profile'],   // D322 ACC.9: "my department" left the site
 }
 const builtPaths = tenantRoutes.flatMap(r => (r.children ?? []).filter(c => c.path !== '*' && !c.placeholder).map(c => `${r.path}/${c.path}`))
 const r3Nav = (role, modules = R3_MODULES) => buildNav(role, { modules, settings: { use_programs: true }, roles: ['admin', 'teacher', 'parent', 'accountant', 'institution_staff'], release: 'R3' })

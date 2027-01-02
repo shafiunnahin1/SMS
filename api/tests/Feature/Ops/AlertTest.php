@@ -5,8 +5,9 @@ namespace Tests\Feature\Ops;
 use App\Exceptions\BusinessException;
 use App\Services\Ops\AlertService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Queue\Events\QueueBusy;
-use Illuminate\Support\Facades\{Event, Http};
+use Illuminate\Support\Facades\{Event, Http, Log};
 use Tests\TestCase;
 
 // Step 9.1 Done When "alerts fire on a forced error" (D64: locally) + queue alerts. No message text leaves the server (G9).
@@ -37,6 +38,21 @@ class AlertTest extends TestCase
         Http::assertNothingSent();
         report(new \LogicException('01711000000 paid 500.00'));          // a message with a phone and an amount
         Http::assertSent(fn ($r) => str_contains($r['text'], 'LogicException') && !str_contains($r['text'], '01711000000') && !str_contains($r['text'], '500.00'));
+    }
+
+    // the live check after a deploy looks for ERROR lines: a refused request is not one, a failure of the server still is
+    public function test_a_refused_request_is_an_info_line_without_its_message_and_a_server_failure_stays_an_error(): void
+    {
+        $lines = [];
+        Log::listen(function (MessageLogged $m) use (&$lines) { $lines[] = $m; });
+        report(new BusinessException('Rahim 01711000000', 'exam_schedule_incomplete'));
+        $this->assertSame(['info'], array_column($lines, 'level'));
+        $this->assertSame(['exam_schedule_incomplete', 422], [$lines[0]->context['code'], $lines[0]->context['status']]);
+        $this->assertStringNotContainsString('01711000000', $lines[0]->message . json_encode($lines[0]->context));
+        $lines = [];
+        report(new BusinessException('bKash is not configured', 'payment_unavailable', 503));
+        $this->assertSame(['error'], array_column($lines, 'level'));
+        Http::assertNothingSent();
     }
 
     public function test_a_queue_backlog_alerts(): void

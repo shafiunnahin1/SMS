@@ -2,9 +2,9 @@
 namespace App\Services\Hr;
 
 use App\Models\{AuditLog, StaffMember, User};
-use App\Support\Tenancy;
+use App\Support\{ProfilePhoto, Tenancy};
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\{DB, Storage};
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +23,8 @@ class StaffService
             $row->fill($data)->save();
             if ($photo instanceof UploadedFile) {
                 $path = 'institutions/'.Tenancy::current()->id.'/staff/'.$row->id;
-                $row->photo = $photo->storeAs($path,'photo-'.Str::uuid().'.'.$photo->extension(),'private');
+                $row->photo = $path.'/photo-'.Str::uuid().'.jpg';   // D355: re-encoded JPEG, <= 300 KB
+                if (!Storage::disk('private')->put($row->photo, ProfilePhoto::jpeg($photo, 'photo'))) throw new \RuntimeException('private storage unavailable');
                 $row->save();
             }
             AuditLog::record($id?'staff.updated':'staff.created',$row);

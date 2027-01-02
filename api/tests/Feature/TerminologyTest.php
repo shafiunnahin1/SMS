@@ -13,7 +13,7 @@ class TerminologyTest extends TestCase
 
     public function test_term_differs_by_institution_type(): void
     {
-        $expected = ['school' => 'শাখা', 'college' => 'শাখা', 'coaching' => 'ব্যাচ', 'private_batch' => 'ব্যাচ'];
+        $expected = ['school' => 'শ্রেণি-শাখা', 'college' => 'শ্রেণি-শাখা', 'coaching' => 'ব্যাচ', 'private_batch' => 'ব্যাচ'];
         $programs = [];
         foreach ($expected as $type => $batch) {
             $i = $this->makeInstitution("t-{$type}", $type);

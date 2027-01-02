@@ -4,8 +4,9 @@ namespace App\Http\Controllers\QuestionBank;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\QbQuestionPublicResource;
-use App\Models\{QbQuestion, QbUnlock, Teacher, User};
+use App\Models\{QbCurriculumNode, QbQuestion, QbUnlock, Teacher, User};
 use App\Services\{InstitutionSettings, QbPurchaseService};
+use App\Services\QuestionBank\QbOwned;
 use App\Support\{Money, Tenancy};
 use Illuminate\Http\Request;
 
@@ -16,24 +17,52 @@ class QbPurchaseController extends Controller
 {
     public function __construct(private QbPurchaseService $purchases) {}
 
-    /** GET /question-bank/questions?qb_subject_id=&qb_chapter_id=&qb_topic_id=&qb_question_type_id=&difficulty=&q=&page= */
+    /**
+     * GET /question-bank/questions: qbank's All Questions list (D110/D133). Filters as qbank's sidebar, each one or many:
+     * q, class_level_ids[], subject_ids[], chapter_ids[], topic_ids[], question_type_ids[], source_types[] (the occurrence's
+     * exam type), years[] (the occurrence's year); the single qb_*_id keys still work. ?facets=1 adds the filter choices
+     * (question types, source types, years). Each row carries its classes and sources; the answer only once bought.
+     */
     public function questions(Request $request)
     {
         $this->staffGate($request);
+        $ids = fn () => ['nullable', 'array', 'max:100'];
         $f = $request->validate(['qb_subject_id' => 'nullable|integer', 'qb_chapter_id' => 'nullable|integer', 'qb_topic_id' => 'nullable|integer',
-            'qb_question_type_id' => 'nullable|integer', 'difficulty' => 'nullable|integer|min:1|max:5', 'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:50']);
+            'qb_question_type_id' => 'nullable|integer', 'difficulty' => 'nullable|integer|min:1|max:5', 'q' => 'nullable|string|max:100', 'per_page' => 'nullable|integer|min:1|max:100',
+            'class_level_ids' => $ids(), 'class_level_ids.*' => 'integer', 'subject_ids' => $ids(), 'subject_ids.*' => 'integer',
+            'chapter_ids' => $ids(), 'chapter_ids.*' => 'integer', 'topic_ids' => $ids(), 'topic_ids.*' => 'integer',
+            'curriculum_node_ids' => $ids(), 'curriculum_node_ids.*' => 'integer|distinct|exists:qb_curriculum_nodes,id',
+            'question_type_ids' => $ids(), 'question_type_ids.*' => 'integer', 'source_types' => $ids(), 'source_types.*' => 'string|max:50',
+            'years' => $ids(), 'years.*' => 'integer|min:1900|max:2100', 'facets' => 'nullable|boolean']);
+        $many = fn (string $list, ?string $one) => array_values(array_unique(array_merge($f[$list] ?? [], isset($one, $f[$one]) ? [$f[$one]] : [])));
+        $curriculumNodeIds = $this->curriculumFilterNodeIds($f['curriculum_node_ids'] ?? []);
         $page = QbQuestion::query()
-            ->when($f['qb_subject_id'] ?? null, fn ($q, $v) => $q->where('qb_subject_id', $v))
-            ->when($f['qb_chapter_id'] ?? null, fn ($q, $v) => $q->where('qb_chapter_id', $v))
-            ->when($f['qb_topic_id'] ?? null, fn ($q, $v) => $q->where('qb_topic_id', $v))
-            ->when($f['qb_question_type_id'] ?? null, fn ($q, $v) => $q->where('qb_question_type_id', $v))
+            ->when($many('subject_ids', 'qb_subject_id'), fn ($q, $v) => $q->whereIn('qb_subject_id', $v))
+            ->when($many('chapter_ids', 'qb_chapter_id'), fn ($q, $v) => $q->whereIn('qb_chapter_id', $v))
+            ->when($many('topic_ids', 'qb_topic_id'), fn ($q, $v) => $q->whereIn('qb_topic_id', $v))
+            ->when($curriculumNodeIds, fn ($q) => $q->whereHas('curriculumNodes', fn ($nodes) => $nodes->whereIn('qb_curriculum_nodes.id', $curriculumNodeIds)))
+            ->when($many('question_type_ids', 'qb_question_type_id'), fn ($q, $v) => $q->whereIn('qb_question_type_id', $v))
+            ->when($f['class_level_ids'] ?? null, fn ($q, $v) => $q->whereHas('classLevels', fn ($c) => $c->whereIn('qb_class_levels.id', $v)))
+            ->when($f['source_types'] ?? null, fn ($q, $v) => $q->whereHas('occurrences', fn ($o) => $o->whereIn('exam_type', $v)))
+            ->when($f['years'] ?? null, fn ($q, $v) => $q->whereHas('occurrences', fn ($o) => $o->whereIn('year', $v)))
             ->when($f['difficulty'] ?? null, fn ($q, $v) => $q->where('difficulty', $v))
             ->when($f['q'] ?? null, fn ($q, $s) => $q->where('question_text', 'like', '%' . addcslashes($s, '%_\\') . '%'))
+            ->with(['classLevels:id', 'occurrences'])
             ->orderByDesc('published_at')->orderByDesc('id')->paginate($f['per_page'] ?? 20);
-        $open = QbUnlock::where('item_type', 'question')->whereIn('item_id', collect($page->items())->pluck('id'))->pluck('item_id')->map(fn ($v) => (int) $v)->all();
+        $open = QbOwned::ids($request->user(), 'question', collect($page->items())->pluck('id'));
+        $talk = $request->user()->role === 'institution_staff' || QbOwned::alone() ? [] : app(\App\Services\Learner\QuestionComments::class)->counts($open);   // D387 (3) QBL.3
+        $meta = ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()];
+        if (!empty($f['facets'])) $meta['facets'] = [
+            'question_types' => \App\Models\QbQuestionType::orderBy('id')->get(['id', 'slug', 'name_bn', 'name_en']),
+            'source_types' => \App\Models\QbQuestionOccurrence::whereNotNull('exam_type')->distinct()->orderBy('exam_type')->pluck('exam_type')->values(),
+            'years' => \App\Models\QbQuestionOccurrence::whereNotNull('year')->distinct()->orderByDesc('year')->pluck('year')->values(),
+        ];
         return response()->json(['success' => true,
-            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)))->values(),
-            'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total(), 'per_page' => $page->perPage()]]);
+            'data' => collect($page->items())->map(fn ($q) => QbQuestionPublicResource::make($q, in_array($q->id, $open, true)) + [
+                'class_level_ids' => $q->classLevels->pluck('id')->values()->all(), 'comments' => $talk[$q->id] ?? null,
+                'sources' => $q->occurrences->map(fn ($o) => $o->only(['board', 'institution_name', 'exam_type', 'year']))->values()->all(),
+            ])->values(),
+            'meta' => $meta]);
     }
 
     /** GET /question-bank/questions/{id}: the question, its answer only once bought, and the price */
@@ -41,8 +70,8 @@ class QbPurchaseController extends Controller
     {
         $this->staffGate($request);
         $q = $this->purchases->item('question', $id);
-        $open = QbUnlock::where('item_type', 'question')->where('item_id', $q->id)->exists();
-        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['quote' => $open ? null : $this->priceOnly($this->purchases->quote('question', $q))]]);
+        $open = QbOwned::ids($request->user(), 'question', [$q->id]) !== [];
+        return response()->json(['success' => true, 'data' => QbQuestionPublicResource::make($q, $open) + ['quote' => $open ? null : $this->priceOnly($this->purchases->quote($request->user(), 'question', $q))]]);
     }
 
     /** GET /question-bank/quote?item_type=&item_id= */
@@ -51,9 +80,9 @@ class QbPurchaseController extends Controller
         $this->staffGate($request);
         $f = $request->validate(['item_type' => 'required|in:question,concept,resource', 'item_id' => 'required|integer']);
         $item = $this->purchases->item($f['item_type'], (int) $f['item_id']);
-        $open = QbUnlock::where('item_type', $f['item_type'])->where('item_id', $item->id)->exists();
-        return response()->json(['success' => true, 'data' => ['unlocked' => $open] + $this->priceOnly($this->purchases->quote($f['item_type'], $item))
-            + ['balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))]]);
+        $open = QbOwned::ids($request->user(), $f['item_type'], [$item->id]) !== [];
+        return response()->json(['success' => true, 'data' => ['unlocked' => $open] + $this->priceOnly($this->purchases->quote($request->user(), $f['item_type'], $item))
+            + QbOwned::balances($request->user())]);
     }
 
     /** POST /question-bank/buy {item_type, item_id} */
@@ -63,8 +92,7 @@ class QbPurchaseController extends Controller
         $f = $request->validate(['item_type' => 'required|in:question,concept,resource', 'item_id' => 'required|integer', 'price' => 'prohibited', 'amount' => 'prohibited']);
         $r = $this->purchases->buy($request->user(), $f['item_type'], (int) $f['item_id']);
         return response()->json(['success' => true, 'data' => ['item_type' => $r['unlock']->item_type, 'item_id' => (int) $r['unlock']->item_id,
-            'charged' => $r['charged'], 'already_owned' => $r['already'], 'reason' => $r['unlock']->reason,
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))], 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
+            'charged' => $r['charged'], 'already_owned' => $r['already'], 'reason' => $r['unlock']->reason] + QbOwned::balances($request->user()), 'message' => __('messages.saved')], $r['already'] ? 200 : 201);
     }
 
     /** POST /question-bank/buy-many {question_ids}: a paper's not-yet-bought questions, after the teacher confirmed the total. Each is
@@ -75,8 +103,7 @@ class QbPurchaseController extends Controller
         $f = $request->validate(['question_ids' => 'required|array|min:1|max:100', 'question_ids.*' => 'integer|distinct', 'price' => 'prohibited', 'amount' => 'prohibited']);
         $charged = 0;
         foreach ($f['question_ids'] as $id) $charged += Money::toPaisa($this->purchases->buy($request->user(), 'question', (int) $id)['charged']);
-        return response()->json(['success' => true, 'data' => ['charged' => Money::format($charged), 'count' => count($f['question_ids']),
-            'balance' => Money::format(Money::toPaisa((string) Tenancy::current()->fresh()->sms_balance))], 'message' => __('messages.saved')]);
+        return response()->json(['success' => true, 'data' => ['charged' => Money::format($charged), 'count' => count($f['question_ids'])] + QbOwned::balances($request->user()), 'message' => __('messages.saved')]);
     }
 
     /** GET /question-bank/spending?from=&to= (admin): per person who bought - total, count, by item type; the caps */
@@ -117,6 +144,27 @@ class QbPurchaseController extends Controller
     private function priceOnly(array $q): array
     {
         return ['price' => $q['price'], 'base' => $q['base'], 'free_pages' => $q['free_pages']];
+    }
+
+    /** A selected syllabus part includes questions linked to any descendant node. */
+    private function curriculumFilterNodeIds(array $selected): array
+    {
+        $nodes = QbCurriculumNode::whereIn('id', $selected)->get(['id', 'qb_curriculum_version_id']);
+        $allIds = $nodes->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $frontier = $nodes->groupBy('qb_curriculum_version_id')->map(fn ($rows) => $rows->pluck('id')->all());
+
+        while ($frontier->isNotEmpty()) {
+            $next = collect();
+            foreach ($frontier as $versionId => $parentIds) {
+                $children = QbCurriculumNode::where('qb_curriculum_version_id', $versionId)
+                    ->whereIn('parent_id', $parentIds)->pluck('id')->map(fn ($id) => (int) $id);
+                $allIds = [...$allIds, ...$children->all()];
+                if ($children->isNotEmpty()) $next->put($versionId, $children->all());
+            }
+            $frontier = $next;
+        }
+
+        return array_values(array_unique($allIds));
     }
 
     /** D101: department staff need their X-Department-Id context and this route's exact duty key on every request */

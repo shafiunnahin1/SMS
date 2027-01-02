@@ -46,7 +46,7 @@ class AcademicStructureApiTest extends TestCase
         Tenancy::as($i, fn () => Enrollment::where('student_id', $student->id)->update(['status' => 'dropped']));
         $this->api('GET', $host, "batches/{$batchId}/students", $admin)->assertOk()->assertJsonCount(0, 'data');     // members = ACTIVE enrollments
 
-        $this->api('GET', $host, 'bootstrap')->assertJsonPath('data.terms.program.bn', 'শ্রেণি')->assertJsonPath('data.terms.batch.bn', 'শাখা');
+        $this->api('GET', $host, 'bootstrap')->assertJsonPath('data.terms.program.bn', 'শ্রেণি')->assertJsonPath('data.terms.batch.bn', 'শ্রেণি-শাখা');
     }
 
     public function test_nothing_with_members_or_history_is_deleted(): void

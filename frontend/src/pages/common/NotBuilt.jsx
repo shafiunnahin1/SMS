@@ -6,7 +6,7 @@ import Card from '../../components/Card'
 export default function NotBuilt() {
   const { t } = useTranslation()
   return (
-    <Card className="flex flex-col items-center gap-2 py-10 text-center text-content-muted">
+    <Card data-testid="not-built" className="flex flex-col items-center gap-2 py-10 text-center text-content-muted">
       <Construction aria-hidden="true" className="h-10 w-10" />
       <p>{t('common.not_built')}</p>
     </Card>

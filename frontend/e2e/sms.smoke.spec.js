@@ -2,14 +2,15 @@ import { test, expect } from '@playwright/test'
 import { login, tenantOf, watchConsole } from './helpers.js'
 
 // Step 4.6 on all three demo tenants: the admin sees the SMS balance and this month's use, the SMS log and the credit ledger
+// (D263 (1), (2): the ledger moved from the SMS page to the wallet page)
 test('4.6 sms: balance, log and ledger', async ({ page }, testInfo) => {
   const noErrors = watchConsole(page)
   await login(page, ...tenantOf(testInfo).admin)
   await page.goto('/admin/sms')
   await expect(page.locator('[data-testid="sms-usage"]')).toBeVisible()
   await expect(page.locator('main')).toContainText(/পাঠানো SMS/)
-  await page.getByRole('tab', { name: 'ক্রেডিটের হিসাব' }).click()
-  await expect(page.locator('main')).toContainText(/ক্রেডিট/)
+  await page.goto('/admin/wallet')
+  await expect(page.locator('main')).toContainText(/রিচার্জ ও খরচের হিসাব/)
   noErrors()
 })
 
@@ -32,13 +33,13 @@ test('5.3 sms settings: switches and own API', async ({ page }, testInfo) => {
   noErrors()
 })
 
-// Step 5.3 (D58): bKash brings the admin back to /admin/sms?recharge=… - the page says what happened and forgets the flag
+// Step 5.3 (D58): bKash brings the admin back - since D263 (1) to /admin/wallet?recharge=… - the page says what happened and forgets the flag
 test('5.3 sms recharge: the return from bKash is announced', async ({ page }, testInfo) => {
   const noErrors = watchConsole(page)
   await login(page, ...tenantOf(testInfo).admin)
-  await page.goto('/admin/sms?recharge=success')
-  await expect(page.getByText('SMS ওয়ালেট রিচার্জ হয়েছে')).toBeVisible()
-  await expect(page).toHaveURL(/\/admin\/sms$/)
+  await page.goto('/admin/wallet?recharge=success')
+  await expect(page.getByText('পেমেন্ট পাওয়া গেছে — ওয়ালেট রিচার্জ হয়েছে।')).toBeVisible()   // D218 WAL.1: the screens call it the wallet
+  await expect(page).toHaveURL(/\/admin\/wallet$/)
   await page.locator('[data-action="recharge"]').click()
   await expect(page.locator('[data-testid="recharge"]')).toBeVisible()
   noErrors()

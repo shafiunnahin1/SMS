@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Refunds;
 
-use App\Jobs\SendSmsJob;
+use App\Jobs\{SendBellJob, SendSmsJob};
 use App\Models\{Expense, FeePayment};
 use App\Services\CashBookService;
 use App\Support\Tenancy;
@@ -25,6 +25,20 @@ class RefundSettlementTest extends RefundTestCase
             $this->assertSame('40.00', $report['cash_out']);
         });
         Queue::assertPushed(SendSmsJob::class, 1);
+    }
+
+    public function test_the_parents_find_the_refund_in_their_bell_once(): void
+    {
+        [$i, $admin] = $this->tenant(); $line = $this->fee($i, '100.00', 'cash', '2026-10-15');
+        $mother = $this->makeUser($i, 'parent'); $stranger = $this->makeUser($i, 'student');
+        Tenancy::as($i, fn () => \App\Models\Student::findOrFail($line->student_id)->parents()->attach($mother->id, ['institution_id' => $i->id]));
+        $id = $this->requestRefund($i, $admin, $this->payload($line));
+        Queue::assertNotPushed(SendBellJob::class);
+        $this->process($i, $admin, $id); $this->move($i, $admin, $id, 'process')->assertOk();
+        Queue::assertPushed(SendBellJob::class, 1);
+        foreach ([1, 2] as $again) Tenancy::as($i, fn () => app()->call([Queue::pushed(SendBellJob::class)->first(), 'handle']));
+        $this->assertSame(['fee_refund'], $mother->notifications()->get()->map(fn ($n) => $n->data['type'])->all());
+        $this->assertSame(0, $stranger->notifications()->count());
     }
 
     public function test_closed_cash_processing_day_rejects_atomically_and_non_cash_is_separate(): void

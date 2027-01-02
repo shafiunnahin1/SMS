@@ -1,7 +1,17 @@
 /* docs/THEMING.md "theme/tokens.css - Full Code" + docs/I18N.md section 4.4 (Arabic font stack) */
+/* D252: one font pair for the whole project, self-hosted (public/fonts, licences beside the files): SolaimanLipi v2 for Bangla, Tinos
+   (metric-compatible with Times New Roman) for English and digits. The theme's font_family token no longer changes the body font. */
+@font-face { font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi.ttf') format('truetype'); font-weight: 100 500; font-display: swap;
+             unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'SolaimanLipi'; src: url('/fonts/SolaimanLipi-Bold.ttf') format('truetype'); font-weight: 600 900; font-display: swap;
+             unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-700-normal.woff2') format('woff2'); font-weight: 500 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Tinos'; src: url('/fonts/tinos-latin-700-italic.woff2') format('woff2'); font-weight: 500 900; font-style: italic; font-display: swap; }
 :root {
   --color-primary: #185FA5; --color-secondary: #0F6E56; --color-accent: #E67E22; --color-on-primary: #FFFFFF;
-  --radius: 0.5rem; --space: 1rem; --row-h: 2.75rem; --font-body: 'Hind Siliguri', system-ui, sans-serif;
+  --radius: 0.5rem; --space: 1rem; --row-h: 2.75rem; --font-main: 'SolaimanLipi', 'Tinos', 'Times New Roman', serif; --font-body: var(--font-main);
   --card-border: 1px solid rgb(229 231 235); --card-shadow: none;
   --surface: #FFFFFF; --surface-muted: #F8FAFC; --text: #111827; --text-muted: #6B7280; --line: #E5E7EB;
 }
@@ -30,13 +40,8 @@
 @media (forced-colors: active)           { [data-card='shadow'] { --card-border: 1px solid CanvasText; } }
 @media print                             { [data-card='shadow'] { --card-border: 1px solid #ccc; --card-shadow: none; } }
 
-[data-font='hind-siliguri']     { --font-body-chosen: 'Hind Siliguri', system-ui, sans-serif; }
-[data-font='noto-sans-bengali'] { --font-body-chosen: 'Noto Sans Bengali', system-ui, sans-serif; }
-[data-font='baloo-da-2']        { --font-body-chosen: 'Baloo Da 2', system-ui, sans-serif; }
-[data-font='anek-bangla']       { --font-body-chosen: 'Anek Bangla', system-ui, sans-serif; }
-[data-font='inter']             { --font-body-chosen: 'Inter', 'Hind Siliguri', system-ui, sans-serif; }
-:root                           { --font-ar: 'Noto Sans Arabic', 'Noto Naskh Arabic'; --font-body: var(--font-body-chosen); }
-[data-locale='ar']              { --font-body: var(--font-ar), var(--font-body-chosen), system-ui, sans-serif; }
+:root                           { --font-ar: 'Noto Sans Arabic', 'Noto Naskh Arabic'; --font-body: var(--font-main); }   /* D252: the pair, whatever data-font says */
+[data-locale='ar']              { --font-body: var(--font-ar), var(--font-main); }
 [data-locale='ar'] body         { font-size: 1.0625rem; line-height: 1.8; }
 
 [data-sidebar='light'] { --sidebar-bg: var(--surface); --sidebar-text: var(--text); }
@@ -53,6 +58,20 @@ body { font-family: var(--font-body); background: var(--surface-muted); color: v
   animation: skeleton-shimmer 1.4s ease-in-out infinite; }
 [dir='rtl'] .skeleton::after { animation-direction: reverse; }
 @keyframes skeleton-shimmer { to { transform: translateX(100%); } }
+@keyframes qb-copy-success {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(34 197 94 / 0%); }
+  35% { transform: scale(1.045); box-shadow: 0 0 0 5px rgb(34 197 94 / 18%); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(34 197 94 / 0%); }
+}
+@keyframes qb-copy-check {
+  0% { opacity: 0; transform: scale(.45) rotate(-20deg); }
+  70% { opacity: 1; transform: scale(1.2) rotate(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[qb-copy-success_700ms_ease-out\],
+  .animate-\[qb-copy-check_500ms_cubic-bezier\(0\.16\,1\,0\.3\,1\)\] { animation: none !important; }
+}
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; display: none; } }
 
 /* Status colours (not brand): success / danger / warning / info - used by StatusBadge and the charts, which need a colour VALUE (SVG fill) */

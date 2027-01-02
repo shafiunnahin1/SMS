@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
+import '../i18n'
 import MathText from '../features/qb/MathText'
 import { parseRich, plainText } from '../features/qb/richText'
 
@@ -32,6 +33,13 @@ describe('rich question text', () => {
     expect(image).not.toHaveAttribute('onerror')
   })
 
+  it('opens the supplied picture action from a preview image click', () => {
+    const onImageClick = vi.fn()
+    render(<MathText media={[{ id: 42, url: '/storage/question.png' }]} onImageClick={onImageClick} text={'<img data-qmx-media="42" data-qmx-width="55" data-qmx-align="right">'} />)
+    fireEvent.click(screen.getByRole('button', { name: 'ছবির সেটিংস খুলুন' }))
+    expect(onImageClick).toHaveBeenCalledWith({ media: '42', width: 55, align: 'right' })
+  })
+
   it('renders only allowlisted table layout classes as semantic styles', () => {
     const { container } = render(<MathText text={'<table class="qmx-table-width-75 qmx-table-align-right qmx-table-comfortable qmx-table-striped evil"><tbody><tr><th>শিরোনাম</th></tr></tbody></table>'} />)
     const table = container.querySelector('table')
@@ -39,6 +47,18 @@ describe('rich question text', () => {
     expect(table.style.marginInlineStart).toBe('auto')
     expect(table).toHaveClass('[&_tbody_tr:nth-child(even)]:bg-surface-muted')
     expect(container.querySelector('th')).toHaveClass('px-3', 'py-2')
+  })
+
+  it('only honors bounded print font sizes when the preview explicitly enables them', () => {
+    const text = '<span data-qbp-font-size="19">Large</span><span data-qbp-font-size="4">Too small</span><span data-qbp-font-size="65">Too large</span>'
+    const regular = render(<MathText text={text} />)
+    expect(regular.container.querySelector('[style*="font-size"]')).toBeNull()
+    expect(regular.container.textContent).toBe('LargeToo smallToo large')
+
+    const preview = render(<MathText text={text} allowPreviewFontSize />)
+    expect(preview.container.querySelector('[data-qb-rich-text] > span').style.fontSize).toBe('19pt')
+    expect(preview.container.querySelector('span[style*="4pt"]')).toBeNull()
+    expect(preview.container.querySelector('span[style*="65pt"]')).toHaveTextContent('Too large')
   })
 
   it('drops scripts, handlers, links and bad colours', () => {

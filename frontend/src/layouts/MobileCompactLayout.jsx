@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { NavLink } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import { Ellipsis } from 'lucide-react'
 import BrandLogo from './parts/BrandLogo'
 import NavItem from './parts/NavItem'
 import UserMenu from './parts/UserMenu'
 import LanguageSwitcher from './parts/LanguageSwitcher'
+import ColorModeSwitch from './parts/ColorModeSwitch'
 import PoweredBy from './parts/PoweredBy'
 import { navIcon } from './parts/navIcons'
 import PlanBanner from './parts/PlanBanner'
@@ -17,10 +18,11 @@ const flat = (nav) => nav.flatMap(i => i.children ? i.children.map(c => ({ ...c,
 export default function MobileCompactLayout({ nav, user, institution, theme, children }) {
   const { t } = useTranslation()
   const [more, setMore] = useState(false)
+  const { pathname } = useLocation()
   const items = flat(nav)
   const tabs = items.filter(i => i.primary).slice(0, 4)
   return (
-    <div className="min-h-screen bg-surface-muted text-content" data-layout="mobile-compact">
+    <div className="min-h-screen bg-surface-muted text-content [--tab-bar:4rem]" data-layout="mobile-compact">   {/* --tab-bar: the height of the bar below; what a page keeps at the bottom of the screen stands above it */}
       <header data-testid="app-topbar" className="sticky top-0 z-30 bg-sidebar text-on-sidebar border-b print:hidden">
         <div className="max-w-md mx-auto h-14 flex items-center justify-between gap-2 px-4">
           <BrandLogo institution={institution} theme={theme} />
@@ -32,7 +34,7 @@ export default function MobileCompactLayout({ nav, user, institution, theme, chi
       {more && (
         <div className="fixed inset-0 z-40 bg-black/40 flex items-end print:hidden" onClick={() => setMore(false)}>
           <nav aria-label={t('common.more')} className="w-full max-w-md mx-auto bg-surface rounded-t-[var(--radius)] p-3 flex flex-col gap-1 max-h-[70vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex justify-end pb-2"><LanguageSwitcher /></div>
+            <div className="flex justify-end gap-2 pb-2"><ColorModeSwitch full /><LanguageSwitcher full /></div>
             {items.map(i => <NavItem key={i.key + i.path} item={i} onNavigate={() => setMore(false)} />)}
           </nav>
         </div>
@@ -43,8 +45,8 @@ export default function MobileCompactLayout({ nav, user, institution, theme, chi
             const Icon = navIcon(i.icon)
             return (
               <li key={i.key}>
-                <NavLink to={i.path} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 h-16 text-xs ${isActive ? 'text-primary-fg font-semibold' : 'text-content-muted'}`}>
-                  <Icon aria-hidden="true" className="h-5 w-5" /><span className="truncate max-w-full px-1">{i.label}</span>
+                <NavLink to={i.path} className={({ isActive }) => `flex flex-col items-center justify-center gap-1 h-16 text-xs ${isActive || i.tabPaths?.some(p => pathname === p || pathname.startsWith(p + '/')) ? 'text-primary-fg font-semibold' : 'text-content-muted'}`}>
+                  <Icon aria-hidden="true" className="h-5 w-5" /><span className="truncate max-w-full px-1">{i.shortLabel ?? i.label}</span>
                 </NavLink>
               </li>
             )
