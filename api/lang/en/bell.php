@@ -88,7 +88,7 @@ return [
     'finance_daily_title' => 'Expenses and vouchers of the day', 'finance_daily_body' => 'New in the last day: expenses :expenses, vouchers :vouchers.',
     'settings_changed_title' => 'Settings changed', 'settings_changed_body' => ':name changed the settings ":page".',
     'platform' => 'The platform',
-    'setting_pages' => ['calendar' => 'Academic calendar', 'presence' => 'Router attendance', 'fee-reminders' => 'Reminders of unpaid fees',
+    'setting_pages' => ['hr-payroll' => 'Rules for pay deductions', 'calendar' => 'Academic calendar', 'presence' => 'Router attendance', 'fee-reminders' => 'Reminders of unpaid fees',
         'accounting' => 'Accounting', 'admission' => 'Admission fee payment', 'ai' => 'AI assistant', 'madrasa' => 'Madrasa', 'hostel' => 'Hostel', 'general' => 'Institution details',
         'library' => 'Library', 'memo' => 'Memo numbers', 'payments' => 'Online payment', 'parent-portal' => 'Parent portal', 'student-portal' => 'Student portal',
         'risk' => 'Needs support', 'sms-sender' => 'SMS and push', 'sms-templates' => 'SMS templates', 'subscription' => 'Subscription', 'syllabus' => 'Syllabus', 'teacher-features' => 'Teacher features',

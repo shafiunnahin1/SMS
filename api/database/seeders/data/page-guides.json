@@ -2180,6 +2180,7 @@
    "অ্যাডমিন \"অনুমোদন\" দেন, অথবা কারণ লিখে \"ফেরত পাঠান\"। নিজের লেখা প্রস্তাব নিজে অনুমোদন দেওয়া যায় শুধু তখন, যখন প্রতিষ্ঠানে একজনই অ্যাডমিন। অনুমোদনের পর হিসাব আর বদলায় না।",
    "টাকা দেওয়ার পর \"বেতন দিন\" চাপুন; খরচ নিজে থেকেই হিসাবে যায়। এই বোতাম ব্যাংক বা বিকাশে টাকা পাঠায় না।",
    "অনুমোদনের পর \"রেজিস্টার\" চাপলে সবার বেতনের PDF আসে।",
+   "ওপরে \"বেতন কাটার নিয়ম\" দেখুন: কত দিন লেটে ১ দিন অনুপস্থিত, আর কবে থেকে হাজিরা গোনা হবে। নিয়ম বদলাতে পারেন শুধু অ্যাডমিন। সাপ্তাহিক ছুটি বসানো না থাকলে সেখানেই সতর্কবার্তা আসে। \"কার কত\" খুললে কার কত দিন অনুপস্থিত, লেট ও ছুটি আর কোন কারণে কত টাকা কাটল দেখা যায়।",
    "মাধ্যম না থাকায় কারও বেতন স্থগিত থাকলে আগে অ্যাডমিন \"বেতন বসানো\" পাতায় মাধ্যম বসাবেন। তারপর \"কার কত\" খুলে আটকে থাকা বেতন ছাড়ার বোতাম চাপুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
@@ -2192,6 +2193,7 @@
    "The admin approves it, or sends it back with a reason. You can approve your own entry only when you are the only admin of the institution. After approval it no longer changes.",
    "After giving the money press \"Pay\"; the expense goes to the accounts by itself. This button does not send money by bank or bKash.",
    "After approval, \"Register\" opens the PDF of everyone's salary.",
+   "See \"Rules for pay deductions\" on top: how many late days make one absent day, and from which date attendance counts. Only the admin changes the rules. A warning stands there when no weekly holiday is set. \"Who gets what\" shows each person's absent, late and leave days and how much each reason deducted.",
    "If a salary is held because there is no pay method, the admin first sets it on the page \"Set salaries\". Then open \"Who gets what\" and press the button that releases the held pay.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
@@ -5135,6 +5137,7 @@
    "\"অনুমোদনে পাঠান\" চাপুন। অনুমোদন দেন অ্যাডমিন; অনুমোদনের পর তালিকা আর বদলায় না।",
    "টাকা দেওয়ার পর \"বেতন দিন\" চাপুন; খরচ নিজে থেকে হিসাবে যায়। এই বোতাম ব্যাংক বা বিকাশে টাকা পাঠায় না।",
    "\"রেজিস্টার\" চাপলে সবার বেতনের PDF আসে।",
+   "ওপরে \"বেতন কাটার নিয়ম\" দেখুন: কত দিন লেটে ১ দিন অনুপস্থিত, আর কবে থেকে হাজিরা গোনা হবে। নিয়ম বদলাতে পারেন শুধু অ্যাডমিন। সাপ্তাহিক ছুটি বসানো না থাকলে সেখানেই সতর্কবার্তা আসে। \"কার কত\" খুললে কার কত দিন অনুপস্থিত, লেট ও ছুটি আর কোন কারণে কত টাকা কাটল দেখা যায়।",
    "মাধ্যম না থাকায় কারও বেতন স্থগিত থাকলে আগে অ্যাডমিন \"বেতন বসানো\" পাতায় মাধ্যম বসাবেন। তারপর \"কার কত\" খুলে আটকে থাকা বেতন ছাড়ার বোতাম চাপুন।",
    "প্রিন্ট: তালিকা খুলে ওপরের \"প্রিন্ট\" চাপুন; পর্দায় যে সারিগুলো আছে সেগুলোই ছাপে। তালিকা লম্বা হলে আগে নিচের \"সব দেখান\" চাপুন। \"PDF\", \"JPG\" আর \"শেয়ার\" দিয়ে একই তালিকা A4 মাপে নামানো বা পাঠানো যায়।"
   ],
@@ -5146,6 +5149,7 @@
    "Press \"Send for approval\". The admin approves; after that the run no longer changes.",
    "After giving the money press \"Pay\"; the cost goes to the accounts by itself. The button does not send money by bank or bKash.",
    "\"Register\" opens the PDF of everyone's salary.",
+   "See \"Rules for pay deductions\" on top: how many late days make one absent day, and from which date attendance counts. Only the admin changes the rules. A warning stands there when no weekly holiday is set. \"Who gets what\" shows each person's absent, late and leave days and how much each reason deducted.",
    "If a salary is held because there is no pay method, the admin first sets it on the page \"Set salaries\". Then open \"Who gets what\" and press the button that releases the held pay.",
    "Print: open the list and press \"Print\" on top; it prints the rows on the screen. For a long list first press \"Show all\" below. \"PDF\", \"JPG\" and \"Share\" download or send the same list on A4."
   ],

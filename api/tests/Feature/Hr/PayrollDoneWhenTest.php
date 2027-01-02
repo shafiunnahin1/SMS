@@ -27,6 +27,7 @@ class PayrollDoneWhenTest extends PayrollRunTestCase
         $raise=$this->increment($admin,'teacher',$payees[2][1]);$this->revisionService()->transition($admin,$raise->id,'approve');
         SalaryAdvance::factory()->create(['payee_type'=>'teacher','payee_id'=>$payees[3][1],'status'=>'active','amount'=>'3000.00','installment_amount'=>'3000.00','installments'=>1,'requested_by'=>$accountant->id]);
 
+        $this->travelTo('2026-10-31 12:00:00');   // D400 (3): a day that has not come yet is never absent
         $run=$this->draft($accountant);$this->runs()->transition($accountant,$run->id,'review');
         $approved=$this->runs()->transition($admin,$run->id,'approve');
         $this->assertSame([7,'approved',false],[$approved->payees_count,$approved->status,$approved->self_approved]);

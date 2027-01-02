@@ -217,8 +217,8 @@ class PayrollRunService
             'adjustments' => $adjustments->map(fn ($a) => ['code' => 'adjustment_'.$a->id, 'direction' => $a->direction, 'amount' => (string) $a->amount])->all()];
         $summary = ['working_days' => 0, 'absent_days' => 0, 'lwp_days' => 0, 'late_count' => 0];
         if ($regular) {
-            $summary = $this->attendance->forPayee($type, $payee->id, $run->month);
-            $input += ['absent_days' => (string) $summary['absent_days'], 'lwp_days' => (string) $summary['lwp_days'], 'late_count' => $summary['late_count'],
+            $summary = $this->attendance->days($type, $payee->id, $run->month, $settings['attendance_from'] ?? null);
+            $input += ['absent_days' => (string) $summary['absent_days'], 'unmarked_days' => (string) count($summary['unmarked']), 'lwp_days' => (string) $summary['lwp_days'], 'late_count' => $summary['late_count'],
                 'lates_per_day' => (int) $settings['late_policy']['lates_per_day'], 'working_days' => max(1, $summary['working_days'])];
         }
         $result = $this->calculator->compute($input);
@@ -230,7 +230,8 @@ class PayrollRunService
             $component = $components->firstWhere('code', $code);
             $breakdown[] = ['code' => $code, 'name' => $code === 'basic' ? ['bn' => 'মূল বেতন', 'en' => 'Basic', 'ar' => 'الراتب الأساسي'] : ($code === 'absence'
                 ? ['bn' => 'অনুপস্থিতি-কর্তন', 'en' => 'Absence deduction', 'ar' => 'خصم الغياب'] : $component?->name),
-                'type' => $deduction ? 'deduction' : 'earning', 'amount' => $amount, 'source' => $code === 'absence' ? 'attendance' : 'structure', 'ref_id' => $code === 'absence' ? null : $component?->id];
+                'type' => $deduction ? 'deduction' : 'earning', 'amount' => $amount, 'source' => $code === 'absence' ? 'attendance' : 'structure', 'ref_id' => $code === 'absence' ? null : $component?->id]
+                + ($code === 'absence' ? ['parts' => $result['absence_parts']] : []);   // D400 (3)
         }
         foreach ($adjustments as $a) $breakdown[] = ['code' => $a->kind, 'name' => ['bn' => $a->description, 'en' => $a->description, 'ar' => $a->description],
             'type' => $a->direction, 'amount' => Money::format(Money::toPaisa((string) $a->amount)), 'source' => 'adjustment', 'ref_id' => $a->id];
@@ -308,14 +309,14 @@ class PayrollRunService
     }
 
     /** §13 settings with conservative defaults; PF and tax are off unless the institution configures them (R3.8) */
-    private function settings(): array
+    public function settings(): array
     {
         $all = data_get(Tenancy::current()->settings ?? [], 'payroll', []);
         if (!is_array($all)) $this->invalid('payroll');
-        $s = array_replace(['basis_days' => 'calendar', 'deduction_base' => 'gross', 'late_policy' => ['lates_per_day' => 0], 'rounding' => 'none',
-            'pf' => ['enabled' => false], 'tax' => ['mode' => 'none']], array_intersect_key($all, array_flip(['basis_days', 'deduction_base', 'late_policy', 'rounding', 'pf', 'tax'])));
+        $s = array_replace(['basis_days' => 'calendar', 'deduction_base' => 'gross', 'late_policy' => ['lates_per_day' => 0], 'attendance_from' => null, 'rounding' => 'none',
+            'pf' => ['enabled' => false], 'tax' => ['mode' => 'none']], array_intersect_key($all, array_flip(['basis_days', 'deduction_base', 'late_policy', 'attendance_from', 'rounding', 'pf', 'tax'])));
         Validator::make($s, ['basis_days' => 'required|in:calendar,fixed_30,working', 'deduction_base' => 'required|in:gross,basic',
-            'late_policy.lates_per_day' => 'required|integer|min:0|max:31', 'rounding' => 'required|in:none,nearest_1'])->validate();
+            'late_policy.lates_per_day' => 'required|integer|min:0|max:31', 'attendance_from' => 'nullable|date_format:Y-m-d', 'rounding' => 'required|in:none,nearest_1'])->validate();
         $s['pf'] = $this->pfSettings($s['pf']); $s['tax'] = $this->taxSettings($s['tax']);
         return $s + ['min_net_after_recovery' => (string) $this->approval->policy()['min_net_after_recovery']];
     }

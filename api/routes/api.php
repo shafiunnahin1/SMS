@@ -670,6 +670,10 @@ Route::prefix('v1')->group(function () {
         });
 
 
+        // D400 (3) PRL.3: the institution's own pay rules; who prepares the pay reads them, only the admin changes them
+        Route::middleware(['role:admin,accountant','module:hr_payroll'])->get('/hr/payroll-rules',[\App\Http\Controllers\Hr\PayrollRulesController::class,'show']);
+        Route::middleware(['role:admin','module:hr_payroll'])->put('/hr/payroll-rules',[\App\Http\Controllers\Hr\PayrollRulesController::class,'update']);
+
         // R3.7 / D104: payroll runs, payment, payslips and the teacher's own salary (staff-payroll.md §15)
         Route::middleware(['role:admin,accountant','module:hr_payroll'])->prefix('hr')->group(function () {
             Route::get('/payroll-runs',[\App\Http\Controllers\Hr\PayrollRunController::class,'index']);

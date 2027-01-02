@@ -3,7 +3,7 @@ namespace App\Http\Controllers\Hr;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PayrollResource;
 use App\Models\{AuditLog,PayrollItem,PayrollRun,SalaryPayAccount};
-use App\Services\Hr\{PayrollPaymentService,PayrollRunService,SalaryAccess};
+use App\Services\Hr\{AttendanceSummary,PayrollPaymentService,PayrollRunService,SalaryAccess};
 use App\Services\PdfService;
 use Illuminate\Http\Request;
 
@@ -24,15 +24,24 @@ class PayrollRunController extends Controller
         return (new PayrollResource($runs->create($request->user(), $request->all())))->additional(['success' => true])->response()->setStatusCode(201);
     }
 
-    public function show(Request $request, int $id, SalaryAccess $access)
+    public function show(Request $request, int $id, SalaryAccess $access, PayrollRunService $runs, AttendanceSummary $summary)
     {
         $access->actor($request->user());
         $run = PayrollRun::with('items')->findOrFail($id);
         \App\Support\PayeeNames::on($run->items);
-        // D383 (13) WIFI.6: a draft names the days without any entry apart from the days marked absent
-        $unmarked = $run->status === 'draft' && in_array($run->kind, ['regular', 'final'], true)
-            ? $run->items->mapWithKeys(fn ($i) => [$i->id => app(\App\Services\Hr\AttendanceSummary::class)->unmarked($i->payee_type, $i->payee_id, $run->month)])->filter()->all() : [];
-        return (new PayrollResource($run))->additional(['success' => true, 'unmarked_days' => (object) $unmarked]);
+        // D383 (13) WIFI.6, D400 (3): until the approval, each person's days by group, the days without any entry by name, and whether the
+        // attendance or the rules changed since the pay was worked out. Nothing is worked out again here; "recompute" does that.
+        $days = []; $stale = false;
+        if (in_array($run->status, ['draft', 'reviewed'], true) && in_array($run->kind, ['regular', 'final'], true)) {
+            $now = $runs->settings(); $was = $run->settings_snapshot ?? [];
+            $stale = (int) data_get($was, 'late_policy.lates_per_day', 0) !== (int) $now['late_policy']['lates_per_day'] || ($was['attendance_from'] ?? null) !== $now['attendance_from'];
+            foreach ($run->items as $i) {
+                $d = $days[$i->id] = $summary->days($i->payee_type, $i->payee_id, $run->month);
+                $stale = $stale || $i->absent_days !== $d['absent_days'].'.00' || $i->lwp_days !== $d['lwp_days'].'.00' || (int) $i->late_count !== $d['late_count'];
+            }
+        }
+        $unmarked = array_filter(array_map(fn ($d) => $d['unmarked'], $days));
+        return (new PayrollResource($run))->additional(['success' => true, 'unmarked_days' => (object) $unmarked, 'days' => (object) array_map(fn ($d) => array_diff_key($d, ['unmarked' => 1]), $days), 'stale' => $stale]);
     }
 
     /** POST /hr/payroll-runs/{id}/{recompute|review|approve|reject|cancel|pay} */

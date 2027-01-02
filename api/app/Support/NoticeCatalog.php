@@ -29,6 +29,7 @@ final class NoticeCatalog
     /** action => [task, who is told] */
     public const TOLD = [
         'attendance_request.sent' => ['now', 'whoever may enter the attendance'], 'attendance_request.approved' => ['now', 'whoever asked'], 'attendance_request.rejected' => ['now', 'whoever asked'], 'attendance.cancelled' => ['now', 'the person of the row'],   // D383 WIFI.6
+        'salary.rules' => self::SETTINGS,   // D400 PRL.3
         'holiday.weekly' => self::SETTINGS, 'hours.updated' => self::SETTINGS,   // D386 HRS.1, HRS.2
         'presence.settings' => self::SETTINGS, 'presence.phone_registered' => ['now', 'the admins, when it waits for them'],   // D383 WIFI.1
         'presence.phone_approved' => ['now', 'the owner of the phone'], 'presence.phone_refused' => ['now', 'the owner of the phone'], 'presence.phone_revoked' => ['now', 'the owner of the phone'],

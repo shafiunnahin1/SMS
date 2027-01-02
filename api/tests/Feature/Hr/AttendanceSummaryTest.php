@@ -17,6 +17,7 @@ class AttendanceSummaryTest extends LeaveTestCase
         StaffAttendance::factory()->create(['staff_id'=>$staff->id,'date'=>'2026-10-21','status'=>'late']);
         Holiday::create(['title'=>'Later calendar change','date'=>'2026-10-20']);
         $type->update(['is_paid'=>true]);
+        $this->travelTo('2026-10-31 12:00:00');   // D400 (3): a day that has not come yet is never absent
         $summary=app(AttendanceSummary::class)->forPayee('staff',$staff->id,'2026-10');
         $this->assertSame(['working_days'=>3,'present_days'=>1,'absent_days'=>1,'leave_days'=>1,'lwp_days'=>1,'late_count'=>1],$summary);
         $this->assertSame(1,$this->service()->consumed(null,$staff->id,$type->id,2026));

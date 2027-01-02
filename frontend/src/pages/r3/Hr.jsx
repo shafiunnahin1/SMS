@@ -25,6 +25,7 @@ import StatusBadge from '../../components/StatusBadge'
 import { EmptyState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import Ltr from '../../components/bidi/Ltr'
+import PayrollRules, { CutReasons, DayGroups } from '../../features/hr/PayrollRules'
 
 // R3.4-R3.8 HR and payroll pages (docs/modules/staff-payroll.md, staff-leave.md). Salary data is sensitive (D33): the API alone decides
 // who sees it; these pages only show what it returns. Every amount comes from the server's calculator.
@@ -108,7 +109,7 @@ export function Advances() {
 function RunItems({ run, onClose }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
-  const q = useQuery({ queryKey: ['hr/payroll-runs', run.id, 'items'], queryFn: () => api.get(`/hr/payroll-runs/${run.id}`).then(r => (r.data.data.items ?? []).map(i => ({ ...i, unmarked: r.data.unmarked_days?.[i.id] ?? [] }))) })
+  const q = useQuery({ queryKey: ['hr/payroll-runs', run.id, 'items'], queryFn: () => api.get(`/hr/payroll-runs/${run.id}`).then(r => (r.data.data.items ?? []).map(i => ({ ...i, stale: r.data.stale, unmarked: r.data.unmarked_days?.[i.id] ?? [], groups: r.data.days?.[i.id] }))) })
   const money = (key, label) => ({ key, label: t(label), numeric: true, render: r => <Ltr>{fmtMoney(r[key], locale)}</Ltr> })
   // D400 (2) PRL.2: once the pay method is set, the pay that waited for it is let go; the server refuses where it is still missing
   const qc = useQueryClient()
@@ -126,15 +127,22 @@ function RunItems({ run, onClose }) {
   }
   return (
     <Modal open onClose={onClose} title={`${t('r3.hr.run_items')} · ${run.month}`} size="wide">
+      {/* D400 (3): the attendance or the rules changed after the pay was worked out */}
+      {q.data?.[0]?.stale && <p className="mb-3 border-s-4 border-primary ps-3 text-sm" role="alert" data-testid="stale-run">{t(`r3.hr.rules.stale_${run.status === 'reviewed' ? 'reviewed' : 'draft'}`)}</p>}
       {/* D383 (13): the days nobody entered anything for, apart from the days marked absent; the pay is the server's as before */}
       {q.data?.some(i => i.unmarked.length > 0) && <div className="mb-3 flex flex-col gap-1 text-sm" data-testid="unmarked-days"><p className="font-medium">{t('r3.hr.unmarked')}</p>
         <ul>{q.data.filter(i => i.unmarked.length > 0).map(i => <li key={i.id}><span dir="auto">{i.payee_name || i.payee_id}</span>: {i.unmarked.map(d => fmtDate(d, locale)).join(', ')}</li>)}</ul></div>}
       {waiting.length > 0 && <div className="mb-3 print:hidden" data-write><Button write variant="secondary" loading={busy} onClick={release} data-action="release-held">{t('r3.hr.release')}</Button></div>}
       <List rows={q.data} loading={q.isPending} error={q.isError} onRetry={q.refetch} columns={[
         { key: 'payee_name', label: t('r3.name'), primary: true, render: r => <span dir="auto">{r.payee_name || r.payee_id}</span> },
-        money('net', 'r3.hr.net'), { key: 'status', label: t('r3.status'), render: r => <><StatusBadge status={r.status} />{r.status === 'held' && r.hold_reason && <span className="ms-1 text-xs text-content-muted">{holdReason(t, r.hold_reason)}</span>}</> },
+        money('net', 'r3.hr.net'), { key: 'status', label: t('r3.status'), render: r => <><StatusBadge status={r.status} />{r.status === 'held' && r.hold_reason && <span className="ms-1 text-xs text-content-muted">{holdReason(t, r.hold_reason)}</span>}
+          {/* the card of a phone has room for three fields only, so the days and the reasons stand here */}
+          <span className="mt-1 flex flex-col gap-1 md:hidden">{r.groups && <DayGroups days={{ ...r.groups, unmarked: r.unmarked.length }} />}{r.breakdown?.some(l => l.parts?.length) && <CutReasons item={r} />}</span></> },
         { key: 'days', label: t('r3.hr.paid_days'), render: r => <Ltr>{r.paid_days} / {r.days_in_month}</Ltr> },
-        money('gross', 'r3.hr.gross'), money('total_deductions', 'r3.values.deduction')]} />
+        money('gross', 'r3.hr.gross'), money('total_deductions', 'r3.values.deduction'),
+        // D400 (3) PRL.3
+        ...(q.data?.some(i => i.groups) ? [{ key: 'groups', label: t('r3.hr.rules.days'), render: r => <DayGroups days={r.groups && { ...r.groups, unmarked: r.unmarked.length }} /> }] : []),
+        ...(q.data?.some(i => (i.breakdown ?? []).some(l => l.parts?.length)) ? [{ key: 'cuts', label: t('r3.hr.rules.cuts'), render: r => <CutReasons item={r} /> }] : [])]} />
     </Modal>
   )
 }
@@ -152,7 +160,7 @@ export function Payroll() {
     actions={[tr('recompute', r => r.status === 'draft'), tr('review', r => r.status === 'draft'), tr('approve', r => r.status === 'reviewed'),
       tr('reject', r => r.status === 'reviewed', true), tr('pay', r => r.status === 'approved'), tr('cancel', r => ['draft', 'reviewed'].includes(r.status), true)]}
     pdfs={[{ key: 'register', label: 'r3.hr.register', when: r => ['approved', 'paid'].includes(r.status), path: r => `/hr/payroll-runs/${r.id}/register.pdf` }]}
-    views={[{ key: 'items', label: 'r3.hr.run_items', onOpen: setOpen }]} /></>
+    views={[{ key: 'items', label: 'r3.hr.run_items', onOpen: setOpen }]}><PayrollRules /></ResourcePage></>
 }
 
 export function ProvidentFund() {

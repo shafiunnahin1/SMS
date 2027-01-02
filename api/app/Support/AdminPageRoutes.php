@@ -116,7 +116,7 @@ final class AdminPageRoutes
         ['GET hr/leaves/{leave}/substitution-slots', ['substitution', 'leave']], ['GET hr/leaves/{leave}/substitution-slots/{slot}/candidates', ['substitution', 'leave']],   // the leave page approves with its covers
         ['* hr/leaves/{leave}/substitution-slots*', ['substitution', 'leave']], ['* hr/substitution-slots', ['substitution']],
         ['* hr/leave-types*', ['leave']], ['* hr/leaves*', ['leave']], ['* hr/adjustments*', ['hr-adjustments']], ['* hr/advances*', ['hr-advances']],
-        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],   // D359
+        ['* hr/bonus-schemes*', ['hr-bonus']], ['* hr/cpd-report', ['cpd']], ['PUT hr/payroll-rules', self::PRINCIPAL] /* D400 (3) */, ['* hr/payroll-*', ['hr-payroll']], ['* hr/final-settlement/*', ['hr-payroll']],   // D359
         ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/salary-setup*', ['hr-salaries']],   // D400 PRL.1
         ['* hr/increment-batches*', ['hr-increments']],
         ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff-attendance/cancel', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
