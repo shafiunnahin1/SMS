@@ -199,7 +199,8 @@ throw new BusinessException('ছাত্রের সংখ্যা সীম�
 | 409 | নবম/একাদশের বাকি ফি চালু করার সময় দেখা সংখ্যা বা মোট আর মেলে না (`/fees/examinees/first-stage`, D397) | `examinee_dues_changed` |
 | 409 | "এখন কার্যকর করুন" চাপার সময় দেখা সংখ্যা আর মেলে না (`/academic/years/{id}/moves`, D399) | `year_moves_changed` |
 | 422 | যে শিক্ষাবর্ষ শুরু হয়নি তা কার্যকর করা (D399) | `year_not_started` |
-| 422 | নতুন বছরে চলে যাওয়া শিক্ষার্থীকে "শাখায় ভাগ" পাতা থেকে ভাগ করা (D399 YR.1; YR.2-এ খুলবে) | `year_places_moved` |
+| 422 | শাখার ধারণক্ষমতার চেয়ে বেশি শিক্ষার্থী নেওয়া (`/academic/years/{id}/sections/*`, D399) | `section_full` |
+| 422 | বিভাগের সব শাখার রোল এক ক্রমে থাকলে শাখার রোল ১ থেকে দেওয়া (`/academic/years/{id}/sections/rolls`, D399) | `section_rolls_one_sequence` |
 
 **রাউটারের হাজিরা (`/presence/*`, D383 WIFI.1):**
 

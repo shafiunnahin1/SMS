@@ -392,7 +392,8 @@ return [
     'academic_year_over' => 'This academic year is over.',   // D300 AY.2
     'year_not_started' => 'The academic year has not started yet.',   // D399 YR.1
     'year_moves_changed' => 'The numbers changed meanwhile. Look at the list again, then apply.',   // D399 YR.1
-    'year_places_moved' => 'The students of this class are in the new year already. Dividing them here comes soon.',   // D399 YR.1
+    'section_full' => 'No room: section ":section" takes at most :max. Raise the limit on the sections page or choose another section.',   // D399 YR.2
+    'section_rolls_one_sequence' => 'All sections of this group share one roll sequence, so a section cannot number from 1.',   // D399 YR.2
     'roll_setup_missing' => 'Save the roll setup (exams and percentages) first.',
     'roll_sheet_invalid' => 'Pick a published result sheet of last year that has this class\'s students.',   // D345 FRR.2
     'next_year_past_date' => 'A next-year admission is saved only on a receipt dated today.',   // D347 YE.1

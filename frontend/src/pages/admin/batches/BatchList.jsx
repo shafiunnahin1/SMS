@@ -33,6 +33,7 @@ export default function BatchList() {
   const programs = useCrud('programs', { enabled: usePrograms })
   const { list } = useCrud('batches', { params: { program_id: programId || undefined, status: status || undefined, academic_year_id: yearId || undefined } })
   const [adding, setAdding] = useState(false)
+  const byClass = ['school', 'college'].includes(useInstitutionStore(s => s.institution?.institution_type))
   const columns = [
     { key: 'name', label: t('academic.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
     ...(usePrograms ? [{ key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}</span> }] : []),
@@ -56,7 +57,7 @@ export default function BatchList() {
         <List columns={columns} rows={list.data ?? []} loading={list.isPending} error={list.isError} onRetry={list.refetch} onRowClick={r => navigate(`/admin/batches/${r.id}`)} />
       </Card>
       <Modal open={adding} onClose={() => setAdding(false)} title={t('academic.add_unit', { unit: term('batch') })}>
-        {adding && <BatchForm yearId={yearId} onDone={b => { setAdding(false); navigate(`/admin/batches/${b.id}`) }} onCancel={() => setAdding(false)} />}
+        {adding && <BatchForm yearId={yearId} onWhole={byClass ? (p, y) => navigate(`/admin/academic/year-sections?class=${p}&year=${y}`) : undefined} onDone={b => { setAdding(false); navigate(`/admin/batches/${b.id}`) }} onCancel={() => setAdding(false)} />}
       </Modal>
     </div>
   )

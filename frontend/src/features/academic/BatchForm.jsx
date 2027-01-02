@@ -18,7 +18,9 @@ const SHIFTS = ['morning', 'day', 'evening']
 
 // POST/PUT /batches. The program field exists only where the institution uses programs (a private batch gets its default one);
 // teacher fields only where the institution type has teachers. Subject teachers: one row per (subject, teacher); "all subjects" = 0.
-export default function BatchForm({ batch, yearId, onDone, onCancel }) {
+// D399 YR.2: onWhole(program, year) - a school's or college's class that has students gets its new section from the whole-class page,
+// by choosing them; a class without students yet is made here.
+export default function BatchForm({ batch, yearId, onDone, onCancel, onWhole }) {
   const { t } = useTranslation()
   const term = useTerms()
   const usePrograms = useInstitutionStore(s => s.settings?.use_programs) !== false
@@ -41,6 +43,9 @@ export default function BatchForm({ batch, yearId, onDone, onCancel }) {
   // D296 (3): a class with groups needs a group; the group list shows only there
   const hasGroups = Boolean((programs.list.data ?? []).find(p => String(p.id) === String(programId))?.has_groups)
   const groups = useQuery({ queryKey: ['academic-groups'], queryFn: () => api.get('/academic-groups', { params: { active: 1 } }).then(r => r.data.data), enabled: hasGroups })
+  const pickedYear = watch('academic_year_id')
+  const taken = useQuery({ queryKey: ['batches', 'taken', programId, pickedYear], queryFn: () => api.get('/batches', { params: { program_id: programId, academic_year_id: pickedYear } }).then(r => r.data.data), enabled: Boolean(onWhole && programId && pickedYear) })
+  const byWhole = (taken.data ?? []).some(b => b.students_count > 0 && (!hasGroups || String(b.group_id) === String(groupId)))
   const subjects = useQuery({ queryKey: ['subjects', { program_id: programId }], queryFn: () => api.get('/subjects', { params: { program_id: programId } }).then(r => r.data.data), enabled: hasTeachers && Boolean(programId) })
 
   const onSubmit = async (v) => {
@@ -69,6 +74,13 @@ export default function BatchForm({ batch, yearId, onDone, onCancel }) {
         error={errors.academic_year_id?.message} {...register('academic_year_id')} />}
       {hasGroups && <Select label={t('academic.group')} placeholder={t('academic.pick')} options={(groups.data ?? []).map(g => ({ value: g.id, label: g.name }))}
         error={errors.group_id?.message} {...register('group_id', { required: t('academic.group') })} />}
+      {byWhole ? <>
+        <p role="note" className="sm:col-span-2">{t('year_sections.from_whole')}</p>
+        <div className="sm:col-span-2 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
+          <Button onClick={() => onWhole(programId, pickedYear)}>{t('year_sections.open_whole')}</Button>
+        </div>
+      </> : <>
       <Input label={t('academic.name')} hint={hasGroups ? t('academic.section_name_hint') : undefined} error={errors.name?.message} {...register('name', { required: hasGroups && groupId ? false : t('academic.name') })} />
       <AltNameInput register={register} error={errors.name_alt?.message} />
       {hasTeachers && <Select label={t('academic.class_teacher')} placeholder={t('academic.no_teacher')} options={teacherOptions} error={errors.teacher_id?.message} {...register('teacher_id')} />}
@@ -103,6 +115,7 @@ export default function BatchForm({ batch, yearId, onDone, onCancel }) {
         <Button variant="secondary" onClick={onCancel}>{t('common.cancel')}</Button>
         <Button type="submit" loading={isSubmitting}>{t('common.save')}</Button>
       </div>
+      </>}
     </form>
   )
 }

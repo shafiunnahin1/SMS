@@ -37,7 +37,7 @@ export const MENU = {
       it('year-end', '/admin/academic/year-end', 'বছর শেষ ও নতুন শিক্ষাবর্ষ', { icon: 'CalendarPlus', onlyTypes: ['school', 'college'], tab: 'year-end' }),   // D348 YE.3: one item for the year-end steps
       it('next-year', '/admin/academic/next-year', 'পরের শিক্ষাবর্ষ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.2: school / college only (sections need years)
       it('roll-setup', '/admin/academic/roll-setup', 'নতুন রোল তৈরি', { onlyTypes: ['school', 'college'], navHidden: true }),   // D300 AY.3
-      it('year-sections', '/admin/academic/year-sections', 'নতুন শাখা ভাগ', { onlyTypes: ['school', 'college'], navHidden: true }),   // D306 AY.4
+      it('year-sections', '/admin/academic/year-sections', 'পুরো শ্রেণি ও শাখা', { onlyTypes: ['school', 'college'] }),   // D306 AY.4; D399 YR.2: always in the menu
       it('subjects', '/admin/academic/subjects', 'বিষয়'),
       it('routine',  '/admin/academic/routine',  'রুটিন', { module: 'routine', tab: 'routine' }),
       it('substitution','/admin/academic/substitutions','বদলি শিক্ষক', { module: 'substitution', tab: 'routine' }),
@@ -202,7 +202,7 @@ export const MENU = {
       it('year-end','/teacher/year-end','বছর শেষ ও নতুন শিক্ষাবর্ষ',{icon:'CalendarPlus',onlyTypes:['school','college']}),   // D348 YE.3
       it('next-year','/teacher/next-year','পরের শিক্ষাবর্ষ',{icon:'UserPlus',onlyTypes:['school','college'],navHidden:true}),   // D332 NYA.4: teachers admit new students too
       it('roll-setup','/teacher/roll-setup','নতুন রোল তৈরি',{icon:'ListChecks',onlyTypes:['school','college'],navHidden:true}),   // D300 AY.3: teachers set rolls too
-      it('year-sections','/teacher/year-sections','নতুন শাখা ভাগ',{icon:'Layers',onlyTypes:['school','college'],navHidden:true}),   // D306 AY.4: every teacher
+      it('year-sections','/teacher/year-sections','পুরো শ্রেণি ও শাখা',{icon:'Layers',onlyTypes:['school','college']}),   // D306 AY.4: every teacher
       it('exams','/teacher/exams','পরীক্ষা তৈরি',{icon:'ClipboardList',module:'exams',teacherFeature:'marks'}),   // D297 EXG.3, D298: every class
       it('marks','/teacher/marks','নম্বর এন্ট্রি',{icon:'FileText',module:'exams',primary:true,teacherFeature:'marks'}),
       it('question-bank','/teacher/question-bank','প্রশ্নব্যাংক',{icon:'Library',module:'question_bank',teacherFeature:'question_bank'}),

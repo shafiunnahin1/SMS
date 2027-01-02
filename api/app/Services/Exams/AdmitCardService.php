@@ -20,9 +20,9 @@ class AdmitCardService
         if ($subjects->isEmpty() || $subjects->contains(fn ($s) => !$s->exam_date)) {
             throw new BusinessException(__('errors.exam_schedule_incomplete'), 'exam_schedule_incomplete', 422);
         }
-        $batch = $exam->batch_id ?? $batchId;
+        $batch = $exam->batchIds() ?? ($batchId ? [$batchId] : null);
         $enr = Enrollment::with(['student.user:id,name,name_alt', 'batch:id,name'])->where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($batch, fn ($q) => $q->where('batch_id', $batch))->when($studentId, fn ($q) => $q->where('student_id', $studentId))
+            ->when($batch, fn ($q) => $q->whereIn('batch_id', $batch))->when($studentId, fn ($q) => $q->where('student_id', $studentId))
             ->orderBy('batch_id')->orderBy('roll_no')->get()->unique('student_id');
         // D197 AAD.1: a student the dues hold back gets no card here; the admin sees them in GET /exams/{id}/admit-cards/blocked
         $blocks = app(\App\Services\Fees\DueBlockService::class);

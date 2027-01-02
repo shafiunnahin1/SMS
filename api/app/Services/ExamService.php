@@ -156,7 +156,7 @@ class ExamService
         if (!$teacher) return [];
         if ((int) Subject::whereKey($subjectId)->value('teacher_id') === $teacher->id) return null;
         return BatchTeacher::where('teacher_id', $teacher->id)->where('subject_id', $subjectId)
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->pluck('batch_id')->map(fn ($v) => (int) $v)->all();
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))->pluck('batch_id')->map(fn ($v) => (int) $v)->all();
     }
 
     /** Active enrollments that sit this exam subject (an optional subject: only who chose it), roll order */
@@ -178,7 +178,7 @@ class ExamService
     private function sittersQuery(Exam $exam, ExamSubject $es, ?array $batchIds)
     {
         return Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))
             ->when($batchIds !== null, fn ($q) => $q->whereIn('batch_id', $batchIds))
             ->when($es->subject?->is_optional, fn ($q) => $q->where('optional_subject_id', $es->subject_id))
             ->when($es->subject?->groupIds() ?: null, fn ($q, $g) => $q->whereHas('batch', fn ($b) => $b->whereIn('group_id', $g)));   // D296 GRP.3, D308: a group subject is sat by its groups only
@@ -201,7 +201,7 @@ class ExamService
     {
         $religion = $student->religion;
         $enrollment = Enrollment::where('student_id', $student->id)->where('program_id', $exam->program_id)
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->orderByRaw("status = 'active' DESC")->latest('id')->first();
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))->orderByRaw("status = 'active' DESC")->latest('id')->first();
         $results = Result::where('exam_id', $exam->id)->where('student_id', $student->id)->get()->keyBy('subject_id');
         $rows = $this->subjectsOf($exam)
             ->filter(fn ($es) => !$es->subject?->is_optional || (int) $enrollment?->optional_subject_id === $es->subject_id || $results->has($es->subject_id))
@@ -267,7 +267,7 @@ class ExamService
         $fullFor = fn (?int $g, ?string $rel) => (float) $subjects->filter(fn ($es) => !$es->subject || ($es->subject->forGroup($g) && \App\Support\Religion::takes($es->subject->religion, $rel)))->sum('full_marks');   // D308
         $full = $fullFor($groupId, $subjects->first(fn ($es) => $es->subject?->religion)?->subject->religion);   // the header: one religion subject, as every student takes one
         $sitters = Enrollment::where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))->when($batchId, fn ($q) => $q->where('batch_id', $batchId))
             ->when($groupId, fn ($q) => $q->whereHas('batch', fn ($b) => $b->where('group_id', $groupId)))   // D296 GRP.4: every section of one group together
             ->with(['student:id,student_id,user_id,religion', 'student.user:id,name', 'batch:id,name,group_id', 'batch.group:id,name'])->get()->unique('student_id');
         $totals = Result::where('exam_id', $exam->id)->whereIn('student_id', $sitters->pluck('student_id'))

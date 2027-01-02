@@ -28,7 +28,7 @@ class ExamsRemindEntry extends Command
             foreach ($due as $es) {
                 if ($submitted->has($es->id)) continue;
                 $teacherIds = array_filter(array_merge([$es->subject?->teacher_id], BatchTeacher::where('subject_id', $es->subject_id)
-                    ->when($es->exam?->batch_id, fn ($q) => $q->where('batch_id', $es->exam->batch_id))->pluck('teacher_id')->all()));
+                    ->when($es->exam?->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))->pluck('teacher_id')->all()));
                 $users = User::whereIn('id', Teacher::whereIn('id', array_unique($teacherIds))->whereNotNull('user_id')->pluck('user_id'))->where('is_active', true)->get();
                 $today = $es->entry_deadline->toDateString() === $days[0];
                 foreach ($users as $u) {

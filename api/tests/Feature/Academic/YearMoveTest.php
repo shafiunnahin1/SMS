@@ -124,10 +124,11 @@ class YearMoveTest extends TestCase
             $this->assertNull($this->active($new), 'a newcomer who has not paid waits');
             $this->assertSame([$s['five']->id, 'student_not_active'], [$this->active($gone)->program_id, YearStudent::where('student_id', $gone->id)->value('move_error')]);
             $this->assertSame($s['five']->id, $this->active($stay)->program_id, 'not promoted: stays');
-            // dividing by section is for who has not moved yet
+            // D399 YR.2: who has moved already can be put in a section too; the enrollment stays the same
             $sec = Batch::create(['program_id' => $s['six']->id, 'name' => 'A', 'academic_year_id' => $s['y27']->id]);
-            $this->expectExceptionMessage('the year has started for them');
+            $was = $this->active($go)->id;
             app(\App\Services\Academic\YearSectionService::class)->transfer($s['y27'], [$go->id], $sec->id);
+            $this->assertSame([$was, $sec->id], [$this->active($go)->id, $this->active($go)->batch_id]);
         });
     }
 

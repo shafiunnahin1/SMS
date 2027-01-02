@@ -36,7 +36,9 @@ class YearSectionController extends Controller
     {
         $year = AcademicYear::findOrFail($id);
         $d = $request->validate($this->classRules() + [
-            'method' => 'required|in:serial,odd_even,gender',
+            'method' => 'required|in:serial,odd_even,gender,merit,balanced',   // D399 YR.2: merit, balanced = by last year's result
+            'parts' => 'required_if:method,merit|array|min:1|max:26', 'parts.*.batch_id' => 'required|integer|distinct', 'parts.*.count' => 'required|integer|min:0|max:1000',
+            'batch_ids' => 'required_if:method,balanced|array|min:2|max:26', 'batch_ids.*' => 'required|integer|distinct',
             'ranges' => 'required_if:method,serial|array|max:26', 'ranges.*.batch_id' => 'required|integer', 'ranges.*.from' => 'required|integer|min:1', 'ranges.*.to' => 'required|integer|gte:ranges.*.from',
             'odd_batch_id' => 'required_if:method,odd_even|integer', 'even_batch_id' => 'required_if:method,odd_even|integer|different:odd_batch_id',
             'male_batch_id' => 'required_if:method,gender|integer', 'female_batch_id' => 'required_if:method,gender|integer',
@@ -45,12 +47,29 @@ class YearSectionController extends Controller
             'data' => $this->sections->divide($year, (int) $d['program_id'], isset($d['group_id']) ? (int) $d['group_id'] : null, $d['method'], $d)]);
     }
 
-    /** POST /academic/years/{id}/sections/transfer - {student_ids[], batch_id} */
+    /** POST /academic/years/{id}/sections/transfer - {student_ids[], batch_id (null = out of the section)} */
     public function transfer(Request $request, int $id)
     {
         $year = AcademicYear::findOrFail($id);
-        $d = $request->validate(['student_ids' => 'required|array|min:1|max:500', 'student_ids.*' => 'integer', 'batch_id' => ['required', 'integer', $this->own('batches')]]);
-        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['moved' => $this->sections->transfer($year, $d['student_ids'], (int) $d['batch_id'])]]);
+        $d = $request->validate(['student_ids' => 'required|array|min:1|max:500', 'student_ids.*' => 'integer', 'batch_id' => ['present', 'nullable', 'integer', $this->own('batches')]]);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['moved' => $this->sections->transfer($year, $d['student_ids'], $d['batch_id'] === null ? null : (int) $d['batch_id'])]]);
+    }
+
+    /** D399 YR.2 POST /academic/years/{id}/sections/rolls - {batch_id, own}: the section's rolls from 1, or the main rolls again */
+    public function rolls(Request $request, int $id)
+    {
+        $year = AcademicYear::findOrFail($id);
+        $d = $request->validate(['batch_id' => ['required', 'integer', $this->own('batches')], 'own' => 'required|boolean']);
+        $this->sections->rolls($year, (int) $d['batch_id'], (bool) $d['own']);
+        return response()->json(['success' => true, 'message' => __('messages.saved')]);
+    }
+
+    /** D399 YR.2 POST /academic/years/{id}/sections/genders - {male[], female[]} student ids whose boy / girl is missing */
+    public function genders(Request $request, int $id)
+    {
+        $year = AcademicYear::findOrFail($id);
+        $d = $request->validate(['male' => 'present|array|max:1000', 'male.*' => 'integer', 'female' => 'present|array|max:1000', 'female.*' => 'integer']);
+        return response()->json(['success' => true, 'message' => __('messages.saved'), 'data' => ['filled' => $this->sections->genders($year, $d['male'], $d['female'])]]);
     }
 
     private function classRules(): array

@@ -52,7 +52,7 @@ class Announcer
 
     public function examStudents(Exam $exam): Collection
     {
-        return $exam->batch_id ? $this->students(fn ($q) => $q->inBatch($exam->batch_id)) : $this->students(fn ($q) => $q->inProgram($exam->program_id));
+        return ($ids = $exam->batchIds()) ? $this->students(fn ($q) => $q->whereHas('enrollments', fn ($e) => $e->whereIn('batch_id', $ids)->where('status', 'active'))) : $this->students(fn ($q) => $q->inProgram($exam->program_id));
     }
 
     /** the teachers whose own class was added, moved or taken away */

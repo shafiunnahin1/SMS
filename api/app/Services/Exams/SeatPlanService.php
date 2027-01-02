@@ -15,7 +15,7 @@ class SeatPlanService
     public function students(Exam $exam): Collection
     {
         return Enrollment::with(['student.user:id,name', 'batch:id,name'])->where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))
             ->orderBy('batch_id')->orderBy('roll_no')->orderBy('student_id')->get()->unique('student_id')->values();
     }
 

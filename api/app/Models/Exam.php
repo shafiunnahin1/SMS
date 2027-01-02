@@ -40,6 +40,15 @@ class Exam extends Model
     public function group() { return $this->belongsTo(ExamGroup::class, 'exam_group_id'); }   // D297
     public function program() { return $this->belongsTo(Program::class); }
     public function batch() { return $this->belongsTo(Batch::class); }
+
+    /** whose students sit it: null = every section of the class; an exam of the whole-class list (D399) keeps them after they get a section */
+    public function batchIds(): ?array
+    {
+        if (!$this->batch_id) return null;
+        $b = Batch::find($this->batch_id);
+        if (!$b?->whole_class) return [(int) $this->batch_id];
+        return Batch::where('academic_year_id', $b->academic_year_id)->where('program_id', $b->program_id)->where('group_id', $b->group_id)->pluck('id')->map(fn ($v) => (int) $v)->all();
+    }
     public function subjects() { return $this->hasMany(ExamSubject::class); }
     public function results() { return $this->hasMany(Result::class); }
 }

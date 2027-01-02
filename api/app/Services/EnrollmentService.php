@@ -37,7 +37,7 @@ class EnrollmentService
 
             $roll = $data['roll_no'] ?? null;
             if ($roll !== null) $this->assertRollFree($batch->id, (int) $roll);
-            else $roll = (int) Enrollment::whereIn('batch_id', $this->rollBatchIds($batch->id))->whereIn('status', ['active', 'pending'])->max('roll_no') + 1;   // D295 (3), GRP.5
+            else $roll = max((int) Enrollment::whereIn('batch_id', $this->rollBatchIds($batch->id))->whereIn('status', ['active', 'pending'])->max('roll_no'), $this->lastMainRoll($batch)) + 1;   // D295 (3), GRP.5
 
             $enrollment = Enrollment::create([
                 'student_id'          => $student->id,
@@ -130,6 +130,75 @@ class EnrollmentService
             if ((int) $from->program_id === (int) $to->program_id) app(\App\Services\Notifications\Announcer::class)->sectionChanged($from->student, $to);   // D365 PUSH.3
             return $new;
         });
+    }
+
+    /**
+     * D399 YR.2: the SAME enrollment goes to another section of its class and year, so its dues, payments and marks stay with it; the days
+     * already marked in the list it leaves follow it, so its register stays whole. Room and rolls are checked once all have moved.
+     * @param array<int, array{enrollment: Enrollment, batch: Batch, roll: int}> $moves
+     */
+    public function moveSections(array $moves): void
+    {
+        DB::transaction(function () use ($moves) {
+            $to = collect($moves)->pluck('batch')->keyBy('id');
+            Batch::whereIn('id', $to->keys())->orderBy('id')->lockForUpdate()->get();
+            foreach ($moves as $m) {
+                [$e, $b] = [$m['enrollment'], $m['batch']];
+                if ((int) $e->program_id !== (int) $b->program_id) throw new \App\Exceptions\BusinessException('section of another class', 'section_not_of_class', 422);
+                [$from, $old] = [(int) $e->batch_id, $e->roll_no];
+                $e->update(['batch_id' => $b->id, 'roll_no' => $m['roll']]);
+                $there = \App\Models\Attendance::where('student_id', $e->student_id)->where('batch_id', $b->id)->pluck('date')->map->toDateString()->all();
+                \App\Models\Attendance::where('student_id', $e->student_id)->where('batch_id', $from)->where('date', '>=', $e->enrolled_at->toDateString())
+                    ->whereNotIn('date', $there)->update(['batch_id' => $b->id]);
+                \App\Models\AuditLog::record('enrollment.section_changed', $e, ['from_batch_id' => $from, 'to_batch_id' => $b->id, 'old_roll' => $old, 'new_roll' => $e->roll_no]);
+                if ($e->is_primary) $this->syncCache($e->student()->first());
+            }
+            $seated = Enrollment::whereIn('batch_id', $to->keys())->whereIn('status', ['active', 'pending'])->selectRaw('batch_id, COUNT(*) AS n')->groupBy('batch_id')->pluck('n', 'batch_id');
+            foreach ($to as $b) {
+                if ($b->max_capacity && ($seated[$b->id] ?? 0) > $b->max_capacity) throw new \App\Exceptions\BusinessException('the section is full', 'section_full', 422, ['section' => $b->name, 'max' => $b->max_capacity]);
+            }
+            $this->assertRollsUnique(array_column($moves, 'enrollment'));
+        });
+    }
+
+    /** D399 YR.2: many section rolls at once, checked together afterwards (a swap works). @param array<int, int> $rolls enrollment id => roll */
+    public function setRolls(array $rolls): void
+    {
+        DB::transaction(function () use ($rolls) {
+            $changed = [];
+            foreach (Enrollment::whereIn('id', array_keys($rolls))->lockForUpdate()->get() as $e) {
+                $old = $e->roll_no;
+                if ($old !== null && (int) $old === $rolls[$e->id]) continue;
+                $e->update(['roll_no' => $rolls[$e->id]]);
+                $this->auditRoll($e, $old);
+                if ($e->is_primary) $this->syncCache($e->student()->first());
+                $changed[] = $e;
+            }
+            $this->assertRollsUnique($changed);
+        });
+    }
+
+    private function assertRollsUnique(array $changed): void
+    {
+        foreach (collect($changed)->groupBy('batch_id') as $batchId => $es) {
+            $held = Enrollment::with('student.user:id,name')->whereIn('batch_id', $this->rollBatchIds((int) $batchId))->whereIn('status', ['active', 'pending'])
+                ->whereIn('roll_no', $es->pluck('roll_no')->filter()->all())->get()->groupBy('roll_no');
+            foreach ($held as $roll => $two) {
+                if ($two->count() < 2) continue;
+                $other = $two->first(fn ($e) => !$es->contains('id', $e->id)) ?? $two->first();
+                throw ValidationException::withMessages(['roll_no' => __('messages.roll_taken', ['roll' => $roll, 'name' => $other->student?->user?->name])]);
+            }
+        }
+    }
+
+    /** D399 YR.2: the last main roll of the section's class, group and year (0 = the class has no main rolls, or the section numbers its own) */
+    private function lastMainRoll(Batch $b): int
+    {
+        if ($b->own_rolls || !$b->academic_year_id || !in_array(Tenancy::current()->institution_type, self::SINGLE, true)) return 0;
+        $main = \App\Models\YearStudent::where('academic_year_id', $b->academic_year_id)->where('program_id', $b->program_id)->where('group_id', $b->group_id)->where('status', '!=', 'cancelled')->max('roll_no');
+        if ($main === null) return 0;
+        $class = Batch::where('academic_year_id', $b->academic_year_id)->where('program_id', $b->program_id)->where('group_id', $b->group_id)->where('own_rolls', false)->select('id');
+        return max((int) $main, (int) Enrollment::whereIn('batch_id', $class)->whereIn('status', ['active', 'pending'])->max('roll_no'));
     }
 
     /** The ONLY place that writes students.program_id / batch_id / roll_no */

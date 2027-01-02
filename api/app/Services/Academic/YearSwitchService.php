@@ -101,8 +101,9 @@ class YearSwitchService
             $e = $here;
         } else {
             $batch = $this->batchFor($year, $p);
-            $roll = $p->roll_no ?? $this->nextRoll($p, $batch);
-            $e = $enrollments->enroll($p->student, $batch, ['roll_no' => $roll, 'academic_year_id' => $year->id, 'enrolled_at' => $year->start_date->toDateString()]);
+            $roll = $p->roll_no ?? $this->nextRoll($p, $batch->own_rolls ? null : $batch);
+            $e = $enrollments->enroll($p->student, $batch, ['roll_no' => $batch->own_rolls ? null : $roll,   // D399 YR.2: the section numbers its own
+                 'academic_year_id' => $year->id, 'enrolled_at' => $year->start_date->toDateString()]);
         }
         $batch = Batch::find($e->batch_id);
         $p->update(['status' => 'active', 'move_error' => null, 'enrollment_id' => $e->id, 'roll_no' => $roll, 'batch_id' => $batch->whole_class ? null : $batch->id]);
@@ -122,17 +123,30 @@ class YearSwitchService
             ->orWhere(fn ($w) => $w->whereNull('academic_year_id')->whereIn('batch_id', Batch::where('academic_year_id', $year->id)->select('id')));
     }
 
-    /** its section; else the class's only section (D334) while nobody is in the whole-class list; else the whole-class list */
+    /** its section; else the whole-class list while somebody is in it; else the class's only section (D334); else the whole-class list */
     private function batchFor(AcademicYear $year, YearStudent $p): Batch
     {
         if ($p->batch_id && ($own = Batch::where('status', '!=', 'archived')->find($p->batch_id))) return $own;
         $whole = $this->sections($year, $p)->where('whole_class', true)->first();
-        if (!$whole) {
+        if (!$whole || !self::seated($whole)) {
             $only = $this->sections($year, $p)->where('whole_class', false)->where('status', '!=', 'archived')->limit(2)->get();
             if ($only->count() === 1) return $only->first();
         }
-        return $whole ?? Batch::create(self::WHOLE + ['academic_year_id' => $year->id, 'program_id' => $p->program_id, 'group_id' => $p->program->has_groups ? $p->group_id : null,
-            'max_capacity' => null, 'status' => 'running', 'whole_class' => true]);
+        return self::whole($year, $p->program_id, $p->program->has_groups ? $p->group_id : null);
+    }
+
+    /** the whole-class list of a class (and group) in a year, made when missing and open again when it was put away empty */
+    public static function whole(AcademicYear $year, int $programId, ?int $groupId): Batch
+    {
+        $b = Batch::where('academic_year_id', $year->id)->where('program_id', $programId)->where('group_id', $groupId)->where('whole_class', true)->first()
+            ?? Batch::create(self::WHOLE + ['academic_year_id' => $year->id, 'program_id' => $programId, 'group_id' => $groupId, 'max_capacity' => null, 'status' => 'running', 'whole_class' => true]);
+        if ($b->status === 'archived') $b->update(['status' => 'running']);
+        return $b;
+    }
+
+    public static function seated(Batch $b): bool
+    {
+        return Enrollment::where('batch_id', $b->id)->whereIn('status', ['active', 'pending'])->exists();
     }
 
     private function sections(AcademicYear $year, YearStudent $p)

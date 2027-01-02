@@ -28,6 +28,7 @@ class Batch extends Model
         'name_alt',
         'shift',
         'whole_class',   // D399 YR.1: the list of a whole class without sections
+        'own_rolls',   // D399 YR.2: the section's rolls run from 1 in the order of the main roll; false = the main roll
     ];
 
     protected $casts = [
@@ -36,6 +37,7 @@ class Batch extends Model
         'schedule' => 'array',
         'monthly_fee' => 'decimal:2',
         'whole_class' => 'boolean',
+        'own_rolls' => 'boolean',
     ];
 
     public function program() { return $this->belongsTo(Program::class); }

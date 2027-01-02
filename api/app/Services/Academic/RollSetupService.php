@@ -53,9 +53,11 @@ class RollSetupService
         if (!$setup || (!$setup->weights && !$setup->result_sheet_id)) throw new BusinessException('no roll setup', 'roll_setup_missing', 422);
         $this->assertUnlocked($year, $programId, $groupId);
         DB::transaction(function () use ($year, $programId, $setup, $actorId, $groupId) {
+            $before = $this->placesQ($year, $programId, $groupId)->pluck('roll_no', 'id')->all();
             foreach ($this->rank($year, $programId, $setup->weights, $setup->absent_rule, $setup->tie_rule, $setup->result_sheet_id, $groupId) as $r) {
                 if (!$r['manual']) YearStudent::whereKey($r['id'])->update(['roll_no' => $r['roll_no']]);   // a hand-set roll is already on the place
             }
+            app(YearSectionService::class)->followMain($before);   // D399 YR.2
             $setup->update(['applied_at' => now(), 'updated_by' => $actorId]);
         });
         AuditLog::record('roll_setup.applied', $setup);
@@ -68,6 +70,7 @@ class RollSetupService
         $this->assertUnlocked($year, $programId, $groupId);
         DB::transaction(function () use ($year, $programId, $rows, $groupId) {
             $places = $this->placesQ($year, $programId, $groupId)->lockForUpdate()->get()->keyBy('id');
+            $before = $places->map->roll_no->all();
             foreach ($rows as $row) {
                 $y = $places->get((int) $row['id']) ?? throw new BusinessException('not a place of this class', 'roll_place_unknown', 422);
                 $roll = $row['roll_no'] === null ? null : (int) $row['roll_no'];
@@ -75,9 +78,11 @@ class RollSetupService
                 if ($roll !== null) $y->roll_no = $roll;
             }
             // D351 RPG.1: a roll is unique within one class + group + year (a class without groups: one list)
-            $taken = $places->filter(fn ($y) => $y->roll_manual)->map(fn ($y) => ($y->group_id ?? 0) . ':' . $y->roll_no);
+            // D399 YR.2: once the year has started every main roll is in use, set by hand or not
+            $taken = $places->filter(fn ($y) => $y->roll_manual || ($y->status === 'active' && $y->roll_no !== null))->map(fn ($y) => ($y->group_id ?? 0) . ':' . $y->roll_no);
             if ($taken->count() !== $taken->unique()->count()) throw new BusinessException('two students cannot share a roll', 'roll_taken', 422);
             foreach ($places as $y) if ($y->isDirty()) { $y->save(); AuditLog::record('roll_setup.manual', $y, ['roll_manual' => $y->roll_manual]); }
+            app(YearSectionService::class)->followMain($before);
         });
         return $this->show($year, $programId, $groupId);
     }

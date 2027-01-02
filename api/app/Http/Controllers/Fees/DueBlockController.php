@@ -56,7 +56,7 @@ class DueBlockController extends Controller
     {
         $exam = Exam::findOrFail($id);
         $rows = Enrollment::with('student.user:id,name')->where('program_id', $exam->program_id)->where('status', 'active')
-            ->when($exam->batch_id, fn ($q) => $q->where('batch_id', $exam->batch_id))->get()->unique('student_id')
+            ->when($exam->batchIds(), fn ($q, $ids) => $q->whereIn('batch_id', $ids))->get()->unique('student_id')
             ->map(fn ($e) => ($b = $e->student ? $this->blocks->isBlocked($e->student, 'admit_card') : null)
                 ? ['student_id' => $e->student_id, 'code' => $e->student->student_id, 'name' => $e->student->user?->name, 'roll' => $e->roll_no, 'due_amount' => $b['due_amount']] : null)
             ->filter()->values();

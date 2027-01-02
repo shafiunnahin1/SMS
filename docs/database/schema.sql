@@ -151,6 +151,7 @@ CREATE TABLE batches (
     max_capacity INT DEFAULT 40,
     status ENUM('upcoming','running','completed','archived') DEFAULT 'running',
     whole_class TINYINT(1) NOT NULL DEFAULT 0,   -- D399 YR.1: the list of a whole class (and group) of a year without sections; no capacity limit
+    own_rolls TINYINT(1) NOT NULL DEFAULT 0,     -- D399 YR.2: 1 = the section's rolls run from 1 in the order of the main roll; 0 = the main roll
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,   -- D276: MySQL keeps it; RM sync change feed
     INDEX idx_batches_sync (institution_id, updated_at),
     INDEX idx_batches_group (institution_id, program_id, group_id),

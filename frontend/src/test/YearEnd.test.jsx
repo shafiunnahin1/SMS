@@ -68,7 +68,8 @@ describe('year-end page (D348)', () => {
     const keys = (nav) => nav.flatMap(i => i.children ?? [i]).map(i => i.key)
     const admin = keys(buildNav('admin', { institutionType: 'school', release: 'R3' }))
     expect(admin).toContain('year-end')
-    for (const k of ['next-year', 'roll-setup', 'year-sections']) expect(admin).not.toContain(k)
+    for (const k of ['next-year', 'roll-setup']) expect(admin).not.toContain(k)
+    expect(admin).toContain('year-sections')   // D399 YR.2: the whole class is always in the menu
     expect(keys(buildNav('teacher', { institutionType: 'school', release: 'R3' }))).toContain('year-end')
     expect(allowedPath(['roll-setup'], '/admin/academic/year-end')).toBe(true)
     expect(allowedPath(['roll-setup'], '/admin/academic/roll-setup')).toBe(true)

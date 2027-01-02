@@ -441,6 +441,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/academic/years/{id}/sections',          [\App\Http\Controllers\Academic\YearSectionController::class, 'store'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/sections/divide',   [\App\Http\Controllers\Academic\YearSectionController::class, 'divide'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/sections/transfer', [\App\Http\Controllers\Academic\YearSectionController::class, 'transfer'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
+        Route::post('/academic/years/{id}/sections/rolls', [\App\Http\Controllers\Academic\YearSectionController::class, 'rolls'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');   // D399 YR.2
+        Route::post('/academic/years/{id}/sections/genders', [\App\Http\Controllers\Academic\YearSectionController::class, 'genders'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         // D307 AY.6: the new roll list (PDF) and publishing it (app + SMS)
         Route::get('/academic/years/{id}/roll-list',          [\App\Http\Controllers\Academic\RollListController::class, 'show'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
         Route::post('/academic/years/{id}/roll-list/publish', [\App\Http\Controllers\Academic\RollListController::class, 'publish'])->whereNumber('id')->middleware('role:admin,teacher,institution_staff');
