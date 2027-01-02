@@ -84,7 +84,7 @@ export function DayGroups({ days }) {
   const { t } = useTranslation()
   const { locale } = useLocale()
   if (!days) return '—'
-  const rows = [['present', days.present_days - days.late_count], ['late', days.late_count], ['leave', days.leave_days], ['absent', days.absent_days - days.unmarked],
+  const rows = [['present', days.present_days - days.late_count - (days.excused_late_count ?? 0)], ['late', days.late_count], ['excused', days.excused_late_count ?? 0], ['leave', days.leave_days], ['absent', days.absent_days - days.unmarked],
     ['unmarked', days.unmarked], ['uncounted', days.uncounted_days]].filter(([, n]) => n > 0)
   return <span>{rows.map(([k, n]) => `${t(`r3.hr.rules.day.${k}`)} ${fmtNumber(n, locale)}`).join(' · ') || '—'}</span>
 }

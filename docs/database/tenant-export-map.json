@@ -1595,6 +1595,7 @@
   },
   "staff_attendances": {
    "refs": {
+    "late_excused_by": "users",
     "marked_by": "users",
     "staff_id": "staff_members"
    },
@@ -1678,6 +1679,7 @@
   },
   "teacher_attendances": {
    "refs": {
+    "late_excused_by": "users",
     "marked_by": "users",
     "teacher_id": "teachers"
    },

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 export { default as SalarySetup } from '../../features/hr/SalarySetup'
+export { default as LateDays } from '../../features/hr/LateDays'
 export { default as StaffAttendance } from '../../features/r3/StaffAttendanceSheet'
 import MyLeavePlans from '../../features/substitution/MyLeavePlans'
 import { useModules } from '../../hooks/useModules'

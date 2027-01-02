@@ -426,6 +426,7 @@ return [
     'presence_no_address' => 'The address or name of a Wi-Fi must not be sent.',
     'presence_bad_address' => 'Give the address of the router as aa:bb:cc:dd:ee:ff.',
     'presence_router_known' => 'This router is saved already.',
+    'late_excuse_not_late' => 'This day is not marked late.',   // D400 PRL.4
     'presence_payroll_closed' => 'The pay of this month is approved, so its attendance can no longer be changed.',
     'presence_missing_weekly_holidays' => 'First set the weekly holidays.',
     // D386 HRS.2

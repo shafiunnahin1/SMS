@@ -426,6 +426,7 @@ return [
     'presence_no_address' => 'WiFi-এর ঠিকানা বা নাম পাঠানো যাবে না।',
     'presence_bad_address' => 'রাউটারের ঠিকানা aa:bb:cc:dd:ee:ff রূপে দিন।',
     'presence_router_known' => 'এই রাউটারটি আগেই সেভ করা আছে।',
+    'late_excuse_not_late' => 'এই দিনটি লেট নয়।',   // D400 PRL.4
     'presence_payroll_closed' => 'এই মাসের বেতন অনুমোদিত হয়ে গেছে, তাই হাজিরা আর বদলানো যাবে না।',
     'presence_missing_weekly_holidays' => 'আগে সাপ্তাহিক ছুটির দিন ঠিক করুন।',
     // D386 HRS.2

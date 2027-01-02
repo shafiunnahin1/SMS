@@ -15,7 +15,7 @@ final class AdminPages
         'exam-group' => ['results', 'exams', 'question-bank', 'ai', 'qb-papers', 'study-materials', 'qb-spending', 'qb-comments', 'admit-cards', 'merit-list', 'result-sheets', 'quiz'],
         'fees' => ['collect', 'dues', 'fee-reminders', 'receipts', 'installments', 'categories', 'waivers', 'online', 'refunds', 'scholarships', 'expenses', 'cashbook', 'teacher_payouts', 'payouts', 'acc-vouchers', 'acc-accounts', 'acc-budgets', 'acc-bank', 'acc-reports'],
         'communication' => ['notices', 'letters', 'sms', 'sms-templates', 'sms-campaigns', 'emergency', 'meetings', 'events'],
-        'hr' => ['people-access', 'hr-salaries', 'hr-components', 'hr-revisions', 'hr-increments', 'hr-bonus', 'hr-adjustments', 'hr-advances', 'hr-payroll', 'hr-pf', 'leave', 't-att', 'hr-reports', 'cpd'],
+        'hr' => ['people-access', 'hr-salaries', 'hr-components', 'hr-revisions', 'hr-increments', 'hr-bonus', 'hr-adjustments', 'hr-advances', 'hr-payroll', 'hr-pf', 'leave', 't-att', 'late-days', 'hr-reports', 'cpd'],
         'campus' => ['library', 'transport', 'gps', 'hostel', 'inventory', 'visitors'],
         'specialised' => ['hifz', 'behavior', 'health', 'risk', 'don-donors', 'don-funds', 'don-campaigns', 'don-list', 'analytics', 'ai-help'],
         'reports' => ['reports'],

@@ -89,7 +89,7 @@ class AttendanceRequestService
             $payee::whereKey($payee->id)->lockForUpdate()->first();
             $row = PresenceDay::model($type)::where("{$type}_id", $payee->id)->whereDate('date', $date)->lockForUpdate()->firstOrFail();
             if ($this->freeze->holds($type, $payee->id, $date)) $this->bad('date', 'presence_payroll_closed');
-            AuditLog::record('attendance.cancelled', $row, ['old' => ['date' => $date] + array_intersect_key($row->getAttributes(), array_flip(['status', 'check_in', 'check_out', 'note', 'marked_by'])), 'new' => null]);
+            AuditLog::record('attendance.cancelled', $row, ['old' => ['date' => $date] + array_intersect_key($row->getAttributes(), array_flip(['status', 'check_in', 'check_out', 'note', 'marked_by', 'late_excused_by', 'late_excused_at', 'late_excuse_reason'])), 'new' => null]);
             $row->delete();
             StaffAttendanceRequest::create(['user_id' => $payee->user_id, "{$type}_id" => $payee->id, 'date' => $date, 'kind' => 'void', 'status' => 'approved', 'decided_by' => $by->id, 'decided_at' => now(), 'decision_note' => $note]);
             $this->news->edited($payee, $date);

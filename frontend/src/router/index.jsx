@@ -21,7 +21,7 @@ const hr = (name) => r3('Hr', name)
 const HrSetup = hr('SalarySetup'), HrStaff = hr('Staff'), HrComponents = hr('Components'), HrRevisions = hr('Revisions'), HrIncrements = hr('Increments'), HrBonus = hr('Bonus'), HrAdjustments = hr('Adjustments')
 const MyAttendance = lazy(() => import('../pages/r3/MyAttendance'))   // D383 WIFI.6
 const PresenceSettings = lazy(() => import('../pages/admin/settings/PresenceSettings'))   // D383 WIFI.2
-const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrReports = hr('HrReports'), MySalary = hr('MySalary'), MyLeave = hr('MyLeave')
+const HrAdvances = hr('Advances'), HrPayroll = hr('Payroll'), HrPf = hr('ProvidentFund'), HrLeave = hr('Leave'), HrAttendance = hr('StaffAttendance'), HrLate = hr('LateDays'), HrReports = hr('HrReports'), MySalary = hr('MySalary'), MyLeave = hr('MyLeave')
 const StaffAccounts = r3('Staff', 'StaffAccounts'), MyProfile = r3('Staff', 'MyProfile')
 const Expenses = r3('Money', 'Expenses'), Refunds = r3('Money', 'Refunds'), Inventory = r3('Money', 'Inventory'), CashBook = r3('Money', 'CashBook')
 const StudentList = lazy(() => import('../pages/admin/students/StudentList'))
@@ -381,7 +381,7 @@ export const tenantRoutes = [
     { path: 'accounting/bank', element: S(AccBank) }, { path: 'accounting/reports', element: S(AccReports) },
     { path: 'hr/staff', element: S(HrStaff) }, { path: 'hr/salary-setup', element: S(HrSetup) }, { path: 'hr/salary-components', element: S(HrComponents) }, { path: 'hr/revisions', element: S(HrRevisions) },
     { path: 'hr/increments', element: S(HrIncrements) }, { path: 'hr/bonus', element: S(HrBonus) }, { path: 'hr/adjustments', element: S(HrAdjustments) }, { path: 'hr/advances', element: S(HrAdvances) },
-    { path: 'hr/payroll', element: S(HrPayroll) }, { path: 'hr/pf', element: S(HrPf) }, { path: 'hr/leave', element: S(HrLeave) }, { path: 'hr/attendance', element: S(HrAttendance) }, { path: 'hr/reports', element: S(HrReports) }, { path: 'hr/training', element: S(Training) },
+    { path: 'hr/payroll', element: S(HrPayroll) }, { path: 'hr/pf', element: S(HrPf) }, { path: 'hr/leave', element: S(HrLeave) }, { path: 'hr/attendance', element: S(HrAttendance) }, { path: 'hr/late-days', element: S(HrLate) }, { path: 'hr/reports', element: S(HrReports) }, { path: 'hr/training', element: S(Training) },
     { path: 'staff', element: S(StaffAccounts) },   // D322 ACC.9: departments left the site
     { path: 'donations/donors', element: S(DonDonors) }, { path: 'donations/funds', element: S(DonFunds) }, { path: 'donations/campaigns', element: S(DonCampaigns) }, { path: 'donations', element: S(DonList) },
     // Step 3.4: the component gallery - development builds only (import.meta.env.DEV is false in `vite build`)

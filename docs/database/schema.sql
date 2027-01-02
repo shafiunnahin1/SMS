@@ -1814,6 +1814,9 @@ CREATE TABLE teacher_attendances (
     check_out TIME NULL,
     note VARCHAR(255) NULL,
     marked_by BIGINT UNSIGNED NULL,
+    late_excused_by BIGINT UNSIGNED NULL,         -- D400 (4): a late day excused; the status and the times stay, the pay does not count it
+    late_excused_at TIMESTAMP NULL,
+    late_excuse_reason VARCHAR(255) NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY unique_teacher_attendance (institution_id, teacher_id, date),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
@@ -2199,6 +2202,9 @@ CREATE TABLE staff_attendances (
     check_out TIME NULL,
     note VARCHAR(255) NULL,
     marked_by BIGINT UNSIGNED NULL,
+    late_excused_by BIGINT UNSIGNED NULL,         -- D400 (4): a late day excused; the status and the times stay, the pay does not count it
+    late_excused_at TIMESTAMP NULL,
+    late_excuse_reason VARCHAR(255) NULL,
     UNIQUE KEY unique_staff_attendance (institution_id, staff_id, date),
     FOREIGN KEY (institution_id) REFERENCES institutions(id),
     FOREIGN KEY (staff_id) REFERENCES staff_members(id)

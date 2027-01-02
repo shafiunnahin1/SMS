@@ -120,6 +120,7 @@ final class AdminPageRoutes
         ['* hr/pf/*', ['hr-pf']], ['* hr/reports/*', ['hr-reports']], ['* hr/revisions*', ['hr-revisions']], ['* hr/salary-setup*', ['hr-salaries']],   // D400 PRL.1
         ['* hr/increment-batches*', ['hr-increments']],
         ['* hr/salary-components*', ['hr-components']], ['* hr/staff-attendance', ['t-att']], ['* hr/staff-attendance/cancel', ['t-att']], ['* hr/staff*', ['hr-staff']], ['* hr/people/*', ['hr-staff']],
+        ['GET teacher-attendance/missing', ['t-att']], ['* teacher-attendance/late*', ['late-days']],   // D400 PRL.4
         ['* teacher-attendance', ['t-att']], ['* teacher-attendance/cancel', ['t-att']], ['* teacher-attendance/requests/*', ['t-att']],   // D383 (12) WIFI.6
         ['* training-programs*', ['cpd']], ['* teacher-trainings/*', ['cpd']],
 

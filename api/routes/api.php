@@ -707,6 +707,15 @@ Route::prefix('v1')->group(function () {
                 Route::post("/teacher-attendance/requests/{$type}/{id}/decision",[\App\Http\Controllers\Hr\StaffAttendanceRequestController::class,'decide'])->whereNumber('id')->defaults('type',$type);
             }
         });
+        // D400 (4) PRL.4: late days excused, and the days without an entry; the admin, or a person ticked for the page
+        Route::middleware(['role:admin','module:teacher_attendance'])->prefix('teacher-attendance')->group(function () {
+            Route::get('/missing',[\App\Http\Controllers\Hr\LateExcuseController::class,'missing']);
+            Route::get('/late',[\App\Http\Controllers\Hr\LateExcuseController::class,'index']);
+            foreach (['teacher','staff'] as $type) {
+                Route::post("/late/{$type}/{id}",[\App\Http\Controllers\Hr\LateExcuseController::class,'store'])->whereNumber('id')->defaults('type',$type);
+                Route::delete("/late/{$type}/{id}",[\App\Http\Controllers\Hr\LateExcuseController::class,'destroy'])->whereNumber('id')->defaults('type',$type);
+            }
+        });
         // D383 WIFI.1: attendance by the institution's router - the own phone and day of a teacher or staff member (the record is checked), the rest the admin's
         Route::middleware(['role:admin,accountant,teacher,institution_staff', 'module:teacher_attendance'])->prefix('presence')->group(function () {
             Route::get('/requests', [\App\Http\Controllers\Hr\StaffAttendanceRequestController::class, 'mine']);   // WIFI.6

@@ -1088,6 +1088,12 @@ return [
     'POST api/v1/hr/salary-setup/pay-methods' => ['admin', 'accountant'],
     'GET api/v1/hr/payroll-rules' => ['admin', 'accountant'],
     'PUT api/v1/hr/payroll-rules' => ['admin'],
+    'GET api/v1/teacher-attendance/missing' => ['admin'],
+    'GET api/v1/teacher-attendance/late' => ['admin'],
+    'POST api/v1/teacher-attendance/late/teacher/{id}' => ['admin'],
+    'POST api/v1/teacher-attendance/late/staff/{id}' => ['admin'],
+    'DELETE api/v1/teacher-attendance/late/teacher/{id}' => ['admin'],
+    'DELETE api/v1/teacher-attendance/late/staff/{id}' => ['admin'],
     // D383 WIFI.6
     'POST api/v1/teacher-attendance/cancel' => ['admin', 'institution_staff'],
     'POST api/v1/hr/staff-attendance/cancel' => ['admin', 'accountant', 'institution_staff'],

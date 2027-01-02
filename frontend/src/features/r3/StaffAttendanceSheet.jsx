@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import api from '../../api/axios'
@@ -13,6 +13,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { everyRow } from './ResourcePage'
 import AttendanceRequests from './AttendanceRequests'
+import { MissingDays } from '../hr/LateDays'
 import { problem } from './problem'
 
 // /admin/hr/attendance: every working teacher and staff member on one day, with what the attendance device or a person wrote. Only the
@@ -32,7 +33,7 @@ async function sheet(date, withStaff) {
     const by = new Map(done.map(m => [m[`${kind}_id`], m]))
     for (const p of who.filter(p => works(p, date) || by.has(p.id))) {
       const m = by.get(p.id)
-      rows.push({ id: `${kind}:${p.id}`, kind, personId: p.id, userId: p.user_id, name: p.name, designation: p.designation, status: m?.status ?? '', check_in: hm(m?.check_in), check_out: hm(m?.check_out) })
+      rows.push({ id: `${kind}:${p.id}`, kind, personId: p.id, userId: p.user_id, name: p.name, designation: p.designation, status: m?.status ?? '', check_in: hm(m?.check_in), check_out: hm(m?.check_out), excused: m?.late_excused === true })
     }
   }
   return rows
@@ -42,16 +43,20 @@ export default function StaffAttendanceSheet() {
   const { t } = useTranslation()
   const { has } = useModules()
   const [date, setDate] = useState(today)
+  const day = useRef(null)
   const withStaff = has('hr_payroll')   // the staff list belongs to the pay module; without it the page has the teachers
   const q = useQuery({ queryKey: ['staff-attendance-sheet', date, withStaff], queryFn: () => sheet(date, withStaff) })
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={t('r3.hr.attendance')} subtitle={t('r3.hr.att_hint')} />
       <AttendanceRequests />
+      <MissingDays date={date} onDay={d => { setDate(d); day.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }) }} />
+      <div ref={day}>
       <Card className="flex flex-col gap-4">
         <Input label={t('r3.date')} type="date" ltr max={today()} value={date} onChange={e => e.target.value && setDate(e.target.value)} className="sm:max-w-xs" />
         {q.isPending ? <Loader type="skeleton" rows={5} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : <Sheet key={`${date}:${q.dataUpdatedAt}`} rows={q.data} date={date} />}
       </Card>
+      </div>
     </div>
   )
 }
@@ -99,7 +104,7 @@ function Sheet({ rows, date }) {
   const status = (r, label) => <Select label={label && t('r3.status')} aria-label={`${r.name} ${t('r3.status')}`} value={now(r).status} disabled={mine(r)} placeholder="—" onChange={e => set(r, { status: e.target.value })}
     options={STATUSES.map(s => ({ value: s, label: t(`status.${s}`) }))} />
   const time = (r, k, label) => <Input type="time" ltr label={label && t(`r3.hr.${k}`)} aria-label={`${r.name} ${t(`r3.hr.${k}`)}`} value={now(r)[k]} disabled={mine(r)} onChange={e => set(r, { [k]: e.target.value })} />
-  const who = (r) => <span dir="auto">{r.name}{mine(r) && <span className="block text-xs text-content-muted">{t('r3.hr.att_own')}</span>}</span>
+  const who = (r) => <span dir="auto">{r.name}{mine(r) && <span className="block text-xs text-content-muted">{t('r3.hr.att_own')}</span>}{r.excused && now(r).status === 'late' && <span className="block text-xs text-content-muted">{t('r3.hr.lex.excused')}</span>}</span>
   const post = (r) => <span dir="auto">{r.designation || t(`r3.values.${r.kind}`)}</span>
   if (!rows.length) return <EmptyState />
   return (

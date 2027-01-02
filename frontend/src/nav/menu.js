@@ -107,6 +107,7 @@ export const MENU = {
       it('hr-pf',         '/admin/hr/pf',                'ভবিষ্যৎ তহবিল', { module: 'hr_payroll' }),
       it('leave',         '/admin/hr/leave',             'ছুটি', { module: 'hr_payroll', tab: 'staff-days' }),
       it('t-att',         '/admin/hr/attendance',        'শিক্ষক-কর্মচারী উপস্থিতি', { module: 'teacher_attendance', tab: 'staff-days' }),
+      it('late-days',     '/admin/hr/late-days',         'লেট মঞ্জুর', { module: 'teacher_attendance', tab: 'staff-days' }),   // D400 PRL.4
       it('cpd',           '/admin/hr/training',          'শিক্ষক-প্রশিক্ষণ (CPD)', { module: 'cpd' }),
     ]},
     { key: 'campus', label: 'ক্যাম্পাস', icon: 'Building2', children: [

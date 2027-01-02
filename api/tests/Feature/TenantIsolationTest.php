@@ -95,6 +95,11 @@ class TenantIsolationTest extends TestCase
             'POST api/v1/admission/leads/{id}/confirm' => fn (array $other) => $this->seedLead($other),   // D209 ACY.4
             // D383 WIFI.6
             'POST api/v1/presence/requests/{id}/cancel' => $request = fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\StaffAttendanceRequest::create(['user_id' => $other['admin']->id, 'teacher_id' => \App\Models\Teacher::firstOrCreate(['user_id' => $other['admin']->id], ['employee_id' => 'WIFI6'])->id, 'date' => '2026-11-18', 'check_in' => '09:00', 'status' => 'pending'])->id),
+            // D400 PRL.4
+            'POST api/v1/teacher-attendance/late/teacher/{id}' => $lateTeacher = fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\TeacherAttendance::firstOrCreate(['teacher_id' => \App\Models\Teacher::firstOrCreate(['user_id' => $other['admin']->id], ['employee_id' => 'WIFI6'])->id, 'date' => '2026-11-18'], ['status' => 'late'])->id),
+            'DELETE api/v1/teacher-attendance/late/teacher/{id}' => $lateTeacher,
+            'POST api/v1/teacher-attendance/late/staff/{id}' => $lateStaff = fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\StaffAttendance::factory()->create(['status' => 'late'])->id),
+            'DELETE api/v1/teacher-attendance/late/staff/{id}' => $lateStaff,
             'POST api/v1/teacher-attendance/requests/teacher/{id}/decision' => $request, 'POST api/v1/teacher-attendance/requests/staff/{id}/decision' => $request,
             // D383 WIFI.1
             'POST api/v1/presence/networks/{id}/revoke' => fn (array $other) => Tenancy::as($other['institution'], fn () => \App\Models\PresenceNetwork::create(['bssid' => 'aa:bb:cc:00:00:01', 'registered_by' => $other['admin']->id, 'registered_at' => now()])->id),

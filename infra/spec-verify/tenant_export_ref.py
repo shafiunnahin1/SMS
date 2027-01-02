@@ -22,7 +22,7 @@ OVERRIDES={
  'parent_user_id':'users','user_id':'users','teacher_id':'teachers','substitute_teacher_id':'teachers','original_teacher_id':'teachers',
  'interested_program_id':'programs','interested_batch_id':'batches','converted_student_id':'students','reverses_id':None,   # self-reference, handled below
  'linked_by':'users','submitted_by':'users',   # D188: R2.1.7 exam_papers / exam_mark_submissions
- 'approved_by':'users','created_by':'users','added_by':'users','taken_by':'users','issued_by':'users','marked_by':'users','sent_by':'users','recorded_by':'users',
+ 'approved_by':'users','created_by':'users','added_by':'users','taken_by':'users','issued_by':'users','marked_by':'users','late_excused_by':'users','sent_by':'users','recorded_by':'users',
  'proposed_by':'users','prepared_by':'users','reviewed_by':'users','paid_by':'users','requested_by':'users','processed_by':'users','closed_by':'users',
  'reopened_by':'users','granted_by':'users','locked_by':'users','decided_by':'users','acknowledged_by':'users','posted_by':'users','received_by':'users',
  'updated_by':'users','drawn_by':'users','assigned_to':'users','author_id':None,'super_admin_id':None,'target_user_id':'users','theme_updated_by':'users',
