@@ -119,4 +119,23 @@ class AdmissionIncompleteTest extends TestCase
         Tenancy::as($i, fn () => AdmissionCycle::whereKey($id)->update(['application_fee' => '300.00']));
         $this->api('POST', $host, "admission/cycles/{$id}/open", $admin)->assertOk()->assertJsonPath('data.application_fee', '0.00');
     }
+
+    public function test_deleting_a_student_ends_the_admission_that_waits_for_its_fee(): void
+    {
+        [$i, $admin, $host, $batch] = $this->school();
+        Tenancy::as($i, fn () => FeeCategory::create(['name' => 'Admission fee', 'amount' => '2000.00', 'frequency' => 'once', 'completes_admission' => true]));
+        $add = fn (string $phone) => $this->api('POST', $host, 'students', $admin, ['gender' => 'male', 'religion' => 'islam', 'name' => 'Pending Fixture', 'guardian_phone' => $phone, 'batch_id' => $batch->id])
+            ->assertCreated()->assertJsonPath('data.admission_complete', false)->json('data.id');
+        [$gone, $stays] = [$add('01711330001'), $add('01711330002')];
+        $key = $this->api('GET', $host, "fees/dues?student_id={$gone}", $admin)->assertOk()->json('data.lines.0.key');
+        $this->api('POST', $host, 'fees/collect', $admin, ['student_id' => $gone, 'payment_method' => 'cash', 'lines' => [['key' => $key, 'paid_amount' => '500']]])->assertCreated();
+
+        $this->api('DELETE', $host, "students/{$gone}", $admin)->assertOk();
+        Tenancy::as($i, function () use ($gone, $stays) {
+            $e = Enrollment::where('student_id', $gone)->sole();
+            $this->assertSame(['dropped', '2026-12-10'], [$e->status, $e->left_at->toDateString()], 'ended, the row stays');
+            $this->assertSame('500.00', (string) \App\Models\FeePayment::where('student_id', $gone)->sole()->paid_amount, 'the money stays (D32)');
+            $this->assertSame('pending', Enrollment::where('student_id', $stays)->value('status'), 'another admission is untouched');
+        });
+    }
 }

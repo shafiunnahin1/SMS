@@ -59,7 +59,8 @@ class StudentService
     public function delete(Student $student): void
     {
         DB::transaction(function () use ($student) {
-            Enrollment::where('student_id', $student->id)->where('status', 'active')->get()
+            // an admission that waits for its fee ends too: nobody could finish or cancel it afterwards
+            Enrollment::where('student_id', $student->id)->whereIn('status', ['active', 'pending'])->get()
                 ->each(fn (Enrollment $e) => $this->enrollments->end($e, 'dropped', 'student deleted'));
             $student->user?->forceFill(['is_active' => false])->save();
             $student->forceFill(['photo' => null, 'status' => 'inactive'])->save();
