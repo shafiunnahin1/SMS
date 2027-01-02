@@ -11,7 +11,7 @@ import { Input, Select } from '../../components/FormField'
 import { useCrud } from '../../features/academic/useCrud'
 import Ltr from '../../components/bidi/Ltr'
 import { dhakaMonth } from '../../i18n/format'
-import { batchName } from '../../lib/batchLabel'
+import { batchLabel } from '../../lib/batchLabel'
 
 // D197 AAD.4 /admin/attendance/periods: per subject attendance % of a batch in a month (from the period attendance)
 export default function PeriodReport() {
@@ -31,7 +31,7 @@ export default function PeriodReport() {
     <div className="flex flex-col gap-4">
       <PageHeader title={t('period_attendance.report_title')} />
       <Card className="grid gap-3 sm:grid-cols-3">
-        <Select label={term('batch')} placeholder="—" value={batchId} onChange={e => { setBatchId(e.target.value); setSubjectId('') }} options={(batches.data ?? []).map(b => ({ value: String(b.id), label: batchName(b) }))} />
+        <Select label={term('batch')} placeholder="—" value={batchId} onChange={e => { setBatchId(e.target.value); setSubjectId('') }} options={(batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b) }))} />
         <Select label={t('period_attendance.subject')} placeholder="—" value={subjectId} onChange={e => setSubjectId(e.target.value)} options={(subjects.data ?? []).map(x => ({ value: String(x.id), label: x.name }))} />
         <Input type="month" ltr label={t('period_attendance.month')} value={month} onChange={e => setMonth(e.target.value)} />
       </Card>
