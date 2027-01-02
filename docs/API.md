@@ -38,7 +38,7 @@ Tenant: resolved from the request Host (no tenant header). Base path is relative
 | POST | /super/wallet/welcome-offers | `{audience: institution, teacher বা student, amount, first_day, last_day, budget}`; একই ধরনের অ্যাকাউন্টের চালু অফারের তারিখ মিলে গেলে 422 `welcome_offer_overlap` |
 | PATCH | /super/wallet/welcome-offers/{id} | `{on}`; বাজেট শেষ হলে আর চালু হয় না (422 `welcome_offer_finished`) |
 | GET | /super/wallet/gift-coupons | D390 GIFT.2: `coupons[]` (`code`, `amount`, `max_redemptions`, `redeemed_count`, `last_day`, `audience`, `given`, `most`, `state`), `totals` (গিফট `given`, `spent`, `held`; মডিউল-বিলের `bills_real`, `bills_gift`) |
-| POST | /super/wallet/gift-coupons | `{code, amount, max_redemptions, last_day, audience: institution, teacher, student বা all, note?}` |
+| POST | /super/wallet/gift-coupons | `{code?, amount, max_redemptions, last_day, audience: institution, teacher, student বা all, note?}`; `code` না দিলে সার্ভার ৮ অক্ষরের একটি বানায় ও উত্তরে ফেরত দেয় |
 | POST | /super/wallet/gift-coupons/{id}/stop | নতুন ব্যবহার বন্ধ; দেওয়া টাকা থাকে |
 | GET | /wallet/gift | প্রতিষ্ঠানের `gift_balance` ও গিফটের শেষ ১০০টি লেনদেন (admin বা ওয়ালেট পাতার অনুমতি) |
 | POST | /wallet/gift-coupon, /student/wallet/gift-coupon, /parent/children/{id}/gift-coupon | `{code}` → প্রতিষ্ঠান, নিজের বা নিজের সন্তানের ওয়ালেটের গিফট ব্যালেন্সে; এক ওয়ালেটে এক কুপন একবার; পরপর ৫টি ভুল কোডে ১৫ মিনিট বন্ধ (`gift_coupon_*`) |

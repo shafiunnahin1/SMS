@@ -69,4 +69,17 @@ describe('gift money (D390 GIFT.2)', () => {
     await asked[1].onConfirm()
     expect(api.post).toHaveBeenLastCalledWith('/super/wallet/gift-coupons/7/stop')
   })
+
+  it('makes the code by itself when none is typed, and shows it to copy', async () => {
+    api.get.mockResolvedValue({ data: { data: { coupons: [], totals: null } } })
+    api.post.mockResolvedValue({ data: { data: { code: 'K7QM4XRT' } } })
+    wrap(<GiftCoupons />)
+    const form = await screen.findByTestId('gift-new')
+    type(form, 'amount', '100'); type(form, 'max_redemptions', '5'); type(form, 'last_day', '2027-03-31')
+    fireEvent.submit(form)
+    expect(asked[0].title).toBe('Make this coupon?')
+    await asked[0].onConfirm()
+    expect(api.post).toHaveBeenCalledWith('/super/wallet/gift-coupons', { code: null, amount: '100', max_redemptions: 5, last_day: '2027-03-31', audience: 'all', note: null })
+    expect(await screen.findByTestId('gift-made')).toHaveTextContent('K7QM4XRT')
+  })
 })

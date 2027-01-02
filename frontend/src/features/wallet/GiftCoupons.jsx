@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Copy } from 'lucide-react'
 import api from '../../api/axios'
 import { useUiStore } from '../../store/uiStore'
 import { useLocale } from '../../ui/I18nProvider'
@@ -70,13 +71,17 @@ function NewGiftCoupon({ onDone }) {
   const [f, setF] = useState(blank)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
+  const [made, setMade] = useState(null)   // the code of the coupon just made, to copy and give out
+  const [copied, setCopied] = useState(false)
+  const copy = async () => { try { await navigator.clipboard.writeText(made); setCopied(true) } catch { setCopied(false) } }
   const set = (k) => (e) => setF(p => ({ ...p, [k]: e.target.value }))
   const most = mostPaisa(f.amount, f.max_redemptions)
   const make = async () => {
     setBusy(true); setErrors({})
     try {
-      await api.post('/super/wallet/gift-coupons', { ...f, code: f.code.trim(), max_redemptions: Number(f.max_redemptions), note: f.note || null })
+      const res = await api.post('/super/wallet/gift-coupons', { ...f, code: f.code.trim() || null, max_redemptions: Number(f.max_redemptions), note: f.note || null })
       useUiStore.getState().addToast(t('common.saved'), 'success')
+      setMade(res.data?.data?.code ?? null); setCopied(false)
       setF(blank); onDone()
     } catch (err) {
       const errs = err.response?.data?.errors
@@ -86,12 +91,19 @@ function NewGiftCoupon({ onDone }) {
   }
   const ask = (e) => {
     e.preventDefault()
-    useUiStore.getState().openConfirm({ title: t('wallet.gift.make_title', { code: f.code.trim().toUpperCase() }), type: 'info', confirmLabel: t('wallet.gift.make'), onConfirm: make,
+    useUiStore.getState().openConfirm({ title: f.code.trim() ? t('wallet.gift.make_title', { code: f.code.trim().toUpperCase() }) : t('wallet.gift.make_title_auto'), type: 'info', confirmLabel: t('wallet.gift.make'), onConfirm: make,
       description: t('wallet.gift.make_hint', { people: fmtNumber(Number(f.max_redemptions), locale), amount: fmtMoney(f.amount, locale), most: fmtMoney((most / 100).toFixed(2), locale) }) })
   }
   return (
     <Card className="flex flex-col gap-3">
       <h3 className="font-semibold">{t('wallet.gift.new')}</h3>
+      {made && (
+        <div className="flex flex-wrap items-center gap-2" role="status" data-testid="gift-made">
+          <span className="text-sm">{t('wallet.gift.made')}</span>
+          <Ltr className="select-all rounded-token bg-surface-muted px-3 py-2 font-mono text-lg">{made}</Ltr>
+          <Button variant="secondary" onClick={copy}><Copy aria-hidden="true" className="h-4 w-4" />{t(copied ? 'super.otp_copied' : 'super.otp_copy')}</Button>
+        </div>
+      )}
       <form onSubmit={ask} className="grid gap-3 sm:grid-cols-3" noValidate data-testid="gift-new">
         <Input label={t('wallet.gift.code')} hint={t('wallet.gift.code_hint')} ltr name="code" value={f.code} onChange={set('code')} maxLength={30} error={errors.code} />
         <Input label={t('wallet.gift.each')} ltr inputMode="decimal" name="amount" value={f.amount} onChange={set('amount')} error={errors.amount} />
@@ -100,7 +112,7 @@ function NewGiftCoupon({ onDone }) {
         <Select label={t('wallet.gift.audience')} name="audience" value={f.audience} onChange={set('audience')} options={FOR.map(k => ({ value: k, label: t(`wallet.gift.for.${k}`) }))} error={errors.audience} />
         <Input label={t('wallet.note')} name="note" value={f.note} onChange={set('note')} maxLength={255} error={errors.note} />
         <p className="text-sm sm:col-span-2" data-testid="gift-most">{most ? t('wallet.gift.most', { most: fmtMoney((most / 100).toFixed(2), locale) }) : t('wallet.gift.most_empty')}</p>
-        <div className="flex items-end"><Button type="submit" loading={busy} disabled={!most || !f.code.trim() || !f.last_day}>{t('wallet.gift.make')}</Button></div>
+        <div className="flex items-end"><Button type="submit" loading={busy} disabled={!most || !f.last_day}>{t('wallet.gift.make')}</Button></div>
       </form>
     </Card>
   )

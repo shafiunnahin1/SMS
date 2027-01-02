@@ -3,7 +3,7 @@
 namespace App\Services\Wallet;
 
 use App\Exceptions\BusinessException;
-use App\Models\{AuditLog, Institution, Payment, User, UserWallet, WalletGiftCoupon, WalletGiftRedemption, WalletGiftTransaction};
+use App\Models\{AuditLog, Coupon, Institution, Payment, User, UserWallet, WalletGiftCoupon, WalletGiftRedemption, WalletGiftTransaction};
 use App\Support\{Digits, Money, Tenancy};
 use Illuminate\Support\Facades\{DB, RateLimiter};
 
@@ -13,6 +13,7 @@ class GiftCoupons
 {
     public const TRIES = 5;
     public const WAIT = 900;   // seconds
+    public const LETTERS = 'BCDFGHJKMNPQRSTVWXYZ23456789';
 
     /** $student = whose wallet (a guardian's chosen child, the student, or D390 TCH.1 a self-registered teacher); null = the wallet of the bound institution */
     public function redeem(User $by, ?User $student, string $code): array
@@ -49,6 +50,16 @@ class GiftCoupons
         $c->increment('redeemed_count');
         AuditLog::record('wallet.gift_redeemed', $txn, ['coupon_id' => $c->id, 'wallet' => $student ? $student->role : 'institution']);
         return ['amount' => (string) $c->amount, 'gift_balance' => (string) $txn->balance_after];
+    }
+
+    /** a code nobody can guess (28^8), without vowels and look-alikes (0/O, 1/I/L), not used by a gift or a discount coupon */
+    public static function newCode(): string
+    {
+        do {
+            $code = '';
+            for ($n = 0; $n < 8; $n++) $code .= self::LETTERS[random_int(0, strlen(self::LETTERS) - 1)];
+        } while (WalletGiftCoupon::where('code', $code)->exists() || Coupon::where('code', $code)->exists());
+        return $code;
     }
 
     /** every coupon of the platform, and the gift money of all wallets apart from the real money: given, spent, still held */

@@ -203,4 +203,15 @@ class GiftMoneyTest extends TestCase
         $this->coupon('NEWONE');
         $this->api('POST', $this->central, 'super/wallet/gift-coupons', $this->super, $ok)->assertStatus(422)->assertJsonValidationErrors('code');
     }
+
+    public function test_without_a_code_the_coupon_gets_one_of_its_own_that_works(): void
+    {
+        $body = ['amount' => '25', 'max_redemptions' => 3, 'last_day' => today()->toDateString(), 'audience' => 'all'];
+        $codes = [];
+        foreach ([[], ['code' => null], ['code' => '']] as $none) $codes[] = $this->api('POST', $this->central, 'super/wallet/gift-coupons', $this->super, $none + $body)->assertCreated()->json('data.code');
+        $this->assertCount(3, array_unique($codes));
+        foreach ($codes as $c) $this->assertMatchesRegularExpression('/^[BCDFGHJKMNPQRSTVWXYZ2-9]{8}$/', $c);
+        $i = $this->makeInstitution('giftauto');
+        $this->api('POST', $this->hostOf($i), 'student/wallet/gift-coupon', $this->student($i, 'AU-1'), ['code' => strtolower($codes[0])])->assertOk()->assertJsonPath('data.gift_balance', '25.00');
+    }
 }

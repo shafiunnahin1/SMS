@@ -18,13 +18,13 @@ class GiftCouponController extends Controller
         return response()->json(['success' => true, 'data' => $gifts->overview()]);
     }
 
-    /** POST /super/wallet/gift-coupons {code, amount, max_redemptions, last_day, audience, note?} */
+    /** POST /super/wallet/gift-coupons {code?, amount, max_redemptions, last_day, audience, note?} - without a code the server makes one */
     public function store(Request $request)
     {
-        $f = $request->validate(['code' => ['required', 'string', 'regex:/^[A-Za-z0-9-]{4,30}$/'], 'amount' => ['required', 'regex:/^\d{1,5}(\.\d{1,2})?$/'], 'max_redemptions' => 'required|integer|min:1|max:100000',
+        $f = $request->validate(['code' => ['nullable', 'string', 'regex:/^[A-Za-z0-9-]{4,30}$/'], 'amount' => ['required', 'regex:/^\d{1,5}(\.\d{1,2})?$/'], 'max_redemptions' => 'required|integer|min:1|max:100000',
             'last_day' => 'required|date_format:Y-m-d|after_or_equal:today', 'audience' => 'required|in:institution,teacher,student,all', 'note' => 'nullable|string|max:255']);
         if (Money::toPaisa((string) $f['amount']) < 100) throw ValidationException::withMessages(['amount' => __('validation.min.numeric', ['attribute' => 'amount', 'min' => 1])]);
-        $f['code'] = strtoupper($f['code']);
+        $f['code'] = ($f['code'] ?? null) ? strtoupper($f['code']) : GiftCoupons::newCode();
         // a discount coupon of the same code would leave people guessing which box it belongs to
         if (WalletGiftCoupon::where('code', $f['code'])->exists() || Coupon::where('code', $f['code'])->exists()) throw ValidationException::withMessages(['code' => __('validation.unique', ['attribute' => 'code'])]);
         $c = WalletGiftCoupon::create($f + ['created_by' => $request->user()->id]);

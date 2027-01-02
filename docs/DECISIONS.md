@@ -763,3 +763,4 @@ R3.3 draft checkpoint focused evidence: py -3.14 %TEMP%/school-r33-contract-prob
 - 2027-01-02 · NAM.2 (D401) · The published roll list and its message, which name the class and the year already? · Only the section's own name; nothing where there are no sections · SectionName::own
 - 2027-01-02 · NAM.2 (D401) · An Excel file filled from a list with the new names? · The import also takes the names as shown, and the student template lists them so; the former names still work · SectionName::matches
 - 2027-01-02 · NAM.2 (D401) · Data copies (backup, a person's data on request)? · They keep the written section name: they are stored data, not a display · StudentErasureService, Services/Export
+- 2027-01-02 · GIFT.2 (D390, follow-up) · Does the code box go away when the code makes itself? · It stays and may be empty: empty = an 8-character code of its own, filled in = the chosen code as before (for example for a festival) · GiftCoupons::newCode
