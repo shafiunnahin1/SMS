@@ -17,6 +17,7 @@ import Ltr from '../../components/bidi/Ltr'
 import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { batchTitle } from '../../lib/batchLabel'
 
 // D216 RISK.2 /admin|teacher/risk: students who may need support - each with WHY (the measured values), "seen" with a note and
 // "close". A signal for the teacher, not a label: students and parents never see this page. The admin also sets the thresholds.
@@ -66,7 +67,7 @@ function Flags({ admin }) {
   return (
     <><PrintTable caption={[t('risk.list'), level && t(`risk.levels.${level}`), q.rows.length < q.total && t('page_print.part', { n: q.rows.length, total: q.total })].filter(Boolean).join(' · ')}
       head={[t('page_print.student'), t('page_print.id'), term('batch'), t('risk.level'), t('risk.why_head'), t('risk.note')]}
-      rows={q.rows.map(f => [f.student.name, f.student.student_id, f.batch?.name, t(`risk.levels.${f.level}`), f.reasons.map(r => `${t(`risk.kinds.${r.kind}`)}: ${why(t, r)}`).join('; '), f.note])} />
+      rows={q.rows.map(f => [f.student.name, f.student.student_id, batchTitle(f.batch), t(`risk.levels.${f.level}`), f.reasons.map(r => `${t(`risk.kinds.${r.kind}`)}: ${why(t, r)}`).join('; '), f.note])} />
     <Card className="flex flex-col gap-3" data-noprint>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <Select name="level" label={t('risk.level')} value={level} onChange={(e) => setLevel(e.target.value)} className="sm:w-48"
@@ -79,7 +80,7 @@ function Flags({ admin }) {
             <li key={f.id} className="py-3 flex flex-col gap-2" data-level={f.level}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{f.student.name}</span> <Ltr>({f.student.student_id})</Ltr>
-                {f.batch && <span className="text-content-muted">{f.batch.name}</span>}
+                {f.batch && <span className="text-content-muted">{batchTitle(f.batch)}</span>}
                 <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`risk.levels.${f.level}`)}</span>
                 {f.status === 'acknowledged' && <span className="text-content-muted">{t('risk.seen')}{f.note ? `: ${f.note}` : ''}</span>}
                 <span className="text-content-muted">{fmtDate(f.computed_on, locale)}</span>

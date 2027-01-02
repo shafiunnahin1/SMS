@@ -34,7 +34,7 @@ class BatchController extends Controller
             ->when($status !== 'all', fn ($q) => $status ? $q->where('status', $status) : $q->whereIn('status', ['upcoming', 'running']))
             ->orderBy('program_id')->orderBy('name')->get();
         $marks = \App\Support\Examinees::marks($batches);   // D397: a section of an earlier year says so in every picker
-        $batches = $batches->map(fn ($b) => ['mark' => $marks[$b->id] ?? null, 'id' => $b->id, 'name' => $b->name, 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
+        $batches = $batches->map(fn ($b) => ['mark' => $marks[$b->id] ?? null, 'id' => $b->id, 'name' => $b->name, ...\App\Support\SectionName::shown($b), 'label' => $b->label(), 'group' => $b->group ? ['id' => $b->group->id, 'name' => $b->group->name] : null, 'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
                 'monthly_fee' => $b->monthly_fee, 'max_capacity' => $b->max_capacity, 'status' => $b->status, 'shift' => $b->shift,
                 'teacher' => $b->teacher ? ['id' => $b->teacher->id, 'name' => $b->teacher->user?->name] : null,
                 'students_count' => $b->active_enrollments_count,
@@ -89,11 +89,13 @@ class BatchController extends Controller
     public function mine(Request $request)
     {
         $teacher = Teacher::where('user_id', $request->user()->id)->first();
-        $batches = $request->user()->role === 'institution_staff'
+        $staff = $request->user()->role === 'institution_staff';
+        $batches = $staff
             ? $this->staffAcademic->ownBatches($request->user(), $this->contexts->forRoute($request))
             : ($teacher ? $this->academic->batchesOf($teacher) : collect());
         $marks = \App\Support\Examinees::marks($batches);
-        return response()->json(['success' => true, 'data' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...(isset($marks[$b->id]) ? ['mark' => $marks[$b->id]] : []),
+        return response()->json(['success' => true, 'data' => $batches->map(fn ($b) => ['id' => $b->id, ...($staff ? ['name' => \App\Support\SectionName::short($b) ?? $b->name] : ['name' => $b->name, ...\App\Support\SectionName::shown($b), 'label' => $b->label()]),
+            ...(isset($marks[$b->id]) && (!$staff || $marks[$b->id]['exam']) ? ['mark' => $marks[$b->id]] : []),   // D401: as StaffBatchResource
             'program' => $b->program ? ['id' => $b->program->id, 'name' => $b->program->name] : null,
             'is_class_teacher' => $teacher && (int) $b->teacher_id === $teacher->id])->values()]);
     }

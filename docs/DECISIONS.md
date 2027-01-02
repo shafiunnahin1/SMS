@@ -753,3 +753,8 @@ R3.3 draft checkpoint focused evidence: py -3.14 %TEMP%/school-r33-contract-prob
 - 2027-01-02 · YR.3 (D399) · Transport, hostel and mess? · They follow the student and are listed for twelve months as before; a year switched on also keeps its older months, and only those are in its total · FeeService::pastYearLines
 - 2027-01-02 · YR.3 (D399) · Class 9 / 11? · While the student is in class 10 / 12 the switch of the year counts; once an SSC / HSC examinee only the switch of D397, so they leave the list then if that one is off · PastYearDues::enrollments
 - 2027-01-02 · YR.3 (D399) · Who is in it? · Active students who are in a next class; whoever left the school without one is not · PastYearDues::show
+- 2027-01-02 · NAM.1 (D401) · The page "whole class and sections"? · Class, group and year are chosen above the list, so a section shows only what was typed there; one without a name shows its session · YearSections.jsx
+- 2027-01-02 · NAM.1 (D401) · Does the list without sections count as the one without a name? · Yes for a new or renamed section: both would show the same; a section that has no name already can still be edited · AcademicGroupService::assertSection
+- 2027-01-02 · NAM.1 (D401) · The mark of an earlier year (D397)? · The examinee mark stays; for other classes the bare year is not repeated after the session · batchLabel.js, StaffBatchResource
+- 2027-01-02 · NAM.1 (D401) · Office staff read sections only, with fixed fields? · No new field for them: `name` is the one to show · StaffBatchResource
+- 2027-01-02 · NAM.1 (D401) · Bell messages and the merit list PDF that already took their name from the same place? · They show the session from now on; the other papers and messages follow in NAM.2 · SectionName

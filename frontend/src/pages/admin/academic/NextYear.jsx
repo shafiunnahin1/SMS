@@ -20,7 +20,7 @@ import Check from '../../../features/academic/Check'
 import { toFormData, multipart } from '../../../features/students/formData'
 import { usePageEdit, usePageRole } from '../../../features/admin-panel/usePageRole'
 import { dhakaDay } from '../../../i18n/format'
-import { batchName } from '../../../lib/batchLabel'
+import { batchLabel, batchTitle } from '../../../lib/batchLabel'
 
 // D300 (2)(3) AY.2: who is in which class of a coming academic year. Admission (one student, the admission desk) and promotion
 // (the principal, many at once, without admission) are independent; everyone keeps the current class until the year switch.
@@ -190,7 +190,7 @@ function FindAdmit({ yearId, program, onDone }) {
       {q.length >= 2 && (search.isPending ? <Loader type="skeleton" rows={3} /> : search.isError ? <ErrorState onRetry={search.refetch} /> : !search.data.length ? <EmptyState /> : (
         <ul className="flex flex-col gap-1">{search.data.map(s => (
           <li key={s.id}><button data-write="1" type="button" disabled={busy || (program?.has_groups && !groupId)} onClick={() => admit(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2 disabled:opacity-50">
-            <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {s.batch?.name}</span></button></li>))}
+            <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {batchTitle(s.batch)}</span></button></li>))}
         </ul>))}
     </div>
   )
@@ -240,7 +240,7 @@ function Promote({ yearId, program, onDone }) {
       <p className="text-sm" dir="auto">{t('next_year.promote_into', { name: program?.name })}</p>
       <GroupPick program={program} value={groupId} onChange={setGroupId} />
       <Select label={t('next_year.from_section', { unit: term('batch') })} placeholder={t('academic.pick')} value={batchId} onChange={e => { setBatchId(e.target.value); setPicked({}); setSheetId('') }}
-        options={(batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} · ${batchName(b)}` }))} />
+        options={(batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b) }))} />
       {batchId && sheets.isSuccess && (sheets.data.length ? (
         <Select label={t('next_year.from_sheet')} placeholder={t('next_year.sheet_none')} value={sheetId} onChange={e => pickSheet(e.target.value)}
           options={sheets.data.map(x => ({ value: String(x.id), label: `${x.name} v${x.version}` }))} />

@@ -30,7 +30,7 @@ class StudentDuesController extends Controller
         $data = [
             'student' => ['id' => $student->id, 'student_id' => $student->student_id, 'name' => $student->user?->name],
             'lines'   => $lines,
-            'batches' => Batch::whereIn('id', $lines->pluck('batch_id')->unique())->pluck('name', 'id'),
+            'batches' => Batch::whereIn('id', $lines->pluck('batch_id')->unique())->pluck('id', 'id')->map(fn ($b) => \App\Support\SectionName::title($b)),
             'total'   => Money::format($lines->sum(fn ($l) => Money::toPaisa($l['amount']))),
         ];
         $data['hash'] = substr(hash('sha256', json_encode($data)), 0, 32);

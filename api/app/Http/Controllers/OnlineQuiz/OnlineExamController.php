@@ -203,7 +203,7 @@ class OnlineExamController extends Controller
     public static function row(OnlineExam $e): array
     {
         return ['id' => $e->id, 'title' => $e->title, 'description' => $e->description, 'program_id' => $e->program_id, 'program' => $e->program?->name,
-            'batch_id' => $e->batch_id, 'batch' => $e->batch?->name, 'subject_id' => $e->subject_id, 'subject' => $e->subject?->name,
+            'batch_id' => $e->batch_id, 'batch' => \App\Support\SectionName::title($e->batch), 'subject_id' => $e->subject_id, 'subject' => $e->subject?->name,
             'duration_minutes' => $e->duration_minutes, 'total_marks' => $e->total_marks, 'pass_marks' => $e->pass_marks,
             'start_time' => $e->start_time?->toIso8601String(), 'end_time' => $e->end_time?->toIso8601String(), 'status' => $e->status, 'state' => OnlineExamService::state($e),
             'shuffle_questions' => (bool) $e->shuffle_questions, 'show_result_instantly' => (bool) $e->show_result_instantly, 'timed_scoring' => (bool) $e->timed_scoring,

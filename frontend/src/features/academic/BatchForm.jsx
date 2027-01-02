@@ -23,6 +23,7 @@ const SHIFTS = ['morning', 'day', 'evening']
 export default function BatchForm({ batch, yearId, onDone, onCancel, onWhole }) {
   const { t } = useTranslation()
   const term = useTerms()
+  const school = ['school', 'college'].includes(useInstitutionStore(s => s.institution?.institution_type))   // D401 NAM.1: no batch name to type
   const usePrograms = useInstitutionStore(s => s.settings?.use_programs) !== false
   const hasTeachers = (useInstitutionStore(s => s.roles) ?? []).includes('teacher')
   const payOn = useInstitutionStore(s => s.hasModule)('teacher_payouts')   // D223 (1): how each teacher is paid for this batch
@@ -81,7 +82,9 @@ export default function BatchForm({ batch, yearId, onDone, onCancel, onWhole }) 
           <Button onClick={() => onWhole(programId, pickedYear)}>{t('year_sections.open_whole')}</Button>
         </div>
       </> : <>
-      <Input label={t('academic.name')} hint={hasGroups ? t('academic.section_name_hint') : undefined} error={errors.name?.message} {...register('name', { required: hasGroups && groupId ? false : t('academic.name') })} />
+      {/* the list without sections has no name to change */}
+      {!batch?.whole_class && <Input label={school ? t('academic.section') : t('academic.name')} hint={school ? t('academic.section_empty_hint') : hasGroups ? t('academic.section_name_hint') : undefined} error={errors.name?.message}
+        {...register('name', { required: school || (hasGroups && groupId) ? false : t('academic.name') })} />}
       <AltNameInput register={register} error={errors.name_alt?.message} />
       {hasTeachers && <Select label={t('academic.class_teacher')} placeholder={t('academic.no_teacher')} options={teacherOptions} error={errors.teacher_id?.message} {...register('teacher_id')} />}
       <Select label={t('academic.shift')} placeholder={t('common.none')} options={SHIFTS.map(s => ({ value: s, label: t(`academic.shifts.${s}`) }))} {...register('shift')} />

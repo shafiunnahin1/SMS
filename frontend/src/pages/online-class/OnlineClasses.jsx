@@ -14,7 +14,7 @@ import Tabs from '../../ui/variants/Tabs'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select, Textarea } from '../../components/FormField'
 import { useStaffCan } from '../../features/staff/StaffDepartment'
-import { batchName } from '../../lib/batchLabel'
+import { batchName, batchTitle } from '../../lib/batchLabel'
 
 const fieldErrors = (e) => Object.fromEntries(Object.entries(e.response?.data?.errors ?? {}).map(([k, m]) => [k, m[0]]))
 const PLATFORMS = ['google_meet', 'zoom', 'jitsi', 'custom']
@@ -78,7 +78,7 @@ export default function OnlineClasses() {
                     <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`ocl.statuses.${c.status}`)}</span>
                   </div>
                   <p className="text-sm text-content-muted">
-                    {[c.batch?.name ?? `${c.program.name ?? ''} (${t('ocl.whole', { program: terms('program') })})`, c.subject?.name, c.teacher?.name].filter(Boolean).join(' · ')} · <Ltr>{c.scheduled_at}</Ltr> · {t('ocl.minutes', { n: c.duration_minutes })}
+                    {[(c.batch ? batchTitle(c.batch) : null) ?? `${c.program.name ?? ''} (${t('ocl.whole', { program: terms('program') })})`, c.subject?.name, c.teacher?.name].filter(Boolean).join(' · ')} · <Ltr>{c.scheduled_at}</Ltr> · {t('ocl.minutes', { n: c.duration_minutes })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {c.meeting_link && ['scheduled', 'live'].includes(c.status) && <a className="text-sm font-medium text-primary-fg underline" href={c.meeting_link} target="_blank" rel="noopener noreferrer">{t('ocl.join')}</a>}

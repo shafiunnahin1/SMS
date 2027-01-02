@@ -128,7 +128,7 @@ class OnlineClassController extends Controller
     {
         return ['id' => $c->id, 'title' => $c->title, 'description' => $c->description, 'platform' => $c->platform,
             'teacher' => ['id' => $c->teacher_id, 'name' => $c->teacher?->user?->name], 'program' => ['id' => $c->program_id, 'name' => $c->relationLoaded('program') ? $c->program?->name : null],
-            'batch' => $c->batch_id ? ['id' => $c->batch_id, 'name' => $c->relationLoaded('batch') ? $c->batch?->name : null] : null,
+            'batch' => $c->batch_id ? ['id' => $c->batch_id, 'name' => $c->relationLoaded('batch') ? $c->batch?->name : null, ...\App\Support\SectionName::shown($c->batch_id)] : null,
             'subject' => $c->subject_id ? ['id' => $c->subject_id, 'name' => $c->subject?->name] : null,
             'scheduled_at' => $c->scheduled_at->format('Y-m-d H:i'), 'ends_at' => $c->endsAt()->format('Y-m-d H:i'), 'duration_minutes' => (int) ($c->duration_minutes ?? 60),
             'status' => $c->displayStatus(), 'recording_url' => $c->recording_url,

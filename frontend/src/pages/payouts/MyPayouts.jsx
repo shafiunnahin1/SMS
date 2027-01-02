@@ -8,6 +8,7 @@ import Card from '../../components/Card'
 import Loader from '../../components/Loader'
 import Ltr from '../../components/bidi/Ltr'
 import { EmptyState, ErrorState } from '../../components/StateViews'
+import { batchTitle } from '../../lib/batchLabel'
 
 // D223 TPO.2 /teacher/payouts: the signed-in teacher's own approved and paid payouts, read-only
 export default function MyPayouts() {
@@ -23,7 +24,7 @@ export default function MyPayouts() {
             {q.data.map(p => (
               <li key={p.id} className="py-2 flex flex-wrap items-center gap-2" data-testid="my-payout">
                 <span className="font-medium"><Ltr>{p.month}</Ltr></span>
-                {p.batch && <span className="text-sm text-content-muted" dir="auto">{p.batch.name}</span>}
+                {p.batch && <span className="text-sm text-content-muted" dir="auto">{batchTitle(p.batch)}</span>}
                 {p.classes_taken > 0 && <span className="text-xs text-content-muted">{t('payouts.classes', { n: fmtNumber(p.classes_taken, locale) })}</span>}
                 <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`payouts.statuses.${p.status}`)}{p.paid_at ? ` · ${fmtDate(p.paid_at, locale)}` : ''}</span>
                 <span className="ms-auto font-semibold"><Ltr>{fmtMoney(p.amount, locale)}</Ltr></span>

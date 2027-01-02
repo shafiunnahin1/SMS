@@ -76,7 +76,7 @@ class RoutineBlockController extends Controller
         return Routine::with(['subject:id,name', 'batch:id,name'])->when($b->program_id, fn ($q) => $q->where('program_id', $b->program_id))
             ->when($b->day_of_week, fn ($q) => $q->where('day_of_week', $b->day_of_week))
             ->where('start_time', '<', $b->end_time)->where('end_time', '>', $b->start_time)->orderBy('day_of_week')->orderBy('start_time')->get()
-            ->map(fn ($r) => ['routine_id' => $r->id, 'day_of_week' => $r->day_of_week, 'start_time' => substr((string) $r->start_time, 0, 5), 'subject' => $r->subject?->name, 'batch' => $r->batch?->name])->values()->all();
+            ->map(fn ($r) => ['routine_id' => $r->id, 'day_of_week' => $r->day_of_week, 'start_time' => substr((string) $r->start_time, 0, 5), 'subject' => $r->subject?->name, 'batch' => \App\Support\SectionName::short($r->batch)])->values()->all();
     }
 
     private function row(RoutineBlock $b): array

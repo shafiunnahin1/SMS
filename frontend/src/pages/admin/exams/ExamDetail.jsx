@@ -18,7 +18,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import Tabs from '../../../ui/variants/Tabs'
 import SubjectFolders from '../../../features/exams/SubjectFolders'
 import PaperPicker from '../../../features/exams/PaperPicker'
-import { batchLabel } from '../../../lib/batchLabel'
+import { batchLabel, batchName } from '../../../lib/batchLabel'
 import { useExamBase } from '../../../features/exams/examBase'
 import { usePageEdit } from '../../../features/admin-panel/usePageRole'
 
@@ -81,7 +81,7 @@ export default function ExamDetail() {
       {locked && <ResultSms examId={id} />}
       <p className="text-sm text-content-muted" dir="auto">
         {e.group ? <><Link to={`${base}/groups/${e.group.id}`} className="underline">{e.group.name}</Link> · </> : <><Link to={`${base}/old`} className="underline">{t('exam_groups.old')}</Link> · </>}
-        {e.program?.name}{e.batch ? ` — ${e.batch.name}` : ''} · {e.group ? null : <>{t(`exams.types.${e.exam_type}`)} · </>}<Ltr>{e.academic_year}</Ltr>
+        {e.program?.name}{e.batch ? ` — ${batchName(e.batch)}` : ''} · {e.group ? null : <>{t(`exams.types.${e.exam_type}`)} · </>}<Ltr>{e.academic_year}</Ltr>
         {e.start_date ? <> · <Ltr>{e.start_date}</Ltr></> : null}{e.start_time ? <> · <Ltr>{e.start_time}{e.end_time ? `–${e.end_time}` : ''}</Ltr></> : null}
       </p>
       {tab === 'subjects' && (subjects.isPending ? <Card><Loader type="form" fields={4} /></Card> : subjects.isError ? <ErrorState onRetry={subjects.refetch} />

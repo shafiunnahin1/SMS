@@ -114,7 +114,7 @@ class DashboardController extends Controller
             ->filter(fn ($es) => $exams->batchesFor($request->user(), $exam, $es->subject_id) !== [])
             ->map(fn ($es) => ['exam_id' => $exam->id, 'exam' => $exam->name, 'subject_id' => $es->subject_id, 'subject' => $es->subject?->name]))->values();
         return response()->json(['success' => true, 'data' => [
-            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'mark' => $marks[$b->id] ?? null, 'program' => $b->program?->name,
+            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...\App\Support\SectionName::shown($b), 'mark' => $marks[$b->id] ?? null, 'program' => $b->program?->name,
                 'is_class_teacher' => $teacher && (int) $b->teacher_id === $teacher->id, 'attendance_taken' => in_array($b->id, $taken, true)])->values(),
             'marks_pending' => $pending->take(10),
         ]]);
@@ -132,7 +132,7 @@ class DashboardController extends Controller
             $dues = $fees->dueLines($s);
             $latest = Exam::where('status', 'published')->whereIn('id', Result::where('student_id', $s->id)->select('exam_id'))->orderByDesc('id')->first();
             $sheet = $latest ? $exams->sheet($latest, $s, $useGpa) : null;
-            return ['id' => $s->id, 'name' => $s->user?->name, 'batch' => $s->batch?->name,
+            return ['id' => $s->id, 'name' => $s->user?->name, 'batch' => \App\Support\SectionName::title($s->batch, \App\Support\SectionName::sessionOf($s)),
                 'attendance' => ['month' => $month, 'days' => $days, 'absent' => (int) ($att['absent'] ?? 0),
                     'percentage' => $days ? round(((int) ($att['present'] ?? 0)) / $days * 100, 2) : null],
                 'dues' => ['count' => $dues->count(), 'total' => Money::format($dues->sum(fn ($l) => Money::toPaisa($l['amount'])))],
@@ -155,7 +155,7 @@ class DashboardController extends Controller
         $latest = Exam::where('status', 'published')->whereIn('id', Result::where('student_id', $s->id)->select('exam_id'))->orderByDesc('id')->first();
         $sheet = $latest ? $exams->sheet($latest, $s, $useGpa) : null;
         return response()->json(['success' => true, 'data' => ['id' => $s->id, 'student_id' => $s->student_id, 'name' => $s->user?->name,
-            'program' => $s->program?->name, 'batch' => $s->batch?->name,
+            'program' => $s->program?->name, 'batch' => \App\Support\SectionName::short($s->batch, \App\Support\SectionName::sessionOf($s)),
             'attendance' => ['month' => $month, 'days' => $days, 'absent' => (int) ($att['absent'] ?? 0),
                 'percentage' => $days ? round(((int) ($att['present'] ?? 0)) / $days * 100, 2) : null],
             'dues' => ['count' => $dues->count(), 'total' => Money::format($dues->sum(fn ($l) => Money::toPaisa($l['amount'])))],
@@ -169,7 +169,7 @@ class DashboardController extends Controller
         $children = Student::whereHas('parents', fn ($q) => $q->whereKey($request->user()->id))
             ->with(['user:id,name', 'program:id,name', 'batch:id,name'])->orderBy('id')->get()
             ->map(fn ($s) => ['id' => $s->id, 'student_id' => $s->student_id, 'name' => $s->user?->name,
-                'program' => $s->program?->name, 'batch' => $s->batch?->name, 'roll_no' => $s->roll_no]);
+                'program' => $s->program?->name, 'batch' => \App\Support\SectionName::short($s->batch, \App\Support\SectionName::sessionOf($s)), 'roll_no' => $s->roll_no]);
 
         return response()->json(['success' => true, 'data' => $children]);
     }

@@ -14,7 +14,7 @@ import AddressFilter from '../../../features/students/AddressFilter'   // D318 A
 import Ltr from '../../../components/bidi/Ltr'
 import StatusBadge from '../../../components/StatusBadge'
 import SessionTag from '../../../components/SessionTag'
-import { batchLabel } from '../../../lib/batchLabel'
+import { batchLabel, batchName } from '../../../lib/batchLabel'
 
 // GET /students (Step 4.2; walking-skeleton slice). The batch column label comes from the institution's terms (D5).
 export default function StudentList() {
@@ -44,7 +44,7 @@ export default function StudentList() {
       {r.admission_complete === false && <StatusBadge status="admission_incomplete" />}</span> },
     { key: 'student_id', label: t('students.student_id'), render: r => <Ltr>{r.student_id}</Ltr> },
     { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}</span> },
-    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{r.batch?.name}</span> },
+    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{batchName(r.batch)}</span> },
     { key: 'roll_no', label: t('students.roll'), numeric: true },
     { key: 'guardian_phone', label: t('students.guardian_phone'), render: r => <Ltr>{r.guardian_phone}</Ltr> },
   ]

@@ -69,7 +69,7 @@ export default function HomeworkTeacher() {
           {list.data.map(h => (
             <Card key={h.id} className="flex flex-col gap-1" data-hw={h.id}>
               <span className="font-semibold" dir="auto">{h.title}</span>
-              <span className="text-sm text-content-muted">{h.subject?.name} · {h.program?.name}{h.batch ? ` · ${h.batch.name}` : ''}{h.due_date ? ` · ${t('hw.due', { date: fmtDate(h.due_date, locale) })}` : ''}{isAdmin && h.teacher ? ` · ${h.teacher}` : ''}</span>
+              <span className="text-sm text-content-muted">{h.subject?.name} · {h.program?.name}{h.batch ? ` · ${batchName(h.batch)}` : ''}{h.due_date ? ` · ${t('hw.due', { date: fmtDate(h.due_date, locale) })}` : ''}{isAdmin && h.teacher ? ` · ${h.teacher}` : ''}</span>
               <div className="flex flex-wrap gap-2 pt-1">
                 <Button variant="secondary" onClick={() => setOpen(h)} data-action="submissions">{t('hw.submissions')}</Button>
                 <Button write variant="ghost" onClick={() => remove(h)} data-action="delete">{t('common.delete')}</Button>

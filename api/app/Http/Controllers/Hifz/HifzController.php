@@ -77,7 +77,7 @@ class HifzController extends Controller
         $teacher = $this->teacher($request);
         if ($teacher && !in_array($b->id, $this->hifz->teacherBatchIds($teacher), true)) abort(404);
         $days = $f['stale_days'] ?? $this->hifz->settings()['stale_days'];
-        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $b->id, 'name' => $b->name], 'stale_days' => $days, 'students' => $this->hifz->overview($b, $days)]]);
+        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $b->id, 'name' => $b->name, ...\App\Support\SectionName::shown($b)], 'stale_days' => $days, 'students' => $this->hifz->overview($b, $days)]]);
     }
 
     /** GET /hifz/reports/monthly.pdf?student_id=&month= */

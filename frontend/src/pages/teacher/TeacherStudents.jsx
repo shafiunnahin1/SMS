@@ -13,7 +13,7 @@ import { Input, Select } from '../../components/FormField'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import StudentPassword from '../../features/students/StudentPassword'   // D381 STPW.1
 import StudentFormCard from '../../features/students/StudentFormCard'   // D315 SF.2: the one form
-import { batchLabel } from '../../lib/batchLabel'
+import { batchLabel, batchName } from '../../lib/batchLabel'
 
 // D287 TSA.1: a teacher sees every student (the list opens on own classes, the filter can be cleared). D294 SAF.1: any teacher edits
 // any student's profile fields below and the admission form; status and class stay with the admin; the API audit-logs each change
@@ -37,7 +37,7 @@ export function TeacherStudents() {
     { key: 'student_id', label: t('students.student_id'), render: r => <Ltr>{r.student_id}</Ltr> },
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
     { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name ?? '—'}</span> },
-    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{r.batch?.name ?? '—'}</span> },
+    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{batchName(r.batch) || '—'}</span> },
     { key: 'year', label: t('students.year'), render: r => <Ltr>{r.batch?.academic_year ?? '—'}</Ltr> },
     { key: 'roll_no', label: t('students.roll'), render: r => <Ltr>{r.roll_no ?? '—'}</Ltr> },
   ]
@@ -98,7 +98,7 @@ export function TeacherStudentProfile() {
         <h2 className="mb-2 font-semibold">{t('students.enrollments')}</h2>
         {(s.enrollments ?? []).length === 0 ? <EmptyState title={t('common.empty')} /> : (
           <ul className="flex flex-col gap-1 text-sm">
-            {s.enrollments.map(e => <li key={e.id} dir="auto">{e.program?.name} — {term('batch')}: {e.batch?.name}</li>)}
+            {s.enrollments.map(e => <li key={e.id} dir="auto">{e.program?.name} — {term('batch')}: {batchName(e.batch)}</li>)}
           </ul>
         )}
       </Card>

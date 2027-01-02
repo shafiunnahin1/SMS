@@ -43,11 +43,8 @@ class Batch extends Model
     public function program() { return $this->belongsTo(Program::class); }
     public function group()   { return $this->belongsTo(AcademicGroup::class, 'group_id'); }
 
-    /** D296 (4): 'Class — Group — Section', leaving out what is missing (load program and group first) */
-    public function label(): string
-    {
-        return implode(' — ', array_values(array_filter([$this->program?->name, $this->group?->name, $this->name], fn ($v) => $v !== null && trim((string) $v) !== '')));
-    }
+    /** D296 (4), D401: 'Class — Group — Section — Session', see SectionName */
+    public function label(): string { return (string) \App\Support\SectionName::label($this); }
     public function teacher() { return $this->belongsTo(Teacher::class); }
     public function academicYear() { return $this->belongsTo(AcademicYear::class); }
     public function subjectTeachers() { return $this->hasMany(BatchTeacher::class); }

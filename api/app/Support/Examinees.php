@@ -84,7 +84,7 @@ class Examinees
     public static function withMarks(Collection $batches): array
     {
         $marks = self::marks($batches);
-        return $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values()->all();
+        return $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...SectionName::shown($b), 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values()->all();
     }
 
     private static function applies(): bool { return in_array(Tenancy::current()?->institution_type, YearService::YEAR_TYPES, true); }

@@ -18,6 +18,7 @@ import { EmptyState, ErrorState } from '../../../components/StateViews'
 import { Input, Select } from '../../../components/FormField'
 import Ltr from '../../../components/bidi/Ltr'
 import { useAuthStore } from '../../../store/authStore'
+import { batchTitle } from '../../../lib/batchLabel'
 
 // Counter collection (Step 4.4; walking-skeleton slice): find a student -> the server's dues -> tick lines -> ONE receipt -> PDF.
 // Amounts are always the server's (GET /fees/dues); the client only picks which dues.
@@ -126,7 +127,7 @@ export default function FeeCollect({ byKey = false }) {
             <ul className="flex flex-col gap-1" data-testid="student-results">
               {search.data.map(s => (
                 <li key={s.id}><button type="button" onClick={() => choose(s)} className="w-full text-start px-3 h-row rounded-token hover:bg-primary-soft flex items-center justify-between gap-2">
-                  <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {s.batch?.name}</span>
+                  <span dir="auto">{s.name}</span><span className="text-sm text-content-muted"><Ltr>{s.student_id}</Ltr> · {batchTitle(s.batch)}</span>
                 </button></li>
               ))}
             </ul>))}

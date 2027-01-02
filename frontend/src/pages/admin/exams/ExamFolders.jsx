@@ -14,12 +14,13 @@ import { EmptyState, ErrorState } from '../../../components/StateViews'
 import Ltr from '../../../components/bidi/Ltr'
 import DirIcon from '../../../components/DirIcon'
 import { GroupForm } from './ExamGroups'
+import { batchName } from '../../../lib/batchLabel'
 
 // D323 EXM.1 /admin/exams (and /teacher/exams): one exams page as folders - year > exam group > class > exam (an exam holds one
 // or more subjects). A group opens its page (classes, routine, new exam); the exams made before the groups (D297 "old exams")
 // keep a folder of their own in their year. The place is kept in the address (?year=&old=1&cls=). /admin/exams/results lands here.
 const classKey = (e) => `${e.program_id ?? e.program?.id ?? 0}-${e.batch_id ?? e.batch?.id ?? 0}`
-const className = (e) => `${e.program?.name ?? ''}${e.batch ? ` — ${e.batch.name}` : ''}`
+const className = (e) => `${e.program?.name ?? ''}${e.batch ? ` — ${batchName(e.batch)}` : ''}`
 
 export default function ExamFolders() {
   const { t } = useTranslation()

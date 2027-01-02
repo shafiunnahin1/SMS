@@ -61,7 +61,7 @@ class SlotReadService
         \Illuminate\Database\Eloquent\Collection::make(array_column($occ, 0))->load(['program:id,name', 'batch:id,name', 'subject:id,name']);
         usort($occ, fn ($a, $b) => [$a[1], $a[0]->start_time, $a[0]->id] <=> [$b[1], $b[0]->start_time, $b[0]->id]);
         return array_map(fn ($o) => ['routine_id' => $o[0]->id, 'occurrence_date' => $o[1], 'source_start_time' => substr((string) $o[0]->start_time, 0, 5), 'source_end_time' => substr((string) $o[0]->end_time, 0, 5),
-            'source_room_no' => $o[0]->room_no, 'program' => $o[0]->program?->name, 'batch' => $o[0]->batch?->name, 'subject' => $o[0]->subject?->name], $occ);
+            'source_room_no' => $o[0]->room_no, 'program' => $o[0]->program?->name, 'batch' => \App\Support\SectionName::title($o[0]->batch), 'subject' => $o[0]->subject?->name], $occ);
     }
 
     public function planCandidates(Teacher $teacher, int $routineId, string $date): array
@@ -83,7 +83,7 @@ class SlotReadService
         $latest = LeaveSubstitutionEvent::whereIn('leave_substitution_slot_id', $slots->pluck('id'))->orderBy('version')->get(['leave_substitution_slot_id', 'event_type', 'reason_code'])->keyBy('leave_substitution_slot_id');
         return $slots->map(fn (LeaveSubstitutionSlot $s) => ['id' => $s->id, 'leave_id' => $s->leave_application_id, 'version' => (string) $s->version, 'status' => $s->status,
             'occurrence_date' => $s->occurrence_date->toDateString(), 'source_start_time' => substr((string) $s->source_start_time, 0, 5), 'source_end_time' => substr((string) $s->source_end_time, 0, 5),
-            'source_room_no' => $s->source_room_no, 'routine_id' => $s->routine_id, 'program' => $s->routine?->program?->name, 'batch' => $s->routine?->batch?->name, 'subject' => $s->routine?->subject?->name,
+            'source_room_no' => $s->source_room_no, 'routine_id' => $s->routine_id, 'program' => $s->routine?->program?->name, 'batch' => \App\Support\SectionName::title($s->routine?->batch), 'subject' => $s->routine?->subject?->name,
             'original_teacher' => $s->originalTeacher?->user?->name,
             'substitute' => $s->substituteTeacher ? ['id' => $s->substituteTeacher->id, 'name' => $s->substituteTeacher->user?->name] : null,
             'source' => $this->actions->sourceOf($leaves[$s->leave_application_id], $s),

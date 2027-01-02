@@ -49,7 +49,7 @@ class SyllabusCoverageController extends Controller
         $units = SyllabusUnit::whereIn('id', $rows->pluck('unit_id'))->get()->keyBy('id');
         $batches = Batch::whereIn('id', $rows->pluck('batch_id'))->get(['id', 'name'])->keyBy('id');
         return response()->json(['success' => true, 'data' => $rows->map(fn (LessonPlan $p) => ['lesson_plan_id' => $p->id, 'planned_date' => $p->planned_date->format('Y-m-d'),
-            'teacher_id' => $p->teacher_id, 'batch' => ['id' => $p->batch_id, 'name' => $batches->get($p->batch_id)?->name],
+            'teacher_id' => $p->teacher_id, 'batch' => ['id' => $p->batch_id, 'name' => $batches->get($p->batch_id)?->name, ...\App\Support\SectionName::shown($p->batch_id)],
             'unit' => ['id' => $p->unit_id, 'title' => $units->get($p->unit_id)?->title], 'subject_id' => $p->subject_id])->values()]);
     }
 

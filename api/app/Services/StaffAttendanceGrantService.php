@@ -75,7 +75,7 @@ class StaffAttendanceGrantService
     {
         return StaffAttendanceGrant::active()->where('user_id', $staff->id)->with('batch.program:id,name')->get()
             ->filter(fn ($g) => $g->batch && in_array($g->batch->status, ['upcoming', 'running'], true))
-            ->map(fn ($g) => ['id' => $g->batch->id, 'name' => $g->batch->name, 'mark' => \App\Support\Examinees::mark($g->batch), 'program' => $g->batch->program ? ['id' => $g->batch->program->id, 'name' => $g->batch->program->name] : null])
+            ->map(fn ($g) => ['id' => $g->batch->id, 'name' => $g->batch->name, ...\App\Support\SectionName::shown($g->batch), 'mark' => \App\Support\Examinees::mark($g->batch), 'program' => $g->batch->program ? ['id' => $g->batch->program->id, 'name' => $g->batch->program->name] : null])
             ->sortBy('name')->values();
     }
 

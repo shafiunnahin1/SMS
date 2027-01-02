@@ -23,6 +23,7 @@ import { useCrud } from '../../../features/academic/useCrud'
 import RollEditor from '../../../features/academic/RollEditor'
 import FourthSubjectEditor from '../../../features/academic/FourthSubjectEditor'
 import ReligionEditor from '../../../features/academic/ReligionEditor'
+import { batchTitle } from '../../../lib/batchLabel'
 
 // Step 4.1 /admin/batches/:id: details, teacher in charge and subject teachers, and the members (active enrollments)
 export default function BatchDetail() {
@@ -53,9 +54,9 @@ export default function BatchDetail() {
   ]
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={b.name} actions={<>
+      <PageHeader title={batchTitle(b)} actions={<>
         <Button variant="secondary" onClick={() => setEditing(true)}><Pencil aria-hidden="true" className="h-4 w-4" />{t('common.edit')}</Button>
-        <Button variant="secondary" onClick={() => remove(b, () => navigate('/admin/batches'))}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button>
+        <Button variant="secondary" onClick={() => remove({ ...b, name: batchTitle(b) }, () => navigate('/admin/batches'))}><Trash2 aria-hidden="true" className="h-4 w-4" />{t('common.delete')}</Button>
       </>} />
       <Card>
         <div className="flex items-center justify-between mb-2"><h2 className="font-semibold">{t('academic.details')}</h2><StatusBadge status={b.status} /></div>

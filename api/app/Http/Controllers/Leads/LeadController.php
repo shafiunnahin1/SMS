@@ -143,7 +143,7 @@ class LeadController extends Controller
     {
         return ['id' => $l->id, 'name' => $l->name, 'phone' => $l->phone, 'guardian_name' => $l->guardian_name, 'email' => $l->email, 'current_class' => $l->current_class,
             'message' => $l->message, 'interested_program_id' => $l->interested_program_id, 'program' => $l->program?->name, 'interested_batch_id' => $l->interested_batch_id,
-            'batch' => $l->batch?->name, 'source' => $l->source, 'status' => $l->status, 'follow_up_date' => $l->follow_up_date?->toDateString(), 'note' => $l->note,
+            'batch' => \App\Support\SectionName::short($l->batch), 'source' => $l->source, 'status' => $l->status, 'follow_up_date' => $l->follow_up_date?->toDateString(), 'note' => $l->note,
             'converted_student_id' => $l->converted_student_id, 'referred_by' => $l->referred_by, 'referrer' => $l->referrer?->name, 'created_at' => $l->created_at?->toIso8601String()];
     }
 }

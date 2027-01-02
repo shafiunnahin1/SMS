@@ -42,7 +42,7 @@ class FeeReminders
         $last = $this->lastReminders();
         $min = Money::toPaisa((string) ($f['min'] ?? '0'));
         return $places->filter(fn ($e) => ($due[$e->student_id] ?? 0) > 0 && $due[$e->student_id] >= $min)->map(fn ($e) => [
-            'id' => $e->student_id, 'student_id' => $e->student->student_id, 'name' => $e->student->user?->name, 'roll' => $e->roll_no, 'program' => $e->program?->name, 'batch' => $e->batch?->name,
+            'id' => $e->student_id, 'student_id' => $e->student->student_id, 'name' => $e->student->user?->name, 'roll' => $e->roll_no, 'program' => $e->program?->name, 'batch' => \App\Support\SectionName::short($e->batch),
             'due' => Money::format($due[$e->student_id]), 'account' => $e->student->parents->isNotEmpty(), 'phone' => (bool) $e->student->guardian_phone, 'last_at' => $last[$e->student_id] ?? null])->values()->all();
     }
 

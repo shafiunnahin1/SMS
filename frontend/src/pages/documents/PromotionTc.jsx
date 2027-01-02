@@ -17,7 +17,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
 import { useModules } from '../../hooks/useModules'
 import { useClassMonthly, classAmountFor, ownFeeValue } from '../../features/fees/ownFee'
-import { batchName } from '../../lib/batchLabel'
+import { batchLabel } from '../../lib/batchLabel'
 
 // D210 PTC.1 /admin/academic/promotion: (1) promote - pick the students of a batch (those who failed are simply left out) and the
 // target batch; (2) TC - find a student, issue the transfer certificate (TC number + memo number), print it, or cancel one.
@@ -46,7 +46,7 @@ function Promote() {
   const monthly = useClassMonthly(to, has('fees'))
   const [fees, setFees] = useState({})
   const students = useQuery({ queryKey: ['students', 'batch', from], enabled: !!from, queryFn: () => api.get('/students', { params: { batch_id: from, per_page: 100 } }).then(r => r.data.data) })
-  const opts = (batches.data ?? []).map(b => ({ value: String(b.id), label: `${b.program?.name ?? ''} ${batchName(b)}`.trim() }))
+  const opts = (batches.data ?? []).map(b => ({ value: String(b.id), label: batchLabel(b) }))
   const run = async () => {
     setBusy(true)
     try {

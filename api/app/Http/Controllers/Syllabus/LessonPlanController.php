@@ -41,7 +41,7 @@ class LessonPlanController extends Controller
         foreach ($rows as $r) {
             if (!$r->batch) continue;
             $list = (int) $r->subject_id === 0 ? ($subjects->get($r->batch->program_id) ?? collect()) : ($subjects->get($r->batch->program_id) ?? collect())->where('id', (int) $r->subject_id);
-            foreach ($list as $s) $out[$r->batch_id . ':' . $s->id . ':' . $r->teacher_id] = ['batch_id' => $r->batch_id, 'batch' => $r->batch->name, 'program_id' => $r->batch->program_id,
+            foreach ($list as $s) $out[$r->batch_id . ':' . $s->id . ':' . $r->teacher_id] = ['batch_id' => $r->batch_id, 'batch' => \App\Support\SectionName::title($r->batch), 'program_id' => $r->batch->program_id,
                 'subject_id' => $s->id, 'subject' => $s->name, 'teacher_id' => $r->teacher_id, 'teacher' => $r->teacher?->user?->name ?? $r->teacher?->employee_id];
         }
         return response()->json(['success' => true, 'data' => array_values($out)]);

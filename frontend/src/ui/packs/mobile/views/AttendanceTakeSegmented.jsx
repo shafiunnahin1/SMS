@@ -4,6 +4,7 @@ import { EmptyState } from '../../../../components/StateViews'
 import Ltr from '../../../../components/bidi/Ltr'
 import { STATUSES } from '../../../../features/attendance/useAttendanceSheet'
 import SaveStatus from '../../../../features/attendance/views/SaveStatus'
+import { batchTitle } from '../../../../lib/batchLabel'
 
 // mobile pack, attendance.take: one card per student with a thumb-sized segmented control (the order mirrors in RTL by itself:
 // it is a flex row of logical items). Same hook, same actions as the grid - PackContractTest checks the data-action set.
@@ -14,7 +15,7 @@ export default function AttendanceTakeSegmented({ state, data, actions }) {
   return (
     <div className="flex flex-col gap-3 pb-20">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-semibold text-sm" dir="auto">{data.batch?.name} · <Ltr>{data.date}</Ltr></p>
+        <p className="font-semibold text-sm" dir="auto">{batchTitle(data.batch)} · <Ltr>{data.date}</Ltr></p>
         <Button write variant="ghost" data-action="reset" onClick={actions.reset} disabled={!state.dirty}>{t('attendance.reset')}</Button>
       </div>
       <SaveStatus saved={data.saved} dirty={state.dirty} total={data.rows.length} />

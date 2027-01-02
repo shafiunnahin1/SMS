@@ -594,7 +594,7 @@
    "প্রতিটি সারি একটি শ্রেণি; নামে চাপ দিলে তার ধাপগুলো পপ-আপে খোলে।",
    "প্রতিটি ধাপে \"খুলুন\" চাপে সেই কাজের পাতায় যান (ফল, রোল, শাখা ইত্যাদি)।",
    "ধাপগুলো ক্রমে শেষ করুন; আগের ধাপ বাকি থাকলে সতর্কবার্তা দেখাবে।",
-   "নতুন বছর শুরু হলে প্রমোশন পাওয়া সবাই নিজে থেকে নতুন শ্রেণিতে যায়; শাখা না থাকলে \"পুরো শ্রেণি\" তালিকায়। ওপরের ঘরে দেখুন কে গেছে, কে যায়নি ও কেন। \"এখন কার্যকর করুন\" দেখালে সংখ্যা মিলিয়ে একবার চাপুন।",
+   "নতুন বছর শুরু হলে প্রমোশন পাওয়া সবাই নিজে থেকে নতুন শ্রেণিতে যায়; শাখা না থাকলে শুধু শ্রেণির তালিকায়, যেমন \"প্রথম — ২০২৭\"। ওপরের ঘরে দেখুন কে গেছে, কে যায়নি ও কেন। \"এখন কার্যকর করুন\" দেখালে সংখ্যা মিলিয়ে একবার চাপুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
   ],
   "steps_en": [
@@ -604,7 +604,7 @@
    "Each row is one class; press its name to open its steps in a pop-up.",
    "Press \"Open\" on a step to go to that work (results, rolls, sections and so on).",
    "Finish the steps in order; a warning shows while an earlier step is pending.",
-   "When the new year starts every promoted student moves into the new class by itself; without a section into the \"Whole class\" list. The box on top shows who moved, who did not and why. If \"Apply now\" shows, check the numbers and press it once.",
+   "When the new year starts every promoted student moves into the new class by itself; without a section into the list of the class alone, such as \"One — 2027\". The box on top shows who moved, who did not and why. If \"Apply now\" shows, check the numbers and press it once.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."
   ],
   "mistakes_bn": [
@@ -1078,7 +1078,7 @@
   "steps_bn": [
    "কী কাজে: প্রতি শিক্ষাবর্ষে শাখা বা ব্যাচ বানানো আর দায়িত্বপ্রাপ্ত শিক্ষক দেওয়া।",
    "শিক্ষাবর্ষ বাছাই করে শাখার তালিকা দেখুন।",
-   "\"নতুন\" চাপুন; নাম, শ্রেণি ও দায়িত্বপ্রাপ্ত শিক্ষক দিন।",
+   "\"নতুন\" চাপুন; শ্রেণি, শাখা ও দায়িত্বপ্রাপ্ত শিক্ষক দিন। স্কুল-কলেজে শাখার ঘর ফাঁকা রাখা যায়: তখন শ্রেণি ও সেশন দিয়েই নাম হয়। কোচিং ও প্রাইভেট ব্যাচে ব্যাচের নাম দিন।",
    "প্রতিটি শাখায় শিক্ষার্থীর সংখ্যা ও অবস্থা দেখুন।",
    "শাখায় চাপ দিয়ে খুলে সম্পাদনা করুন।",
    "প্রিন্ট: পাতার ওপরের \"প্রিন্ট\" চাপলে শুধু এই পাতা ছাপা হয়। \"PDF\" বা \"JPG\" চাপলে A4 মাপের ফাইল নামে, ওপরে প্রতিষ্ঠানের নাম, পাতার নাম আর তারিখ থাকে। \"শেয়ার\" চাপলে ফোন থেকে WhatsApp বা অন্য অ্যাপে PDF পাঠানো যায়। আগে খোঁজ, তারিখ বা ফিল্টার ঠিক করে নিন: পর্দায় যা দেখা যায়, কাগজে শুধু সেটুকুই আসে।"
@@ -1086,7 +1086,7 @@
   "steps_en": [
    "What for: making the sections or batches of each year and naming the teacher in charge.",
    "Pick the academic year to see the sections.",
-   "Press \"New\"; give the name, class and teacher in charge.",
+   "Press \"New\"; give the class, section and teacher in charge. A school or college may leave the section empty: the class and session are the name then. A coaching centre or private batch gives the batch name.",
    "See each section's student count and status.",
    "Open a section to edit it.",
    "Print: \"Print\" on top prints only this page. \"PDF\" or \"JPG\" downloads an A4 file with the institution name, page title and date on top. \"Share\" sends the PDF from a phone to WhatsApp or another app. Set the search, dates or filters first: only what the screen shows goes on paper."

@@ -276,7 +276,7 @@ class ExamService
             $t = $totals->get($e->student_id);
             $full = $fullFor($e->batch?->group_id, $e->student?->religion);
             return ['student_id' => $e->student_id, 'code' => $e->student?->student_id, 'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no,
-                'batch' => $e->batch?->name, 'group' => $e->batch?->group?->name, 'total' => $t ? round((float) $t->total, 2) : null,
+                'batch' => \App\Support\SectionName::short($e->batch), 'group' => $e->batch?->group?->name, 'total' => $t ? round((float) $t->total, 2) : null,
                 'percentage' => $t && $full > 0 ? round((float) $t->total / $full * 100, 2) : null, 'rank' => null];
         })->sortBy([fn ($a, $b) => ($b['percentage'] ?? -1) <=> ($a['percentage'] ?? -1), fn ($a, $b) => ((int) $a['roll_no']) <=> ((int) $b['roll_no'])])->values()->all();
         $rank = 0;

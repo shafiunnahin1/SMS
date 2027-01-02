@@ -662,6 +662,8 @@
    "years": {"year": "Academic year", "current": "current", "next": "Create next academic year", "next_confirm": "Create the next academic year?", "next_hint": "The year after the latest one is created. Classes stay the same every year; make the new year's sections later, after the roll is set."},
    "group": "Group",
    "has_groups": "This class has groups (Science/Business/Humanities)",
+   "section": "Section",
+   "section_empty_hint": "May be left empty: only the class and session are shown. One year, class and group has at most one list without a name",
    "section_name_hint": "May be left empty when the group has one section",
    "name": "Name",
    "numeric_name": "Number",

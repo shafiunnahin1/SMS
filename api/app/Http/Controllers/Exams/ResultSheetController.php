@@ -181,7 +181,7 @@ class ResultSheetController extends Controller
 
     private function row(ResultSheet $s): array
     {
-        return ['id' => $s->id, 'name' => $s->name, 'program_id' => $s->program_id, 'program' => $s->program?->name, 'batch_id' => $s->batch_id, 'batch' => $s->batch?->name,
+        return ['id' => $s->id, 'name' => $s->name, 'program_id' => $s->program_id, 'program' => $s->program?->name, 'batch_id' => $s->batch_id, 'batch' => \App\Support\SectionName::short($s->batch),
             'academic_year_id' => $s->academic_year_id, 'rule' => $s->rule, 'status' => $s->status, 'version' => $s->version,
             'published_at' => $s->published_at?->toIso8601String(), 'results_count' => $s->results_count ?? null];
     }

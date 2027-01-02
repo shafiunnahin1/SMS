@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->scoped(\App\Services\Substitution\LeaveCoverService::class);   // D200 SUBL.3: one per request (it carries the approval's gap list)
         $this->app->scoped(\App\Services\Sms\SmsTemplates::class);   // D374 CPL.1: reads the reworded texts once per request or job
+        $this->app->scoped(\App\Support\SectionName::class);   // D401 NAM.1: the names of all sections, read once per request or job
         foreach ([SmsService::class, PdfService::class, NotificationService::class, ThemeService::class, ModuleGate::class] as $service) {
             $this->app->singleton($service);
         }
@@ -34,6 +35,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         User::observe(UserObserver::class);
+        foreach ([\App\Models\Batch::class, \App\Models\Program::class, \App\Models\AcademicGroup::class, \App\Models\AcademicYear::class] as $m) {   // D401
+            foreach (['saved', 'deleted'] as $e) $m::$e(fn () => app(\App\Support\SectionName::class)->forget());
+        }
         \App\Services\Calendar\Alarms::listen();   // D386 (4) WAKE.1
 
         // R3.10 (accounting.md §3): money records ask for their voucher after their own transaction commits

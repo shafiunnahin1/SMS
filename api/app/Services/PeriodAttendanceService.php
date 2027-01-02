@@ -29,7 +29,7 @@ class PeriodAttendanceService
         $day = self::DAY[Carbon::parse($date)->dayOfWeek] ?? null;
         if (!$teacher || !$day) return [];
         $row = fn (Routine $r, ?string $coverFor = null) => ['routine_id' => $r->id, 'start_time' => substr((string) $r->start_time, 0, 5), 'end_time' => substr((string) $r->end_time, 0, 5),
-            'subject' => $r->subject?->name, 'batch' => $r->batch?->name, 'program' => $r->program?->name, 'room_no' => $r->room_no,
+            'subject' => $r->subject?->name, 'batch' => \App\Support\SectionName::title($r->batch), 'program' => $r->program?->name, 'room_no' => $r->room_no,
             'cover' => $coverFor !== null, 'original_teacher' => $coverFor, 'students' => $this->roster($r, $date)];
         $own = Routine::with(['subject:id,name', 'batch:id,name', 'program:id,name'])->where('teacher_id', $teacher)->where('day_of_week', $day)->get()->map(fn (Routine $r) => $row($r));
         // D200 SUBL.5: periods this teacher covers today (a confirmed slot) are theirs for the day, marked `cover`

@@ -19,6 +19,7 @@ import FeeCollect from '../admin/fees/FeeCollect'
 import StudentPassword from '../../features/students/StudentPassword'   // D381 STPW.1
 import StudentFormCard from '../../features/students/StudentFormCard'   // D315 SF.2: the one form
 import AttendanceTakePage from '../attendance/Take'
+import { batchName, batchTitle } from '../../lib/batchLabel'
 
 // D169 STW.2: the staff student view - read only, the selected department's key (staff.student.index / .show), the full core
 // profile (D169 (3)); no edit, delete, consent, file or enrollment actions, and never a fee override (the API leaves it out too)
@@ -37,7 +38,7 @@ function StudentList({ t }) {
   const cols = [
     { key: 'student_id', label: t('students.student_id'), render: r => <Ltr>{r.student_id}</Ltr> },
     { key: 'name', label: t('students.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
-    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{r.batch?.name ?? '—'}</span> },
+    { key: 'batch', label: term('batch'), render: r => <span dir="auto">{batchTitle(r.batch) || '—'}</span> },
     { key: 'roll_no', label: t('students.roll'), render: r => <Ltr>{r.roll_no ?? '—'}</Ltr> },
     { key: 'guardian_phone', label: t('students.guardian_phone'), render: r => <Ltr>{r.guardian_phone}</Ltr> },
   ]
@@ -107,7 +108,7 @@ function Profile() {
         {(s.enrollments ?? []).length === 0 ? <EmptyState title={t('common.empty')} /> : (
           <ul className="flex flex-col gap-1 text-sm" data-testid="staff-student-enrollments">
             {s.enrollments.map(e => (
-              <li key={e.id} dir="auto">{e.program?.name} — {term('batch')}: {e.batch?.name}{e.roll_no != null && <> · {t('students.roll')} <Ltr>{e.roll_no}</Ltr></>}{e.is_primary && <> · {t('students.primary')}</>}</li>
+              <li key={e.id} dir="auto">{e.program?.name} — {term('batch')}: {batchName(e.batch)}{e.roll_no != null && <> · {t('students.roll')} <Ltr>{e.roll_no}</Ltr></>}{e.is_primary && <> · {t('students.primary')}</>}</li>
             ))}
           </ul>
         )}

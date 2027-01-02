@@ -44,7 +44,7 @@ class AcademicGroupTest extends TestCase
 
         $this->api('POST', $host, 'batches', $admin, ['program_id' => $ten['id'], 'name' => 'A'])->assertStatus(422)->assertJsonValidationErrors('group_id');
         $this->api('POST', $host, 'batches', $admin, ['program_id' => $eight['id'], 'name' => 'ক', 'group_id' => $sci])->assertStatus(422)->assertJsonValidationErrors('group_id');
-        $this->api('POST', $host, 'batches', $admin, ['program_id' => $eight['id'], 'name' => ''])->assertStatus(422);   // no group: a name is needed
+        $this->api('POST', $host, 'batches', $admin, ['program_id' => $eight['id'], 'name' => ''])->assertCreated();   // D401 (2): a school's section may have no name
         $a = $this->api('POST', $host, 'batches', $admin, ['program_id' => $ten['id'], 'name' => 'A', 'group_id' => $sci])->assertCreated();
         $this->assertSame('১০ম — বিজ্ঞান — A', $a->json('data.label'));
         $this->api('POST', $host, 'batches', $admin, ['program_id' => $ten['id'], 'name' => 'A', 'group_id' => $sci])->assertStatus(422)->assertJsonValidationErrors('name');

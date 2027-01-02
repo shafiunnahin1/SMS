@@ -31,7 +31,7 @@ class McqImportService
             $mcq = $r['mcq'] ?? null;
             $match = $id !== ''
                 ? $sitters->filter(fn ($e) => strcasecmp((string) $e->student?->student_id, $id) === 0)->values()
-                : $sitters->filter(fn ($e) => (string) $e->roll_no === $roll && ($batch === '' || $e->batch?->name === $batch))->values();
+                : $sitters->filter(fn ($e) => (string) $e->roll_no === $roll && ($batch === '' || in_array($batch, [$e->batch?->name, \App\Support\SectionName::short($e->batch)], true)))->values();
             $status = match (true) {
                 $id === '' && $roll === '' => 'no_roll',
                 !is_numeric($mcq) => 'not_number',
@@ -43,7 +43,7 @@ class McqImportService
             };
             $student = $match->count() === 1 ? $match[0] : null;
             if ($status === 'ok') $seen[$student->student_id] = true;
-            $rows[] = ['line' => $line + 1, 'id' => $student?->student?->student_id ?? ($id ?: null), 'roll' => $student ? (string) $student->roll_no : $roll, 'batch' => $student?->batch?->name ?? ($batch ?: null), 'student_id' => $student?->student_id,
+            $rows[] = ['line' => $line + 1, 'id' => $student?->student?->student_id ?? ($id ?: null), 'roll' => $student ? (string) $student->roll_no : $roll, 'batch' => \App\Support\SectionName::short($student?->batch) ?? ($batch ?: null), 'student_id' => $student?->student_id,
                 'name' => $student?->student?->user?->name, 'mcq' => is_numeric($mcq) ? round((float) $mcq, 2) : $mcq, 'status' => $status];
         }
         $saved = $save ? $this->save($exam, $es, array_filter($rows, fn ($r) => $r['status'] === 'ok'), $batchIds) : 0;

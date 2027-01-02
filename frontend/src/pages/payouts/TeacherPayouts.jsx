@@ -14,6 +14,7 @@ import Ltr from '../../components/bidi/Ltr'
 import PrintTable from '../../features/print/PrintTable'
 import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Input, Select } from '../../components/FormField'
+import { batchTitle } from '../../lib/batchLabel'
 
 const METHODS = ['cash', 'bank', 'bkash', 'nagad', 'rocket', 'other']
 const lastMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
@@ -44,7 +45,7 @@ export default function TeacherPayouts() {
       </Card>
       {q.isPending ? <Loader type="page" /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.data.length ? <EmptyState title={t('payouts.none')} /> : (
         <><PrintTable caption={`${t('payouts.month')}: ${month}`} head={[t('page_print.teacher'), term('batch'), t('payouts.base'), t('payouts.amount'), t('opay.status'), t('payouts.note')]}
-          rows={q.data.data.map(p => [p.teacher.name, p.batch?.name, p.classes_taken > 0 ? t('payouts.classes', { n: fmtNumber(p.classes_taken, locale) }) : Number(p.collection_base) > 0 ? fmtMoney(p.collection_base, locale) : '',
+          rows={q.data.data.map(p => [p.teacher.name, batchTitle(p.batch), p.classes_taken > 0 ? t('payouts.classes', { n: fmtNumber(p.classes_taken, locale) }) : Number(p.collection_base) > 0 ? fmtMoney(p.collection_base, locale) : '',
             fmtMoney(p.amount, locale), t(`payouts.statuses.${p.status}`), p.note])} foot={`${t('payouts.total')}: ${fmtMoney(q.data.meta.total, locale)}`} />
         <Card className="flex flex-col gap-2" data-noprint>
           <p className="text-sm font-semibold" data-testid="payouts-total">{t('payouts.total')}: <Ltr>{fmtMoney(q.data.meta.total, locale)}</Ltr></p>
@@ -75,7 +76,7 @@ function Row({ p, onChanged }) {
     <li className="py-3 flex flex-col gap-2" data-testid="payout" data-status={p.status}>
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium" dir="auto">{p.teacher.name}</span>
-        {p.batch && <span className="text-sm text-content-muted" dir="auto">· {p.batch.name}</span>}
+        {p.batch && <span className="text-sm text-content-muted" dir="auto">· {batchTitle(p.batch)}</span>}
         <span className="rounded-full px-2 py-0.5 text-xs bg-surface-muted font-medium">{t(`payouts.statuses.${p.status}`)}</span>
         <span className="ms-auto font-semibold"><Ltr>{fmtMoney(p.amount, locale)}</Ltr></span>
       </div>

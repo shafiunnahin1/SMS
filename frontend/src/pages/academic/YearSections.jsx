@@ -71,8 +71,9 @@ export default function YearSections() {
   const rows = (places.data ?? []).filter(r => (!groupId || String(r.group?.id) === String(groupId)) && (!info.data?.members || extra[r.student.id]))
     .map(r => ({ id: r.student.id, name: r.student.name, code: r.student.student_id, roll: r.roll_no, batch: r.batch?.id ?? null, sectionRoll: extra[r.student.id]?.section_roll ?? null,
       gender: extra[r.student.id]?.gender ?? null, score: extra[r.student.id]?.score ?? null }))
-  const opts = sections.map(s => ({ value: String(s.id), label: s.name }))
-  const sectionName = (id) => sections.find(s => s.id === id)?.name
+  const nameOf = (s) => s?.name || s?.short   // class, group and year stand above this list; an unnamed section shows its session (D401)
+  const opts = sections.map(s => ({ value: String(s.id), label: nameOf(s) }))
+  const sectionName = (id) => nameOf(sections.find(s => s.id === id))
   const noGender = info.data?.members ? rows.filter(r => r.gender !== 'male' && r.gender !== 'female') : []
   const ownRoll = (r) => r.sectionRoll !== null && r.sectionRoll !== r.roll
 
@@ -126,7 +127,7 @@ export default function YearSections() {
               <p className="text-sm" data-testid="section-summary">{t('year_sections.summary', { n: info.data.students, left: info.data.unassigned })}</p>
               {sections.length > 0 && <ul className="flex flex-col gap-2">{sections.map(s => (
                 <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-token bg-surface-muted px-3 py-2 text-sm">
-                  <span><b dir="auto">{s.name}</b>: {t('year_sections.count', { n: s.students })} · <span className="text-content-muted">{s.teacher ? <bdi>{s.teacher}</bdi> : t('year_sections.no_teacher')}</span></span>
+                  <span><b dir="auto">{nameOf(s)}</b>: {t('year_sections.count', { n: s.students })} · <span className="text-content-muted">{s.teacher ? <bdi>{s.teacher}</bdi> : t('year_sections.no_teacher')}</span></span>
                   {!info.data.group_rolls && <select aria-label={t('year_sections.rolls_of', { name: s.name })} value={s.own_rolls ? 'own' : 'main'} disabled={busy} data-write="1"
                     onChange={e => { const own = e.target.value === 'own'; call(() => post('/rolls', { batch_id: s.id, own })) }}
                     className="h-9 rounded-token bg-surface px-2 text-content [border:1px_solid_var(--line)]">
@@ -146,7 +147,7 @@ export default function YearSections() {
                 options={METHODS.map(m => ({ value: m, label: t(`year_sections.methods.${m}`) }))} />
               {method === 'serial' && sections.map(s => (
                 <div key={s.id} className="flex flex-wrap items-end gap-2">
-                  <span className="w-24" dir="auto">{s.name}</span>
+                  <span className="w-24" dir="auto">{nameOf(s)}</span>
                   <Input label={t('year_sections.from')} ltr inputMode="numeric" value={form[`from_${s.id}`] ?? ''} onChange={set(`from_${s.id}`)} className="w-24" />
                   <Input label={t('year_sections.to')} ltr inputMode="numeric" value={form[`to_${s.id}`] ?? ''} onChange={set(`to_${s.id}`)} className="w-24" />
                 </div>))}
@@ -155,9 +156,9 @@ export default function YearSections() {
                   <Select key={k} label={t(`year_sections.${k}`)} placeholder={t('common.select')} value={form[k] ?? ''} onChange={set(k)} className="sm:w-48" options={opts} />))}
               </div>}
               {method === 'merit' && <div className="flex flex-wrap gap-2">{meritParts(form, sections, rows.length).map((p, i) => (
-                <Input key={p.batch_id} label={t('year_sections.part', { name: sections[i].name })} ltr inputMode="numeric" value={form[`count_${p.batch_id}`] ?? String(p.count)} onChange={set(`count_${p.batch_id}`)} className="w-36" />))}</div>}
+                <Input key={p.batch_id} label={t('year_sections.part', { name: nameOf(sections[i]) })} ltr inputMode="numeric" value={form[`count_${p.batch_id}`] ?? String(p.count)} onChange={set(`count_${p.batch_id}`)} className="w-36" />))}</div>}
               {byResult && <p className="text-sm text-content-muted">{t(`year_sections.${method}_hint`)} {!rows.some(r => r.score !== null) && t('year_sections.no_results')}</p>}
-              {moving.length > 0 && <p className="text-sm" data-testid="plan">{t('year_sections.plan')} {sections.map(s => `${s.name}: ${t('year_sections.count', { n: rows.filter(r => (plan[r.id] ?? r.batch) === s.id).length })}`).join(' · ')}</p>}
+              {moving.length > 0 && <p className="text-sm" data-testid="plan">{t('year_sections.plan')} {sections.map(s => `${nameOf(s)}: ${t('year_sections.count', { n: rows.filter(r => (plan[r.id] ?? r.batch) === s.id).length })}`).join(' · ')}</p>}
               <div><Button onClick={divide} loading={busy}>{t('year_sections.divide')}</Button></div>
             </Card>}
             <PrintTable caption={caption} head={[t('next_year.roll'), t('page_print.student'), t('page_print.id'), term('batch'), ...(rows.some(ownRoll) ? [t('year_sections.section_roll')] : [])]}

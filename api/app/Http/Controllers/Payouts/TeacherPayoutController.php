@@ -65,7 +65,7 @@ class TeacherPayoutController extends Controller
 
     public static function row(TeacherPayout $p): array
     {
-        return ['id' => $p->id, 'teacher' => ['id' => $p->teacher_id, 'name' => $p->teacher?->user?->name ?? $p->teacher?->employee_id], 'batch' => $p->batch_id ? ['id' => $p->batch_id, 'name' => $p->batch?->name] : null,
+        return ['id' => $p->id, 'teacher' => ['id' => $p->teacher_id, 'name' => $p->teacher?->user?->name ?? $p->teacher?->employee_id], 'batch' => $p->batch_id ? ['id' => $p->batch_id, 'name' => $p->batch?->name, ...\App\Support\SectionName::shown((int) $p->batch_id)] : null,
             'month' => $p->month, 'classes_taken' => $p->classes_taken, 'collection_base' => (string) $p->collection_base, 'amount' => (string) $p->amount,
             'status' => $p->status, 'paid_at' => $p->paid_at?->toIso8601String(), 'note' => $p->note];
     }

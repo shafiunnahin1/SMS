@@ -33,7 +33,7 @@ class YearSectionService
             'students' => $places->count(),
             'unassigned' => $places->whereNull('batch_id')->count(),
             'group_rolls' => app(\App\Services\InstitutionSettings::class)->rollScope(Tenancy::current()) === 'group' && $groupId !== null,
-            'sections' => $this->batches($year, $programId, $groupId)->load('teacher.user:id,name')->reject(fn (Batch $b) => $b->status === 'archived' && !isset($count[$b->id]))->map(fn (Batch $b) => ['id' => $b->id, 'name' => $b->name, 'students' => $count[$b->id] ?? 0,
+            'sections' => $this->batches($year, $programId, $groupId)->load('teacher.user:id,name')->reject(fn (Batch $b) => $b->status === 'archived' && !isset($count[$b->id]))->map(fn (Batch $b) => ['id' => $b->id, 'name' => $b->name, 'short' => \App\Support\SectionName::short($b), 'students' => $count[$b->id] ?? 0,
                 'own_rolls' => $b->own_rolls, 'teacher' => $b->teacher?->user?->name, 'max_capacity' => $b->max_capacity])->values()->all(),
             'members' => $places->map(fn ($p) => ['student_id' => $p->student_id, 'roll_no' => $p->roll_no, 'batch_id' => $p->batch_id,
                 'section_roll' => $p->status === 'active' ? $rolls[$p->enrollment_id] ?? null : null, 'gender' => $p->student?->gender ?: null, 'score' => $score[$p->student_id] ?? null])->values()->all(),

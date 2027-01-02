@@ -43,5 +43,6 @@ return [
     'group_required' => 'Pick a group for this class',
     'group_not_allowed' => 'This class has no groups',
     'section_name_taken' => 'This class and group already has a section with this name',
+    'section_unnamed_taken' => 'This class and group already has a list without a section name in this academic year. Give the new section a name',   // D401
     'optional_subject_invalid' => 'Pick a 4th subject of this class and group',
 ];

@@ -28,7 +28,7 @@ class ResultController extends Controller
                     $subjects = $this->exams->subjectsOf($exam)->filter(fn ($es) => $this->batchesFor($request, $exam, $es->subject_id) !== [])
                         ->map(fn ($es) => ['subject_id' => $es->subject_id, 'name' => $es->subject?->name, 'full_marks' => $es->full_marks])->values();
                     return ['id' => $exam->id, 'name' => $exam->name, 'status' => $exam->status, 'academic_year' => (int) $exam->academic_year,
-                        'program' => $exam->program?->name, 'batch' => $exam->batch?->name, 'subjects' => $subjects];
+                        'program' => $exam->program?->name, 'batch' => \App\Support\SectionName::short($exam->batch), 'subjects' => $subjects];
                 })->filter(fn ($e) => $e['subjects']->isNotEmpty())->values();
             return response()->json(['success' => true, 'data' => $exams]);
         }
@@ -58,7 +58,7 @@ class ResultController extends Controller
             'subject' => ['subject_id' => $es->subject_id, 'name' => $es->subject?->name, 'full_marks' => $es->full_marks, 'pass_marks' => $es->pass_marks, 'components' => $es->components,
                 'religion' => $es->subject?->religion, 'religion_unset' => $this->exams->religionUnset($exam, $es, $batchIds)],   // D314
             'rows' => $this->exams->sitters($exam, $es, $batchIds)->map(fn ($e) => ['student_id' => $e->student_id, 'code' => $e->student?->student_id,
-                'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no, 'batch' => $e->batch?->name, 'result' => $this->resultRow($saved->get($e->student_id))])->values(),
+                'name' => $e->student?->user?->name, 'roll_no' => $e->roll_no, 'batch' => \App\Support\SectionName::short($e->batch), 'result' => $this->resultRow($saved->get($e->student_id))])->values(),
         ]]);
     }
 

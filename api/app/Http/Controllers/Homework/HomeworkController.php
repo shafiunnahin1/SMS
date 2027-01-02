@@ -139,6 +139,6 @@ class HomeworkController extends Controller
     {
         return ['id' => $h->id, 'title' => $h->title, 'description' => $h->description, 'due_date' => $h->due_date?->toDateString(), 'has_file' => (bool) $h->file_path,
             'subject' => $h->subject ? ['id' => $h->subject->id, 'name' => $h->subject->name] : null, 'program' => $h->program ? ['id' => $h->program->id, 'name' => $h->program->name] : null,
-            'batch' => $h->batch ? ['id' => $h->batch->id, 'name' => $h->batch->name] : null, 'teacher' => $h->teacher?->user?->name, 'created_at' => $h->created_at?->toIso8601String()];
+            'batch' => $h->batch ? ['id' => $h->batch->id, 'name' => $h->batch->name, ...\App\Support\SectionName::shown($h->batch)] : null, 'teacher' => $h->teacher?->user?->name, 'created_at' => $h->created_at?->toIso8601String()];
     }
 }

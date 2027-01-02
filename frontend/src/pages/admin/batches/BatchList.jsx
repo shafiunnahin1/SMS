@@ -15,6 +15,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import BatchForm from '../../../features/academic/BatchForm'
 import { useCrud } from '../../../features/academic/useCrud'
 import { useYears } from '../../../features/academic/useYears'
+import { batchName, batchTitle } from '../../../lib/batchLabel'
 
 const STATUSES = ['upcoming', 'running', 'completed', 'archived']
 
@@ -35,7 +36,7 @@ export default function BatchList() {
   const [adding, setAdding] = useState(false)
   const byClass = ['school', 'college'].includes(useInstitutionStore(s => s.institution?.institution_type))
   const columns = [
-    { key: 'name', label: t('academic.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
+    { key: 'name', label: byClass ? t('academic.section') : t('academic.name'), primary: true, render: r => <span dir="auto">{usePrograms ? batchName(r) : batchTitle(r)}</span> },
     ...(usePrograms ? [{ key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}</span> }] : []),
     { key: 'teacher', label: t('academic.class_teacher'), render: r => <span dir="auto">{r.teacher?.name ?? '—'}</span> },
     { key: 'students', label: t('academic.students_count'), render: r => <Ltr>{r.students_count}{r.max_capacity ? ` / ${r.max_capacity}` : ''}</Ltr> },

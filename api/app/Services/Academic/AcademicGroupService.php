@@ -25,7 +25,8 @@ class AcademicGroupService
 
     /**
      * D296 (3): a section of a class with groups needs a group; a class without groups refuses one;
-     * the same section name twice in one class + group is refused.
+     * the same section name twice in one class + group is refused. D401 (2): a school's or college's section may have no name, at most
+     * one in a year, class and group (the list without sections counts: it has no name to show either).
      */
     public function assertSection(Program $program, ?int $groupId, ?string $name, ?int $exceptBatchId = null, bool $requireGroup = true, ?int $yearId = null): void
     {
@@ -36,12 +37,14 @@ class AcademicGroupService
             throw ValidationException::withMessages(['group_id' => __('messages.group_required')]);
         }
         $name = trim((string) $name);
+        $school = \App\Support\SectionName::applies();
+        $fresh = $name === '' && !($exceptBatchId && (string) Batch::whereKey($exceptBatchId)->value('name') === '');   // an unnamed section stays editable
         $dup = Batch::where('program_id', $program->id)
             ->when($groupId, fn ($q) => $q->where('group_id', $groupId), fn ($q) => $q->whereNull('group_id'))
-            ->where('name', $name)->where('academic_year_id', $yearId)   // D300 (1): the same section name may come back next year
+            ->where(fn ($q) => $q->where('name', $name)->when($school && $fresh, fn ($w) => $w->orWhere('whole_class', true)))->where('academic_year_id', $yearId)   // D300 (1): the same section name may come back next year
             ->when($exceptBatchId, fn ($q) => $q->whereKeyNot($exceptBatchId))->exists();
-        if ($dup) throw ValidationException::withMessages(['name' => __('messages.section_name_taken')]);
-        if ($name === '' && !$groupId) throw ValidationException::withMessages(['name' => __('validation.required', ['attribute' => 'name'])]);
+        if ($dup) throw ValidationException::withMessages(['name' => __($name === '' ? 'messages.section_unnamed_taken' : 'messages.section_name_taken')]);
+        if ($name === '' && !$groupId && !$school) throw ValidationException::withMessages(['name' => __('validation.required', ['attribute' => 'name'])]);
     }
 
     /** Words that name a group inside an old section name (D296 (6)) */

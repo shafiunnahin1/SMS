@@ -58,7 +58,7 @@ class ExamSeatPlanController extends Controller
         foreach ($rows as $r) {
             $e = $rolls[$r->student_id] ?? null;
             $rooms['r' . $r->room_name][] = ['student_id' => $r->student_id, 'code' => $r->student?->student_id, 'name' => $r->student?->user?->name, 'roll' => $e?->roll_no,
-                'batch' => $e?->batch?->name, 'seat_number' => $r->seat_number, 'row' => $r->seat_row, 'column' => $r->column_number];
+                'batch' => \App\Support\SectionName::short($e?->batch), 'seat_number' => $r->seat_number, 'row' => $r->seat_row, 'column' => $r->column_number];
         }
         $out = [];
         foreach ($rooms as $name => $seats) {   // keys carry a prefix so a room named '101' stays a string

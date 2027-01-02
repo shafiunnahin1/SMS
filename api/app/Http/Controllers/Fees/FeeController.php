@@ -29,7 +29,7 @@ class FeeController extends Controller
         return response()->json(['success' => true, 'data' => [
             'student' => ['id' => $student->id, 'student_id' => $student->student_id, 'name' => $student->user?->name],
             'lines'   => $lines->values(),
-            'batches' => Batch::whereIn('id', $lines->pluck('batch_id')->unique())->pluck('name', 'id'),   // names for the batch column
+            'batches' => Batch::whereIn('id', $lines->pluck('batch_id')->unique())->pluck('id', 'id')->map(fn ($b) => \App\Support\SectionName::title($b)),   // names for the batch column
             'total'   => Money::format($lines->sum(fn ($l) => Money::toPaisa($l['amount']))),
         ]]);
     }

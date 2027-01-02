@@ -51,7 +51,7 @@ class HealthRecordController extends Controller
         $rows = $rows->map(function ($p) use ($records, $marks) {
             $ids = Student::inProgram($p->id)->active()->pluck('id');
             return ['id' => $p->id, 'name' => $p->name, 'students' => $ids->count(), 'records' => $ids->filter(fn ($i) => $records->has($i))->count(),
-                'batches' => $p->batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'mark' => $marks[$b->id] ?? null])->values()];
+                'batches' => $p->batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...\App\Support\SectionName::shown($b), 'mark' => $marks[$b->id] ?? null])->values()];
         })->values();
         return response()->json(['success' => true, 'data' => $rows]);
     }
@@ -82,7 +82,7 @@ class HealthRecordController extends Controller
         $students = Student::with(['user:id,name', 'activeEnrollments.batch:id,name'])->whereHas('activeEnrollments', fn ($q) => $q->whereIn('batch_id', $batches))->active()->get();
         $records = StudentHealthRecord::whereIn('student_id', $students->pluck('id'))->get()->keyBy('student_id');
         return response()->json(['success' => true, 'data' => $students->sortBy(fn ($s) => $s->user?->name)->values()->map(fn ($s) => $this->row($s, $records[$s->id] ?? null, StudentHealthRecord::TEACHER_FIELDS)
-            + ['batch' => $s->activeEnrollments->whereIn('batch_id', $batches)->first()?->batch?->name])]);
+            + ['batch' => \App\Support\SectionName::title($s->activeEnrollments->whereIn('batch_id', $batches)->first()?->batch)])]);
     }
 
     /** GET /parent/children/{id}/health */

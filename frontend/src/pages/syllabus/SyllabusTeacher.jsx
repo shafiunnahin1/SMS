@@ -10,6 +10,7 @@ import { EmptyState, ErrorState } from '../../components/StateViews'
 import { Select } from '../../components/FormField'
 import CoverageTree from '../../features/syllabus/CoverageTree'
 import LessonPlans, { keyOf } from '../../features/syllabus/LessonPlans'
+import { batchTitle } from '../../lib/batchLabel'
 
 // D224 SYL.3 /teacher/syllabus: pick one of the batch subjects you teach - tick the lessons covered (the simple way) or write lesson
 // plans (the full way); your own lessons behind their plan. A help for the teacher, not a measure of them.
@@ -60,7 +61,7 @@ export function Behind({ teacherNames }) {
       <h2 className="font-semibold">{t('syl.behind')}</h2>
       {q.isPending ? <Loader type="skeleton" rows={2} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <p className="text-sm text-content-muted">{t('syl.none_behind')}</p> : (
         <ul className="flex flex-col divide-y divide-line text-sm">
-          {q.data.map(r => <li key={`${r.batch.id}:${r.unit.id}`} className="py-1"><Ltr>{r.planned_date}</Ltr> · <span dir="auto">{r.batch.name} · {r.unit.title}</span>
+          {q.data.map(r => <li key={`${r.batch.id}:${r.unit.id}`} className="py-1"><Ltr>{r.planned_date}</Ltr> · <span dir="auto">{batchTitle(r.batch)} · {r.unit.title}</span>
             {teacherNames?.[r.teacher_id] && <span className="text-content-muted" dir="auto"> · {teacherNames[r.teacher_id]}</span>}</li>)}
         </ul>
       )}

@@ -31,7 +31,7 @@ class AttendanceController extends Controller
                 'roll_no' => $e->roll_no, 'status' => $saved[$e->student_id] ?? (isset($leave[$e->student_id]) ? 'leave' : null), 'on_leave' => isset($leave[$e->student_id])]);
 
         return response()->json(['success' => true, 'data' => [
-            'batch' => ['id' => $batch->id, 'name' => $batch->name, 'program' => $batch->program?->name],
+            'batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch), 'program' => $batch->program?->name],
             'date' => $data['date'], 'holiday' => Holiday::whereDate('date', $data['date'])->value('title'),
             'weekly_holiday' => \App\Support\WeeklyHoliday::on($data['date']) /* D386 (1): a warning, nothing is blocked */, 'rows' => $rows,
             // was this sheet saved before? (the table keeps the first save time only - it has no updated_at)
@@ -70,7 +70,7 @@ class AttendanceController extends Controller
         $this->authorizeBatch($request, $batch, false);   // a report is not taking attendance: staff keep D101's own-batch reach
         $rows = $this->attendance->getBatchReport($batch->id, $data['month'])->map(fn ($r) => ['student_id' => $r['student']->id,
             'code' => $r['student']->student_id, 'name' => $r['student']->user?->name] + $r['summary'])->sortBy('name')->values();
-        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name], 'month' => $data['month'], 'rows' => $rows]]);
+        return response()->json(['success' => true, 'data' => ['batch' => ['id' => $batch->id, 'name' => $batch->name, ...\App\Support\SectionName::shown($batch)], 'month' => $data['month'], 'rows' => $rows]]);
     }
 
     /** GET /attendance/summary/{studentId}?month=&batch_id= (admin, teacher) */

@@ -271,7 +271,7 @@ class OfflineContentController extends Controller
         }
         $item->loadMissing(['subject:id,name', 'program:id,name', 'batch:id,name']);
         $out = ['id' => (int) $item->id, 'title' => $item->title, 'description' => $item->description, 'due_date' => $item->due_date?->toDateString(),
-            'subject' => $item->subject?->only(['id', 'name']), 'program' => $item->program?->only(['id', 'name']), 'batch' => $item->batch?->only(['id', 'name']),
+            'subject' => $item->subject?->only(['id', 'name']), 'program' => $item->program?->only(['id', 'name']), 'batch' => \App\Support\SectionName::of($item->batch),
             'created_at' => $item->created_at?->toIso8601String(), 'has_file' => (bool) $item->file_path];
         $disk = Storage::disk('private');
         if ($item->file_path && $disk->exists($item->file_path)) {

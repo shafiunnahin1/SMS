@@ -9,7 +9,7 @@ class BatchResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id' => $this->id, 'name' => $this->name, 'name_alt' => $this->name_alt, 'program_id' => $this->program_id,
+            'id' => $this->id, 'name' => $this->name, ...\App\Support\SectionName::shown($this->resource), 'whole_class' => (bool) $this->whole_class, 'name_alt' => $this->name_alt, 'program_id' => $this->program_id,
             'group_id' => $this->group_id,   // D296
             'group' => $this->whenLoaded('group', fn () => $this->group ? ['id' => $this->group->id, 'name' => $this->group->name] : null),
             'label' => $this->when($this->relationLoaded('program'), fn () => $this->resource->label()),

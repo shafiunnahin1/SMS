@@ -10,11 +10,12 @@ import StatusBadge from '../../../components/StatusBadge'
 import { EmptyState, ErrorState } from '../../../components/StateViews'
 import Ltr from '../../../components/bidi/Ltr'
 import DirIcon from '../../../components/DirIcon'
+import { batchName } from '../../../lib/batchLabel'
 
 // R2.1.7 / D158 (2): the results workspace as files and folders - year, then class/batch, then each exam as a file. Opening an
 // exam leads to its result entry, publishing, merit list and question-paper link. The place is kept in the address (?year=&group=).
 const groupKey = (e) => `${e.program_id ?? e.program?.id ?? 0}-${e.batch_id ?? e.batch?.id ?? 0}`
-const groupName = (e) => `${e.program?.name ?? ''}${e.batch ? ` — ${e.batch.name}` : ''}`
+const groupName = (e) => `${e.program?.name ?? ''}${e.batch ? ` — ${batchName(e.batch)}` : ''}`
 
 export default function ResultsWorkspace() {
   const { t } = useTranslation()

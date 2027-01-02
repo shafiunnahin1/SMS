@@ -16,6 +16,7 @@ import { Input, Select } from '../../components/FormField'
 import LessonPlans, { keyOf } from '../../features/syllabus/LessonPlans'
 import { usePageAccess } from '../../features/admin-panel/usePageRole'
 import { Behind } from './SyllabusTeacher'
+import { batchTitle } from '../../lib/batchLabel'
 
 // D224 SYL.3 /admin/academic/syllabus: build each class subject's unit tree (by hand, from another class, from the question bank or
 // from Excel), the subject x batch x teacher matrix (a help, never a penalty), lesson plans, lessons behind, and the parent view switch
@@ -137,7 +138,7 @@ function Overview() {
       </Card>
       {program && (q.isPending ? <Loader type="skeleton" rows={4} /> : q.isError ? <ErrorState onRetry={q.refetch} /> : !q.data.length ? <EmptyState title={t('syl.no_units')} /> : (
         <Card><table className="w-full text-sm" data-testid="matrix"><thead><tr className="text-start text-content-muted"><th className="text-start py-1">{t('syl.subject')}</th><th className="text-start">{term('batch')}</th><th className="text-start">{t('syl.teacher')}</th><th className="text-end">{t('syl.done_col')}</th></tr></thead>
-          <tbody>{q.data.map(r => <tr key={`${r.subject.id}:${r.batch.id}`} className="border-t border-line"><td className="py-1" dir="auto">{r.subject.name}</td><td dir="auto">{r.batch.name}</td><td dir="auto">{r.teachers.join(', ')}</td>
+          <tbody>{q.data.map(r => <tr key={`${r.subject.id}:${r.batch.id}`} className="border-t border-line"><td className="py-1" dir="auto">{r.subject.name}</td><td dir="auto">{batchTitle(r.batch)}</td><td dir="auto">{r.teachers.join(', ')}</td>
             <td className="text-end"><Ltr>{r.percent}%</Ltr> <span className="text-xs text-content-muted">({r.covered}/{r.leaves})</span></td></tr>)}</tbody></table></Card>
       ))}
     </div>

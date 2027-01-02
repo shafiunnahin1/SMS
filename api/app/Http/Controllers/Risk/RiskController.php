@@ -132,7 +132,7 @@ class RiskController extends Controller
     private function row(RiskFlag $r, bool $withStudent = true): array
     {
         return ['id' => $r->id, 'kind' => $r->kind, 'level' => $r->level, 'status' => $r->status, 'score' => $r->score, 'details' => $r->details, 'computed_on' => $r->computed_on->toDateString(),
-            'note' => $r->note, 'batch' => $r->batch ? ['id' => $r->batch->id, 'name' => $r->batch->name] : null]
+            'note' => $r->note, 'batch' => $r->batch ? ['id' => $r->batch->id, 'name' => $r->batch->name, ...\App\Support\SectionName::shown($r->batch)] : null]
             + ($withStudent ? ['student' => ['id' => $r->student_id, 'name' => $r->student?->user?->name, 'student_id' => $r->student?->student_id]] : []);
     }
 }

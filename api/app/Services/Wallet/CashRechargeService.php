@@ -20,6 +20,13 @@ class CashRechargeService
     private const PHONES = ['phone', 'guardian_phone', 'father_phone', 'mother_phone'];
 
     /** every match on the platform: an institution's student by ID, name or mobile; a self-registered student or teacher by mobile; an institution by name */
+    /** D401: the section as the student's own institution names it */
+    private static function place(Student $s): ?string
+    {
+        $section = $s->batch && $s->institution ? Tenancy::as($s->institution, fn () => \App\Support\SectionName::applies() ? \App\Support\SectionName::title($s->batch) : null) : null;
+        return $section ?? (collect([$s->program?->name, $s->batch?->name])->filter()->unique()->implode(' · ') ?: null);
+    }
+
     public function find(string $q): array
     {
         $q = trim(Digits::english($q));
@@ -27,7 +34,7 @@ class CashRechargeService
         $phone = User::normalisePhone($q);
         $phones = preg_match('/^01\d{9}$/', $phone) ? [$phone, "88{$phone}", "+88{$phone}"] : [];
         return Tenancy::withoutTenancy(function () use ($q, $like, $phones) {   // the search spans every institution (D390 (1))
-            $students = Student::with(['user:id,name,phone,is_active', 'institution:id,name', 'program:id,name', 'batch:id,name'])->whereNull('anonymized_at')
+            $students = Student::with(['user:id,name,phone,is_active', 'institution:id,name,institution_type', 'program:id,name', 'batch:id,name'])->whereNull('anonymized_at')
                 ->where(function ($w) use ($q, $like, $phones) {
                     $w->where('student_id', $q)->orWhere('name_en', 'like', $like)->orWhereHas('user', fn ($u) => $u->where(fn ($x) => $x->where('name', 'like', $like)->when($phones, fn ($y) => $y->orWhereIn('phone', $phones))));
                     if (!$phones) return;
@@ -42,7 +49,7 @@ class CashRechargeService
             $levelNames = QbClassLevel::whereIn('id', $levels->filter())->get(['id', 'name_bn'])->pluck('name_bn', 'id');
             $rows = $institutions->map(fn ($i) => ['wallet' => 'institution', 'id' => $i->id, 'name' => $i->name, 'host' => $i->slug, 'status' => $i->status, 'balance' => (string) $i->sms_balance, 'open' => true])
                 ->concat($students->map(fn ($s) => ['wallet' => 'student', 'id' => $s->user_id, 'name' => $s->user?->name ?? $s->name_en, 'student_id' => $s->student_id, 'institution' => $s->institution?->name,
-                    'class' => collect([$s->program?->name, $s->batch?->name])->filter()->unique()->implode(' · ') ?: null, 'balance' => (string) ($balances[$s->user_id] ?? '0.00'), 'open' => (bool) $s->user?->is_active]))
+                    'class' => self::place($s), 'balance' => (string) ($balances[$s->user_id] ?? '0.00'), 'open' => (bool) $s->user?->is_active]))
                 ->concat($learners->map(fn ($u) => ['wallet' => 'student', 'id' => $u->id, 'name' => $u->name, 'learner' => true, 'teacher' => $u->role === 'teacher', 'phone' => $u->phone,
                     'class' => $levelNames[$levels[$u->id] ?? 0] ?? null, 'balance' => (string) ($balances[$u->id] ?? '0.00'), 'open' => true]));
             return ['rows' => $rows->take(self::LIMIT)->values()->all(), 'more' => $rows->count() > self::LIMIT];

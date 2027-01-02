@@ -83,7 +83,7 @@ class SmsAudience
     {
         $names = match ($audience['type']) {
             'program' => Program::whereIn('id', $audience['ids'])->orderBy('id')->pluck('name')->all(),
-            'batch' => Batch::with('program:id,name')->whereIn('id', $audience['ids'])->orderBy('id')->get()->map(fn ($b) => trim("{$b->program?->name} {$b->name}"))->all(),
+            'batch' => Batch::with('program:id,name')->whereIn('id', $audience['ids'])->orderBy('id')->get()->map(fn ($b) => \App\Support\SectionName::applies() ? $b->label() : trim("{$b->program?->name} {$b->name}"))->all(),
             default => [],
         };
         return $names ? implode(', ', $names) : $this->name($audience['type']);

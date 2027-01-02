@@ -9,6 +9,7 @@ import Ltr from '../../../components/bidi/Ltr'
 import { useExamBase } from '../../../features/exams/examBase'
 import RowActions from '../../../features/academic/RowActions'
 import { useCrud } from '../../../features/academic/useCrud'
+import { batchName } from '../../../lib/batchLabel'
 
 export const EXAM_TYPES = ['term', 'class_test', 'weekly', 'model_test', 'admission']
 
@@ -22,7 +23,7 @@ export default function ExamList() {
   const { list, remove } = useCrud('exams', { params: { exam_group_id: 'none' } })
   const columns = [
     { key: 'name', label: t('exams.name'), primary: true, render: r => <span dir="auto">{r.name}</span> },
-    { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}{r.batch ? ` — ${r.batch.name}` : ''}</span> },
+    { key: 'program', label: term('program'), render: r => <span dir="auto">{r.program?.name}{r.batch ? ` — ${batchName(r.batch)}` : ''}</span> },
     { key: 'exam_type', label: t('exams.type'), render: r => t(`exams.types.${r.exam_type}`) },
     { key: 'academic_year', label: t('exams.year'), render: r => <Ltr>{r.academic_year}</Ltr> },
     { key: 'status', label: t('academic.status'), render: r => <StatusBadge status={r.status} /> },

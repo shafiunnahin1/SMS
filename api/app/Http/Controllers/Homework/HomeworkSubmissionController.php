@@ -70,7 +70,7 @@ class HomeworkSubmissionController extends Controller
             'subjects' => $subjects->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'program' => ['id' => $s->program_id, 'name' => $s->program?->name],
                 // a teacher who teaches the subject only in some batches may give it only there; null = every batch of the program
                 'batch_ids' => $teacherId && (int) $s->teacher_id !== $teacherId ? $bt->where('subject_id', $s->id)->pluck('batch_id')->values() : null])->values(),
-            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values(),
+            'batches' => $batches->map(fn ($b) => ['id' => $b->id, 'name' => $b->name, ...\App\Support\SectionName::shown($b), 'program_id' => $b->program_id, 'mark' => $marks[$b->id] ?? null])->values(),
             'teachers' => $u->role === 'admin' ? Teacher::with('user:id,name')->get()->map(fn ($t) => ['id' => $t->id, 'name' => $t->user?->name])->values() : [],
         ]]);
     }

@@ -67,7 +67,7 @@ class AnalyticsService
         })->sortBy('name')->values();
         $att = Attendance::where('student_id', $s->id);
 
-        $out = ['student' => ['id' => $s->id, 'name' => $s->user?->name, 'student_id' => $s->student_id, 'batch' => $s->batch?->name],
+        $out = ['student' => ['id' => $s->id, 'name' => $s->user?->name, 'student_id' => $s->student_id, 'batch' => \App\Support\SectionName::title($s->batch, \App\Support\SectionName::sessionOf($s))],
             'period' => $this->periodOut($p),
             'results' => ['exams' => $exams, 'subjects' => $subjects, 'weak_subjects' => $subjects->where('weak', true)->pluck('name')->values(),
                 'avg_percentage' => $this->avg($results->map(fn ($r) => $this->pct($r)))],
